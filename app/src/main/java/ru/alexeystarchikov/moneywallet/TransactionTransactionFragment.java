@@ -54,7 +54,6 @@ import butterknife.OnClick;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
@@ -182,7 +181,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     View tagsLayout;
 
     private ArrayAdapter<String> tagsAdapter;
-    private CompositeDisposable mDisposable = new CompositeDisposable();
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -251,30 +249,28 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         }
 
         if (getContext() != null && getActivity() != null) {
-            mDisposable.add(RxTextView.textChanges(mMemoEditText).distinctUntilChanged().subscribe(viewModel::setMemo));
-
-            mDisposable.add(RxTextView.textChanges(mNumberEditText).distinctUntilChanged().subscribe(viewModel::setNumber));
-
-            mDisposable.add(
-                    RxTextView.textChanges(mContactTextView)
-                            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                            .distinctUntilChanged()
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(text -> {
-                                if (mContactTextView.getAdapter() == null) {
-                                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-                                    boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
-                                            == PackageManager.PERMISSION_GRANTED;
-                                    if (hasContactsPermission) {
-                                        createContactsAdapter();
-                                    } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
-                                        preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
-                                        ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.READ_CONTACTS);
-                                        ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
-                                    }
-                                }
-                                viewModel.setContact(text);
-                            }));
+            RxTextView.textChanges(mMemoEditText).distinctUntilChanged().doOnNext(viewModel::setMemo).subscribe();
+            RxTextView.textChanges(mNumberEditText).distinctUntilChanged().doOnNext(viewModel::setNumber).subscribe();
+            RxTextView.textChanges(mContactTextView)
+                    .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    .distinctUntilChanged()
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .doOnNext(text -> {
+                        if (mContactTextView.getAdapter() == null) {
+                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+                            boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
+                                    == PackageManager.PERMISSION_GRANTED;
+                            if (hasContactsPermission) {
+                                createContactsAdapter();
+                            } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
+                                preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
+                                ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.READ_CONTACTS);
+                                ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
+                            }
+                        }
+                        viewModel.setContact(text);
+                    })
+                    .subscribe();
         }
 
         reorderFields();
@@ -303,12 +299,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             mUnbinder.unbind();
         }
         super.onDestroyView();
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mDisposable.dispose();
     }
 
     @OnClick(R.id.transaction_edit_date)
@@ -408,8 +398,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
-        mDisposable.add(AccountSelectionDialogFragment.select(getParentFragmentManager(), viewModel.getAccount().getId())
-                .subscribe(viewModel::setAccount));
+        AccountSelectionDialogFragment.select(getParentFragmentManager(), viewModel.getAccount())
+                .doOnSuccess(viewModel::setAccount)
+                .subscribe();
     }
 
     @OnClick(R.id.transaction_edit_category)

@@ -164,7 +164,7 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
 
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
-        AccountSelectionDialogFragment.select(getParentFragmentManager(), account.getId())
+        AccountSelectionDialogFragment.select(getParentFragmentManager(), account)
                 .doOnSuccess(x -> {
                     account = x;
                     accountButton.setText(x.getName());

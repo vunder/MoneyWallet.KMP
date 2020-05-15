@@ -285,7 +285,7 @@ public class ShortcutEditFragment extends Fragment {
 
     @OnClick(R.id.transaction_edit_account)
     void accountClick() {
-        AccountSelectionDialogFragment.select(getParentFragmentManager(), viewModel.getAccount().getId())
+        AccountSelectionDialogFragment.select(getParentFragmentManager(), viewModel.getAccount())
                 .doOnSuccess(viewModel::setAccount)
                 .subscribe();
     }
