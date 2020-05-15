@@ -10,7 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.components.YAxis;
+import com.github.mikephil.charting.components.MarkerView;
+import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
@@ -65,46 +66,34 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                         Color.parseColor("#9E9E9E"), Color.parseColor("#9C27B0"), Color.parseColor("#03A9F4"),
                         Color.parseColor("#8BC34A"), Color.parseColor("#FF9800")
                 };
-                for (ChartItem item : list) {
-                    DynamicsInCategoryChartItem dcItem = (DynamicsInCategoryChartItem) item;
+                for (int i = 0; i < ((DynamicsInCategoryChartItem) list.get(0)).months.size(); ++i) {
                     List<BarEntry> entries = new ArrayList<>();
-                    for (int i = 0; i < dcItem.months.size(); ++i) {
-                        entries.add(new BarEntry(dcItem.months.get(i).Date.getTime(), dcItem.months.get(i).Value.abs().floatValue() + 1, dcItem.months.get(i).Value));
+                    for (ChartItem item : list) {
+                        DynamicsInCategoryChartItem dcItem = (DynamicsInCategoryChartItem) item;
+                        entries.add(new BarEntry(i, dcItem.months.get(i).Value.abs().floatValue() + 1, dcItem.months.get(i)));
                     }
-                    BarDataSet dataSet = new BarDataSet(entries, dcItem.Title);
+                    BarDataSet dataSet = new BarDataSet(entries, ((DynamicsInCategoryChartItem) list.get(0)).months.get(i).Title);
                     dataSet.setColor(colors[barData.getDataSetCount() % colors.length]);
-                    dataSet.setAxisDependency(YAxis.AxisDependency.LEFT);
                     barData.addDataSet(dataSet);
                 }
 
-                float f = 24 * 60 * 60 * 1000f;
-                switch (viewModel.getFrequency()) {
-                    case Week:
-                        f *= 7;
-                        break;
-                    case Month:
-                        f *= 30;
-                        break;
-                    case Year:
-                        f *= 365;
-                        break;
-                }
-                barData.setBarWidth(0.9f * f / list.size());
+                DynamicsInCategoryChartItem di = (DynamicsInCategoryChartItem) list.get(0);
+                barData.setBarWidth(0.8f / di.months.size());
                 barData.setValueFormatter(new LargeValueFormatter() {
                     @Override
                     public String getFormattedValue(float value, Entry entry, int dataSetIndex, ViewPortHandler viewPortHandler) {
-                        BigDecimal d = (BigDecimal) entry.getData();
-                        return super.getFormattedValue(d.floatValue(), entry, dataSetIndex, viewPortHandler);
+//                        ChartItem ci = (ChartItem) entry.getData();
+//                        return super.getFormattedValue(ci.Value.floatValue(), entry, dataSetIndex, viewPortHandler);
+                        return "";
                     }
                 });
 
                 chart.setData(barData);
-                DynamicsInCategoryChartItem di = (DynamicsInCategoryChartItem) list.get(0);
                 if (list.size() > 1) {
-                    chart.groupBars(di.months.get(0).Date.getTime(), 0.1f * f, 0);
+                    chart.groupBars(0, 0.2f, 0);
                 }
-//                chart.getXAxis().setAxisMinimum(di.months.get(0).Date.getTime());
-                chart.getXAxis().setAxisMaximum(di.months.get(di.months.size() - 1).Date.getTime() + f);
+                chart.getXAxis().setAxisMinimum(0);
+                chart.getXAxis().setAxisMaximum(list.size());
                 chart.invalidate(); // refresh
             }
         });
@@ -134,10 +123,24 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                 break;
         }
         final DateFormat finalDateFormat = dateFormat;
-        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
-//        chart.getLegend().setEnabled(false);
+        chart.getXAxis().setValueFormatter((value, axis) -> {
+            List<? extends ChartItem> items = viewModel.getReportItems();
+            int index = (int) value;
+            if (index >= 0 && index < items.size())
+                return items.get(index).Title;
+            return "";
+        });
+        chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
+        chart.getXAxis().setCenterAxisLabels(true);
+        chart.getXAxis().setGranularity(1f);
+        chart.getLegend().setEnabled(true);
         chart.getDescription().setEnabled(false);
         chart.animateX(500);
+
+        MyMarkerView mv = new MyMarkerView(getContext(), R.layout.custom_marker_view);
+        mv.setChartView(chart); // For bounds control
+        chart.setMarker(mv); // Set the marker to the chart
+
         if (getContext() != null) {
             chart.getAxisLeft().setTextColor(getTextColor(getContext()));
             chart.getXAxis().setTextColor(getTextColor(getContext()));

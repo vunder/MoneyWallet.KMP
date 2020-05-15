@@ -50,6 +50,7 @@ public class CustomReportViewModel extends AndroidViewModel {
     private MutableLiveData<String> reportTitleData = new MutableLiveData<>();
     private MutableLiveData<String> totalValueTextData = new MutableLiveData<>();
     private MutableLiveData<ChartItem> selectedChartItemData = new MutableLiveData<>();
+    private List<? extends ChartItem> reportItems;
 
     @Inject
     public CustomReportViewModel(Application application, MoneyWalletDatabase database) {
@@ -105,7 +106,12 @@ public class CustomReportViewModel extends AndroidViewModel {
         return presenter;
     }
 
+    public List<? extends ChartItem> getReportItems() {
+        return this.reportItems;
+    }
+
     protected void setResults(List<? extends ChartItem> results) {
+        this.reportItems = results;
         reportItemsData.postValue(results);
     }
 

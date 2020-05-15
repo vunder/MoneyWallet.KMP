@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.DynamicsInCategoryChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
@@ -180,6 +181,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 item.Date = dates[0];
                 item.Value = sum;
                 item.Title = sdf.format(dates[0]);
+                item.ValueText = currency.amountToText(sum);
                 chartItem.months.add(item);
 
                 dates[0] = date;
@@ -203,6 +205,10 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
                 ReportSettings.Tags
         };
+    }
+
+    ReportDateRange getDefaultDateRange() {
+        return ReportDateRange.Months3;
     }
 
     @Override
