@@ -385,6 +385,9 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "fieldsorder":
                     editor.putString(EXPORT_FIELDS_ORDER, option.getValue());
                     break;
+                case PREFS_VERSION:
+                    editor.putInt(PREFS_VERSION, Integer.parseInt(option.getValue()));
+                    break;
             }
         }
         //Removing review data
@@ -716,6 +719,7 @@ public final class PreferencesHelper {
 
     public static void backupValues(Context context, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao);
 
