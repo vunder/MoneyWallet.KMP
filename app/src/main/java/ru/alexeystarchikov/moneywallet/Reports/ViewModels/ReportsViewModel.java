@@ -45,7 +45,7 @@ public class ReportsViewModel extends AndroidViewModel {
                             activity.getString(R.string.report_net_worth_description)
                     ),
                     new ReportPresenter(
-                            AccountBalanceViewModel.class,
+                            AccountBalanceReportViewModel.class,
                             activity.getString(R.string.report_account_balance),
                             activity.getString(R.string.report_account_balance_description)),
                     new ReportPresenter(

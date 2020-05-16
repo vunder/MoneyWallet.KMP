@@ -40,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportReportViewModel;
@@ -174,7 +174,19 @@ public final class PreferencesHelper {
             SharedPreferences.Editor editor = sharedPreferences.edit();
             editor.apply();
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 3).apply();
+        if (version < 4) {
+            SharedPreferences reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = reportPrefs.edit();
+            for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
+                String className = reportPrefs.getString("Class" + i, "");
+                if (!className.endsWith(".AccountBalanceViewModel")) {
+                    className = className.replace(".AccountBalanceViewModel", ".AccountBalanceReportViewModel");
+                    editor.putString("Class" + i, className);
+                }
+            }
+            editor.apply();
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 4).apply();
     }
 
     public static void readyToRestore(Context context) {
@@ -372,6 +384,9 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "fieldsorder":
                     editor.putString(EXPORT_FIELDS_ORDER, option.getValue());
+                    break;
+                case PREFS_VERSION:
+                    editor.putInt(PREFS_VERSION, Integer.parseInt(option.getValue()));
                     break;
             }
         }
@@ -644,7 +659,7 @@ public final class PreferencesHelper {
     private static String getReportClassName(String className) {
         switch (className) {
             case "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel":
-                return AccountBalanceViewModel.class.getName();
+                return AccountBalanceReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel":
                 return DailyExpensesReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
@@ -667,6 +682,32 @@ public final class PreferencesHelper {
         return null;
     }
 
+    private static String getReportExternalClassName(String reportType) {
+        if (reportType.equals(AccountBalanceReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
+        } else if (reportType.equals(DailyExpensesReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
+        } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
+        } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
+        } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
+        } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
+        } else if (reportType.equals(ProfitAndLossReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
+        } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
+        } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
+        } else if (reportType.equals(TagsReportViewModel.class.getName())) {
+            return "MoneyWallet.Reports.ViewModel.TagsViewModel";
+        } else {
+            return null;
+        }
+    }
+
     public static int getLastUsedAccountId(SharedPreferences preferences, MoneyWalletDatabase db) {
         int accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0);
         if (accountId > 0 && db.getAccountDao().get(accountId) == null) {
@@ -678,6 +719,7 @@ public final class PreferencesHelper {
 
     public static void backupValues(Context context, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao);
 
@@ -916,29 +958,9 @@ public final class PreferencesHelper {
                 String reportType = preferences.getString("Class" + i, "");
                 if (StringUtils.isEmpty(reportType))
                     continue;
-                if (reportType.equals(AccountBalanceViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
-                } else if (reportType.equals(DailyExpensesReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
-                } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
-                } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
-                } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
-                } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
-                } else if (reportType.equals(ProfitAndLossReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
-                } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
-                } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
-                } else if (reportType.equals(TagsReportViewModel.class.getName())) {
-                    reportType = "MoneyWallet.Reports.ViewModel.TagsViewModel";
-                } else {
+                reportType = getReportExternalClassName(reportType);
+                if (StringUtils.isEmpty(reportType))
                     continue;
-                }
                 String configName = preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), "");
                 String description = preferences.getString(String.format(Locale.getDefault(), "Description%d", i), "");
                 String reportName = preferences.getString(String.format(Locale.getDefault(), "Name%d", i), "");
@@ -1250,26 +1272,9 @@ public final class PreferencesHelper {
         SharedPreferences customReportsPrefs = context.getSharedPreferences(PreferencesHelper.CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
         for (int i = 0; i < customReportsPrefs.getInt("Count", 0); ++i) {
             String reportType = customReportsPrefs.getString("Class" + i, "");
-            if (reportType.equals(AccountBalanceViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel";
-            } else if (reportType.equals(DailyExpensesReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
-            } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
-            } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
-            } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
-            } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
-            } else if (reportType.equals(ProfitAndLossReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel";
-            } else if (reportType.equals(ProjectsReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel";
-            } else if (reportType.equals(ReceiversReportViewModel.class.getName())) {
-                reportType = "MoneyWallet.Reports.ViewModel.ReceiversViewModel";
-            }
-
+            reportType = getReportExternalClassName(reportType);
+            if (StringUtils.isEmpty(reportType))
+                continue;
             String customReportContainer = "Report_" + reportType + "_" + customReportsPrefs.getString("ConfigName" + i, "");
             containers.add(customReportContainer);
         }

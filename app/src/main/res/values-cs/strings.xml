@@ -557,7 +557,6 @@
     <string name="report_settings_dates_all_the_time">Veškerý čas</string>
     <string name="report_settings_accounts">Účty</string>
     <string name="report_settings_accounts_all_accounts">Všechny účty</string>
-    <string name="report_settings_single_account">Účet</string>
     <string name="report_settings_categories">Kategorie</string>
     <string name="report_settings_categories_any_category">Některá kategorie</string>
     <string name="report_settings_categories_all_not_empty_category">Některá kategorie, ale ne prázdná</string>

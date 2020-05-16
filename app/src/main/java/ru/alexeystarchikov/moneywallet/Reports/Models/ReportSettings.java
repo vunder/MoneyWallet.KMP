@@ -4,6 +4,7 @@ public enum ReportSettings {
 
     Dates,
     Accounts,
+    @Deprecated
     SingleAccount,
     Categories,
     Projects,
@@ -20,7 +21,8 @@ public enum ReportSettings {
     IncludeSubcategories,
     SplitProjects,
     Tags,
-    AtLeastOneTag;
+    AtLeastOneTag,
+    SeveralAccounts;
 
     public int getInt() {
         return ordinal();

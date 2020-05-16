@@ -29,11 +29,11 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 
-public class ReportViewLineFragment extends ReportViewFragmentBase {
-    private Unbinder unbinder;
-
+public class ReportViewLineFragment extends ReportViewFragmentBase implements ReportLineView {
     @BindView(R.id.line_chart)
     LineChart mLineChart;
+
+    private Unbinder unbinder;
 
     @Nullable
     @Override
@@ -59,10 +59,6 @@ public class ReportViewLineFragment extends ReportViewFragmentBase {
                     entries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
                 }
 
-//                float groupSpace = 0.06f;
-//                float barSpace = 0.02f; // x2 dataset
-//                float barWidth = 0.45f; // x2 dataset
-                // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
                 LineDataSet lineDataSet = new LineDataSet(entries, viewModel.reportTitle().getValue());
                 lineDataSet.setColor(Color.rgb(107, 212, 224));
                 LineData lineData = new LineData(lineDataSet);
@@ -70,13 +66,7 @@ public class ReportViewLineFragment extends ReportViewFragmentBase {
                 if (getContext() != null) {
                     lineData.setValueTextColor(getTextColor(getContext()));
                 }
-                //barData.setBarWidth(barWidth); // set the width of each bar
                 mLineChart.setData(lineData);
-//                if (list.size() > 0) {
-//                    mLineChart.groupBars(list.get(0).Date.getTime(), groupSpace, barSpace); // perform the "explicit" grouping
-//                    mLineChart.getXAxis().setAxisMinimum(list.get(0).Date.getTime());
-//                    mLineChart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Date.getTime() + 1);
-//                }
                 mLineChart.invalidate();
             }
         });
@@ -90,7 +80,6 @@ public class ReportViewLineFragment extends ReportViewFragmentBase {
 
     private void setupLineChart() {
         mLineChart.getAxisRight().setEnabled(false);
-//        mLineChart.getAxisLeft().setValueFormatter((value, axis) -> currency.amountToText(BigDecimal.valueOf(value)));
         mLineChart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
 
         DateFormat dateFormat = null;

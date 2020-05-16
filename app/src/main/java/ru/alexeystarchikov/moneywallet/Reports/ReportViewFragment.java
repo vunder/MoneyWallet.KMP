@@ -34,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportBarView;
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportLineView;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewBarFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewLineFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewListFragment;
@@ -261,7 +263,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
             Fragment fragment = fragmentManager.findFragmentByTag("reportView");
             return (id == R.id.report_view_list && fragment instanceof ReportViewListFragment) ||
-                    (id == R.id.report_view_line && fragment instanceof ReportViewLineFragment) ||
+                    (id == R.id.report_view_line && fragment instanceof ReportLineView) ||
                     (id == R.id.report_view_bar && fragment instanceof ReportBarView) ||
                     (id == R.id.report_view_pie && fragment instanceof ReportViewPieFragment);
         }

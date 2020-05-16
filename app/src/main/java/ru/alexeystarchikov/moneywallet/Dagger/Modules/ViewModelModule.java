@@ -7,7 +7,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.IntoMap;
 import ru.alexeystarchikov.moneywallet.Dagger.ViewModelKey;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportReportViewModel;
@@ -58,8 +58,8 @@ public abstract class ViewModelModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(AccountBalanceViewModel.class)
-    abstract ViewModel bindAccountBalanceReportViewModel(AccountBalanceViewModel viewModel);
+    @ViewModelKey(AccountBalanceReportViewModel.class)
+    abstract ViewModel bindAccountBalanceReportViewModel(AccountBalanceReportViewModel viewModel);
 
     @Binds
     @IntoMap
