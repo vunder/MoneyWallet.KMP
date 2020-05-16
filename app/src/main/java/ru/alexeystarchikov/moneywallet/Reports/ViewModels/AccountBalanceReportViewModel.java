@@ -48,6 +48,22 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
         }
         //Accounts
         int[] accounts = configuration.getAccounts();
+        if (accounts == null) {
+            List<Integer> ids = new ArrayList<>();
+            for (Account account : database.getAccountDao().all()) {
+                if (!account.isOpen())
+                    continue;
+                if (ids.size() >= 3)
+                    break;
+                ids.add(account.getId());
+            }
+            if (!ids.isEmpty()) {
+                accounts = new int[ids.size()];
+                for (int i = 0; i < ids.size(); ++i) {
+                    accounts[i] = ids.get(i);
+                }
+            }
+        }
         if (accounts == null || accounts.length <= 0)
             return;
         //Currency
@@ -202,7 +218,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[]{
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SeveralAccounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
                 ReportSettings.Tags

@@ -206,10 +206,30 @@ public class ReportSettingsFragment extends Fragment {
                     }
                     break;
                 case Accounts:
+                case SeveralAccounts:
                     titleTextView.setText(R.string.report_settings_accounts);
                     int[] accounts = configuration.getAccounts();
+                    if (accounts == null && reportSettings == ReportSettings.SeveralAccounts) {
+                        List<Integer> ids = new ArrayList<>();
+                        for (Account account : database.getAccountDao().all()) {
+                            if (!account.isOpen())
+                                continue;
+                            if (ids.size() >= 3)
+                                break;
+                            ids.add(account.getId());
+                        }
+                        if (!ids.isEmpty()) {
+                            accounts = new int[ids.size()];
+                            for (int i = 0; i < ids.size(); ++i) {
+                                accounts[i] = ids.get(i);
+                            }
+                        }
+                    }
                     if (accounts == null) {
-                        valueTextView.setText(R.string.report_settings_accounts_all_accounts);
+                        if (reportSettings == ReportSettings.Accounts)
+                            valueTextView.setText(R.string.report_settings_accounts_all_accounts);
+                        else
+                            valueTextView.setText("<No accounts>");
                     } else {
                         List<String> names = new ArrayList<>();
                         int i = 0;
@@ -543,6 +563,7 @@ public class ReportSettingsFragment extends Fragment {
                     dialog.show(getActivity().getSupportFragmentManager(), "ReportDateRangeEditDialog");
                     break;
                 case Accounts:
+                case SeveralAccounts:
                     AccountsSelectionDialogFragment
                             .select(getActivity().getSupportFragmentManager())
                             .doOnSuccess(x -> refresh())

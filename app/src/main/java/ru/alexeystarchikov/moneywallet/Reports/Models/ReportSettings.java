@@ -21,7 +21,8 @@ public enum ReportSettings {
     IncludeSubcategories,
     SplitProjects,
     Tags,
-    AtLeastOneTag;
+    AtLeastOneTag,
+    SeveralAccounts;
 
     public int getInt() {
         return ordinal();
