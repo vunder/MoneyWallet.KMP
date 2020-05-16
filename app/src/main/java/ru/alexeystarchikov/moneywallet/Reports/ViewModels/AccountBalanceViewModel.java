@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Account;
 import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.Reports.Models.AccountChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
@@ -45,14 +46,10 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
         } else {
             getAllDateRange(dates);
         }
-        //Account
-        int accountId = configuration.getAccountId();
-        if (accountId <= 0) {
-            Account account = database.getAccountDao().first();
-            if (account == null)
-                return;
-            accountId = account.getId();
-        }
+        //Accounts
+        int[] accounts = configuration.getAccounts();
+        if (accounts == null || accounts.length <= 0)
+            return;
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
@@ -84,106 +81,117 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
                 SQLQueryHelper.getCurrencyRateStatement(),
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
-        BigDecimal sum = BigDecimal.ZERO;
-        Cursor cursor = database.query(
-                String.format(
-                        "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
-                        currencyStatement,
-                        transactionsConditions),
-                new Object[]{accountId, DateTypeConverter.toString(dates[0])}
-        );
-        if (cursor.moveToNext()) {
-            sum = BigDecimal.valueOf(cursor.getDouble(0));
-        }
-        if (hasCategories || hasProjects) {
-            cursor = database.query(
+        List<AccountChartItem> items = new ArrayList<>();
+        for (int accountId : accounts) {
+            Account account = database.getAccountDao().get(accountId);
+            if (account == null)
+                continue;
+
+            AccountChartItem chartItem = new AccountChartItem(accountId, account.getName());
+            BigDecimal sum = BigDecimal.ZERO;
+            Cursor cursor = database.query(
                     String.format(
-                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) %s",
+                            "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
                             currencyStatement,
-                            splitsConditions),
+                            transactionsConditions),
                     new Object[]{accountId, DateTypeConverter.toString(dates[0])}
             );
             if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                sum = BigDecimal.valueOf(cursor.getDouble(0));
             }
-        }
-
-        List<ChartItem> items = new ArrayList<>();
-        double total = dates[1].getTime() - dates[0].getTime();
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.setTime(dates[0]);
-        DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
-        switch (getFrequency()) {
-            case Day:
-            case Week:
-                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
-                break;
-            case Month:
-                sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
-                break;
-            case Year:
-                sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
-                break;
-        }
-        while (dates[0].compareTo(dates[1]) < 0) {
-            switch (getFrequency()) {
-                case Day:
-                    calendar.add(Calendar.DATE, 1);
-                    break;
-                case Week:
-                    calendar.add(Calendar.DATE, 7);
-                    break;
-                case Month:
-                    calendar.add(Calendar.MONTH, 1);
-                    break;
-                case Year:
-                    calendar.add(Calendar.YEAR, 1);
-                    break;
-            }
-            Date date = calendar.getTime();
-            //Transactions
-            cursor = database.query(
-                    String.format(
-                            "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
-                            currencyStatement,
-                            transactionsConditions),
-                    new Object[]{accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
-            );
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-            }
-            //Splits
             if (hasCategories || hasProjects) {
                 cursor = database.query(
                         String.format(
-                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
+                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) %s",
                                 currencyStatement,
                                 splitsConditions),
-                        new Object[]{accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
+                        new Object[]{accountId, DateTypeConverter.toString(dates[0])}
                 );
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
             }
-            //Creating chart item
-            if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                ChartItem item = new ChartItem();
-                item.Date = dates[0];
-                item.Value = sum;
-                item.Title = sdf.format(item.Date);
-                item.ValueText = currency.amountToText(item.Value);
-                items.add(item);
+            cursor.close();
 
-                int index = items.size() - 3;
-                if (index > 0 && items.get(index).Value.compareTo(items.get(index + 1).Value) == 0
-                        && items.get(index + 1).Value.compareTo(items.get(index + 2).Value) == 0) {
-                    items.remove(index);
-                }
+            double total = dates[1].getTime() - dates[0].getTime();
+            Calendar calendar = Calendar.getInstance(Locale.getDefault());
+            calendar.setTime(dates[0]);
+            DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
+            switch (getFrequency()) {
+                case Day:
+                case Week:
+                    sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
+                    break;
+                case Month:
+                    sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
+                    break;
+                case Year:
+                    sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
+                    break;
             }
+            while (dates[0].compareTo(dates[1]) < 0) {
+                switch (getFrequency()) {
+                    case Day:
+                        calendar.add(Calendar.DATE, 1);
+                        break;
+                    case Week:
+                        calendar.add(Calendar.DATE, 7);
+                        break;
+                    case Month:
+                        calendar.add(Calendar.MONTH, 1);
+                        break;
+                    case Year:
+                        calendar.add(Calendar.YEAR, 1);
+                        break;
+                }
+                Date date = calendar.getTime();
+                //Transactions
+                cursor = database.query(
+                        String.format(
+                                "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
+                                currencyStatement,
+                                transactionsConditions),
+                        new Object[]{accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
+                );
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                }
+                cursor.close();
+                //Splits
+                if (hasCategories || hasProjects) {
+                    cursor = database.query(
+                            String.format(
+                                    "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
+                                    currencyStatement,
+                                    splitsConditions),
+                            new Object[]{accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
+                    );
+                    if (cursor.moveToNext()) {
+                        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+                    }
+                    cursor.close();
+                }
+                //Creating chart item
+                if (sum.compareTo(BigDecimal.ZERO) != 0) {
+                    ChartItem item = new ChartItem();
+                    item.Date = dates[0];
+                    item.Value = sum;
+                    item.Title = sdf.format(item.Date);
+                    item.ValueText = currency.amountToText(item.Value);
+                    chartItem.Data.add(item);
 
-            setProgress(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
+                    int index = chartItem.Data.size() - 3;
+                    if (index > 0 && chartItem.Data.get(index).Value.compareTo(chartItem.Data.get(index + 1).Value) == 0
+                            && chartItem.Data.get(index + 1).Value.compareTo(chartItem.Data.get(index + 2).Value) == 0) {
+                        chartItem.Data.remove(index);
+                    }
+                }
 
-            dates[0] = date;
+                setProgress(100 - (int) ((dates[1].getTime() - date.getTime()) / total / accounts.length * 100));
+
+                dates[0] = date;
+            }
+            items.add(chartItem);
         }
         setResults(items);
     }
@@ -191,7 +199,7 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
     @Override
     public ReportSettings[] GetReportSettings() {
         return new ReportSettings[]{
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SingleAccount,
+                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
                 ReportSettings.Tags
@@ -205,11 +213,6 @@ public class AccountBalanceViewModel extends CustomReportViewModel {
 
     @Override
     public boolean hasLineView() {
-        return true;
-    }
-
-    @Override
-    public boolean hasListView() {
         return true;
     }
 }
