@@ -27,10 +27,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
-public class AccountBalanceViewModel extends CustomReportViewModel {
+public class AccountBalanceReportViewModel extends CustomReportViewModel {
 
     @Inject
-    AccountBalanceViewModel(Application application, MoneyWalletDatabase database) {
+    AccountBalanceReportViewModel(Application application, MoneyWalletDatabase database) {
         super(application, database);
     }
 
