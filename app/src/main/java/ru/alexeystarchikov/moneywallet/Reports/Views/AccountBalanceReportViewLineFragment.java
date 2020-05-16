@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.Views;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +13,7 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.LargeValueFormatter;
+import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -56,19 +56,21 @@ public class AccountBalanceReportViewLineFragment extends ReportViewFragmentBase
             Currency currency = viewModel.reportCurrency();
             if (list != null && !list.isEmpty()) {
                 LineData lineData = new LineData();
-                for (ChartItem item : list) {
-                    AccountChartItem accountChartItem = (AccountChartItem) item;
+                int[] colors = ColorTemplate.JOYFUL_COLORS;
+                for (int i = 0; i < list.size(); ++i) {
+                    AccountChartItem accountChartItem = (AccountChartItem) list.get(i);
                     if (accountChartItem.Data.isEmpty())
                         continue;
                     List<Entry> accountEntries = new ArrayList<>();
-                    for (ChartItem i : accountChartItem.Data) {
-                        accountEntries.add(new Entry(i.Date.getTime(), i.Value.floatValue()));
+                    for (ChartItem item : accountChartItem.Data) {
+                        accountEntries.add(new Entry(item.Date.getTime(), item.Value.floatValue()));
                     }
                     LineDataSet accountDataSet = new LineDataSet(accountEntries, accountChartItem.Title);
+                    accountDataSet.setColor(colors[i % colors.length]);
+                    accountDataSet.setCircleColor(colors[i % colors.length]);
                     lineData.addDataSet(accountDataSet);
                 }
 
-//                lineData.
                 lineData.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
                 if (getContext() != null) {
                     lineData.setValueTextColor(getTextColor(getContext()));
