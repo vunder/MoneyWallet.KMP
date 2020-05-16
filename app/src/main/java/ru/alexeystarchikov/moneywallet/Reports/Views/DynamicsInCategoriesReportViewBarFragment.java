@@ -27,7 +27,6 @@ import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.DynamicsInCategoryChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.ReportBarView;
 
 public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmentBase implements ReportBarView {
     private Unbinder unbinder;

@@ -29,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 
-public class ReportViewLineFragment extends ReportViewFragmentBase {
+public class ReportViewLineFragment extends ReportViewFragmentBase implements ReportLineView {
     private Unbinder unbinder;
 
     @BindView(R.id.line_chart)
