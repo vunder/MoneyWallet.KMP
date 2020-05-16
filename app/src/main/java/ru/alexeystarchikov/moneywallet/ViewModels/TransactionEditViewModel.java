@@ -383,6 +383,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         this.tags = tags != null ? tags : new ArrayList<>();
         raiseTags();
+
+        if (mSplits == null)
+            mSplits = new ArrayList<>();
     }
 
     public Transaction asTransaction() {
