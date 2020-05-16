@@ -81,12 +81,28 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
                 SQLQueryHelper.getCurrencyRateStatement(),
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
 
+        DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
+        switch (getFrequency()) {
+            case Day:
+            case Week:
+                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
+                break;
+            case Month:
+                sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
+                break;
+            case Year:
+                sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
+                break;
+        }
+
         List<AccountChartItem> items = new ArrayList<>();
+        Date sd = dates[0];
         for (int accountId : accounts) {
             Account account = database.getAccountDao().get(accountId);
             if (account == null)
                 continue;
 
+            dates[0] = sd;
             AccountChartItem chartItem = new AccountChartItem(accountId, account.getName());
             BigDecimal sum = BigDecimal.ZERO;
             Cursor cursor = database.query(
@@ -116,19 +132,6 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
             double total = dates[1].getTime() - dates[0].getTime();
             Calendar calendar = Calendar.getInstance(Locale.getDefault());
             calendar.setTime(dates[0]);
-            DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
-            switch (getFrequency()) {
-                case Day:
-                case Week:
-                    sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
-                    break;
-                case Month:
-                    sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
-                    break;
-                case Year:
-                    sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
-                    break;
-            }
             while (dates[0].compareTo(dates[1]) < 0) {
                 switch (getFrequency()) {
                     case Day:
