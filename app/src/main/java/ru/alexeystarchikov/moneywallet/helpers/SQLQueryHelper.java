@@ -35,7 +35,7 @@ public class SQLQueryHelper {
             String field /*= "Rate"*/)
     {
         int seconds = TimeZone.getDefault().getRawOffset() / 1000;
-        return String.format(Locale.getDefault(),"SELECT %s FROM (SELECT *, min(abs(strftime('%%s', %s)-strftime('%%s', Date)+(%d))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=%s)", field, date, seconds, currencyId);
+        return String.format(Locale.ENGLISH,"SELECT %s FROM (SELECT *, min(abs(strftime('%%s', %s)-strftime('%%s', Date)+(%d))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=%s)", field, date, seconds, currencyId);
         //return String.Format("SELECT Rate FROM CurrencyRate CR_a WHERE CR_a.ParentCurrencyCurrencyID={0} ORDER BY Date DESC LIMIT 1", currencyId);
         //return String.Format("SELECT Rate FROM CurrencyRate CR_a WHERE abs(strftime('%s', {2})-strftime('%s', Date)+({0}))=(SELECT min(abs(strftime('%s', {2})-strftime('%s', Date)+({0}))) FROM CurrencyRate CR_b WHERE  CR_b.ParentCurrencyCurrencyID=CR_a.ParentCurrencyCurrencyID) AND (CR_a.ParentCurrencyCurrencyID={1})", (int)(TimeZoneInfo.Local.BaseUtcOffset.TotalSeconds), currencyId, date);
     }
