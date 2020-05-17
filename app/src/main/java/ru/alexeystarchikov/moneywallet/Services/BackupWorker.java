@@ -112,7 +112,7 @@ public class BackupWorker extends Worker {
             Response tokenResponse = client.newCall(tokenRequest).execute();
             if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
                 errorNotification(R.string.notifications_backup_error_sign_in_error);
-                CrashesHelper.logError(tokenResponse, "Getting token");
+                CrashesHelper.logError(tokenResponse, "Getting token error");
                 notifyStatus(false, false);
                 return Result.retry();
             }
@@ -121,7 +121,7 @@ public class BackupWorker extends Worker {
         } catch (IOException e) {
             e.printStackTrace();
             errorNotification(R.string.notifications_backup_error_sign_in_request_error);
-            CrashesHelper.logError(e, "Getting token");
+            CrashesHelper.logError(e, "Getting token exception");
             notifyStatus(false, false);
             return Result.retry();
         }
@@ -145,20 +145,20 @@ public class BackupWorker extends Worker {
                     Log.e(TAG, "Session create error:\n" + sessionResponse.body().string());
                 }
                 errorNotification(R.string.notifications_backup_error_session_response_error);
-                CrashesHelper.logError(sessionResponse, "Create session");
+                CrashesHelper.logError(sessionResponse, "Create session error");
                 notifyStatus(false, false);
                 return Result.retry();
             }
         } catch (IOException e) {
             e.printStackTrace();
             errorNotification(R.string.notifications_backup_error_session_request_error);
-            CrashesHelper.logError(e, "Create session");
+            CrashesHelper.logError(e, "Create session exception");
             notifyStatus(false, false);
             return Result.retry();
         }
         if (sessionResponse.body() == null) {
             errorNotification(R.string.notifications_backup_error_session_response_error);
-            CrashesHelper.logError(sessionResponse, "Create session");
+            CrashesHelper.logError(sessionResponse, "Create session body null");
             notifyStatus(false, false);
             return Result.retry();
         }
@@ -186,7 +186,7 @@ public class BackupWorker extends Worker {
                         errorNotification(R.string.notifications_backup_error_no_free_space);
                     } else {
                         errorNotification(R.string.notifications_backup_error_send_part_response_error);
-                        CrashesHelper.logError(partResponse, "Send part error");
+                        CrashesHelper.logError(partResponse, "Send part error error");
                     }
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     notifyStatus(false, false);
