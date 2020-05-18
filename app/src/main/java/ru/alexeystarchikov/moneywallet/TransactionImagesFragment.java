@@ -404,7 +404,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     private void addBitmap(Bitmap bitmap, int rotation) {
-        byte[] bytes = ImageResizeTask.bitmapToPNGByteArray(bitmap);
+        byte[] bytes = ImageResizeTask.bitmapToJPEGByteArray(bitmap);
 
         if (bytes != null) {
             if (bytes.length > IMAGE_RECOMMENDED_SIZE) {
@@ -600,7 +600,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             do {
                 //Reducing by 10% until we'd fix image size limit
                 Bitmap reducedBitmap = reduceSize(bitmap, scale);
-                bytes = bitmapToPNGByteArray(reducedBitmap);
+                bytes = bitmapToJPEGByteArray(reducedBitmap);
                 reducedBitmap.recycle();
                 scale *= 0.9;
             } while (bytes.length > desiredSize);
@@ -629,7 +629,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false);
         }
 
-        static byte[] bitmapToPNGByteArray(Bitmap bitmap) {
+        static byte[] bitmapToJPEGByteArray(Bitmap bitmap) {
             ByteArrayOutputStream stream = new ByteArrayOutputStream();
             bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
             byte[] bytes = stream.toByteArray();
