@@ -136,12 +136,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                         .show();
                 return true;
             case "button_database_restore":
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.setType("*/*");
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 try {
                     activity.startActivityForResult(
-                            Intent.createChooser(intent, ""),
+                            Intent.createChooser(intent, "Select database backup"),
                             FILE_SELECT_CODE);
                 } catch (android.content.ActivityNotFoundException ex) {
                     // Potentially direct the user to the Market with a Dialog
