@@ -97,16 +97,6 @@
         <activity
             android:name=".Preferences.ShortcutEditActivity" />
 
-        <provider
-            android:authorities="${applicationId}"
-            android:name="androidx.core.content.FileProvider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-
         <service android:name=".AccountsWidget.AccountsWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>
