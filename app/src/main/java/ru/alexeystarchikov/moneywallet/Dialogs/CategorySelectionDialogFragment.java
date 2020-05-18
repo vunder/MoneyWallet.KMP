@@ -31,6 +31,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.MergeAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -59,7 +60,8 @@ public class CategorySelectionDialogFragment extends DialogFragment {
 
     private CategorySelectionDialogFragment.CategorySelectionDialogListener categorySelectionDialogListener;
     private RecyclerView recyclerView;
-    private CategorySelectionDialogFragment.CategoryAdapter adapter;
+    private CategoryAdapter adapter;
+    private FrequentCategoryAdapter frequentAdapter;
 
     @Inject
     MoneyWalletDatabase database;
@@ -134,16 +136,18 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     private void setupDialog(View dialogView, Bundle bundle) {
         recyclerView = dialogView.findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new CategorySelectionDialogFragment.CategoryAdapter();
-        recyclerView.setAdapter(adapter);
+        adapter = new CategoryAdapter();
+        frequentAdapter = new FrequentCategoryAdapter();
+        recyclerView.setAdapter(new MergeAdapter(frequentAdapter, adapter));
         if (getContext() != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            List<Category> topFrequentCategories = database.getCategoryDao().getTopFrequentCategories();
+            frequentAdapter.setCategories(topFrequentCategories);
             database
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        List<Category> topFrequentCategories = database.getCategoryDao().getTopFrequentCategories();
-                        adapter.setCategories(categories, topFrequentCategories, "");
+                        adapter.setCategories(categories, "");
                         if (categories != null) {
                             int categoryId = 0;
                             if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -163,7 +167,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                 if (needToScroll)
                                     for (int i = 0; i < categories.size(); ++i) {
                                         if (categories.get(i).getId() == categoryId) {
-                                            recyclerView.scrollToPosition(i);
+                                            recyclerView.smoothScrollToPosition(i + topFrequentCategories.size());
                                             break;
                                         }
                                     }
@@ -187,7 +191,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                     if (accountId > 0) {
                                                         for (int i = 0; i < accounts.size(); ++i) {
                                                             if (accounts.get(i).getId() == accountId) {
-                                                                recyclerView.scrollToPosition(categories.size() + i);
+                                                                recyclerView.smoothScrollToPosition(topFrequentCategories.size() + categories.size() + i);
                                                                 break;
                                                             }
                                                         }
@@ -230,13 +234,18 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void queryCategories(String searchText) {
+        if (StringUtils.isEmpty(searchText)) {
+            List<Category> topFrequentCategories = database.getCategoryDao().getTopFrequentCategories();
+            frequentAdapter.setCategories(topFrequentCategories);
+        } else {
+            frequentAdapter.setCategories(null);
+        }
         if (getContext() != null) {
             database
                     .getCategoryDao()
                     .getAll()
                     .observe(this, categories -> {
-                        List<Category> topFrequentCategories = database.getCategoryDao().getTopFrequentCategories();
-                        adapter.setCategories(categories, topFrequentCategories, searchText);
+                        adapter.setCategories(categories, searchText);
                         if (getArguments() != null && getArguments().getBoolean(ARG_SHOW_ACCOUNTS, false)) {
                             database
                                     .getAccountDao()
@@ -295,10 +304,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         private TextView mNameTextView;
         private TextView mTypeTextView;
         private Category mCategory;
-        private float nameRegular;
-        private float nameBold;
-        private float typeRegular;
-        private float typeBold;
 
         private CategoryHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_simple_category, parent, false));
@@ -306,15 +311,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             itemView.setOnClickListener(this);
             mNameTextView = itemView.findViewById(R.id.category_name);
             mTypeTextView = itemView.findViewById(R.id.category_type);
-
-            nameRegular = mNameTextView.getTextSize() / getResources().getDisplayMetrics().density;
-            nameBold = mNameTextView.getTextSize() / getResources().getDisplayMetrics().density * 1.2f;
-            typeRegular = mTypeTextView.getTextSize() / getResources().getDisplayMetrics().density;
-            typeBold = mTypeTextView.getTextSize() / getResources().getDisplayMetrics().density * 1.2f;
         }
 
-        public void bind(Category category, int level, boolean highlight) {
-            itemView.setActivated(highlight);
+        public void bind(Category category, int level) {
             mCategory = category;
             mNameTextView.setText(String.format("%s%s", new String(new char[level * 5]).replace('\0', ' '), mCategory.getName()));
             if (getContext() != null) {
@@ -326,10 +325,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                     mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_red_light));
                 }
             }
-            mNameTextView.setTextSize(highlight ? nameBold : nameRegular);
-            mNameTextView.setTypeface(highlight ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            mTypeTextView.setTextSize(highlight ? typeBold : typeRegular);
-            mTypeTextView.setTypeface(highlight ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
 
         @Override
@@ -386,7 +381,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         int Level;
         public Account Account;
         public Currency Currency;
-        boolean highlight;
 
         private CategoryItem(Category category, int level, List<Category> subs) {
             this(category, level, subs, null, null);
@@ -406,7 +400,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private class CategoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
         private ArrayList<CategoryItem> mCategories = new ArrayList<>();
 
         private CategoryAdapter() {
@@ -421,7 +414,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             CategoryItem category = mCategories.get(position);
             if (category.Category != null) {
-                ((CategorySelectionDialogFragment.CategoryHolder) holder).bind(category.Category, category.Level, category.highlight);
+                ((CategorySelectionDialogFragment.CategoryHolder) holder).bind(category.Category, category.Level);
             } else if (category.Account != null) {
                 ((CategorySelectionDialogFragment.AccountHolder) holder).bind(category.Account, category.Currency);
             }
@@ -441,7 +434,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             return new CategorySelectionDialogFragment.CategoryHolder(layoutInflater, parent);
         }
 
-        private void setCategories(List<Category> categories, List<Category> topCategories, String filter) {
+        private void setCategories(List<Category> categories, String filter) {
             while (mCategories.size() > 0 && mCategories.get(0).Category != null) {
                 mCategories.remove(0);
             }
@@ -461,12 +454,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             int index = 0;
             if (!filter.isEmpty()) {
                 filter = filter.toLowerCase();
-            } else {
-                for (Category category : topCategories) {
-                    CategoryItem categoryItem = new CategoryItem(category, 0, new ArrayList<>());
-                    categoryItem.highlight = true;
-                    mCategories.add(index++, categoryItem);
-                }
             }
             for (int i = 0; i < result.size(); ++i) {
                 boolean has = categoryHasText(result.get(i), filter, result);
@@ -557,4 +544,78 @@ public class CategorySelectionDialogFragment extends DialogFragment {
         }
     }
 
+    private class TopCategoryHolder extends RecyclerView.ViewHolder
+            implements View.OnClickListener {
+        private TextView mNameTextView;
+        private TextView mTypeTextView;
+        private Category mCategory;
+        private float nameBold;
+        private float typeBold;
+
+        private TopCategoryHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_simple_category, parent, false));
+
+            itemView.setOnClickListener(this);
+            mNameTextView = itemView.findViewById(R.id.category_name);
+            mTypeTextView = itemView.findViewById(R.id.category_type);
+
+            nameBold = mNameTextView.getTextSize() / getResources().getDisplayMetrics().density * 1.2f;
+            typeBold = mTypeTextView.getTextSize() / getResources().getDisplayMetrics().density * 1.2f;
+        }
+
+        public void bind(Category category) {
+            mCategory = category;
+            mNameTextView.setText(mCategory.getName());
+            if (getContext() != null) {
+                if (mCategory.isIncome()) {
+                    mTypeTextView.setText(R.string.category_type_income_short);
+                    mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_green_dark));
+                } else {
+                    mTypeTextView.setText(R.string.category_type_expense_short);
+                    mTypeTextView.setTextColor(getColor(getContext(), android.R.color.holo_red_light));
+                }
+            }
+            mNameTextView.setTextSize(nameBold);
+            mNameTextView.setTypeface(Typeface.DEFAULT_BOLD);
+            mTypeTextView.setTextSize(typeBold);
+            mTypeTextView.setTypeface(Typeface.DEFAULT_BOLD);
+        }
+
+        @Override
+        public void onClick(View view) {
+            setSelectedCategory(mCategory);
+        }
+    }
+
+    private class FrequentCategoryAdapter extends RecyclerView.Adapter<TopCategoryHolder> {
+        private ArrayList<Category> mCategories = new ArrayList<>();
+
+        private FrequentCategoryAdapter() {
+        }
+
+        @Override
+        public int getItemCount() {
+            return mCategories.size();
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull TopCategoryHolder holder, int position) {
+            Category category = mCategories.get(position);
+            holder.bind(category);
+        }
+
+        @NonNull
+        @Override
+        public TopCategoryHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
+            return new TopCategoryHolder(layoutInflater, parent);
+        }
+
+        private void setCategories(List<Category> categories) {
+            mCategories.clear();
+            if (categories != null)
+                mCategories.addAll(categories);
+            notifyDataSetChanged();
+        }
+    }
 }

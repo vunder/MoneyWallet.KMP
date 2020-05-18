@@ -125,7 +125,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
                             if (projectId > 0) {
                                 for (int i = 0; i < list.size(); ++i) {
                                     if (list.get(i).getId() == projectId) {
-                                        mProjectRecyclerView.scrollToPosition(i);
+                                        mProjectRecyclerView.smoothScrollToPosition(i);
                                         break;
                                     }
                                 }
