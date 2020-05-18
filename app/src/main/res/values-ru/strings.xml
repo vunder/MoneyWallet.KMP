@@ -217,6 +217,8 @@
 	<string name="clear_category">Очистить категорию</string>
 	<string name="ReceiverText">Получатель</string>
 	<string name="clear_receiver">Очистить получателя</string>
+	<string name="receiver_distance_meters">%dм</string>
+	<string name="receiver_distance_kilometers">%.1fкм</string>
 	<string name="ProjectText">Проект</string>
 	<string name="clear_project">Сбросить проект</string>
 	<string name="AccountText">Счет</string>

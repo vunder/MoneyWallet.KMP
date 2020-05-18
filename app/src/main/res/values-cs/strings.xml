@@ -150,6 +150,8 @@
     <string name="clear_category">Clear category</string>
     <string name="ReceiverText">Receiver</string>
     <string name="clear_receiver">Clear receiver</string>
+    <string name="receiver_distance_meters">%dm</string>
+    <string name="receiver_distance_kilometers">%.1fkm</string>
     <string name="ProjectText">Project</string>
     <string name="clear_project">Clear project</string>
     <string name="AccountText">Účet</string>

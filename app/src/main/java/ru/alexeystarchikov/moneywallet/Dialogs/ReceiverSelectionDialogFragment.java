@@ -28,7 +28,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -301,9 +300,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             nameTextView.setText(this.receiver.name);
             double d = getDistance(receiver.latitude, receiver.longitude, latitude, longitude);
             if (d < 1200) {
-                distanceTextView.setText(String.format("%sm", String.valueOf((int) d)));
+                distanceTextView.setText(getString(R.string.receiver_distance_meters, d));
             } else {
-                distanceTextView.setText(String.format(Locale.getDefault(), "%.1fKm", d / 1000d));
+                distanceTextView.setText(getString(R.string.receiver_distance_kilometers, d / 1000d));
             }
         }
 
