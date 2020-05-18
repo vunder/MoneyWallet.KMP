@@ -18,7 +18,6 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
@@ -96,7 +95,8 @@ public abstract class TransactionDao {
         List<Object> parameters = new ArrayList<>();
         StringBuilder conditionsBuilder = new StringBuilder("WHERE (`Transaction`.AccountAccountID=?)");
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
-            conditionsBuilder.append(String.format(Locale.getDefault(), " AND (`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
+            conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)");
+            parameters.add(filterMode == TransactionFilterModeEnum.NotConfirmedOnly ? 0 : 1);
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         } else if (filterMode == TransactionFilterModeEnum.Incomes) {
@@ -224,7 +224,8 @@ public abstract class TransactionDao {
         List<Object> parameters = new ArrayList<>();
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
-            conditionsBuilder.append(String.format(Locale.getDefault(), "(`Transaction`.IsConfirmed=%d)", (filterMode == TransactionFilterModeEnum.NotConfirmedOnly) ? 0 : 1));
+            conditionsBuilder.append("(`Transaction`.IsConfirmed=?)");
+            parameters.add(filterMode == TransactionFilterModeEnum.NotConfirmedOnly ? 0 : 1);
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)");
         } else if (filterMode == TransactionFilterModeEnum.Incomes) {
@@ -347,9 +348,6 @@ public abstract class TransactionDao {
 
     @RawQuery(observedEntities = Transaction.class)
     public abstract DataSource.Factory<Integer, Transaction> getTransactions(SupportSQLiteQuery query);
-
-    @RawQuery(observedEntities = Transaction.class)
-    public abstract List<Transaction> getTransactionsList(SupportSQLiteQuery query);
 
     public BigDecimal sumTransactions(Selection<Long> ids) {
         String[] idStrings = new String[ids.size()];
