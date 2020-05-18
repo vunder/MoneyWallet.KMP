@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
@@ -98,8 +99,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
                             .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
                             .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
                             .apply();
-                } else {
-                    FragmentManager fragmentManager = ((AppCompatActivity) activity).getSupportFragmentManager();
+                } else if (activity instanceof FragmentActivity) {
+                    FragmentManager fragmentManager = ((FragmentActivity) activity).getSupportFragmentManager();
                     List<Fragment> fragments = fragmentManager.getFragments();
                     if (fragments.isEmpty()) {
                         PINDialogFragment
