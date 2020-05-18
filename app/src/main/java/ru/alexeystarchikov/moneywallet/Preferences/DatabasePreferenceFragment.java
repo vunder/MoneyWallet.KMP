@@ -29,7 +29,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -40,7 +39,6 @@ import io.reactivex.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.DataExport.CsvDataExporter;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
@@ -51,10 +49,6 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
-    private static final int FILE_SELECT_CODE = 10;
-    private static final int FILE_SAVE_CODE = 11;
-    static final int FILE_EXPORT_CODE = 12;
-
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -83,6 +77,9 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
         super.onDestroy();
     }
+
+    private static final int FILE_SELECT_CODE = 10;
+    private static final int FILE_SAVE_CODE = 11;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -190,15 +187,11 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode == Activity.RESULT_OK && data != null) {
+        if (resultCode == Activity.RESULT_OK) {
             if (requestCode == FILE_SELECT_CODE) {
                 restoreDatabaseFromIntent(data);
             } else if (requestCode == FILE_SAVE_CODE) {
                 backupDatabase(data);
-            } else if (requestCode == FILE_EXPORT_CODE) {
-                Bundle bundle = getArguments();
-                if (bundle != null)
-                    exportCsv(data, bundle);
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -499,53 +492,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             }
         } catch (ExecutionException | InterruptedException ignored) {
             preference.setSummary(null);
-        }
-    }
-
-    private void exportCsv(Intent intent, Bundle parameters) {
-        boolean allAccounts = parameters.getBoolean(DatabaseCsvExportPreferenceDialogFragmentCompat.ALL_ACCOUNTS, false);
-        int accountId = parameters.getInt(DatabaseCsvExportPreferenceDialogFragmentCompat.ACCOUNT_ID, 0);
-        Date startDate = new Date(parameters.getLong(DatabaseCsvExportPreferenceDialogFragmentCompat.START_DATE, 0));
-        Date endDate = new Date(parameters.getLong(DatabaseCsvExportPreferenceDialogFragmentCompat.END_DATE, 0));
-        Uri uri = intent.getData();
-        if (uri != null && getActivity() != null) {
-            OutputStream os = null;
-            boolean exported = false;
-            try {
-                os = getActivity().getContentResolver().openOutputStream(uri);
-                if (os != null) {
-                    try {
-                        CsvDataExporter exporter = new CsvDataExporter(getActivity(), mDatabase);
-                        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-                        calendar.setTime(endDate);
-                        calendar.add(Calendar.DATE, 1);
-                        if (allAccounts)
-                            exporter.exportAllAccounts(startDate, calendar.getTime(), os);
-                        else
-                            exporter.exportSingleAccount(startDate, calendar.getTime(), accountId, os);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        return;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                try {
-                    if (os != null) {
-                        os.close();
-                    }
-                    exported = true;
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-            if (exported) {
-                Toast.makeText(getActivity(),
-                        R.string.prefs_database_export_csv_export_completed,
-                        Toast.LENGTH_LONG
-                ).show();
-            }
         }
     }
 }

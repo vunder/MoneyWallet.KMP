@@ -310,7 +310,6 @@
 	<string name="prefs_database_export_csv_end_date">По</string>
 	<string name="prefs_database_export_csv_select_target_title">Отправить csv файл в…</string>
 	<string name="prefs_database_export_csv_fields_order">Порядок полей</string>
-	<string name="prefs_database_export_csv_export_completed">CSV экспорт успешно завершен</string>
 	<string name="prefs_database_section_other">Другое</string>
 	<string name="prefs_sync_cloud_provider">Провайдер</string>
 	<string name="prefs_sync_settings">Синхронизация платежей</string>
