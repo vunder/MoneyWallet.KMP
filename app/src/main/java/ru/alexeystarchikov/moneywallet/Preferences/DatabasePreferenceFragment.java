@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -22,6 +23,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -36,6 +38,7 @@ import java.util.concurrent.ExecutionException;
 import javax.inject.Inject;
 
 import io.reactivex.disposables.Disposable;
+import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -79,7 +82,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private static final int FILE_SELECT_CODE = 10;
-    private static final int FILE_SAVE_CODE = 11;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -190,8 +192,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         if (resultCode == Activity.RESULT_OK) {
             if (requestCode == FILE_SELECT_CODE) {
                 restoreDatabaseFromIntent(data);
-            } else if (requestCode == FILE_SAVE_CODE) {
-                backupDatabase(data);
             }
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -261,16 +261,47 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private void backupToOtherApp() {
+        Intent shareIntent = new Intent();
+        shareIntent.setAction(Intent.ACTION_SEND);
+        String filename = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite";
+        shareIntent.setType("application/octet-stream");
+
         if (getActivity() == null)
             return;
 
-        Intent shareIntent = new Intent();
-        shareIntent.setAction(Intent.ACTION_CREATE_DOCUMENT);
-        shareIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        shareIntent.setType("application/octet-stream");
-        String filename = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite";
-        shareIntent.putExtra(Intent.EXTRA_TITLE, filename);
-        getActivity().startActivityForResult(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_select_target_title)), FILE_SAVE_CODE);
+        File backupFolder = new File(getActivity().getFilesDir().getPath() + "/backups");
+        if (!backupFolder.exists()) {
+            if (!backupFolder.mkdir()) {
+                return;
+            }
+        } else {
+            File[] files = backupFolder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (!file.delete()) {
+                        Log.e(this.getClass().getSimpleName(), "Not able to delete file " + file.getName());
+                    }
+                }
+            }
+        }
+
+        try {
+            byte[] data = prepareDatabaseBackup();
+            if (data == null || data.length <= 0) {
+                Toast.makeText(getActivity(), "Error while preparing database backup for other app", Toast.LENGTH_LONG).show();
+                return;
+            }
+            FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
+            os.write(data, 0, data.length);
+            os.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+
+        File file = new File(backupFolder, filename);
+        shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), BuildConfig.APPLICATION_ID, file));
+        startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_select_target_title)));
     }
 
     private void restoreDatabaseFromIntent(Intent data) {
@@ -405,50 +436,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 ).show();
 
                 AppHelper.triggerRebirth(getActivity(), MainActivity.class);
-            }
-        }
-    }
-
-    private void backupDatabase(Intent intent) {
-        // Get the Uri of the selected file
-        Uri uri = intent.getData();
-        if (uri != null && getActivity() != null) {
-            OutputStream os = null;
-            boolean backedUp = false;
-            try {
-                mDatabase.close();
-                os = getActivity().getContentResolver().openOutputStream(uri);
-                if (os != null) {
-                    try {
-                        byte[] bytes = prepareDatabaseBackup();
-                        if (bytes == null || bytes.length <= 0) {
-                            Toast.makeText(getActivity(), "Error while preparing database backup for other app", Toast.LENGTH_LONG).show();
-                            return;
-                        }
-                        os.write(bytes, 0, bytes.length);
-                        os.close();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        return;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                try {
-                    if (os != null) {
-                        os.close();
-                    }
-                    backedUp = true;
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-            if (backedUp) {
-                Toast.makeText(getActivity(),
-                        R.string.prefs_backup_backup_success,
-                        Toast.LENGTH_LONG
-                ).show();
             }
         }
     }
