@@ -52,6 +52,8 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
+    private static final int FILE_SELECT_CODE = 10;
+
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
@@ -80,8 +82,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
         super.onDestroy();
     }
-
-    private static final int FILE_SELECT_CODE = 10;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
