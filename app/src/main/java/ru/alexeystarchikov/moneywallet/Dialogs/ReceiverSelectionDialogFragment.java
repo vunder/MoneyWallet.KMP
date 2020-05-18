@@ -283,6 +283,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     private class ClosestReceiverHolder extends RecyclerView.ViewHolder
             implements View.OnClickListener {
+        private static final int KILOMETER_DISTANCE = 1200;
+
         private TextView nameTextView;
         private TextView distanceTextView;
         private ReceiverWithLocation receiver;
@@ -299,8 +301,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             this.receiver = receiver;
             nameTextView.setText(this.receiver.name);
             double d = getDistance(receiver.latitude, receiver.longitude, latitude, longitude);
-            if (d < 1200) {
-                distanceTextView.setText(getString(R.string.receiver_distance_meters, d));
+            if (d < KILOMETER_DISTANCE) {
+                distanceTextView.setText(getString(R.string.receiver_distance_meters, (int) d));
             } else {
                 distanceTextView.setText(getString(R.string.receiver_distance_kilometers, d / 1000d));
             }
