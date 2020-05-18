@@ -94,9 +94,10 @@ public abstract class TransactionDao {
         StringBuilder queryBuilder = new StringBuilder();
         List<Object> parameters = new ArrayList<>();
         StringBuilder conditionsBuilder = new StringBuilder("WHERE (`Transaction`.AccountAccountID=?)");
+        parameters.add(accountId);
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
             conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)");
-            parameters.add(filterMode == TransactionFilterModeEnum.NotConfirmedOnly ? 0 : 1);
+            parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly);
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
         } else if (filterMode == TransactionFilterModeEnum.Incomes) {
@@ -104,7 +105,6 @@ public abstract class TransactionDao {
         } else if (filterMode == TransactionFilterModeEnum.Expenses) {
             conditionsBuilder.append(" AND (`Transaction`.Amount<=0)");
         }
-        parameters.add(accountId);
         if (!StringUtils.isEmpty(filter)) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID");
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID");
@@ -225,7 +225,7 @@ public abstract class TransactionDao {
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
             conditionsBuilder.append("(`Transaction`.IsConfirmed=?)");
-            parameters.add(filterMode == TransactionFilterModeEnum.NotConfirmedOnly ? 0 : 1);
+            parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly);
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)");
         } else if (filterMode == TransactionFilterModeEnum.Incomes) {
