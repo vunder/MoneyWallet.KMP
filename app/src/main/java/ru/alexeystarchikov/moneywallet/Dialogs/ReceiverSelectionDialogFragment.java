@@ -301,7 +301,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             nameTextView.setText(this.receiver.name);
             double d = getDistance(receiver.latitude, receiver.longitude, latitude, longitude);
             if (d < 1200) {
-                distanceTextView.setText(String.format(Locale.getDefault(), "%dm", (int) d));
+                distanceTextView.setText(String.format("%sm", String.valueOf((int) d)));
             } else {
                 distanceTextView.setText(String.format(Locale.getDefault(), "%.1fKm", d / 1000d));
             }

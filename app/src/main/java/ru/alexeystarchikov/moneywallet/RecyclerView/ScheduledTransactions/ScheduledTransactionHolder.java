@@ -70,7 +70,7 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
         );
         int year = DateTimeHelper.getYear(mTransaction.getNextPayDate());
         if (year != DateTimeHelper.getYear()) {
-            mYearTextView.setText(String.format(Locale.getDefault(), "%d", year));
+            mYearTextView.setText(String.valueOf(year));
             mYearTextView.setVisibility(View.VISIBLE);
         } else {
             mYearTextView.setVisibility(View.GONE);

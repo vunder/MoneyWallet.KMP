@@ -38,7 +38,6 @@ import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -373,7 +372,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             if (apply) {
                 String[] ids = new String[mAdapter.mAccounts.size()];
                 for (int i = 0; i < mAdapter.mAccounts.size(); ++i) {
-                    ids[i] = String.format(Locale.getDefault(), "%d", mAdapter.mAccounts.get(i).getId());
+                    ids[i] = String.valueOf(mAdapter.mAccounts.get(i).getId());
                 }
                 if (getContext() != null) {
                     SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
@@ -853,7 +852,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public boolean onMove(@NonNull RecyclerView recyclerView,
                               @NonNull RecyclerView.ViewHolder viewHolder,
                               @NonNull RecyclerView.ViewHolder target) {
-            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getAdapterPosition());
+            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getBindingAdapterPosition());
             return true;
         }
 

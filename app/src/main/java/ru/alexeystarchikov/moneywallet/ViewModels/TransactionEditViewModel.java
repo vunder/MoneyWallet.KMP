@@ -1489,7 +1489,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (numberText != null && !StringUtils.isEmpty(numberText)) {
             try {
                 int number = Integer.parseInt(numberText) + 1;
-                return String.format(Locale.getDefault(), "%d", number);
+                return String.valueOf(number);
             } catch (NumberFormatException ignored) {
             }
         }

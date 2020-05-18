@@ -518,7 +518,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         void bind(@NonNull TransactionImage image, boolean active) {
             Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
             iv.setImageBitmap(bitmap);
-            tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
+            tv.setText(String.format(Locale.getDefault(), "Width=%s Height=%s", String.valueOf(bitmap.getWidth()), String.valueOf(bitmap.getHeight())));
             itemView.setActivated(active);
         }
     }

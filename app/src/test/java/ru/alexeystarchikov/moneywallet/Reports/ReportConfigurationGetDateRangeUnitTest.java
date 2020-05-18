@@ -54,7 +54,7 @@ public class ReportConfigurationGetDateRangeUnitTest {
         Mockito.when(mPreferences.getInt(ArgumentMatchers.contains(ReportConfiguration.DateRangeName), anyInt()))
                 .thenReturn(mInput);
         assertEquals(
-                String.format("for %d should be %s", mInput, mExpected.toString()),
+                String.format("for %s should be %s", String.valueOf(mInput), mExpected.toString()),
                 mExpected,
                 mConfiguration.getDateRange(mExpected));
     }

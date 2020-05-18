@@ -58,7 +58,6 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -485,7 +484,7 @@ public class BudgetFragment extends Fragment {
         } else if (mBudget.getType() == BudgetType.Monthly) {
             dateStart = Math.min(Math.max(1, dateStart), 31);
             dateEnd = Math.min(Math.max(1, dateEnd), 31);
-            dateRangeButton.setText(String.format(Locale.getDefault(), "%d - %d", dateStart, dateEnd));
+            dateRangeButton.setText(String.format( "%s - %s", String.valueOf(dateStart), String.valueOf(dateEnd)));
         } else {//if (mBudget.getType() == BudgetType.Yearly) {
             dateStart = Math.min(Math.max(1, dateStart), 12);
             dateEnd = Math.min(Math.max(1, dateEnd), 12);

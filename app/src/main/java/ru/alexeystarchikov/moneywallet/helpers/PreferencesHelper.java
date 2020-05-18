@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -468,12 +467,12 @@ public final class PreferencesHelper {
                 }
                 if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
                         && !StringUtils.isEmpty(className)) {
-                    prefsEditor.putString(String.format(Locale.getDefault(), "ConfigName%d", index), configName);
+                    prefsEditor.putString(String.format("ConfigName%s", String.valueOf(index)), configName);
                     if (!StringUtils.isEmpty(description)) {
-                        prefsEditor.putString(String.format(Locale.getDefault(), "Description%d", index), description);
+                        prefsEditor.putString(String.format("Description%s", String.valueOf(index)), description);
                     }
-                    prefsEditor.putString(String.format(Locale.getDefault(), "Name%d", index), name);
-                    prefsEditor.putString(String.format(Locale.getDefault(), "Class%d", index), className);
+                    prefsEditor.putString(String.format("Name%s", String.valueOf(index)), name);
+                    prefsEditor.putString(String.format("Class%s", String.valueOf(index)), className);
                     configs.put(configName, className);
                     ++index;
                 }
@@ -961,9 +960,9 @@ public final class PreferencesHelper {
                 reportType = getReportExternalClassName(reportType);
                 if (StringUtils.isEmpty(reportType))
                     continue;
-                String configName = preferences.getString(String.format(Locale.getDefault(), "ConfigName%d", i), "");
-                String description = preferences.getString(String.format(Locale.getDefault(), "Description%d", i), "");
-                String reportName = preferences.getString(String.format(Locale.getDefault(), "Name%d", i), "");
+                String configName = preferences.getString(String.format("ConfigName%s", String.valueOf(i)), "");
+                String description = preferences.getString(String.format("Description%s", String.valueOf(i)), "");
+                String reportName = preferences.getString(String.format("Name%s", String.valueOf(i)), "");
                 builder
                         .append("<ReportInfo>")
                         .append("<ConfigName>")

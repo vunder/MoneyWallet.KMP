@@ -238,7 +238,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 .subscribe(
                         o -> {
                             Log.d("Upload progress", o.toString());
-                            toast.setText(String.format(Locale.getDefault(), "Upload progress: %d%%", o));
+                            toast.setText(String.format("Upload progress: %s%%", String.valueOf(o)));
                             toast.show();
                         },
                         error -> {

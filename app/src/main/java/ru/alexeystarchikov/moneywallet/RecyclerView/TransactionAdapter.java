@@ -269,7 +269,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             binding.transactionIconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(this.transaction.getDate());
             if (year != DateTimeHelper.getYear()) {
-                binding.transactionDateYear.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
+                binding.transactionDateYear.setText(String.valueOf(year));//Integer.toString(year));
                 binding.transactionDateYear.setVisibility(View.VISIBLE);
             } else {
                 binding.transactionDateYear.setVisibility(View.GONE);
@@ -371,7 +371,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             binding.transferIconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
             int year = DateTimeHelper.getYear(this.transaction.getDate());
             if (year != DateTimeHelper.getYear()) {
-                binding.transferDateYear.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
+                binding.transferDateYear.setText(String.valueOf(year));//Integer.toString(year));
                 binding.transferDateYear.setVisibility(View.VISIBLE);
             } else {
                 binding.transferDateYear.setVisibility(View.GONE);

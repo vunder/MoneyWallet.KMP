@@ -69,7 +69,7 @@ public class TransactionHolder extends RecyclerView.ViewHolder {
         binding.transactionIconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
         int year = DateTimeHelper.getYear(transaction.getDate());
         if (year != DateTimeHelper.getYear()) {
-            binding.transactionDateYear.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
+            binding.transactionDateYear.setText(String.valueOf(year));//Integer.toString(year));
             binding.transactionDateYear.setVisibility(View.VISIBLE);
         } else {
             binding.transactionDateYear.setVisibility(View.GONE);

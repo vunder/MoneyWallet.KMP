@@ -65,7 +65,7 @@ public class TransferHolder extends RecyclerView.ViewHolder {
         binding.transferIconConfirm.setVisibility(transaction.isConfirmed() ? View.VISIBLE : View.GONE);
         int year = DateTimeHelper.getYear(transaction.getDate());
         if (year != DateTimeHelper.getYear()) {
-            binding.transferDateYear.setText(String.format(Locale.getDefault(), "%d", year));//Integer.toString(year));
+            binding.transferDateYear.setText(String.valueOf(year));//Integer.toString(year));
             binding.transferDateYear.setVisibility(View.VISIBLE);
         } else {
             binding.transferDateYear.setVisibility(View.GONE);
