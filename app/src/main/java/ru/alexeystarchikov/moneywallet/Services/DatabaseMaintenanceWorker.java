@@ -156,19 +156,19 @@ public class DatabaseMaintenanceWorker extends Worker {
     private void checkTransfers(MoneyWalletDatabase database) {
         SupportSQLiteDatabase db = database.getOpenHelper().getReadableDatabase();
         try (Cursor cursor = db.query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID IS NOT NULL")) {
-            int idColumn = -1;
-            int otherIdColumn = -1;
+            int idColumn;
+            int otherIdColumn;
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("TransactionID");
                 otherIdColumn = cursor.getColumnIndex("OtherTransactionTransactionID");
+                do {
+                    int otherId = cursor.getInt(otherIdColumn);
+                    if (!transactionExists(otherId, db)) {
+                        Transaction transaction = database.getTransactionDao().get(cursor.getInt(idColumn));
+                        notifyWrongTransfer(transaction, database.getCurrencyDao().getForAccount(transaction.getAccountId()));
+                    }
+                } while (cursor.moveToNext());
             }
-            do {
-                int otherId = cursor.getInt(otherIdColumn);
-                if (!transactionExists(otherId, db)) {
-                    Transaction transaction = database.getTransactionDao().get(cursor.getInt(idColumn));
-                    notifyWrongTransfer(transaction, database.getCurrencyDao().getForAccount(transaction.getAccountId()));
-                }
-            } while (cursor.moveToNext());
         }
     }
 
