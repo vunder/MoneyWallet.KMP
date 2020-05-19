@@ -53,10 +53,13 @@ public class DatabaseMaintenanceWorker extends Worker {
         //Creating notification
         createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
-        checkCategoriesFullName(database.getOpenHelper().getWritableDatabase());
-        checkProjectsFullName(database.getOpenHelper().getWritableDatabase());
-        checkSplitsSum(database.getOpenHelper().getWritableDatabase());
+        SupportSQLiteDatabase helper =database.getOpenHelper().getWritableDatabase();
+        checkCategoriesFullName(helper);
+        checkProjectsFullName(helper);
+        checkSplitsSum(helper);
         checkTransfers(database);
+        checkBudgetCategoriesDuplicates(helper);
+        helper.execSQL("VACUUM;");
         database.close();
 
         notifyStatus(false);
@@ -218,5 +221,16 @@ public class DatabaseMaintenanceWorker extends Worker {
                 .putBoolean(IS_PROGRESS, progress)
                 .putBoolean(IS_SUCCESS, true)
                 .apply();
+    }
+
+    private void checkBudgetCategoriesDuplicates(SupportSQLiteDatabase database) {
+        try (Cursor cursor = database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")) {
+            while (cursor.moveToNext()) {
+                int id = cursor.getInt(cursor.getColumnIndex("ID"));
+                int categoryId = cursor.getInt(cursor.getColumnIndex("CategoryCategoryID"));
+                int budgetId = cursor.getInt(cursor.getColumnIndex("ParentBudgetBudgetID"));
+                database.execSQL("DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?", new Object[]{id, categoryId, budgetId});
+            }
+        }
     }
 }
