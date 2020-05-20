@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services.Notifications;
 
 public class SyncNotification {
-    public SyncNotification(boolean active) {
+    SyncNotification(boolean active) {
         this.active = active;
     }
 

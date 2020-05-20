@@ -3,11 +3,18 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.Locale;
+
 import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
 import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class LocationModel implements Parcelable {
+    private static Locale EN_US_LOCALE = new Locale("en", "US");
+    private static NumberFormat EN_US_FORMAT = NumberFormat.getInstance(EN_US_LOCALE);
+
     public String ID;
     public String Latitude;
     public String Longitude;
@@ -21,14 +28,14 @@ public class LocationModel implements Parcelable {
             return null;
         LocationModel model = new LocationModel();
         model.ID = Integer.toString(location.getId());
-        model.Latitude = Double.toString(location.getLatitude());
-        model.Longitude = Double.toString(location.getLongitude());
-        model.Accuracy = Double.toString(location.getAccuracy());
+        model.Latitude = String.format(EN_US_LOCALE, "%f", location.getLatitude());
+        model.Longitude = String.format(EN_US_LOCALE, "%f", location.getLongitude());
+        model.Accuracy = String.format(EN_US_LOCALE, "%f", location.getAccuracy());
         if (location.getAltitude() != null) {
-            model.Altitude = Double.toString(location.getAltitude());
+            model.Altitude = String.format(EN_US_LOCALE, "%f", location.getAltitude());
         }
         if (location.getAltitudeAccuracy() != null) {
-            model.AltitudeAccuracy = Double.toString(location.getAltitudeAccuracy());
+            model.AltitudeAccuracy = String.format(EN_US_LOCALE, "%f", location.getAltitudeAccuracy());
         }
         model.Source = location.getLocationSource().toString();
         return model;
@@ -36,13 +43,13 @@ public class LocationModel implements Parcelable {
 
     public static TransactionLocation toTransactionLocation(LocationModel model) {
         TransactionLocation location = new TransactionLocation();
-        location.setLatitude(Double.parseDouble(model.Latitude));
-        location.setLongitude(Double.parseDouble(model.Longitude));
-        location.setAccuracy(Double.parseDouble(model.Accuracy));
+        location.setLatitude(parseDouble(model.Latitude));
+        location.setLongitude(parseDouble(model.Longitude));
+        location.setAccuracy(parseDouble(model.Accuracy));
         if (!StringUtils.isEmpty(model.Altitude)) {
-            location.setAltitude(Double.parseDouble(model.Altitude));
+            location.setAltitude(parseDouble(model.Altitude));
         }
-        location.setAltitudeAccuracy(Double.parseDouble(model.AltitudeAccuracy));
+        location.setAltitudeAccuracy(parseDouble(model.AltitudeAccuracy));
         location.setLocationSource(LocationSourceEnum.parse(model.Source));
         return location;
     }
@@ -96,5 +103,15 @@ public class LocationModel implements Parcelable {
         }
         parcel.writeString(AltitudeAccuracy);
         parcel.writeString(Source);
+    }
+
+    private static double parseDouble(String value) {
+        try {
+            Number number = EN_US_FORMAT.parse(value);
+            if (number != null)
+                return number.doubleValue();
+        } catch (ParseException ignored) {
+        }
+        return Double.parseDouble(value);
     }
 }
