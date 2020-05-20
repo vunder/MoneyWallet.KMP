@@ -140,7 +140,7 @@ public class XmlGeneratorFactory {
         if (model.Altitude != null) {
             element.appendChild(createElement(dom, "Altitude", model.Altitude));
         }
-        if (model.Altitude != null) {
+        if (model.AltitudeAccuracy != null) {
             element.appendChild(createElement(dom, "AltitudeAccuracy", model.AltitudeAccuracy));
         }
         element.appendChild(createElement(dom, "Source", model.Source));
