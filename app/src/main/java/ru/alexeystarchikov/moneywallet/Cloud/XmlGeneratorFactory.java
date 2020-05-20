@@ -50,12 +50,13 @@ public class XmlGeneratorFactory {
             }
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            Result output = new StreamResult(byteArrayOutputStream);
-            Source input = new DOMSource(dom);
-            transformer.transform(input, output);
+            try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+                Result output = new StreamResult(byteArrayOutputStream);
+                Source input = new DOMSource(dom);
+                transformer.transform(input, output);
 
-            return byteArrayOutputStream.toByteArray();
+                return byteArrayOutputStream.toByteArray();
+            }
         } catch (Exception e) {
             e.printStackTrace();
             return null;
