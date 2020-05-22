@@ -136,7 +136,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                         .show();
                 return true;
             case "button_database_restore":
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.setType("*/*");
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 try {
