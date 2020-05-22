@@ -249,7 +249,7 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
         public boolean onMove(@NonNull RecyclerView recyclerView,
                               @NonNull RecyclerView.ViewHolder viewHolder,
                               @NonNull RecyclerView.ViewHolder target) {
-            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getAdapterPosition());
+            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getBindingAdapterPosition());
             return true;
         }
 
