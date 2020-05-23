@@ -256,7 +256,7 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                     .distinctUntilChanged()
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnNext(text -> {
-                        if (mContactTextView.getAdapter() == null) {
+                        if (mContactTextView != null && mContactTextView.getAdapter() == null) {
                             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
                             boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
                                     == PackageManager.PERMISSION_GRANTED;
