@@ -214,7 +214,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                             int id = getArguments().getInt(ARG_RECEIVER_ID);
                             for (int i = 0; i < list.size(); ++i) {
                                 if (list.get(i).getId() == id) {
-                                    recyclerView.smoothScrollToPosition(i + finalShift);
+                                    recyclerView.scrollToPosition(i + finalShift);
                                     break;
                                 }
                             }

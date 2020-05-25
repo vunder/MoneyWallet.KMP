@@ -167,7 +167,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                 if (needToScroll)
                                     for (int i = 0; i < categories.size(); ++i) {
                                         if (categories.get(i).getId() == categoryId) {
-                                            recyclerView.smoothScrollToPosition(i + topFrequentCategories.size());
+                                            recyclerView.scrollToPosition(i + topFrequentCategories.size());
                                             break;
                                         }
                                     }
@@ -191,7 +191,7 @@ public class CategorySelectionDialogFragment extends DialogFragment {
                                                     if (accountId > 0) {
                                                         for (int i = 0; i < accounts.size(); ++i) {
                                                             if (accounts.get(i).getId() == accountId) {
-                                                                recyclerView.smoothScrollToPosition(topFrequentCategories.size() + categories.size() + i);
+                                                                recyclerView.scrollToPosition(topFrequentCategories.size() + categories.size() + i);
                                                                 break;
                                                             }
                                                         }

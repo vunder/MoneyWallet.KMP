@@ -158,7 +158,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
                             int id = getArguments().getInt(ARG_ACCOUNT_ID);
                             for (int i = 0; i < list.size(); ++i) {
                                 if (list.get(i).getId() == id) {
-                                    mAccountRecyclerView.smoothScrollToPosition(i);
+                                    mAccountRecyclerView.scrollToPosition(i);
                                     break;
                                 }
                             }
