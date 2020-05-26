@@ -146,6 +146,12 @@ public class PINDialogFragment extends DialogFragment implements Pinview.PinView
             else if (getArguments().getBoolean(NEW_PIN))
                 messageTextView.setText(R.string.prefs_security_enter_new_pin);
         }
+
+        if (savedInstanceState != null) {
+            skipDismissLogic = true;
+            dismiss();
+        }
+
         return view;
     }
 
