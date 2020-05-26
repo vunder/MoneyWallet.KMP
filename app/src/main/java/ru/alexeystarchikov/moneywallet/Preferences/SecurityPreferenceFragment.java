@@ -74,6 +74,10 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
         if (key.equals(PreferencesHelper.PASSWORD_PROTECTION)) {
             boolean protection = sharedPreferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false);
             if (protection) {
+                SwitchPreference preference = findPreference(PreferencesHelper.BIOMETRICS_PROTECTION);
+                if (preference != null)
+                    preference.setChecked(false);
+                sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false).apply();
                 if (!sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
                     PINDialogFragment.newPin(true, getActivity().getSupportFragmentManager())
                             .doOnError(x -> {
@@ -97,7 +101,13 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
                     )
                             .doOnSuccess(x -> {
                                 if (x) {
-                                    sharedPreferences.edit().remove(PreferencesHelper.PASSWORD_PIN_VALUE).apply();
+                                    sharedPreferences.edit()
+                                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                                            .putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                                            .apply();
+                                    SwitchPreference preference = findPreference(PreferencesHelper.BIOMETRICS_PROTECTION);
+                                    if (preference != null)
+                                        preference.setChecked(false);
                                 } else {
                                     SwitchPreference sp = this.findPreference(PreferencesHelper.PASSWORD_PROTECTION);
                                     if (sp != null)
