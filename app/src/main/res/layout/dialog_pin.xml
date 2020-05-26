@@ -32,7 +32,8 @@
         app:pinLength="4"
         app:pinHeight="60dp"
         app:pinWidth="60dp"
-        app:textSize="20sp"/>
+        app:textSize="20sp"
+        app:pinBackground="@drawable/pin_input_shape"/>
 
     <ImageView
         android:id="@+id/image"
