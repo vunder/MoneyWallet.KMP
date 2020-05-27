@@ -247,7 +247,8 @@ public class ReviewFragment extends Fragment
             dayIncomeValueAnimator.addUpdateListener(valueAnimator -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator.getAnimatedValue();
-                    dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isNaN(f))
+                        dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             dayIncomeValueAnimator.start();
