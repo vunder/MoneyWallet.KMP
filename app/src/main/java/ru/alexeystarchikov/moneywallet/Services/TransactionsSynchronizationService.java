@@ -26,6 +26,7 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -855,7 +856,9 @@ public class TransactionsSynchronizationService
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<>();
+            ErrorAttachmentLog attachment = ErrorAttachmentLog.attachmentWithText(new String(data, StandardCharsets.UTF_8), "data.xml");
+            Crashes.trackError(e, properties, Collections.singletonList(attachment));
         }
     }
 

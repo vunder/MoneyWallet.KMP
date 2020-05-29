@@ -41,7 +41,6 @@ public class SplitModel implements Parcelable {
 
     public static Split toSplit(SplitModel model, MoneyWalletDatabase db) {
         Split split = new Split();
-        split.setId(Integer.parseInt(model.ID));
         split.setAmount(BigDecimal.valueOf(Double.parseDouble(model.Amount)));
         if (!StringUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
