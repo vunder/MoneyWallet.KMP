@@ -93,12 +93,10 @@ android {
             buildConfigField 'String', "CurrenciesApiKey", '"7f873517430c3a325ca6"'
         }
     }
-    dataBinding {
-        enabled = true
-    }
-    //https://developer.android.com/topic/libraries/view-binding?utm_medium=studio-assistant-stable&utm_source=android-studio-3-6
-    viewBinding {
-        enabled = true
+    buildFeatures {
+        dataBinding = true
+        //https://developer.android.com/topic/libraries/view-binding?utm_medium=studio-assistant-stable&utm_source=android-studio-3-6
+        viewBinding = true
     }
     lintOptions {
         abortOnError false
