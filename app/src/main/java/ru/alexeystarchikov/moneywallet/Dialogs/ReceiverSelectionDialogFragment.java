@@ -53,6 +53,8 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 public class ReceiverSelectionDialogFragment extends DialogFragment {
     private static final String ARG_RECEIVER_ID = ReceiverSelectionDialogFragment.class.getName() + ".RECEIVER_ID";
     private static final String ARG_LOCATE_RECEIVER = ReceiverSelectionDialogFragment.class.getName() + ".LOCATE_RECEIVER";
+    private static final String ARG_LATITUDE = ReceiverSelectionDialogFragment.class.getName() + ".LATITUDE";
+    private static final String ARG_LONGITUDE = ReceiverSelectionDialogFragment.class.getName() + ".LONGITUDE";
 
     @Inject
     MoneyWalletDatabase database;
@@ -81,16 +83,28 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     public ReceiverSelectionDialogFragment() {
     }
 
+    public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver, boolean locateReceiver, Double latitude, Double longitude) {
+        return newInstance(receiver != null ? receiver.getId() : null, locateReceiver, latitude, longitude);
+    }
+
     public static ReceiverSelectionDialogFragment newInstance(@Nullable Receiver receiver, boolean locateReceiver) {
-        return newInstance(receiver != null ? receiver.getId() : null, locateReceiver);
+        return newInstance(receiver, locateReceiver, null, null);
     }
 
     public static ReceiverSelectionDialogFragment newInstance(Integer receiverId, boolean locateReceiver) {
+        return newInstance(receiverId, locateReceiver, null, null);
+    }
+
+    public static ReceiverSelectionDialogFragment newInstance(Integer receiverId, boolean locateReceiver, Double latitude, Double longitude) {
         ReceiverSelectionDialogFragment fragment = new ReceiverSelectionDialogFragment();
         Bundle args = new Bundle();
         if (receiverId != null && receiverId > 0)
             args.putInt(ARG_RECEIVER_ID, receiverId);
         args.putBoolean(ARG_LOCATE_RECEIVER, locateReceiver);
+        if (latitude != null)
+            args.putDouble(ARG_LATITUDE, latitude);
+        if (longitude != null)
+            args.putDouble(ARG_LONGITUDE, longitude);
         fragment.setArguments(args);
         return fragment;
     }
@@ -108,6 +122,10 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                 Bundle arguments = getArguments();
                 if (arguments != null) {
                     locateReceiver = arguments.getBoolean(ARG_LOCATE_RECEIVER, false);
+                    if (arguments.containsKey(ARG_LATITUDE))
+                        latitude = arguments.getDouble(ARG_LATITUDE);
+                    if (arguments.containsKey(ARG_LONGITUDE))
+                        longitude = arguments.getDouble(ARG_LONGITUDE);
                 }
             }
         }
@@ -139,6 +157,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
             locationObserver.observe(this, locationSubject::onNext);
         }
         SearchView searchView = dialogView.findViewById(R.id.search_view);
+        Location initialLocation = new Location("NULL");
+        if (latitude != null && longitude != null) {
+            initialLocation.setProvider("DEF");
+            initialLocation.setLatitude(latitude);
+            initialLocation.setLongitude(longitude);
+        }
         Observable.combineLatest(
                 RxSearchView.queryTextChangeEvents(searchView)
                         .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -147,7 +171,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                         .observeOn(AndroidSchedulers.mainThread())
                         .startWith(""),
                 locationSubject
-                        .startWith(new Location("NULL"))
+                        .startWith(initialLocation)
                         .doOnNext(location -> {
                             boolean hasLocation = !location.getProvider().equals("NULL");
                             latitude = hasLocation ? location.getLatitude() : null;
