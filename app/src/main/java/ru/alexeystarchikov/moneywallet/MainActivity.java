@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentSender;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -15,6 +17,12 @@ import android.view.MenuItem;
 import android.widget.Toast;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.play.core.appupdate.AppUpdateInfo;
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.UpdateAvailability;
+import com.google.android.play.core.tasks.Task;
 import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.Crashes;
 
@@ -54,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotif
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -153,6 +162,7 @@ public class MainActivity extends AppCompatActivity
         }
 
         createDatabaseCheckWorker(this);
+        checkForUpdate(this);
     }
 
     @Override
@@ -426,5 +436,33 @@ public class MainActivity extends AppCompatActivity
                 .build();
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
+    }
+
+    private void checkForUpdate(Activity activity) {
+        AppUpdateManager appUpdateManager = AppUpdateManagerFactory.create(activity);
+
+        Task<AppUpdateInfo> appUpdateInfoTask = appUpdateManager.getAppUpdateInfo();
+
+        appUpdateInfoTask.addOnSuccessListener(appUpdateInfo -> {
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                    && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                if (!activity.isFinishing()) {
+                    try {
+                        startUpdate(appUpdateInfo, activity, appUpdateManager);
+                    } catch (IntentSender.SendIntentException e) {
+                        CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
+                    }
+                }
+            }
+        });
+    }
+
+    private void startUpdate(AppUpdateInfo appUpdateInfo, Activity activity, AppUpdateManager appUpdateManager)
+            throws IntentSender.SendIntentException {
+        appUpdateManager.startUpdateFlowForResult(
+                appUpdateInfo,
+                AppUpdateType.IMMEDIATE,
+                activity,
+                1);
     }
 }
