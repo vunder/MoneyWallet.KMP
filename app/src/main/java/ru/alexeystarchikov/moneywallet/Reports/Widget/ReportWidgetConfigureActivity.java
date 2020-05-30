@@ -40,7 +40,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.reports_recycler_view)
     RecyclerView reportRecyclerView;
-    private ReportsViewModel viewModel;
+
     private int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
 
     @Override
@@ -81,11 +81,12 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_report_widget, menu);
+        menu.findItem(R.id.save).setEnabled(false);
         return super.onCreateOptionsMenu(menu);
     }
 
     private void updateView() {
-        viewModel = new ViewModelProvider(this, viewModelFactory).get(ReportsViewModel.class);
+        ReportsViewModel viewModel = new ViewModelProvider(this, viewModelFactory).get(ReportsViewModel.class);
         ReportAdapter adapter = new ReportAdapter(null);
         viewModel.getReports().observe(this, adapter::setItems);
         StickyLayoutManager layoutManager = new StickyLayoutManager(this, adapter);
@@ -110,17 +111,19 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
 
     private static class ReportItem extends CustomReportItem {
         private ReportPresenter Presenter;
+        public boolean selected;
 
         private ReportItem(ReportPresenter presenter) {
             Presenter = presenter;
         }
     }
 
-    private class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    private static class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private ReportPresenter mPresenter;
         private TextView mName;
         private TextView mDescription;
         private ImageView selectionImageView;
+        private ReportItem reportItem;
 
         private ReportItemHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_report, parent, false));
@@ -131,16 +134,19 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             itemView.setOnClickListener(this);
         }
 
-        private void bind(ReportPresenter presenter) {
-            mPresenter = presenter;
-            mName.setText(presenter.Name);
-            mDescription.setText(presenter.Description);
-            selectionImageView.setVisibility(View.VISIBLE);
+        private void bind(ReportItem reportItem) {
+            this.reportItem = reportItem;
+            mPresenter = reportItem.Presenter;
+            mName.setText(mPresenter.Name);
+            mDescription.setText(mPresenter.Description);
+            selectionImageView.setVisibility(reportItem.selected ? View.VISIBLE : View.GONE);
         }
 
         @Override
         public void onClick(View view) {
-            viewModel.selectReport(mPresenter);
+//            viewModel.selectReport(mPresenter);
+            reportItem.selected = !reportItem.selected;
+            getBindingAdapter().notifyItemChanged(getBindingAdapterPosition());
         }
     }
 
@@ -163,18 +169,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
 
     private class ReportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             implements StickyHeaderHandler {
-
         private List<CustomReportItem> mItems = new ArrayList<>();
-
-        private int mPosition;
-
-        public int getPosition() {
-            return mPosition;
-        }
-
-        public void setPosition(int value) {
-            mPosition = value;
-        }
 
         private ReportAdapter(List<ReportPresenter> reports) {
             if (reports != null) {
@@ -211,6 +206,11 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         }
 
         @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
         public int getItemViewType(int position) {
             CustomReportItem item = mItems.get(position);
             if (item.IsHeader)
@@ -224,7 +224,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             if (item.IsHeader) {
                 ((ReportGroupHolder) holder).bind(((ReportGroup) item).IsCustom);
             } else {
-                ((ReportItemHolder) holder).bind(((ReportItem) item).Presenter);
+                ((ReportItemHolder) holder).bind((ReportItem) item);
             }
         }
 
@@ -232,14 +232,9 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(ReportWidgetConfigureActivity.this);
-            RecyclerView.ViewHolder viewHolder = (viewType == 0)
+            return (viewType == 0)
                     ? new ReportGroupHolder(layoutInflater, parent)
                     : new ReportItemHolder(layoutInflater, parent);
-            viewHolder.itemView.setOnLongClickListener(v -> {
-                setPosition(viewHolder.getBindingAdapterPosition());
-                return false;
-            });
-            return viewHolder;
         }
 
         @Override
