@@ -163,6 +163,8 @@ public class MainActivity extends AppCompatActivity
         }
 
         createDatabaseCheckWorker(this);
+        createRateAppReminder(this);
+        checkForUpdate(this);
     }
 
     @Override
