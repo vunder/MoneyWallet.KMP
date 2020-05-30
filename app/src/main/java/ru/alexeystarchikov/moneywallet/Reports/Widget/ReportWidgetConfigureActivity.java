@@ -118,35 +118,28 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         }
     }
 
-    private static class ReportItemHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        private ReportPresenter mPresenter;
+    private interface Listener {
+        void OnClick(int position);
+    }
+
+    private static class ReportItemHolder extends RecyclerView.ViewHolder {
         private TextView mName;
         private TextView mDescription;
         private ImageView selectionImageView;
-        private ReportItem reportItem;
 
-        private ReportItemHolder(LayoutInflater inflater, ViewGroup parent) {
+        private ReportItemHolder(LayoutInflater inflater, ViewGroup parent, Listener listener) {
             super(inflater.inflate(R.layout.list_item_report, parent, false));
 
             mName = itemView.findViewById(R.id.report_name);
             mDescription = itemView.findViewById(R.id.report_description);
             selectionImageView = itemView.findViewById(R.id.selection_icon);
-            itemView.setOnClickListener(this);
+            itemView.setOnClickListener(v -> listener.OnClick(getBindingAdapterPosition()));
         }
 
-        private void bind(ReportItem reportItem) {
-            this.reportItem = reportItem;
-            mPresenter = reportItem.Presenter;
-            mName.setText(mPresenter.Name);
-            mDescription.setText(mPresenter.Description);
-            selectionImageView.setVisibility(reportItem.selected ? View.VISIBLE : View.GONE);
-        }
-
-        @Override
-        public void onClick(View view) {
-//            viewModel.selectReport(mPresenter);
-            reportItem.selected = !reportItem.selected;
-            getBindingAdapter().notifyItemChanged(getBindingAdapterPosition());
+        private void bind(ReportPresenter presenter, boolean selected) {
+            mName.setText(presenter.Name);
+            mDescription.setText(presenter.Description);
+            selectionImageView.setVisibility(selected ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -224,7 +217,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             if (item.IsHeader) {
                 ((ReportGroupHolder) holder).bind(((ReportGroup) item).IsCustom);
             } else {
-                ((ReportItemHolder) holder).bind((ReportItem) item);
+                ReportItem reportItem = (ReportItem) item;
+                ((ReportItemHolder) holder).bind(reportItem.Presenter, reportItem.selected);
             }
         }
 
@@ -234,7 +228,27 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             LayoutInflater layoutInflater = LayoutInflater.from(ReportWidgetConfigureActivity.this);
             return (viewType == 0)
                     ? new ReportGroupHolder(layoutInflater, parent)
-                    : new ReportItemHolder(layoutInflater, parent);
+                    : new ReportItemHolder(
+                    layoutInflater,
+                    parent,
+                    p -> {
+                        int oldP = -1;
+                        for (CustomReportItem item : mItems) {
+                            if (item instanceof ReportItem && ((ReportItem) item).selected) {
+                                oldP = mItems.indexOf(item);
+                                break;
+                            }
+                        }
+                        if (oldP >= 0) {
+                            ReportItem reportItem = (ReportItem) mItems.get(oldP);
+                            reportItem.selected = false;
+                            notifyItemChanged(oldP);
+                        }
+                        ReportItem reportItem = (ReportItem) mItems.get(p);
+                        reportItem.selected = true;
+                        notifyItemChanged(p);
+                    }
+            );
         }
 
         @Override
