@@ -856,7 +856,9 @@ public class TransactionsSynchronizationService
                 }
             }
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<>();
+            Map<String, String> properties = new HashMap<String, String>() {{
+                put("Source", "receiveTransaction");
+            }};
             ErrorAttachmentLog attachment = ErrorAttachmentLog.attachmentWithText(new String(data, StandardCharsets.UTF_8), "data.xml");
             Crashes.trackError(e, properties, Collections.singletonList(attachment));
         }

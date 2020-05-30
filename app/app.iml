@@ -219,6 +219,7 @@
     <orderEntry type="library" name="Gradle: androidx.annotation:annotation-experimental:1.0.0@aar" level="project" />
     <orderEntry type="library" name="Gradle: de.hdodenhof:circleimageview:3.1.0@aar" level="project" />
     <orderEntry type="library" name="Gradle: com.brandongogetap:stickyheaders:0.5.1@aar" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.android.play:core:1.7.3@aar" level="project" />
     <orderEntry type="library" name="Gradle: com.onedrive.sdk:onedrive-sdk-android:1.3.1@aar" level="project" />
     <orderEntry type="library" name="Gradle: com.microsoft.services.msa:msa-auth:0.8.6@aar" level="project" />
     <orderEntry type="library" name="Gradle: com.github.GoodieBag:Pinview:v1.4@aar" level="project" />
