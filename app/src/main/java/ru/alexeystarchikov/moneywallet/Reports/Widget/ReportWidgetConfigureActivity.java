@@ -206,9 +206,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         @Override
         public int getItemViewType(int position) {
             CustomReportItem item = mItems.get(position);
-            if (item.IsHeader)
-                return 0;
-            return 1;
+            return item.IsHeader ? 0 : 1;
         }
 
         @Override
@@ -231,22 +229,22 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                     : new ReportItemHolder(
                     layoutInflater,
                     parent,
-                    p -> {
-                        int oldP = -1;
+                    position -> {
+                        int oldPosition = -1;
                         for (CustomReportItem item : mItems) {
                             if (item instanceof ReportItem && ((ReportItem) item).selected) {
-                                oldP = mItems.indexOf(item);
+                                oldPosition = mItems.indexOf(item);
                                 break;
                             }
                         }
-                        if (oldP >= 0) {
-                            ReportItem reportItem = (ReportItem) mItems.get(oldP);
+                        if (oldPosition >= 0) {
+                            ReportItem reportItem = (ReportItem) mItems.get(oldPosition);
                             reportItem.selected = false;
-                            notifyItemChanged(oldP);
+                            notifyItemChanged(oldPosition);
                         }
-                        ReportItem reportItem = (ReportItem) mItems.get(p);
+                        ReportItem reportItem = (ReportItem) mItems.get(position);
                         reportItem.selected = true;
-                        notifyItemChanged(p);
+                        notifyItemChanged(position);
                     }
             );
         }
