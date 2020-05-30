@@ -51,6 +51,7 @@ import androidx.work.WorkManager;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import hotchemi.android.rate.AppRate;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
@@ -162,7 +163,6 @@ public class MainActivity extends AppCompatActivity
         }
 
         createDatabaseCheckWorker(this);
-        checkForUpdate(this);
     }
 
     @Override
@@ -436,6 +436,19 @@ public class MainActivity extends AppCompatActivity
                 .build();
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
+    }
+
+    private void createRateAppReminder(Activity activity) {
+        AppRate.with(activity)
+                .setInstallDays(3) // default 10, 0 means install day.
+                .setLaunchTimes(10) // default 10
+                .setRemindInterval(2) // default 1
+                .setShowLaterButton(true) // default true
+                .setDebug(false) // default false
+                .monitor();
+
+        // Show a dialog if meets conditions
+        AppRate.showRateDialogIfMeetsConditions(activity);
     }
 
     private void checkForUpdate(Activity activity) {
