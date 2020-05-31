@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.Widget;
 
 import android.appwidget.AppWidgetManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -25,9 +27,13 @@ import androidx.work.WorkManager;
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
+import com.microsoft.appcenter.crashes.Crashes;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
@@ -37,12 +43,43 @@ import butterknife.ButterKnife;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 
 public class ReportWidgetConfigureActivity extends AppCompatActivity {
+    private static final String PREFS_NAME = ReportWidget.class.getCanonicalName();
+    private static final String CONFIG_PREFIX_KEY = "config_";
+    private static final String CLASS_PREFIX_KEY = "class_";
+
+    public static void save(Context context, int appWidgetId, String config, String className) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
+                .putString(CLASS_PREFIX_KEY + appWidgetId, className)
+                .apply();
+    }
+
+    public static ReportPresenter load(Context context, int appWidgetId) {
+        SharedPreferences preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, "");
+        String className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, "");
+        try {
+            return new ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel.class), "", "", config);
+        } catch (ClassNotFoundException e) {
+            Map<String, String> properties = new HashMap<String, String>() {{
+                put("Source", "load report widget config");
+                put("appWidgetId", String.valueOf(appWidgetId));
+                put("config", config);
+                put("class", className);
+            }};
+            Crashes.trackError(e, properties, Collections.emptyList());
+            return null;
+        }
+    }
+
     @Inject
     ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.reports_recycler_view)
@@ -98,7 +135,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         if (item.getItemId() == R.id.save) {
             ReportPresenter presenter = adapter.getCurrentPresenter();
             if (presenter != null) {
-                launchReportUpdater(appWidgetId, presenter);
+                save(this, appWidgetId, presenter.ConfigName, presenter.ReportType.getName());
+                launchReportUpdater(this, appWidgetId, presenter);
 
                 Intent resultValue = new Intent()
                         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -117,14 +155,30 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     private void updateView() {
         ReportsViewModel viewModel = new ViewModelProvider(this, viewModelFactory).get(ReportsViewModel.class);
         adapter = new ReportAdapter(null);
-        viewModel.getReports().observe(this, adapter::setItems);
+        viewModel.getReports().observe(this, reports -> {
+            adapter.setItems(reports);
+            ReportPresenter presenter = load(this, appWidgetId);
+            if (presenter != null) {
+                for (int i = 0; i < adapter.mItems.size(); ++i) {
+                    if (adapter.mItems.get(i) instanceof ReportItem) {
+                        ReportItem reportItem = (ReportItem) adapter.mItems.get(i);
+                        if (!StringUtils.textChanged(reportItem.Presenter.ConfigName, presenter.ConfigName) &&
+                                reportItem.Presenter.ReportType == presenter.ReportType) {
+                            reportItem.selected = true;
+                            adapter.notifyItemChanged(i);
+                            break;
+                        }
+                    }
+                }
+            }
+        });
         StickyLayoutManager layoutManager = new StickyLayoutManager(this, adapter);
         layoutManager.elevateHeaders(true);
         reportRecyclerView.setLayoutManager(layoutManager);
         reportRecyclerView.setAdapter(adapter);
     }
 
-    private void launchReportUpdater(int widgetId, ReportPresenter presenter) {
+    private void launchReportUpdater(Context context, int widgetId, ReportPresenter presenter) {
         Data inputData = new Data.Builder()
                 .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .putString("name", presenter.Name)
@@ -136,7 +190,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
                 .setInputData(inputData)
                 .build();
-        WorkManager.getInstance(this).enqueue(workRequest);
+        WorkManager.getInstance(context).enqueue(workRequest);
     }
 
     private static class CustomReportItem {
