@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
@@ -19,7 +20,6 @@ import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.jaredrummler.android.colorpicker.ColorPickerDialog;
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener;
@@ -31,6 +31,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
@@ -352,8 +353,12 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_account_balance_widget, menu);
+        return super.onCreateOptionsMenu(menu);
+    }
 
-        menu.findItem(R.id.save).setOnMenuItemClickListener(menuItem -> {
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.save) {
             final Context context = AccountsBalanceWidgetConfigureActivity.this;
 
             List<Integer> ids = new ArrayList<>();
@@ -376,9 +381,7 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
             finish();
 
             return true;
-        });
-
-        menu.findItem(R.id.color).setOnMenuItemClickListener(menuItem -> {
+        } else if (item.getItemId() == R.id.color) {
             int color = loadBackgroundColor(this, mAppWidgetId);
             ColorPickerDialog.newBuilder()
                     .setShowAlphaSlider(true)
@@ -386,8 +389,8 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
                     .show(this);
 
             return true;
-        });
-        return super.onCreateOptionsMenu(menu);
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
