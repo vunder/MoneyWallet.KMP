@@ -16,6 +16,11 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.work.BackoffPolicy;
+import androidx.work.Data;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.brandongogetap.stickyheaders.exposed.StickyHeader;
@@ -23,6 +28,7 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -42,7 +48,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     @BindView(R.id.reports_recycler_view)
     RecyclerView reportRecyclerView;
 
-    private int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private ReportAdapter adapter;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -63,12 +70,12 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         Intent intent = getIntent();
         Bundle extras = intent.getExtras();
         if (extras != null) {
-            mAppWidgetId = extras.getInt(
+            appWidgetId = extras.getInt(
                     AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         }
 
         // If this activity was started with an intent without an app widget ID, finish with an error.
-        if (mAppWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish();
         }
     }
@@ -89,10 +96,18 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.save) {
-            Intent resultValue = new Intent();
-            resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mAppWidgetId);
-            setResult(RESULT_OK, resultValue);
-            finish();
+            ReportPresenter presenter = adapter.getCurrentPresenter();
+            if (presenter != null) {
+                launchReportUpdater(appWidgetId, presenter);
+
+                Intent resultValue = new Intent()
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                        .putExtra("name", presenter.Name)
+                        .putExtra("config", presenter.ConfigName)
+                        .putExtra("class", presenter.ReportType.getName());
+                setResult(RESULT_OK, resultValue);
+                finish();
+            }
 
             return true;
         }
@@ -101,12 +116,27 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
 
     private void updateView() {
         ReportsViewModel viewModel = new ViewModelProvider(this, viewModelFactory).get(ReportsViewModel.class);
-        ReportAdapter adapter = new ReportAdapter(null);
+        adapter = new ReportAdapter(null);
         viewModel.getReports().observe(this, adapter::setItems);
         StickyLayoutManager layoutManager = new StickyLayoutManager(this, adapter);
         layoutManager.elevateHeaders(true);
         reportRecyclerView.setLayoutManager(layoutManager);
         reportRecyclerView.setAdapter(adapter);
+    }
+
+    private void launchReportUpdater(int widgetId, ReportPresenter presenter) {
+        Data inputData = new Data.Builder()
+                .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                .putString("name", presenter.Name)
+                .putString("config", presenter.ConfigName)
+                .putString("class", presenter.ReportType.getName())
+                .build();
+        OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(ReportUpdateWorker.class)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
+                .setInputData(inputData)
+                .build();
+        WorkManager.getInstance(this).enqueue(workRequest);
     }
 
     private static class CustomReportItem {
@@ -184,29 +214,6 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             }
         }
 
-        private void setItems(List<ReportPresenter> reports) {
-            mItems.clear();
-            //Adding custom reports
-            for (ReportPresenter presenter : reports) {
-                if (!StringUtils.isEmpty(presenter.ConfigName)) {
-                    mItems.add(new ReportItem(presenter));
-                }
-            }
-            //Inserting custom header
-            if (mItems.size() > 0) {
-                mItems.add(0, new ReportGroup(true));
-            }
-            //Adding header for standard reports
-            mItems.add(new ReportGroup(false));
-            //Adding standard reports
-            for (ReportPresenter presenter : reports) {
-                if (StringUtils.isEmpty(presenter.ConfigName)) {
-                    mItems.add(new ReportItem(presenter));
-                }
-            }
-            notifyDataSetChanged();
-        }
-
         @Override
         public int getItemCount() {
             return mItems.size();
@@ -266,6 +273,38 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         @Override
         public List<?> getAdapterData() {
             return mItems;
+        }
+
+        private void setItems(List<ReportPresenter> reports) {
+            mItems.clear();
+            //Adding custom reports
+            for (ReportPresenter presenter : reports) {
+                if (!StringUtils.isEmpty(presenter.ConfigName)) {
+                    mItems.add(new ReportItem(presenter));
+                }
+            }
+            //Inserting custom header
+            if (mItems.size() > 0) {
+                mItems.add(0, new ReportGroup(true));
+            }
+            //Adding header for standard reports
+            mItems.add(new ReportGroup(false));
+            //Adding standard reports
+            for (ReportPresenter presenter : reports) {
+                if (StringUtils.isEmpty(presenter.ConfigName)) {
+                    mItems.add(new ReportItem(presenter));
+                }
+            }
+            notifyDataSetChanged();
+        }
+
+        private ReportPresenter getCurrentPresenter() {
+            for (CustomReportItem item : mItems) {
+                if (item instanceof ReportItem && ((ReportItem) item).selected) {
+                    return ((ReportItem) item).Presenter;
+                }
+            }
+            return null;
         }
     }
 }
