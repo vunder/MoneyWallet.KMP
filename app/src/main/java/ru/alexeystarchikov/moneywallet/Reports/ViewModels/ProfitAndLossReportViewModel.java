@@ -33,7 +33,7 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
 
     @Override
     public ReportSettings[] GetReportSettings() {
-        return new ReportSettings[] {
+        return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
@@ -58,8 +58,7 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
-            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-            currency.setPreserveDecimals(preserveDecimals);
+        currency.setPreserveDecimals(preserveDecimals);
 
         StringBuilder transactionsConditions = new StringBuilder();
         applyAccountsFilter(transactionsConditions);
@@ -123,24 +122,24 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
             //Profit
             Cursor cursor = database.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) %s", currencyStatement, transactionsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal psum = BigDecimal.ZERO;
-            if(cursor.moveToNext()) {
+            if (cursor.moveToNext()) {
                 psum = psum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             cursor.close();
             cursor = database.query(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount>0) %s", currencyStatement, splitsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
-            if(cursor.moveToNext()) {
+            if (cursor.moveToNext()) {
                 psum = psum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             cursor.close();
             //Loss
             cursor = database.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) %s", currencyStatement, transactionsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal lsum = BigDecimal.ZERO;
-            if(cursor.moveToNext()) {
+            if (cursor.moveToNext()) {
                 lsum = lsum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             cursor.close();
             cursor = database.query(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount<0) %s", currencyStatement, splitsConditions), new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
-            if(cursor.moveToNext()) {
+            if (cursor.moveToNext()) {
                 lsum = lsum.add(BigDecimal.valueOf(cursor.getDouble(0)));
             }
             //Diff
@@ -157,7 +156,7 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
                 items.add(item);
             }
 
-            setProgress(100 - (int)((dates[1].getTime() - date.getTime()) / total * 100));
+            setProgress(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
 
             dates[0] = date;
         }

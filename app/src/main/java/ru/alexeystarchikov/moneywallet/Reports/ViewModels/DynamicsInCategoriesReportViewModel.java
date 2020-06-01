@@ -68,7 +68,6 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
-        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         currency.setPreserveDecimals(preserveDecimals);
 
         String currencyStatement = currency.isMain()

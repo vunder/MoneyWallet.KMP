@@ -280,7 +280,6 @@ public class CustomReportViewModel extends AndroidViewModel {
 
     public Currency reportCurrency() {
         int currencyId = configuration.getCurrencyId();
-        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         Currency currency = (currencyId > 0)
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
