@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
 import android.database.Cursor;
 
-import androidx.preference.PreferenceManager;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
@@ -20,14 +18,13 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ReceiversReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    ReceiversReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    ReceiversReportViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override
@@ -71,7 +68,6 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
-        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         currency.setPreserveDecimals(preserveDecimals);
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ReceiverReceiverID=?");

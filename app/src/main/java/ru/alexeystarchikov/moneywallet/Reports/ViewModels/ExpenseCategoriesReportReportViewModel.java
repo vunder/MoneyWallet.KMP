@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
-
 import java.util.List;
 
 import javax.inject.Inject;
@@ -13,8 +11,8 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 public class ExpenseCategoriesReportReportViewModel extends CategoriesReportReportBase {
 
     @Inject
-    ExpenseCategoriesReportReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    ExpenseCategoriesReportReportViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override

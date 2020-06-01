@@ -3,12 +3,10 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.preference.PreferenceManager;
+import androidx.lifecycle.ViewModel;
 
-import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
@@ -33,9 +31,8 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class CustomReportViewModel extends AndroidViewModel {
+public class CustomReportViewModel extends ViewModel {
 
     static final int MAX_PARENT_LEVEL = 128;
 
@@ -44,6 +41,7 @@ public class CustomReportViewModel extends AndroidViewModel {
 
     protected ReportConfiguration configuration;
     protected MoneyWalletDatabase database;
+    protected boolean preserveDecimals;
 
     private ReportPresenter presenter;
 
@@ -53,17 +51,17 @@ public class CustomReportViewModel extends AndroidViewModel {
     private List<? extends ChartItem> reportItems;
 
     @Inject
-    public CustomReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application);
+    public CustomReportViewModel(MoneyWalletDatabase database) {
         this.database = database;
     }
 
-    public void setPresenter(ReportPresenter presenter, Activity activity) {
-        setPresenter(presenter, activity, false);
+    public void setPresenter(ReportPresenter presenter, Activity activity, boolean preserveDecimals) {
+        setPresenter(presenter, activity, false, preserveDecimals);
     }
 
-    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate) {
+    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate, boolean preserveDecimals) {
         this.presenter = presenter;
+        this.preserveDecimals = preserveDecimals;
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
@@ -278,7 +276,6 @@ public class CustomReportViewModel extends AndroidViewModel {
 
     public Currency reportCurrency() {
         int currencyId = configuration.getCurrencyId();
-        boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         Currency currency = (currencyId > 0)
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
@@ -293,7 +290,7 @@ public class CustomReportViewModel extends AndroidViewModel {
     public void saveNewReport(Context context, ReportPresenter presenter) {
         this.presenter = presenter;
         saveCurrentConfiguration(context);
-        setPresenter(presenter, context, true);
+        setPresenter(presenter, context, true, preserveDecimals);
     }
 
     public void saveCurrentConfiguration(Context context) {

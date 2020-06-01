@@ -7,6 +7,7 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 
 import javax.inject.Inject;
 
@@ -15,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
@@ -36,7 +38,8 @@ public class ReportViewFragmentBase extends Fragment {
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
                 viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
-                viewModel.setPresenter(presenter, getActivity());
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                viewModel.setPresenter(presenter, getActivity(), preserveDecimals);
             }
             if (viewModel == null) {
                 getActivity().onBackPressed();

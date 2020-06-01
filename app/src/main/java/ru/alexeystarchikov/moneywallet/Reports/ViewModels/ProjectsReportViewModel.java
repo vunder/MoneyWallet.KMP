@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
 import android.database.Cursor;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
@@ -31,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ProjectsReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
@@ -39,8 +36,8 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     protected static final String TAG = ProjectsReportViewModel.class.getSimpleName();
 
     @Inject
-    ProjectsReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    ProjectsReportViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override
@@ -85,8 +82,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         Currency currency = currencyId > -1
                 ? database.getCurrencyDao().get(currencyId)
                 : database.getCurrencyDao().getMainCurrency();
-            boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-            currency.setPreserveDecimals(preserveDecimals);
+        currency.setPreserveDecimals(preserveDecimals);
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ProjectProjectID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");

@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
@@ -42,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class TagsSelectionDialogFragment extends DialogFragment {
     private static final String CAN_HAS_NO_TAGS = "CAN_HAS_NO_TAGS";
@@ -90,7 +92,8 @@ public class TagsSelectionDialogFragment extends DialogFragment {
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
                 viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
-                viewModel.setPresenter(presenter, getActivity());
+                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+                viewModel.setPresenter(presenter, getActivity(), preserveDecimals);
                 withoutTags = viewModel.getConfiguration().withoutTags();
             }
         }

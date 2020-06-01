@@ -42,7 +42,9 @@ public class LocationModel implements Parcelable {
         if (!StringUtils.isEmpty(model.Altitude)) {
             location.setAltitude(Double.parseDouble(model.Altitude));
         }
-        location.setAltitudeAccuracy(Double.parseDouble(model.AltitudeAccuracy));
+        if (!StringUtils.isEmpty(model.AltitudeAccuracy)) {
+            location.setAltitudeAccuracy(Double.parseDouble(model.AltitudeAccuracy));
+        }
         location.setLocationSource(LocationSourceEnum.parse(model.Source));
         return location;
     }
