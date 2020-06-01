@@ -44,6 +44,7 @@ public class CustomReportViewModel extends AndroidViewModel {
 
     protected ReportConfiguration configuration;
     protected MoneyWalletDatabase database;
+    protected boolean preserveDecimals;
 
     private ReportPresenter presenter;
 
@@ -58,12 +59,13 @@ public class CustomReportViewModel extends AndroidViewModel {
         this.database = database;
     }
 
-    public void setPresenter(ReportPresenter presenter, Activity activity) {
-        setPresenter(presenter, activity, false);
+    public void setPresenter(ReportPresenter presenter, Activity activity, boolean preserveDecimals) {
+        setPresenter(presenter, activity, false, preserveDecimals);
     }
 
-    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate) {
+    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate, boolean preserveDecimals) {
         this.presenter = presenter;
+        this.preserveDecimals = preserveDecimals;
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
@@ -293,7 +295,7 @@ public class CustomReportViewModel extends AndroidViewModel {
     public void saveNewReport(Context context, ReportPresenter presenter) {
         this.presenter = presenter;
         saveCurrentConfiguration(context);
-        setPresenter(presenter, context, true);
+        setPresenter(presenter, context, true, preserveDecimals);
     }
 
     public void saveCurrentConfiguration(Context context) {
