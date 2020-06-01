@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
 import android.database.Cursor;
 
-import androidx.preference.PreferenceManager;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
@@ -20,13 +18,12 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Models.Tag;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class TagsReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
     @Inject
-    TagsReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    TagsReportViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override

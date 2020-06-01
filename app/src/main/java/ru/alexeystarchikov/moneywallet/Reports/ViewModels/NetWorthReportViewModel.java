@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
 import android.database.Cursor;
-
-import androidx.preference.PreferenceManager;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -22,14 +19,13 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class NetWorthReportViewModel extends CustomReportViewModel {
 
     @Inject
-    NetWorthReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    NetWorthReportViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override

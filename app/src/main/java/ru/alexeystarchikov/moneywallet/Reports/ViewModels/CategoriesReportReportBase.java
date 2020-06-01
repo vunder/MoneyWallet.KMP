@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
 import android.database.Cursor;
 
 import java.math.BigDecimal;
@@ -12,7 +11,6 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-import androidx.preference.PreferenceManager;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
@@ -24,14 +22,13 @@ import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class CategoriesReportReportBase extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    CategoriesReportReportBase(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    CategoriesReportReportBase(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override

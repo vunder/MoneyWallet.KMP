@@ -3,12 +3,10 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.preference.PreferenceManager;
+import androidx.lifecycle.ViewModel;
 
-import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.AsyncTask;
@@ -33,9 +31,8 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class CustomReportViewModel extends AndroidViewModel {
+public class CustomReportViewModel extends ViewModel {
 
     static final int MAX_PARENT_LEVEL = 128;
 
@@ -54,8 +51,7 @@ public class CustomReportViewModel extends AndroidViewModel {
     private List<? extends ChartItem> reportItems;
 
     @Inject
-    public CustomReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application);
+    public CustomReportViewModel(MoneyWalletDatabase database) {
         this.database = database;
     }
 

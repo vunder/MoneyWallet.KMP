@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
-import android.app.Application;
 import android.database.Cursor;
-
-import androidx.preference.PreferenceManager;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -21,14 +18,13 @@ import ru.alexeystarchikov.moneywallet.Models.Currency;
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class ProfitAndLossReportViewModel extends CustomReportViewModel {
 
     @Inject
-    ProfitAndLossReportViewModel(Application application, MoneyWalletDatabase database) {
-        super(application, database);
+    ProfitAndLossReportViewModel(MoneyWalletDatabase database) {
+        super(database);
     }
 
     @Override
