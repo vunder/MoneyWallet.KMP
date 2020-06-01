@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -33,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class NewCustomReportDialogFragment extends DialogFragment {
     public static Maybe<ReportPresenter> createCustomReport(FragmentManager fragmentManager) {
@@ -84,8 +82,7 @@ public class NewCustomReportDialogFragment extends DialogFragment {
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
                 viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
-                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-                viewModel.setPresenter(presenter, getActivity(), preserveDecimals);
+                viewModel.setPresenter(presenter, getActivity());
             }
         }
     }

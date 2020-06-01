@@ -23,7 +23,6 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -42,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewLineFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewListFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewPieFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewTransactionsFragment;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class ReportViewFragment extends Fragment implements OnBackPressed {
 
@@ -80,8 +78,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
                 viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
-                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-                viewModel.setPresenter(presenter, getActivity(), preserveDecimals);
+                viewModel.setPresenter(presenter, getActivity());
             }
             if (viewModel == null) {
                 getActivity().onBackPressed();
