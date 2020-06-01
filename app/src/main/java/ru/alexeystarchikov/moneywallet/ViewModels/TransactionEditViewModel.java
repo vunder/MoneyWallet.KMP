@@ -813,7 +813,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     }
                 }
                 if (!found) {
-                    mSplitsToEdit.add(updatedSplit);
+                    mSplitsToEdit.add(sourceSplit);
                 }
             }
             raiseSplits();
