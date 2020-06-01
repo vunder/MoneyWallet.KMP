@@ -17,7 +17,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionTracker;
 import androidx.recyclerview.selection.StorageStrategy;
@@ -43,7 +42,6 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountsSelectionDialogFragment extends DialogFragment {
     public static Maybe<Object> select(FragmentManager fragmentManager) {
@@ -100,8 +98,7 @@ public class AccountsSelectionDialogFragment extends DialogFragment {
             ReportPresenter presenter = reportsViewModel.getSelectedReport().getValue();
             if (presenter != null) {
                 viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(presenter.ReportType);
-                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-                viewModel.setPresenter(presenter, getActivity(), preserveDecimals);
+                viewModel.setPresenter(presenter, getActivity());
             }
         }
     }

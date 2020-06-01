@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import androidx.preference.PreferenceManager;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CustomReportViewModel extends ViewModel {
 
@@ -55,13 +56,13 @@ public class CustomReportViewModel extends ViewModel {
         this.database = database;
     }
 
-    public void setPresenter(ReportPresenter presenter, Activity activity, boolean preserveDecimals) {
-        setPresenter(presenter, activity, false, preserveDecimals);
+    public void setPresenter(ReportPresenter presenter, Context context) {
+        setPresenter(presenter, context, false);
     }
 
-    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate, boolean preserveDecimals) {
+    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate) {
         this.presenter = presenter;
-        this.preserveDecimals = preserveDecimals;
+        this.preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
@@ -290,7 +291,7 @@ public class CustomReportViewModel extends ViewModel {
     public void saveNewReport(Context context, ReportPresenter presenter) {
         this.presenter = presenter;
         saveCurrentConfiguration(context);
-        setPresenter(presenter, context, true, preserveDecimals);
+        setPresenter(presenter, context, true);
     }
 
     public void saveCurrentConfiguration(Context context) {
