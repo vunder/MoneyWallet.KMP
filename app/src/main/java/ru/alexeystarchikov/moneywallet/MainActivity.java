@@ -63,7 +63,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotif
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
@@ -463,21 +462,16 @@ public class MainActivity extends AppCompatActivity
                     && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
                 if (!activity.isFinishing()) {
                     try {
-                        startUpdate(appUpdateInfo, activity, appUpdateManager);
+                        appUpdateManager.startUpdateFlowForResult(
+                                appUpdateInfo,
+                                AppUpdateType.FLEXIBLE,
+                                activity,
+                                1);
                     } catch (IntentSender.SendIntentException e) {
-                        CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
+//                        CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
                     }
                 }
             }
         });
-    }
-
-    private void startUpdate(AppUpdateInfo appUpdateInfo, Activity activity, AppUpdateManager appUpdateManager)
-            throws IntentSender.SendIntentException {
-        appUpdateManager.startUpdateFlowForResult(
-                appUpdateInfo,
-                AppUpdateType.IMMEDIATE,
-                activity,
-                1);
     }
 }

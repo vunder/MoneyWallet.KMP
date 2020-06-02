@@ -427,6 +427,8 @@ public class TransactionsSynchronizationService
                                                     oldModel.Category,
                                                     oldModel.Project
                                             );
+                                            if (oldTransaction == null)
+                                                return;
                                             TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
                                             accountToUpdate.add(oldTransaction.getAccountId());
                                             Date date = DateTypeConverter.toDate(newModel.Date);
@@ -728,11 +730,11 @@ public class TransactionsSynchronizationService
                                                     model.Category,
                                                     model.Project
                                             );
+                                            if (transaction == null)
+                                                return;
                                             List<Integer> accountToUpdate = new ArrayList<>();
                                             TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                            if (transaction != null) {
-                                                accountToUpdate.add(transaction.getAccountId());
-                                            }
+                                            accountToUpdate.add(transaction.getAccountId());
                                             if (model.OtherTransaction != null) {
                                                 transaction = mDatabase.getTransactionDao().find(
                                                         model.OtherTransaction.Date,
