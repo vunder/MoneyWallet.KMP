@@ -44,7 +44,7 @@ public class ReportUpdateWorker extends Worker {
         Data inputData = getInputData();
 
         int widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
-//        String name = inputData.getString("name");
+        String name = inputData.getString("name");
         String className = inputData.getString("class");
         String config = inputData.getString("config");
         if (StringUtils.isEmpty(className))
@@ -76,11 +76,12 @@ public class ReportUpdateWorker extends Worker {
 
         Bitmap bitmap = null;
         try {
-            int width = 100;
-            int height = 100;
-            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            int imageWidth = inputData.getInt("width", 100);
+            int imageHeight = inputData.getInt("height", 100);
+            int barWidth = imageWidth / chartItems.size();
+            imageWidth = barWidth * chartItems.size();
+            bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
-            int barWidth = width / chartItems.size();
             BigDecimal maxValue = chartItems.get(0).Value;
             for (int i = 1; i < chartItems.size(); ++i) {
                 maxValue = maxValue.max(chartItems.get(i).Value);
@@ -96,8 +97,8 @@ public class ReportUpdateWorker extends Worker {
             for (int i = 0; i < chartItems.size(); ++i) {
                 int l = i * barWidth;
                 int r = (i + 1) * barWidth;
-                canvas.drawRect(l + 1, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), fillPaint);
-                canvas.drawRect(l, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), strokePaint);
+                canvas.drawRect(l, imageHeight, r, imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue(), fillPaint);
+                canvas.drawRect(l, imageHeight, r, imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue(), strokePaint);
             }
 
             File file = new File(getApplicationContext().getFilesDir(), widgetId + ".png");

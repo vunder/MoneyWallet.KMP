@@ -49,6 +49,8 @@ public class ReportWidget extends AppWidgetProvider {
 
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+        ReportWidgetConfigureActivity.save(context, appWidgetId, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
+        ReportWidgetConfigureActivity.launchReportUpdater(context, appWidgetId);
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
     }
 
@@ -58,6 +60,7 @@ public class ReportWidget extends AppWidgetProvider {
 
         ReportPresenter reportPresenter = ReportWidgetConfigureActivity.load(context, appWidgetId);
         if (reportPresenter != null) {
+            rv.setTextViewText(R.id.report_widget_title, reportPresenter.Name);
             File file = new File(context.getFilesDir(), appWidgetId + ".png");
             if (file.exists()) {
                 Bitmap bitmap = BitmapFactory.decodeFile(file.getPath());

@@ -53,6 +53,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     private static final String CONFIG_PREFIX_KEY = "config_";
     private static final String CLASS_PREFIX_KEY = "class_";
     private static final String NAME_PREFIX_KEY = "name_";
+    private static final String WIDTH_PREFIX_KEY = "width_";
+    private static final String HEIGHT_PREFIX_KEY = "height_";
 
     public static void save(Context context, int appWidgetId, String config, String className, String name) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -60,6 +62,14 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
                 .putString(CLASS_PREFIX_KEY + appWidgetId, className)
                 .putString(NAME_PREFIX_KEY + appWidgetId, name)
+                .apply();
+    }
+
+    public static void save(Context context, int appWidgetId, int width, int height) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(WIDTH_PREFIX_KEY + appWidgetId, width)
+                .putInt(HEIGHT_PREFIX_KEY + appWidgetId, height)
                 .apply();
     }
 
@@ -152,13 +162,10 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             ReportPresenter presenter = adapter.getCurrentPresenter();
             if (presenter != null) {
                 save(this, appWidgetId, presenter.ConfigName, presenter.ReportType.getName(), presenter.Name);
-                launchReportUpdater(this, appWidgetId, presenter);
+                launchReportUpdater(this, appWidgetId);
 
                 Intent resultValue = new Intent()
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                        .putExtra("name", presenter.Name)
-                        .putExtra("config", presenter.ConfigName)
-                        .putExtra("class", presenter.ReportType.getName());
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
                 setResult(RESULT_OK, resultValue);
                 finish();
             }
@@ -194,12 +201,18 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         reportRecyclerView.setAdapter(adapter);
     }
 
-    private void launchReportUpdater(Context context, int widgetId, ReportPresenter presenter) {
+    public static void launchReportUpdater(Context context, int widgetId) {
+        SharedPreferences sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) ||!sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId))
+            return;
+
         Data inputData = new Data.Builder()
                 .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                .putString("name", presenter.Name)
-                .putString("config", presenter.ConfigName)
-                .putString("class", presenter.ReportType.getName())
+                .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
+                .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
+                .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
+                .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
+                .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
                 .build();
         OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(ReportUpdateWorker.class)
                 .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)

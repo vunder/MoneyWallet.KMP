@@ -7,7 +7,24 @@
         android:id="@+id/report_widget_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/report_widget_preview"/>
+        android:src="@drawable/report_widget_preview"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentEnd="true"
+        android:layout_above="@id/report_widget_title"/>
+
+    <TextView
+        android:id="@+id/report_widget_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentEnd="true"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="?android:attr/textColorPrimaryInverse"
+        android:textSize="12sp"/>
 
     <ImageView
         android:id="@+id/report_widget_configure"
