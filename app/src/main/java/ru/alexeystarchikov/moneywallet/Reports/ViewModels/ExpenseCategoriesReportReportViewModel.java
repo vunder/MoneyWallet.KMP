@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 public class ExpenseCategoriesReportReportViewModel extends CategoriesReportReportBase {
 
     @Inject
-    ExpenseCategoriesReportReportViewModel(MoneyWalletDatabase database) {
+    public ExpenseCategoriesReportReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

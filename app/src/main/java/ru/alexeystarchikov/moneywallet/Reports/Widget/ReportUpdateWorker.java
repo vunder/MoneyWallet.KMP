@@ -2,14 +2,32 @@ package ru.alexeystarchikov.moneywallet.Reports.Widget;
 
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
-import android.util.Log;
-import android.widget.Toast;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.List;
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
+import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 
 public class ReportUpdateWorker extends Worker {
@@ -24,13 +42,85 @@ public class ReportUpdateWorker extends Worker {
     @Override
     public Result doWork() {
         Data inputData = getInputData();
-        Log.d(
-                "ReportUpdateWorker",
-                "id=" + inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0) +
-                        "\nname=" + inputData.getString("name") +
-                        "\nconfig=" + inputData.getString("config") +
-                        "\nclass=" + inputData.getString("class")
-        );
+
+        int widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
+//        String name = inputData.getString("name");
+        String className = inputData.getString("class");
+        String config = inputData.getString("config");
+        if (StringUtils.isEmpty(className))
+            return Result.failure();
+
+        List<? extends ChartItem> chartItems;
+        Class<? extends CustomReportViewModel> clazz;
+        try {
+            clazz = Class.forName(className).asSubclass(CustomReportViewModel.class);
+        } catch (ClassNotFoundException e) {
+            return Result.failure();
+        }
+        MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
+        try {
+            Constructor<? extends CustomReportViewModel> ctor = clazz.getConstructor(MoneyWalletDatabase.class);
+            CustomReportViewModel vm = ctor.newInstance(database);
+            ReportPresenter reportPresenter = new ReportPresenter(clazz, "", "", config);
+            vm.setPresenter(reportPresenter, getApplicationContext());
+            vm.updateInternal();
+            chartItems = vm.getReportItems();
+        } catch (IllegalAccessException | InstantiationException | InvocationTargetException | NoSuchMethodException e) {
+            return Result.failure();
+        } finally {
+            database.close();
+        }
+
+        if (chartItems == null || chartItems.isEmpty())
+            return Result.failure();
+
+        Bitmap bitmap = null;
+        try {
+            int width = 100;
+            int height = 100;
+            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            int barWidth = width / chartItems.size();
+            BigDecimal maxValue = chartItems.get(0).Value;
+            for (int i = 1; i < chartItems.size(); ++i) {
+                maxValue = maxValue.max(chartItems.get(i).Value);
+            }
+            Paint paint = new Paint();
+            paint.setColor(Color.RED);
+            paint.setStyle(Paint.Style.FILL_AND_STROKE);
+            for (int i = 0; i < chartItems.size(); ++i) {
+                int l = i * barWidth;
+                int r = (i + 1) * barWidth;
+                canvas.drawRect(l, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), paint);
+            }
+
+            File file = new File(getApplicationContext().getFilesDir(), className + ".png");
+            if (!file.exists()) {
+                try {
+                    if (!file.createNewFile())
+                        return Result.failure();
+                } catch (IOException e) {
+                    return Result.failure();
+                }
+            }
+            FileOutputStream stream;
+            try {
+                stream = new FileOutputStream(file);
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+                return Result.failure();
+            }
+        } finally {
+            if (bitmap != null)
+                bitmap.recycle();
+        }
+
+        Intent intent = new Intent(getApplicationContext(), ReportWidget.class);
+        intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+        getApplicationContext().sendBroadcast(intent);
+
         return Result.success();
     }
 }

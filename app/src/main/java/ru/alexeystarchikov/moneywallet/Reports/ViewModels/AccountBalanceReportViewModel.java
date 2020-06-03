@@ -26,12 +26,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class AccountBalanceReportViewModel extends CustomReportViewModel {
 
     @Inject
-    AccountBalanceReportViewModel(MoneyWalletDatabase database) {
+    public AccountBalanceReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

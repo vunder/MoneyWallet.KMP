@@ -22,12 +22,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 
 public class TagsReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
     @Inject
-    TagsReportViewModel(MoneyWalletDatabase database) {
+    public TagsReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

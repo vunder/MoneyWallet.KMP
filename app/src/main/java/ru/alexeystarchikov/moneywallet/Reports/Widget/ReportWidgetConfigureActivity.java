@@ -53,12 +53,14 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     private static final String PREFS_NAME = ReportWidget.class.getCanonicalName();
     private static final String CONFIG_PREFIX_KEY = "config_";
     private static final String CLASS_PREFIX_KEY = "class_";
+    private static final String NAME_PREFIX_KEY = "name_";
 
-    public static void save(Context context, int appWidgetId, String config, String className) {
+    public static void save(Context context, int appWidgetId, String config, String className, String name) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
                 .putString(CLASS_PREFIX_KEY + appWidgetId, className)
+                .putString(NAME_PREFIX_KEY + appWidgetId, name)
                 .apply();
     }
 
@@ -66,18 +68,30 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         SharedPreferences preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, "");
         String className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, "");
+        String name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, "");
         try {
-            return new ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel.class), "", "", config);
+            return new ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel.class), name, "", config);
         } catch (ClassNotFoundException e) {
             Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "load report widget config");
                 put("appWidgetId", String.valueOf(appWidgetId));
                 put("config", config);
                 put("class", className);
+                put("name", name);
             }};
             Crashes.trackError(e, properties, Collections.emptyList());
             return null;
         }
+    }
+
+    public static void remove(Context context, int appWidgetId) {
+        SharedPreferences preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        preferences
+                .edit()
+                .remove(CONFIG_PREFIX_KEY + appWidgetId)
+                .remove(CLASS_PREFIX_KEY + appWidgetId)
+                .remove(NAME_PREFIX_KEY + appWidgetId)
+                .apply();
     }
 
     @Inject
@@ -135,7 +149,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         if (item.getItemId() == R.id.save) {
             ReportPresenter presenter = adapter.getCurrentPresenter();
             if (presenter != null) {
-                save(this, appWidgetId, presenter.ConfigName, presenter.ReportType.getName());
+                save(this, appWidgetId, presenter.ConfigName, presenter.ReportType.getName(), presenter.Name);
                 launchReportUpdater(this, appWidgetId, presenter);
 
                 Intent resultValue = new Intent()

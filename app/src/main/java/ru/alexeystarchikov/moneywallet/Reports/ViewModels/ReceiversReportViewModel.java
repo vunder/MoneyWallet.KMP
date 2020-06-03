@@ -23,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class ReceiversReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    ReceiversReportViewModel(MoneyWalletDatabase database) {
+    public ReceiversReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -38,7 +38,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 
