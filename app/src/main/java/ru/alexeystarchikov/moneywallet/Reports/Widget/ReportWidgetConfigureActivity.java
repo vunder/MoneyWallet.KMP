@@ -200,7 +200,6 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .putString("class", presenter.ReportType.getName())
                 .build();
         OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(ReportUpdateWorker.class)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                 .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
                 .setInputData(inputData)
                 .build();

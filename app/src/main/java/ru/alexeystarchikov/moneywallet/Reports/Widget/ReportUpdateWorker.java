@@ -100,7 +100,7 @@ public class ReportUpdateWorker extends Worker {
                 canvas.drawRect(l, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), strokePaint);
             }
 
-            File file = new File(getApplicationContext().getFilesDir(), className + ".png");
+            File file = new File(getApplicationContext().getFilesDir(), widgetId + ".png");
             if (!file.exists()) {
                 try {
                     if (!file.createNewFile())

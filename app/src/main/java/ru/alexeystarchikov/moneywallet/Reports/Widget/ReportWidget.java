@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 import java.io.File;
@@ -46,13 +47,18 @@ public class ReportWidget extends AppWidgetProvider {
         super.onDeleted(context, appWidgetIds);
     }
 
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
+    }
+
     private void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
         // Instantiate the RemoteViews object for the app widget layout.
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.report_widget);
 
         ReportPresenter reportPresenter = ReportWidgetConfigureActivity.load(context, appWidgetId);
         if (reportPresenter != null) {
-            File file = new File(context.getFilesDir(), reportPresenter.ReportType.getName() + ".png");
+            File file = new File(context.getFilesDir(), appWidgetId + ".png");
             if (file.exists()) {
                 Bitmap bitmap = BitmapFactory.decodeFile(file.getPath());
                 rv.setImageViewBitmap(R.id.report_widget_image, bitmap);
