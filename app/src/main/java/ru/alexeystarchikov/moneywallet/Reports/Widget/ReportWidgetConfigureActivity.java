@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -18,10 +19,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.work.BackoffPolicy;
 import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
-import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
@@ -29,12 +28,12 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.microsoft.appcenter.crashes.Crashes;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
@@ -92,6 +91,9 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .remove(CLASS_PREFIX_KEY + appWidgetId)
                 .remove(NAME_PREFIX_KEY + appWidgetId)
                 .apply();
+        File file = new File(context.getFilesDir(), appWidgetId + ".png");
+        if (file.exists() && !file.delete())
+            Log.e(ReportWidgetConfigureActivity.class.getSimpleName(), "Cannot delete file " + file.getPath());
     }
 
     @Inject
