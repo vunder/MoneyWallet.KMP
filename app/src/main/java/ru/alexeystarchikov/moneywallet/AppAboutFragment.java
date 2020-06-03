@@ -94,28 +94,22 @@ public class AppAboutFragment extends Fragment {
         startActivity(browserIntent);
     }
 
-    @OnClick(R.id.vk_image)
-    void vkClick() {
-        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_vk)));
+    @OnClick(R.id.fb_image)
+    void fbClick() {
+        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_fb)));
         startActivity(browserIntent);
     }
 
     @OnClick(R.id.email)
     void vsendEmailClick() {
-		final Intent emailIntent = new Intent(android.content.Intent.ACTION_SENDTO);
+        final Intent emailIntent = new Intent(android.content.Intent.ACTION_SENDTO);
 
-		emailIntent.setType("plain/text");
-		emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL, new String[]{"wp7apps@mail.ru"});
-		emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME));
-		emailIntent.putExtra(android.content.Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL));
+        emailIntent.setType("plain/text");
+        emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL, new String[]{"wp7apps@mail.ru"});
+        emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME));
+        emailIntent.putExtra(android.content.Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL));
 
-		startActivity(Intent.createChooser(emailIntent, "Send email..."));
-    }
-
-    @OnClick(R.id.fb_image)
-    void fbClick() {
-        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_fb)));
-        startActivity(browserIntent);
+        startActivity(Intent.createChooser(emailIntent, "Send email..."));
     }
 
     private void checkVersionStatus() {
