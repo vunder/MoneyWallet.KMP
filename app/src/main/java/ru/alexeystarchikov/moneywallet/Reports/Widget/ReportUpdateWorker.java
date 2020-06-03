@@ -61,7 +61,7 @@ public class ReportUpdateWorker extends Worker {
         try {
             Constructor<? extends CustomReportViewModel> ctor = clazz.getConstructor(MoneyWalletDatabase.class);
             CustomReportViewModel vm = ctor.newInstance(database);
-            ReportPresenter reportPresenter = new ReportPresenter(clazz, "", "", config);
+            ReportPresenter reportPresenter = new ReportPresenter(clazz, name, "", config);
             vm.setPresenter(reportPresenter, getApplicationContext());
             vm.updateInternal();
             chartItems = vm.getReportItems();
