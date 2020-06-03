@@ -178,14 +178,15 @@ public class BudgetDetailsFragment extends Fragment {
         });
         viewModel.leftWithPeriodsValue().observe(getViewLifecycleOwner(), text -> {
             leftWithPeriodsValueTextView.setVisibility(StringUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
-            leftWithPeriodsValueTextView.setText(text);
-            if (getContext() != null)
+            if (getContext() != null && !StringUtils.isEmpty(text)) {
+                leftWithPeriodsValueTextView.setText(text);
                 leftWithPeriodsValueTextView.setTextColor(getColor(
                         getContext(),
                         text.startsWith("+")
                                 ? R.color.amountPositive
                                 : R.color.amountNegative)
                 );
+            }
         });
     }
 
