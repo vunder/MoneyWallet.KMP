@@ -85,13 +85,19 @@ public class ReportUpdateWorker extends Worker {
             for (int i = 1; i < chartItems.size(); ++i) {
                 maxValue = maxValue.max(chartItems.get(i).Value);
             }
-            Paint paint = new Paint();
-            paint.setColor(Color.RED);
-            paint.setStyle(Paint.Style.FILL_AND_STROKE);
+            Paint fillPaint = new Paint();
+            fillPaint.setColor(Color.RED);
+            fillPaint.setAlpha(150);
+            fillPaint.setStyle(Paint.Style.FILL);
+            Paint strokePaint = new Paint();
+            strokePaint.setColor(Color.RED);
+            strokePaint.setStyle(Paint.Style.STROKE);
+            strokePaint.setStrokeWidth(1);
             for (int i = 0; i < chartItems.size(); ++i) {
                 int l = i * barWidth;
                 int r = (i + 1) * barWidth;
-                canvas.drawRect(l, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), paint);
+                canvas.drawRect(l + 1, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), fillPaint);
+                canvas.drawRect(l, height, r, height - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(height)).intValue(), strokePaint);
             }
 
             File file = new File(getApplicationContext().getFilesDir(), className + ".png");
