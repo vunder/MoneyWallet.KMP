@@ -78,6 +78,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         String config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, "");
         String className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, "");
         String name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, "");
+        if (StringUtils.isEmpty(className))
+            return null;
         try {
             return new ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel.class), name, "", config);
         } catch (ClassNotFoundException e) {
