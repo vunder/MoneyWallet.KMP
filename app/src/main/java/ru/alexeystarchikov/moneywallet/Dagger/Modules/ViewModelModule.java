@@ -10,8 +10,8 @@ import ru.alexeystarchikov.moneywallet.Dagger.ViewModelKey;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportReportViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
@@ -73,13 +73,13 @@ public abstract class ViewModelModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(IncomeCategoriesReportReportViewModel.class)
-    abstract ViewModel bindIncomeCategoriesReportViewModel(IncomeCategoriesReportReportViewModel viewModel);
+    @ViewModelKey(IncomeCategoriesReportViewModel.class)
+    abstract ViewModel bindIncomeCategoriesReportViewModel(IncomeCategoriesReportViewModel viewModel);
 
     @Binds
     @IntoMap
-    @ViewModelKey(ExpenseCategoriesReportReportViewModel.class)
-    abstract ViewModel bindExpenseCategoriesReportViewModel(ExpenseCategoriesReportReportViewModel viewModel);
+    @ViewModelKey(ExpenseCategoriesReportViewModel.class)
+    abstract ViewModel bindExpenseCategoriesReportViewModel(ExpenseCategoriesReportViewModel viewModel);
 
     @Binds
     @IntoMap

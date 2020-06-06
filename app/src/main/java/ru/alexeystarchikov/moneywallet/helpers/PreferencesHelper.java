@@ -42,8 +42,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportReportViewModel;
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel;
@@ -467,12 +467,12 @@ public final class PreferencesHelper {
                 }
                 if (!StringUtils.isEmpty(name) && !StringUtils.isEmpty(configName)
                         && !StringUtils.isEmpty(className)) {
-                    prefsEditor.putString(String.format("ConfigName%s", String.valueOf(index)), configName);
+                    prefsEditor.putString("ConfigName" + index, configName);
                     if (!StringUtils.isEmpty(description)) {
-                        prefsEditor.putString(String.format("Description%s", String.valueOf(index)), description);
+                        prefsEditor.putString("Description" + index, description);
                     }
-                    prefsEditor.putString(String.format("Name%s", String.valueOf(index)), name);
-                    prefsEditor.putString(String.format("Class%s", String.valueOf(index)), className);
+                    prefsEditor.putString("Name" + index, name);
+                    prefsEditor.putString("Class" + index, className);
                     configs.put(configName, className);
                     ++index;
                 }
@@ -664,9 +664,9 @@ public final class PreferencesHelper {
             case "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel":
                 return DynamicsInCategoriesReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel":
-                return ExpenseCategoriesReportReportViewModel.class.getName();
+                return ExpenseCategoriesReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel":
-                return IncomeCategoriesReportReportViewModel.class.getName();
+                return IncomeCategoriesReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.NetWorthViewModel":
                 return NetWorthReportViewModel.class.getName();
             case "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel":
@@ -688,9 +688,9 @@ public final class PreferencesHelper {
             return "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel";
         } else if (reportType.equals(DynamicsInCategoriesReportViewModel.class.getName())) {
             return "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel";
-        } else if (reportType.equals(ExpenseCategoriesReportReportViewModel.class.getName())) {
+        } else if (reportType.equals(ExpenseCategoriesReportViewModel.class.getName())) {
             return "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel";
-        } else if (reportType.equals(IncomeCategoriesReportReportViewModel.class.getName())) {
+        } else if (reportType.equals(IncomeCategoriesReportViewModel.class.getName())) {
             return "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel";
         } else if (reportType.equals(NetWorthReportViewModel.class.getName())) {
             return "MoneyWallet.Reports.ViewModel.NetWorthViewModel";
@@ -960,9 +960,9 @@ public final class PreferencesHelper {
                 reportType = getReportExternalClassName(reportType);
                 if (StringUtils.isEmpty(reportType))
                     continue;
-                String configName = preferences.getString(String.format("ConfigName%s", String.valueOf(i)), "");
-                String description = preferences.getString(String.format("Description%s", String.valueOf(i)), "");
-                String reportName = preferences.getString(String.format("Name%s", String.valueOf(i)), "");
+                String configName = preferences.getString("ConfigName" + i, "");
+                String description = preferences.getString("Description" + i, "");
+                String reportName = preferences.getString("Name" + i, "");
                 builder
                         .append("<ReportInfo>")
                         .append("<ConfigName>")
