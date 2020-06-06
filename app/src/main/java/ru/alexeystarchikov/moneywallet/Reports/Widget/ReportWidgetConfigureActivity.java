@@ -205,7 +205,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
 
     public static void launchReportUpdater(Context context, int widgetId) {
         SharedPreferences sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) ||!sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId))
+        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) || !sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId))
             return;
 
         Data inputData = new Data.Builder()
@@ -363,21 +363,40 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             mItems.clear();
             //Adding custom reports
             for (ReportPresenter presenter : reports) {
-                if (!StringUtils.isEmpty(presenter.ConfigName)) {
+                String className = presenter.ReportType.getName().replace(".ViewModels.", ".Widget.Renders.").replace("ViewModel", "Render");
+                Class<?> clazz;
+                try {
+                    clazz = Class.forName(className);
+                } catch (ClassNotFoundException e) {
+                    clazz = null;
+                }
+                if (!StringUtils.isEmpty(presenter.ConfigName) && clazz != null) {
                     mItems.add(new ReportItem(presenter));
                 }
             }
             //Inserting custom header
-            if (mItems.size() > 0) {
+            int customReportsCount = mItems.size();
+            if (customReportsCount > 0) {
                 mItems.add(0, new ReportGroup(true));
+                ++customReportsCount;
             }
-            //Adding header for standard reports
-            mItems.add(new ReportGroup(false));
+            int pos = mItems.size();
             //Adding standard reports
             for (ReportPresenter presenter : reports) {
-                if (StringUtils.isEmpty(presenter.ConfigName)) {
+                String className = presenter.ReportType.getName().replace(".ViewModels.", ".Widget.Renders.").replace("ViewModel", "Render");
+                Class<?> clazz;
+                try {
+                    clazz = Class.forName(className);
+                } catch (ClassNotFoundException e) {
+                    clazz = null;
+                }
+                if (StringUtils.isEmpty(presenter.ConfigName) && clazz != null) {
                     mItems.add(new ReportItem(presenter));
                 }
+            }
+            //Adding header for standard reports
+            if (mItems.size() > customReportsCount) {
+                mItems.add(pos, new ReportGroup(false));
             }
             notifyDataSetChanged();
         }
