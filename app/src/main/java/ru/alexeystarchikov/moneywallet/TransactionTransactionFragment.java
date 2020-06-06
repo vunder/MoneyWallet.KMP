@@ -46,6 +46,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
+import androidx.lifecycle.LiveData;
 import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
@@ -384,10 +385,12 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
 
         Receiver receiver = viewModel.getReceiver();
         Location location = viewModel.getLocation();
+        LiveData<Boolean> useLocationData = viewModel.transactionLocation();
+        boolean useLocation = useLocationData.getValue() != null && useLocationData.getValue();
         ReceiverSelectionDialogFragment fragment =
                 ReceiverSelectionDialogFragment.newInstance(
                         receiver,
-                        !viewModel.isEditMode(),
+                        !viewModel.isEditMode() && useLocation,
                         location != null ? location.getLatitude() : null,
                         location != null ? location.getLongitude() : null
                 );
