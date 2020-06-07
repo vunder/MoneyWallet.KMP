@@ -17,7 +17,7 @@ public class TagsReportRender implements BarChartRenderInterface {
         int[] colors = ColorTemplate.COLORFUL_COLORS;
 
         int imageWidth = canvas.getWidth();
-        int imageHeight = canvas.getHeight();
+        int imageHeight = canvas.getHeight() - 1;
         int barWidth = imageWidth / chartItems.size();
 
         BigDecimal maxValue = BigDecimal.ZERO;
@@ -30,6 +30,7 @@ public class TagsReportRender implements BarChartRenderInterface {
         if (diff.compareTo(BigDecimal.ZERO) == 0)
             return;
 
+        int baseLine = minValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
         for (int i = 0; i < chartItems.size(); ++i) {
             Paint fillPaint = new Paint();
             fillPaint.setColor(colors[i % colors.length]);
@@ -41,22 +42,22 @@ public class TagsReportRender implements BarChartRenderInterface {
             strokePaint.setStrokeWidth(1);
 
             int left = i * barWidth;
-            int right = (i + 1) * barWidth;
-            int height = chartItems.get(i).Value.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
+            int right = (i + 1) * barWidth - 1;
+            int y = maxValue.subtract(chartItems.get(i).Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
             boolean isPositive = chartItems.get(i).Value.compareTo(BigDecimal.ZERO) >= 0;
 
             canvas.drawRect(
                     left,
-                    isPositive ? imageHeight : 0,
+                    isPositive ? y : baseLine,
                     right,
-                    isPositive ? imageHeight - height : height,
+                    isPositive ? baseLine : y,
                     fillPaint
             );
             canvas.drawRect(
                     left,
-                    isPositive ? imageHeight : 0,
+                    isPositive ? y : baseLine,
                     right,
-                    isPositive ? imageHeight - height : height,
+                    isPositive ? baseLine : y,
                     strokePaint
             );
         }

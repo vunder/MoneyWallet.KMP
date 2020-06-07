@@ -14,7 +14,7 @@ public class DailyExpensesReportRender implements LineChartRenderInterface, BarC
     @Override
     public void renderLineChart(List<? extends ChartItem> chartItems, Canvas canvas) {
         int imageWidth = canvas.getWidth();
-        int imageHeight = canvas.getHeight();
+        int imageHeight = canvas.getHeight() - 1;
         float barWidth = (float) imageWidth / chartItems.size();
 
         BigDecimal maxValue = chartItems.get(0).Value;
@@ -37,7 +37,7 @@ public class DailyExpensesReportRender implements LineChartRenderInterface, BarC
     @Override
     public void renderBarChart(List<? extends ChartItem> chartItems, Canvas canvas) {
         int imageWidth = canvas.getWidth();
-        int imageHeight = canvas.getHeight();
+        int imageHeight = canvas.getHeight() - 1;
         int barWidth = imageWidth / chartItems.size();
 
         BigDecimal maxValue = chartItems.get(0).Value;
