@@ -18,19 +18,25 @@ public class NetWorthReportRender implements LineChartRenderInterface, BarChartR
         float barWidth = (float) imageWidth / chartItems.size();
 
         BigDecimal maxValue = chartItems.get(0).Value;
+        BigDecimal minValue = chartItems.get(0).Value;
         for (int i = 1; i < chartItems.size(); ++i) {
             maxValue = maxValue.max(chartItems.get(i).Value);
+            minValue = minValue.min(chartItems.get(i).Value);
         }
+        BigDecimal diff = maxValue.subtract(minValue);
+        if (diff.compareTo(BigDecimal.ZERO) == 0)
+            return;
+
         Paint strokePaint = new Paint();
         strokePaint.setColor(Color.RED);
         strokePaint.setStyle(Paint.Style.FILL_AND_STROKE);
         strokePaint.setStrokeWidth(3);
         for (int i = 0; i < chartItems.size() - 1; ++i) {
-            float l = i * barWidth;
-            float r = (i + 1) * barWidth;
-            float y1 = imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).floatValue();
-            float y2 = imageHeight - chartItems.get(i + 1).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).floatValue();
-            canvas.drawLine(l, y1, r, y2, strokePaint);
+            float left = i * barWidth;
+            float right = (i + 1) * barWidth;
+            float y1 = maxValue.subtract(chartItems.get(i).Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).floatValue();
+            float y2 = maxValue.subtract(chartItems.get(i + 1).Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).floatValue();
+            canvas.drawLine(left, y1, right, y2, strokePaint);
         }
     }
 
@@ -41,9 +47,15 @@ public class NetWorthReportRender implements LineChartRenderInterface, BarChartR
         int barWidth = imageWidth / chartItems.size();
 
         BigDecimal maxValue = chartItems.get(0).Value;
+        BigDecimal minValue = chartItems.get(0).Value;
         for (int i = 1; i < chartItems.size(); ++i) {
             maxValue = maxValue.max(chartItems.get(i).Value);
+            minValue = minValue.min(chartItems.get(i).Value);
         }
+        BigDecimal diff = maxValue.subtract(minValue);
+        if (diff.compareTo(BigDecimal.ZERO) == 0)
+            return;
+
         Paint fillPaint = new Paint();
         fillPaint.setColor(Color.RED);
         fillPaint.setAlpha(150);
@@ -52,11 +64,27 @@ public class NetWorthReportRender implements LineChartRenderInterface, BarChartR
         strokePaint.setColor(Color.RED);
         strokePaint.setStyle(Paint.Style.STROKE);
         strokePaint.setStrokeWidth(1);
+        int baseLine = minValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
         for (int i = 0; i < chartItems.size(); ++i) {
-            int l = i * barWidth;
-            int r = (i + 1) * barWidth;
-            canvas.drawRect(l, imageHeight, r, imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue(), fillPaint);
-            canvas.drawRect(l, imageHeight, r, imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue(), strokePaint);
+            int left = i * barWidth;
+            int right = (i + 1) * barWidth;
+            int y = maxValue.subtract(chartItems.get(i).Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
+            boolean isPositive = chartItems.get(i).Value.compareTo(BigDecimal.ZERO) >= 0;
+
+            canvas.drawRect(
+                    left,
+                    isPositive ? y : baseLine,
+                    right,
+                    isPositive ? baseLine : y,
+                    fillPaint
+            );
+            canvas.drawRect(
+                    left,
+                    isPositive ? y : baseLine,
+                    right,
+                    isPositive ? baseLine : y,
+                    strokePaint
+            );
         }
     }
 }
