@@ -405,6 +405,12 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                         ReportItem reportItem = (ReportItem) mItems.get(position);
                         reportItem.selected = true;
                         reportItem.mode = 0;
+                        while ((reportItem.mode == 0 && !reportItem.hasLine)
+                                || (reportItem.mode == 1 && !reportItem.hasBar)
+                                || (reportItem.mode == 2 && !reportItem.hasPie)
+                        ) {
+                            reportItem.mode = (reportItem.mode + 1) % 3;
+                        }
                         notifyItemChanged(position);
                     }
             );
