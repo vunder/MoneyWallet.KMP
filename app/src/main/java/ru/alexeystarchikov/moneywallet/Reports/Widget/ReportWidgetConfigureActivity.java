@@ -44,6 +44,9 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.BarChartRenderInterface;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.LineChartRenderInterface;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.PieChartRenderInterface;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
@@ -239,10 +242,18 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
 
     private static class ReportItem extends CustomReportItem {
         private ReportPresenter Presenter;
+        boolean hasLine;
+        boolean hasBar;
+        boolean hasPie;
         public boolean selected;
+        public int mode;
 
-        private ReportItem(ReportPresenter presenter) {
+        private ReportItem(ReportPresenter presenter, boolean hasLine, boolean hasBar, boolean hasPie) {
             Presenter = presenter;
+            this.hasLine = hasLine;
+            this.hasBar = hasBar;
+            this.hasPie = hasPie;
+            mode = 0;
         }
     }
 
@@ -254,6 +265,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         private TextView mName;
         private TextView mDescription;
         private ImageView selectionImageView;
+        private ImageView viewTypeImageView;
+        ReportItem ri;
 
         private ReportItemHolder(LayoutInflater inflater, ViewGroup parent, Listener listener) {
             super(inflater.inflate(R.layout.list_item_report, parent, false));
@@ -261,13 +274,44 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             mName = itemView.findViewById(R.id.report_name);
             mDescription = itemView.findViewById(R.id.report_description);
             selectionImageView = itemView.findViewById(R.id.selection_icon);
+            viewTypeImageView = itemView.findViewById(R.id.report_view_type);
             itemView.setOnClickListener(v -> listener.OnClick(getBindingAdapterPosition()));
         }
 
-        private void bind(ReportPresenter presenter, boolean selected) {
-            mName.setText(presenter.Name);
-            mDescription.setText(presenter.Description);
-            selectionImageView.setVisibility(selected ? View.VISIBLE : View.GONE);
+        private void bind(ReportItem reportItem) {
+            this.ri = reportItem;
+            mName.setText(ri.Presenter.Name);
+            mDescription.setText(ri.Presenter.Description);
+            selectionImageView.setVisibility(ri.selected ? View.VISIBLE : View.GONE);
+            viewTypeImageView.setVisibility(ri.selected ? View.VISIBLE : View.GONE);
+            if (ri.selected) {
+                viewTypeImageView.setOnClickListener(v -> {
+                    do {
+                        ri.mode = (ri.mode + 1) % 3;
+                    } while ((ri.mode == 0 && !ri.hasLine)
+                            || (ri.mode == 1 && !ri.hasBar)
+                            || (ri.mode == 2 && !ri.hasPie)
+                    );
+                    refreshViewTypeImage(ri.mode);
+                });
+                refreshViewTypeImage(ri.mode);
+            } else {
+                viewTypeImageView.setOnClickListener(null);
+            }
+        }
+
+        private void refreshViewTypeImage(int mode) {
+            switch (mode) {
+                case 0:
+                    viewTypeImageView.setImageResource(R.drawable.ic_show_chart_black_24dp);
+                    break;
+                case 1:
+                    viewTypeImageView.setImageResource(R.drawable.ic_equalizer_black_24dp);
+                    break;
+                case 2:
+                    viewTypeImageView.setImageResource(R.drawable.ic_pie_chart_black_24dp);
+                    break;
+            }
         }
     }
 
@@ -321,7 +365,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 ((ReportGroupHolder) holder).bind(((ReportGroup) item).IsCustom);
             } else {
                 ReportItem reportItem = (ReportItem) item;
-                ((ReportItemHolder) holder).bind(reportItem.Presenter, reportItem.selected);
+                ((ReportItemHolder) holder).bind(reportItem);
             }
         }
 
@@ -342,6 +386,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                                 break;
                             }
                         }
+                        if (oldPosition == position)
+                            return;
                         if (oldPosition >= 0) {
                             ReportItem reportItem = (ReportItem) mItems.get(oldPosition);
                             reportItem.selected = false;
@@ -349,6 +395,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                         }
                         ReportItem reportItem = (ReportItem) mItems.get(position);
                         reportItem.selected = true;
+                        reportItem.mode = 0;
                         notifyItemChanged(position);
                     }
             );
@@ -371,7 +418,12 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                     clazz = null;
                 }
                 if (!StringUtils.isEmpty(presenter.ConfigName) && clazz != null) {
-                    mItems.add(new ReportItem(presenter));
+                    mItems.add(new ReportItem(
+                            presenter,
+                            LineChartRenderInterface.class.isAssignableFrom(clazz),
+                            BarChartRenderInterface.class.isAssignableFrom(clazz),
+                            PieChartRenderInterface.class.isAssignableFrom(clazz)
+                    ));
                 }
             }
             //Inserting custom header
@@ -391,7 +443,12 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                     clazz = null;
                 }
                 if (StringUtils.isEmpty(presenter.ConfigName) && clazz != null) {
-                    mItems.add(new ReportItem(presenter));
+                    mItems.add(new ReportItem(
+                            presenter,
+                            LineChartRenderInterface.class.isAssignableFrom(clazz),
+                            BarChartRenderInterface.class.isAssignableFrom(clazz),
+                            PieChartRenderInterface.class.isAssignableFrom(clazz)
+                    ));
                 }
             }
             //Adding header for standard reports

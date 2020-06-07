@@ -82,23 +82,21 @@ public class ReportUpdateWorker extends Worker {
             imageWidth = barWidth * chartItems.size();
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
+
             BigDecimal maxValue = chartItems.get(0).Value;
             for (int i = 1; i < chartItems.size(); ++i) {
                 maxValue = maxValue.max(chartItems.get(i).Value);
             }
-            Paint fillPaint = new Paint();
-            fillPaint.setColor(Color.RED);
-            fillPaint.setAlpha(150);
-            fillPaint.setStyle(Paint.Style.FILL);
             Paint strokePaint = new Paint();
             strokePaint.setColor(Color.RED);
-            strokePaint.setStyle(Paint.Style.STROKE);
-            strokePaint.setStrokeWidth(1);
-            for (int i = 0; i < chartItems.size(); ++i) {
+            strokePaint.setStyle(Paint.Style.FILL_AND_STROKE);
+            strokePaint.setStrokeWidth(3);
+            for (int i = 0; i < chartItems.size() - 1; ++i) {
                 int l = i * barWidth;
                 int r = (i + 1) * barWidth;
-                canvas.drawRect(l, imageHeight, r, imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue(), fillPaint);
-                canvas.drawRect(l, imageHeight, r, imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue(), strokePaint);
+                int y1 = imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
+                int y2 = imageHeight - chartItems.get(i + 1).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
+                canvas.drawLine(l, y1, r, y2, strokePaint);
             }
 
             File file = new File(getApplicationContext().getFilesDir(), widgetId + ".png");
