@@ -17,7 +17,7 @@ public class TagsReportRender implements BarChartRenderInterface {
         int[] colors = ColorTemplate.COLORFUL_COLORS;
 
         int imageWidth = canvas.getWidth();
-        int imageHeight = canvas.getHeight();
+        int imageHeight = canvas.getHeight() - 1;
         int barWidth = imageWidth / chartItems.size();
 
         BigDecimal maxValue = BigDecimal.ZERO;
