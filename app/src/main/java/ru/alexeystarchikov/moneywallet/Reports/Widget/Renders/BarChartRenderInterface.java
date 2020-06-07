@@ -7,5 +7,5 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 
 public interface BarChartRenderInterface {
-    void renderBarChart(List<ChartItem> chartItems, Canvas canvas);
+    void renderBarChart(List<? extends ChartItem> chartItems, Canvas canvas);
 }

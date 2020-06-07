@@ -12,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 
 public class DailyExpensesReportRender implements LineChartRenderInterface, BarChartRenderInterface {
     @Override
-    public void renderLineChart(List<ChartItem> chartItems, Canvas canvas) {
+    public void renderLineChart(List<? extends ChartItem> chartItems, Canvas canvas) {
         int imageWidth = canvas.getWidth();
         int imageHeight = canvas.getHeight();
         float barWidth = (float) imageWidth / chartItems.size();
@@ -35,7 +35,7 @@ public class DailyExpensesReportRender implements LineChartRenderInterface, BarC
     }
 
     @Override
-    public void renderBarChart(List<ChartItem> chartItems, Canvas canvas) {
+    public void renderBarChart(List<? extends ChartItem> chartItems, Canvas canvas) {
         int imageWidth = canvas.getWidth();
         int imageHeight = canvas.getHeight();
         int barWidth = imageWidth / chartItems.size();

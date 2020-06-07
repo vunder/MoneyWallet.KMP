@@ -56,15 +56,17 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     private static final String CONFIG_PREFIX_KEY = "config_";
     private static final String CLASS_PREFIX_KEY = "class_";
     private static final String NAME_PREFIX_KEY = "name_";
+    private static final String VIEW_TYPE_PREFIX_KEY = "view_type_";
     private static final String WIDTH_PREFIX_KEY = "width_";
     private static final String HEIGHT_PREFIX_KEY = "height_";
 
-    public static void save(Context context, int appWidgetId, String config, String className, String name) {
+    public static void save(Context context, int appWidgetId, String config, String className, String name, int viewType) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
                 .putString(CLASS_PREFIX_KEY + appWidgetId, className)
                 .putString(NAME_PREFIX_KEY + appWidgetId, name)
+                .putInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, viewType)
                 .apply();
     }
 
@@ -96,6 +98,11 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             Crashes.trackError(e, properties, Collections.emptyList());
             return null;
         }
+    }
+
+    public static int getMode(Context context, int appWidgetId) {
+        SharedPreferences preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return preferences.getInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, -1);
     }
 
     public static void remove(Context context, int appWidgetId) {
@@ -164,9 +171,9 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.save) {
-            ReportPresenter presenter = adapter.getCurrentPresenter();
-            if (presenter != null) {
-                save(this, appWidgetId, presenter.ConfigName, presenter.ReportType.getName(), presenter.Name);
+            ReportItem reportItem = adapter.getCurrentReportItem();
+            if (reportItem != null) {
+                save(this, appWidgetId, reportItem.Presenter.ConfigName, reportItem.Presenter.ReportType.getName(), reportItem.Presenter.Name, reportItem.mode);
                 launchReportUpdater(this, appWidgetId);
 
                 Intent resultValue = new Intent()
@@ -193,6 +200,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                         if (!StringUtils.textChanged(reportItem.Presenter.ConfigName, presenter.ConfigName) &&
                                 reportItem.Presenter.ReportType == presenter.ReportType) {
                             reportItem.selected = true;
+                            reportItem.mode = getMode(this, appWidgetId);
                             adapter.notifyItemChanged(i);
                             break;
                         }
@@ -216,6 +224,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
                 .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
                 .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
+                .putInt("mode", sharedPreferences.getInt(VIEW_TYPE_PREFIX_KEY + widgetId, -1))
                 .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
                 .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
                 .build();
@@ -458,10 +467,10 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
             notifyDataSetChanged();
         }
 
-        private ReportPresenter getCurrentPresenter() {
+        private ReportItem getCurrentReportItem() {
             for (CustomReportItem item : mItems) {
                 if (item instanceof ReportItem && ((ReportItem) item).selected) {
-                    return ((ReportItem) item).Presenter;
+                    return (ReportItem) item;
                 }
             }
             return null;

@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;
@@ -19,14 +17,15 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.math.BigDecimal;
-import java.math.MathContext;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.BarChartRenderInterface;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.LineChartRenderInterface;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.PieChartRenderInterface;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 
@@ -47,7 +46,8 @@ public class ReportUpdateWorker extends Worker {
         String name = inputData.getString("name");
         String className = inputData.getString("class");
         String config = inputData.getString("config");
-        if (StringUtils.isEmpty(className))
+        int mode = inputData.getInt("mode", -1);
+        if (StringUtils.isEmpty(className) || mode < 0)
             return Result.failure();
 
         List<? extends ChartItem> chartItems;
@@ -74,29 +74,40 @@ public class ReportUpdateWorker extends Worker {
         if (chartItems == null || chartItems.isEmpty())
             return Result.failure();
 
+        String renderClassName = className.replace(".ViewModels.", ".Widget.Renders.").replace("ViewModel", "Render");
+        Class<?> renderClazz;
+        try {
+            renderClazz = Class.forName(renderClassName);
+        } catch (ClassNotFoundException e) {
+            renderClazz = null;
+        }
+        if (renderClazz == null)
+            return Result.failure();
+
         Bitmap bitmap = null;
         try {
             int imageWidth = inputData.getInt("width", 100);
             int imageHeight = inputData.getInt("height", 100);
-            int barWidth = imageWidth / chartItems.size();
-            imageWidth = barWidth * chartItems.size();
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
 
-            BigDecimal maxValue = chartItems.get(0).Value;
-            for (int i = 1; i < chartItems.size(); ++i) {
-                maxValue = maxValue.max(chartItems.get(i).Value);
+            Object render;
+            try {
+                render = renderClazz.getConstructor().newInstance();
+            } catch (IllegalAccessException | InstantiationException | InvocationTargetException | NoSuchMethodException e) {
+                return Result.failure();
             }
-            Paint strokePaint = new Paint();
-            strokePaint.setColor(Color.RED);
-            strokePaint.setStyle(Paint.Style.FILL_AND_STROKE);
-            strokePaint.setStrokeWidth(3);
-            for (int i = 0; i < chartItems.size() - 1; ++i) {
-                int l = i * barWidth;
-                int r = (i + 1) * barWidth;
-                int y1 = imageHeight - chartItems.get(i).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
-                int y2 = imageHeight - chartItems.get(i + 1).Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
-                canvas.drawLine(l, y1, r, y2, strokePaint);
+
+            switch (mode) {
+                case 0:
+                    ((LineChartRenderInterface) render).renderLineChart(chartItems, canvas);
+                    break;
+                case 1:
+                    ((BarChartRenderInterface) render).renderBarChart(chartItems, canvas);
+                    break;
+                case 2:
+                    ((PieChartRenderInterface) render).renderLinePie(chartItems, canvas);
+                    break;
             }
 
             File file = new File(getApplicationContext().getFilesDir(), widgetId + ".png");
