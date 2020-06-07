@@ -33,6 +33,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class AccountEditFragment extends Fragment {
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
@@ -364,6 +366,9 @@ public class AccountEditFragment extends Fragment {
         }
 
         viewModel.save(getContext());
+        if (viewModel.getInitialBalance().compareTo(BigDecimal.ZERO) != 0) {
+            WidgetHelper.updateAllWidgets(getContext());
+        }
 
         if (getActivity() != null) {
             getActivity().onBackPressed();
@@ -509,7 +514,7 @@ public class AccountEditFragment extends Fragment {
     }
 
     private void updateAccountTypeView() {
-        Class klass = null;
+        Class<?> klass = null;
         try {
             klass = Class.forName(BuildConfig.APPLICATION_ID + ".Accounts." + viewModel.getType().name() + "EditFragment");
         } catch (ClassNotFoundException ignored) {

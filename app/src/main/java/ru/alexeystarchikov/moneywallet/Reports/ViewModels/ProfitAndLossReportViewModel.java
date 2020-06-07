@@ -23,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class ProfitAndLossReportViewModel extends CustomReportViewModel {
 
     @Inject
-    ProfitAndLossReportViewModel(MoneyWalletDatabase database) {
+    public ProfitAndLossReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -38,7 +38,7 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

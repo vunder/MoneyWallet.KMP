@@ -59,12 +59,12 @@ public class ReportsViewModel extends AndroidViewModel {
                             activity.getString(R.string.report_projects_description)
                     ),
                     new ReportPresenter(
-                            IncomeCategoriesReportReportViewModel.class,
+                            IncomeCategoriesReportViewModel.class,
                             activity.getString(R.string.report_income_categories),
                             activity.getString(R.string.report_income_categories_description)
                     ),
                     new ReportPresenter(
-                            ExpenseCategoriesReportReportViewModel.class,
+                            ExpenseCategoriesReportViewModel.class,
                             activity.getString(R.string.report_expense_categories),
                             activity.getString(R.string.report_expense_categories_description)
                     ),

@@ -655,6 +655,9 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
     <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
 
+    <!-- Report widget -->
+    <string name="widget_report_title">Report widget config</string>
+
     <!-- QR Scanner -->
     <string name="qrcode_scan">Scan</string>
     <string name="request_permission">This app needs camera permission.</string>

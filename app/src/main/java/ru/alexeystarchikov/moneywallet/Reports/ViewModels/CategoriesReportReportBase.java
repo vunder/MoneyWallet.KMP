@@ -27,12 +27,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class CategoriesReportReportBase extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    CategoriesReportReportBase(MoneyWalletDatabase database) {
+    public CategoriesReportReportBase(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

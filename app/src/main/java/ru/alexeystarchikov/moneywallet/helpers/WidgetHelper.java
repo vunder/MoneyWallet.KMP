@@ -6,12 +6,15 @@ import android.content.Context;
 import android.content.Intent;
 
 import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidget;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidget;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity;
 
 public class WidgetHelper {
-    public static void updateAccountsBalanceWidgets(Context context) {
+    public static void updateAllWidgets(Context context) {
         if (context == null)
             return;
 
+        //AccountBalance widgets
         int[] ids = AppWidgetManager.getInstance(context)
                 .getAppWidgetIds(new ComponentName(context, AccountsBalanceWidget.class));
         if (ids.length > 0) {
@@ -19,6 +22,13 @@ public class WidgetHelper {
             intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
             context.sendBroadcast(intent);
+        }
+
+        //Report widgets
+        ids = AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(new ComponentName(context, ReportWidget.class));
+        for (int id : ids) {
+            ReportWidgetConfigureActivity.launchReportUpdater(context, id);
         }
     }
 

@@ -24,12 +24,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class NetWorthReportViewModel extends CustomReportViewModel {
 
     @Inject
-    NetWorthReportViewModel(MoneyWalletDatabase database) {
+    public NetWorthReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

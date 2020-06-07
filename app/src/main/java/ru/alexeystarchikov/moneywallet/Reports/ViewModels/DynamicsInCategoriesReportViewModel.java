@@ -26,12 +26,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 
     @Inject
-    DynamicsInCategoriesReportViewModel(MoneyWalletDatabase database) {
+    public DynamicsInCategoriesReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

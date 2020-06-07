@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
 import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity;
 import ru.alexeystarchikov.moneywallet.ReviewFragment;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
@@ -130,4 +131,5 @@ public interface AppComponent {
     void inject(BankAccountEditFragment fragment);
     void inject(CreditCardEditFragment fragment);
     void inject(DatabaseCsvExportPreferenceDialogFragmentCompat fragment);
+    void inject(ReportWidgetConfigureActivity activity);
 }

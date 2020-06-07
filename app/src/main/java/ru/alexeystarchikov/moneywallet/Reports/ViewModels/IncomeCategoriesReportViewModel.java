@@ -8,10 +8,10 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Models.Category;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
-public class IncomeCategoriesReportReportViewModel extends CategoriesReportReportBase {
+public class IncomeCategoriesReportViewModel extends CategoriesReportReportBase {
 
     @Inject
-    IncomeCategoriesReportReportViewModel(MoneyWalletDatabase database) {
+    public IncomeCategoriesReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 

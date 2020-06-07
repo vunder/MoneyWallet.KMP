@@ -105,7 +105,7 @@ public class TransactionsSynchronizationService
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
                 .subscribe(o -> queryReceive()));
-        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateAccountsBalanceWidgets(mApp.getActivity())));
+        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateAllWidgets(mApp.getActivity())));
     }
 
     public void destroy() {
@@ -126,7 +126,7 @@ public class TransactionsSynchronizationService
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
                 .subscribe(o -> queryReceive()));
-        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateAccountsBalanceWidgets(mApp.getActivity())));
+        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe(x -> WidgetHelper.updateAllWidgets(mApp.getActivity())));
     }
 
     @Keep

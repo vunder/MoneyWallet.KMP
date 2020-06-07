@@ -118,7 +118,7 @@ public class CustomReportViewModel extends ViewModel {
         progressData.postValue(progress);
     }
 
-    void updateInternal() {
+    public void updateInternal() {
     }
 
     void updateTotalValueText(String value) {

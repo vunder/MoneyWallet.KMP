@@ -28,12 +28,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
 public class DailyExpensesReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
 
     @Inject
-    DailyExpensesReportViewModel(MoneyWalletDatabase database) {
+    public DailyExpensesReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

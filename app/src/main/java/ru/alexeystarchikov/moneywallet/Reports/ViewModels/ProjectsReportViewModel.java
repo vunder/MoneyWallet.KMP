@@ -36,7 +36,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     protected static final String TAG = ProjectsReportViewModel.class.getSimpleName();
 
     @Inject
-    ProjectsReportViewModel(MoneyWalletDatabase database) {
+    public ProjectsReportViewModel(MoneyWalletDatabase database) {
         super(database);
     }
 
@@ -51,7 +51,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     }
 
     @Override
-    void updateInternal() {
+    public void updateInternal() {
         if (database.getTransactionDao().noTransactions())
             return;
 

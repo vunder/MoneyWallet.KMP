@@ -257,9 +257,7 @@ public class ReportsListFragment extends Fragment {
         @Override
         public int getItemViewType(int position) {
             CustomReportItem item = mItems.get(position);
-            if (item.IsHeader)
-                return 0;
-            return 1;
+            return item.IsHeader ? 0 : 1;
         }
 
         @Override

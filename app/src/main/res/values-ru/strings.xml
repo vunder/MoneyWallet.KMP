@@ -652,6 +652,9 @@
 	<string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
 	<string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
 
+	<!-- Report widget -->
+	<string name="widget_report_title">Параметры виджета отчета</string>
+
 	<!-- QR Scanner -->
 	<string name="qrcode_scan">Сканировать</string>
     <string name="request_permission">Приложению требуется камера для работы</string>

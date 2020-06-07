@@ -72,17 +72,13 @@
         <activity
             android:name=".ScanQRCodeActivity"
             android:screenOrientation="portrait" />
-        <receiver android:name=".AccountsWidget.AccountsBalanceWidget">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/accounts_balance_widget_info" />
-        </receiver>
 
         <activity android:name=".AccountsWidget.AccountsBalanceWidgetConfigureActivity">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Reports.Widget.ReportWidgetConfigureActivity">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -97,6 +93,23 @@
             android:name=".Preferences.ShortcutsActivity" />
         <activity
             android:name=".Preferences.ShortcutEditActivity" />
+
+        <receiver android:name=".AccountsWidget.AccountsBalanceWidget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/accounts_balance_widget_info" />
+        </receiver>
+        <receiver android:name=".Reports.Widget.ReportWidget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/report_widget_info" />
+        </receiver>
 
         <provider
             android:authorities="${applicationId}"
