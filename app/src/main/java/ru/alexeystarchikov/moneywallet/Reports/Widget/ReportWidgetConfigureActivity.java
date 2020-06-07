@@ -112,6 +112,9 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .remove(CONFIG_PREFIX_KEY + appWidgetId)
                 .remove(CLASS_PREFIX_KEY + appWidgetId)
                 .remove(NAME_PREFIX_KEY + appWidgetId)
+                .remove(VIEW_TYPE_PREFIX_KEY + appWidgetId)
+                .remove(WIDTH_PREFIX_KEY + appWidgetId)
+                .remove(HEIGHT_PREFIX_KEY + appWidgetId)
                 .apply();
         File file = new File(context.getFilesDir(), appWidgetId + ".png");
         if (file.exists() && !file.delete())
