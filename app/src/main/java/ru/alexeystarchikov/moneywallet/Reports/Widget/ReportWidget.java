@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.io.File;
@@ -56,15 +57,15 @@ public class ReportWidget extends AppWidgetProvider {
 
     private void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
         // Instantiate the RemoteViews object for the app widget layout.
-        RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.report_widget);
+        RemoteViews remoteViews = new RemoteViews(context.getPackageName(), R.layout.report_widget);
 
         ReportPresenter reportPresenter = ReportWidgetConfigureActivity.load(context, appWidgetId);
         if (reportPresenter != null) {
-            rv.setTextViewText(R.id.report_widget_title, reportPresenter.Name);
+            remoteViews.setTextViewText(R.id.report_widget_title, reportPresenter.Name);
             File file = new File(context.getFilesDir(), appWidgetId + ".png");
             if (file.exists()) {
                 Bitmap bitmap = BitmapFactory.decodeFile(file.getPath());
-                rv.setImageViewBitmap(R.id.report_widget_image, bitmap);
+                remoteViews.setImageViewBitmap(R.id.report_widget_image, bitmap);
             }
         }
 
@@ -75,8 +76,9 @@ public class ReportWidget extends AppWidgetProvider {
         Intent configureIntent = new Intent(context, ReportWidgetConfigureActivity.class);
         configureIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         PendingIntent pendingIntent = PendingIntent.getActivity(context, appWidgetId, configureIntent, 0);
-        rv.setOnClickPendingIntent(R.id.report_widget_configure, pendingIntent);
+        remoteViews.setViewVisibility(R.id.report_widget_configure, View.VISIBLE);
+        remoteViews.setOnClickPendingIntent(R.id.report_widget_configure, pendingIntent);
 
-        appWidgetManager.updateAppWidget(appWidgetId, rv);
+        appWidgetManager.updateAppWidget(appWidgetId, remoteViews);
     }
 }
