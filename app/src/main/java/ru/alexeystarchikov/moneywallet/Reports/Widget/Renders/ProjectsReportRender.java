@@ -56,7 +56,6 @@ public class ProjectsReportRender implements PieChartRenderInterface {
         float diameter = Math.min(imageWidth, imageHeight);
         float left = (imageWidth - diameter) / 2f;
         float top = (imageHeight - diameter) / 2f;
-        float startAngle = -90;
         BigDecimal total = BigDecimal.ZERO;
 
         for (ChartItem chartItem : chartItems) {
@@ -65,18 +64,19 @@ public class ProjectsReportRender implements PieChartRenderInterface {
             strokePaint.setColor(colors.get(count % colors.size()));
 
             ProjectChartItem projectChartItem = (ProjectChartItem) chartItem;
+            float startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
             float angle = projectChartItem.Value.abs().divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
 
             canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, fillPaint);
             canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, strokePaint);
 
-            startAngle += angle;
             total = total.add(projectChartItem.Value.abs());
             if (++count > 5) {
                 if (count < chartItems.size()) {
                     fillPaint.setColor(colors.get(count % colors.size()));
                     strokePaint.setColor(colors.get(count % colors.size()));
 
+                    startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
                     angle = sum.subtract(total).divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
 
                     canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, fillPaint);
