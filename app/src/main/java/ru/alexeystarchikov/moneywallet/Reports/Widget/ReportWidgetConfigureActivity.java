@@ -219,8 +219,11 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
 
     public static void launchReportUpdater(Context context, int widgetId) {
         SharedPreferences sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) || !sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId))
-            return;
+        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) || !sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId)) {
+            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+            Bundle options = appWidgetManager.getAppWidgetOptions(widgetId);
+            ReportWidgetConfigureActivity.save(context, widgetId, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 100), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100));
+        }
 
         Data inputData = new Data.Builder()
                 .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
