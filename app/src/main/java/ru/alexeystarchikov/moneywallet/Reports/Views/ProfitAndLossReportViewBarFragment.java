@@ -35,10 +35,10 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem;
 
 public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase implements ReportBarView {
-    private static final int LOSS_COLOR = Color.argb(0xCF, 0xFF, 0, 0);
-    private static final int PROFIT_COLOR = Color.argb(0xCF, 0,0x80,0);
-    private static final int DIFF_ALPHA = 0xCF;
-    private static final int DIFF_COLOR = Color.argb(DIFF_ALPHA, 0,0,0xFF);
+    public static final int LOSS_COLOR = Color.argb(0xCF, 0xFF, 0, 0);
+    public static final int PROFIT_COLOR = Color.argb(0xCF, 0,0x80,0);
+    public static final int DIFF_ALPHA = 0xCF;
+    public static final int DIFF_COLOR = Color.argb(DIFF_ALPHA, 0,0,0xFF);
 
     private Unbinder unbinder;
 

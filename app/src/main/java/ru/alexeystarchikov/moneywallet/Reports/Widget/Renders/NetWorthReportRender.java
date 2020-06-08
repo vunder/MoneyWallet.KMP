@@ -64,7 +64,7 @@ public class NetWorthReportRender implements LineChartRenderInterface, BarChartR
         strokePaint.setColor(Color.RED);
         strokePaint.setStyle(Paint.Style.STROKE);
         strokePaint.setStrokeWidth(1);
-        int baseLine = minValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
+        int baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
         for (int i = 0; i < chartItems.size(); ++i) {
             int left = i * barWidth;
             int right = (i + 1) * barWidth - 1;
