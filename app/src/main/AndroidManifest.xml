@@ -69,9 +69,6 @@
         <activity
             android:name=".CatalogsActivity"
             android:label="@string/catalogs_activity_title" />
-        <activity
-            android:name=".ScanQRCodeActivity"
-            android:screenOrientation="portrait" />
 
         <activity android:name=".AccountsWidget.AccountsBalanceWidgetConfigureActivity">
             <intent-filter>

@@ -11,6 +11,8 @@ import android.util.Log;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import com.microsoft.appcenter.crashes.Crashes;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -482,7 +484,11 @@ public final class PreferencesHelper {
             }
             prefsEditor.apply();
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>(){{
+                put("Source", "PreferencesHelper.restoreCustomReports");
+                put("xmlString", xmlString);
+            }};
+            Crashes.trackError(e, properties, null);
         }
         if (!configs.isEmpty()) {
             for (String config : configs.keySet()) {
@@ -575,7 +581,11 @@ public final class PreferencesHelper {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>(){{
+                put("Source", "PreferencesHelper.processReportConfiguration");
+                put("preferencesXmlString", preferencesXmlString);
+            }};
+            Crashes.trackError(e, properties, null);
         }
         editor.apply();
     }
@@ -613,7 +623,11 @@ public final class PreferencesHelper {
             }
             prefsEditor.apply();
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>(){{
+                put("Source", "PreferencesHelper.restoreTransactionFieldsOrder");
+                put("xmlString", xmlString);
+            }};
+            Crashes.trackError(e, properties, null);
         }
     }
 
@@ -625,8 +639,11 @@ public final class PreferencesHelper {
             Element root = dom.getDocumentElement();
             return Integer.parseInt(root.getTextContent());
         } catch (Exception e) {
-            Log.e(TAG, "extractIntFromXml", e);
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>(){{
+                put("Source", "PreferencesHelper.extractIntFromXml");
+                put("xmlString", xmlString);
+            }};
+            Crashes.trackError(e, properties, null);
             return -1;
         }
     }
