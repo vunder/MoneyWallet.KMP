@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
@@ -217,7 +218,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             data = Encryption.encrypt(is);
             is.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup");
         }
         return data;
     }
@@ -238,7 +239,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 .subscribe(
                         o -> {
                             Log.d("Upload progress", o.toString());
-                            toast.setText(String.format("Upload progress: %s%%", String.valueOf(o)));
+                            toast.setText("Upload progress: " + String.valueOf(o) + "%");
                             toast.show();
                         },
                         error -> {
@@ -295,7 +296,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             os.write(data, 0, data.length);
             os.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp");
             return;
         }
 
@@ -409,14 +410,14 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                CrashesHelper.logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent");
             } finally {
                 try {
                     if (is != null) {
                         is.close();
                     }
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    CrashesHelper.logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.is-close");
                 }
                 try {
                     if (os != null) {
@@ -424,7 +425,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                     }
                     restored = true;
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    CrashesHelper.logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.os-close");
                 }
             }
             if (restored) {

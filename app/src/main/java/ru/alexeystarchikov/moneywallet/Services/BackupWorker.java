@@ -65,7 +65,7 @@ public class BackupWorker extends Worker {
         try {
             setProgressAsync(getResultData()).get();
         } catch (ExecutionException | InterruptedException e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "BackupWorker.doWork.setProgressAsync.get");
         }
         //Creating notification
         createNotificationChannel();
@@ -119,7 +119,6 @@ public class BackupWorker extends Worker {
             token = gson.fromJson(tokenResponse.body().charStream(), Token.class);
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
-            e.printStackTrace();
             errorNotification(R.string.notifications_backup_error_sign_in_request_error);
             CrashesHelper.logError(e, "Getting token exception");
             notifyStatus(false, false);
@@ -150,7 +149,6 @@ public class BackupWorker extends Worker {
                 return Result.retry();
             }
         } catch (IOException e) {
-            e.printStackTrace();
             errorNotification(R.string.notifications_backup_error_session_request_error);
             CrashesHelper.logError(e, "Create session exception");
             notifyStatus(false, false);
@@ -193,7 +191,6 @@ public class BackupWorker extends Worker {
                     return Result.retry();
                 }
             } catch (IOException e) {
-                e.printStackTrace();
                 errorNotification(R.string.notifications_backup_error_send_part_request_error);
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
                 CrashesHelper.logError(e, "Send part exception");
@@ -219,7 +216,7 @@ public class BackupWorker extends Worker {
 //                return Result.retry();
 //            }
 //        } catch (IOException e) {
-//            e.printStackTrace();
+//            CrashesHelper.logError(e, "BackupWorker.doWork");
 //            builder
 //                    .setContentText("Error sending uploading request")
 //                    .setProgress(0, 0, false);
@@ -261,7 +258,7 @@ public class BackupWorker extends Worker {
             data = Encryption.encrypt(is);
             is.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup");
         }
         return data;
     }

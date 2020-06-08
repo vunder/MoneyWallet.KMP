@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.Models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class DatabaseMaintenanceWorker extends Worker {
     public static final String JOB_UNIQUE_NAME = "DatabaseMaintenance";
@@ -48,7 +49,7 @@ public class DatabaseMaintenanceWorker extends Worker {
         try {
             setProgressAsync(getResultData()).get();
         } catch (ExecutionException | InterruptedException e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "DatabaseMaintenanceWorker.doWork.setProgressAsync.get");
         }
         //Creating notification
         createNotificationChannel();

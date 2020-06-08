@@ -807,7 +807,7 @@ public class TransactionsSynchronizationService
 //                stream.close();
 //            }
 //        } catch (IOException e) {
-//            e.printStackTrace();
+//            CrashesHelper.logError(e, "TransactionsSynchronizationService.saveItem");
 //        }
 //    }
 
