@@ -141,7 +141,10 @@ public class CurrencyListFragment extends Fragment {
                                                 },
                                                 error -> {
                                                 },
-                                                () -> mAdapter.notifyDataSetChanged()
+                                                () -> {
+                                                    mAdapter.notifyDataSetChanged();
+                                                    PreferencesHelper.resetReview(this);
+                                                }
                                         ))
                         ));
             });
