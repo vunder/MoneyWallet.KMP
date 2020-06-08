@@ -23,8 +23,8 @@ public class DailyExpensesReportRender implements LineChartRenderInterface, BarC
         }
         Paint strokePaint = new Paint();
         strokePaint.setColor(Color.RED);
-        strokePaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        strokePaint.setStrokeWidth(5);
+        strokePaint.setStyle(Paint.Style.STROKE);
+        strokePaint.setStrokeWidth(7);
         for (int i = 0; i < chartItems.size() - 1; ++i) {
             float l = i * barWidth;
             float r = (i + 1) * barWidth;

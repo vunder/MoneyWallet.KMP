@@ -30,7 +30,7 @@ public class NetWorthReportRender implements LineChartRenderInterface, BarChartR
         Paint strokePaint = new Paint();
         strokePaint.setColor(Color.RED);
         strokePaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        strokePaint.setStrokeWidth(5);
+        strokePaint.setStrokeWidth(7);
         for (int i = 0; i < chartItems.size() - 1; ++i) {
             float left = i * barWidth;
             float right = (i + 1) * barWidth;
