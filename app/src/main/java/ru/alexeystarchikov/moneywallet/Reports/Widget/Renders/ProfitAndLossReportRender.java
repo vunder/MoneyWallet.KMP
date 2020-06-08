@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.Widget.Renders;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -58,6 +59,8 @@ public class ProfitAndLossReportRender implements BarChartRenderInterface {
         diffStrokePaint.setStyle(Paint.Style.STROKE);
         diffStrokePaint.setStrokeWidth(1);
 
+        Path diffPath = new Path();
+        diffPath.moveTo(0, baseLine);
         for (int i = 0; i < chartItems.size(); ++i) {
             ProfitAndLossChartItem plItem = (ProfitAndLossChartItem) (chartItems.get(i));
 
@@ -66,8 +69,15 @@ public class ProfitAndLossReportRender implements BarChartRenderInterface {
 
             drawBar(canvas, left, right, plItem.Profit, maxValue, baseLine, profitStrokePaint, profitFillPaint, imageHeight, diff);
             drawBar(canvas, left, right, plItem.Loss, maxValue, baseLine, lossStrokePaint, lossFillPaint, imageHeight, diff);
-//            drawBar(canvas, left, right, plItem.Value, maxValue, baseLine, diffStrokePaint, diffFillPaint, imageHeight, diff);
+
+            float y = maxValue.subtract(plItem.Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).floatValue();
+            diffPath.lineTo(i * barWidth + barWidth / 2f, y);
         }
+        diffPath.lineTo(imageWidth - 1, baseLine);
+        diffPath.lineTo(0, baseLine);
+        diffPath.close();
+        canvas.drawPath(diffPath, diffFillPaint);
+        canvas.drawPath(diffPath, diffStrokePaint);
     }
 
     private void drawBar(Canvas canvas, int left, int right, BigDecimal value, BigDecimal maxValue, int baseLine, Paint stroke, Paint fill, int imageHeight, BigDecimal diff) {
