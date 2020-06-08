@@ -16,7 +16,12 @@ public class DateTypeConverter {
         try {
             return value == null ? null : simpleDate.parse(value);
         } catch (ParseException e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>({{
+                put("Source", "DateTypeConverter.toDate");
+                put("value", value);
+                put("simpleDate", simpleDate);
+            }});
+            Crashes.trackError(e, properties, null);
             return null;
         }
     }

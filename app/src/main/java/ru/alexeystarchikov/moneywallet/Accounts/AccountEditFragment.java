@@ -314,7 +314,7 @@ public class AccountEditFragment extends Fragment {
                             inputStream.close();
                         }
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        CrashesHelper.logError(e, "AccountEditFragment.onActivityResult.from-stream");
                         rotation = 0;
                     }
                     if (bitmap != null) {
@@ -471,7 +471,7 @@ public class AccountEditFragment extends Fragment {
         try {
             stream.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "AccountEditFragment.setAccountBitmap.close-stream");
         }
     }
 
@@ -529,7 +529,12 @@ public class AccountEditFragment extends Fragment {
             try {
                 fragmentManager.beginTransaction().replace(R.id.account_additional, (Fragment) klass.newInstance()).commit();
             } catch (IllegalAccessException | java.lang.InstantiationException e) {
-                e.printStackTrace();
+                Map<String, String> properties = new HashMap<String, String>({{
+                    put("Source", "AccountEditFragment.updateAccountTypeView");
+                    put("ViewType", viewModel.getType().name());
+                    put("klass", klass.getName());
+                }});
+                Crashes.trackError(e, properties, null);
             }
         }
 
