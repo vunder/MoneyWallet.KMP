@@ -17,9 +17,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem;
 public class ProjectsReportRender implements PieChartRenderInterface {
     @Override
     public void renderPieChart(List<? extends ChartItem> chartItems, Canvas canvas) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
-            return;
-
         ArrayList<Integer> colors = new ArrayList<>();
         for (int c : ColorTemplate.VORDIPLOM_COLORS)
             colors.add(c);

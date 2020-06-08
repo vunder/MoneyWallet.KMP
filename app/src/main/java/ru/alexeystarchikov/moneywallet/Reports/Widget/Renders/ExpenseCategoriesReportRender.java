@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.Widget.Renders;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.os.Build;
+import android.graphics.RectF;
 
 import com.github.mikephil.charting.utils.ColorTemplate;
 
@@ -16,9 +16,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 public class ExpenseCategoriesReportRender implements PieChartRenderInterface {
     @Override
     public void renderPieChart(List<? extends ChartItem> chartItems, Canvas canvas) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
-            return;
-
         ArrayList<Integer> colors = new ArrayList<>();
         for (int c : ColorTemplate.VORDIPLOM_COLORS)
             colors.add(c);
@@ -65,8 +62,9 @@ public class ExpenseCategoriesReportRender implements PieChartRenderInterface {
             float startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
             float angle = chartItem.Value.abs().divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
 
-            canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, fillPaint);
-            canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, strokePaint);
+            RectF rect = new RectF(left, top, left + diameter, top + diameter);
+            canvas.drawArc(rect, startAngle, angle, true, fillPaint);
+            canvas.drawArc(rect, startAngle, angle, true, strokePaint);
 
             total = total.add(chartItem.Value.abs());
             if (++count > 5) {
@@ -77,8 +75,9 @@ public class ExpenseCategoriesReportRender implements PieChartRenderInterface {
                     startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
                     angle = sum.subtract(total).divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
 
-                    canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, fillPaint);
-                    canvas.drawArc(left, top, left + diameter, top + diameter, startAngle, angle, true, strokePaint);
+                    rect = new RectF(left, top, left + diameter, top + diameter);
+                    canvas.drawArc(rect, startAngle, angle, true, fillPaint);
+                    canvas.drawArc(rect, startAngle, angle, true, strokePaint);
                 }
                 break;
             }
