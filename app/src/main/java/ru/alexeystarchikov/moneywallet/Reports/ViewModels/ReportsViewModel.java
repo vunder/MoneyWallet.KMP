@@ -99,7 +99,14 @@ public class ReportsViewModel extends AndroidViewModel {
                             preferences.getString("ConfigName" + i, null)
                     ));
                 } catch (ClassNotFoundException e) {
-                    e.printStackTrace();
+                    Map<String, String> properties = new HashMap<String, String>({{
+                        put("Source", "ReportsViewModel.ctor");
+                        put("Class", preferences.getString("Class" + i, ""));
+                        put("Name", preferences.getString("Name" + i, null));
+                        put("Description", preferences.getString("Description" + i, null));
+                        put("Config", preferences.getString("ConfigName" + i, null));
+                    }});
+                    Crashes.trackError(e, properties, null);
                 }
             }
             mReports.addAll(standardPresenters);

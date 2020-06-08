@@ -138,7 +138,15 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
             else
                 exporter.exportSingleAccount(startDate, calendar.getTime(), account.getId(), os);
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>({{
+                put("Source", "CsvExport");
+                put("AllAccounts", Boolean.toString(allAccounts));
+                java.text.DateFormat dateFormat = DateFormat.getDateFormat(getActivity());
+                put("startDate", dateFormat.format(startDate));
+                put("endDate", dateFormat.format(endDate));
+                put("Filename", filename);
+            }});
+            Crashes.trackError(e, properties, null);
             return;
         }
 
