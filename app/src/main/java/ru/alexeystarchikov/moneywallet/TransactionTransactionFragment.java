@@ -387,12 +387,13 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         Location location = viewModel.getLocation();
         LiveData<Boolean> useLocationData = viewModel.transactionLocation();
         boolean useLocation = useLocationData.getValue() != null && useLocationData.getValue();
+        boolean locateReceiver = !viewModel.isEditMode() && useLocation;
         ReceiverSelectionDialogFragment fragment =
                 ReceiverSelectionDialogFragment.newInstance(
                         receiver,
-                        !viewModel.isEditMode() && useLocation,
-                        location != null ? location.getLatitude() : null,
-                        location != null ? location.getLongitude() : null
+                        locateReceiver,
+                        locateReceiver && location != null ? location.getLatitude() : null,
+                        locateReceiver && location != null ? location.getLongitude() : null
                 );
         fragment.setOnReceiverSelectionDialogListener(viewModel::setReceiver);
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");

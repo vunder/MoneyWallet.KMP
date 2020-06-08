@@ -221,7 +221,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         int shift = 0;
         if (!StringUtils.isEmpty(searchText)) {
             adapterClosest.setItems(new ArrayList<>());
-        } else if (latitude != null && longitude != null) {
+        } else if (locateReceiver && latitude != null && longitude != null) {
             List<ReceiverWithLocation> receivers = database.getReceiverDao().getClosestReceivers(latitude, longitude);
             shift = receivers.size();
             adapterClosest.setLocation(latitude, longitude);
