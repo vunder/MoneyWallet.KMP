@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ReportsListFragment extends Fragment {
 
@@ -97,7 +98,7 @@ public class ReportsListFragment extends Fragment {
         try {
             position = adapter.getPosition();
         } catch (Exception e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "ReportsListFragment.onContextItemSelected");
             return super.onContextItemSelected(item);
         }
 

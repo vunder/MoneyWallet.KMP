@@ -15,12 +15,16 @@ import android.widget.TextView;
 import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceDialogFragmentCompat;
 
+import com.microsoft.appcenter.crashes.Crashes;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -138,7 +142,15 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
             else
                 exporter.exportSingleAccount(startDate, calendar.getTime(), account.getId(), os);
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>(){{
+                put("Source", "CsvExport");
+                put("AllAccounts", Boolean.toString(allAccounts));
+                java.text.DateFormat dateFormat = DateFormat.getDateFormat(getActivity());
+                put("startDate", dateFormat.format(startDate));
+                put("endDate", dateFormat.format(endDate));
+                put("Filename", filename);
+            }};
+            Crashes.trackError(e, properties, null);
             return;
         }
 

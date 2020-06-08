@@ -29,13 +29,16 @@ import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -63,6 +66,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
 public class AccountEditFragment extends Fragment {
@@ -314,7 +318,7 @@ public class AccountEditFragment extends Fragment {
                             inputStream.close();
                         }
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        CrashesHelper.logError(e, "AccountEditFragment.onActivityResult.from-stream");
                         rotation = 0;
                     }
                     if (bitmap != null) {
@@ -471,7 +475,7 @@ public class AccountEditFragment extends Fragment {
         try {
             stream.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "AccountEditFragment.setAccountBitmap.close-stream");
         }
     }
 
@@ -529,7 +533,12 @@ public class AccountEditFragment extends Fragment {
             try {
                 fragmentManager.beginTransaction().replace(R.id.account_additional, (Fragment) klass.newInstance()).commit();
             } catch (IllegalAccessException | java.lang.InstantiationException e) {
-                e.printStackTrace();
+                Map<String, String> properties = new HashMap<String, String>(){{
+                    put("Source", "AccountEditFragment.updateAccountTypeView");
+                    put("ViewType", viewModel.getType().name());
+                }};
+                properties.put("klass", klass.getName());
+                Crashes.trackError(e, properties, null);
             }
         }
 

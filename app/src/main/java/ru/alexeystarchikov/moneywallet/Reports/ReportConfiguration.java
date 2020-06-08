@@ -3,12 +3,15 @@ package ru.alexeystarchikov.moneywallet.Reports;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 
+import com.microsoft.appcenter.crashes.Crashes;
+
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -89,7 +92,14 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""));
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""));
             } catch (ParseException e) {
-                e.printStackTrace();
+                Map<String, String> properties = new HashMap<String, String>(){{
+                    put("Source", "ReportConfiguration.getDateRange");
+                    put("defaultRange", defaultRange.toString());
+                    put("range", range.toString());
+                    put("DateRangeStart", preferences.getString(DateRangeStartName, ""));
+                    put("DateRangeEnd", preferences.getString(DateRangeEndName, ""));
+                }};
+                Crashes.trackError(e, properties, null);
             }
         } else {
             getDateRange(defaultRange).getDates(dates);

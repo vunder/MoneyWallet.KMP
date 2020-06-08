@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.LineChartRenderInt
 import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.PieChartRenderInterface;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ReportUpdateWorker extends Worker {
     public static final String JOB_UNIQUE_NAME = "reportUpdate";
@@ -124,7 +125,7 @@ public class ReportUpdateWorker extends Worker {
                 stream = new FileOutputStream(file);
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
             } catch (FileNotFoundException e) {
-                e.printStackTrace();
+                CrashesHelper.logError(e, "ReportUpdateWorker.saveImageToFile");
                 return Result.failure();
             }
         } finally {

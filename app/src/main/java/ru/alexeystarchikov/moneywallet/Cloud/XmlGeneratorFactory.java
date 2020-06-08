@@ -1,11 +1,20 @@
 package ru.alexeystarchikov.moneywallet.Cloud;
 
+import android.text.TextUtils;
+
 import androidx.annotation.Nullable;
+
+import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -49,17 +58,97 @@ public class XmlGeneratorFactory {
                 writeTransactionToDOM(dom, root, oldModel);
             }
 
-            Transformer transformer = TransformerFactory.newInstance().newTransformer();
-            try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
-                Result output = new StreamResult(byteArrayOutputStream);
-                Source input = new DOMSource(dom);
-                transformer.transform(input, output);
+            try {
+                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+                    Result output = new StreamResult(byteArrayOutputStream);
+                    Source input = new DOMSource(dom);
+                    transformer.transform(input, output);
 
-                return byteArrayOutputStream.toByteArray();
+                    return byteArrayOutputStream.toByteArray();
+                }
+            } catch (Exception e) {
+                Map<String, String> properties = new HashMap<String, String>() {{
+                    put("Source", "Transform DOM to byte array");
+                    put("Sender", sender);
+                    put("Receiver", receiver);
+                    put("OldModel", Boolean.toString(oldModel != null));
+                    put("NewModel", Boolean.toString(newModel != null));
+                }};
+                List<ErrorAttachmentLog> attachments = new ArrayList<>();
+                if (oldModel != null) {
+                    attachments.add(serialize(oldModel, "old-model.txt"));
+                }
+                if (newModel != null) {
+                    attachments.add(serialize(newModel, "new-model.txt"));
+                }
+                Crashes.trackError(e, properties, attachments);
+                return null;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>() {{
+                put("Source", "Transform DOM");
+                put("Sender", sender);
+                put("Receiver", receiver);
+                put("OldModel", Boolean.toString(oldModel != null));
+                put("NewModel", Boolean.toString(newModel != null));
+            }};
+            List<ErrorAttachmentLog> attachments = new ArrayList<>();
+            if (oldModel != null) {
+                attachments.add(serialize(oldModel, "old-model.txt"));
+            }
+            if (newModel != null) {
+                attachments.add(serialize(newModel, "new-model.txt"));
+            }
+            Crashes.trackError(e, properties, attachments);
             return null;
+        }
+    }
+
+    private static ErrorAttachmentLog serialize(TransactionModel model, String filename) {
+        StringBuilder sb = new StringBuilder(1000);
+        serialize(model, sb, "");
+        if (model.OtherTransaction != null)
+            serialize(model, sb, "Other.");
+        return ErrorAttachmentLog.attachmentWithText(sb.toString(), filename);
+    }
+
+    private static void serialize(TransactionModel model, StringBuilder builder, String prefix) {
+        builder
+                .append(prefix).append("ID=").append(model.ID).append("\r\n")
+                .append(prefix).append("Account=").append(model.Account).append("\r\n")
+                .append(prefix).append("Date=").append(model.Date).append("\r\n")
+                .append(prefix).append("Receiver=").append(model.Receiver).append("\r\n")
+                .append(prefix).append("Amount=").append(model.Amount).append("\r\n")
+                .append(prefix).append("Category=").append(model.Category).append("\r\n")
+                .append(prefix).append("Project=").append(model.Project).append("\r\n")
+                .append(prefix).append("Memo=").append(model.Memo).append("\r\n")
+                .append(prefix).append("Number=").append(model.Number).append("\r\n")
+                .append(prefix).append("IsConfirmed=").append(model.IsConfirmed).append("\r\n")
+                .append(prefix).append("Contact=").append(model.Contact);
+        if (model.Splits != null && !model.Splits.isEmpty()) {
+            for (SplitModel splitModel : model.Splits) {
+                String index = String.valueOf(model.Splits.indexOf(splitModel));
+                builder
+                        .append(prefix).append("Split").append(index).append(".ID=").append(splitModel.ID).append("\r\n")
+                        .append(prefix).append("Split").append(index).append(".Amount=").append(splitModel.Amount).append("\r\n")
+                        .append(prefix).append("Split").append(index).append(".Category=").append(splitModel.Category).append("\r\n")
+                        .append(prefix).append("Split").append(index).append(".Project =").append(splitModel.Project).append("\r\n")
+                        .append(prefix).append("Split").append(index).append(".Memo=").append(splitModel.Memo).append("\r\n");
+            }
+        }
+        if (model.Position != null) {
+            builder
+                    .append(prefix).append("Position.ID=").append(model.Position.ID).append("\r\n")
+                    .append(prefix).append("Position.Latitude=").append(model.Position.Latitude).append("\r\n")
+                    .append(prefix).append("Position.Longitude=").append(model.Position.Longitude).append("\r\n")
+                    .append(prefix).append("Position.Accuracy=").append(model.Position.Accuracy).append("\r\n")
+                    .append(prefix).append("Position.Altitude=").append(model.Position.Altitude).append("\r\n")
+                    .append(prefix).append("Position.AltitudeAccuracy=").append(model.Position.AltitudeAccuracy).append("\r\n")
+                    .append(prefix).append("Position.Source=").append(model.Position.Source).append("\r\n");
+        }
+        if (model.Tags != null && !model.Tags.isEmpty()) {
+            builder.append(prefix).append("Tags=").append(TextUtils.join(",", model.Tags)).append("\r\n");
         }
     }
 
@@ -113,7 +202,7 @@ public class XmlGeneratorFactory {
         if (model.Tags != null) {
             Element tagsElement = dom.createElement("Tags");
             element.appendChild(tagsElement);
-            for (String tag: model.Tags) {
+            for (String tag : model.Tags) {
                 tagsElement.appendChild(createElement(dom, "string", tag));
             }
         }

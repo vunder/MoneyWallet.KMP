@@ -44,6 +44,9 @@ import androidx.recyclerview.selection.StorageStrategy;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
@@ -52,8 +55,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -65,6 +71,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class TransactionImagesFragment extends Fragment implements OnBackPressed {
     private static final int PERMISSIONS_REQUEST = 1;
@@ -292,7 +299,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                             inputStream.close();
                         }
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        CrashesHelper.logError(e, "TransactionImagesFragment.onActivityResult.from-stream");
                         rotation = 0;
                     }
                     if (bitmap != null) {
@@ -460,13 +467,13 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private void viewImage(TransactionImage transactionImage, Activity activity) {
         String filename = transactionImage.getId() + ".jpg";
 
-        File backupFolder = new File(activity.getFilesDir().getPath() + "/images");
-        if (!backupFolder.exists()) {
-            if (!backupFolder.mkdir()) {
+        File imagesFolder = new File(activity.getFilesDir().getPath() + "/images");
+        if (!imagesFolder.exists()) {
+            if (!imagesFolder.mkdir()) {
                 return;
             }
         } else {
-            File[] files = backupFolder.listFiles();
+            File[] files = imagesFolder.listFiles();
             if (files != null) {
                 for (File file : files) {
                     if (!file.delete()) {
@@ -477,15 +484,20 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         }
 
         try {
-            FileOutputStream os = new FileOutputStream(backupFolder.getPath() + "/" + filename);
+            FileOutputStream os = new FileOutputStream(imagesFolder.getPath() + "/" + filename);
             os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
             os.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>(){{
+                put("Source", "TransactionImagesFragment.viewImage");
+                put("filename", filename);
+                put("imagesFolder", imagesFolder.getPath());
+            }};
+            Crashes.trackError(e, properties, Collections.singletonList(ErrorAttachmentLog.attachmentWithBinary(transactionImage.getImage(), "image.img", "image/png")));
             return;
         }
 
-        File file = new File(backupFolder, filename);
+        File file = new File(imagesFolder, filename);
         Uri uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID, file);
         Intent shareIntent = new Intent()
                 .setAction(Intent.ACTION_VIEW)
@@ -637,7 +649,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 stream.close();
             } catch (IOException e) {
                 bytes = null;
-                e.printStackTrace();
+                CrashesHelper.logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray");
             }
             return bytes;
         }

@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Project;
 import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ProjectsCatalogFragment extends Fragment {
 
@@ -130,8 +131,7 @@ public class ProjectsCatalogFragment extends Fragment {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
-                return super.onContextItemSelected(item);
+                CrashesHelper.logError(e, "ProjectsCatalogFragment.onContextItemSelected");
             }
         }
         return super.onContextItemSelected(item);

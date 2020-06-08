@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
@@ -59,7 +60,7 @@ public class ScheduledTransactionsWorker extends Worker {
         try {
             setProgressAsync(getResultData()).get();
         } catch (ExecutionException | InterruptedException e) {
-            e.printStackTrace();
+            CrashesHelper.logError(e, "ScheduledTransactionsWorker.doWork.setProgressAsync.get");
         }
         createNotificationChannel();
         MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());

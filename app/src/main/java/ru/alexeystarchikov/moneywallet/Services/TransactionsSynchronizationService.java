@@ -225,7 +225,13 @@ public class TransactionsSynchronizationService
                 outputStream.write(bytes);
                 outputStream.close();
             } catch (Exception e) {
-                e.printStackTrace();
+                Map<String, String> properties = new HashMap<String, String>(){{
+                    put("Source", "saveToCache");
+                    put("Subscriber", subscriber);
+                    put("OldModel", Boolean.toString(oldModel != null));
+                    put("NewModel", Boolean.toString(newModel != null));
+                }};
+                Crashes.trackError(e, properties, null);
             }
         }
     }
@@ -801,7 +807,7 @@ public class TransactionsSynchronizationService
 //                stream.close();
 //            }
 //        } catch (IOException e) {
-//            e.printStackTrace();
+//            CrashesHelper.logError(e, "TransactionsSynchronizationService.saveItem");
 //        }
 //    }
 
