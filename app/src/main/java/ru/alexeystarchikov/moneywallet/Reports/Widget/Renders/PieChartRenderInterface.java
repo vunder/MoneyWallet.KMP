@@ -7,5 +7,5 @@ import java.util.List;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 
 public interface PieChartRenderInterface {
-    void renderLinePie(List<? extends ChartItem> chartItems, Canvas canvas);
+    void renderPieChart(List<? extends ChartItem> chartItems, Canvas canvas);
 }

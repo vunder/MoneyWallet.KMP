@@ -45,7 +45,7 @@ public class AccountBalanceReportRender implements LineChartRenderInterface {
             Paint strokePaint = new Paint();
             strokePaint.setColor(colors[i % colors.length]);
             strokePaint.setStyle(Paint.Style.STROKE);
-            strokePaint.setStrokeWidth(3);
+            strokePaint.setStrokeWidth(5);
             AccountChartItem accountChartItem = (AccountChartItem) chartItems.get(i);
             float duration = maxDate.getTime() - minDate.getTime();
             for (int j = 0; j < accountChartItem.Data.size() - 1; ++j) {

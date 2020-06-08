@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem;
 
 public class ProjectsReportRender implements PieChartRenderInterface {
     @Override
-    public void renderLinePie(List<? extends ChartItem> chartItems, Canvas canvas) {
+    public void renderPieChart(List<? extends ChartItem> chartItems, Canvas canvas) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
             return;
 

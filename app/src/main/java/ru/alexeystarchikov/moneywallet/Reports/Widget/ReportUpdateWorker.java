@@ -106,7 +106,7 @@ public class ReportUpdateWorker extends Worker {
                     ((BarChartRenderInterface) render).renderBarChart(chartItems, canvas);
                     break;
                 case 2:
-                    ((PieChartRenderInterface) render).renderLinePie(chartItems, canvas);
+                    ((PieChartRenderInterface) render).renderPieChart(chartItems, canvas);
                     break;
             }
 
