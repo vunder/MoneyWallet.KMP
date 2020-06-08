@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
 import ru.alexeystarchikov.moneywallet.Models.Receiver;
 import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ReceiversCatalogFragment extends Fragment {
 

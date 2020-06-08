@@ -10,7 +10,9 @@ import androidx.annotation.NonNull;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.inject.Inject;
@@ -18,6 +20,8 @@ import javax.inject.Inject;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
+import com.microsoft.appcenter.crashes.Crashes;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
@@ -99,13 +103,13 @@ public class ReportsViewModel extends AndroidViewModel {
                             preferences.getString("ConfigName" + i, null)
                     ));
                 } catch (ClassNotFoundException e) {
-                    Map<String, String> properties = new HashMap<String, String>({{
+                    Map<String, String> properties = new HashMap<String, String>() {{
                         put("Source", "ReportsViewModel.ctor");
-                        put("Class", preferences.getString("Class" + i, ""));
-                        put("Name", preferences.getString("Name" + i, null));
-                        put("Description", preferences.getString("Description" + i, null));
-                        put("Config", preferences.getString("ConfigName" + i, null));
-                    }});
+                    }};
+                    properties.put("Class", preferences.getString("Class" + i, ""));
+                    properties.put("Name", preferences.getString("Name" + i, null));
+                    properties.put("Description", preferences.getString("Description" + i, null));
+                    properties.put("Config", preferences.getString("ConfigName" + i, null));
                     Crashes.trackError(e, properties, null);
                 }
             }

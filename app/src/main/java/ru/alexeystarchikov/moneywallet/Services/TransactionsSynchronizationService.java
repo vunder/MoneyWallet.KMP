@@ -225,12 +225,12 @@ public class TransactionsSynchronizationService
                 outputStream.write(bytes);
                 outputStream.close();
             } catch (Exception e) {
-                Map<String, String> properties = new HashMap<String, String>({{
+                Map<String, String> properties = new HashMap<String, String>(){{
                     put("Source", "saveToCache");
                     put("Subscriber", subscriber);
                     put("OldModel", Boolean.toString(oldModel != null));
                     put("NewModel", Boolean.toString(newModel != null));
-                }});
+                }};
                 Crashes.trackError(e, properties, null);
             }
         }
