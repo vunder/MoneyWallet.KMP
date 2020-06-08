@@ -131,8 +131,7 @@ public class CategoriesCatalogFragment extends Fragment {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
-                return super.onContextItemSelected(item);
+                CrashesHelper.logError(e, "CategoriesCatalogFragment.onContextItemSelected");
             }
         }
         return super.onContextItemSelected(item);

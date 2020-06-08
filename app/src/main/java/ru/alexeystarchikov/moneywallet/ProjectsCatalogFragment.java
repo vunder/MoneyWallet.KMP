@@ -130,8 +130,7 @@ public class ProjectsCatalogFragment extends Fragment {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
-                return super.onContextItemSelected(item);
+                CrashesHelper.logError(e, "ProjectsCatalogFragment.onContextItemSelected");
             }
         }
         return super.onContextItemSelected(item);

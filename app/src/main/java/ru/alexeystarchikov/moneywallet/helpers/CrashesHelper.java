@@ -30,7 +30,6 @@ public class CrashesHelper {
                 properties.put("Response body", body);
             } catch (IOException e) {
                 properties.put("Response body", "<Cannot read body>: " + e.toString());
-                e.printStackTrace();
             }
         }
         Throwable throwable = new Exception("Request error");

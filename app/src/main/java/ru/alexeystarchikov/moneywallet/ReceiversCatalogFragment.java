@@ -130,8 +130,7 @@ public class ReceiversCatalogFragment extends Fragment {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
-                return super.onContextItemSelected(item);
+                CrashesHelper.logError(e, "ReceiversCatalogFragment.onContextItemSelected");
             }
         }
         return super.onContextItemSelected(item);
