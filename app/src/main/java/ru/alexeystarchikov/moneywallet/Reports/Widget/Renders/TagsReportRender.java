@@ -30,7 +30,7 @@ public class TagsReportRender implements BarChartRenderInterface {
         if (diff.compareTo(BigDecimal.ZERO) == 0)
             return;
 
-        int baseLine = minValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
+        int baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
         for (int i = 0; i < chartItems.size(); ++i) {
             Paint fillPaint = new Paint();
             fillPaint.setColor(colors[i % colors.length]);
