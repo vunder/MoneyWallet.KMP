@@ -238,8 +238,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 .sendBackup(data, new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime()) + ".sqlite")
                 .subscribe(
                         o -> {
-                            Log.d("Upload progress", o.toString());
-                            toast.setText("Upload progress: " + String.valueOf(o) + "%");
+                            toast.setText("Upload progress: " + o + "%");
                             toast.show();
                         },
                         error -> {
