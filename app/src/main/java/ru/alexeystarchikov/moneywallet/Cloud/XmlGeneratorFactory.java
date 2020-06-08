@@ -2,6 +2,9 @@ package ru.alexeystarchikov.moneywallet.Cloud;
 
 import androidx.annotation.Nullable;
 
+import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -49,16 +52,35 @@ public class XmlGeneratorFactory {
                 writeTransactionToDOM(dom, root, oldModel);
             }
 
-            Transformer transformer = TransformerFactory.newInstance().newTransformer();
-            try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
-                Result output = new StreamResult(byteArrayOutputStream);
-                Source input = new DOMSource(dom);
-                transformer.transform(input, output);
+            try {
+                Transformer transformer = TransformerFactory.newInstance().newTransformer();
+                try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+                    Result output = new StreamResult(byteArrayOutputStream);
+                    Source input = new DOMSource(dom);
+                    transformer.transform(input, output);
 
-                return byteArrayOutputStream.toByteArray();
+                    return byteArrayOutputStream.toByteArray();
+                }
+            } catch (Exception e) {
+                Map<String, String> properties = new HashMap<String, String>({{
+                    put("Source", "Transform DOM to byte array");
+                    put("Sender", sender);
+                    put("Receiver", receiver);
+                    put("OldModel", Boolean.toString(oldModel != null));
+                    put("NewModel", Boolean.toString(newModel != null));
+                }});
+                Crashes.trackError(e, properties, null);
+                return null;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> properties = new HashMap<String, String>({{
+                put("Source", "Transform DOM");
+                put("Sender", sender);
+                put("Receiver", receiver);
+                put("OldModel", Boolean.toString(oldModel != null));
+                put("NewModel", Boolean.toString(newModel != null));
+            }});
+            Crashes.trackError(e, properties, null);
             return null;
         }
     }
