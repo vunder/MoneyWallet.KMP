@@ -86,8 +86,8 @@ public class ReportUpdateWorker extends Worker {
 
         Bitmap bitmap = null;
         try {
-            int imageWidth = inputData.getInt("width", 100);
-            int imageHeight = inputData.getInt("height", 100);
+            int imageWidth = inputData.getInt("width", 100) * 2;
+            int imageHeight = inputData.getInt("height", 100) * 2;
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
 
