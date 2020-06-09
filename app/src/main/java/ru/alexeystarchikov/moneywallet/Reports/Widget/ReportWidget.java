@@ -16,6 +16,7 @@ import java.io.File;
 
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
+import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReportWidget extends AppWidgetProvider {
@@ -37,7 +38,6 @@ public class ReportWidget extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId);
         }
-        super.onUpdate(context, appWidgetManager, appWidgetIds);
     }
 
     @Override
@@ -78,6 +78,12 @@ public class ReportWidget extends AppWidgetProvider {
         PendingIntent pendingIntent = PendingIntent.getActivity(context, appWidgetId, configureIntent, 0);
         remoteViews.setViewVisibility(R.id.report_widget_configure, View.VISIBLE);
         remoteViews.setOnClickPendingIntent(R.id.report_widget_configure, pendingIntent);
+
+        //Widget click
+        Intent intent = new Intent(context, ReportsActivity.class);
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+        PendingIntent openReportIntent = PendingIntent.getActivity(context, appWidgetId, intent, 0);
+        remoteViews.setOnClickPendingIntent(R.id.layout, openReportIntent);
 
         appWidgetManager.updateAppWidget(appWidgetId, remoteViews);
     }

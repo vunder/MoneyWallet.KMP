@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports;
 
+import android.appwidget.AppWidgetManager;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
+import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
@@ -52,10 +54,11 @@ public class ReportsListFragment extends Fragment {
 
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
-    private ReportsViewModel mViewModel;
-    private Unbinder mUnbinder;
     @BindView(R.id.reports_recycler_view)
     RecyclerView mReportRecyclerView;
+    private ReportsViewModel mViewModel;
+    private Unbinder mUnbinder;
+    private boolean firstTime;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -65,6 +68,7 @@ public class ReportsListFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReportsViewModel.class);
         }
+        firstTime = true;
     }
 
     @Nullable
@@ -248,6 +252,24 @@ public class ReportsListFragment extends Fragment {
                 }
             }
             notifyDataSetChanged();
+
+            if (firstTime) {
+                firstTime = false;
+                if (getActivity() != null) {
+                    int id = getActivity().getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+                    if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                        ReportPresenter presenter = ReportWidgetConfigureActivity.load(getActivity(), id);
+                        if (presenter != null) {
+                            for (ReportPresenter p : reports) {
+                                if (p.ReportType == presenter.ReportType && !StringUtils.textChanged(p.ConfigName, presenter.ConfigName)) {
+                                    mViewModel.selectReport(p);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         @Override
