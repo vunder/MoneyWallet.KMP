@@ -81,7 +81,8 @@ public class ReportWidget extends AppWidgetProvider {
 
         //Widget click
         Intent intent = new Intent(context, ReportsActivity.class);
-        PendingIntent openReportIntent = PendingIntent.getActivity(context, 0, intent, 0);
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+        PendingIntent openReportIntent = PendingIntent.getActivity(context, appWidgetId, intent, 0);
         remoteViews.setOnClickPendingIntent(R.id.layout, openReportIntent);
 
         appWidgetManager.updateAppWidget(appWidgetId, remoteViews);

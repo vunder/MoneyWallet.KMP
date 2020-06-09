@@ -8,7 +8,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
@@ -45,6 +44,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private WeakReference<Activity> mActivity;
     private TransactionsWatcherService mTransactionsWatcherService;
     private TransactionsSynchronizationService mTransactionsSynchronizationService;
+    private boolean restart;
 
     @Override
     public void onCreate() {
@@ -82,7 +82,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityCreated(@NonNull Activity activity, Bundle bundle) {
-
+        restart = mActivity != null && mActivity.get() == null;
+        mActivity = new WeakReference<>(activity);
     }
 
     private int activitiesRunning = 0;
@@ -121,8 +122,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
             }
         }
         ++activitiesRunning;
-        boolean restart = mActivity != null && mActivity.get() == null;
-        mActivity = new WeakReference<>(activity);
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService = new TransactionsWatcherService(this);
         }
@@ -131,6 +130,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         } else if (restart) {
             mTransactionsSynchronizationService.restart();
         }
+        restart = false;
     }
 
     @Override
@@ -233,10 +233,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
             public void onSendingSucceeded(ErrorReport report) {
                 Activity activity = getActivity();
                 if (activity != null) {
-                    String message = String.format("%s\nCrash ID: %s", getString(R.string.crash_sent_succeeded), report.getId());
-                    if (report.getThrowable() != null) {
-                        message += String.format("\nThrowable: %s", report.getThrowable().toString());
-                    }
+                    String message = String.format("%s\r\nCrash ID: %s\r\n%s", getString(R.string.crash_sent_succeeded), report.getId(), report.getStackTrace());
                     Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
                 }
             }
