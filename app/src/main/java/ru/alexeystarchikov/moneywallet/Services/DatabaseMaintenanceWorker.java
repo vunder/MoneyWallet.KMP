@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class DatabaseMaintenanceWorker extends Worker {
     public static final String JOB_UNIQUE_NAME = "DatabaseMaintenance";
+    public static final String IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH";
     private static final String CHANNEL_ID = "splits_sum_check_channel";
     private static final String LAST_EXECUTED_TIME = "last_executed_time";
     private static final String IS_PROGRESS = "is_progress";
@@ -57,13 +58,16 @@ public class DatabaseMaintenanceWorker extends Worker {
         SupportSQLiteDatabase helper =database.getOpenHelper().getWritableDatabase();
         checkCategoriesFullName(helper);
         checkProjectsFullName(helper);
-        checkSplitsSum(helper);
-        checkTransfers(database);
+        boolean hasError = checkSplitsSum(helper) > 0;
+        hasError = checkTransfers(database) > 0 || hasError;
         checkBudgetCategoriesDuplicates(helper);
         helper.execSQL("VACUUM;");
         database.close();
 
         notifyStatus(false);
+        if (!hasError && getInputData().getBoolean(IS_MANUAL_LAUNCH, false)) {
+            notifySuccessCheck();
+        }
         return Result.success(getResultData());
     }
 
@@ -119,7 +123,8 @@ public class DatabaseMaintenanceWorker extends Worker {
         cursor.close();
     }
 
-    private void checkSplitsSum(SupportSQLiteDatabase database) {
+    private int checkSplitsSum(SupportSQLiteDatabase database) {
+        int errorCount = 0;
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
 
         Cursor cursor = database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6");
@@ -151,10 +156,13 @@ public class DatabaseMaintenanceWorker extends Worker {
                     )
                     .setContentIntent(contentIntent);
             notificationManager.notify(id, builder.build());
+            ++errorCount;
         }
+        return errorCount;
     }
 
-    private void checkTransfers(MoneyWalletDatabase database) {
+    private int checkTransfers(MoneyWalletDatabase database) {
+        int errorCount = 0;
         SupportSQLiteDatabase db = database.getOpenHelper().getReadableDatabase();
         try (Cursor cursor = db.query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID IS NOT NULL")) {
             int idColumn;
@@ -167,10 +175,12 @@ public class DatabaseMaintenanceWorker extends Worker {
                     if (!transactionExists(otherId, db)) {
                         Transaction transaction = database.getTransactionDao().get(cursor.getInt(idColumn));
                         notifyWrongTransfer(transaction, database.getCurrencyDao().getForAccount(transaction.getAccountId()));
+                        ++errorCount;
                     }
                 } while (cursor.moveToNext());
             }
         }
+        return errorCount;
     }
 
     private boolean transactionExists(int id, SupportSQLiteDatabase database) {
@@ -233,5 +243,19 @@ public class DatabaseMaintenanceWorker extends Worker {
                 database.execSQL("DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?", new Object[]{id, categoryId, budgetId});
             }
         }
+    }
+
+    private void notifySuccessCheck() {
+        Notification.Builder builder = (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? new Notification.Builder(getApplicationContext(), CHANNEL_ID)
+                        : new Notification.Builder(getApplicationContext())
+        )
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_database_check_channel_name))
+                .setContentText(getString(R.string.notifications_database_check_no_error))
+                .setAutoCancel(true);
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
+        notificationManager.notify(0, builder.build());
     }
 }
