@@ -181,7 +181,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 }
                 return true;
             case "run_database_check":
-                OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker.class).build();
+                Data inputData = new Data.Builder()
+                    .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
+                    .build();
+                OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker.class)
+                    .setInputData(inputData)
+                    .build();
                 WorkManager.getInstance(activity).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request);
                 return true;
         }
