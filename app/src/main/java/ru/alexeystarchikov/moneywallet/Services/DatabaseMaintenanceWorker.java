@@ -65,7 +65,7 @@ public class DatabaseMaintenanceWorker extends Worker {
         database.close();
 
         notifyStatus(false);
-        if (getInputData().getBoolean(IS_MANUAL_LAUNCH, false)) {
+        if (!hasError && getInputData().getBoolean(IS_MANUAL_LAUNCH, false)) {
             notifySuccessCheck();
         }
         return Result.success(getResultData());
@@ -256,6 +256,6 @@ public class DatabaseMaintenanceWorker extends Worker {
                 .setContentText(getString(R.string.notifications_database_check_no_error))
                 .setAutoCancel(true);
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
-        notificationManager.notify(transaction.getId(), builder.build());
+        notificationManager.notify(0, builder.build());
     }
 }
