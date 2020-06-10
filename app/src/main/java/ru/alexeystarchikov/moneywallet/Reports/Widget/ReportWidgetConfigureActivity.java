@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -26,6 +27,8 @@ import androidx.work.WorkManager;
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.brandongogetap.stickyheaders.exposed.StickyHeader;
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
+import com.jaredrummler.android.colorpicker.ColorPickerDialog;
+import com.jaredrummler.android.colorpicker.ColorPickerDialogListener;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.File;
@@ -51,7 +54,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 
-public class ReportWidgetConfigureActivity extends AppCompatActivity {
+public class ReportWidgetConfigureActivity extends AppCompatActivity implements ColorPickerDialogListener {
     private static final String PREFS_NAME = ReportWidget.class.getCanonicalName();
     private static final String CONFIG_PREFIX_KEY = "config_";
     private static final String CLASS_PREFIX_KEY = "class_";
@@ -59,6 +62,7 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     private static final String VIEW_TYPE_PREFIX_KEY = "view_type_";
     private static final String WIDTH_PREFIX_KEY = "width_";
     private static final String HEIGHT_PREFIX_KEY = "height_";
+    private static final String BACKGROUND_COLOR_PREFIX_KEY = "background_";
 
     public static void save(Context context, int appWidgetId, String config, String className, String name, int viewType) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -75,6 +79,13 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 .edit()
                 .putInt(WIDTH_PREFIX_KEY + appWidgetId, width)
                 .putInt(HEIGHT_PREFIX_KEY + appWidgetId, height)
+                .apply();
+    }
+
+    static void saveBackgroundColor(Context context, int appWidgetId, int color) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(BACKGROUND_COLOR_PREFIX_KEY + appWidgetId, color)
                 .apply();
     }
 
@@ -103,6 +114,11 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
     public static int getMode(Context context, int appWidgetId) {
         SharedPreferences preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         return preferences.getInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, -1);
+    }
+
+    static int loadBackgroundColor(Context context, int appWidgetId) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(BACKGROUND_COLOR_PREFIX_KEY + appWidgetId, Color.TRANSPARENT);
     }
 
     public static void remove(Context context, int appWidgetId) {
@@ -184,10 +200,27 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
                 setResult(RESULT_OK, resultValue);
                 finish();
             }
-
+            return true;
+        } else if (item.getItemId() == R.id.color) {
+            int color = loadBackgroundColor(this, appWidgetId);
+            ColorPickerDialog.newBuilder()
+                    .setShowAlphaSlider(true)
+                    .setColor(color)
+                    .show(this);
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onColorSelected(int dialogId, int color) {
+        reportRecyclerView.setBackgroundColor(color);
+        saveBackgroundColor(this, appWidgetId, color);
+    }
+
+    @Override
+    public void onDialogDismissed(int dialogId) {
+
     }
 
     private void updateView() {
@@ -215,6 +248,8 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity {
         layoutManager.elevateHeaders(true);
         reportRecyclerView.setLayoutManager(layoutManager);
         reportRecyclerView.setAdapter(adapter);
+        int color = loadBackgroundColor(this, appWidgetId);
+        reportRecyclerView.setBackgroundColor(color);
     }
 
     public static void launchReportUpdater(Context context, int widgetId) {

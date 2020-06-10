@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;
@@ -91,6 +92,13 @@ public class ReportUpdateWorker extends Worker {
             int imageHeight = inputData.getInt("height", 100) * 2;
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
+            int backgroundColor = ReportWidgetConfigureActivity.loadBackgroundColor(getApplicationContext(), widgetId);
+            if (backgroundColor != 0) {
+                Paint fill = new Paint();
+                fill.setStyle(Paint.Style.FILL);
+                fill.setColor(backgroundColor);
+                canvas.drawRect(0, 0, imageWidth, imageHeight, fill);
+            }
 
             Object render;
             try {

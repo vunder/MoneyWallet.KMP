@@ -379,7 +379,6 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
             resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mAppWidgetId);
             setResult(RESULT_OK, resultValue);
             finish();
-
             return true;
         } else if (item.getItemId() == R.id.color) {
             int color = loadBackgroundColor(this, mAppWidgetId);
@@ -387,7 +386,6 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
                     .setShowAlphaSlider(true)
                     .setColor(color)
                     .show(this);
-
             return true;
         }
         return super.onOptionsItemSelected(item);
