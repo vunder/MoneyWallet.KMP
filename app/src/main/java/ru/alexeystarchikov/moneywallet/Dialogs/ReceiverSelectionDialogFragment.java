@@ -153,7 +153,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         recyclerView.setAdapter(new MergeAdapter(adapterClosest, adapter));
         BehaviorSubject<Location> locationSubject = BehaviorSubject.create();
         if (locateReceiver && getContext() != null) {
-            locationObserver = new LocationObserver(getContext());
+            locationObserver = new LocationObserver(getContext(), latitude == null || longitude == null);
             locationObserver.observe(this, locationSubject::onNext);
         }
         SearchView searchView = dialogView.findViewById(R.id.search_view);

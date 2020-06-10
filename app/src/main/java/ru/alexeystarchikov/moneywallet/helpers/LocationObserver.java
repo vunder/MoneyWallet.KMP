@@ -18,10 +18,16 @@ public class LocationObserver extends LiveData<Location> {
     private LocationManager mLocationManager;
     private Location mLocation;
     private boolean mTemporaryValue;
+    private boolean checkLastKnowLocation;
 
     public LocationObserver(Context context) {
+        this(context, true);
+    }
+
+    public LocationObserver(Context context, boolean checkLastKnowLocation) {
         mContext = context;
         mLocationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        this.checkLastKnowLocation = checkLastKnowLocation;
     }
 
     @Override
@@ -42,8 +48,10 @@ public class LocationObserver extends LiveData<Location> {
             return;
         }
         mTemporaryValue = true;
-        checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER), false);
-        checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER), false);
+        if (checkLastKnowLocation) {
+            checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER), false);
+            checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER), false);
+        }
         try {
             mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
         } catch (IllegalArgumentException e) {
