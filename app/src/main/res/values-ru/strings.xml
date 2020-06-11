@@ -647,12 +647,14 @@
 	<string name="project_delete_button_yes">Удалить</string>
 
 	<!-- Accounts widget -->
+	<string name="widget_accounts_label">Список счетов</string>
 	<string name="widget_accounts_title">Параметры виджета списка счетов</string>
 	<string name="widget_accounts_change_background_color">Изменить цвет фона</string>
 	<string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
 	<string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
 
 	<!-- Report widget -->
+	<string name="widget_report_label">Отчеты</string>
 	<string name="widget_report_title">Параметры виджета отчета</string>
 
 	<!-- QR Scanner -->

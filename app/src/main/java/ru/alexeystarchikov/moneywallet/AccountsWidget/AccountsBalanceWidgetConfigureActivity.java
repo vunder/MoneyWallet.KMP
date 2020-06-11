@@ -284,6 +284,13 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
                 .apply();
     }
 
+    static void removePreferences(Context context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply();
+    }
+
     @Inject
     MoneyWalletDatabase mDatabase;
     @BindView(R.id.appwidget_list)

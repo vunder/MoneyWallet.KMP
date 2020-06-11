@@ -55,6 +55,11 @@ public class ReportWidget extends AppWidgetProvider {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
     }
 
+    @Override
+    public void onDisabled(Context context) {
+        ReportWidgetConfigureActivity.removePreferences(context);
+    }
+
     private void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
         // Instantiate the RemoteViews object for the app widget layout.
         RemoteViews remoteViews = new RemoteViews(context.getPackageName(), R.layout.report_widget);

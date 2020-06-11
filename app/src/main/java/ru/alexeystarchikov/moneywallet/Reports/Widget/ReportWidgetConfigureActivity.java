@@ -137,6 +137,37 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity implements 
             Log.e(ReportWidgetConfigureActivity.class.getSimpleName(), "Cannot delete file " + file.getPath());
     }
 
+    static void removePreferences(Context context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply();
+    }
+
+    public static void launchReportUpdater(Context context, int widgetId) {
+        SharedPreferences sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) || !sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId)) {
+            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+            Bundle options = appWidgetManager.getAppWidgetOptions(widgetId);
+            ReportWidgetConfigureActivity.save(context, widgetId, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 100), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100));
+        }
+
+        Data inputData = new Data.Builder()
+                .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
+                .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
+                .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
+                .putInt("mode", sharedPreferences.getInt(VIEW_TYPE_PREFIX_KEY + widgetId, -1))
+                .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
+                .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
+                .build();
+        OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(ReportUpdateWorker.class)
+                .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
+                .setInputData(inputData)
+                .build();
+        WorkManager.getInstance(context).enqueue(workRequest);
+    }
+
     @Inject
     ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.reports_recycler_view)
@@ -250,30 +281,6 @@ public class ReportWidgetConfigureActivity extends AppCompatActivity implements 
         reportRecyclerView.setAdapter(adapter);
         int color = loadBackgroundColor(this, appWidgetId);
         reportRecyclerView.setBackgroundColor(color);
-    }
-
-    public static void launchReportUpdater(Context context, int widgetId) {
-        SharedPreferences sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) || !sharedPreferences.contains(HEIGHT_PREFIX_KEY + widgetId)) {
-            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            Bundle options = appWidgetManager.getAppWidgetOptions(widgetId);
-            ReportWidgetConfigureActivity.save(context, widgetId, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 100), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100));
-        }
-
-        Data inputData = new Data.Builder()
-                .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
-                .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
-                .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
-                .putInt("mode", sharedPreferences.getInt(VIEW_TYPE_PREFIX_KEY + widgetId, -1))
-                .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
-                .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
-                .build();
-        OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(ReportUpdateWorker.class)
-                .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
-                .setInputData(inputData)
-                .build();
-        WorkManager.getInstance(context).enqueue(workRequest);
     }
 
     private static class CustomReportItem {

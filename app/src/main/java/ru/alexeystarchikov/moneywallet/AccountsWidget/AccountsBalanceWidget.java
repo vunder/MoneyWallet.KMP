@@ -50,7 +50,7 @@ public class AccountsBalanceWidget extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context context) {
-        // Enter relevant functionality for when the last widget is disabled
+        AccountsBalanceWidgetConfigureActivity.removePreferences(context);
     }
 
     private void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
