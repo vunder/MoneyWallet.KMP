@@ -180,7 +180,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .show();
                 }
-                return true;
+                return mDatabase.getAccountDao().hasItems();
             case "run_database_check":
                 Data inputData = new Data.Builder()
                     .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
