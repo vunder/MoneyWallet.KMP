@@ -68,10 +68,11 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
 
                 List<BarEntry> plEntries = new ArrayList<>();
                 List<Entry> dEntries = new ArrayList<>();
+                int index = 0;
                 for (ChartItem item : list) {
                     ProfitAndLossChartItem plItem = (ProfitAndLossChartItem) item;
-                    plEntries.add(new BarEntry(plItem.Date.getTime(), new float[]{plItem.Loss.floatValue(), plItem.Profit.floatValue()}));
-                    dEntries.add(new Entry(plItem.Date.getTime(), plItem.Value.floatValue()));
+                    plEntries.add(new BarEntry(index, new float[]{plItem.Loss.floatValue(), plItem.Profit.floatValue()}, plItem.Date));
+                    dEntries.add(new Entry(index++, plItem.Value.floatValue()));
                 }
 
                 //Profit & Loss
@@ -80,20 +81,7 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
 
                 BarData barData = new BarData(set);
 
-//                long l = list.get(1).Date.getTime() - list.get(0).Date.getTime();
-                float f = 24 * 60 * 60 * 1000f;
-                switch (viewModel.getFrequency()) {
-                    case Week:
-                        f *= 7;
-                        break;
-                    case Month:
-                        f *= 30;
-                        break;
-                    case Year:
-                        f *= 365;
-                        break;
-                }
-                barData.setBarWidth(0.9f * f);
+                barData.setBarWidth(0.9f);
                 data.setData(barData);
 
                 // Diff
@@ -113,6 +101,8 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
                 data.setValueFormatter((value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value)));
 
                 chart.setData(data);
+                chart.getXAxis().setAxisMinimum(-0.5f);
+                chart.getXAxis().setAxisMaximum(list.size() - 0.5f);
                 chart.invalidate();
             }
         });
@@ -147,7 +137,14 @@ public class ProfitAndLossReportViewBarFragment extends ReportViewFragmentBase i
                 break;
         }
         final DateFormat finalDateFormat = dateFormat;
-        chart.getXAxis().setValueFormatter((value, axis) -> finalDateFormat.format(value));
+        chart.getXAxis().setValueFormatter((value, axis) -> {
+            List<? extends ChartItem> items = viewModel.getReportItems();
+            int index = (int) value;
+            if (index >= 0 && index < items.size())
+                return finalDateFormat.format(items.get(index).Date);
+            return "";
+        });
+        chart.getXAxis().setGranularity(1f);
         chart.getLegend().setEnabled(false);
         chart.getDescription().setEnabled(false);
         chart.animateX(500);
