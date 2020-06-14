@@ -88,6 +88,14 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences_database, rootKey);
+        if (!mDatabase.getAccountDao().hasItems()) {
+            Preference preference = findPreference("database_export_csv");
+            if (preference != null)
+                preference.setVisible(false);
+            preference = findPreference("run_database_check");
+            if (preference != null)
+                preference.setVisible(false);
+        }
     }
 
     @Override
@@ -180,7 +188,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .show();
                 }
-                return mDatabase.getAccountDao().hasItems();
+                return true;
             case "run_database_check":
                 Data inputData = new Data.Builder()
                     .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
