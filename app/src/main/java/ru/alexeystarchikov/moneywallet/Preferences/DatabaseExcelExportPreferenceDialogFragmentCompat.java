@@ -105,8 +105,8 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
 //        endDateTextView.setText(dateFormat.format(endDate));
 //    }
 //
-//    @Override
-//    public void onDialogClosed(boolean positiveResult) {
+    @Override
+    public void onDialogClosed(boolean positiveResult) {
 //        if (!positiveResult || getActivity() == null)
 //            return;
 //
@@ -159,7 +159,7 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
 //        shareIntent.setType("application/excel");
 //        shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), BuildConfig.APPLICATION_ID, file));
 //        startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_export_excel_select_target_title)));
-//    }
+    }
 //
 //    @Override
 //    public void onDestroyView() {
