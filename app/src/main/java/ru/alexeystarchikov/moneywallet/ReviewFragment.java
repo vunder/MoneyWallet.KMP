@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet;
 
+import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -11,6 +12,7 @@ import androidx.annotation.NonNull;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.TextView;
 
 import com.leinardi.android.speeddial.SpeedDialView;
@@ -241,9 +243,11 @@ public class ReviewFragment extends Fragment
             if (mCurrency == null) {
                 return;
             }
+            TimeInterpolator interpolator = new DecelerateInterpolator();
             TextView dayIncomeTextView = view.findViewById(R.id.review_incomes_day);
             ValueAnimator dayIncomeValueAnimator = ValueAnimator.ofFloat(mDayIncomeOld.floatValue(), mDayIncome.floatValue());
             dayIncomeValueAnimator.setDuration(500);
+            dayIncomeValueAnimator.setInterpolator(interpolator);
             dayIncomeValueAnimator.addUpdateListener(valueAnimator -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator.getAnimatedValue();
@@ -254,19 +258,21 @@ public class ReviewFragment extends Fragment
             dayIncomeValueAnimator.start();
 
             TextView dayExpenseTextView = view.findViewById(R.id.review_expenses_day);
-            ValueAnimator datExpenseValueAnimator = ValueAnimator.ofFloat(mDayExpenseOld.floatValue(), mDayExpense.floatValue());
-            datExpenseValueAnimator.setDuration(500);
-            datExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
+            ValueAnimator dayExpenseValueAnimator = ValueAnimator.ofFloat(mDayExpenseOld.floatValue(), mDayExpense.floatValue());
+            dayExpenseValueAnimator.setDuration(500);
+            dayExpenseValueAnimator.setInterpolator(interpolator);
+            dayExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
                     dayExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
-            datExpenseValueAnimator.start();
+            dayExpenseValueAnimator.start();
 
             TextView weekIncomeTextView = view.findViewById(R.id.review_incomes_week);
             ValueAnimator weekIncomeValueAnimator = ValueAnimator.ofFloat(mWeekIncomeOld.floatValue(), mWeekIncome.floatValue());
             weekIncomeValueAnimator.setDuration(500);
+            weekIncomeValueAnimator.setInterpolator(interpolator);
             weekIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
@@ -278,6 +284,7 @@ public class ReviewFragment extends Fragment
             TextView weekExpenseTextView = view.findViewById(R.id.review_expenses_week);
             ValueAnimator weekExpenseValueAnimator = ValueAnimator.ofFloat(mWeekExpenseOld.floatValue(), mWeekExpense.floatValue());
             weekExpenseValueAnimator.setDuration(500);
+            weekExpenseValueAnimator.setInterpolator(interpolator);
             weekExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
@@ -289,6 +296,7 @@ public class ReviewFragment extends Fragment
             TextView monthIncomeTextView = view.findViewById(R.id.review_incomes_month);
             ValueAnimator monthIncomeValueAnimator = ValueAnimator.ofFloat(mMonthIncomeOld.floatValue(), mMonthIncome.floatValue());
             monthIncomeValueAnimator.setDuration(500);
+            monthIncomeValueAnimator.setInterpolator(interpolator);
             monthIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
@@ -300,6 +308,7 @@ public class ReviewFragment extends Fragment
             TextView monthExpenseTextView = view.findViewById(R.id.review_expenses_month);
             ValueAnimator monthExpenseValueAnimator = ValueAnimator.ofFloat(mMonthExpenseOld.floatValue(), mMonthExpense.floatValue());
             monthExpenseValueAnimator.setDuration(500);
+            monthExpenseValueAnimator.setInterpolator(interpolator);
             monthExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
@@ -311,6 +320,7 @@ public class ReviewFragment extends Fragment
             TextView totalBalanceTextView = view.findViewById(R.id.review_total_balance);
             ValueAnimator totalBalanceValueAnimator = ValueAnimator.ofFloat(mTotalBalanceOld.floatValue(), mTotalBalance.floatValue());
             totalBalanceValueAnimator.setDuration(500);
+            totalBalanceValueAnimator.setInterpolator(interpolator);
             totalBalanceValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
