@@ -72,7 +72,10 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
 
         if (!mDatabase.getAccountDao().hasItems()) {
-            Preference preference = findPreference("database_export_csv");
+            Preference preference = findPreference("database_export_excel");
+            if (preference != null)
+                preference.setVisible(false);
+            preference = findPreference("database_export_csv");
             if (preference != null)
                 preference.setVisible(false);
             preference = findPreference("run_database_check");
