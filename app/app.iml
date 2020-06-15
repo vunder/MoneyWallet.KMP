@@ -125,8 +125,8 @@
     <orderEntry type="library" scope="TEST" name="Gradle: net.bytebuddy:byte-buddy-agent:1.9.3@jar" level="project" />
     <orderEntry type="library" scope="TEST" name="Gradle: org.javassist:javassist:3.24.0-GA@jar" level="project" />
     <orderEntry type="library" scope="TEST" name="Gradle: androidx.arch.core:core-testing:2.1.0@aar" level="project" />
-    <orderEntry type="library" name="Gradle: ./app/libs/poishadow-all.jar" level="project" />
-    <orderEntry type="library" name="Gradle: ./app/libs/poishadow.jar" level="project" />
+    <orderEntry type="library" name="Gradle: ./app/libs/poi-3.12-android-a.jar" level="project" />
+    <orderEntry type="library" name="Gradle: ./app/libs/poi-ooxml-schemas-3.12-20150511-a.jar" level="project" />
     <orderEntry type="library" name="Gradle: androidx.databinding:databinding-common:4.0.0@jar" level="project" />
     <orderEntry type="library" name="Gradle: androidx.collection:collection:1.1.0@jar" level="project" />
     <orderEntry type="library" name="Gradle: androidx.lifecycle:lifecycle-common:2.2.0@jar" level="project" />

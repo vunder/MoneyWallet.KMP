@@ -105,7 +105,9 @@ public class ExcelDataExporter implements DataExporter {
             }
         }
 
-//        DateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault());
+        CellStyle dateCellStyle = workbook.createCellStyle();
+        dateCellStyle.setDataFormat((short)22);
+
         cursor = database.query(sqlQuery, queryParameter);
         int rowNum = 1;
         while (cursor.moveToNext()) {
@@ -131,6 +133,7 @@ public class ExcelDataExporter implements DataExporter {
                         Date date = DateTypeConverter.toDate(cursor.getString(cursor.getColumnIndex("Date")));
                         if (date != null)
                             cell.setCellValue(date);
+                        cell.setCellStyle(dateCellStyle);
                         break;
                     case Number:
                         cell.setCellValue(

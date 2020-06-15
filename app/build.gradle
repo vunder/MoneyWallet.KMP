@@ -122,6 +122,7 @@ android {
         exclude 'META-INF/NOTICE.txt'
         exclude 'META-INF/maven/**'
     }
+    // Excel libs from https://github.com/andruhon/android5xlsx
     packagingOptions {
         exclude 'META-INF/DEPENDENCIES'
         exclude 'META-INF/LICENSE'
