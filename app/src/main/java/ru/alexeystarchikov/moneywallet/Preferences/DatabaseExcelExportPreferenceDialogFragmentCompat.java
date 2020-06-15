@@ -130,7 +130,7 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
         String filename = (allAccounts
                 ? "MoneyWallet " + new SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).getTime())
                 : account.getName()
-        ) + ".xls";
+        ) + ".xlsx";
         try {
             FileOutputStream os = new FileOutputStream(exportFolder.getPath() + "/" + filename);
             ExcelDataExporter exporter = new ExcelDataExporter(getActivity(), database);
@@ -157,7 +157,7 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
         File file = new File(exportFolder, filename);
         Intent shareIntent = new Intent();
         shareIntent.setAction(Intent.ACTION_SEND);
-        shareIntent.setType("application/excel");
+        shareIntent.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getActivity(), BuildConfig.APPLICATION_ID, file));
         startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_export_excel_select_target_title)));
     }
