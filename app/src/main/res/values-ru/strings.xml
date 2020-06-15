@@ -307,6 +307,7 @@
 	<string name="prefs_database_export_excel_title">Excel экспорт</string>
 	<string name="prefs_database_export_excel_summary">Экспортировать данные платежей в Excel файл</string>
 	<string name="prefs_database_export_excel_not_available">Экспорт в Excel недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
+	<string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
 	<string name="prefs_database_export_csv_title">CSV экспорт</string>
 	<string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
 	<string name="prefs_database_export_csv_not_available">Экспорт в CSV недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>

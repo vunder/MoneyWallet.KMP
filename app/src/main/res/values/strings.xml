@@ -307,6 +307,7 @@
     <string name="prefs_database_export_excel_title">Excel export</string>
     <string name="prefs_database_export_excel_summary">Export transactions data to Excel file</string>
     <string name="prefs_database_export_excel_not_available">Excel export is not available\nYou need to purchase PRO-version to unlock this feature</string>
+    <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
     <string name="prefs_database_export_csv_title">CSV export</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
     <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
