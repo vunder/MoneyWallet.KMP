@@ -72,12 +72,21 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
 
         if (!mDatabase.getAccountDao().hasItems()) {
-            Preference preference = findPreference("database_export_csv");
-            if (preference != null)
-                preference.setVisible(false);
+            Preference preference = findPreference("database_export_excel");
+            if (preference != null) {
+                preference.setEnabled(false);
+                preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
+            }
+            preference = findPreference("database_export_csv");
+            if (preference != null) {
+                preference.setEnabled(false);
+                preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
+            }
             preference = findPreference("run_database_check");
-            if (preference != null)
-                preference.setVisible(false);
+            if (preference != null) {
+                preference.setEnabled(false);
+                preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
+            }
         }
     }
 
@@ -106,6 +115,11 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
             // Preference
             dialogFragment = DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+        } else if (preference instanceof DatabaseExcelExportPreference && getContext() != null) {
+            if (PreferencesHelper.isProVersion(getContext()))
+                dialogFragment = DatabaseExcelExportPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+            else
+                return;
         } else if (preference instanceof DatabaseCsvExportPreference && getContext() != null) {
             if (PreferencesHelper.isProVersion(getContext()))
                 dialogFragment = DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(preference.getKey());
@@ -175,11 +189,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                                 Toast.LENGTH_LONG)
                         .show();
                 return true;
+            case "database_export_excel":
             case "database_export_csv":
                 if (!PreferencesHelper.isProVersion(activity)) {
                     new AlertDialog.Builder(activity)
-                            .setTitle(R.string.prefs_database_export_csv_title)
-                            .setMessage(R.string.prefs_database_export_csv_not_available)
+                            .setTitle(preference.getKey().equals("database_export_csv") ? R.string.prefs_database_export_csv_title : R.string.prefs_database_export_excel_title)
+                            .setMessage(preference.getKey().equals("database_export_csv") ? R.string.prefs_database_export_csv_not_available : R.string.prefs_database_export_excel_not_available)
                             .setPositiveButton(R.string.prefs_purchase, (di, w) -> new BillingHelper(activity)
                                     .setOnPurchaseListener(x -> {
                                         if (x)
@@ -192,11 +207,11 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 return true;
             case "run_database_check":
                 Data inputData = new Data.Builder()
-                    .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
-                    .build();
+                        .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
+                        .build();
                 OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker.class)
-                    .setInputData(inputData)
-                    .build();
+                        .setInputData(inputData)
+                        .build();
                 WorkManager.getInstance(activity).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request);
                 return true;
         }
