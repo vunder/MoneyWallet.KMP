@@ -304,6 +304,7 @@
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
 	<string name="prefs_database_export">Экспортировать</string>
+	<string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
 	<string name="prefs_database_export_excel_title">Excel экспорт</string>
 	<string name="prefs_database_export_excel_summary">Экспортировать данные платежей в Excel файл</string>
 	<string name="prefs_database_export_excel_not_available">Экспорт в Excel недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
