@@ -158,6 +158,7 @@
     <orderEntry type="library" name="Gradle: org.apache.xmlbeans:xmlbeans:3.1.0@jar" level="project" />
     <orderEntry type="library" name="Gradle: org.apache.commons:commons-compress:1.19@jar" level="project" />
     <orderEntry type="library" name="Gradle: com.github.virtuald:curvesapi:1.06@jar" level="project" />
+    <orderEntry type="library" name="Gradle: javax.xml.stream:stax-api:1.0@jar" level="project" />
     <orderEntry type="library" name="Gradle: androidx.databinding:databinding-adapters:4.0.0@aar" level="project" />
     <orderEntry type="library" name="Gradle: androidx.databinding:databinding-runtime:4.0.0@aar" level="project" />
     <orderEntry type="library" name="Gradle: androidx.databinding:viewbinding:4.0.0@aar" level="project" />

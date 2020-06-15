@@ -198,6 +198,8 @@ dependencies {
     implementation 'com.github.hotchemi:android-rate:1.0.1'
     implementation 'org.apache.poi:poi:4.1.2'
     implementation 'org.apache.poi:poi-ooxml:4.1.2'
+    implementation 'javax.xml.stream:stax-api:1.0'
+
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:3.2.1'
     implementation 'com.microsoft.appcenter:appcenter-crashes:3.2.1'
