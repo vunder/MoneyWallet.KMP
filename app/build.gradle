@@ -196,7 +196,8 @@ dependencies {
     implementation 'com.hootsuite.android:nachos:1.1.1'
     implementation 'com.github.GoodieBag:Pinview:v1.4'
     implementation 'com.github.hotchemi:android-rate:1.0.1'
-
+    implementation 'org.apache.poi:poi:4.1.2'
+    implementation 'org.apache.poi:poi-ooxml:4.1.2'
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:3.2.1'
     implementation 'com.microsoft.appcenter:appcenter-crashes:3.2.1'
