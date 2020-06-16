@@ -19,9 +19,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.brandongogetap.stickyheaders.StickyLayoutManager;
+import com.brandongogetap.stickyheaders.exposed.StickyHeader;
+import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import butterknife.BindView;
@@ -76,8 +79,10 @@ public class ReceiversCatalogFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_catalogs_receivers, container, false);
 
         unbinder = ButterKnife.bind(this, view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReceiversAdapter adapter = new ReceiversAdapter();
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), adapter);
+        layoutManager.elevateHeaders(true);
+        recyclerView.setLayoutManager(layoutManager);
         recyclerView.setAdapter(adapter);
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -129,19 +134,19 @@ public class ReceiversCatalogFragment extends Fragment {
             try {
                 position = adapter.getPosition();
                 if (position >= 0) {
-                    Receiver receiver = adapter.mReceivers.get(position);
+                    ReceiverItem receiverItem = (ReceiverItem) adapter.items.get(position);
                     switch (item.getItemId()) {
                         case R.id.receiver_item_menu_edit:
-                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), receiver.getId()).subscribe(o -> {
+                            mCompositeDisposable.add(ReceiverDialogFragment.edit(getParentFragmentManager(), receiverItem.receiver.getId()).subscribe(o -> {
                             }));
                             return true;
                         case R.id.receiver_item_menu_delete:
                             if (getContext() != null) {
                                 new AlertDialog.Builder(getContext())
                                         .setTitle(R.string.receiver_delete_title)
-                                        .setMessage(getString(R.string.receiver_delete_message, receiver.getName()))
+                                        .setMessage(getString(R.string.receiver_delete_message, receiverItem.receiver.getName()))
                                         .setNegativeButton(R.string.dialog_no, null)
-                                        .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> viewModel.delete(receiver))
+                                        .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> viewModel.delete(receiverItem.receiver))
                                         .setCancelable(true)
                                         .show();
                             }
@@ -160,22 +165,30 @@ public class ReceiversCatalogFragment extends Fragment {
         }));
     }
 
-    private class ReceiverHolder extends RecyclerView.ViewHolder
-            implements View.OnCreateContextMenuListener {
+    private static class Holder extends RecyclerView.ViewHolder {
+        public Holder(@NonNull View itemView) {
+            super(itemView);
+        }
 
-        private TextView mNameTextView;
-        Receiver mReceiver;
+        public void bind(CustomItem item) {
+        }
+    }
+
+    private class ReceiverHolder extends Holder implements View.OnCreateContextMenuListener {
+        private TextView nameTextView;
+        Receiver receiver;
 
         ReceiverHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_receiver, parent, false));
 
             itemView.setOnCreateContextMenuListener(this);
-            mNameTextView = itemView.findViewById(R.id.receiver_name);
+            nameTextView = itemView.findViewById(R.id.receiver_name);
         }
 
-        public void bind(Receiver receiver) {
-            mReceiver = receiver;
-            mNameTextView.setText(mReceiver.getName());
+        @Override
+        public void bind(CustomItem item) {
+            receiver = ((ReceiverItem) item).receiver;
+            nameTextView.setText(item.title);
         }
 
         @Override
@@ -187,8 +200,45 @@ public class ReceiversCatalogFragment extends Fragment {
         }
     }
 
-    private class ReceiversAdapter extends RecyclerView.Adapter<ReceiverHolder> {
-        private List<Receiver> mReceivers = new ArrayList<>();
+    private static class ReceiverHeaderHolder extends Holder {
+        private TextView nameTextView;
+
+        ReceiverHeaderHolder(LayoutInflater inflater, ViewGroup parent) {
+            super(inflater.inflate(R.layout.list_item_receiver_header, parent, false));
+
+            nameTextView = itemView.findViewById(R.id.receiver_name);
+        }
+
+        @Override
+        public void bind(CustomItem item) {
+            nameTextView.setText(item.title);
+        }
+    }
+
+    private static class CustomItem {
+        String title;
+        boolean IsHeader;
+    }
+
+    private static class ReceiverItem extends CustomItem {
+        Receiver receiver;
+
+        ReceiverItem(Receiver receiver) {
+            this.receiver = receiver;
+            this.title = receiver.getName();
+            this.IsHeader = false;
+        }
+    }
+
+    private static class ReceiverHeaderItem extends CustomItem implements StickyHeader {
+        ReceiverHeaderItem(String title) {
+            this.title = title;
+            this.IsHeader = true;
+        }
+    }
+
+    private class ReceiversAdapter extends RecyclerView.Adapter<Holder> implements StickyHeaderHandler {
+        private List<CustomItem> items = new ArrayList<>();
         private int mPosition;
 
         public int getPosition() {
@@ -201,72 +251,102 @@ public class ReceiversCatalogFragment extends Fragment {
 
         @Override
         public int getItemCount() {
-            return mReceivers.size();
+            return items.size();
         }
 
         @Override
-        public void onBindViewHolder(@NonNull ReceiverHolder holder, int position) {
-            Receiver receiver = mReceivers.get(position);
-            holder.bind(receiver);
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(holder.getBindingAdapterPosition());
-                return false;
-            });
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            CustomItem item = items.get(position);
+            holder.bind(item);
+            if (item.IsHeader) {
+                holder.itemView.setOnLongClickListener(null);
+            } else {
+                holder.itemView.setOnLongClickListener(v -> {
+                    setPosition(holder.getBindingAdapterPosition());
+                    return false;
+                });
+            }
         }
 
         @NonNull
         @Override
-        public ReceiverHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new ReceiverHolder(layoutInflater, parent);
+            return viewType == 0
+                    ? new ReceiverHolder(layoutInflater, parent)
+                    : new ReceiverHeaderHolder(layoutInflater, parent);
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            CustomItem item = items.get(position);
+            return item.IsHeader
+                    ? 1
+                    : 0;
         }
 
         void setItems(List<Receiver> receivers) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(receivers, mReceivers));
-//            diffResult.dispatchUpdatesTo(this);
-            mReceivers = receivers;
-            notifyDataSetChanged();
+            List<CustomItem> newItems = new ArrayList<>();
+            String title = null;
+            for (Receiver receiver : receivers) {
+                String tmpTitle = getTitle(receiver.getName());
+                if (StringUtils.textChanged(title, tmpTitle)) {
+                    title = tmpTitle;
+                    newItems.add(new ReceiverHeaderItem(title));
+                }
+                newItems.add(new ReceiverItem(receiver));
+            }
+
+            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(newItems, items));
+            items = newItems;
+            diffResult.dispatchUpdatesTo(this);
         }
 
-//        private class MyDiffCallback extends DiffUtil.Callback {
-//
-//            List<Receiver> mOldTransactions;
-//            List<Receiver> mNewTransactions;
-//
-//            MyDiffCallback(List<Receiver> newPersons, List<Receiver> oldPersons) {
-//                this.mNewTransactions = newPersons;
-//                this.mOldTransactions = oldPersons;
-//            }
-//
-//            @Override
-//            public int getOldListSize() {
-//                return mOldTransactions != null ? mOldTransactions.size() : 0;
-//            }
-//
-//            @Override
-//            public int getNewListSize() {
-//                return mNewTransactions != null ? mNewTransactions.size() : 0;
-//            }
-//
-//            @Override
-//            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-//                return mOldTransactions.get(oldItemPosition).getId() == mNewTransactions.get(newItemPosition).getId();
-//            }
-//
-//            @Override
-//            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-//                return mOldTransactions.get(oldItemPosition).getName()
-//                        .equals(mNewTransactions.get(newItemPosition).getName());
-//            }
-//
-//            @Nullable
-//            @Override
-//            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-//                //you can return particular field for changed item.
-//                return super.getChangePayload(oldItemPosition, newItemPosition);
-//            }
-//
-//        }
+        @Override
+        public List<?> getAdapterData() {
+            return items;
+        }
+
+        private String getTitle(String name) {
+            char letter = name.trim().substring(0, 1).toUpperCase().charAt(0);
+            if (Character.isLetter(letter))
+                return String.valueOf(letter);
+            return "#";
+        }
+
+        private class MyDiffCallback extends DiffUtil.Callback {
+            List<CustomItem> oldItems;
+            List<CustomItem> newItems;
+
+            MyDiffCallback(List<CustomItem> newItems, List<CustomItem> oldItems) {
+                this.newItems = newItems;
+                this.oldItems = oldItems;
+            }
+
+            @Override
+            public int getOldListSize() {
+                return oldItems != null ? oldItems.size() : 0;
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newItems != null ? newItems.size() : 0;
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                CustomItem oldItem = oldItems.get(oldItemPosition);
+                CustomItem newItem = newItems.get(newItemPosition);
+                return oldItem == newItem;
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                CustomItem oldItem = oldItems.get(oldItemPosition);
+                CustomItem newItem = newItems.get(newItemPosition);
+                return oldItem.IsHeader == newItem.IsHeader && !StringUtils.textChanged(oldItem.title, newItem.title);
+            }
+        }
     }
 
 }
