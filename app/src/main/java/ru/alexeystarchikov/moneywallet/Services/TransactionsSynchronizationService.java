@@ -132,7 +132,9 @@ public class TransactionsSynchronizationService
     @Keep
     @Subscribe
     public void onTransactionNotification(TransactionNotificationPair pair) {
-        if ((pair.first != null && pair.first.FromSync) || (pair.second != null && pair.second.FromSync))
+        if (!OneDriveClientWrapper.isSyncEnabled(mApp)
+                || (pair.first != null && pair.first.FromSync)
+                || (pair.second != null && pair.second.FromSync))
             return;
 
         TransactionModel oldTransaction = pair.first != null
