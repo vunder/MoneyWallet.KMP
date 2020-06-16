@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteQuery;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -124,6 +125,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                 ++i;
             }
         }
+        Collections.sort(items, (i1, i2) -> i2.Value.abs().compareTo(i1.Value.abs()));
 
         setResults(items);
 
