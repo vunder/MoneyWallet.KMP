@@ -21,6 +21,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
@@ -46,12 +49,14 @@ public class ReceiversCatalogFragment extends Fragment {
     }
 
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private ReceiversViewModel mViewModel;
-    private Unbinder mUnbinder;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.receiver_recycler_view)
-    RecyclerView mRecyclerView;
+    RecyclerView recyclerView;
+    @BindView(R.id.receivers_add_receiver)
+    FloatingActionButton fab;
+    private ReceiversViewModel viewModel;
+    private Unbinder unbinder;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,7 +64,7 @@ public class ReceiversCatalogFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ReceiversViewModel.class);
+            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ReceiversViewModel.class);
         }
     }
 
@@ -70,10 +75,24 @@ public class ReceiversCatalogFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs_receivers, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        unbinder = ButterKnife.bind(this, view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ReceiversAdapter adapter = new ReceiversAdapter();
-        mRecyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(adapter);
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    fab.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && fab.isShown())
+                    fab.hide();
+            }
+        });
 
         return view;
     }
@@ -82,16 +101,16 @@ public class ReceiversCatalogFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        ReceiversAdapter adapter = (ReceiversAdapter)mRecyclerView.getAdapter();
+        ReceiversAdapter adapter = (ReceiversAdapter) recyclerView.getAdapter();
         if (adapter != null) {
-            mViewModel.receivers().observe(getViewLifecycleOwner(), adapter::setItems);
+            viewModel.receivers().observe(getViewLifecycleOwner(), adapter::setItems);
         }
     }
 
     @Override
     public void onDestroyView() {
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
+        if (unbinder != null) {
+            unbinder.unbind();
         }
         super.onDestroyView();
     }
@@ -105,7 +124,7 @@ public class ReceiversCatalogFragment extends Fragment {
     @Override
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
-        ReceiversAdapter adapter = (ReceiversAdapter) mRecyclerView.getAdapter();
+        ReceiversAdapter adapter = (ReceiversAdapter) recyclerView.getAdapter();
         if (adapter != null) {
             try {
                 position = adapter.getPosition();
@@ -122,7 +141,7 @@ public class ReceiversCatalogFragment extends Fragment {
                                         .setTitle(R.string.receiver_delete_title)
                                         .setMessage(getString(R.string.receiver_delete_message, receiver.getName()))
                                         .setNegativeButton(R.string.dialog_no, null)
-                                        .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(receiver))
+                                        .setPositiveButton(R.string.receiver_delete_button_yes, (dialogInterface, what) -> viewModel.delete(receiver))
                                         .setCancelable(true)
                                         .show();
                             }

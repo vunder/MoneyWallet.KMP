@@ -22,6 +22,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
@@ -47,12 +49,14 @@ public class ProjectsCatalogFragment extends Fragment {
     }
 
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private ProjectsViewModel mViewModel;
-    private Unbinder mUnbinder;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.project_recycler_view)
-    RecyclerView mRecyclerView;
+    RecyclerView recyclerView;
+    @BindView(R.id.projects_add_project)
+    FloatingActionButton fab;
+    private ProjectsViewModel viewModel;
+    private Unbinder unbinder;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -60,7 +64,7 @@ public class ProjectsCatalogFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(ProjectsViewModel.class);
+            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(ProjectsViewModel.class);
         }
     }
 
@@ -71,10 +75,24 @@ public class ProjectsCatalogFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs_projects, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        unbinder = ButterKnife.bind(this, view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ProjectsAdapter adapter = new ProjectsAdapter();
-        mRecyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(adapter);
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    fab.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && fab.isShown())
+                    fab.hide();
+            }
+        });
 
         return view;
     }
@@ -83,16 +101,16 @@ public class ProjectsCatalogFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        ProjectsAdapter adapter = (ProjectsAdapter) mRecyclerView.getAdapter();
+        ProjectsAdapter adapter = (ProjectsAdapter) recyclerView.getAdapter();
         if (adapter != null) {
-            mViewModel.projectsTree().observe(getViewLifecycleOwner(), adapter::setItems);
+            viewModel.projectsTree().observe(getViewLifecycleOwner(), adapter::setItems);
         }
     }
 
     @Override
     public void onDestroyView() {
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
+        if (unbinder != null) {
+            unbinder.unbind();
         }
         super.onDestroyView();
     }
@@ -106,7 +124,7 @@ public class ProjectsCatalogFragment extends Fragment {
     @Override
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
-        ProjectsAdapter adapter = (ProjectsAdapter) mRecyclerView.getAdapter();
+        ProjectsAdapter adapter = (ProjectsAdapter) recyclerView.getAdapter();
         if (adapter != null) {
             try {
                 position = adapter.getPosition();
@@ -122,7 +140,7 @@ public class ProjectsCatalogFragment extends Fragment {
                                         .setTitle(R.string.project_delete_title)
                                         .setMessage(getString(R.string.project_delete_message, project.getName()))
                                         .setNegativeButton(R.string.dialog_no, null)
-                                        .setPositiveButton(R.string.project_delete_button_yes, (dialogInterface, what) -> mViewModel.delete(project))
+                                        .setPositiveButton(R.string.project_delete_button_yes, (dialogInterface, what) -> viewModel.delete(project))
                                         .setCancelable(true)
                                         .show();
                             }
