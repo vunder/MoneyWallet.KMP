@@ -187,7 +187,21 @@ public final class PreferencesHelper {
             }
             editor.apply();
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 4).apply();
+        if (version < 5) {
+            // Fixing some report rename
+            SharedPreferences reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = reportPrefs.edit();
+            for (int i = 0; i < reportPrefs.getInt("Count", 0); ++i) {
+                String className = reportPrefs.getString("Class" + i, "");
+                if (className.endsWith("ReportReportViewModel")) {
+                    int idx = className.lastIndexOf("ReportReportViewModel");
+                    className = className.substring(0, idx) + "ReportViewModel";
+                    editor.putString("Class" + i, className);
+                }
+            }
+            editor.apply();
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 5).apply();
     }
 
     public static void readyToRestore(Context context) {
