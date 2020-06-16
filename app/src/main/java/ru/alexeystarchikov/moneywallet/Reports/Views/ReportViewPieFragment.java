@@ -17,6 +17,7 @@ import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,9 +54,21 @@ public class ReportViewPieFragment extends ReportViewFragmentBase {
         viewModel.chartItems().observe(getViewLifecycleOwner(), list -> {
             mPieChart.clear();
             if (list != null && !list.isEmpty()) {
+                BigDecimal total = BigDecimal.ZERO;
+                for (ChartItem item : list) {
+                    total = total.add(item.Value.abs());
+                }
+
+                BigDecimal leftValue = BigDecimal.ZERO;
                 List<PieEntry> entries = new ArrayList<>();
                 for (ChartItem item : list) {
-                    entries.add(new PieEntry(item.Value.abs().floatValue(), item.Title));
+                    if (item.Value.abs().divide(total, MathContext.DECIMAL128).floatValue() > 0.01f)
+                        entries.add(new PieEntry(item.Value.abs().floatValue(), item.Title));
+                    else
+                        leftValue = leftValue.add(item.Value.abs());
+                }
+                if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
+                    entries.add(new PieEntry(leftValue.floatValue(), getString(R.string.report_view_pie_other)));
                 }
 
                 PieDataSet dataSet = new PieDataSet(entries, "");

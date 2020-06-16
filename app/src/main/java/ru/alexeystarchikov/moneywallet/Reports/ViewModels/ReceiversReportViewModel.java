@@ -125,7 +125,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                 ++i;
             }
         }
-        Collections.sort(items, (i1, i2) -> i1.Value.compareTo(i2.Value));
+        Collections.sort(items, (i1, i2) -> i2.Value.abs().compareTo(i1.Value.abs()));
 
         setResults(items);
 
