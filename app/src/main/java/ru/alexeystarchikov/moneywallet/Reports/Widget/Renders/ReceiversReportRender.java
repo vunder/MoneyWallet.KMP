@@ -9,6 +9,7 @@ import com.github.mikephil.charting.utils.ColorTemplate;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
@@ -19,27 +20,24 @@ public class ReceiversReportRender implements PieChartRenderInterface {
         ArrayList<Integer> colors = new ArrayList<>();
         for (int c : ColorTemplate.VORDIPLOM_COLORS)
             colors.add(c);
-
         for (int c : ColorTemplate.JOYFUL_COLORS)
             colors.add(c);
-
         for (int c : ColorTemplate.COLORFUL_COLORS)
             colors.add(c);
-
         for (int c : ColorTemplate.LIBERTY_COLORS)
             colors.add(c);
-
         for (int c : ColorTemplate.PASTEL_COLORS)
             colors.add(c);
+        colors.add(ColorTemplate.getHoloBlue());
 
         int imageWidth = canvas.getWidth();
         int imageHeight = canvas.getHeight();
 
-        BigDecimal sum = BigDecimal.ZERO;
+        BigDecimal totalSum = BigDecimal.ZERO;
         for (int i = 0; i < chartItems.size(); ++i) {
-            sum = sum.add(chartItems.get(i).Value.abs());
+            totalSum = totalSum.add(chartItems.get(i).Value.abs());
         }
-        if (sum.compareTo(BigDecimal.ZERO) == 0)
+        if (totalSum.compareTo(BigDecimal.ZERO) == 0)
             return;
 
         Paint fillPaint = new Paint();
@@ -53,34 +51,32 @@ public class ReceiversReportRender implements PieChartRenderInterface {
         float left = (imageWidth - diameter) / 2f;
         float top = (imageHeight - diameter) / 2f;
         BigDecimal total = BigDecimal.ZERO;
+        BigDecimal leftValue = BigDecimal.ZERO;
 
+        Collections.sort(chartItems, (i1, i2) -> i2.Value.abs().compareTo(i1.Value.abs()));
+        RectF rect = new RectF(left, top, left + diameter, top + diameter);
         for (ChartItem chartItem : chartItems) {
-            fillPaint.setColor(colors.get(count % colors.size()));
-            fillPaint.setAlpha(150);
-            strokePaint.setColor(colors.get(count % colors.size()));
-
-            float startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
-            float angle = chartItem.Value.abs().divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
-
-            RectF rect = new RectF(left, top, left + diameter, top + diameter);
-            canvas.drawArc(rect, startAngle, angle, true, fillPaint);
-            canvas.drawArc(rect, startAngle, angle, true, strokePaint);
-
-            total = total.add(chartItem.Value.abs());
-            if (++count > 5) {
-                if (count < chartItems.size()) {
-                    fillPaint.setColor(colors.get(count % colors.size()));
-                    strokePaint.setColor(colors.get(count % colors.size()));
-
-                    startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
-                    angle = sum.subtract(total).divide(sum, MathContext.DECIMAL128).floatValue() * 360f;
-
-                    rect = new RectF(left, top, left + diameter, top + diameter);
-                    canvas.drawArc(rect, startAngle, angle, true, fillPaint);
-                    canvas.drawArc(rect, startAngle, angle, true, strokePaint);
-                }
-                break;
+            if (chartItem.Value.abs().divide(totalSum, MathContext.DECIMAL128).floatValue() <= 0.01f) {
+                leftValue = leftValue.add(chartItem.Value.abs());
+            } else {
+                drawPie(rect, totalSum, total, chartItem.Value.abs(), colors.get(count++ % colors.size()), strokePaint, fillPaint, canvas);
+                total = total.add(chartItem.Value.abs());
             }
         }
+        if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
+            drawPie(rect, totalSum, total, leftValue, colors.get(count % colors.size()), strokePaint, fillPaint, canvas);
+        }
+    }
+
+    private void drawPie(RectF rect, BigDecimal totalSum, BigDecimal total, BigDecimal value, int color, Paint strokePaint, Paint fillPaint, Canvas canvas) {
+        fillPaint.setColor(color);
+        fillPaint.setAlpha(220);
+        strokePaint.setColor(color);
+
+        float startAngle = -90 + total.divide(totalSum, MathContext.DECIMAL128).floatValue() * 360f;
+        float angle = value.abs().divide(totalSum, MathContext.DECIMAL128).floatValue() * 360f;
+
+        canvas.drawArc(rect, startAngle, angle, true, fillPaint);
+        canvas.drawArc(rect, startAngle, angle, true, strokePaint);
     }
 }
