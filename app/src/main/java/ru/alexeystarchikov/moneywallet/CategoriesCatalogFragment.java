@@ -22,6 +22,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
@@ -46,12 +48,15 @@ public class CategoriesCatalogFragment extends Fragment {
     }
 
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    private CategoriesViewModel mViewModel;
-    private Unbinder mUnbinder;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    ViewModelProvider.Factory viewModelFactory;
     @BindView(R.id.category_recycler_view)
-    RecyclerView mRecyclerView;
+    RecyclerView recyclerView;
+    @BindView(R.id.categories_add_category)
+    FloatingActionButton fab;
+
+    private CategoriesViewModel viewModel;
+    private Unbinder unbinder;
+    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,7 +64,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(CategoriesViewModel.class);
+            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(CategoriesViewModel.class);
         }
     }
 
@@ -70,10 +75,24 @@ public class CategoriesCatalogFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_catalogs_categories, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        unbinder = ButterKnife.bind(this, view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoriesAdapter adapter = new CategoriesAdapter();
-        mRecyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(adapter);
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    fab.show();
+                super.onScrollStateChanged(recyclerView, newState);
+            }
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 || dy < 0 && fab.isShown())
+                    fab.hide();
+            }
+        });
 
         return view;
     }
@@ -82,16 +101,16 @@ public class CategoriesCatalogFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        CategoriesAdapter adapter = (CategoriesAdapter) mRecyclerView.getAdapter();
+        CategoriesAdapter adapter = (CategoriesAdapter) recyclerView.getAdapter();
         if (adapter != null) {
-            mViewModel.categoriesTree().observe(getViewLifecycleOwner(), adapter::setItems);
+            viewModel.categoriesTree().observe(getViewLifecycleOwner(), adapter::setItems);
         }
     }
 
     @Override
     public void onDestroyView() {
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
+        if (unbinder != null) {
+            unbinder.unbind();
         }
         super.onDestroyView();
     }
@@ -105,7 +124,7 @@ public class CategoriesCatalogFragment extends Fragment {
     @Override
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
-        CategoriesAdapter adapter = (CategoriesAdapter) mRecyclerView.getAdapter();
+        CategoriesAdapter adapter = (CategoriesAdapter) recyclerView.getAdapter();
         if (adapter != null) {
             try {
                 position = adapter.getPosition();
@@ -122,7 +141,7 @@ public class CategoriesCatalogFragment extends Fragment {
                                         .setTitle(R.string.category_delete_title)
                                         .setMessage(getString(R.string.category_delete_message, category.getName()))
                                         .setNegativeButton(R.string.dialog_no, null)
-                                        .setPositiveButton(R.string.category_delete, (dialog, which) -> mViewModel.delete(category))
+                                        .setPositiveButton(R.string.category_delete, (dialog, which) -> viewModel.delete(category))
                                         .setCancelable(true)
                                         .show();
                             }
