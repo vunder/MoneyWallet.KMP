@@ -72,21 +72,9 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         }
 
         if (!mDatabase.getAccountDao().hasItems()) {
-            Preference preference = findPreference("database_export_excel");
-            if (preference != null) {
-                preference.setEnabled(false);
-                preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
-            }
-            preference = findPreference("database_export_csv");
-            if (preference != null) {
-                preference.setEnabled(false);
-                preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
-            }
-            preference = findPreference("run_database_check");
-            if (preference != null) {
-                preference.setEnabled(false);
-                preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
-            }
+            disableAccountSensitive("database_export_excel");
+            disableAccountSensitive("database_export_csv");
+            disableAccountSensitive("run_database_check");
         }
     }
 
@@ -509,6 +497,14 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             }
         } catch (ExecutionException | InterruptedException ignored) {
             preference.setSummary(null);
+        }
+    }
+
+    private void disableAccountSensitive(String preferenceKey) {
+        Preference preference = findPreference(preferenceKey);
+        if (preference != null) {
+            preference.setEnabled(false);
+            preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
         }
     }
 }
