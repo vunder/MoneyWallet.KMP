@@ -200,6 +200,7 @@ public class ExcelDataExporter implements DataExporter {
                 try (Cursor splitCursor = database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", new Object[]{transactionId})) {
                     while (splitCursor.moveToNext()) {
                         row = sheet.createRow(rowNum++);
+                        fieldIndex = 0;
                         for (ExportField field : fieldsOrder.keySet()) {
                             Boolean visibility = fieldsOrder.get(field);
                             if (visibility == null || !visibility) {
