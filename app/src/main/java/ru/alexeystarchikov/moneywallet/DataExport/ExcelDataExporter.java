@@ -47,7 +47,7 @@ public class ExcelDataExporter implements DataExporter {
             exportTransactions(
                     workbook,
                     sheet,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)}
             );
             for (Account account : database.getAccountDao().all()) {
@@ -55,7 +55,7 @@ public class ExcelDataExporter implements DataExporter {
                 exportTransactions(
                         workbook,
                         accountSheet,
-                        "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                         new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), account.getId()}
                 );
             }
@@ -72,7 +72,7 @@ public class ExcelDataExporter implements DataExporter {
             exportTransactions(
                     workbook,
                     sheet,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId}
             );
             workbook.write(outputStream);
@@ -193,6 +193,54 @@ public class ExcelDataExporter implements DataExporter {
                             );
                         }
                         break;
+                }
+            }
+            if (cursor.getBoolean(cursor.getColumnIndex("HasSplits"))) {
+                int transactionId = cursor.getInt(cursor.getColumnIndex("TransactionID"));
+                try (Cursor splitCursor = database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", new Object[]{transactionId})) {
+                    while (splitCursor.moveToNext()) {
+                        Row row = sheet.createRow(rowNum++);
+                        for (ExportField field : fieldsOrder.keySet()) {
+                            Boolean visibility = fieldsOrder.get(field);
+                            if (visibility == null || !visibility) {
+                                continue;
+                            }
+                            Cell cell = row.createCell(fieldIndex++);
+                            switch (field) {
+                                case Account:
+                                case Date:
+                                case Number:
+                                case Receiver:
+                                case Confirmation:
+                                case Tags:
+                                case Location:
+                                    break;
+                                case Category:
+                                    int colIndex = splitCursor.getColumnIndex("CategoryCategoryID");
+                                    Integer categoryId = splitCursor.isNull(colIndex) ? null : splitCursor.getInt(colIndex);
+                                    cell.setCellValue(resolveCategory(
+                                            categoryId,
+                                            null
+                                    ));
+                                    break;
+                                case Project:
+                                    colIndex = splitCursor.getColumnIndex("ProjectProjectID");
+                                    if (!splitCursor.isNull(colIndex))
+                                        cell.setCellValue(resolveProject(
+                                                splitCursor.getInt(colIndex)
+                                        ));
+                                    break;
+                                case Amount:
+                                    cell.setCellValue(splitCursor.getDouble(splitCursor.getColumnIndex("Amount")));
+                                    break;
+                                case Notes:
+                                    cell.setCellValue(
+                                            splitCursor.getString(splitCursor.getColumnIndex("Memo"))
+                                    );
+                                    break;
+                            }
+                        }
+                    }
                 }
             }
         }
