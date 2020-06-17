@@ -42,7 +42,7 @@ public class CsvDataExporter implements DataExporter {
         try (Writer writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
             exportTransactions(
                     writer,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)}
             );
             writer.flush();
@@ -55,7 +55,7 @@ public class CsvDataExporter implements DataExporter {
         try (Writer writer = new OutputStreamWriter(outputStream)) {
             exportTransactions(
                     writer,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId}
             );
             writer.flush();
@@ -179,6 +179,59 @@ public class CsvDataExporter implements DataExporter {
                         writer.append(",");
                 }
                 writer.append("\r\n");
+                if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
+                    int transactionId = cursor.getInt(cursor.getColumnIndex("TransactionID"));
+                    try (Cursor splitCursor = database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", new Object[]{transactionId})) {
+                        while (splitCursor.moveToNext()) {
+                            fieldIndex = 0;
+                            for (ExportField field : fieldsOrder.keySet()) {
+                                Boolean visibility = fieldsOrder.get(field);
+                                if (visibility == null || !visibility) {
+                                    ++fieldIndex;
+                                    continue;
+                                }
+                                switch (field) {
+                                    case Account:
+                                    case Date:
+                                    case Receiver:
+                                    case Number:
+                                    case Confirmation:
+                                    case Tags:
+                                    case Location:
+                                        break;
+                                    case Category:
+                                        int colIndex = splitCursor.getColumnIndex("CategoryCategoryID");
+                                        Integer categoryId = splitCursor.isNull(colIndex) ? null : splitCursor.getInt(colIndex);
+                                        writer.append(quoteText(resolveCategory(
+                                                categoryId,
+                                                null
+                                        )));
+                                        break;
+                                    case Project:
+                                        colIndex = splitCursor.getColumnIndex("ProjectProjectID");
+                                        if (!splitCursor.isNull(colIndex))
+                                            writer.append(quoteText(resolveProject(
+                                                    splitCursor.getInt(colIndex)
+                                            )));
+                                        break;
+                                    case Amount:
+                                        writer.append(quoteText(Double.toString(
+                                                splitCursor.getDouble(splitCursor.getColumnIndex("Amount"))
+                                        )));
+                                        break;
+                                    case Notes:
+                                        writer.append(quoteText(
+                                                splitCursor.getString(splitCursor.getColumnIndex("Memo"))
+                                        ));
+                                        break;
+                                }
+                                if (fieldIndex++ < (fieldsCount - 1))
+                                    writer.append(",");
+                            }
+                            writer.append("\r\n");
+                        }
+                    }
+                }
             } catch (IOException ignored) {
             }
         }
