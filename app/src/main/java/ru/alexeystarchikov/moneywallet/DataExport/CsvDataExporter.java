@@ -42,7 +42,7 @@ public class CsvDataExporter implements DataExporter {
         try (Writer writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
             exportTransactions(
                     writer,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)}
             );
             writer.flush();
@@ -55,7 +55,7 @@ public class CsvDataExporter implements DataExporter {
         try (Writer writer = new OutputStreamWriter(outputStream)) {
             exportTransactions(
                     writer,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId}
             );
             writer.flush();
@@ -164,6 +164,16 @@ public class CsvDataExporter implements DataExporter {
                                         TextUtils.join(",", database.getTagDao().getTags(cursor.getInt(0)))
                                 ));
                             }
+                            break;
+                        case Location:
+                            if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {
+                                writer.append(quoteText(
+                                        cursor.getString(cursor.getColumnIndex("Latitude"))
+                                        + ";"
+                                        + cursor.getString(cursor.getColumnIndex("Longitude"))
+                                ));
+                            }
+                            break;
                     }
                     if (fieldIndex++ < (fieldsCount - 1))
                         writer.append(",");
