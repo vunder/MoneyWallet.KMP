@@ -76,6 +76,7 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
             put(ExportField.Confirmation, R.string.IsConfirmedText);
             put(ExportField.Notes, R.string.MemoText);
             put(ExportField.Tags, R.string.transaction_editor_field_tags);
+            put(ExportField.Location, R.string.transaction_set_location);
         }};
 
         FieldsAdapter() {

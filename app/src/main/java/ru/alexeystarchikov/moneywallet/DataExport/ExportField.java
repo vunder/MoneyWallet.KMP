@@ -22,7 +22,8 @@ public enum ExportField {
     Amount,
     Confirmation,
     Notes,
-    Tags;
+    Tags,
+    Location;
 
     public static Map<ExportField, Boolean> getFieldsOrder(Context context) {
         Map<ExportField, Boolean> map = new LinkedHashMap<>();
