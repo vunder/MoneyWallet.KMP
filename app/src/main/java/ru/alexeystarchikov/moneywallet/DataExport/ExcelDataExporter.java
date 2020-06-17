@@ -47,7 +47,7 @@ public class ExcelDataExporter implements DataExporter {
             exportTransactions(
                     workbook,
                     sheet,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)}
             );
             for (Account account : database.getAccountDao().all()) {
@@ -55,7 +55,7 @@ public class ExcelDataExporter implements DataExporter {
                 exportTransactions(
                         workbook,
                         accountSheet,
-                        "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                        "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                         new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), account.getId()}
                 );
             }
@@ -72,7 +72,7 @@ public class ExcelDataExporter implements DataExporter {
             exportTransactions(
                     workbook,
                     sheet,
-                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount FROM `Transaction` WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    "SELECT `Transaction`.*, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     new Object[]{DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId}
             );
             workbook.write(outputStream);
@@ -183,6 +183,16 @@ public class ExcelDataExporter implements DataExporter {
                                     TextUtils.join(",", database.getTagDao().getTags(cursor.getInt(0)))
                             );
                         }
+                        break;
+                    case Location:
+                        if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {
+                            cell.setCellValue(
+                                    cursor.getString(cursor.getColumnIndex("Latitude"))
+                                    + ";"
+                                    + cursor.getString(cursor.getColumnIndex("Longitude"))
+                            );
+                        }
+                        break;
                 }
             }
         }
