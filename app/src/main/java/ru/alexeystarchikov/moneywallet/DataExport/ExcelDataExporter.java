@@ -195,11 +195,11 @@ public class ExcelDataExporter implements DataExporter {
                         break;
                 }
             }
-            if (cursor.getBoolean(cursor.getColumnIndex("HasSplits"))) {
+            if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
                 int transactionId = cursor.getInt(cursor.getColumnIndex("TransactionID"));
                 try (Cursor splitCursor = database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", new Object[]{transactionId})) {
                     while (splitCursor.moveToNext()) {
-                        Row row = sheet.createRow(rowNum++);
+                        row = sheet.createRow(rowNum++);
                         for (ExportField field : fieldsOrder.keySet()) {
                             Boolean visibility = fieldsOrder.get(field);
                             if (visibility == null || !visibility) {
