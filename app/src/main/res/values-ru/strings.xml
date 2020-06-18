@@ -536,6 +536,7 @@
 	<string name="report_account_balance_description">Суммарный баланс по выбранному счету</string>
 	<string name="report_profit_and_loss">Прибыль и Убытки</string>
 	<string name="report_profit_and_loss_description">Доходы, расходы и разница по периодам</string>
+	<string name="report_profit_and_loss_difference">Разница</string>
 	<string name="report_projects">Отчет по Проектам</string>
 	<string name="report_projects_description">Суммарные доходы и расходы по проектам</string>
 	<string name="report_income_categories">Доходные Категории</string>

@@ -170,4 +170,9 @@ public class ProfitAndLossReportViewModel extends CustomReportViewModel {
     public boolean hasBarView() {
         return true;
     }
+
+    @Override
+    public boolean hasListView() {
+        return true;
+    }
 }

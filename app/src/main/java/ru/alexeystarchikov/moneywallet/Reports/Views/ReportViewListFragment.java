@@ -25,14 +25,14 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue;
 
 public class ReportViewListFragment extends ReportViewFragmentBase {
-    private Unbinder unbinder;
-
     @BindView(R.id.list_view)
     RecyclerView mListView;
     @BindView(R.id.total_value_title)
     TextView mTotalValueTitleTextView;
     @BindView(R.id.total_value)
     TextView mTotalValueTextView;
+
+    private Unbinder unbinder;
 
     @Nullable
     @Override
