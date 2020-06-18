@@ -535,6 +535,7 @@
     <string name="report_account_balance_description">Měsíční zůstatek účtu</string>
     <string name="report_profit_and_loss">Přehled zisků a ztrát</string>
     <string name="report_profit_and_loss_description">Příjmy, výdaje a rozdíly dle období</string>
+    <string name="report_profit_and_loss_difference">Difference</string>
     <string name="report_projects">Hlášení o projektech</string>
     <string name="report_projects_description">Souhrn příjmů a výdajů dle projektů</string>
     <string name="report_income_categories">Příjmové kategorie</string>
