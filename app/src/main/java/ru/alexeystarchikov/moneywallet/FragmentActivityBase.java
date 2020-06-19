@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 
 public abstract class FragmentActivityBase extends AppCompatActivity {
     @Override
@@ -21,13 +20,6 @@ public abstract class FragmentActivityBase extends AppCompatActivity {
 
         if (getSupportActionBar() != null)
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        PermissionsHelper.requestPermissions(this);
     }
 
     @Override
