@@ -267,8 +267,8 @@
 Данные о местоположении позволят приложению определять ближайшего получателя и отображать, где именно были выполнены платежи</string>
 	<string name="dialog_permissions_contacts_request_title">Запрос разрешения на чтения списка контактов</string>
 	<string name="dialog_permissions_contacts_request_message">Чтобы выбирать значение поля контакт из списка в адресной книге, приложению требует доступ на чтение списка контактов</string>
-	<string name="dialog_permissions_image_select_request_title">Camera and Images permissions required</string>
-	<string name="dialog_permissions_image_select_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS</string>
+	<string name="dialog_permissions_image_select_request_title">Запрос разрешения на чтение файлов и доступ к камере</string>
+	<string name="dialog_permissions_image_select_request_message">Чтобы выбрать добавить изображение, приложению требуются разрешения на чтение файлов и доступ к камере</string>
 	<string name="dialog_permissions_request">Запросить</string>
 	<string name="dialog_permissions_deny">Отклонить</string>
 

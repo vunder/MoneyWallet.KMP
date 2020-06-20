@@ -130,9 +130,8 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 createContactsAdapter();
             }
-        } else {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     private void createContactsAdapter() {

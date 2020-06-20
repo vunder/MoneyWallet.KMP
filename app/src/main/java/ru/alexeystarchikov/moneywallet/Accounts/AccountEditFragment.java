@@ -43,6 +43,7 @@ import java.util.Map;
 import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
@@ -262,9 +263,16 @@ public class AccountEditFragment extends Fragment {
         boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         if (!hasCamera && !hasStorage) {
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
-            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+            if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                new AlertDialog.Builder(activity)
+                        .setTitle(R.string.dialog_permissions_image_select_request_title)
+                        .setMessage(R.string.dialog_permissions_image_select_request_message)
+                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestPermissions(getActivity()))
+                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                        .show();
+            } else {
+                requestPermissions(activity);
+            }
         } else {
             doSelectImage();
         }
@@ -285,9 +293,8 @@ public class AccountEditFragment extends Fragment {
             if (grantResults.length > 0 && granted) {
                 doSelectImage();
             }
-        } else {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override
@@ -533,7 +540,7 @@ public class AccountEditFragment extends Fragment {
             try {
                 fragmentManager.beginTransaction().replace(R.id.account_additional, (Fragment) klass.newInstance()).commit();
             } catch (IllegalAccessException | java.lang.InstantiationException e) {
-                Map<String, String> properties = new HashMap<String, String>(){{
+                Map<String, String> properties = new HashMap<String, String>() {{
                     put("Source", "AccountEditFragment.updateAccountTypeView");
                     put("ViewType", viewModel.getType().name());
                 }};
@@ -542,5 +549,9 @@ public class AccountEditFragment extends Fragment {
             }
         }
 
+    }
+
+    private void requestPermissions(Activity activity) {
+        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
     }
 }
