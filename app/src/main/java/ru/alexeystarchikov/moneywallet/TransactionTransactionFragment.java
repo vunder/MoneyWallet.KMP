@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
@@ -259,16 +260,22 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnNext(text -> {
                         if (mContactTextView != null && mContactTextView.getAdapter() == null) {
-                            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
                             boolean hasContactsPermission = ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.READ_CONTACTS)
                                     == PackageManager.PERMISSION_GRANTED;
-                            if (hasContactsPermission) {
-                                createContactsAdapter();
-                            } else if (!preferences.getBoolean("asked_for_contact_permissions", false)) {
-                                preferences.edit().putBoolean("asked_for_contact_permissions", true).apply();
-                                ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.READ_CONTACTS);
-                                ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
+                            if (!hasContactsPermission) {
+                                if (ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.READ_CONTACTS)) {
+                                    new AlertDialog.Builder(getActivity())
+                                            .setTitle(R.string.transaction_editor_contacts_request_title)
+                                            .setMessage(R.string.transaction_editor_contacts_request_message)
+                                            .setPositiveButton(R.string.dialog_request, (di, w) -> requestContactsPermission(getActivity()))
+                                            .setNegativeButton(R.string.dialog_deny, null)
+                                            .show();
+                                } else {
+                                    requestContactsPermission(getActivity());
+                                }
+                                return;
                             }
+                            createContactsAdapter();
                         }
                         viewModel.setContact(text);
                     })
@@ -586,5 +593,9 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 }
             }
         }
+    }
+
+    private void requestContactsPermission(Activity activity) {
+        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
     }
 }

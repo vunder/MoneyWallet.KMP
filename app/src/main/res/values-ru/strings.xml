@@ -242,6 +242,8 @@
 	<string name="transaction_editor_location_request_title">Запрос разрешения на местоположение</string>
 	<string name="transaction_editor_location_request_message">Для сохранения местоположения платежа приложению требуется доступ к данным о местоположении устройства.
 Данные о местоположении позволят приложению определять ближайшего получателя и отображать, где именно были выполнены платежи</string>
+	<string name="transaction_editor_contacts_request_title">Запрос разрешения на чтения списка контактов</string>
+	<string name="transaction_editor_contacts_request_message">Чтобы выбирать значение поля контакт из списка в адресной книге, приложению требует доступ на чтение списка контактов</string>
 	<string name="transaction_editor_has_changed">В платеже есть изменения</string>
 	<string name="transaction_editor_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
 	<string name="transaction_editor_confirm_cancel">Закрыть редактор</string>
