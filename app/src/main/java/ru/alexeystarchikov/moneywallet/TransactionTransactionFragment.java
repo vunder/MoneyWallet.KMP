@@ -48,7 +48,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.LiveData;
-import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
