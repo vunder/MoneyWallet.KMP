@@ -202,10 +202,10 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
             if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED) {
                 if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)) {
                     new AlertDialog.Builder(activity)
-                            .setTitle(R.string.transaction_editor_location_request_title)
-                            .setMessage(R.string.transaction_editor_location_request_message)
-                            .setPositiveButton(R.string.dialog_request, (di, w) -> requestLocationPermission(getActivity()))
-                            .setNegativeButton(R.string.dialog_deny, null)
+                            .setTitle(R.string.dialog_permissions_location_request_title)
+                            .setMessage(R.string.dialog_permissions_location_request_message)
+                            .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestLocationPermission(getActivity()))
+                            .setNegativeButton(R.string.dialog_permissions_deny, null)
                             .show();
                 } else {
                     requestLocationPermission(activity);

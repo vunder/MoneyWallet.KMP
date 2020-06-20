@@ -264,10 +264,10 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                             if (!hasContactsPermission) {
                                 if (ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.READ_CONTACTS)) {
                                     new AlertDialog.Builder(getActivity())
-                                            .setTitle(R.string.transaction_editor_contacts_request_title)
-                                            .setMessage(R.string.transaction_editor_contacts_request_message)
-                                            .setPositiveButton(R.string.dialog_request, (di, w) -> requestContactsPermission(getActivity()))
-                                            .setNegativeButton(R.string.dialog_deny, null)
+                                            .setTitle(R.string.dialog_permissions_contacts_request_title)
+                                            .setMessage(R.string.dialog_permissions_contacts_request_message)
+                                            .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestContactsPermission(getActivity()))
+                                            .setNegativeButton(R.string.dialog_permissions_deny, null)
                                             .show();
                                 } else {
                                     requestContactsPermission(getActivity());

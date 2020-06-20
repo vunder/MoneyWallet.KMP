@@ -172,11 +172,6 @@
     <string name="splits_sum_amount">Split sum:</string>
     <string name="splits_above_amount">excess:</string>
     <string name="splits_not_assigned_amount">not assigned:</string>
-    <string name="transaction_editor_location_request_title">Location permissions required</string>
-    <string name="transaction_editor_location_request_message">To save payment location app needs grant LOCATION PERMISSION.
-Location data within payment information help app to detect closest receiver and show where use made the payment</string>
-    <string name="transaction_editor_contacts_request_title">Contacts permissions required</string>
-    <string name="transaction_editor_contacts_request_message">To select contact from existing items in address book app needs grant CONTACTS PERMISSION</string>
     <string name="transaction_editor_has_changed">Transaction has changes</string>
     <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="transaction_editor_confirm_cancel">Close editor</string>
@@ -200,8 +195,15 @@ Location data within payment information help app to detect closest receiver and
     <string name="dialog_no">No</string>
     <string name="dialog_save">Ulož</string>
     <string name="dialog_purchase">Purchase</string>
-    <string name="dialog_request">Request</string>
-    <string name="dialog_deny">Deny</string>
+    <string name="dialog_permissions_location_request_title">Location permissions required</string>
+    <string name="dialog_permissions_location_request_message">To save payment location app needs grant LOCATION PERMISSION.
+Location data within payment information help app to detect closest receiver and show where use made the payment</string>
+    <string name="dialog_permissions_contacts_request_title">Contacts permissions required</string>
+    <string name="dialog_permissions_contacts_request_message">To select contact from existing items in address book app needs grant CONTACTS PERMISSION</string>
+    <string name="dialog_permissions_image_select_request_title">Camera and Images permissions required</string>
+    <string name="dialog_permissions_image_select_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS</string>
+    <string name="dialog_permissions_request">Request</string>
+    <string name="dialog_permissions_deny">Deny</string>
 
     <string name="prefs_activity_title">Nastavení</string>
     <string name="prefs_security">Security</string>
