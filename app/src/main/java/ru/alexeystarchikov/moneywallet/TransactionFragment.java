@@ -45,7 +45,6 @@ import butterknife.OnClick;
 import butterknife.Unbinder;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -102,17 +101,16 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
     }
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    MoneyWalletDatabase database;
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
+    ViewModelProvider.Factory viewModelFactory;
 
-    private LocationObserver mLocationObserver;
-    private Menu mOptionsMenu;
+    private LocationObserver locationObserver;
+    private Menu optionsMenu;
     private boolean hasChanged;
     private boolean forceClosure;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private TransactionEditViewModel mViewModel;
-    private Unbinder mUnbinder;
+    private TransactionEditViewModel viewModel;
+    private Unbinder unbinder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -122,10 +120,10 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
         FragmentActivity activity = getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
-            if (mViewModelFactory instanceof ViewModelFactory) {
-                ((ViewModelFactory) mViewModelFactory).clear();
+            if (viewModelFactory instanceof ViewModelFactory) {
+                ((ViewModelFactory) viewModelFactory).clear();
             }
-            mViewModel = new ViewModelProvider(activity, mViewModelFactory).get(TransactionEditViewModel.class);
+            viewModel = new ViewModelProvider(activity, viewModelFactory).get(TransactionEditViewModel.class);
         }
 
         if (getArguments() != null && savedInstanceState == null) {
@@ -133,7 +131,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
             boolean duplicate = getArguments().getBoolean(ARG_DUPLICATE, false);
             boolean scheduleMode = getArguments().getBoolean(ARG_SCHEDULE_FLAG, false);
             boolean editAndExecute = getArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false);
-            mViewModel.init(transactionId, duplicate, scheduleMode, editAndExecute, getArguments());
+            viewModel.init(transactionId, duplicate, scheduleMode, editAndExecute, getArguments());
             if (getActivity() != null && getActivity().getIntent() != null && getActivity().getIntent().getExtras() != null) {
                 Bundle extras = getActivity().getIntent().getExtras();
                 if (extras.containsKey(TransactionActivity.EXTRA_RECEIPT_INFO)) {
@@ -141,7 +139,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                 }
                 //Initializing shortcut data
                 if (ShortcutsHelper.hasData(extras)) {
-                    mViewModel.initFromTransaction(ShortcutsHelper.bundleToTransaction(extras), ShortcutsHelper.bundleToTags(extras));
+                    viewModel.initFromTransaction(ShortcutsHelper.bundleToTransaction(extras), ShortcutsHelper.bundleToTags(extras));
                 }
             }
         }
@@ -161,42 +159,39 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mViewModel.editMode().observe(getViewLifecycleOwner(), flag -> {
+        viewModel.editMode().observe(getViewLifecycleOwner(), flag -> {
             Activity activity = getActivity();
             if (activity != null) {
                 activity.setTitle(flag ? R.string.transaction_edit_title : R.string.transaction_create_title);
             }
         });
-        mViewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
-        mViewModel.canTrackLocation().observe(getViewLifecycleOwner(), trackLocation -> {
+        viewModel.hasChanged().observe(getViewLifecycleOwner(), flag -> hasChanged = flag);
+        viewModel.canTrackLocation().observe(getViewLifecycleOwner(), trackLocation -> {
             if (trackLocation) {
                 lookupForLocation();
             } else {
                 stopLocation();
             }
         });
-//        mViewModel.hasLocation().observe(getViewLifecycleOwner(), flag -> {
-//            if (mOptionsMenu != null)
-//                mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(!flag);
-//        });
-//        mViewModel.canSetLocation().observe(getViewLifecycleOwner(), flag -> {
-//            if (mOptionsMenu != null)
-//                mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag);
-//        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        if (requestCode == LOCATION_PERMISSION_REQUEST && permissions[0].equals(Manifest.permission.ACCESS_FINE_LOCATION) && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            Boolean value = viewModel.canTrackLocation().getValue();
+            if (value != null && value) {
+                lookupForLocation();
+            }
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override
     public void onDestroyView() {
-        if (mUnbinder != null) {
-            mUnbinder.unbind();
+        if (unbinder != null) {
+            unbinder.unbind();
         }
         super.onDestroyView();
-    }
-
-    @Override
-    public void onDestroy() {
-        mCompositeDisposable.dispose();
-        super.onDestroy();
     }
 
     private static final int LOCATION_PERMISSION_REQUEST = 1;
@@ -204,58 +199,57 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
     private void lookupForLocation() {
         Activity activity = getActivity();
         if (activity != null) {
-            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
-            List<String> permissions = new ArrayList<>();
-            if (ActivityCompat.checkSelfPermission(
-                    activity,
-                    Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
-                permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
-            if (ActivityCompat.checkSelfPermission(
-                    activity,
-                    Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
-                permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-            if (!preferences.getBoolean("asked_for_location_permissions", false) && !permissions.isEmpty()) {
-                preferences.edit().putBoolean("asked_for_location_permissions", true).apply();
-                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION);
-                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION);
-                ActivityCompat.requestPermissions(activity, permissions.toArray(new String[0]), LOCATION_PERMISSION_REQUEST);
+            if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED) {
+                if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)) {
+                    new AlertDialog.Builder(activity)
+                            .setTitle(R.string.dialog_permissions_location_request_title)
+                            .setMessage(R.string.dialog_permissions_location_request_message)
+                            .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestLocationPermission(getActivity()))
+                            .setNegativeButton(R.string.dialog_permissions_deny, null)
+                            .show();
+                } else {
+                    requestLocationPermission(activity);
+                }
                 return;
             }
-            if (permissions.isEmpty()) {
-                if (mLocationObserver == null) {
-                    mLocationObserver = new LocationObserver(activity);
-                } else {
-                    mLocationObserver.removeObserver(mLocationObserverOwner);
-                }
-                mLocationObserver.observe(getViewLifecycleOwner(), mLocationObserverOwner);
+
+            if (locationObserver == null) {
+                locationObserver = new LocationObserver(activity);
+            } else {
+                locationObserver.removeObserver(mLocationObserverOwner);
             }
+            locationObserver.observe(getViewLifecycleOwner(), mLocationObserverOwner);
         }
     }
 
     private void stopLocation() {
-        if (mLocationObserver != null) {
-            mLocationObserver.removeObserver(mLocationObserverOwner);
+        if (locationObserver != null) {
+            locationObserver.removeObserver(mLocationObserverOwner);
         }
+    }
+
+    private void requestLocationPermission(Activity activity) {
+        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_PERMISSION_REQUEST);
     }
 
     private Observer<Location> mLocationObserverOwner = new Observer<Location>() {
         @Override
         public void onChanged(@Nullable Location location) {
-            mViewModel.setLocation(location);
+            viewModel.setLocation(location);
         }
     };
 
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_transaction, menu);
-        mOptionsMenu = menu;
+        optionsMenu = menu;
 
-        mViewModel.hasLocation().removeObservers(this);
-        mViewModel.hasLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag));
-        mViewModel.canChangeLocation().removeObservers(this);
-        mViewModel.canChangeLocation().observe(this, flag -> mOptionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
+        viewModel.hasLocation().removeObservers(this);
+        viewModel.hasLocation().observe(this, flag -> optionsMenu.findItem(R.id.menu_transaction_remove_location).setVisible(flag));
+        viewModel.canChangeLocation().removeObservers(this);
+        viewModel.canChangeLocation().observe(this, flag -> optionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
 
-        mOptionsMenu.findItem(R.id.menu_transaction_images).setVisible(!mViewModel.isScheduledMode());
+        optionsMenu.findItem(R.id.menu_transaction_images).setVisible(!viewModel.isScheduledMode());
     }
 
     @Override
@@ -269,13 +263,13 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
             case R.id.menu_transaction_location:
                 if (getActivity() != null) {
                     LocationSelectionDialogFragment dialog;
-                    Location location = mViewModel.getLocation();
+                    Location location = viewModel.getLocation();
                     if (location != null) {
                         dialog = LocationSelectionDialogFragment.newInstance(location.getLatitude(), location.getLongitude());
                     } else {
                         dialog = LocationSelectionDialogFragment.newInstance();
                     }
-                    dialog.setOnLocationSelectionDialogListener((lat, lon) -> mViewModel.setManualLocation(lat, lon));
+                    dialog.setOnLocationSelectionDialogListener((lat, lon) -> viewModel.setManualLocation(lat, lon));
                     dialog.show(getActivity().getSupportFragmentManager(), "LocationSelectionDialog");
                 }
                 break;
@@ -285,7 +279,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                             .setTitle(R.string.transaction_remove_location)
                             .setMessage(R.string.transaction_remove_location_message)
                             .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transaction_remove_location, (di, what) -> mViewModel.removeLocation())
+                            .setPositiveButton(R.string.transaction_remove_location, (di, what) -> viewModel.removeLocation())
                             .show();
                 }
                 break;
@@ -337,7 +331,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
 
         View view = inflater.inflate(R.layout.fragment_transaction, container, false);
 
-        mUnbinder = ButterKnife.bind(this, view);
+        unbinder = ButterKnife.bind(this, view);
 
         if (getActivity() != null) {
             mViewPager.setAdapter(new FragmentStateAdapter(getActivity()) {
@@ -357,7 +351,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
 
                 @Override
                 public int getItemCount() {
-                    return mViewModel.isScheduledMode() ? 3 : 2;
+                    return viewModel.isScheduledMode() ? 3 : 2;
                 }
             });
             new TabLayoutMediator(tabLayout, mViewPager,
@@ -393,8 +387,8 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                         //Transaction
                         int sign = receiptInfo.type == 1 ? -1 : 1;
                         BigDecimal amount = BigDecimal.valueOf(receiptInfo.amount * sign);
-                        mViewModel.setDate(receiptInfo.date);
-                        mViewModel.setAmount(amount);
+                        viewModel.setDate(receiptInfo.date);
+                        viewModel.setAmount(amount);
                         //Splits
                         scanSplits(receiptInfo);
                     }
@@ -409,7 +403,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
         if (getActivity() == null)
             return;
 
-        mViewModel.save().filter(x -> x).doOnSuccess(x -> getActivity().onBackPressed()).subscribe();
+        viewModel.save().filter(x -> x).doOnSuccess(x -> getActivity().onBackPressed()).subscribe();
     }
 
     private void scanSplits(String content) {
@@ -447,7 +441,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSuccess(receipt -> {
                             if (receipt != null && getContext() != null) {
-                                mViewModel.resetSplits();
+                                viewModel.resetSplits();
                                 List<Split> splits = new ArrayList<>();
                                 for (ReceiptInfoService.ReceiptItem item : receipt.items) {
                                     Split split = new Split();
@@ -455,7 +449,7 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                                     split.setMemo(item.price + " x " + item.quantity + "\r\n" + item.name);
                                     splits.add(split);
                                 }
-                                mViewModel.addSplits(splits);
+                                viewModel.addSplits(splits);
                             } else if (getContext() != null) {
                                 new AlertDialog.Builder(getContext())
                                         .setTitle(R.string.receipt_no_data_title)

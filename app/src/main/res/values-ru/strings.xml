@@ -262,6 +262,15 @@
 	<string name="dialog_no">Нет</string>
 	<string name="dialog_save">Сохранить</string>
 	<string name="dialog_purchase">Купить</string>
+	<string name="dialog_permissions_location_request_title">Запрос разрешения на местоположение</string>
+	<string name="dialog_permissions_location_request_message">Для сохранения местоположения платежа приложению требуется доступ к данным о местоположении устройства.
+Данные о местоположении позволят приложению определять ближайшего получателя и отображать, где именно были выполнены платежи</string>
+	<string name="dialog_permissions_contacts_request_title">Запрос разрешения на чтения списка контактов</string>
+	<string name="dialog_permissions_contacts_request_message">Чтобы выбирать значение поля контакт из списка в адресной книге, приложению требует доступ на чтение списка контактов</string>
+	<string name="dialog_permissions_image_select_request_title">Запрос разрешения на чтение файлов и доступ к камере</string>
+	<string name="dialog_permissions_image_select_request_message">Чтобы выбрать добавить изображение, приложению требуются разрешения на чтение файлов и доступ к камере</string>
+	<string name="dialog_permissions_request">Запросить</string>
+	<string name="dialog_permissions_deny">Отклонить</string>
 
 	<string name="prefs_purchase">Купить</string>
 	<string name="prefs_purchase_description">Разблокировать все функции</string>

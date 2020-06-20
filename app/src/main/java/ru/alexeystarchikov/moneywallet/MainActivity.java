@@ -64,7 +64,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotific
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PermissionsHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
 
@@ -257,8 +256,6 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
-
-        PermissionsHelper.requestPermissions(this);
 
         if (!EventBus.getDefault().isRegistered(this))
             EventBus.getDefault().register(this);

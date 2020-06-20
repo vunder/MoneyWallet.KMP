@@ -195,6 +195,15 @@
     <string name="dialog_no">No</string>
     <string name="dialog_save">Ulož</string>
     <string name="dialog_purchase">Purchase</string>
+    <string name="dialog_permissions_location_request_title">Location permissions required</string>
+    <string name="dialog_permissions_location_request_message">To save payment location app needs grant LOCATION PERMISSION.
+Location data within payment information help app to detect closest receiver and show where use made the payment</string>
+    <string name="dialog_permissions_contacts_request_title">Contacts permissions required</string>
+    <string name="dialog_permissions_contacts_request_message">To select contact from existing items in address book app needs grant CONTACTS PERMISSION</string>
+    <string name="dialog_permissions_image_select_request_title">Camera and Images permissions required</string>
+    <string name="dialog_permissions_image_select_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS</string>
+    <string name="dialog_permissions_request">Request</string>
+    <string name="dialog_permissions_deny">Deny</string>
 
     <string name="prefs_activity_title">Nastavení</string>
     <string name="prefs_security">Security</string>
