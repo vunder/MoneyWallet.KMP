@@ -63,6 +63,15 @@ public class ScannerHelper {
     }
 
     public static ReceiptInfo parseReceipt(String info) {
+        if (!info.contains("&")) {
+            Map<String, String> properties = new HashMap<>();
+            properties.put("Source", "ScannerHelper.parseReceipt");
+            properties.put("Info", info);
+            Exception exception = new Exception("Wrong info");
+            exception.setStackTrace(Thread.currentThread().getStackTrace());
+            Crashes.trackError(exception, properties, null);
+            return null;
+        }
         StringTokenizer tokens = new StringTokenizer(info, "&");
         ReceiptInfo result = new ReceiptInfo();
         result.date = Calendar.getInstance(Locale.getDefault()).getTime();
