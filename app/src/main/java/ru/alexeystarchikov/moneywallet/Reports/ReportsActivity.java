@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 public class ReportsActivity extends FragmentActivityBase {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -85,12 +84,6 @@ public class ReportsActivity extends FragmentActivityBase {
                 viewModel.getReports().observe(this, reports -> viewModel.selectReport(reports.get(0)));
             }
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        mCompositeDisposable.dispose();
-        super.onDestroy();
     }
 
     @Override
