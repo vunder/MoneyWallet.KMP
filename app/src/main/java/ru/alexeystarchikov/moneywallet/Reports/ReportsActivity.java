@@ -16,7 +16,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import java.util.List;
 
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
