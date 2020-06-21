@@ -19,7 +19,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
@@ -168,10 +167,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     @Override
     public void onDestroy() {
-        if (getContext() != null) {
-            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
-            prefs.edit().clear().apply();
-        }
         if (unbinder != null) {
             unbinder.unbind();
         }
@@ -272,6 +267,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                     fragmentManager.beginTransaction().remove(fragment).commit();
                 }
             }
+        }
+        if (getContext() != null) {
+            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+            prefs.edit().clear().apply();
         }
         return true;
     }
