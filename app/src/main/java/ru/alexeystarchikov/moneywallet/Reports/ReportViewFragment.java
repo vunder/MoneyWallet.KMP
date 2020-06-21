@@ -19,7 +19,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
@@ -97,26 +96,16 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             return view;
         }
 
-        int count = 0;
-        if (viewModel.hasLineView()) {
-            ++count;
-        }
-        if (viewModel.hasBarView()) {
-            ++count;
-        }
-        if (viewModel.hasPieView()) {
-            ++count;
-        }
-        if (viewModel.hasListView()) {
-            ++count;
-        }
-        if (count <= 1) {
-            navigationBar.setVisibility(View.GONE);
-        } else {
+        boolean hasNavigation = viewModel.hasLineView() || viewModel.hasBarView()
+                || viewModel.hasPieView() || viewModel.hasListView();
+        if (hasNavigation) {
             navigationBar.setOnNavigationItemSelectedListener(menuItem -> {
                 changeCurrentView(menuItem.getItemId());
                 return true;
             });
+        } else {
+            navigationBar.setOnNavigationItemSelectedListener(null);
+            navigationBar.setVisibility(View.GONE);
         }
 
         Menu menu = navigationBar.getMenu();
@@ -124,9 +113,8 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         menu.findItem(R.id.report_view_bar).setVisible(viewModel.hasBarView());
         menu.findItem(R.id.report_view_pie).setVisible(viewModel.hasPieView());
         menu.findItem(R.id.report_view_list).setVisible(viewModel.hasListView());
-        FragmentActivity activity = getActivity();
-        if (activity != null) {
-            SharedPreferences prefs = activity.getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+        if (getContext() != null) {
+            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
             int id = prefs.getInt("id", 0);
             for (int i = 0; i < menu.size(); ++i) {
                 MenuItem menuItem = menu.getItem(i);
@@ -179,10 +167,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
 
     @Override
     public void onDestroy() {
-        if (getContext() != null) {
-            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
-            prefs.edit().clear().apply();
-        }
         if (unbinder != null) {
             unbinder.unbind();
         }
@@ -283,6 +267,10 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                     fragmentManager.beginTransaction().remove(fragment).commit();
                 }
             }
+        }
+        if (getContext() != null) {
+            SharedPreferences prefs = getContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE);
+            prefs.edit().clear().apply();
         }
         return true;
     }

@@ -16,7 +16,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import java.util.List;
 
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase;
 import ru.alexeystarchikov.moneywallet.OnBackPressed;
@@ -27,12 +26,13 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel;
 public class ReportsActivity extends FragmentActivityBase {
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private boolean recreate = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        recreate = savedInstanceState != null;
         setTitle(R.string.title_activity_reports);
         setContentView(R.layout.activity_reports);
 
@@ -42,40 +42,43 @@ public class ReportsActivity extends FragmentActivityBase {
         viewModel.getSelectedReport().observe(this, presenter -> {
             if (presenter != null) {
                 CustomReportViewModel vm = new ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType);
-                vm.setPresenter(presenter, this, true);
+                vm.setPresenter(presenter, this, !recreate);
 
-                if (findViewById(R.id.fragment_container) != null) {
-                    getSupportFragmentManager()
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                            .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                            .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
-                            .commit();
-                } else {
-                    getSupportFragmentManager()
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                            .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
-                            .commit();
-                    getSupportFragmentManager()
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                            .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
-                            .commit();
+                if (!recreate) {
+                    if (findViewById(R.id.fragment_container) != null) {
+                        getSupportFragmentManager()
+                                .beginTransaction()
+                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                .replace(R.id.fragment_container, ReportViewFragment.newInstance())
+                                .addToBackStack(presenter.ReportType.getSimpleName() + "." + presenter.ConfigName)
+                                .commit();
+                    } else {
+                        getSupportFragmentManager()
+                                .beginTransaction()
+                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
+                                .commit();
+                        getSupportFragmentManager()
+                                .beginTransaction()
+                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
+                                .commit();
+                    }
                 }
+                recreate = false;
             }
         });
 
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            List<Fragment> fragments = getSupportFragmentManager().getFragments();
+            if (!fragments.isEmpty() &&
+                    fragments.get(fragments.size() - 1).getClass() == ReportsListFragment.class &&
+                    getSupportActionBar() != null) {
+                //Restoring title after custom report
+                getSupportActionBar().setTitle(R.string.title_activity_reports);
+            }
+        });
         if (getSupportFragmentManager().getFragments().isEmpty()) {
-            getSupportFragmentManager().addOnBackStackChangedListener(() -> {
-                List<Fragment> fragments = getSupportFragmentManager().getFragments();
-                if (!fragments.isEmpty() &&
-                        fragments.get(fragments.size() - 1).getClass() == ReportsListFragment.class &&
-                        getSupportActionBar() != null) {
-                    //Restoring title after custom report
-                    getSupportActionBar().setTitle(R.string.title_activity_reports);
-                }
-            });
             if (findViewById(R.id.fragment_container) != null) {
                 getSupportFragmentManager()
                         .beginTransaction()
@@ -85,12 +88,6 @@ public class ReportsActivity extends FragmentActivityBase {
                 viewModel.getReports().observe(this, reports -> viewModel.selectReport(reports.get(0)));
             }
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        mCompositeDisposable.dispose();
-        super.onDestroy();
     }
 
     @Override
