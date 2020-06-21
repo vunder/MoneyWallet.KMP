@@ -292,7 +292,7 @@ public class TransactionsSynchronizationService
                                 mSending = false;
                                 querySend();
                             })
-                            .doOnNext(file -> {
+                            .doAfterNext(file -> {
                                 if (!file.delete()) {
                                     throw new IOException("Cannot delete file " + file.getName());
                                 }
