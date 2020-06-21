@@ -8,6 +8,7 @@ import androidx.lifecycle.Observer;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -249,6 +250,8 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
         viewModel.canChangeLocation().removeObservers(this);
         viewModel.canChangeLocation().observe(this, flag -> optionsMenu.findItem(R.id.menu_transaction_location).setVisible(flag));
 
+        updateLocationMenuItems(getContext());
+
         optionsMenu.findItem(R.id.menu_transaction_images).setVisible(!viewModel.isScheduledMode());
     }
 
@@ -288,6 +291,12 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
                 break;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateLocationMenuItems(getContext());
     }
 
     @Override
@@ -404,6 +413,14 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
             return;
 
         viewModel.save().filter(x -> x).doOnSuccess(x -> getActivity().onBackPressed()).subscribe();
+    }
+
+    private void updateLocationMenuItems(Context context) {
+        if (optionsMenu != null) {
+            optionsMenu.findItem(R.id.menu_transaction_location).setVisible(
+                    ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            );
+        }
     }
 
     private void scanSplits(String content) {

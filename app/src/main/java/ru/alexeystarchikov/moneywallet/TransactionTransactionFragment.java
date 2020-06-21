@@ -125,6 +125,22 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+
+        viewModel.transactionLocation().removeObservers(getViewLifecycleOwner());
+        viewModel.editMode().removeObservers(getViewLifecycleOwner());
+        if (getContext() != null) {
+            if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                viewModel.transactionLocation().observe(getViewLifecycleOwner(), mUseLocationSwitch::setChecked);
+                viewModel.editMode().observe(getViewLifecycleOwner(), x -> mUseLocationSwitch.setVisibility(x || viewModel.isScheduledMode() ? View.GONE : View.VISIBLE));
+            } else {
+                mUseLocationSwitch.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == CONTACTS_PERMISSION_REQUEST) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
