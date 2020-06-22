@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewGroup.LayoutParams;
+//import android.view.ViewGroup.TableLayout.LayoutParams;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -47,7 +47,7 @@ public class ProfitAndLossReportViewListFragment extends ReportViewFragmentBase 
         viewModel.chartItems().observe(getViewLifecycleOwner(), items -> {
             tableLayout.removeAllViews();
             TableRow headerRow = new TableRow(getContext());
-            headerRow.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+            headerRow.setLayoutParams(new TableLayout.LayoutParams(TableLayout.LayoutParams.MATCH_PARENT, TableLayout.LayoutParams.WRAP_CONTENT));
             TextView tv = new TextView(getContext());
             tv.setText(R.string.report_settings_dates);
             tv.setTextSize(16);
@@ -76,7 +76,7 @@ public class ProfitAndLossReportViewListFragment extends ReportViewFragmentBase 
             for (ChartItem item : items) {
                 ProfitAndLossChartItem plItem = (ProfitAndLossChartItem) item;
                 TableRow tableRow = new TableRow(getContext());
-                tableRow.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+                tableRow.setLayoutParams(new TableLayout.LayoutParams(TableLayout.LayoutParams.MATCH_PARENT, TableLayout.LayoutParams.WRAP_CONTENT));
                 tv = new TextView(getContext());
                 tv.setText(plItem.Title);
                 tableRow.addView(tv, 0);
@@ -95,7 +95,9 @@ public class ProfitAndLossReportViewListFragment extends ReportViewFragmentBase 
                 totalDiff = totalDiff.add(plItem.Value);
             }
             TableRow sumRow = new TableRow(getContext());
-            sumRow.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+            TableLayout.LayoutParams lp = new TableLayout.LayoutParams(TableLayout.LayoutParams.MATCH_PARENT, TableLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, 0, 0, (int)(50 / getResources().getDisplayMetrics().density));
+            sumRow.setLayoutParams(lp);
             Currency currency = viewModel.reportCurrency();
             tv = new TextView(getContext());
             tv.setText(R.string.total);
@@ -114,6 +116,7 @@ public class ProfitAndLossReportViewListFragment extends ReportViewFragmentBase 
             tv.setTypeface(Typeface.DEFAULT_BOLD);
             sumRow.addView(tv, 3);
             tableLayout.addView(sumRow, row);
+            tableLayout.invalidate();
         });
     }
 
