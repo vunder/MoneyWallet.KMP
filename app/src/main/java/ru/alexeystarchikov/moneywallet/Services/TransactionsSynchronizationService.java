@@ -529,9 +529,11 @@ public class TransactionsSynchronizationService
                                                         oldTransaction.setOtherTransactionId(id);
                                                     } else {
                                                         Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction);
-                                                        accountToUpdate.add(oldOtherTransaction.getAccountId());
-                                                        otherTransaction.setId(oldOtherTransaction.getId());
-                                                        otherTransaction.setOtherTransactionId(oldOtherTransaction.getOtherTransactionId());
+                                                        if (oldOtherTransaction != null) {
+                                                            accountToUpdate.add(oldOtherTransaction.getAccountId());
+                                                            otherTransaction.setId(oldOtherTransaction.getId());
+                                                            otherTransaction.setOtherTransactionId(oldOtherTransaction.getOtherTransactionId());
+                                                        }
                                                         mDatabase.getTransactionDao().update(otherTransaction);
                                                     }
                                                 }
