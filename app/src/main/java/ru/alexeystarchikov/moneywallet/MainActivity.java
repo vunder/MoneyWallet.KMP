@@ -202,7 +202,7 @@ public class MainActivity extends AppCompatActivity
                 startActivity(loanCalculatorIntent);
                 return true;
             case R.id.main_top_menu_about:
-                Intent appAboutActivity = AppAboutActivity.newIntent(this);
+                Intent appAboutActivity = AppAboutActivity.Companion.newIntent(this);
                 startActivity(appAboutActivity);
                 return true;
 
