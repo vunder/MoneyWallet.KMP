@@ -21,6 +21,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Headers;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ReceiptInfoService {
 
@@ -135,7 +136,8 @@ public class ReceiptInfoService {
                                 }
                                 s.onSuccess(receipt);
                             } else {
-                                s.onSuccess(null);
+                                CrashesHelper.logError(response.raw(), "ReceiptInfoService.getReceipt (null body)");
+                                s.onError(new Throwable());
                             }
                         }
 
