@@ -16,14 +16,18 @@ import androidx.work.WorkerParameters;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.SocketTimeoutException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 import okhttp3.FormBody;
@@ -164,6 +168,7 @@ public class BackupWorker extends Worker {
         byte[] bytes = prepareDatabaseBackup();
         //Uploading data by SESSION_PART_SIZE
         int position = 0;
+        int sendErrorCount = 0;
         while (position < bytes.length) {
             int endPosition = Math.min(position + SESSION_PART_SIZE, bytes.length);
             byte[] part = Arrays.copyOfRange(bytes, position, endPosition);
@@ -174,26 +179,53 @@ public class BackupWorker extends Worker {
                     .addHeader("Content-Range", "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.length)
                     .put(RequestBody.create(MediaType.get("application/x-binary"), part))
                     .build();
-            Response partResponse;
+            Response partResponse = null;
             try {
                 partResponse = client.newCall(partRequest).execute();
-                position += SESSION_PART_SIZE;
-                progressNotification(position, bytes.length);
-                if (!partResponse.isSuccessful()) {
-                    if (partResponse.code() == 507) {
-                        errorNotification(R.string.notifications_backup_error_no_free_space);
-                    } else {
-                        errorNotification(R.string.notifications_backup_error_send_part_response_error);
-                        CrashesHelper.logError(partResponse, "Send part error error");
-                    }
-                    removeSession(client, uploadSession.uploadUrl, token.accessToken);
+            } catch (SocketTimeoutException e) {
+                ++sendErrorCount;
+                if (sendErrorCount >= 4) {
+                    Map<String, String> properties = new HashMap<>();
+                    properties.put("Source", "Send part exception");
+                    properties.put("bytesTransferred", String.valueOf(e.bytesTransferred));
+                    Crashes.trackError(e, properties, null);
                     notifyStatus(false, false);
-                    return Result.retry();
+                } else {
+                    continue;
                 }
             } catch (IOException e) {
-                errorNotification(R.string.notifications_backup_error_send_part_request_error);
+                ++sendErrorCount;
+                if (sendErrorCount >= 4) {
+                    errorNotification(R.string.notifications_backup_error_send_part_request_error);
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken);
+                    Map<String, String> properties = new HashMap<>();
+                    properties.put("Source", "Send part exception");
+                    Crashes.trackError(e, properties, null);
+                    notifyStatus(false, false);
+                    return Result.retry();
+                } else {
+                    continue;
+                }
+            }
+            position += SESSION_PART_SIZE;
+            progressNotification(position, bytes.length);
+            if (partResponse != null && !partResponse.isSuccessful()) {
+                ++sendErrorCount;
+                if (partResponse.code() == 507) {
+                    errorNotification(R.string.notifications_backup_error_no_free_space);
+                } else {
+                    if (sendErrorCount < 4) {
+                        if (position < bytes.length) {
+                            position = Math.max(0, position - SESSION_PART_SIZE);
+                        } else {
+                            position = (int) Math.ceil(bytes.length / (double) SESSION_PART_SIZE) * SESSION_PART_SIZE;
+                        }
+                        continue;
+                    }
+                    errorNotification(R.string.notifications_backup_error_send_part_response_error);
+                    CrashesHelper.logError(partResponse, "Send part error error");
+                }
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                CrashesHelper.logError(e, "Send part exception");
                 notifyStatus(false, false);
                 return Result.retry();
             }
