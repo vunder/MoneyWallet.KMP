@@ -46,6 +46,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import io.reactivex.Observable;
 import io.reactivex.Single;
 import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import io.reactivex.subjects.PublishSubject;
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
@@ -84,6 +85,8 @@ public class TransactionsSynchronizationService
     OneDriveClientWrapper mWrapper;
     private App mApp;
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private Disposable sendDisposable = null;
+    private Disposable receiveDisposable = null;
     private Calendar mCalendarForSend;
     private Calendar mCalendarForReceive;
     private boolean mSending = false;
@@ -113,10 +116,14 @@ public class TransactionsSynchronizationService
         if (mCompositeDisposable != null && !mCompositeDisposable.isDisposed()) {
             mCompositeDisposable.dispose();
         }
+        disposeSend();
+        disposeReceive();
     }
 
     public void restart() {
         mCompositeDisposable.clear();
+        disposeSend();
+        disposeReceive();
 
         mCompositeDisposable.add(Single.create(s -> s.onSuccess(0))
                 .observeOn(Schedulers.io())
@@ -145,6 +152,18 @@ public class TransactionsSynchronizationService
                 : null;
         saveToCache(mApp, oldTransaction, newTransaction);
         sendCache();
+    }
+
+    private void disposeSend() {
+        if (sendDisposable != null && !sendDisposable.isDisposed())
+            sendDisposable.dispose();
+        sendDisposable = null;
+    }
+
+    private void disposeReceive() {
+        if (receiveDisposable != null && !receiveDisposable.isDisposed())
+            receiveDisposable.dispose();
+        receiveDisposable = null;
     }
 
     private void querySend() {
@@ -227,7 +246,7 @@ public class TransactionsSynchronizationService
                 outputStream.write(bytes);
                 outputStream.close();
             } catch (Exception e) {
-                Map<String, String> properties = new HashMap<String, String>(){{
+                Map<String, String> properties = new HashMap<String, String>() {{
                     put("Source", "saveToCache");
                     put("Subscriber", subscriber);
                     put("OldModel", Boolean.toString(oldModel != null));
@@ -245,7 +264,8 @@ public class TransactionsSynchronizationService
                 mSending = true;
                 File[] files = folder.listFiles();
                 if (files != null) {
-                    Observable.fromArray(files)
+                    disposeSend();
+                    sendDisposable = Observable.fromArray(files)
                             .doOnNext(x -> EventBus.getDefault().postSticky(new SyncSendingNotification(true)))
                             .concatMap(file -> {
                                 StringBuilder total = new StringBuilder();
@@ -285,25 +305,26 @@ public class TransactionsSynchronizationService
                                                 .subscribe()
                                 );
                             })
-                            .doOnError(error -> {
-                                CrashesHelper.logError(error, "Send transaction");
-                                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                EventBus.getDefault().postSticky(new SyncSendingNotification(false));
-                                mSending = false;
-                                querySend();
-                            })
-                            .doAfterNext(file -> {
-                                if (!file.delete()) {
-                                    throw new IOException("Cannot delete file " + file.getName());
-                                }
-                            })
-                            .doOnComplete(() -> {
-                                mCalendarForSend = Calendar.getInstance(Locale.getDefault());
-                                EventBus.getDefault().postSticky(new SyncSendingNotification(false));
-                                mSending = false;
-                                querySend();
-                            })
-                            .subscribe();
+                            .subscribe(
+                                    file -> {
+                                        if (!file.delete()) {
+                                            throw new IOException("Cannot delete file " + file.getName());
+                                        }
+                                    },
+                                    error -> {
+                                        CrashesHelper.logError(error, "Send transaction");
+                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                        EventBus.getDefault().postSticky(new SyncSendingNotification(false));
+                                        mSending = false;
+                                        querySend();
+                                    },
+                                    () -> {
+                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault());
+                                        EventBus.getDefault().postSticky(new SyncSendingNotification(false));
+                                        mSending = false;
+                                        querySend();
+                                    }
+                            );
                 }
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault());
@@ -356,431 +377,41 @@ public class TransactionsSynchronizationService
                                     return;
                                 }
                             }
-                            mWrapper.getTransactions(deviceName)
+                            disposeReceive();
+                            receiveDisposable = mWrapper.getTransactions(deviceName)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(Schedulers.io())
                                     .doOnNext(x -> EventBus.getDefault().postSticky(new SyncReceivingNotification(true)))
-                                    .doOnNext(bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
-                                        @Override
-                                        public void onAddTransaction(TransactionModel model) {
-                                            Transaction transaction = TransactionModel.toTransaction(model, mDatabase);
-                                            if (transaction == null)
-                                                return;
-                                            transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
-                                            if (model.Position != null) {
-                                                TransactionLocation location = LocationModel.toTransactionLocation(model.Position);
-                                                location.setTransactionId(transaction.getId());
-                                                mDatabase.getTransactionDao().add(location);
-                                            }
-                                            List<Integer> accountToUpdate = new ArrayList<>();
-                                            accountToUpdate.add(transaction.getAccountId());
-                                            if (model.OtherTransaction != null) {
-                                                Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mDatabase);
-                                                if (otherTransaction != null) {
-                                                    otherTransaction.setOtherTransactionId(transaction.getId());
-                                                    otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
-                                                    transaction.setOtherTransactionId(otherTransaction.getId());
-                                                    mDatabase.getTransactionDao().update(transaction);
-                                                    if (model.OtherTransaction.Position != null) {
-                                                        TransactionLocation location = LocationModel.toTransactionLocation(model.OtherTransaction.Position);
-                                                        location.setTransactionId(otherTransaction.getId());
-                                                        mDatabase.getTransactionDao().add(location);
-                                                    }
-                                                    accountToUpdate.add(otherTransaction.getAccountId());
+                                    .subscribe(
+                                            bytes -> receiveTransaction(bytes, new SynchronizationInterface() {
+                                                @Override
+                                                public void onAddTransaction(TransactionModel model) {
+                                                    addSyncTransaction(model);
                                                 }
-                                            }
-                                            if (model.Splits != null && model.Splits.size() > 0) {
-                                                for (SplitModel splitModel : model.Splits) {
-                                                    Split split = SplitModel.toSplit(splitModel, mDatabase);
-                                                    split.setTransactionId(transaction.getId());
-                                                    mDatabase.getTransactionDao().add(split);
-                                                }
-                                            }
-                                            if (model.Tags != null) {
-                                                //Adding new tags
-                                                List<String> allTags = mDatabase.getTagDao().getAllTags();
-                                                for (String tag : model.Tags) {
-                                                    if (!allTags.contains(tag))
-                                                        mDatabase.getTagDao().insert(new Tag(tag));
-                                                    mDatabase.getTagDao().addTag(transaction.getId(), tag);
-                                                }
-                                            }
-                                            if (model.OtherTransaction != null && model.OtherTransaction.Tags != null) {
-                                                //Adding new tags
-                                                List<String> allTags = mDatabase.getTagDao().getAllTags();
-                                                for (String tag : model.Tags) {
-                                                    if (!allTags.contains(tag))
-                                                        mDatabase.getTagDao().insert(new Tag(tag));
-                                                    mDatabase.getTagDao().addTag(transaction.getOtherTransactionId(), tag);
-                                                }
-                                            }
 
-                                            updateAccount(mDatabase.getAccountDao(), accountToUpdate);
+                                                @Override
+                                                public void onEditTransaction(TransactionModel oldModel, TransactionModel newModel) {
+                                                    editSyncTransaction(oldModel, newModel);
+                                                }
 
-                                            TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                            EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification, true));
-                                            mSubject.onNext(0);
-                                        }
-
-                                        @Override
-                                        public void onEditTransaction(TransactionModel oldModel, TransactionModel newModel) {
-                                            if (mDatabase.getAccountDao().find(oldModel.Account) == null || mDatabase.getAccountDao().find(newModel.Account) == null)
-                                                return;
-                                            List<Integer> accountToUpdate = new ArrayList<>();
-                                            Transaction oldTransaction = mDatabase.getTransactionDao().find(
-                                                    oldModel.Date,
-                                                    Double.parseDouble(oldModel.Amount),
-                                                    oldModel.Account,
-                                                    oldModel.Receiver,
-                                                    oldModel.Category,
-                                                    oldModel.Project
-                                            );
-                                            if (oldTransaction == null)
-                                                return;
-                                            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
-                                            accountToUpdate.add(oldTransaction.getAccountId());
-                                            Date date = DateTypeConverter.toDate(newModel.Date);
-                                            if (date != null)
-                                                oldTransaction.setDate(date);
-                                            oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
-                                            if (!StringUtils.isEmpty(newModel.Receiver)) {
-                                                Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
-                                                if (receiver == null) {
-                                                    receiver = new Receiver();
-                                                    receiver.setName(newModel.Receiver);
-                                                    receiver.setId((int) mDatabase.getReceiverDao().add(receiver));
+                                                @Override
+                                                public void onRemoveTransaction(TransactionModel model) {
+                                                    removeSyncTransaction(model);
                                                 }
-                                                oldTransaction.setReceiverId(receiver.getId());
-                                            } else {
-                                                oldTransaction.setReceiverId(null);
+                                            }),
+                                            error -> {
+                                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
+                                                EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
+                                                mReceiving = false;
+                                                queryReceive();
+                                            },
+                                            () -> {
+                                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
+                                                EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
+                                                mReceiving = false;
+                                                queryReceive();
                                             }
-                                            oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
-                                            accountToUpdate.add(oldTransaction.getAccountId());
-                                            oldTransaction.setMemo(newModel.Memo);
-                                            oldTransaction.setNumber(newModel.Number);
-                                            oldTransaction.setConfirmed(newModel.IsConfirmed);
-                                            oldTransaction.setContact(newModel.Contact);
-                                            if (!StringUtils.isEmpty(newModel.Project)) {
-                                                Project project;
-                                                String[] parts = newModel.Project.split(":");
-                                                project = mDatabase.getProjectDao().findFullname(newModel.Project);
-                                                if (project == null) {
-                                                    if (parts.length == 1) {
-                                                        project = new Project(parts[0], null);
-                                                        project.setId((int) mDatabase.getProjectDao().add(project));
-                                                    } else {
-                                                        Integer parentId = null;
-                                                        for (int i = 0; i < parts.length; ++i) {
-                                                            project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
-                                                            if (project == null) {
-                                                                project = new Project(parts[i], null);
-                                                                project.setParentId(parentId);
-                                                                String[] fullNameParts = Arrays.copyOfRange(parts, 0, i + 1);
-                                                                project.setFullName(TextUtils.join(":", fullNameParts));
-                                                                parentId = (int) mDatabase.getProjectDao().add(project);
-                                                            } else {
-                                                                parentId = project.getId();
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                if (project != null)
-                                                    oldTransaction.setProjectId(project.getId());
-                                            } else {
-                                                oldTransaction.setProjectId(null);
-                                            }
-                                            if (!StringUtils.isEmpty(newModel.Category)) {
-                                                String[] parts = newModel.Category.split(":");
-                                                Integer parentId = null;
-                                                Category category;
-                                                for (int i = 0; i < parts.length; ++i) {
-                                                    category = parentId != null ? mDatabase.getCategoryDao().find(parts[i], parentId) : mDatabase.getCategoryDao().find(parts[i]);
-                                                    if (category == null) {
-                                                        category = new Category(parts[i], oldTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0);
-                                                        category.setParentId(parentId);
-                                                        StringBuilder name = new StringBuilder(parts[0]);
-                                                        for (int j = 1; j < i; ++j) {
-                                                            name.append(":").append(parts[j]);
-                                                        }
-                                                        if (i > 0) {
-                                                            name.append(":").append(parts[i]);
-                                                        }
-                                                        category.setFullName(name.toString());
-                                                        parentId = (int) mDatabase.getCategoryDao().add(category);
-                                                    } else {
-                                                        parentId = category.getId();
-                                                    }
-                                                }
-                                                oldTransaction.setCategoryId(parentId);
-                                            } else {
-                                                oldTransaction.setCategoryId(null);
-                                            }
-                                            if (newModel.OtherTransaction != null) {
-                                                //process transfer
-                                                Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mDatabase);
-                                                if (otherTransaction != null) {
-                                                    accountToUpdate.add(otherTransaction.getAccountId());
-                                                    if (oldModel.OtherTransaction == null) {
-                                                        //Create transfer
-                                                        mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
-                                                        otherTransaction.setOtherTransactionId(oldTransaction.getId());
-                                                        int id = (int) mDatabase.getTransactionDao().add(otherTransaction);
-                                                        otherTransaction.setId(id);
-                                                        oldTransaction.setOtherTransactionId(id);
-                                                    } else {
-                                                        Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction);
-                                                        if (oldOtherTransaction != null) {
-                                                            accountToUpdate.add(oldOtherTransaction.getAccountId());
-                                                            otherTransaction.setId(oldOtherTransaction.getId());
-                                                            otherTransaction.setOtherTransactionId(oldOtherTransaction.getOtherTransactionId());
-                                                        }
-                                                        mDatabase.getTransactionDao().update(otherTransaction);
-                                                    }
-                                                }
-                                            } else if (oldModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
-                                                //Have to remove paired transaction from transfer
-                                                Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
-                                                accountToUpdate.add(oldOtherTransaction.getAccountId());
-                                                mDatabase.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
-                                                mDatabase.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
-                                                mDatabase.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
-                                                oldTransaction.setOtherTransactionId(null);
-                                            }
-                                            mDatabase.getTransactionDao().update(oldTransaction);
-                                            //Splits
-                                            if (oldModel.Splits != null || newModel.Splits != null) {
-                                                boolean syncStateConsistency = true;
-                                                List<Split> resolvedSplits = new ArrayList<>();
-                                                List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
-                                                List<Split> oldSplits = new ArrayList<>();
-                                                if (oldModel.Splits != null) {
-                                                    for (SplitModel splitModel : oldModel.Splits) {
-                                                        oldSplits.add(SplitModel.toSplit(splitModel, mDatabase));
-                                                    }
-                                                    //Splits in DB should 100% match to "old sync model"
-                                                    for (Split syncSplit : oldSplits) {
-                                                        for (Split dbSplit : presentSplits) {
-                                                            if (syncSplit.getAmount().compareTo(dbSplit.getAmount()) == 0 &&
-                                                                    !IntegerUtils.valueChanged(syncSplit.getCategoryId(), dbSplit.getCategoryId()) &&
-                                                                    !IntegerUtils.valueChanged(syncSplit.getProjectId(), dbSplit.getProjectId()) &&
-                                                                    !StringUtils.textChanged(syncSplit.getMemo(), dbSplit.getMemo())) {
-                                                                resolvedSplits.add(syncSplit);
-                                                                break;
-                                                            }
-                                                        }
-                                                    }
-                                                    if (resolvedSplits.size() != presentSplits.size()) {
-                                                        //Current DB state is not matching to old sync state
-                                                        //Removing all current splits
-                                                        mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
-                                                        syncStateConsistency = false;
-                                                    }
-                                                }
-                                                List<Split> newSplits = new ArrayList<>();
-                                                if (newModel.Splits != null) {
-                                                    for (SplitModel splitModel : newModel.Splits) {
-                                                        newSplits.add(SplitModel.toSplit(splitModel, mDatabase));
-                                                    }
-                                                    if (resolvedSplits.size() != presentSplits.size()) {
-                                                        //Current DB state is not matching to old sync state
-                                                        //Adding new splits
-                                                        for (Split split : newSplits) {
-                                                            split.setTransactionId(oldTransaction.getId());
-                                                            split.setId(0);
-                                                            mDatabase.getTransactionDao().add(split);
-                                                        }
-                                                        syncStateConsistency = false;
-                                                    }
-                                                }
-                                                if (syncStateConsistency) {
-                                                    //Current DB state is matching to old sync state
-                                                    int i = 0;
-                                                    //Removed/Edited splits
-                                                    while (i < oldSplits.size()) {
-                                                        Split split = null;
-                                                        for (int j = 0; j < newSplits.size(); ++j) {
-                                                            if (newSplits.get(j).getId() == oldSplits.get(i).getId()) {
-                                                                split = newSplits.get(j);
-                                                                break;
-                                                            }
-                                                        }
-                                                        Split currentSplit = null;
-                                                        for (int j = 0; j < presentSplits.size(); ++j) {
-                                                            Split ps = presentSplits.get(j);
-
-                                                            if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
-                                                                    !IntegerUtils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
-                                                                    !IntegerUtils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
-                                                                    !StringUtils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
-                                                                currentSplit = ps;
-                                                                break;
-                                                            }
-                                                        }
-                                                        if (split == null) {
-                                                            //Removed split
-                                                            if (currentSplit != null) {
-                                                                mDatabase.getTransactionDao().remove(currentSplit);
-                                                                presentSplits.remove(currentSplit);
-                                                                oldSplits.remove(i);
-                                                            } else {
-                                                                ++i;
-                                                            }
-                                                        } else if (currentSplit != null) {
-                                                            //Edited split
-                                                            currentSplit.setAmount(split.getAmount());
-                                                            currentSplit.setCategoryId(split.getCategoryId());
-                                                            currentSplit.setProjectId(split.getProjectId());
-                                                            currentSplit.setMemo(split.getMemo());
-                                                            mDatabase.getTransactionDao().update(currentSplit);
-                                                            oldSplits.remove(i);
-                                                            for (int j = 0; j < newSplits.size(); ++j) {
-                                                                if (newSplits.get(j).getId() == split.getId()) {
-                                                                    //When editing splits old and new sync id are the same
-                                                                    newSplits.remove(j);
-                                                                    break;
-                                                                }
-                                                            }
-                                                        } else {
-                                                            ++i;
-                                                        }
-                                                    }
-                                                    //All rest items are new splits
-                                                    //Added new splits
-                                                    for (Split split : newSplits) {
-                                                        split.setTransactionId(oldTransaction.getId());
-                                                        split.setId(0);
-                                                        mDatabase.getTransactionDao().add(split);
-                                                    }
-                                                }
-                                            }
-                                            //Location
-                                            TransactionLocation oldLocation = mDatabase.getTransactionDao().getLocation(oldTransaction.getId());
-                                            TransactionLocation newLocation = null;
-                                            if (newModel.Position != null) {
-                                                newLocation = LocationModel.toTransactionLocation(newModel.Position);
-                                            }
-                                            if (oldLocation != null) {
-                                                if (newLocation == null) {
-                                                    mDatabase.getTransactionDao().remove(oldLocation);
-                                                } else {
-                                                    oldLocation.assignData(newLocation);
-                                                    mDatabase.getTransactionDao().update(oldLocation);
-                                                }
-                                            } else if (newLocation != null) {
-                                                newLocation.setTransactionId(oldTransaction.getId());
-                                                mDatabase.getTransactionDao().add(newLocation);
-                                            }
-
-                                            //Tags
-                                            List<String> currentTags = mDatabase.getTagDao().getTags(oldTransaction.getId());
-                                            //Removing tags
-                                            for (String tag : currentTags) {
-                                                if (newModel.Tags == null || !newModel.Tags.contains(tag)) {
-                                                    mDatabase.getTagDao().removeTag(oldTransaction.getId(), tag);
-                                                    if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
-                                                        mDatabase.getTagDao().removeTag(tag);
-                                                    }
-                                                }
-                                            }
-                                            //Adding new tags
-                                            if (newModel.Tags != null) {
-                                                List<String> allTags = mDatabase.getTagDao().getAllTags();
-                                                for (String tag : newModel.Tags) {
-                                                    if (!currentTags.contains(tag)) {
-                                                        if (!allTags.contains(tag))
-                                                            mDatabase.getTagDao().insert(new Tag(tag));
-                                                        mDatabase.getTagDao().addTag(oldTransaction.getId(), tag);
-                                                    }
-                                                }
-                                            }
-                                            if (newModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
-                                                //Tags
-                                                currentTags = mDatabase.getTagDao().getTags(oldTransaction.getOtherTransactionId());
-                                                //Removing tags
-                                                for (String tag : currentTags) {
-                                                    if (newModel.OtherTransaction.Tags == null || !newModel.OtherTransaction.Tags.contains(tag)) {
-                                                        mDatabase.getTagDao().removeTag(oldTransaction.getOtherTransactionId(), tag);
-                                                    }
-                                                    if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
-                                                        mDatabase.getTagDao().removeTag(tag);
-                                                    }
-                                                }
-                                                //Adding new tags
-                                                if (newModel.OtherTransaction.Tags != null) {
-                                                    List<String> allTags = mDatabase.getTagDao().getAllTags();
-                                                    for (String tag : newModel.OtherTransaction.Tags) {
-                                                        if (!currentTags.contains(tag)) {
-                                                            if (!allTags.contains(tag))
-                                                                mDatabase.getTagDao().insert(new Tag(tag));
-                                                            mDatabase.getTagDao().addTag(oldTransaction.getOtherTransactionId(), tag);
-                                                        }
-                                                    }
-                                                }
-                                            }
-
-                                            updateAccount(mDatabase.getAccountDao(), accountToUpdate);
-
-                                            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
-                                            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true));
-                                            mSubject.onNext(0);
-                                        }
-
-                                        @Override
-                                        public void onRemoveTransaction(TransactionModel model) {
-                                            if (mDatabase.getAccountDao().find(model.Account) == null)
-                                                return;
-                                            if (model.OtherTransaction != null &&
-                                                    mDatabase.getAccountDao().find(model.OtherTransaction.Account) == null)
-                                                return;
-                                            Transaction transaction = mDatabase.getTransactionDao().find(
-                                                    model.Date,
-                                                    Double.parseDouble(model.Amount),
-                                                    model.Account,
-                                                    model.Receiver,
-                                                    model.Category,
-                                                    model.Project
-                                            );
-                                            if (transaction == null)
-                                                return;
-                                            List<Integer> accountToUpdate = new ArrayList<>();
-                                            TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                            accountToUpdate.add(transaction.getAccountId());
-                                            if (model.OtherTransaction != null) {
-                                                transaction = mDatabase.getTransactionDao().find(
-                                                        model.OtherTransaction.Date,
-                                                        Double.parseDouble(model.OtherTransaction.Amount),
-                                                        model.OtherTransaction.Account,
-                                                        model.OtherTransaction.Receiver,
-                                                        model.OtherTransaction.Category,
-                                                        model.OtherTransaction.Project
-                                                );
-                                                if (transaction != null) {
-                                                    accountToUpdate.add(transaction.getAccountId());
-                                                }
-                                            }
-
-                                            updateAccount(mDatabase.getAccountDao(), accountToUpdate);
-
-                                            if (transaction != null) {
-                                                mDatabase.getTransactionDao().removeTransaction(transaction);
-                                            }
-                                            EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
-                                            mSubject.onNext(0);
-                                        }
-                                    }))
-                                    .doOnError(exception -> {
-                                        mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
-                                        EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
-                                        mReceiving = false;
-                                        queryReceive();
-                                    })
-                                    .doOnComplete(() -> {
-                                        mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
-                                        EventBus.getDefault().postSticky(new SyncReceivingNotification(false));
-                                        mReceiving = false;
-                                        queryReceive();
-                                    })
-                                    .subscribe();
+                                    );
                         } else {
                             mCalendarForReceive = Calendar.getInstance(Locale.getDefault());
                             mReceiving = false;
@@ -1038,4 +669,407 @@ public class TransactionsSynchronizationService
         );
     }
 
+    private void addSyncTransaction(TransactionModel model) {
+        Transaction transaction = TransactionModel.toTransaction(model, mDatabase);
+        if (transaction == null)
+            return;
+        transaction.setId((int) mDatabase.getTransactionDao().add(transaction));
+        if (model.Position != null) {
+            TransactionLocation location = LocationModel.toTransactionLocation(model.Position);
+            location.setTransactionId(transaction.getId());
+            mDatabase.getTransactionDao().add(location);
+        }
+        List<Integer> accountToUpdate = new ArrayList<>();
+        accountToUpdate.add(transaction.getAccountId());
+        if (model.OtherTransaction != null) {
+            Transaction otherTransaction = TransactionModel.toTransaction(model.OtherTransaction, mDatabase);
+            if (otherTransaction != null) {
+                otherTransaction.setOtherTransactionId(transaction.getId());
+                otherTransaction.setId((int) mDatabase.getTransactionDao().add(otherTransaction));
+                transaction.setOtherTransactionId(otherTransaction.getId());
+                mDatabase.getTransactionDao().update(transaction);
+                if (model.OtherTransaction.Position != null) {
+                    TransactionLocation location = LocationModel.toTransactionLocation(model.OtherTransaction.Position);
+                    location.setTransactionId(otherTransaction.getId());
+                    mDatabase.getTransactionDao().add(location);
+                }
+                accountToUpdate.add(otherTransaction.getAccountId());
+            }
+        }
+        if (model.Splits != null && model.Splits.size() > 0) {
+            for (SplitModel splitModel : model.Splits) {
+                Split split = SplitModel.toSplit(splitModel, mDatabase);
+                split.setTransactionId(transaction.getId());
+                mDatabase.getTransactionDao().add(split);
+            }
+        }
+        if (model.Tags != null) {
+            //Adding new tags
+            List<String> allTags = mDatabase.getTagDao().getAllTags();
+            for (String tag : model.Tags) {
+                if (!allTags.contains(tag))
+                    mDatabase.getTagDao().insert(new Tag(tag));
+                mDatabase.getTagDao().addTag(transaction.getId(), tag);
+            }
+        }
+        if (model.OtherTransaction != null && model.OtherTransaction.Tags != null) {
+            //Adding new tags
+            List<String> allTags = mDatabase.getTagDao().getAllTags();
+            for (String tag : model.Tags) {
+                if (!allTags.contains(tag))
+                    mDatabase.getTagDao().insert(new Tag(tag));
+                mDatabase.getTagDao().addTag(transaction.getOtherTransactionId(), tag);
+            }
+        }
+
+        updateAccount(mDatabase.getAccountDao(), accountToUpdate);
+
+        TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification, true));
+        mSubject.onNext(0);
+    }
+
+    private void editSyncTransaction(TransactionModel oldModel, TransactionModel newModel) {
+        if (mDatabase.getAccountDao().find(oldModel.Account) == null || mDatabase.getAccountDao().find(newModel.Account) == null)
+            return;
+        List<Integer> accountToUpdate = new ArrayList<>();
+        Transaction oldTransaction = mDatabase.getTransactionDao().find(
+                oldModel.Date,
+                Double.parseDouble(oldModel.Amount),
+                oldModel.Account,
+                oldModel.Receiver,
+                oldModel.Category,
+                oldModel.Project
+        );
+        if (oldTransaction == null)
+            return;
+        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
+        accountToUpdate.add(oldTransaction.getAccountId());
+        Date date = DateTypeConverter.toDate(newModel.Date);
+        if (date != null)
+            oldTransaction.setDate(date);
+        oldTransaction.setAccountId(mDatabase.getAccountDao().find(newModel.Account).getId());
+        if (!StringUtils.isEmpty(newModel.Receiver)) {
+            Receiver receiver = mDatabase.getReceiverDao().find(newModel.Receiver);
+            if (receiver == null) {
+                receiver = new Receiver();
+                receiver.setName(newModel.Receiver);
+                receiver.setId((int) mDatabase.getReceiverDao().add(receiver));
+            }
+            oldTransaction.setReceiverId(receiver.getId());
+        } else {
+            oldTransaction.setReceiverId(null);
+        }
+        oldTransaction.setAmount(BigDecimal.valueOf(Double.parseDouble(newModel.Amount)));
+        accountToUpdate.add(oldTransaction.getAccountId());
+        oldTransaction.setMemo(newModel.Memo);
+        oldTransaction.setNumber(newModel.Number);
+        oldTransaction.setConfirmed(newModel.IsConfirmed);
+        oldTransaction.setContact(newModel.Contact);
+        if (!StringUtils.isEmpty(newModel.Project)) {
+            Project project;
+            String[] parts = newModel.Project.split(":");
+            project = mDatabase.getProjectDao().findFullname(newModel.Project);
+            if (project == null) {
+                if (parts.length == 1) {
+                    project = new Project(parts[0], null);
+                    project.setId((int) mDatabase.getProjectDao().add(project));
+                } else {
+                    Integer parentId = null;
+                    for (int i = 0; i < parts.length; ++i) {
+                        project = parentId != null ? mDatabase.getProjectDao().find(parts[i], parentId) : mDatabase.getProjectDao().find(parts[i]);
+                        if (project == null) {
+                            project = new Project(parts[i], null);
+                            project.setParentId(parentId);
+                            String[] fullNameParts = Arrays.copyOfRange(parts, 0, i + 1);
+                            project.setFullName(TextUtils.join(":", fullNameParts));
+                            parentId = (int) mDatabase.getProjectDao().add(project);
+                        } else {
+                            parentId = project.getId();
+                        }
+                    }
+                }
+            }
+            if (project != null)
+                oldTransaction.setProjectId(project.getId());
+        } else {
+            oldTransaction.setProjectId(null);
+        }
+        if (!StringUtils.isEmpty(newModel.Category)) {
+            String[] parts = newModel.Category.split(":");
+            Integer parentId = null;
+            Category category;
+            for (int i = 0; i < parts.length; ++i) {
+                category = parentId != null ? mDatabase.getCategoryDao().find(parts[i], parentId) : mDatabase.getCategoryDao().find(parts[i]);
+                if (category == null) {
+                    category = new Category(parts[i], oldTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0);
+                    category.setParentId(parentId);
+                    StringBuilder name = new StringBuilder(parts[0]);
+                    for (int j = 1; j < i; ++j) {
+                        name.append(":").append(parts[j]);
+                    }
+                    if (i > 0) {
+                        name.append(":").append(parts[i]);
+                    }
+                    category.setFullName(name.toString());
+                    parentId = (int) mDatabase.getCategoryDao().add(category);
+                } else {
+                    parentId = category.getId();
+                }
+            }
+            oldTransaction.setCategoryId(parentId);
+        } else {
+            oldTransaction.setCategoryId(null);
+        }
+        if (newModel.OtherTransaction != null) {
+            //process transfer
+            Transaction otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction, mDatabase);
+            if (otherTransaction != null) {
+                accountToUpdate.add(otherTransaction.getAccountId());
+                if (oldModel.OtherTransaction == null) {
+                    //Create transfer
+                    mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
+                    otherTransaction.setOtherTransactionId(oldTransaction.getId());
+                    int id = (int) mDatabase.getTransactionDao().add(otherTransaction);
+                    otherTransaction.setId(id);
+                    oldTransaction.setOtherTransactionId(id);
+                } else {
+                    Transaction oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction);
+                    if (oldOtherTransaction != null) {
+                        accountToUpdate.add(oldOtherTransaction.getAccountId());
+                        otherTransaction.setId(oldOtherTransaction.getId());
+                        otherTransaction.setOtherTransactionId(oldOtherTransaction.getOtherTransactionId());
+                    }
+                    mDatabase.getTransactionDao().update(otherTransaction);
+                }
+            }
+        } else if (oldModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
+            //Have to remove paired transaction from transfer
+            Transaction oldOtherTransaction = mDatabase.getTransactionDao().get(oldTransaction.getOtherTransactionId());
+            accountToUpdate.add(oldOtherTransaction.getAccountId());
+            mDatabase.getTransactionDao().removeLocation(oldTransaction.getOtherTransactionId());
+            mDatabase.getTransactionDao().removeSplits(oldTransaction.getOtherTransactionId());
+            mDatabase.getTransactionDao().removeTransaction(oldTransaction.getOtherTransactionId());
+            oldTransaction.setOtherTransactionId(null);
+        }
+        mDatabase.getTransactionDao().update(oldTransaction);
+        //Splits
+        if (oldModel.Splits != null || newModel.Splits != null) {
+            boolean syncStateConsistency = true;
+            List<Split> resolvedSplits = new ArrayList<>();
+            List<Split> presentSplits = mDatabase.getTransactionDao().getSplits(oldTransaction.getId());
+            List<Split> oldSplits = new ArrayList<>();
+            if (oldModel.Splits != null) {
+                for (SplitModel splitModel : oldModel.Splits) {
+                    oldSplits.add(SplitModel.toSplit(splitModel, mDatabase));
+                }
+                //Splits in DB should 100% match to "old sync model"
+                for (Split syncSplit : oldSplits) {
+                    for (Split dbSplit : presentSplits) {
+                        if (syncSplit.getAmount().compareTo(dbSplit.getAmount()) == 0 &&
+                                !IntegerUtils.valueChanged(syncSplit.getCategoryId(), dbSplit.getCategoryId()) &&
+                                !IntegerUtils.valueChanged(syncSplit.getProjectId(), dbSplit.getProjectId()) &&
+                                !StringUtils.textChanged(syncSplit.getMemo(), dbSplit.getMemo())) {
+                            resolvedSplits.add(syncSplit);
+                            break;
+                        }
+                    }
+                }
+                if (resolvedSplits.size() != presentSplits.size()) {
+                    //Current DB state is not matching to old sync state
+                    //Removing all current splits
+                    mDatabase.getTransactionDao().removeSplits(oldTransaction.getId());
+                    syncStateConsistency = false;
+                }
+            }
+            List<Split> newSplits = new ArrayList<>();
+            if (newModel.Splits != null) {
+                for (SplitModel splitModel : newModel.Splits) {
+                    newSplits.add(SplitModel.toSplit(splitModel, mDatabase));
+                }
+                if (resolvedSplits.size() != presentSplits.size()) {
+                    //Current DB state is not matching to old sync state
+                    //Adding new splits
+                    for (Split split : newSplits) {
+                        split.setTransactionId(oldTransaction.getId());
+                        split.setId(0);
+                        mDatabase.getTransactionDao().add(split);
+                    }
+                    syncStateConsistency = false;
+                }
+            }
+            if (syncStateConsistency) {
+                //Current DB state is matching to old sync state
+                int i = 0;
+                //Removed/Edited splits
+                while (i < oldSplits.size()) {
+                    Split split = null;
+                    for (int j = 0; j < newSplits.size(); ++j) {
+                        if (newSplits.get(j).getId() == oldSplits.get(i).getId()) {
+                            split = newSplits.get(j);
+                            break;
+                        }
+                    }
+                    Split currentSplit = null;
+                    for (int j = 0; j < presentSplits.size(); ++j) {
+                        Split ps = presentSplits.get(j);
+
+                        if (ps.getAmount().compareTo(oldSplits.get(i).getAmount()) == 0 &&
+                                !IntegerUtils.valueChanged(ps.getCategoryId(), oldSplits.get(i).getCategoryId()) &&
+                                !IntegerUtils.valueChanged(ps.getProjectId(), oldSplits.get(i).getProjectId()) &&
+                                !StringUtils.textChanged(ps.getMemo(), oldSplits.get(i).getMemo())) {
+                            currentSplit = ps;
+                            break;
+                        }
+                    }
+                    if (split == null) {
+                        //Removed split
+                        if (currentSplit != null) {
+                            mDatabase.getTransactionDao().remove(currentSplit);
+                            presentSplits.remove(currentSplit);
+                            oldSplits.remove(i);
+                        } else {
+                            ++i;
+                        }
+                    } else if (currentSplit != null) {
+                        //Edited split
+                        currentSplit.setAmount(split.getAmount());
+                        currentSplit.setCategoryId(split.getCategoryId());
+                        currentSplit.setProjectId(split.getProjectId());
+                        currentSplit.setMemo(split.getMemo());
+                        mDatabase.getTransactionDao().update(currentSplit);
+                        oldSplits.remove(i);
+                        for (int j = 0; j < newSplits.size(); ++j) {
+                            if (newSplits.get(j).getId() == split.getId()) {
+                                //When editing splits old and new sync id are the same
+                                newSplits.remove(j);
+                                break;
+                            }
+                        }
+                    } else {
+                        ++i;
+                    }
+                }
+                //All rest items are new splits
+                //Added new splits
+                for (Split split : newSplits) {
+                    split.setTransactionId(oldTransaction.getId());
+                    split.setId(0);
+                    mDatabase.getTransactionDao().add(split);
+                }
+            }
+        }
+        //Location
+        TransactionLocation oldLocation = mDatabase.getTransactionDao().getLocation(oldTransaction.getId());
+        TransactionLocation newLocation = null;
+        if (newModel.Position != null) {
+            newLocation = LocationModel.toTransactionLocation(newModel.Position);
+        }
+        if (oldLocation != null) {
+            if (newLocation == null) {
+                mDatabase.getTransactionDao().remove(oldLocation);
+            } else {
+                oldLocation.assignData(newLocation);
+                mDatabase.getTransactionDao().update(oldLocation);
+            }
+        } else if (newLocation != null) {
+            newLocation.setTransactionId(oldTransaction.getId());
+            mDatabase.getTransactionDao().add(newLocation);
+        }
+
+        //Tags
+        List<String> currentTags = mDatabase.getTagDao().getTags(oldTransaction.getId());
+        //Removing tags
+        for (String tag : currentTags) {
+            if (newModel.Tags == null || !newModel.Tags.contains(tag)) {
+                mDatabase.getTagDao().removeTag(oldTransaction.getId(), tag);
+                if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
+                    mDatabase.getTagDao().removeTag(tag);
+                }
+            }
+        }
+        //Adding new tags
+        if (newModel.Tags != null) {
+            List<String> allTags = mDatabase.getTagDao().getAllTags();
+            for (String tag : newModel.Tags) {
+                if (!currentTags.contains(tag)) {
+                    if (!allTags.contains(tag))
+                        mDatabase.getTagDao().insert(new Tag(tag));
+                    mDatabase.getTagDao().addTag(oldTransaction.getId(), tag);
+                }
+            }
+        }
+        if (newModel.OtherTransaction != null && oldTransaction.getOtherTransactionId() != null) {
+            //Tags
+            currentTags = mDatabase.getTagDao().getTags(oldTransaction.getOtherTransactionId());
+            //Removing tags
+            for (String tag : currentTags) {
+                if (newModel.OtherTransaction.Tags == null || !newModel.OtherTransaction.Tags.contains(tag)) {
+                    mDatabase.getTagDao().removeTag(oldTransaction.getOtherTransactionId(), tag);
+                }
+                if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
+                    mDatabase.getTagDao().removeTag(tag);
+                }
+            }
+            //Adding new tags
+            if (newModel.OtherTransaction.Tags != null) {
+                List<String> allTags = mDatabase.getTagDao().getAllTags();
+                for (String tag : newModel.OtherTransaction.Tags) {
+                    if (!currentTags.contains(tag)) {
+                        if (!allTags.contains(tag))
+                            mDatabase.getTagDao().insert(new Tag(tag));
+                        mDatabase.getTagDao().addTag(oldTransaction.getOtherTransactionId(), tag);
+                    }
+                }
+            }
+        }
+
+        updateAccount(mDatabase.getAccountDao(), accountToUpdate);
+
+        TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction);
+        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true));
+        mSubject.onNext(0);
+    }
+
+    public void removeSyncTransaction(TransactionModel model) {
+        if (mDatabase.getAccountDao().find(model.Account) == null)
+            return;
+        if (model.OtherTransaction != null &&
+                mDatabase.getAccountDao().find(model.OtherTransaction.Account) == null)
+            return;
+        Transaction transaction = mDatabase.getTransactionDao().find(
+                model.Date,
+                Double.parseDouble(model.Amount),
+                model.Account,
+                model.Receiver,
+                model.Category,
+                model.Project
+        );
+        if (transaction == null)
+            return;
+        List<Integer> accountToUpdate = new ArrayList<>();
+        TransactionNotification transactionNotification = ModelFactory.toNotification(mDatabase, transaction);
+        accountToUpdate.add(transaction.getAccountId());
+        if (model.OtherTransaction != null) {
+            transaction = mDatabase.getTransactionDao().find(
+                    model.OtherTransaction.Date,
+                    Double.parseDouble(model.OtherTransaction.Amount),
+                    model.OtherTransaction.Account,
+                    model.OtherTransaction.Receiver,
+                    model.OtherTransaction.Category,
+                    model.OtherTransaction.Project
+            );
+            if (transaction != null) {
+                accountToUpdate.add(transaction.getAccountId());
+            }
+        }
+
+        updateAccount(mDatabase.getAccountDao(), accountToUpdate);
+
+        if (transaction != null) {
+            mDatabase.getTransactionDao().removeTransaction(transaction);
+        }
+        EventBus.getDefault().post(new TransactionNotificationPair(transactionNotification, null, true));
+        mSubject.onNext(0);
+    }
 }
