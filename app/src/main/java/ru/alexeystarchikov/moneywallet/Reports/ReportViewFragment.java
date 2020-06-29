@@ -92,6 +92,8 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                             .replace(R.id.report_view_container, new ReportViewTransactionsFragment(), "reportView")
                             .addToBackStack("transactions")
                             .commit();
+                    navigationBar.setVisibility(View.GONE);
+                    setHasOptionsMenu(false);
                 }
             });
         }
@@ -108,17 +110,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             return view;
         }
 
-        boolean hasNavigation = viewModel.hasLineView() || viewModel.hasBarView()
-                || viewModel.hasPieView() || viewModel.hasListView();
-        if (hasNavigation) {
-            navigationBar.setOnNavigationItemSelectedListener(menuItem -> {
-                changeCurrentView(menuItem.getItemId());
-                return true;
-            });
-        } else {
-            navigationBar.setOnNavigationItemSelectedListener(null);
-            navigationBar.setVisibility(View.GONE);
-        }
+        refreshNavigationBar();
 
         Menu menu = navigationBar.getMenu();
         menu.findItem(R.id.report_view_line).setVisible(viewModel.hasLineView());
@@ -178,6 +170,21 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_report, menu);
+    }
+
+    private void refreshNavigationBar() {
+        boolean hasNavigation = viewModel.hasLineView() || viewModel.hasBarView()
+                || viewModel.hasPieView() || viewModel.hasListView();
+        if (hasNavigation) {
+            navigationBar.setOnNavigationItemSelectedListener(menuItem -> {
+                changeCurrentView(menuItem.getItemId());
+                return true;
+            });
+            navigationBar.setVisibility(View.VISIBLE);
+        } else {
+            navigationBar.setOnNavigationItemSelectedListener(null);
+            navigationBar.setVisibility(View.GONE);
+        }
     }
 
     private void changeCurrentView(int id) {
@@ -268,6 +275,9 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 if (fragment != null) {
                     fragmentManager.beginTransaction().remove(fragment).commit();
                 }
+            } else {
+                setHasOptionsMenu(true);
+                refreshNavigationBar();
             }
         }
         if (getContext() != null) {
