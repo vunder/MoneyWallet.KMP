@@ -1548,6 +1548,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                             List<Split> splits = mDatabase.getTransactionDao().getSplits(transaction.getId());
                             if (!splits.isEmpty()) {
                                 resetSplits();
+                                for (Split split : splits) {
+                                    split.setId(0);
+                                }
                                 addSplits(splits);
                             }
                         }
