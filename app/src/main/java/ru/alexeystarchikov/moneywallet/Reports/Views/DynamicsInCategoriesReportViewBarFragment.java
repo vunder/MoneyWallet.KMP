@@ -84,7 +84,7 @@ public class DynamicsInCategoriesReportViewBarFragment extends ReportViewFragmen
                 });
 
                 chart.setData(barData);
-                if (list.size() > 1) {
+                if (list.size() > 2) {
                     chart.groupBars(0, 0.2f, 0);
                 }
                 chart.getXAxis().setAxisMinimum(0);

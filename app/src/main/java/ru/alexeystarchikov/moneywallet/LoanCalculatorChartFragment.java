@@ -2,10 +2,13 @@ package ru.alexeystarchikov.moneywallet;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+
 import android.graphics.Color;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,7 +31,8 @@ import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
 
 public class LoanCalculatorChartFragment extends Fragment {
 
-    @Inject ViewModelProvider.Factory viewModelFactory;
+    @Inject
+    ViewModelProvider.Factory viewModelFactory;
     private LoanCalculatorViewModel viewModel;
     private Unbinder unbinder;
 
@@ -43,7 +47,8 @@ public class LoanCalculatorChartFragment extends Fragment {
         }
     }
 
-    @BindView(R.id.chart) BarChart chart;
+    @BindView(R.id.chart)
+    BarChart chart;
 
     @Nullable
     @Override
@@ -82,7 +87,8 @@ public class LoanCalculatorChartFragment extends Fragment {
                 barData.setBarWidth(barWidth); // set the width of each bar
                 chart.setData(barData);
                 if (list.size() > 0) {
-                    chart.groupBars(list.get(0).Period, groupSpace, barSpace); // perform the "explicit" grouping
+                    if (list.size() > 2)
+                        chart.groupBars(list.get(0).Period, groupSpace, barSpace); // perform the "explicit" grouping
                     chart.getXAxis().setAxisMinimum(list.get(0).Period);
                     chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Period + 1);
                 }
