@@ -23,14 +23,18 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReportConfiguration implements SharedPreferences.OnSharedPreferenceChangeListener {
+    public interface OnChangeListener {
+        void onChange();
+    }
+
+    private SharedPreferences preferences;
+    private boolean changed;
+    private OnChangeListener changeListener;
 
     public ReportConfiguration(SharedPreferences preferences) {
         this.preferences = preferences;
         this.preferences.registerOnSharedPreferenceChangeListener(this);
     }
-
-    private SharedPreferences preferences;
-    private boolean changed;
 
     public ReportDateRange getDateRange(ReportDateRange defaultRange) {
         ReportDateRange range = ReportDateRange.values()[preferences.getInt(DateRangeName, defaultRange.ordinal())];
@@ -340,5 +344,16 @@ public class ReportConfiguration implements SharedPreferences.OnSharedPreference
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         changed = true;
+        raiseChanged();
+    }
+
+    public void setOnChangeListener(OnChangeListener listener) {
+        this.changeListener = listener;
+    }
+
+    private void raiseChanged() {
+        if (changeListener != null) {
+            changeListener.onChange();
+        }
     }
 }

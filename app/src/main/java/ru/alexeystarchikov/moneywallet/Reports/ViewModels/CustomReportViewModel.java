@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class CustomReportViewModel extends ViewModel {
-
     static final int MAX_PARENT_LEVEL = 128;
 
     private MutableLiveData<List<? extends ChartItem>> reportItemsData = new MutableLiveData<>();
@@ -50,6 +49,7 @@ public class CustomReportViewModel extends ViewModel {
     private MutableLiveData<String> totalValueTextData = new MutableLiveData<>();
     private MutableLiveData<ChartItem> selectedChartItemData = new MutableLiveData<>();
     private List<? extends ChartItem> reportItems;
+    private boolean configurationChanged;
 
     @Inject
     public CustomReportViewModel(MoneyWalletDatabase database) {
@@ -78,6 +78,8 @@ public class CustomReportViewModel extends ViewModel {
                                     Context.MODE_PRIVATE)
                     )
             );
+            configurationChanged = true;
+            configuration.setOnChangeListener(() -> configurationChanged = true);
         }
     }
 
@@ -153,8 +155,10 @@ public class CustomReportViewModel extends ViewModel {
         }
     }
 
-    public void refresh() {
-        new ReportUpdateTask().execute();
+    public void refreshIfChanged() {
+        if (configurationChanged)
+            new ReportUpdateTask().execute();
+        configurationChanged = false;
     }
 
     //Filters
