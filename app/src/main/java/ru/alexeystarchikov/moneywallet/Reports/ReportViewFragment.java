@@ -126,7 +126,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             }
         }
 
-        viewModel.refresh();
+        viewModel.refreshIfChanged();
 
         return view;
     }
