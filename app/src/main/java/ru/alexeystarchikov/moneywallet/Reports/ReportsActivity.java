@@ -126,6 +126,19 @@ public class ReportsActivity extends FragmentActivityBase {
         return super.onKeyDown(keyCode, event);
     }
 
+    @Override
+    public void onBackPressed() {
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment fragment = fm.findFragmentById(R.id.fragment_container);
+        if (fragment instanceof OnBackPressed) {
+            if (((OnBackPressed) fragment).onBackPressed()) {
+                super.onBackPressed();
+            }
+        } else {
+            super.onBackPressed();
+        }
+    }
+
     private boolean canGoBack() {
         FragmentManager fm = getSupportFragmentManager();
 
