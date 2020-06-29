@@ -82,6 +82,18 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
             if (viewModel == null) {
                 getActivity().onBackPressed();
             }
+
+            viewModel.selectedChartItem().observe(this, chartItem -> {
+                if (getActivity() != null) {
+                    FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
+                    fragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.report_view_container, new ReportViewTransactionsFragment(), "reportView")
+                            .addToBackStack("transactions")
+                            .commit();
+                }
+            });
         }
     }
 
@@ -152,17 +164,6 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
                 progressBar.setVisibility(View.INVISIBLE);
             }
         });
-        viewModel.selectedChartItem().observe(getViewLifecycleOwner(), chartItem -> {
-            if (getActivity() != null) {
-                FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
-                fragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.report_view_container, new ReportViewTransactionsFragment(), "reportView")
-                        .addToBackStack("transactions")
-                        .commit();
-            }
-        });
     }
 
     @Override
@@ -170,6 +171,7 @@ public class ReportViewFragment extends Fragment implements OnBackPressed {
         if (unbinder != null) {
             unbinder.unbind();
         }
+        viewModel.selectedChartItem().removeObservers(this);
         super.onDestroy();
     }
 
