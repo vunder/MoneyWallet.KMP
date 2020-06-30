@@ -985,7 +985,16 @@ public class OneDriveClientWrapper {
     }
 
     private void logClientException(ClientException exception, String source) {
-        logClientException(exception, source, new HashMap<>());
+        Map<String, String> map = new HashMap<>();
+        for (OneDriveErrorCodes code : OneDriveErrorCodes.values()) {
+            if (exception.isError(code)) {
+                map.put("Code name", code.name());
+                map.put("Code string", code.toString());
+                map.put("Code int", String.valueOf(code.ordinal()));
+                break;
+            }
+        }
+        logClientException(exception, source, map);
     }
 
     private void logClientException(ClientException exception, String source, Map<String, String> other, ErrorAttachmentLog... attachments) {
