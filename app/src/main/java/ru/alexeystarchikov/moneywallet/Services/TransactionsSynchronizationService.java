@@ -308,6 +308,7 @@ public class TransactionsSynchronizationService
                             .subscribe(
                                     file -> {
                                         if (!file.delete()) {
+                                            mSending = false;
                                             throw new IOException("Cannot delete file " + file.getName());
                                         }
                                     },
