@@ -575,6 +575,7 @@
 	<string name="report_settings_dates_all_the_time">За все время</string>
 	<string name="report_settings_accounts">Счета</string>
 	<string name="report_settings_accounts_all_accounts">Все счета</string>
+	<string name="report_settings_accounts_no_accounts">&lt;Нет счетов&gt;</string>
 	<string name="report_settings_categories">Категории</string>
 	<string name="report_settings_categories_any_category">Любая категория</string>
 	<string name="report_settings_categories_all_not_empty_category">Любая категория, но не пустая</string>

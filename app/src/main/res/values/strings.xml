@@ -578,6 +578,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="report_settings_dates_all_the_time">All the time</string>
     <string name="report_settings_accounts">Accounts</string>
     <string name="report_settings_accounts_all_accounts">All accounts</string>
+    <string name="report_settings_accounts_no_accounts">&lt;No accounts&gt;</string>
     <string name="report_settings_categories">Categories</string>
     <string name="report_settings_categories_any_category">Any category</string>
     <string name="report_settings_categories_all_not_empty_category">Any category but not empty</string>

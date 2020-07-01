@@ -229,7 +229,7 @@ public class ReportSettingsFragment extends Fragment {
                         if (reportSettings == ReportSettings.Accounts)
                             valueTextView.setText(R.string.report_settings_accounts_all_accounts);
                         else
-                            valueTextView.setText("<No accounts>");
+                            valueTextView.setText(R.string.report_settings_accounts_no_accounts);
                     } else {
                         List<String> names = new ArrayList<>();
                         int i = 0;
@@ -565,6 +565,7 @@ public class ReportSettingsFragment extends Fragment {
                 case Accounts:
                 case SeveralAccounts:
                     AccountsSelectionDialogFragment
+                            .Companion
                             .select(getActivity().getSupportFragmentManager())
                             .doOnSuccess(x -> refresh())
                             .subscribe();
