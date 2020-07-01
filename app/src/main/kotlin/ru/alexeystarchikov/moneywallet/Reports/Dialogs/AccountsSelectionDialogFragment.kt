@@ -109,9 +109,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     private fun raiseNoneSelected() {
-        if (mNoneSelected != null) {
-            mNoneSelected!!.noneSelected(tracker == null || !tracker!!.hasSelection())
-        }
+        mNoneSelected?.noneSelected(!(tracker?.hasSelection() ?: false))
     }
 
     private fun setupDialog(view: View) {
