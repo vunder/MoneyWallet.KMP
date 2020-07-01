@@ -44,6 +44,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
 
     @Inject
     lateinit var database: MoneyWalletDatabase
+
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -78,10 +79,10 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                 .setCancelable(true)
                 .setView(view)
                 .setTitle(R.string.report_settings_accounts)
-                .setNegativeButton(R.string.dialog_cancel) { di: DialogInterface?, what: Int -> mCancelListener?.onClick(null) }
-                .setPositiveButton(R.string.dialog_ok) { di: DialogInterface?, what: Int -> mOkListener?.onClick(null) }
+                .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> mCancelListener?.onClick(null) }
+                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> mOkListener?.onClick(null) }
         val dialog = builder.create()
-        dialog.setOnShowListener { di: DialogInterface? -> raiseNoneSelected() }
+        dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
     }
 
@@ -115,9 +116,9 @@ class AccountsSelectionDialogFragment : DialogFragment() {
 
     private fun setupDialog(view: View) {
         recyclerView = view.findViewById(R.id.recycler_view)
-        recyclerView.setLayoutManager(LinearLayoutManager(context))
+        recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = AccountAdapter()
-        recyclerView.setAdapter(adapter)
+        recyclerView.adapter = adapter
         database.accountDao
                 .all
                 .observe(this, Observer { list: List<Account>? ->
@@ -175,12 +176,12 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         if (tracker != null) {
             if (tracker!!.selection.size() != items!!.size) {
                 //Selected some accounts
-                val ids_array = IntArray(tracker!!.selection.size())
+                val idsArray = IntArray(tracker!!.selection.size())
                 var i = 0
                 for (id in tracker!!.selection) {
-                    ids_array[i++] = id.toInt()
+                    idsArray[i++] = id.toInt()
                 }
-                viewModel!!.configuration.accounts = ids_array
+                viewModel!!.configuration.accounts = idsArray
             } else {
                 //Selected all accounts
                 viewModel!!.configuration.accounts = null
@@ -189,7 +190,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class AccountHolder internal constructor(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_receiver, parent, false)), CompoundButton.OnCheckedChangeListener {
-        private val mCheckBox: CheckBox
+        private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var account: Account? = null
         fun bind(account: Account, isActivated: Boolean) {
             this.account = account
@@ -204,7 +205,6 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
 
         init {
-            mCheckBox = itemView.findViewById(R.id.checkBox)
             mCheckBox.setOnCheckedChangeListener(this)
         }
     }
@@ -255,11 +255,11 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                 val dialog = AccountsSelectionDialogFragment()
                 val args = Bundle()
                 dialog.arguments = args
-                dialog.mOkListener = View.OnClickListener { v: View? ->
+                dialog.mOkListener = View.OnClickListener {
                     dialog.saveState()
                     s.onSuccess(Any())
                 }
-                dialog.mCancelListener = View.OnClickListener { v: View? -> s.onComplete() }
+                dialog.mCancelListener = View.OnClickListener { s.onComplete() }
                 dialog.mNoneSelected = object : NoneSelected {
                     override fun noneSelected(none: Boolean) {
                         if (dialog.dialog != null) {
