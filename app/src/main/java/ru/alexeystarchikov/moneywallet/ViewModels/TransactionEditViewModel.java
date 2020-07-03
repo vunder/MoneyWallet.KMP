@@ -878,6 +878,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
         this.tags = value != null ? value : new ArrayList<>();
         raiseTags();
+        raiseChanged();
     }
 
     public Single<Boolean> save() {
