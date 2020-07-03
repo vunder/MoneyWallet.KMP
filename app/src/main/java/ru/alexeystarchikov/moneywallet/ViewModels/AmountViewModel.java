@@ -215,8 +215,8 @@ public class AmountViewModel extends ViewModel {
                     }
 
                     mAmount = mAmount.divide(mCurrentNumber, MathContext.DECIMAL128);
-                    if (mAmount.scale() > mCurrency.getDigits() * 2) {
-                        mAmount = mAmount.setScale(mCurrency.getDigits() * 2, RoundingMode.HALF_EVEN);
+                    if (mAmount.scale() > mCurrency.getDigits()) {
+                        mAmount = mAmount.setScale(mCurrency.getDigits(), RoundingMode.HALF_EVEN);
                     }
                     break;
             }
