@@ -19,7 +19,7 @@ public class DateTypeConverter {
     public static Date toDate(String value) {
         try {
             return value == null ? null : simpleDate.parse(value);
-        } catch (ParseException e) {
+        } catch (Exception e) {
             Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "DateTypeConverter.toDate");
                 put("value", value);
