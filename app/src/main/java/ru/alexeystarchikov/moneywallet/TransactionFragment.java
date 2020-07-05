@@ -178,7 +178,11 @@ public class TransactionFragment extends Fragment implements OnBackPressed {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == LOCATION_PERMISSION_REQUEST && permissions[0].equals(Manifest.permission.ACCESS_FINE_LOCATION) && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode == LOCATION_PERMISSION_REQUEST
+                && permissions.length > 0
+                &&  grantResults.length > 0
+                && permissions[0].equals(Manifest.permission.ACCESS_FINE_LOCATION)
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             Boolean value = viewModel.canTrackLocation().getValue();
             if (value != null && value) {
                 lookupForLocation();
