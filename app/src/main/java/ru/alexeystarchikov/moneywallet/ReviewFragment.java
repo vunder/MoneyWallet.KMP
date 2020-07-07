@@ -251,7 +251,7 @@ public class ReviewFragment extends Fragment
             dayIncomeValueAnimator.addUpdateListener(valueAnimator -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator.getAnimatedValue();
-                    if (!Float.isNaN(f))
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
                         dayIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
@@ -264,7 +264,8 @@ public class ReviewFragment extends Fragment
             dayExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
-                    dayExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
+                        dayExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             dayExpenseValueAnimator.start();
@@ -276,7 +277,8 @@ public class ReviewFragment extends Fragment
             weekIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
-                    weekIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
+                        weekIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             weekIncomeValueAnimator.start();
@@ -288,7 +290,8 @@ public class ReviewFragment extends Fragment
             weekExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
-                    weekExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
+                        weekExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             weekExpenseValueAnimator.start();
@@ -300,7 +303,8 @@ public class ReviewFragment extends Fragment
             monthIncomeValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
-                    monthIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
+                        monthIncomeTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             monthIncomeValueAnimator.start();
@@ -312,7 +316,8 @@ public class ReviewFragment extends Fragment
             monthExpenseValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
-                    monthExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
+                        monthExpenseTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             monthExpenseValueAnimator.start();
@@ -324,7 +329,8 @@ public class ReviewFragment extends Fragment
             totalBalanceValueAnimator.addUpdateListener(valueAnimator1 -> {
                 if (mCurrency != null) {
                     float f = (float) valueAnimator1.getAnimatedValue();
-                    totalBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
+                    if (!Float.isInfinite(f) && !Float.isNaN(f))
+                        totalBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(f)));
                 }
             });
             totalBalanceValueAnimator.start();
