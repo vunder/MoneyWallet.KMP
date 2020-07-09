@@ -124,7 +124,6 @@ public class BackupWorker extends Worker {
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply();
         } catch (IOException e) {
             errorNotification(R.string.notifications_backup_error_sign_in_request_error);
-            CrashesHelper.logError(e, "Getting token exception");
             notifyStatus(false, false);
             return Result.retry();
         }
@@ -179,17 +178,20 @@ public class BackupWorker extends Worker {
                     .addHeader("Content-Range", "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.length)
                     .put(RequestBody.create(MediaType.get("application/x-binary"), part))
                     .build();
-            Response partResponse = null;
+            Response partResponse;
             try {
                 partResponse = client.newCall(partRequest).execute();
             } catch (SocketTimeoutException e) {
                 ++sendErrorCount;
                 if (sendErrorCount >= 4) {
+                    errorNotification(R.string.notifications_backup_error_send_part_request_error);
                     Map<String, String> properties = new HashMap<>();
                     properties.put("Source", "Send part exception");
                     properties.put("bytesTransferred", String.valueOf(e.bytesTransferred));
                     Crashes.trackError(e, properties, null);
                     notifyStatus(false, false);
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken);
+                    return Result.retry();
                 } else {
                     continue;
                 }
@@ -202,6 +204,7 @@ public class BackupWorker extends Worker {
                     properties.put("Source", "Send part exception");
                     Crashes.trackError(e, properties, null);
                     notifyStatus(false, false);
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     return Result.retry();
                 } else {
                     continue;
@@ -209,7 +212,7 @@ public class BackupWorker extends Worker {
             }
             position += SESSION_PART_SIZE;
             progressNotification(position, bytes.length);
-            if (partResponse != null && !partResponse.isSuccessful()) {
+            if (!partResponse.isSuccessful()) {
                 ++sendErrorCount;
                 if (partResponse.code() == 507) {
                     errorNotification(R.string.notifications_backup_error_no_free_space);
@@ -228,6 +231,8 @@ public class BackupWorker extends Worker {
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
                 notifyStatus(false, false);
                 return Result.retry();
+            } else {
+                sendErrorCount = 0;
             }
         }
 

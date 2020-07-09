@@ -136,7 +136,6 @@ public class ReceiptInfoService {
                                 }
                                 s.onSuccess(receipt);
                             } else {
-                                CrashesHelper.logError(response.raw(), "ReceiptInfoService.getReceipt (null body)");
                                 s.onError(new Throwable());
                             }
                         }
