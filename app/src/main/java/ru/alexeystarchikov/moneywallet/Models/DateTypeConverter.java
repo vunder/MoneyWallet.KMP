@@ -4,7 +4,6 @@ import androidx.room.TypeConverter;
 
 import com.microsoft.appcenter.crashes.Crashes;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -12,7 +11,6 @@ import java.util.Locale;
 import java.util.Map;
 
 public class DateTypeConverter {
-
     private static SimpleDateFormat simpleDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
 
     @TypeConverter
@@ -36,5 +34,4 @@ public class DateTypeConverter {
     public static String toString(Date value) {
         return value == null ? null : simpleDate.format(value);
     }
-
 }
