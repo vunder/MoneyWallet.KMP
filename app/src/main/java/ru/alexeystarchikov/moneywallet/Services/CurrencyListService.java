@@ -21,12 +21,14 @@ import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.ResponseBody;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class CurrencyListService {
 
@@ -53,6 +55,7 @@ public class CurrencyListService {
     interface CurrencyService {
         @GET("currencies?apiKey=" + BuildConfig.CurrenciesApiKey)
         Single<CurrenciesList> currenciesList();
+
         @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
         Single<RateInfo> currencyRate(@Query("q") String codes);
     }
@@ -113,6 +116,11 @@ public class CurrencyListService {
                     Request request = chain.request();
                     okhttp3.Response response = chain.proceed(request);
 
+                    ResponseBody body = response.body();
+                    if (body == null || body.contentLength() == 0 || !response.isSuccessful()) {
+                        CrashesHelper.logError(response, "CurrencyListService -> Interceptor");
+                    }
+
                     // todo deal with the issues the way you need to
                     if (response.code() == 500) {
 //                            startActivity(
@@ -139,11 +147,13 @@ public class CurrencyListService {
     }
 
     public Single<List<CurrencyModel>> currenciesList() {
-        return service.currenciesList().doOnError(e -> {}).map(x -> x.list);
+        return service.currenciesList().doOnError(e -> {
+        }).map(x -> x.list);
     }
 
     public Single<RateInfo> getRate(String code, String mainCode) {
-        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {});
+        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {
+        });
     }
 
 //    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
