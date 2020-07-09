@@ -256,8 +256,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
             transaction = new Transaction();
             mOtherAccount = null;
             int accountId;
-            if (arguments.containsKey(TransactionFragment.ARG_ACCOUNT_ID)) {
-                accountId = arguments.getInt(TransactionFragment.ARG_ACCOUNT_ID);
+            if (arguments.containsKey(TransactionFragment.Companion.getARG_ACCOUNT_ID())) {
+                accountId = arguments.getInt(TransactionFragment.Companion.getARG_ACCOUNT_ID());
             } else {
                 accountId = PreferencesHelper.getLastUsedAccountId(preferences, mDatabase);
             }
@@ -281,14 +281,14 @@ public class TransactionEditViewModel extends AndroidViewModel {
             transaction.setAmount(BigDecimal.ZERO);
             transaction.setDate(Calendar.getInstance(Locale.getDefault()).getTime());
 
-            if (arguments.containsKey(TransactionFragment.ARG_DATE)) {
-                Object value = arguments.getSerializable(TransactionFragment.ARG_DATE);
+            if (arguments.containsKey(TransactionFragment.Companion.getARG_DATE())) {
+                Object value = arguments.getSerializable(TransactionFragment.Companion.getARG_DATE());
                 if (value != null) {
                     transaction.setDate((Date) value);
                 }
             }
-            if (arguments.containsKey(TransactionFragment.ARG_AMOUNT)) {
-                Object value = arguments.getSerializable(TransactionFragment.ARG_AMOUNT);
+            if (arguments.containsKey(TransactionFragment.Companion.getARG_AMOUNT())) {
+                Object value = arguments.getSerializable(TransactionFragment.Companion.getARG_AMOUNT());
                 if (value != null) {
                     transaction.setAmount((BigDecimal) value);
                 }

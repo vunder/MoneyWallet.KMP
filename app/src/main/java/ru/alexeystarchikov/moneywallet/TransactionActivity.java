@@ -79,7 +79,7 @@ public class TransactionActivity extends SingleFragmentActivity {
         if (getIntent() != null && getIntent().getExtras() != null) {
             Bundle extras = getIntent().getExtras();
             if (extras.containsKey(EXTRA_DATE) && extras.containsKey(EXTRA_AMOUNT)) {
-                return TransactionFragment.newInstance(
+                return TransactionFragment.Companion.newInstance(
                         (Date) extras.getSerializable(EXTRA_DATE),
                         (BigDecimal) extras.getSerializable(EXTRA_AMOUNT),
                         extras.getString(EXTRA_RECEIPT_INFO, null));
@@ -96,7 +96,7 @@ public class TransactionActivity extends SingleFragmentActivity {
             }
         }
 
-        return TransactionFragment.newInstance(
+        return TransactionFragment.Companion.newInstance(
                 transactionId,
                 isSchedule,
                 isDuplicate,
