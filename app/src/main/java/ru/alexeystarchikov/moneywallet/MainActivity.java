@@ -102,18 +102,6 @@ public class MainActivity extends AppCompatActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-//        final IntentFilter theFilter = new IntentFilter();
-//        /** System Defined Broadcast */
-//        theFilter.addAction(Intent.ACTION_USER_PRESENT);
-//
-//        mPowerKeyReceiver = new BroadcastReceiver() {
-//            @Override
-//            public void onReceive(Context context, Intent intent) {
-//                //
-//            }
-//        };
-//        getApplicationContext().registerReceiver(mPowerKeyReceiver, theFilter);
-
         ((App) getApplication()).getAppComponent().inject(this);
 
         PreferencesHelper.fillDefaultValues(getApplicationContext());
