@@ -206,7 +206,7 @@ public class AccountEditFragment extends Fragment {
             }
         });
         viewModel.type().observe(getViewLifecycleOwner(), type -> {
-            accountTypeSpinner.setSelection(type.getInt());
+            accountTypeSpinner.setSelection(type.ordinal());
             updateAccountTypeView();
             updateAccountImage();
         });
