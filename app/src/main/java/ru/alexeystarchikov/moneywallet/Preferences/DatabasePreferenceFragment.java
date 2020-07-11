@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
@@ -401,8 +402,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 mDatabase.close();
                 is = getActivity().getContentResolver().openInputStream(uri);
                 if (is != null) {
-                    SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
-                    os = new FileOutputStream(getActivity().getDatabasePath("moneywallet.sqlite"));
+                    os = new FileOutputStream(getActivity().getDatabasePath("temp.sqlite"));
                     byte[] header = new byte[15];
                     int read = is.read(header, 0, header.length);
                     if (is.markSupported()) {
@@ -446,14 +446,26 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 }
             }
             if (restored) {
-                PreferencesHelper.readyToRestore(getActivity());
+                if (DatabaseHelper.checkDatabase(getActivity(), "temp.sqlite")) {
+                    mDatabase.close();
+                    SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
+                    //noinspection ResultOfMethodCallIgnored
+                    getActivity().getDatabasePath("temp.sqlite").renameTo(getActivity().getDatabasePath("moneywallet.sqlite"));
+                    PreferencesHelper.readyToRestore(getActivity());
 
-                Toast.makeText(getActivity(),
-                        R.string.prefs_restore_restore_success,
-                        Toast.LENGTH_LONG
-                ).show();
+                    Toast.makeText(getActivity(),
+                            R.string.prefs_restore_restore_success,
+                            Toast.LENGTH_LONG
+                    ).show();
 
-                AppHelper.triggerRebirth(getActivity(), MainActivity.class);
+                    AppHelper.triggerRebirth(getActivity(), MainActivity.class);
+                } else {
+                    Toast.makeText(getActivity(),
+                            R.string.prefs_restore_restore_error,
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+                SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("temp.sqlite"));
             }
         }
     }

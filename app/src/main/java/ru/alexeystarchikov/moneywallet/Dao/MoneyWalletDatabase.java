@@ -45,7 +45,11 @@ public class MoneyWalletDatabase {
     }
 
     public static synchronized MoneyWalletDatabase createInstance(Context context) {
-        return new MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context));
+        return new MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite"));
+    }
+
+    public static synchronized MoneyWalletDatabase createInstance(Context context, String databaseName) {
+        return new MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, databaseName));
     }
 
     private MoneyWalletDatabaseInternal mDatabaseInternal;
@@ -55,7 +59,7 @@ public class MoneyWalletDatabase {
     }
 
     public void recreate(Context context) {
-        mDatabaseInternal = MoneyWalletDatabaseInternal.createInstance(context);
+        mDatabaseInternal = MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite");
     }
 
     //Exposing Room methods

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences;
 
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -247,7 +248,12 @@ public class DatabaseResetPreferenceDialogFragmentCompat extends PreferenceDialo
 
     private void clearTable(SupportSQLiteDatabase db, String tableName) {
         db.execSQL(String.format("DELETE FROM `%s`", tableName));
-        db.execSQL("UPDATE sqlite_sequence SET seq=? WHERE name=?", new Object[]{0, tableName});
+        try (Cursor cursor = db.query("SELECT * FROM sqlite_sequence WHERE name=?", new Object[]{tableName})) {
+            if (cursor.moveToNext())
+                db.execSQL("UPDATE sqlite_sequence SET seq=0 WHERE name=?", new Object[]{tableName});
+            else
+                db.execSQL("INSERT INTO sqlite_sequence (name, seq) VALUES (?, 0)", new Object[]{tableName});
+        }
     }
 
     @OnCheckedChanged({R.id.all_data, R.id.accounts, R.id.account_groups, R.id.transactions, R.id.transaction_images, R.id.transaction_receivers, R.id.transaction_categories, R.id.transaction_projects, R.id.schedule, R.id.budgets, R.id.currencies})
