@@ -50,7 +50,12 @@ public final class Migration_1_2 {
 
             //Restoring sequences
             for (Sequence seq : seqs) {
-                database.execSQL("UPDATE sqlite_sequence SET seq=" + seq.seq + " WHERE name=`" + seq.name + "`");
+                try (Cursor cursor = database.query("SELECT * FROM sqlite_sequence WHERE name=?", new Object[]{seq.name})) {
+                    if (cursor.moveToNext())
+                        database.execSQL("UPDATE sqlite_sequence SET seq=? WHERE name=?", new Object[]{seq.seq, seq.name});
+                    else
+                        database.execSQL("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", new Object[]{seq.name, seq.seq});
+                }
             }
             //Restoring indices and triggers
             for (SqlInfo info : masterInfo) {
@@ -94,7 +99,7 @@ public final class Migration_1_2 {
 
         private List<SqlInfo> getSqlInfo(@NonNull SupportSQLiteDatabase database) {
             List<SqlInfo> result = new ArrayList<>();
-                try (Cursor cursor = database.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type='trigger' OR type='index'")) {
+            try (Cursor cursor = database.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type='trigger' OR type='index'")) {
                 while (cursor.moveToNext()) {
                     SqlInfo s = new SqlInfo();
                     s.type = cursor.getString(0);
