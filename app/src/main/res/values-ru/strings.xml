@@ -312,6 +312,8 @@
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
+	<string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных.
+Приложение останется с текущей базой данных</string>
 	<string name="prefs_database_export">Экспортировать</string>
 	<string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
 	<string name="prefs_database_export_excel_title">Excel экспорт</string>

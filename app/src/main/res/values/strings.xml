@@ -312,6 +312,8 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_restore">Restore</string>
     <string name="prefs_restore_description">Restore database from backup file</string>
     <string name="prefs_restore_restore_success">Restore successfully completed</string>
+    <string name="prefs_restore_restore_error">Error while restoring database backup.
+App remains current database</string>
     <string name="prefs_database_export">Export</string>
     <string name="prefs_database_export_not_available_without_accounts">Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Excel export</string>
