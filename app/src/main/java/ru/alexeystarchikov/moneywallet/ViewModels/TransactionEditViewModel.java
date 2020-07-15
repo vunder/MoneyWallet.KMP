@@ -510,6 +510,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public Currency getCurrency() {
+        if (mCurrency == null) {
+            refreshCurrentCurrency();
+        }
         return mCurrency;
     }
 
@@ -1424,10 +1427,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private void raiseAccount() {
-        mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
-        if (mCurrency == null) {
-            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-        }
+        refreshCurrentCurrency();
         mAccountTextData.postValue(mAccount.getName());
         if (mAccount.getBalance() == null) {
             double balance = mDatabase.getAccountDao().getBalance(mAccount.getId());
@@ -1440,6 +1440,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mAccountBalanceTextData.postValue(mCurrency.amountToText(mAccount.getBalance()));
         }
         raiseAmount();
+    }
+
+    private void refreshCurrentCurrency() {
+        mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
+        if (mCurrency == null) {
+            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+        }
     }
 
     private void raiseMemo() {

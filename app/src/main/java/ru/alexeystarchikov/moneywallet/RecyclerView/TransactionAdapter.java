@@ -402,7 +402,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                 binding.transferDest.setText(
                         String.format(
                                 "[%s]",
-                                accounts.get(otherTransaction.getAccountId())
+                                otherTransaction != null ? accounts.get(otherTransaction.getAccountId()) : "<unknown>"
                         )
                 );
             } else if (otherTransaction != null) {
