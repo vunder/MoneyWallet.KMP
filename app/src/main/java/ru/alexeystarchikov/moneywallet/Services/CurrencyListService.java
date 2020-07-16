@@ -60,6 +60,11 @@ public class CurrencyListService {
         Single<RateInfo> currencyRate(@Query("q") String codes);
     }
 
+    interface FreeCurrencyService {
+        @GET("latest")
+        Single<RateInfo> currencyRate(@Query("symbols") String codes, @Query("base") String base);
+    }
+
     static class ListDeserializer implements JsonDeserializer<CurrenciesList> {
         @Override
         public CurrenciesList deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
@@ -100,7 +105,25 @@ public class CurrencyListService {
         }
     }
 
+    static class FreeRateDeserializer implements JsonDeserializer<RateInfo> {
+        @Override
+        public RateInfo deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = json.getAsJsonObject().getAsJsonObject("rates");
+            if (jsonObject == null || jsonObject.entrySet().isEmpty()) {
+                return null;
+            }
+            RateInfo rate = new RateInfo();
+            rate.Code = jsonObject.entrySet().iterator().next().getKey();
+            rate.MainCode = json.getAsJsonObject().get("base").getAsString();
+            rate.Rate = 1 / jsonObject.entrySet().iterator().next().getValue().getAsDouble();
+            rate.UpdateTime = Calendar.getInstance(Locale.getDefault()).getTime();
+
+            return rate;
+        }
+    }
+
     private CurrencyService service;
+    private FreeCurrencyService freeService;
 
     private static final String API_BASE_URL = "https://free.currconv.com/api/v7/";
 
@@ -144,6 +167,18 @@ public class CurrencyListService {
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build();
         service = retrofit.create(CurrencyService.class);
+
+        gson = new GsonBuilder()
+//                .setDateFormat(DATE_FORMAT)
+                .registerTypeAdapter(RateInfo.class, new FreeRateDeserializer())
+                .create();
+        retrofit = new Retrofit.Builder()
+                .baseUrl("https://api.exchangeratesapi.io/")
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
+                .build();
+        freeService = retrofit.create(FreeCurrencyService.class);
     }
 
     public Single<List<CurrencyModel>> currenciesList() {
@@ -152,8 +187,8 @@ public class CurrencyListService {
     }
 
     public Single<RateInfo> getRate(String code, String mainCode) {
-        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {
-        });
+//        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {});
+        return freeService.currencyRate(code, mainCode).doOnError(e -> {});
     }
 
 //    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
