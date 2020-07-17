@@ -729,4 +729,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="notifications_database_check_transfer_message_details">Transfer from %s with amount %s is pointing to transaction that does not exists</string>
 	<string name="notifications_database_check_no_error">No error found</string>
 
+    <!-- Calendar view -->
+    <string name="calendar_view_title">Calendar</string>
+
 </resources>

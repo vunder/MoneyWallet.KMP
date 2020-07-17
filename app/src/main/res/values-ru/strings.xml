@@ -726,4 +726,7 @@
 	<string name="notifications_database_check_transfer_message_details">Перевод от %s с суммой %s указыват на несуществующую транзакцию</string>
 	<string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
 
+	<!-- Calendar view -->
+	<string name="calendar_view_title">Календарь</string>
+
 </resources>
