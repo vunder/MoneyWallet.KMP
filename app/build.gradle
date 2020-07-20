@@ -231,6 +231,7 @@ dependencies {
     implementation 'com.hootsuite.android:nachos:1.1.1'
     implementation 'com.github.GoodieBag:Pinview:v1.4'
     implementation 'com.github.hotchemi:android-rate:1.0.1'
+    implementation 'com.applandeo:material-calendar-view:1.9.0-alpha03'
 
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:3.2.1'
