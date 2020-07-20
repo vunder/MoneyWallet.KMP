@@ -380,6 +380,6 @@ public abstract class TransactionDao {
     @TypeConverters({BigDecimalTypeConverter.class})
     public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);
 
-    @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date")
-    public abstract List<Transaction> getTransactions(Date date);
+    @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
+    public abstract List<Transaction> getTransactions(String date);
 }

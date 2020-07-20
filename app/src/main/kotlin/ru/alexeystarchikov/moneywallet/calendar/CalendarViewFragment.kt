@@ -1,17 +1,28 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
 import android.os.Bundle
+import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import com.applandeo.materialcalendarview.EventDay
-import java.util.*
+import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.Models.Transaction
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
+import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
+import java.math.BigDecimal
+import java.util.*
+import javax.inject.Inject
+import kotlin.math.min
 
 class CalendarViewFragment : Fragment() {
-    private const RADIUS = 3
-
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -27,44 +38,57 @@ class CalendarViewFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = FragmentCalendarViewBinding.inflate(inflater)
+        val pageListener = object : OnCalendarPageChangeListener {
+            override fun onChange() {
+                Handler().postDelayed({ refreshEvents() }, 150)
+            }
+        }
+        binding.calendarView.setOnForwardPageChangeListener(pageListener)
+        binding.calendarView.setOnPreviousPageChangeListener(pageListener)
         return binding.root
-//        return inflater.inflate(R.layout.fragment_calendar_view, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val c1 = Calendar.getInstance()
-        c1.add(Calendar.DATE, -2)
-        val c2 = Calendar.getInstance()
-        c2.add(Calendar.DATE, -5)
-        val c3 = Calendar.getInstance()
-        c3.add(Calendar.DATE, -3)
-//        val events = listOf(
-//            EventDay(c1, R.drawable.ic_dot_one_black_24dp),
-//            EventDay(c2, R.drawable.ic_dot_two_black_24dp),
-//            EventDay(c3, R.drawable.ic_dot_three_black_24dp)
-//        )
-//        binding.calendarView.setEvents(events);
+        refreshEvents()
     }
 
-    private fun getEvents(date: Date): EventDay {
-        val transactions: List<Transaction> = database.getTransactionDao().getTransactions(date)
-        val count = Math.min(9, transactons.size())
-        val paths = ArrayList<PathData>()
-        for (var i = 0; i < count; ++i) {
+    private fun refreshEvents() {
+        val events = ArrayList<EventDay>()
+        for (i in -6..43) {
+            val c = binding.calendarView.currentPageDate.clone() as Calendar
+            c.add(Calendar.DATE, i)
+            val e = getEvents(c.time)
+            if (e != null)
+                events.add(e)
+        }
+        binding.calendarView.setEvents(events)
+    }
+
+    private fun getEvents(date: Date): EventDay? {
+        val transactions: List<Transaction> = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
+        val count = min(9, transactions.size)
+        val paths = ArrayList<VectorDrawableCreator.PathData>()
+        for (i in 0 until count) {
             paths.add(getDot(
-                i / 3,
-                i % 3,
-                transactions.get(i).getAmount().compareTo(BigDecimal.ZERO) > 0 ? R.color.amountPositive : R.color.amountNegative
+                    i / 3,
+                    i % 3,
+                    getColor(requireContext(), if (transactions[i].amount > BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative)
             ))
         }
-        val drawable = VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24, 24, true, 0, 0, paths)
-        return EventDay(it.Date, drawable)
+        if (paths.isEmpty())
+            return null
+        val drawable = VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
+                ?: return null
+        val calendar = Calendar.getInstance()
+        calendar.time = date
+        return EventDay(calendar, drawable)
     }
 
-    private fun getDot(row: Integer, col: Integer, color: Integer): PathData {
+    private fun getDot(row: Int, col: Int, color: Int): VectorDrawableCreator.PathData {
         val centers = listOf(4, 12, 20)
-        return PathData("M" + (centers[col] - RADIUS) + "," + centers[col] + "a3,3 0 1,0 6,0a3,3 0 1,0 -6,0")
+        val data = "M${centers[col] - 3},${centers[row]}a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
+        return VectorDrawableCreator.PathData(data, color)
     }
 
     companion object {

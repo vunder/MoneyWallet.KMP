@@ -2,23 +2,17 @@ package ru.alexeystarchikov.moneywallet.helpers;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.util.Xml;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat;
 
 import org.xmlpull.v1.XmlPullParser;
-import org.xmlpull.v1.XmlPullParserException;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
@@ -29,25 +23,16 @@ import java.util.Arrays;
 import java.util.List;
 
 public class VectorDrawableCreator {
-
     private static final byte[][] BIN_XML_STRINGS = {
-            "height".getBytes(),
             "width".getBytes(),
+            "height".getBytes(),
             "viewportWidth".getBytes(),
             "viewportHeight".getBytes(),
             "fillColor".getBytes(),
             "pathData".getBytes(),
-            "strokeColor".getBytes(),
-            "strokeWidth".getBytes(),
-            "translateX".getBytes(),
-            "translateY".getBytes(),
-            "android".getBytes(),
-            "http://schemas.android.com/apk/res/android".getBytes(),
             "path".getBytes(),
             "vector".getBytes(),
-            "group".getBytes()
-
-
+            "http://schemas.android.com/apk/res/android".getBytes()
     };
 
     private static final int[] BIN_XML_ATTRS = {
@@ -56,23 +41,18 @@ public class VectorDrawableCreator {
             android.R.attr.viewportWidth,
             android.R.attr.viewportHeight,
             android.R.attr.fillColor,
-            android.R.attr.pathData,
-            android.R.attr.strokeColor,
-            android.R.attr.strokeWidth
+            android.R.attr.pathData
     };
 
     private static final short CHUNK_TYPE_XML = 0x0003;
     private static final short CHUNK_TYPE_STR_POOL = 0x0001;
     private static final short CHUNK_TYPE_START_TAG = 0x0102;
-    private static final short CHUNK_TYPE_NS_START_TAG = 0x0100;
     private static final short CHUNK_TYPE_END_TAG = 0x0103;
-    private static final short CHUNK_TYPE_NS_END_TAG = 0x0101;
     private static final short CHUNK_TYPE_RES_MAP = 0x0180;
 
     private static final short VALUE_TYPE_DIMENSION = 0x0500;
     private static final short VALUE_TYPE_STRING = 0x0300;
-    private static final short VALUE_TYPE_COLOR_F = 0x1F00;
-    private static final short VALUE_TYPE_COLOR_D = 0x1D00;
+    private static final short VALUE_TYPE_COLOR = 0x1D00;
     private static final short VALUE_TYPE_FLOAT = 0x0400;
 
 
@@ -88,9 +68,8 @@ public class VectorDrawableCreator {
     public static Drawable getVectorDrawable(@NonNull Context context,
                                              int width, int height,
                                              float viewportWidth, float viewportHeight,
-                                             boolean stroke, float translateX,
-                                             float translateY, List<PathData> paths) {
-        byte[] binXml = createBinaryDrawableXml(width, height, viewportWidth, viewportHeight, stroke, translateX, translateY, paths);
+                                             List<PathData> paths) {
+        byte[] binXml = createBinaryDrawableXml(width, height, viewportWidth, viewportHeight, paths);
 
         try {
             // Get the binary XML parser (XmlBlock.Parser) and use it to create the drawable
@@ -99,23 +78,12 @@ public class VectorDrawableCreator {
             Class<?> xmlBlock = Class.forName("android.content.res.XmlBlock");
             Constructor xmlBlockConstr = xmlBlock.getConstructor(byte[].class);
             Method xmlParserNew = xmlBlock.getDeclaredMethod("newParser");
-            //InputStream is = context.getResources().openRawResource(context.getResources().getIdentifier("test2", "drawable", context.getPackageName()));
-            byte[] byteArray = new byte[8192];
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            int nRead = 0;
-//            while ((nRead = is.read(byteArray, 0, byteArray.length)) != -1) {
-//                buffer.write(byteArray, 0, nRead);
-//            }
             xmlBlockConstr.setAccessible(true);
             xmlParserNew.setAccessible(true);
-            byte[] test = buffer.toByteArray();
-            //logDifferences(test, binXml);
-            logData((XmlPullParser) xmlParserNew.invoke(xmlBlockConstr.newInstance((Object) binXml)));
-            //logData((XmlPullParser) xmlParserNew.invoke(xmlBlockConstr.newInstance((Object) buffer.toByteArray())));
             XmlPullParser parser = (XmlPullParser) xmlParserNew.invoke(
                     xmlBlockConstr.newInstance((Object) binXml));
-            // TODO: fix that check for Android < API 24
-            if (true) {
+
+            if (Build.VERSION.SDK_INT >= 24) {
                 return Drawable.createFromXml(context.getResources(), parser);
             } else {
                 // Before API 24, vector drawables aren't rendered correctly without compat lib
@@ -124,10 +92,7 @@ public class VectorDrawableCreator {
                 while (type != XmlPullParser.START_TAG) {
                     type = parser.next();
                 }
-                VectorDrawableCompat drawable = VectorDrawableCompat.createFromXmlInner(context.getResources(), parser, attrs, null);
-                Rect bounds = drawable.getBounds();
-                //drawable.setBounds( bounds.left+ ((int) translateX), bounds.top+  ((int) translateY), bounds.right +  ((int) translateX), bounds.bottom+((int) translateY));
-                return drawable;
+                return VectorDrawableCompat.createFromXmlInner(context.getResources(), parser, attrs, null);
             }
 
         } catch (Exception e) {
@@ -136,52 +101,13 @@ public class VectorDrawableCreator {
         return null;
     }
 
-    private static void logDifferences(byte[] arr1, byte[] arr2){
-        int size = arr1.length > arr2.length ? arr2.length : arr1.length;
-        int size2 = arr1.length > arr2.length ? arr1.length : arr2.length;
-        int k=0;
-        for (int i = 0; i<size; i++){
-            if(arr1[i] != arr2[i]){
-                Log.d("BYTEDIFF", i + " : "+String.format("%02X ", arr1[i])+ "  |  "+String.format("%02X ", arr2[i]));
-            }
-            k = i;
-        }
-        for (int j = k; j<size2; j++){
-            Log.d("BYTEDIFF", j + " : "+String.format("%02X ", arr1[j]));
-        }
-
-    }
-
-    private static void logData(XmlPullParser xpp) throws XmlPullParserException, IOException {
-        int eventType = xpp.getEventType();
-        while (eventType != XmlPullParser.END_DOCUMENT) {
-            if(eventType == XmlPullParser.START_DOCUMENT) {
-                System.out.println("Start document");
-            } else if(eventType == XmlPullParser.START_TAG) {
-                System.out.println("Start tag "+xpp.getName());
-                for(int i= 0; i < xpp.getAttributeCount(); i++) {
-                    System.out.println( xpp.getAttributeName(i)+" : "+xpp.getAttributeValue(i));
-                }
-             } else if(eventType == XmlPullParser.END_TAG) {
-                System.out.println("End tag "+xpp.getName());
-            } else if(eventType == XmlPullParser.TEXT) {
-                System.out.println("Text "+xpp.getText());
-            }
-            eventType = xpp.next();
-        }
-        System.out.println("End document");
-    }
-
     private static byte[] createBinaryDrawableXml(int width, int height,
                                                   float viewportWidth, float viewportHeight,
-                                                  boolean stroke, float translateX,
-                                                  float translateY, List<PathData> paths) {
+                                                  List<PathData> paths) {
         List<byte[]> stringPool = new ArrayList<>(Arrays.asList(BIN_XML_STRINGS));
-        stringPool.add(12, paths.get(0).data);
-//        for (PathData path : paths) {
-//            stringPool.add(path.data);
-//        }
-        //stringPool.add("@color/red".getBytes());
+        for (PathData path : paths) {
+            stringPool.add(path.data);
+        }
 
         ByteBuffer bb = ByteBuffer.allocate(8192);  // Capacity might have to be greater.
         bb.order(ByteOrder.LITTLE_ENDIAN);
@@ -258,20 +184,15 @@ public class VectorDrawableCreator {
         }
 
         // ==== Vector start tag ====
-        putNsStartTag(bb, 11);
-
         int vstStartPos = bb.position();
-        int vstSizePos = putStartTag(bb, 14, 4, 1);
+        int vstSizePos = putStartTag(bb, 7, 4);
 
         // Attributes
+        // android:width="24dp", value type: dimension (dp)
+        putAttribute(bb, 0, -1, VALUE_TYPE_DIMENSION, (width << 8) + 1);
 
         // android:height="24dp", value type: dimension (dp)
-        putAttribute(bb, 0, -1, VALUE_TYPE_DIMENSION, (height << 8) + 1);
-
-        // android:width="24dp", value type: dimension (dp)
-        putAttribute(bb, 1, -1, VALUE_TYPE_DIMENSION, (width << 8) + 1);
-
-
+        putAttribute(bb, 1, -1, VALUE_TYPE_DIMENSION, (height << 8) + 1);
 
         // android:viewportWidth="24", value type: float
         putAttribute(bb, 2, -1, VALUE_TYPE_FLOAT, Float.floatToRawIntBits(viewportWidth));
@@ -284,38 +205,16 @@ public class VectorDrawableCreator {
         bb.putInt(vstSizePos, bb.position() - vstStartPos);
         bb.position(posBefore);
 
-//         ==== Group start tag ====
-        int gstStartPos = bb.position();
-        int gstSizePos = putStartTag(bb, 15, 2, 6);
-
-        putAttribute(bb, 8, -1, VALUE_TYPE_FLOAT, Float.floatToRawIntBits(translateX));
-        putAttribute(bb, 9, -1, VALUE_TYPE_FLOAT, Float.floatToRawIntBits(translateY));
-
-        posBefore = bb.position();
-        bb.putInt(gstSizePos, bb.position() - gstStartPos);
-        bb.position(posBefore);
-
         for (int i = 0; i < paths.size(); i++) {
             // ==== Path start tag ====
             int pstStartPos = bb.position();
-            int pstSizePos = putStartTag(bb, 13, stroke ? 4 : 2, 7);
-
+            int pstSizePos = putStartTag(bb, 6, 2);
 
             // android:fillColor="#aarrggbb", value type: #rgb.
-            putAttribute(bb, 4, -1, VALUE_TYPE_COLOR_F, paths.get(i).color);
+            putAttribute(bb, 4, -1, VALUE_TYPE_COLOR, paths.get(i).color);
 
             // android:pathData="...", value type: string
-            // TODO: handle multiple paths
-            putAttribute(bb, 5, 12, VALUE_TYPE_STRING, 12);
-
-            if(stroke) {
-
-                // android:strokeWidth="...", value type: #rgb
-                putAttribute(bb, 6, -1, VALUE_TYPE_COLOR_D,  paths.get(i).strokeColor);
-
-                // android:strokeWidth="...", value type: float
-                putAttribute(bb, 7, -1, VALUE_TYPE_FLOAT, Float.floatToRawIntBits(3));
-            }
+            putAttribute(bb, 5, 9 + i, VALUE_TYPE_STRING, 9 + i);
 
             // Write path start tag chunk size
             posBefore = bb.position();
@@ -323,16 +222,11 @@ public class VectorDrawableCreator {
             bb.position(posBefore);
 
             // ==== Path end tag ====
-            putEndTag(bb, 13, 7);
+            putEndTag(bb, 6);
         }
 
-        // ==== group end tag ====
-        putEndTag(bb, 15, 6);
-
         // ==== Vector end tag ====
-        putEndTag(bb, 14, 1);
-
-        putNsEndTag(bb, 11);
+        putEndTag(bb, 7);
 
         // Write XML chunk size
         posBefore = bb.position();
@@ -344,22 +238,16 @@ public class VectorDrawableCreator {
         bb.rewind();
         bb.get(binXml);
 
-        try {
-            Log.d("XML", new String(binXml, "UTF-8"));
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
-
         return binXml;
     }
 
-    private static int putStartTag(ByteBuffer bb, int name, int attributeCount, int lineNumber) {
+    private static int putStartTag(ByteBuffer bb, int name, int attributeCount) {
         // https://justanapplication.wordpress.com/2011/09/25/android-internals-binary-xml-part-six-the-xml-start-element-chunk/
         bb.putShort(CHUNK_TYPE_START_TAG);
         bb.putShort((short) 16);  // Header size
         int sizePos = bb.position();
         bb.putInt(0); // Size, to be set later
-        bb.putInt(lineNumber);  // Line number: None
+        bb.putInt(0);  // Line number: None
         bb.putInt(-1);  // Comment: None
 
         bb.putInt(-1);  // Namespace: None
@@ -374,43 +262,21 @@ public class VectorDrawableCreator {
         return sizePos;
     }
 
-    private static void putNsStartTag(ByteBuffer bb, int name) {
-        // https://justanapplication.wordpress.com/2011/09/25/android-internals-binary-xml-part-six-the-xml-start-element-chunk/
-        bb.putShort(CHUNK_TYPE_NS_START_TAG);
-        bb.putShort((short) 16);  // Header size
-        bb.putInt(24); // Size, to be set later
-        bb.putInt(1);  // Line number: None
-        bb.putInt(-1);  // Comment: None
-        bb.putInt(10);  // Namespace: None
-        bb.putInt(name);
-    }
-
-    private static void putEndTag(ByteBuffer bb, int name, int lineNumber) {
+    private static void putEndTag(ByteBuffer bb, int name) {
         // https://justanapplication.wordpress.com/2011/09/26/android-internals-binary-xml-part-seven-the-xml-end-element-chunk/
         bb.putShort(CHUNK_TYPE_END_TAG);
         bb.putShort((short) 16);  // Header size
         bb.putInt(24);  // Chunk size
-        bb.putInt(lineNumber);  // Line number: none
+        bb.putInt(0);  // Line number: none
         bb.putInt(-1);  // Comment: none
         bb.putInt(-1);  // Namespace: none
-        bb.putInt(name);  // Name: vector
-    }
-
-    private static void putNsEndTag(ByteBuffer bb, int name) {
-        // https://justanapplication.wordpress.com/2011/09/26/android-internals-binary-xml-part-seven-the-xml-end-element-chunk/
-        bb.putShort(CHUNK_TYPE_NS_END_TAG);
-        bb.putShort((short) 16);  // Header size
-        bb.putInt(24);  // Chunk size
-        bb.putInt(1);  // Line number: none
-        bb.putInt(-1);  // Comment: none
-        bb.putInt(10);  // Namespace: none
         bb.putInt(name);  // Name: vector
     }
 
     private static void putAttribute(ByteBuffer bb, int name,
                                      int rawValue, short valueType, int valueData) {
         // https://justanapplication.wordpress.com/2011/09/19/android-internals-resources-part-eight-resource-entries-and-values/#struct_Res_value
-        bb.putInt(11);  // Namespace index in string pool (always the android namespace)
+        bb.putInt(8);  // Namespace index in string pool (always the android namespace)
         bb.putInt(name);
         bb.putInt(rawValue);
         bb.putShort((short) 0x08);  // Value size
@@ -423,18 +289,15 @@ public class VectorDrawableCreator {
 
         public byte[] data;
         public int color;
-        public int strokeColor;
 
-        public PathData(byte[] data, int color, int strokeColor) {
+        public PathData(byte[] data, int color) {
             this.data = data;
             this.color = color;
-            this.strokeColor = strokeColor;
         }
 
-        public PathData(String data, int color, int strokeColor) {
-            this(data.getBytes(StandardCharsets.UTF_8), color, strokeColor);
+        public PathData(String data, int color) {
+            this(data.getBytes(StandardCharsets.UTF_8), color);
         }
 
     }
-
 }
