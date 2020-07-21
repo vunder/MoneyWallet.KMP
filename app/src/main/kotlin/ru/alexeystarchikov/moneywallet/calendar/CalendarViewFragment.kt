@@ -10,7 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
-import androidx.sqlite.db.SupportSQLiteQuery
+import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
@@ -52,10 +52,14 @@ class CalendarViewFragment : Fragment() {
         binding.calendarView.setOnPreviousPageChangeListener(pageListener)
         binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
             override fun onDayClick(eventDay: EventDay) {
-                showTransactionsForDay(eventDay.calendar.time)
+                if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
+                    showTransactionsForDay(eventDay.calendar.time)
+                    val day = CalendarDay(eventDay.calendar)
+                    binding.calendarView.setCalendarDays(listOf(day))
+                }
             }
         })
-        binding.recyclerView.layoutManager = LinearLayoutManager(context);
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
         return binding.root
     }
 
@@ -77,7 +81,7 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun getEvents(date: Date): EventDay? {
-        val transactions: List<Transaction> = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
+        val transactions: List<Transaction> = database.transactionDao.getTransactions(DateTypeConverter.toString(date)).filter { x -> x.otherTransactionId == null }
         val count = min(9, transactions.size)
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
@@ -103,8 +107,7 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun showTransactionsForDay(selectedDate: Date) {
-        if (binding.recyclerView.adapter is TransactionAdapter)
-            (binding.recyclerView.adapter as TransactionAdapter).mTransactionsList.removeObservers(viewLifecycleOwner)
+        (binding.recyclerView.adapter as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
         val adapter = TransactionAdapter(
