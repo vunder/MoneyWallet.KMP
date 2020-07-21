@@ -17,7 +17,6 @@ import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.Models.Transaction
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
@@ -81,14 +80,20 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun getEvents(date: Date): EventDay? {
-        val transactions: List<Transaction> = database.transactionDao.getTransactions(DateTypeConverter.toString(date)).filter { x -> x.otherTransactionId == null }
-        val count = min(9, transactions.size)
+        val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date)).filter { x -> x.otherTransactionId == null }
+        val schedules = database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
+        val count = min(9, transactions.size + schedules.size)
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
+            val color = when {
+                i < schedules.size -> R.color.amountTransfer
+                transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
+                else -> R.color.amountNegative
+            }
             paths.add(getDot(
                     i / 3,
                     i % 3,
-                    getColor(requireContext(), if (transactions[i].amount > BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative)
+                    getColor(requireContext(), color)
             ))
         }
         if (paths.isEmpty())
