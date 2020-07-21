@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
 import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification;
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity;
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper;
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -169,6 +170,10 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
+            case R.id.main_top_menu_calendar:
+                Intent calendarIntent = new Intent(this, CalendarViewActivity.class);
+                startActivity(calendarIntent);
+                return true;
             case R.id.main_top_menu_catalogs:
                 Intent catalogsIntent = new Intent(this, CatalogsActivity.class);
                 startActivity(catalogsIntent);

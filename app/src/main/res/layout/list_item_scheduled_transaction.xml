@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                             xmlns:app="http://schemas.android.com/apk/res-auto"
-                                             xmlns:tools="http://schemas.android.com/tools"
-                                             android:layout_width="match_parent"
-                                             android:layout_height="wrap_content"
-                                             android:paddingLeft="8dp"
-                                             android:paddingRight="8dp"
-                                             android:paddingTop="10dp"
-                                             android:paddingBottom="10dp">
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="10dp">
 
     <LinearLayout
         android:id="@+id/schedule_icons_and_date_layout"
@@ -22,7 +20,7 @@
             android:id="@+id/schedule_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_repeat_black_24dp"/>
+            app:srcCompat="@drawable/ic_repeat_black_24dp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -34,17 +32,18 @@
                 android:id="@+id/schedule_date_year"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2014"
-                android:gravity="right"
+                android:gravity="end"
                 android:textColor="@color/primary_text"
-                android:textSize="9sp"/>
+                android:textSize="9sp"
+                tools:text="2014" />
+
             <TextView
                 android:id="@+id/schedule_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="24.11"
                 android:textColor="@color/primary_text"
-                android:textSize="12sp"/>
+                android:textSize="12sp"
+                tools:text="24.11" />
 
         </LinearLayout>
 
@@ -54,56 +53,56 @@
         android:id="@+id/schedule_category"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Cat1:Cat2"
         android:textColor="@color/primary_text"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toEndOf="@+id/schedule_icons_and_date_layout"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Cat1:Cat2" />
 
     <TextView
         android:id="@+id/schedule_receiver"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Some receiver"
         android:textColor="@color/primary_text"
         android:textSize="10sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toEndOf="@+id/schedule_icons_and_date_layout"
-        app:layout_constraintTop_toBottomOf="@id/schedule_category"/>
+        app:layout_constraintTop_toBottomOf="@id/schedule_category"
+        tools:text="Some receiver" />
 
     <TextView
         android:id="@+id/schedule_project"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Project1:Project2"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toEndOf="@+id/schedule_icons_and_date_layout"
-        app:layout_constraintTop_toBottomOf="@+id/schedule_receiver"/>
+        app:layout_constraintTop_toBottomOf="@+id/schedule_receiver"
+        tools:text="Project1:Project2" />
 
     <TextView
         android:id="@+id/schedule_memo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
         android:layout_marginStart="8dp"
-        android:text="Some notes for the scheduled transaction"
+        android:layout_marginEnd="8dp"
         android:textSize="10sp"
         app:layout_constraintEnd_toStartOf="@+id/linearLayout"
         app:layout_constraintStart_toEndOf="@+id/schedule_icons_and_date_layout"
-        app:layout_constraintTop_toBottomOf="@+id/schedule_project"/>
+        app:layout_constraintTop_toBottomOf="@+id/schedule_project"
+        tools:text="Some notes for the scheduled transaction" />
 
     <LinearLayout
         android:id="@+id/linearLayout"
@@ -118,14 +117,14 @@
             android:id="@+id/schedule_amount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="$100"/>
+            tools:text="$100" />
 
         <TextView
             android:id="@+id/schedule_account"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="My cash"
-            android:textSize="12sp"/>
+            android:textSize="12sp"
+            tools:text="My cash" />
 
     </LinearLayout>
 

@@ -30,9 +30,6 @@ public interface ScheduledTransactionDao {
     @Delete
     void remove(ScheduledTransaction scheduledTransaction);
 
-    @Query("DELETE FROM ScheduledTransaction WHERE ScheduleID=:scheduledTransactionId")
-    void removeScheduledTransaction(int scheduledTransactionId);
-
     @Query("DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=:scheduledTransactionId")
     void removeSplits(int scheduledTransactionId);
 
@@ -47,6 +44,9 @@ public interface ScheduledTransactionDao {
 
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     List<ScheduledTransaction> getSchedule();
+
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
+    List<ScheduledTransaction> getSchedule(String date);
 
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     LiveData<List<ScheduledTransaction>> getLiveSchedule();

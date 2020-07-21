@@ -402,8 +402,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                     }
                 }
         );
-        adapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList ->
-        {
+        adapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList -> {
             selectionMode = false;
             updateSelectionMode();
             adapter.submitList(pagedList);

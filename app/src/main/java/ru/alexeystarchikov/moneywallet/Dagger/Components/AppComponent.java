@@ -68,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragmentBase;
 import ru.alexeystarchikov.moneywallet.TransactionImagesFragment;
 import ru.alexeystarchikov.moneywallet.TransactionListFragment;
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment;
 
 @Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class })
 @Singleton
@@ -134,4 +135,5 @@ public interface AppComponent {
     void inject(DatabaseCsvExportPreferenceDialogFragmentCompat fragment);
     void inject(DatabaseExcelExportPreferenceDialogFragmentCompat fragment);
     void inject(ReportWidgetConfigureActivity activity);
+    void inject(CalendarViewFragment fragment);
 }

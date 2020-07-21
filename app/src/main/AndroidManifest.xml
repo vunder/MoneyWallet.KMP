@@ -91,6 +91,8 @@
         <activity
             android:name=".Preferences.ShortcutEditActivity" />
 
+        <activity android:name=".calendar.CalendarViewActivity" android:label="@string/calendar_view_title" />
+
         <receiver android:name=".AccountsWidget.AccountsBalanceWidget" android:label="@string/widget_accounts_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

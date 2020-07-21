@@ -40,6 +40,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
     private Dictionary<Integer, String> mProjects = new Hashtable<>();
     private WeakReference<Context> context;
+    private boolean showHeaders = false;
 
     private int mPosition;
 
@@ -88,17 +89,24 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     }
 
     public void setItems(List<ScheduledTransaction> scheduledTransactions) {
+        setItems(scheduledTransactions, true);
+    }
+
+    public void setItems(List<ScheduledTransaction> scheduledTransactions, boolean createHeaders) {
+        this.showHeaders = createHeaders;
         mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         mMainCurrency.setPreserveDecimals(preserveDecimals);
         mItems.clear();
         String title = "";
         ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();
         for (ScheduledTransaction transaction : scheduledTransactions) {
-            String newTitle = getTitle(transaction);
-            if (title.isEmpty() || !title.equals(newTitle)) {
-                title = newTitle;
-                ScheduleItem item = new ScheduleHeader(newTitle, BigDecimal.valueOf(0));
-                mItems.add(item);
+            if (createHeaders) {
+                String newTitle = getTitle(transaction);
+                if (title.isEmpty() || !title.equals(newTitle)) {
+                    title = newTitle;
+                    ScheduleItem item = new ScheduleHeader(newTitle, BigDecimal.valueOf(0));
+                    mItems.add(item);
+                }
             }
             ScheduleItem item;
             if (transaction.getOtherTransactionId() == null) {
@@ -109,15 +117,17 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
             }
             mItems.add(item);
         }
-        ScheduleItem header = null;
-        for (ScheduleItem item : mItems) {
-            if (item.IsHeader) {
-                header = item;
-            } else if (header != null) {
-                Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
-                CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
-                double r = rate != null && rate.getRate() != null ? rate.getRate() : 1;
-                ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(r)));
+        if (createHeaders) {
+            ScheduleItem header = null;
+            for (ScheduleItem item : mItems) {
+                if (item.IsHeader) {
+                    header = item;
+                } else if (header != null) {
+                    Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
+                    CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
+                    double r = rate != null && rate.getRate() != null ? rate.getRate() : 1;
+                    ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(r)));
+                }
             }
         }
     }
@@ -233,10 +243,10 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
                 viewHolder = new ScheduledTransactionGroupHolder(layoutInflater, parent);
                 break;
             case 2:
-                viewHolder = new ScheduledTransferHolder(layoutInflater, parent);
+                viewHolder = new ScheduledTransferHolder(layoutInflater, parent, showHeaders);
                 break;
             default:
-                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent);
+                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent, showHeaders);
                 break;
         }
         viewHolder.itemView.setOnLongClickListener(v -> {

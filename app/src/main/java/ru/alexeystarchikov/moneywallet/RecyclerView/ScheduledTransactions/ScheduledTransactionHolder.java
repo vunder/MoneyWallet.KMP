@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Resources;
+import android.util.TypedValue;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.MenuInflater;
@@ -39,8 +41,20 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
     private TextView mProjectTextView;
     private TextView mMemoTextView;
 
-    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent) {
+    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean addMargins) {
         super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
+
+        if (addMargins) {
+            RecyclerView.LayoutParams lp = (RecyclerView.LayoutParams) itemView.getLayoutParams();
+            Resources r = itemView.getContext().getResources();
+            int px = (int) TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    8,
+                    r.getDisplayMetrics()
+            );
+            lp.setMarginStart(px);
+            lp.setMarginEnd(px);
+        }
 
         itemView.setOnClickListener(this);
         itemView.setOnCreateContextMenuListener(this);
@@ -129,6 +143,6 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
     public void onCreateContextMenu(ContextMenu contextMenu, View view,
                                     ContextMenu.ContextMenuInfo contextMenuInfo) {
         MenuInflater inflater = ((Activity) itemView.getContext()).getMenuInflater();
-            inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
+        inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
     }
 }
