@@ -56,8 +56,7 @@ class CalendarViewFragment : Fragment() {
                 if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
                     showTransactionsForDay(eventDay.calendar.time)
                     val day = CalendarDay(eventDay.calendar)
-                    if (binding.calendarView.selectedDates.size > 1)
-                        binding.calendarView.setCalendarDays(listOf(day))
+                    binding.calendarView.setCalendarDays(listOf(day))
                 }
             }
         })
