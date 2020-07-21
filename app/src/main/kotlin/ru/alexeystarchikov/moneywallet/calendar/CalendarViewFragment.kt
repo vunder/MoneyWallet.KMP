@@ -115,17 +115,18 @@ class CalendarViewFragment : Fragment() {
         (binding.recyclerView.adapter as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
-        val adapter = TransactionAdapter(
+        val transactionAdapter = TransactionAdapter(
                 requireActivity(),
                 database,
                 database.transactionDao.getTransactions(query),
                 null,
                 null
         )
-        adapter.mTransactionsList.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
-            adapter.submitList(pageList)
+        transactionAdapter.mTransactionsList.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
+            transactionAdapter.submitList(pageList)
         })
-        binding.recyclerView.adapter = adapter
+
+        binding.recyclerView.adapter = transactionAdapter
     }
 
     companion object {
