@@ -56,8 +56,10 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
             lp.setMarginEnd(px);
         }
 
-        itemView.setOnClickListener(this);
-        itemView.setOnCreateContextMenuListener(this);
+        if (addMargins) {
+            itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
+        }
         mIconTextView = itemView.findViewById(R.id.schedule_icon);
         mYearTextView = itemView.findViewById(R.id.schedule_date_year);
         mDateTextView = itemView.findViewById(R.id.schedule_date);

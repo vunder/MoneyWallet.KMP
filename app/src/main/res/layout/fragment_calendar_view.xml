@@ -8,7 +8,6 @@
         android:id="@+id/calendarView"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
         app:eventsEnabled="true"
         app:type="one_day_picker"
         app:headerColor="@color/colorPrimary"

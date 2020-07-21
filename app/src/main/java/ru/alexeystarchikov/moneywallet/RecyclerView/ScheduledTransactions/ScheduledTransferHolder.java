@@ -54,8 +54,10 @@ public class ScheduledTransferHolder extends RecyclerView.ViewHolder implements 
             lp.setMarginEnd(px);
         }
 
-        itemView.setOnClickListener(this);
-        itemView.setOnCreateContextMenuListener(this);
+        if (addMargins) {
+            itemView.setOnClickListener(this);
+            itemView.setOnCreateContextMenuListener(this);
+        }
         mIconTextView = itemView.findViewById(R.id.scheduled_transfer_icon);
         mYearTextView = itemView.findViewById(R.id.scheduled_transfer_date_year);
         mDateTextView = itemView.findViewById(R.id.scheduled_transfer_date);
