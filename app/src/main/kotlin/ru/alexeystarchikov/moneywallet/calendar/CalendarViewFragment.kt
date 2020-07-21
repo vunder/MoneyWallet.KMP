@@ -56,7 +56,8 @@ class CalendarViewFragment : Fragment() {
                 if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
                     showTransactionsForDay(eventDay.calendar.time)
                     val day = CalendarDay(eventDay.calendar)
-                    binding.calendarView.setCalendarDays(listOf(day))
+                    if (binding.calendarView.selectedDates.size > 1)
+                        binding.calendarView.setCalendarDays(listOf(day))
                 }
             }
         })
@@ -67,6 +68,7 @@ class CalendarViewFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         refreshEvents()
+        showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
     }
 
     private fun refreshEvents() {

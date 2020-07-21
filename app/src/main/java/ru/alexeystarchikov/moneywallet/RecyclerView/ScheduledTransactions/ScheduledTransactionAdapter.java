@@ -40,6 +40,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
     private Dictionary<Integer, String> mProjects = new Hashtable<>();
     private WeakReference<Context> context;
+    private boolean showHeaders = false;
 
     private int mPosition;
 
@@ -92,6 +93,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     }
 
     public void setItems(List<ScheduledTransaction> scheduledTransactions, boolean createHeaders) {
+        this.showHeaders = createHeaders;
         mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         mMainCurrency.setPreserveDecimals(preserveDecimals);
         mItems.clear();
@@ -241,10 +243,10 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
                 viewHolder = new ScheduledTransactionGroupHolder(layoutInflater, parent);
                 break;
             case 2:
-                viewHolder = new ScheduledTransferHolder(layoutInflater, parent);
+                viewHolder = new ScheduledTransferHolder(layoutInflater, parent, showHeaders);
                 break;
             default:
-                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent);
+                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent, showHeaders);
                 break;
         }
         viewHolder.itemView.setOnLongClickListener(v -> {
