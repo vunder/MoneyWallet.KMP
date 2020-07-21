@@ -8,13 +8,18 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
 import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
+import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.Models.Transaction
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
 import java.math.BigDecimal
@@ -45,6 +50,12 @@ class CalendarViewFragment : Fragment() {
         }
         binding.calendarView.setOnForwardPageChangeListener(pageListener)
         binding.calendarView.setOnPreviousPageChangeListener(pageListener)
+        binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
+            override fun onDayClick(eventDay: EventDay) {
+                showTransactionsForDay(eventDay.calendar.time)
+            }
+        })
+        binding.recyclerView.layoutManager = LinearLayoutManager(context);
         return binding.root
     }
 
@@ -89,6 +100,24 @@ class CalendarViewFragment : Fragment() {
         val centers = listOf(4, 12, 20)
         val data = "M${centers[col] - 3},${centers[row]}a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
         return VectorDrawableCreator.PathData(data, color)
+    }
+
+    private fun showTransactionsForDay(selectedDate: Date) {
+        if (binding.recyclerView.adapter is TransactionAdapter)
+            (binding.recyclerView.adapter as TransactionAdapter).mTransactionsList.removeObservers(viewLifecycleOwner)
+
+        val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
+        val adapter = TransactionAdapter(
+                requireActivity(),
+                database,
+                database.transactionDao.getTransactions(query),
+                null,
+                null
+        )
+        adapter.mTransactionsList.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
+            adapter.submitList(pageList)
+        })
+        binding.recyclerView.adapter = adapter
     }
 
     companion object {
