@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.MergeAdapter
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.EventDay
@@ -18,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
@@ -112,11 +114,14 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun showTransactionsForDay(selectedDate: Date) {
-        (binding.recyclerView.adapter as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
+        ((binding.recyclerView.adapter as? MergeAdapter)?.adapters?.get(0) as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
+
+        val scheduleAdapter = ScheduledTransactionAdapter(requireContext(), database)
+        scheduleAdapter.setOnlyItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)))
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
         val transactionAdapter = TransactionAdapter(
-                requireActivity(),
+                requireContext(),
                 database,
                 database.transactionDao.getTransactions(query),
                 null,
@@ -126,7 +131,7 @@ class CalendarViewFragment : Fragment() {
             transactionAdapter.submitList(pageList)
         })
 
-        binding.recyclerView.adapter = transactionAdapter
+        binding.recyclerView.adapter = MergeAdapter(scheduleAdapter, transactionAdapter)
     }
 
     companion object {

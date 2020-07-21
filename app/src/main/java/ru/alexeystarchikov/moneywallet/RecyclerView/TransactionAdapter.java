@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView;
 
-import android.app.Activity;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import static androidx.core.content.ContextCompat.getColor;
 
 public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
-    private Activity mActivity;
+    private Context context;
     private MoneyWalletDatabase mDatabase;
     private TransactionDao mTransactionsDao;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
@@ -55,7 +55,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     public final LiveData<PagedList<Transaction>> mTransactionsList;
 
-    public TransactionAdapter(Activity activity, MoneyWalletDatabase database,
+    public TransactionAdapter(Context context, MoneyWalletDatabase database,
                               DataSource.Factory<Integer, Transaction> dataSourceFactory,
                               @Nullable OnIdClickListener clickListener,
                               @Nullable OnIdClickListener longClickListener) {
@@ -74,11 +74,11 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
         });
 
-        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-        mActivity = activity;
+        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        this.context = context;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
-        this.showTime = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
+        this.showTime = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
 
         PagedList.Config pagedListConfig =
                 (new PagedList.Config.Builder())
@@ -99,7 +99,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     }
 
     private String getString(int id) {
-        return mActivity.getString(id);
+        return context.getString(id);
     }
 
     private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
@@ -194,7 +194,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater layoutInflater = LayoutInflater.from(mActivity);
+        LayoutInflater layoutInflater = LayoutInflater.from(context);
         RecyclerView.ViewHolder viewHolder;
         if (viewType == 1) {
             viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
@@ -286,9 +286,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
             binding.transactionAmount.setText(currencies.get(this.transaction.getAccountId()).amountToText(this.transaction.getAmount()));
             if (this.transaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
-                binding.transactionAmount.setTextColor(getColor(mActivity, R.color.amountNegative));
+                binding.transactionAmount.setTextColor(getColor(context, R.color.amountNegative));
             } else {
-                binding.transactionAmount.setTextColor(getColor(mActivity, R.color.amountPositive));
+                binding.transactionAmount.setTextColor(getColor(context, R.color.amountPositive));
             }
             binding.transactionAccountNameOrBalance.setText(accounts.get(this.transaction.getAccountId()));
             if (this.transaction.getReceiverId() != null) {
@@ -316,7 +316,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
             String memo = this.transaction.getMemo() != null ? this.transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
-                memo = MemoTemplatesHelper.processTemplates(mActivity, memo,
+                memo = MemoTemplatesHelper.processTemplates(context, memo,
                         this.transaction.getDate());
                 binding.transactionMemo.setText(memo);
                 binding.transactionMemo.setVisibility(View.VISIBLE);
@@ -447,7 +447,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
             String memo = this.transaction.getMemo() != null ? this.transaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
             if (memo.length() > 0) {
-                memo = MemoTemplatesHelper.processTemplates(mActivity, memo,
+                memo = MemoTemplatesHelper.processTemplates(context, memo,
                         this.transaction.getDate());
                 binding.transferMemo.setText(memo);
                 binding.transferMemo.setVisibility(View.VISIBLE);

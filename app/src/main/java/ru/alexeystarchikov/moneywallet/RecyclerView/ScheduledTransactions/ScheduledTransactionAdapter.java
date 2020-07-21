@@ -122,6 +122,23 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
         }
     }
 
+    public void setOnlyItems(List<ScheduledTransaction> scheduledTransactions) {
+        mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+        mMainCurrency.setPreserveDecimals(preserveDecimals);
+        mItems.clear();
+        ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();
+        for (ScheduledTransaction transaction : scheduledTransactions) {
+            ScheduleItem item;
+            if (transaction.getOtherTransactionId() == null) {
+                item = new ScheduleItem();
+                item.Transaction = transaction;
+            } else {
+                item = new ScheduledTransferItem(transaction, scheduleDao.get(transaction.getOtherTransactionId()));
+            }
+            mItems.add(item);
+        }
+    }
+
     public ScheduleItem getItem(int position) {
         return mItems.get(position);
     }
