@@ -294,6 +294,19 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
     private void insertToBottom(int position) {
         if (position >= mBalanceList.size()) {
+//            if (position > mBalanceList.size()) {
+//                for (int i = mBalanceList.size() - 1; i < position; ++i) {
+//                    Transaction transaction = getItem(i + 1);
+//                    if (transaction == null)
+//                        break;
+//                    BalanceItem balanceItem = new BalanceItem(
+//                            transaction.getId(),
+//                            (i >= mBalanceList.size() ? BigDecimal.ZERO : mBalanceList.get(i).Balance).add(transaction.getAmount()),
+//                            transaction.getAmount()
+//                    );
+//                    mBalanceList.add(balanceItem);
+//                }
+//            }
             Transaction transaction = getItem(position);
             BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
             if (transaction != null &&
