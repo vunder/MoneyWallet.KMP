@@ -117,7 +117,7 @@ class CalendarViewFragment : Fragment() {
         ((binding.recyclerView.adapter as? MergeAdapter)?.adapters?.get(0) as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
 
         val scheduleAdapter = ScheduledTransactionAdapter(requireContext(), database)
-        scheduleAdapter.setOnlyItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)))
+        scheduleAdapter.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
         val transactionAdapter = TransactionAdapter(

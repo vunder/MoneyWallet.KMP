@@ -88,17 +88,23 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     }
 
     public void setItems(List<ScheduledTransaction> scheduledTransactions) {
+        setItems(scheduledTransactions, true);
+    }
+
+    public void setItems(List<ScheduledTransaction> scheduledTransactions, boolean createHeaders) {
         mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         mMainCurrency.setPreserveDecimals(preserveDecimals);
         mItems.clear();
         String title = "";
         ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();
         for (ScheduledTransaction transaction : scheduledTransactions) {
-            String newTitle = getTitle(transaction);
-            if (title.isEmpty() || !title.equals(newTitle)) {
-                title = newTitle;
-                ScheduleItem item = new ScheduleHeader(newTitle, BigDecimal.valueOf(0));
-                mItems.add(item);
+            if (createHeaders) {
+                String newTitle = getTitle(transaction);
+                if (title.isEmpty() || !title.equals(newTitle)) {
+                    title = newTitle;
+                    ScheduleItem item = new ScheduleHeader(newTitle, BigDecimal.valueOf(0));
+                    mItems.add(item);
+                }
             }
             ScheduleItem item;
             if (transaction.getOtherTransactionId() == null) {
@@ -109,33 +115,18 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
             }
             mItems.add(item);
         }
-        ScheduleItem header = null;
-        for (ScheduleItem item : mItems) {
-            if (item.IsHeader) {
-                header = item;
-            } else if (header != null) {
-                Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
-                CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
-                double r = rate != null && rate.getRate() != null ? rate.getRate() : 1;
-                ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(r)));
+        if (createHeaders) {
+            ScheduleItem header = null;
+            for (ScheduleItem item : mItems) {
+                if (item.IsHeader) {
+                    header = item;
+                } else if (header != null) {
+                    Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
+                    CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
+                    double r = rate != null && rate.getRate() != null ? rate.getRate() : 1;
+                    ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(r)));
+                }
             }
-        }
-    }
-
-    public void setOnlyItems(List<ScheduledTransaction> scheduledTransactions) {
-        mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-        mMainCurrency.setPreserveDecimals(preserveDecimals);
-        mItems.clear();
-        ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();
-        for (ScheduledTransaction transaction : scheduledTransactions) {
-            ScheduleItem item;
-            if (transaction.getOtherTransactionId() == null) {
-                item = new ScheduleItem();
-                item.Transaction = transaction;
-            } else {
-                item = new ScheduledTransferItem(transaction, scheduleDao.get(transaction.getOtherTransactionId()));
-            }
-            mItems.add(item);
         }
     }
 
