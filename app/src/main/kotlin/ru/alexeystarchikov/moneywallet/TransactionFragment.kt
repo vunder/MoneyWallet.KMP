@@ -313,12 +313,12 @@ class TransactionFragment : Fragment(), OnBackPressed {
             if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
                 val svc = ReceiptInfoService()
                 svc.login().retry(3)
-//                        .flatMap { logged: Boolean ->
-//                            if (logged) {
-//                                return@flatMap svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount).retry(3)
-//                            }
-//                            Single.never<Boolean>()
-//                        }
+                        .flatMap { logged: Boolean ->
+                            if (logged) {
+                                return@flatMap svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount).retry(3)
+                            }
+                            Single.never<Boolean>()
+                        }
                         .flatMap { present: Boolean ->
                             if (present) {
                                 return@flatMap svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd).retry(3)
