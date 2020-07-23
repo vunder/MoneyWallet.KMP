@@ -168,7 +168,7 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
 
     private void setSelectedProject(Project project) {
         if (mProjectSelectionDialogListener != null) {
-            if (project != null) {
+            if (project != null && getContext() != null) {
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                 preferences.edit()
                         .putInt("last_used_project_id", project.getId())
@@ -246,8 +246,8 @@ public class ProjectSelectionDialogFragment extends DialogFragment {
             mProjects.clear();
 
             Collections.sort(projects, (p1, p2) -> {
-                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
-                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.Companion.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.Companion.getFullName(p2, projects);
                 return s1.compareTo(s2);
             });
             List<ProjectItem> result = new ArrayList<>();

@@ -347,8 +347,8 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         void setItems(List<Project> projects) {
             List<ProjectItem> newItems = new ArrayList<>();
             Collections.sort(projects, (p1, p2) -> {
-                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.getFullName(p1, projects);
-                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.getFullName(p2, projects);
+                String s1 = !StringUtils.isEmpty(p1.getFullName()) ? p1.getFullName() : ProjectHelper.Companion.getFullName(p1, projects);
+                String s2 = !StringUtils.isEmpty(p2.getFullName()) ? p2.getFullName() : ProjectHelper.Companion.getFullName(p2, projects);
                 return s1.compareTo(s2);
             });
             for (int i = 0; i < projects.size(); ++i) {
