@@ -677,8 +677,11 @@ App remains current database</string>
 
     <!-- QR Scanner -->
     <string name="qrcode_scan">Prohlídnout příjem</string>
-    <string name="request_permission">This app needs camera permission.</string>
-    <string name="camera_error">This device doesn\'t support Camera2 API.</string>
+    <string name="qrcode_error">Error processing qr-code</string>
+    <string name="qrcode_error_wrong_data">Scanned code does not contain necessary information</string>
+    <string name="qrcode_error_wrong_amount">Error while processing amount value (%s)</string>
+    <string name="qrcode_error_no_date">Date value was not found in receipt info (%s)</string>
+    <string name="qrcode_error_no_fn">FN value was not found in receipt info (%s)</string>
 
     <!-- Receipt info -->
     <string name="receipt_not_found_title">Receipt not found</string>

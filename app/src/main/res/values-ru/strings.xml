@@ -678,8 +678,11 @@
 
 	<!-- QR Scanner -->
 	<string name="qrcode_scan">Сканировать</string>
-    <string name="request_permission">Приложению требуется камера для работы</string>
-    <string name="camera_error">Ваше устройство не поддерживает Camera2 API.</string>
+	<string name="qrcode_error">Ошибка обработки QR-кода</string>
+	<string name="qrcode_error_wrong_data">Сканированный код не содержит информации для проверки чека</string>
+	<string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%s)</string>
+	<string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%s)</string>
+	<string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%s)</string>
 
 	<!-- Receipt info -->
 	<string name="receipt_not_found_title">Чек не найден</string>
