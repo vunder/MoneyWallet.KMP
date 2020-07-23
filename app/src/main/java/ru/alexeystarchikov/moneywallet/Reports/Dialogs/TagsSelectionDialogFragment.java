@@ -37,7 +37,7 @@ import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Tag;
+import ru.alexeystarchikov.moneywallet.models.Tag;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel;

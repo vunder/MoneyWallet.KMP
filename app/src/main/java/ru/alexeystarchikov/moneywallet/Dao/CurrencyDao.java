@@ -9,8 +9,8 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.models.Currency;
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate;
 
 @Dao
 public interface CurrencyDao {

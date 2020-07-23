@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.util.Log
-import ru.alexeystarchikov.moneywallet.Models.Project
+import ru.alexeystarchikov.moneywallet.models.Project
 
 object ProjectHelper {
     private val TAG = ProjectHelper::class.java.simpleName

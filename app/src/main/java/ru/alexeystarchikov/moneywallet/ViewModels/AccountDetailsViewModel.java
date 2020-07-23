@@ -8,8 +8,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.TransactionFilterModeEnum;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum;
 
 public class AccountDetailsViewModel extends ViewModel {
 

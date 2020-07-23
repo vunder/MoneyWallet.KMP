@@ -11,7 +11,7 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.models.Category;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 

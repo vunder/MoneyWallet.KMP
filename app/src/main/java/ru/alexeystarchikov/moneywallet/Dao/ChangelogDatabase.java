@@ -5,7 +5,7 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import android.content.Context;
 
-import ru.alexeystarchikov.moneywallet.Models.VersionChange;
+import ru.alexeystarchikov.moneywallet.models.VersionChange;
 
 @Database(entities = { VersionChange.class }, version = 1)
 public abstract class ChangelogDatabase extends RoomDatabase {

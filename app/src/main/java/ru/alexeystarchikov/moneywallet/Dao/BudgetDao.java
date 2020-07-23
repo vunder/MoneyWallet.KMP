@@ -11,16 +11,16 @@ import androidx.sqlite.db.SupportSQLiteQuery;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Budget;
-import ru.alexeystarchikov.moneywallet.Models.BudgetAccount;
-import ru.alexeystarchikov.moneywallet.Models.BudgetCategory;
-import ru.alexeystarchikov.moneywallet.Models.BudgetProject;
-import ru.alexeystarchikov.moneywallet.Models.BudgetReceiver;
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.Budget;
+import ru.alexeystarchikov.moneywallet.models.BudgetAccount;
+import ru.alexeystarchikov.moneywallet.models.BudgetCategory;
+import ru.alexeystarchikov.moneywallet.models.BudgetProject;
+import ru.alexeystarchikov.moneywallet.models.BudgetReceiver;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.Project;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 
 @Dao
 public interface BudgetDao {

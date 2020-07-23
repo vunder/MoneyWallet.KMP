@@ -24,7 +24,7 @@ import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;

@@ -8,9 +8,9 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Models.Split;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.Project;
+import ru.alexeystarchikov.moneywallet.models.Split;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
@@ -45,7 +45,7 @@ public class SplitModel implements Parcelable {
         if (!StringUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Category category;
+            ru.alexeystarchikov.moneywallet.models.Category category;
             for (int i = 0; i < parts.length; ++i) {
                 category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
                 if (category == null) {

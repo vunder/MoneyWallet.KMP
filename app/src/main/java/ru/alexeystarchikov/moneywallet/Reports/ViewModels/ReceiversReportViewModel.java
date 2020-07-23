@@ -14,9 +14,9 @@ import java.util.List;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.Currency;
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;

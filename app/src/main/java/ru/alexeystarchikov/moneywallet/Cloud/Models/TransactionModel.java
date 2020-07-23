@@ -10,11 +10,11 @@ import java.util.Arrays;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
-import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.Project;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;
@@ -91,7 +91,7 @@ public class TransactionModel implements Parcelable {
     }
 
     public static Transaction toTransaction(TransactionModel model, MoneyWalletDatabase db) {
-        ru.alexeystarchikov.moneywallet.Models.Account account = db.getAccountDao().find(model.Account);
+        ru.alexeystarchikov.moneywallet.models.Account account = db.getAccountDao().find(model.Account);
         if (account == null)
             return null;
         Transaction transaction = new Transaction();
@@ -100,7 +100,7 @@ public class TransactionModel implements Parcelable {
         if (date != null)
             transaction.setDate(date);
         if (!StringUtils.isEmpty(model.Receiver)) {
-            ru.alexeystarchikov.moneywallet.Models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
+            ru.alexeystarchikov.moneywallet.models.Receiver receiver = db.getReceiverDao().find(model.Receiver);
             if (receiver == null) {
                 receiver = new Receiver();
                 receiver.setName(model.Receiver);
@@ -112,7 +112,7 @@ public class TransactionModel implements Parcelable {
         if (!StringUtils.isEmpty(model.Category)) {
             String[] parts = model.Category.split(":");
             Integer parentId = null;
-            ru.alexeystarchikov.moneywallet.Models.Category category;
+            ru.alexeystarchikov.moneywallet.models.Category category;
             for (int i = 0; i < parts.length; ++i) {
                 category = parentId != null ? db.getCategoryDao().find(parts[i], parentId) : db.getCategoryDao().find(parts[i]);
                 if (category == null) {

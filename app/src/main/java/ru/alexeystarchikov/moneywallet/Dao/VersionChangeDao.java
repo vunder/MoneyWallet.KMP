@@ -5,7 +5,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.VersionChange;
+import ru.alexeystarchikov.moneywallet.models.VersionChange;
 
 /**
  * Created by alexe on 31.08.2017.

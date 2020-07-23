@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import ru.alexeystarchikov.moneywallet.Models.LocationSourceEnum;
-import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum;
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class LocationModel implements Parcelable {

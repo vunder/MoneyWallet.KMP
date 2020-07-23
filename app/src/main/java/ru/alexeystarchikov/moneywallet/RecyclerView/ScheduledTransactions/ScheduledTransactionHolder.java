@@ -19,9 +19,9 @@ import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.Currency;
+import ru.alexeystarchikov.moneywallet.models.ScheduleType;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;

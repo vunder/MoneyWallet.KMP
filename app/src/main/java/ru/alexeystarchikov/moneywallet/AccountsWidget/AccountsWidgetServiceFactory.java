@@ -21,8 +21,8 @@ import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 

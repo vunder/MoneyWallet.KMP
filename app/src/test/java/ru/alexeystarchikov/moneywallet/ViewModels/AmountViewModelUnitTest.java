@@ -10,8 +10,8 @@ import org.junit.rules.TestRule;
 
 import java.math.BigDecimal;
 
-import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.NegativeSignUsage;
+import ru.alexeystarchikov.moneywallet.models.Currency;
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage;
 
 public class AmountViewModelUnitTest {
 

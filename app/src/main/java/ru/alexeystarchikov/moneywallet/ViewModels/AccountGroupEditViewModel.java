@@ -11,9 +11,9 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
-import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.AccountGroupPair;
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class AccountGroupEditViewModel extends ViewModel {

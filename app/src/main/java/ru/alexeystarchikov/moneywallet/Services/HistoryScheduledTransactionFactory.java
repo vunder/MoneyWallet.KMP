@@ -3,11 +3,11 @@ package ru.alexeystarchikov.moneywallet.Services;
 import java.util.Calendar;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
-import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit;
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory;
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 
 public class HistoryScheduledTransactionFactory {
 

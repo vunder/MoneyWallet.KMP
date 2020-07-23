@@ -33,12 +33,12 @@ import butterknife.OnClick;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.Currency;
+import ru.alexeystarchikov.moneywallet.models.Project;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.databinding.ListItemShortcutBinding;
 

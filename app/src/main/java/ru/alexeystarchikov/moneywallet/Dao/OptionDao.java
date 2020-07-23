@@ -8,7 +8,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import androidx.room.Update;
-import ru.alexeystarchikov.moneywallet.Models.Option;
+import ru.alexeystarchikov.moneywallet.models.Option;
 
 @Dao
 public interface OptionDao {

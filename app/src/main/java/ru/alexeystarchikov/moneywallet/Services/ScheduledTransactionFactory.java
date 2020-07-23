@@ -4,8 +4,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduleType;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 
 public class ScheduledTransactionFactory {
 

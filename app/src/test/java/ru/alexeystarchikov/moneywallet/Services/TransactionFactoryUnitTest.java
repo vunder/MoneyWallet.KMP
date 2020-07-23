@@ -6,8 +6,8 @@ import org.junit.Test;
 import java.math.BigDecimal;
 import java.util.Calendar;
 
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 
 public class TransactionFactoryUnitTest {
 

@@ -28,14 +28,12 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity;
-import ru.alexeystarchikov.moneywallet.Accounts.AccountGroupEditActivity;
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
-import ru.alexeystarchikov.moneywallet.Models.CurrencyRate;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup;
+import ru.alexeystarchikov.moneywallet.models.Currency;
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 

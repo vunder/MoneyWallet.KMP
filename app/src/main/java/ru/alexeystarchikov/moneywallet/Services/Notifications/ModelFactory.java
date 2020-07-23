@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Split;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.Split;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel;

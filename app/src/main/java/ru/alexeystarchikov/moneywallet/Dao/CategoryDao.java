@@ -14,8 +14,8 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
 
 /**
  * Created by alexe on 31.08.2017.

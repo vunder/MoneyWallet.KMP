@@ -34,7 +34,7 @@ import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel;
 
 public class ReceiversCatalogFragment extends Fragment {

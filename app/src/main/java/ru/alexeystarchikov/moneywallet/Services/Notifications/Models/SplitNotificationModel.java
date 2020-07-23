@@ -5,8 +5,8 @@ import android.os.Parcelable;
 
 import java.math.BigDecimal;
 
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.Project;
 
 public class SplitNotificationModel implements Parcelable {
 
@@ -22,10 +22,10 @@ public class SplitNotificationModel implements Parcelable {
         Id = in.readInt();
         Amount = (BigDecimal) in.readSerializable();
         if (in.readByte() == 1) {
-            Project = ru.alexeystarchikov.moneywallet.Models.Project.CREATOR.createFromParcel(in);
+            Project = ru.alexeystarchikov.moneywallet.models.Project.CREATOR.createFromParcel(in);
         }
         if (in.readByte() == 1) {
-            Category = ru.alexeystarchikov.moneywallet.Models.Category.CREATOR.createFromParcel(in);
+            Category = ru.alexeystarchikov.moneywallet.models.Category.CREATOR.createFromParcel(in);
         }
         Memo = in.readString();
     }

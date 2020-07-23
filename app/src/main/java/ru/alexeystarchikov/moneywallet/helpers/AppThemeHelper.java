@@ -4,7 +4,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.PreferenceManager;
 
-import ru.alexeystarchikov.moneywallet.Models.Theme;
+import ru.alexeystarchikov.moneywallet.models.Theme;
 
 public class AppThemeHelper {
     public static void changeTheme(AppCompatActivity activity) {

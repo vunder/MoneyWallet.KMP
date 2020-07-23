@@ -7,12 +7,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Date;
 
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
-import ru.alexeystarchikov.moneywallet.Models.ScheduleEditHistory;
-import ru.alexeystarchikov.moneywallet.Models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit;
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory;
+import ru.alexeystarchikov.moneywallet.models.ScheduleType;
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 
 public class HistoryScheduledTransactionFactoryUnitTest {
 

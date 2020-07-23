@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 
 public class ShortcutsInfo {
     public String id;

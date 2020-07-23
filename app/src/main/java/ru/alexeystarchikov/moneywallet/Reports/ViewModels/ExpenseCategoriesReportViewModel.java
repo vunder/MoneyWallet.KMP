@@ -5,7 +5,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Category;
+import ru.alexeystarchikov.moneywallet.models.Category;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
 
 public class ExpenseCategoriesReportViewModel extends CategoriesReportReportBase {

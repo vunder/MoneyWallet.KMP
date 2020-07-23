@@ -7,12 +7,12 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.Category;
-import ru.alexeystarchikov.moneywallet.Models.Project;
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.TransactionImage;
-import ru.alexeystarchikov.moneywallet.Models.TransactionLocation;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.Category;
+import ru.alexeystarchikov.moneywallet.models.Project;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.TransactionImage;
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation;
 
 public class TransactionNotificationModel implements Parcelable {
 
@@ -38,23 +38,23 @@ public class TransactionNotificationModel implements Parcelable {
     private TransactionNotificationModel(Parcel in) {
         Id = in.readInt();
         if (in.readByte() == 1) {
-            Receiver = ru.alexeystarchikov.moneywallet.Models.Receiver.CREATOR.createFromParcel(in);
+            Receiver = ru.alexeystarchikov.moneywallet.models.Receiver.CREATOR.createFromParcel(in);
         }
         Date = (Date)in.readSerializable();
-        Account = ru.alexeystarchikov.moneywallet.Models.Account.CREATOR.createFromParcel(in);
+        Account = ru.alexeystarchikov.moneywallet.models.Account.CREATOR.createFromParcel(in);
         Amount = (BigDecimal) in.readSerializable();
         if (in.readByte() == 1) {
-            Category = ru.alexeystarchikov.moneywallet.Models.Category.CREATOR.createFromParcel(in);
+            Category = ru.alexeystarchikov.moneywallet.models.Category.CREATOR.createFromParcel(in);
         }
         if (in.readByte() == 1) {
-            Project = ru.alexeystarchikov.moneywallet.Models.Project.CREATOR.createFromParcel(in);
+            Project = ru.alexeystarchikov.moneywallet.models.Project.CREATOR.createFromParcel(in);
         }
         Confirmed = in.readByte() == 1;
         Number = in.readString();
         Memo = in.readString();
         Contact = in.readString();
         if (in.readByte() == 1) {
-            Location = ru.alexeystarchikov.moneywallet.Models.TransactionLocation.CREATOR.createFromParcel(in);
+            Location = ru.alexeystarchikov.moneywallet.models.TransactionLocation.CREATOR.createFromParcel(in);
         }
         in.readTypedList(Splits, SplitNotificationModel.CREATOR);
         in.readTypedList(Images, TransactionImage.CREATOR);

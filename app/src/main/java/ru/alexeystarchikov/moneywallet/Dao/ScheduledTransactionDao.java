@@ -9,8 +9,8 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.ScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 
 @Dao
 public interface ScheduledTransactionDao {

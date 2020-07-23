@@ -10,9 +10,9 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.AccountType;
-import ru.alexeystarchikov.moneywallet.Models.AccountTypeTypeConverter;
-import ru.alexeystarchikov.moneywallet.Models.DateTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.AccountType;
+import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
 import ru.alexeystarchikov.moneywallet.R;
 
 class DatabasePopulator {

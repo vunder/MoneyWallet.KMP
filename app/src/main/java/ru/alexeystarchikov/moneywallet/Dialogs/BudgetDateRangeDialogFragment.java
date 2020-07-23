@@ -13,8 +13,8 @@ import java.util.Locale;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import ru.alexeystarchikov.moneywallet.Models.BudgetType;
-import ru.alexeystarchikov.moneywallet.Models.BudgetTypeTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.BudgetType;
+import ru.alexeystarchikov.moneywallet.models.BudgetTypeTypeConverter;
 import ru.alexeystarchikov.moneywallet.R;
 
 public class BudgetDateRangeDialogFragment extends DialogFragment {

@@ -7,8 +7,8 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledSplit;
-import ru.alexeystarchikov.moneywallet.Models.HistoryScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit;
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction;
 
 @Dao
 public interface HistoryScheduledTransactionDao {

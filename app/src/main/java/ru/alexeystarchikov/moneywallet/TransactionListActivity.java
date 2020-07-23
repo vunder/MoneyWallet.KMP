@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import androidx.fragment.app.Fragment;
-import ru.alexeystarchikov.moneywallet.Models.ReviewType;
+import ru.alexeystarchikov.moneywallet.models.ReviewType;
 
 public class TransactionListActivity extends SingleFragmentActivity {
 

@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.util.Log
-import ru.alexeystarchikov.moneywallet.Models.Category
+import ru.alexeystarchikov.moneywallet.models.Category
 
 object CategoryHelper {
     private val TAG = CategoryHelper::class.java.simpleName

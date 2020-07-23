@@ -12,7 +12,7 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
 
 public class CurrencyConvertViewModel extends ViewModel {

@@ -15,7 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
-import ru.alexeystarchikov.moneywallet.Models.Transaction;
+import ru.alexeystarchikov.moneywallet.models.Transaction;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 

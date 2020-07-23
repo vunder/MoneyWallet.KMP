@@ -6,7 +6,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Tag;
+import ru.alexeystarchikov.moneywallet.models.Tag;
 
 @Dao
 public interface TagDao {

@@ -30,7 +30,7 @@ import io.reactivex.schedulers.Schedulers
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Models.Split
+import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService.Receipt

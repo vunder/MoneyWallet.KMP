@@ -7,7 +7,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.BudgetType;
+import ru.alexeystarchikov.moneywallet.models.BudgetType;
 
 import static org.junit.Assert.assertEquals;
 

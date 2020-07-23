@@ -9,7 +9,7 @@ import androidx.room.Query;
 import java.util.List;
 
 import androidx.room.Update;
-import ru.alexeystarchikov.moneywallet.Models.Project;
+import ru.alexeystarchikov.moneywallet.models.Project;
 
 @Dao
 public interface ProjectDao {

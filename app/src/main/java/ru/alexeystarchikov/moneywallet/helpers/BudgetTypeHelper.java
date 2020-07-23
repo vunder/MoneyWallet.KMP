@@ -4,7 +4,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Models.BudgetType;
+import ru.alexeystarchikov.moneywallet.models.BudgetType;
 
 public class BudgetTypeHelper {
 

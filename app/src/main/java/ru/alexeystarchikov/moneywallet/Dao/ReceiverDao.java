@@ -13,8 +13,8 @@ import androidx.room.Update;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
-import ru.alexeystarchikov.moneywallet.Models.Receiver;
-import ru.alexeystarchikov.moneywallet.Models.ReceiverWithLocation;
+import ru.alexeystarchikov.moneywallet.models.Receiver;
+import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation;
 
 @Dao
 public abstract class ReceiverDao {

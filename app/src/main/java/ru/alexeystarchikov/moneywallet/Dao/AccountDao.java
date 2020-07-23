@@ -9,9 +9,9 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import ru.alexeystarchikov.moneywallet.Models.Account;
-import ru.alexeystarchikov.moneywallet.Models.AccountGroupPair;
-import ru.alexeystarchikov.moneywallet.Models.AccountsGroup;
+import ru.alexeystarchikov.moneywallet.models.Account;
+import ru.alexeystarchikov.moneywallet.models.AccountGroupPair;
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup;
 
 @Dao
 public interface AccountDao {

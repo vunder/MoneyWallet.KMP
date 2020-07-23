@@ -37,9 +37,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Models.Budget;
-import ru.alexeystarchikov.moneywallet.Models.BudgetType;
-import ru.alexeystarchikov.moneywallet.Models.Currency;
+import ru.alexeystarchikov.moneywallet.models.Budget;
+import ru.alexeystarchikov.moneywallet.models.BudgetType;
+import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
