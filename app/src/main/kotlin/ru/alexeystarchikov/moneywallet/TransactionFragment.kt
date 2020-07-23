@@ -275,7 +275,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 if (scanResult != null) {
                     val contents = scanResult.trim { it <= ' ' }.replace("\u0000", "")
                     val receiptInfo = ScannerHelper.parseReceipt(contents)
-                    if (receiptInfo != null) {
+                    if (!receiptInfo.hasError()) {
                         //Transaction
                         val sign = if (receiptInfo.type == 1) -1 else 1
                         val amount = BigDecimal.valueOf(receiptInfo.amount * sign)
@@ -283,6 +283,12 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         viewModel!!.amount = amount
                         //Splits
                         scanSplits(receiptInfo)
+                    } else {
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.qrcode_error)
+                                .setMessage(receiptInfo.getError(requireContext()))
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show()
                     }
                 }
             }
@@ -303,8 +309,18 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun scanSplits(content: String?) {
-        val receiptInfo = ScannerHelper.parseReceipt(content)
-        scanSplits(receiptInfo)
+        if (StringUtils.isEmpty(content))
+            return
+        val receiptInfo = ScannerHelper.parseReceipt(content!!)
+        if (!receiptInfo.hasError())
+            scanSplits(receiptInfo)
+        else {
+            AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.qrcode_error)
+                    .setMessage(receiptInfo.getError(requireContext()))
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+        }
     }
 
     private fun scanSplits(receiptInfo: ReceiptInfo) {

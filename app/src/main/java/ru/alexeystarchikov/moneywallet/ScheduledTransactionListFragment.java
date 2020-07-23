@@ -126,7 +126,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    ScannerHelper.startScanActivity(this);
+                    ScannerHelper.Companion.startScanActivity(this);
                     break;
             }
             return false;
@@ -312,7 +312,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
+        ScannerHelper.Companion.processScanResult(this, requestCode, resultCode, data);
     }
 
     private void launchBackgroundTasks(Context context, boolean enabled) {
