@@ -14,6 +14,82 @@ import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.*
 
+fun String.parseReceipt(): ReceiptInfo {
+    val info = this
+    if (!info.contains("&")) {
+        val properties: MutableMap<String, String> = HashMap()
+        properties["Source"] = "ScannerHelper.parseReceipt"
+        properties["Info"] = info
+        val exception = Exception("Wrong info")
+        exception.stackTrace = Thread.currentThread().stackTrace
+        Crashes.trackError(exception, properties, null)
+        return ReceiptInfo(R.string.qrcode_error_wrong_data)
+    }
+    val tokens = StringTokenizer(info, "&")
+    val result = ReceiptInfo(date = Calendar.getInstance(Locale.getDefault()).time)
+    val locale = Locale.getDefault()
+    while (tokens.hasMoreTokens()) {
+        val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
+        if (tokenPairs.hasMoreTokens()) {
+            val name = tokenPairs.nextToken()
+            if (!tokenPairs.hasMoreElements()) {
+                continue
+            }
+            var value = tokenPairs.nextToken()
+            if (name == null) {
+                continue
+            }
+            when {
+                name.toLowerCase(locale).compareTo("t") == 0 -> {
+                    if (value.length > 13) {
+                        value = value.substring(0, 13)
+                    }
+                    val pattern = "yyyyMMdd'T'HHmm"
+                    result.date = SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
+                }
+                name.toLowerCase(locale).compareTo("s") == 0 -> {
+                    try {
+                        result.amount = value.toDouble()
+                    } catch (ignored: NumberFormatException) {
+                        return ReceiptInfo(R.string.qrcode_error_wrong_amount, value)
+                    }
+                }
+                name.toLowerCase(locale).compareTo("fn") == 0 -> {
+                    result.fn = value
+                }
+                name.toLowerCase(locale).compareTo("i") == 0 -> {
+                    result.fd = value
+                }
+                name.toLowerCase(locale).compareTo("fp") == 0 -> {
+                    result.fpd = value
+                }
+                name.toLowerCase(locale).compareTo("n") == 0 -> {
+                    result.type = value.toInt()
+                }
+            }
+        }
+    }
+    if (result.date == null) {
+        val properties: MutableMap<String, String> = HashMap()
+        properties["Source"] = "ScannerHelper.parseReceipt"
+        properties["Info"] = info
+        val exception = Exception("Date is null")
+        exception.stackTrace = Thread.currentThread().stackTrace
+        Crashes.trackError(exception, properties, null)
+        return ReceiptInfo(R.string.qrcode_error_no_date, info)
+    }
+    if (StringUtils.isEmpty(result.fn)) {
+        val properties: MutableMap<String, String> = HashMap()
+        properties["Source"] = "ScannerHelper.parseReceipt"
+        properties["Info"] = info
+        val exception = Exception("fn is null")
+        exception.stackTrace = Thread.currentThread().stackTrace
+        Crashes.trackError(exception, properties, null)
+        return ReceiptInfo(R.string.qrcode_error_no_fn, info)
+    }
+    return result
+}
+
 object ScannerHelper {
     const val SCAN_QR_CODE_REQUEST = 999
 
@@ -41,7 +117,7 @@ object ScannerHelper {
             if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
                 if (!StringUtils.isEmpty(content)) {
-                    val receipt = parseReceipt(content!!)
+                    val receipt = content!!.parseReceipt()
                     if (receipt.hasError()) {
                         AlertDialog.Builder(fragment.requireContext())
                                 .setTitle(R.string.qrcode_error)
@@ -56,81 +132,5 @@ object ScannerHelper {
                 }
             }
         }
-    }
-
-    @JvmStatic
-    fun parseReceipt(info: String): ReceiptInfo {
-        if (!info.contains("&")) {
-            val properties: MutableMap<String, String> = HashMap()
-            properties["Source"] = "ScannerHelper.parseReceipt"
-            properties["Info"] = info
-            val exception = Exception("Wrong info")
-            exception.stackTrace = Thread.currentThread().stackTrace
-            Crashes.trackError(exception, properties, null)
-            return ReceiptInfo(R.string.qrcode_error_wrong_data)
-        }
-        val tokens = StringTokenizer(info, "&")
-        val result = ReceiptInfo(date = Calendar.getInstance(Locale.getDefault()).time)
-        val locale = Locale.getDefault()
-        while (tokens.hasMoreTokens()) {
-            val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
-            if (tokenPairs.hasMoreTokens()) {
-                val name = tokenPairs.nextToken()
-                if (!tokenPairs.hasMoreElements()) {
-                    continue
-                }
-                var value = tokenPairs.nextToken()
-                if (name == null) {
-                    continue
-                }
-                when {
-                    name.toLowerCase(locale).compareTo("t") == 0 -> {
-                        if (value.length > 13) {
-                            value = value.substring(0, 13)
-                        }
-                        val pattern = "yyyyMMdd'T'HHmm"
-                        result.date = SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
-                    }
-                    name.toLowerCase(locale).compareTo("s") == 0 -> {
-                        try {
-                            result.amount = value.toDouble()
-                        } catch (ignored: NumberFormatException) {
-                            return ReceiptInfo(R.string.qrcode_error_wrong_amount, value)
-                        }
-                    }
-                    name.toLowerCase(locale).compareTo("fn") == 0 -> {
-                        result.fn = value
-                    }
-                    name.toLowerCase(locale).compareTo("i") == 0 -> {
-                        result.fd = value
-                    }
-                    name.toLowerCase(locale).compareTo("fp") == 0 -> {
-                        result.fpd = value
-                    }
-                    name.toLowerCase(locale).compareTo("n") == 0 -> {
-                        result.type = value.toInt()
-                    }
-                }
-            }
-        }
-        if (result.date == null) {
-            val properties: MutableMap<String, String> = HashMap()
-            properties["Source"] = "ScannerHelper.parseReceipt"
-            properties["Info"] = info
-            val exception = Exception("Date is null")
-            exception.stackTrace = Thread.currentThread().stackTrace
-            Crashes.trackError(exception, properties, null)
-            return ReceiptInfo(R.string.qrcode_error_no_date, info)
-        }
-        if (StringUtils.isEmpty(result.fn)) {
-            val properties: MutableMap<String, String> = HashMap()
-            properties["Source"] = "ScannerHelper.parseReceipt"
-            properties["Info"] = info
-            val exception = Exception("fn is null")
-            exception.stackTrace = Thread.currentThread().stackTrace
-            Crashes.trackError(exception, properties, null)
-            return ReceiptInfo(R.string.qrcode_error_no_fn, info)
-        }
-        return result
     }
 }

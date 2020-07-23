@@ -36,10 +36,7 @@ import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService.Receipt
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
-import ru.alexeystarchikov.moneywallet.helpers.LocationObserver
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -273,8 +270,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
             if (!StringUtils.isEmpty(format) && format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val scanResult = data.getStringExtra("SCAN_RESULT")
                 if (scanResult != null) {
-                    val contents = scanResult.trim { it <= ' ' }.replace("\u0000", "")
-                    val receiptInfo = ScannerHelper.parseReceipt(contents)
+                    val content = scanResult.trim { it <= ' ' }.replace("\u0000", "")
+                    val receiptInfo = content.parseReceipt()
                     if (!receiptInfo.hasError()) {
                         //Transaction
                         val sign = if (receiptInfo.type == 1) -1 else 1
@@ -311,7 +308,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private fun scanSplits(content: String?) {
         if (StringUtils.isEmpty(content))
             return
-        val receiptInfo = ScannerHelper.parseReceipt(content!!)
+        val receiptInfo = content!!.parseReceipt()
         if (!receiptInfo.hasError())
             scanSplits(receiptInfo)
         else {
