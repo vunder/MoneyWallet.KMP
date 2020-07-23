@@ -81,26 +81,33 @@ class ScannerHelper {
                     if (name == null) {
                         continue
                     }
-                    if (name.toLowerCase(locale).compareTo("t") == 0) {
-                        if (value.length > 13) {
-                            value = value.substring(0, 13)
+                    when {
+                        name.toLowerCase(locale).compareTo("t") == 0 -> {
+                            if (value.length > 13) {
+                                value = value.substring(0, 13)
+                            }
+                            val pattern = "yyyyMMdd'T'HHmm"
+                            result.date = SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
                         }
-                        val pattern = "yyyyMMdd'T'HHmm"
-                        result.date = SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
-                    } else if (name.toLowerCase(locale).compareTo("s") == 0) {
-                        try {
-                            result.amount = value.toDouble()
-                        } catch (ignored: NumberFormatException) {
-                            return ReceiptInfo(R.string.qrcode_error_wrong_amount, value)
+                        name.toLowerCase(locale).compareTo("s") == 0 -> {
+                            try {
+                                result.amount = value.toDouble()
+                            } catch (ignored: NumberFormatException) {
+                                return ReceiptInfo(R.string.qrcode_error_wrong_amount, value)
+                            }
                         }
-                    } else if (name.toLowerCase(locale).compareTo("fn") == 0) {
-                        result.fn = value
-                    } else if (name.toLowerCase(locale).compareTo("i") == 0) {
-                        result.fd = value
-                    } else if (name.toLowerCase(locale).compareTo("fp") == 0) {
-                        result.fpd = value
-                    } else if (name.toLowerCase(locale).compareTo("n") == 0) {
-                        result.type = value.toInt()
+                        name.toLowerCase(locale).compareTo("fn") == 0 -> {
+                            result.fn = value
+                        }
+                        name.toLowerCase(locale).compareTo("i") == 0 -> {
+                            result.fd = value
+                        }
+                        name.toLowerCase(locale).compareTo("fp") == 0 -> {
+                            result.fpd = value
+                        }
+                        name.toLowerCase(locale).compareTo("n") == 0 -> {
+                            result.type = value.toInt()
+                        }
                     }
                 }
             }
