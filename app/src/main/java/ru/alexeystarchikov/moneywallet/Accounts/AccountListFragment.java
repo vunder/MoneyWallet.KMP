@@ -632,7 +632,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void bind(Account account, Currency currency, boolean reorder) {
             super.bind(account, currency, reorder);
 
-            BigDecimal overdraft = AccountHelper.getValue(account.getAdditioanlInfo(), Account.OVERDRAFT_INFO, BigDecimal.ZERO);
+            BigDecimal overdraft = AccountHelper.getValue(account.getAdditionalInfo(), Account.OVERDRAFT_INFO, BigDecimal.ZERO);
             if (overdraft.compareTo(BigDecimal.ZERO) != 0) {
                 availableTitleTextView.setVisibility(View.VISIBLE);
                 availableValueTextView.setVisibility(View.VISIBLE);
@@ -662,7 +662,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void bind(Account account, Currency currency, boolean reorder) {
             super.bind(account, currency, reorder);
 
-            BigDecimal creditLimit = AccountHelper.getValue(account.getAdditioanlInfo(), Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO);
+            BigDecimal creditLimit = AccountHelper.getValue(account.getAdditionalInfo(), Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO);
             if (creditLimit.compareTo(BigDecimal.ZERO) != 0) {
                 availableTitleTextView.setVisibility(View.VISIBLE);
                 availableValueTextView.setVisibility(View.VISIBLE);

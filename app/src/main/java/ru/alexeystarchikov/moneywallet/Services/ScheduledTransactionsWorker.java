@@ -85,8 +85,8 @@ public class ScheduledTransactionsWorker extends Worker {
             executed = true;
             int id = ScheduledTransactionHelper.executeScheduledTransaction(getApplicationContext(), database, scheduledTransaction, false);
             if (OneDriveClientWrapper.isSyncEnabled(getApplicationContext())) {
-                TransactionModel newTransaction = TransactionModel.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
-                TransactionsSynchronizationService.saveToCache(getApplicationContext(), null, newTransaction);
+                TransactionModel newTransaction = TransactionModel.Companion.toTransactionModel(ModelFactory.toNotification(database, database.getTransactionDao().get(id)));
+                TransactionsSynchronizationService.Companion.saveToCache(getApplicationContext(), null, newTransaction);
             }
             notifyAutoExecutedTransaction(id, database);
         }

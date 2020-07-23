@@ -1,0 +1,208 @@
+package ru.alexeystarchikov.moneywallet.Services
+
+import androidx.annotation.Keep
+import androidx.preference.PreferenceManager
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.models.*
+import java.math.BigDecimal
+import java.util.*
+import javax.inject.Inject
+
+class TransactionsWatcherService(private val mApp: App) {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+    fun destroy() {
+        EventBus.getDefault().unregister(this)
+    }
+
+    @Keep
+    @Subscribe
+    fun onTransactionNotification(pair: TransactionNotificationPair) {
+        if (pair.first != null) {
+            processTransactionForReview(pair.first, true)
+            processTransactionForBudgets(pair.first, true)
+        }
+        if (pair.second != null) {
+            processTransactionForReview(pair.second, false)
+            processTransactionForBudgets(pair.second, false)
+        }
+    }
+
+    private fun processTransactionForReview(transactionNotification: TransactionNotification?, negative: Boolean) {
+        doProcessTransactionForReview(
+                transactionNotification!!.Transaction,
+                transactionNotification.OtherTransaction != null,
+                negative
+        )
+        if (transactionNotification.OtherTransaction != null) {
+            doProcessTransactionForReview(
+                    transactionNotification.OtherTransaction,
+                    true,
+                    negative
+            )
+        }
+    }
+
+    private fun doProcessTransactionForReview(transaction: TransactionNotificationModel?, isTransfer: Boolean, negative: Boolean) {
+        if (transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
+                !mDatabase.accountDao.isConsidered(transaction.Account!!.id)) {
+            return
+        }
+        var amount = transaction.Amount
+        val currency = mDatabase.currencyDao.getForAccount(transaction.Account!!.id)
+        if (!currency.isMain) {
+            val cursor = mDatabase.query(getCurrencyRateStatementForCurrency("?", "?"), arrayOf(DateTypeConverter.toString(transaction.Date), currency.id))
+            if (cursor.moveToNext()) {
+                val rate = cursor.getDouble(0)
+                if (rate != 0.0) {
+                    amount = amount!!.multiply(BigDecimal.valueOf(rate))
+                }
+            }
+            cursor.close()
+        }
+        val positiveAmount = amount!!.compareTo(BigDecimal.ZERO) > 0
+        val preferences = PreferenceManager.getDefaultSharedPreferences(mApp)
+        val reviewHelper = ReviewHelper()
+        val editor = preferences.edit()
+        if (!isTransfer) {
+            var dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
+            var dayExpense = BigDecimal(preferences.getString("review_day_expense", "0"))
+            var weekIncome = BigDecimal(preferences.getString("review_week_income", "0"))
+            var weekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
+            var monthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
+            var monthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
+            //Day
+            if (transaction.Date!!.after(reviewHelper.dayStart) && transaction.Date!!.before(reviewHelper.dayEnd)) {
+                if (positiveAmount) {
+                    dayIncome = if (negative) dayIncome.subtract(amount) else dayIncome.add(amount)
+                    editor.putString("review_day_income", dayIncome.toString())
+                } else {
+                    dayExpense = if (negative) dayExpense.subtract(amount) else dayExpense.add(amount)
+                    editor.putString("review_day_expense", dayExpense.toString())
+                }
+            }
+            //Week
+            if (transaction.Date!!.after(reviewHelper.weekStart) && transaction.Date!!.before(reviewHelper.weekEnd)) {
+                if (positiveAmount) {
+                    weekIncome = if (negative) weekIncome.subtract(amount) else weekIncome.add(amount)
+                    editor.putString("review_week_income", weekIncome.toString())
+                } else {
+                    weekExpense = if (negative) weekExpense.subtract(amount) else weekExpense.add(amount)
+                    editor.putString("review_week_expense", weekExpense.toString())
+                }
+            }
+            //Month
+            if (transaction.Date!!.after(reviewHelper.monthStart) && transaction.Date!!.before(reviewHelper.monthEnd)) {
+                if (positiveAmount) {
+                    monthIncome = if (negative) monthIncome.subtract(amount) else monthIncome.add(amount)
+                    editor.putString("review_month_income", monthIncome.toString())
+                } else {
+                    monthExpense = if (negative) monthExpense.subtract(amount) else monthExpense.add(amount)
+                    editor.putString("review_month_expense", monthExpense.toString())
+                }
+            }
+        }
+        //Total balance
+        var totalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
+        totalBalance = if (negative) totalBalance.subtract(amount) else totalBalance.add(amount)
+        editor.putString("review_total_balance", totalBalance.toString())
+        editor.apply()
+    }
+
+    private fun processTransactionForBudgets(notification: TransactionNotification?, negative: Boolean) {
+        if (notification!!.Transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
+                !notification.Transaction!!.Account!!.isConsiderBalance) {
+            return
+        }
+        val budgets = mDatabase.budgetDao.all
+        for (budget in budgets) {
+            val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+            if (notification.Transaction!!.Date!!.compareTo(budgetTypeHelper.dateStart) >= 0 &&
+                    notification.Transaction!!.Date!!.compareTo(budgetTypeHelper.dateEnd) < 0) {
+                val categories = mDatabase.budgetDao.getCategories(budget.id)
+                val accounts = mDatabase.budgetDao.getAccounts(budget.id)
+                val projects = mDatabase.budgetDao.getProjects(budget.id)
+                if (mDatabase.budgetDao.hasNullProject(budget.id) && !projects.contains(null)) {
+                    projects.add(null)
+                }
+                val receivers = mDatabase.budgetDao.getReceivers(budget.id)
+                if (mDatabase.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
+                    receivers.add(null)
+                }
+                doProcessTransactionForBudgets(budget, notification.Transaction, categories, accounts,
+                        projects, receivers, negative)
+                if (notification.OtherTransaction != null) {
+                    doProcessTransactionForBudgets(budget, notification.OtherTransaction, categories, accounts,
+                            projects, receivers, negative)
+                }
+            }
+        }
+    }
+
+    private fun doProcessTransactionForBudgets(budget: Budget,
+                                               transaction: TransactionNotificationModel?,
+                                               categories: List<Category>, accounts: List<Account>,
+                                               projects: List<Project?>, receivers: List<Receiver?>,
+                                               negative: Boolean) {
+        val hasSplits = transaction!!.Splits != null && !transaction.Splits!!.isEmpty()
+        if (!accounts.isEmpty() && !accounts.contains(transaction.Account)) {
+            return
+        }
+        if ((transaction.Category == null || !categories.contains(transaction.Category!!)) && !hasSplits) {
+            return
+        }
+        if (!projects.isEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
+            return
+        }
+        if (!receivers.isEmpty() && !receivers.contains(transaction.Receiver)) {
+            return
+        }
+        var balance = budget.balance
+        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+        if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart.compareTo(budget.lastUpdate) > 0 || budgetTypeHelper.dateEnd.compareTo(budget.lastUpdate) <= 0) {
+            balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
+        }
+        val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]
+        val cursor = mDatabase.query(getCurrencyRateStatementForCurrency("?", "'now'"), arrayOf<Any>(currency.id))
+        var rate = BigDecimal.ONE
+        if (cursor != null) {
+            if (cursor.moveToNext()) {
+                rate = BigDecimal.valueOf(cursor.getDouble(0))
+            }
+            cursor.close()
+        }
+        if (!hasSplits) {
+            balance = if (negative) balance!!.subtract(transaction.Amount!!.multiply(rate)) else balance!!.add(transaction.Amount!!.multiply(rate))
+        } else {
+            for (split in transaction.Splits!!) {
+                if (split.Category == null || !categories.contains(split.Category!!)) {
+                    continue
+                }
+                if (!projects.isEmpty() && !projects.contains(split.Project)) {
+                    continue
+                }
+                balance = if (negative) balance!!.subtract(split.Amount!!.multiply(rate)) else balance!!.add(split.Amount!!.multiply(rate))
+            }
+        }
+        if (budget.balance == null || budget.balance!!.compareTo(balance) != 0) {
+            budget.balance = balance
+            budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
+            mDatabase.budgetDao.update(budget)
+        }
+    }
+
+    init {
+        mApp.appComponent.inject(this)
+        EventBus.getDefault().register(this)
+    }
+}

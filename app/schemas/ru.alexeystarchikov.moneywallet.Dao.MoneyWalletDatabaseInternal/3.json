@@ -9,61 +9,61 @@
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `Type` INTEGER NOT NULL, `CurrencyCurrencyID` INTEGER NOT NULL, `Description` TEXT, `IsOpen` INTEGER NOT NULL, `Image` BLOB, `AdditionalInfo` TEXT, `Balance` REAL, `ConsiderBalance` INTEGER NOT NULL)",
         "fields": [
           {
-            "fieldPath": "mId",
+            "fieldPath": "id",
             "columnName": "AccountID",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mName",
+            "fieldPath": "name",
             "columnName": "Name",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "mType",
+            "fieldPath": "type",
             "columnName": "Type",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mCurrencyId",
+            "fieldPath": "currencyId",
             "columnName": "CurrencyCurrencyID",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mDescription",
+            "fieldPath": "description",
             "columnName": "Description",
             "affinity": "TEXT",
             "notNull": false
           },
           {
-            "fieldPath": "mOpen",
+            "fieldPath": "isOpen",
             "columnName": "IsOpen",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mImage",
+            "fieldPath": "image",
             "columnName": "Image",
             "affinity": "BLOB",
             "notNull": false
           },
           {
-            "fieldPath": "mAdditioanlInfo",
+            "fieldPath": "additionalInfo",
             "columnName": "AdditionalInfo",
             "affinity": "TEXT",
             "notNull": false
           },
           {
-            "fieldPath": "mBalance",
+            "fieldPath": "balance",
             "columnName": "Balance",
             "affinity": "REAL",
             "notNull": false
           },
           {
-            "fieldPath": "mConsiderBalance",
+            "fieldPath": "isConsiderBalance",
             "columnName": "ConsiderBalance",
             "affinity": "INTEGER",
             "notNull": true
@@ -1498,7 +1498,7 @@
             "notNull": true
           },
           {
-            "fieldPath": "mName",
+            "fieldPath": "name",
             "columnName": "Name",
             "affinity": "TEXT",
             "notNull": true

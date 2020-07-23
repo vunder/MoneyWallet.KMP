@@ -69,7 +69,7 @@ public class AccountEditViewModel extends ViewModel {
             opened = account.isOpen();
             considered = account.isConsiderBalance();
             description = account.getDescription();
-            additionalInfo = account.getAdditioanlInfo();
+            additionalInfo = account.getAdditionalInfo();
             image = account.getImage();
         } else {
             currency = database.getCurrencyDao().getMainCurrency();
@@ -251,7 +251,7 @@ public class AccountEditViewModel extends ViewModel {
         account.setOpen(opened);
         account.setConsiderBalance(considered);
         account.setDescription(description);
-        account.setAdditioanlInfo(additionalInfo);
+        account.setAdditionalInfo(additionalInfo);
         account.setCurrencyId(currency.getId());
         account.setImage(image);
         if (accountId > 0) {
