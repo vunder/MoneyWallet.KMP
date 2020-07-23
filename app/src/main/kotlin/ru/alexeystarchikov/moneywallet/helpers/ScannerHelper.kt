@@ -133,4 +133,7 @@ object ScannerHelper {
             }
         }
     }
+
+    @JvmStatic
+    fun parseReceipt(info: String) = info.parseReceipt()
 }
