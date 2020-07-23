@@ -233,7 +233,7 @@ public class ProjectDialogFragment extends DialogFragment {
         project.setName(name);
         if (parentProject != null) {
             List<Project> allProjects = mDatabase.getProjectDao().all();
-            project.setFullName(ProjectHelper.Companion.getFullName(project, allProjects));
+            project.setFullName(ProjectHelper.getFullName(project, allProjects));
             project.setParentId(parentProject.getId());
         } else {
             project.setFullName(name);
