@@ -114,7 +114,7 @@ public class BudgetListFragment extends Fragment {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    ScannerHelper.Companion.startScanActivity(this);
+                    ScannerHelper.startScanActivity(this);
                     break;
             }
             return false;
@@ -202,7 +202,7 @@ public class BudgetListFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        ScannerHelper.Companion.processScanResult(this, requestCode, resultCode, data);
+        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class BudgetHolder extends RecyclerView.ViewHolder
