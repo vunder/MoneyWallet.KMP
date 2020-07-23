@@ -10,26 +10,31 @@ public class XmlGeneratorFactoryUnitTest {
 
     @Test
     public void newTransactionXml() {
-        TransactionModel model = new TransactionModel();
-        model.Amount = "-100";
-        model.IsConfirmed = true;
-        model.Account = "My wallet cash";
-        model.Contact = "John";
-        model.ID = "123";
-        model.Number = "5522";
-        model.Memo = "Some notes;";
-        model.Project = "Project1:Project2";
-        model.Category = "Category";
-        model.Receiver = "Cafe";
-        model.Date = "22.11.2018";
-        model.Position = new LocationModel();
-        model.Position.ID = "7556";
-        model.Position.Latitude = "12.34";
-        model.Position.Longitude = "54.64";
-        model.Position.Accuracy = "4.3";
-        model.Position.Altitude = "0.0";
-        model.Position.AltitudeAccuracy = "0.0";
-        model.Position.Source = "GPS";
+        TransactionModel model = new TransactionModel(
+                "123",
+                "My wallet cash",
+                "22.11.2018",
+                "Cafe",
+                "-100",
+                "Category",
+                "Project1:Project2",
+                "Some notes;",
+                "5522",
+                true,
+                "John",
+                null,
+                new LocationModel(
+                        "7556",
+                        "12.34",
+                        "54.64",
+                        "4.3",
+                        "0.0",
+                        "0.0",
+                        "GPS"
+                ),
+                null,
+                null
+        );
         byte[] bytes = XmlGeneratorFactory.SerializeTransaction(null, model, "some_sender", "some_receiver");
         Assert.assertNotNull(bytes);
         String xml = new String(bytes);
@@ -40,26 +45,31 @@ public class XmlGeneratorFactoryUnitTest {
 
     @Test
     public void deleteTransactionXml() {
-        TransactionModel model = new TransactionModel();
-        model.Amount = "-100";
-        model.IsConfirmed = true;
-        model.Account = "My wallet cash";
-        model.Contact = "John";
-        model.ID = "123";
-        model.Number = "5522";
-        model.Memo = "Some notes;";
-        model.Project = "Project1:Project2";
-        model.Category = "Category";
-        model.Receiver = "Cafe";
-        model.Date = "22.11.2018";
-        model.Position = new LocationModel();
-        model.Position.ID = "7556";
-        model.Position.Latitude = "12.34";
-        model.Position.Longitude = "54.64";
-        model.Position.Accuracy = "4.3";
-        model.Position.Altitude = "0.0";
-        model.Position.AltitudeAccuracy = "0.0";
-        model.Position.Source = "GPS";
+        TransactionModel model = new TransactionModel(
+                "123",
+                "My wallet cash",
+                "22.11.2018",
+                "Cafe",
+                "-100",
+                "Category",
+                "Project1:Project2",
+                "Some notes;",
+                "5522",
+                true,
+                "John",
+                null,
+                new LocationModel(
+                        "7556",
+                        "12.34",
+                        "54.64",
+                        "4.3",
+                        "0.0",
+                        "0.0",
+                        "GPS"
+                ),
+                null,
+                null
+        );
         byte[] bytes = XmlGeneratorFactory.SerializeTransaction(model, null, "some_sender", "some_receiver");
         Assert.assertNotNull(bytes);
         String xml = new String(bytes);
