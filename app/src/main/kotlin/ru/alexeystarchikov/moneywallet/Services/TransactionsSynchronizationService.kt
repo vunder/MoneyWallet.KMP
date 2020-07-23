@@ -260,7 +260,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                     .doOnSuccess { initialized: kotlin.Boolean ->
                         val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "")
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
-                            val folder = File(mApp!!.filesDir.path + "/SyncReceive")
+                            val folder = File(mApp.filesDir.path + "/SyncReceive")
                             if (!folder.exists()) {
                                 if (!folder.mkdir()) {
                                     mReceiving = false
@@ -940,7 +940,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                 querySend()
                 queryReceive()
             } else {
-                val folder = File(mApp!!.filesDir.path + "/SyncSend")
+                val folder = File(mApp.filesDir.path + "/SyncSend")
                 if (folder.exists()) {
                     val files = folder.listFiles()
                     if (files != null) {
