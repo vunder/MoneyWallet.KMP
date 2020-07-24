@@ -24,7 +24,10 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContract;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
@@ -137,6 +140,12 @@ public class ScheduledTransactionListFragment extends Fragment {
         return view;
     }
 
+    private ActivityResultLauncher<Integer> contract = registerForActivityResult(
+            new ScheduleEditActivityContract(),
+            result -> {
+            }
+    );
+
     private void updateUI() {
         if (getContext() == null)
             return;
@@ -144,10 +153,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         mAdapter = new ScheduledTransactionAdapter(
                 getContext(),
                 mDatabase,
-                id -> {
-                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), (int) id);
-                    startActivity(scheduledTransactionIntent);
-                });
+                id -> contract.launch((int) id));
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
@@ -350,6 +356,19 @@ public class ScheduledTransactionListFragment extends Fragment {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME, policy, scheduleRequest);
         } else {
             WorkManager.getInstance(context).cancelUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME);
+        }
+    }
+
+    public class ScheduleEditActivityContract extends ActivityResultContract<Integer, String> {
+        @NonNull
+        @Override
+        public Intent createIntent(@NonNull Context context, Integer input) {
+            return TransactionActivity.newScheduledIntent(getContext(), input);
+        }
+
+        @Override
+        public String parseResult(int resultCode, @Nullable Intent intent) {
+            return null;
         }
     }
 }

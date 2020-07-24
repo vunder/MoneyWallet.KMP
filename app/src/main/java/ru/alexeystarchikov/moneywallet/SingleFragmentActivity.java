@@ -38,9 +38,8 @@ public abstract class SingleFragmentActivity extends FragmentActivityBase {
         Fragment fragment = fm.findFragmentById(R.id.fragment_container);
         if (fragment != null) {
             fragment.onActivityResult(requestCode, resultCode, data);
-        } else {
-            super.onActivityResult(requestCode, resultCode, data);
         }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override

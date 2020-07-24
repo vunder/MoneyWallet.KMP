@@ -111,9 +111,9 @@ object ScannerHelper {
     }
 
     @JvmStatic
-    fun processScanResult(fragment: Fragment, requestCode: Int, resultCode: Int, data: Intent) {
+    fun processScanResult(fragment: Fragment, requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK) {
-            val format = data.getStringExtra("SCAN_RESULT_FORMAT")
+            val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
             if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
                 if (!StringUtils.isEmpty(content)) {

@@ -218,7 +218,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     .setPositiveButton(R.string.transaction_editor_confirm_cancel
                     ) { _: DialogInterface?, _: Int ->
                         forceClosure = true
-                        activity.onBackPressed()
+                        activity.setResult(Activity.RESULT_OK)
+                        activity.finish()
                     }
                     .setNegativeButton(R.string.dialog_no, null)
                     .show()
@@ -296,7 +297,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
     @OnClick(R.id.transaction_edit_save)
     fun saveTransactionClick() {
         if (activity == null) return
-        viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess { activity?.onBackPressed() }?.subscribe()
+        viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess {
+            activity?.setResult(Activity.RESULT_OK, Intent().apply { putExtra("Changed", hasChanged) })
+            activity?.finish()
+            hasChanged = false
+        }?.subscribe()
     }
 
     private fun updateLocationMenuItems(ctx: Context?) {

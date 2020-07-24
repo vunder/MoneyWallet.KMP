@@ -134,6 +134,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
                 }
             }
         }
+        notifyDataSetChanged();
     }
 
     public ScheduleItem getItem(int position) {

@@ -1,13 +1,21 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.ActivityResultCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.MergeAdapter
@@ -41,10 +49,20 @@ class CalendarViewFragment : Fragment() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private lateinit var binding: FragmentCalendarViewBinding
+    private lateinit var scheduleEditObserver: ScheduleEditLifecycleObserver
+    private var transactionAdapter: TransactionAdapter? = null
+    private var scheduledTransactionAdapter: ScheduledTransactionAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (requireActivity().application as App).appComponent.inject(this)
+        scheduleEditObserver = ScheduleEditLifecycleObserver(requireActivity().activityResultRegistry, ActivityResultCallback { changed ->
+            if (changed)
+                scheduledTransactionAdapter?.setItems(
+                        database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(binding.calendarView.firstSelectedDate.time)), false
+                )
+        })
+        lifecycle.addObserver(scheduleEditObserver)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -119,7 +137,7 @@ class CalendarViewFragment : Fragment() {
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
             val color = when {
-                i < schedules.size -> R.color.amountTransfer
+                i < schedules.size -> R.color.colorAccent
                 transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
                 else -> R.color.amountNegative
             }
@@ -145,20 +163,19 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun showTransactionsForDay(selectedDate: Date) {
-        ((binding.recyclerView.adapter as? MergeAdapter)?.adapters?.firstOrNull() as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
+        transactionAdapter?.mTransactionsList?.removeObservers(viewLifecycleOwner)
 
-        val scheduleAdapter = ScheduledTransactionAdapter(
+        scheduledTransactionAdapter = ScheduledTransactionAdapter(
                 requireContext(),
                 database,
                 OnIdClickListener { id ->
-                    val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(context, id.toInt())
-                    startActivity(scheduledTransactionIntent)
+                    scheduleEditObserver.editSchedule(id.toInt())
                 }
         )
-        scheduleAdapter.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
+        scheduledTransactionAdapter?.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
-        val transactionAdapter = TransactionAdapter(
+        transactionAdapter = TransactionAdapter(
                 requireContext(),
                 database,
                 database.transactionDao.getTransactions(query),
@@ -168,11 +185,11 @@ class CalendarViewFragment : Fragment() {
                 },
                 null
         )
-        transactionAdapter.mTransactionsList.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
-            transactionAdapter.submitList(pageList)
+        transactionAdapter?.mTransactionsList?.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
+            transactionAdapter?.submitList(pageList)
         })
 
-        binding.recyclerView.adapter = MergeAdapter(scheduleAdapter, transactionAdapter)
+        binding.recyclerView.adapter = MergeAdapter(scheduledTransactionAdapter, transactionAdapter)
     }
 
     companion object {
@@ -181,6 +198,28 @@ class CalendarViewFragment : Fragment() {
             val args = Bundle()
             fragment.arguments = args
             return fragment
+        }
+    }
+
+    class ScheduleEditActivityContract : ActivityResultContract<Int, Boolean>() {
+        override fun createIntent(context: Context, input: Int): Intent =
+                TransactionActivity.newScheduledIntent(context, input)
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Boolean {
+            return intent?.getBooleanExtra("Changed", false) == true
+        }
+    }
+
+    class ScheduleEditLifecycleObserver(private val registry: ActivityResultRegistry, private val callback: ActivityResultCallback<Boolean>)
+        : DefaultLifecycleObserver {
+        private lateinit var getContent: ActivityResultLauncher<Int>
+
+        override fun onCreate(owner: LifecycleOwner) {
+            getContent = registry.register(this.javaClass.simpleName, owner, ScheduleEditActivityContract(), callback)
+        }
+
+        fun editSchedule(id: Int) {
+            getContent.launch(id)
         }
     }
 }
