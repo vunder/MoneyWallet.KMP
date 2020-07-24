@@ -51,7 +51,5 @@ data class Category(
         return id == (other as? Category)?.id
     }
 
-    override fun hashCode(): Int {
-        return id
-    }
+    override fun hashCode(): Int = super.hashCode()
 }

@@ -61,13 +61,7 @@ data class Account(
                 !BigDecimalUtils.valueChanged(balance, otherAccount.balance)
     }
 
-    override fun hashCode(): Int {
-        var result = id
-        result = 31 * result + name.hashCode()
-        result = 31 * result + (description?.hashCode() ?: 0)
-        result = 31 * result + (balance?.hashCode() ?: 0)
-        return result
-    }
+    override fun hashCode(): Int = super.hashCode()
 
     companion object {
         const val CREDIT_LIMIT_INFO = "CreditLimit"
