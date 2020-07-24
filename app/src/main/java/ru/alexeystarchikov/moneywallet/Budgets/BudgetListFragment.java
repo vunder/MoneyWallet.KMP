@@ -37,6 +37,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 import ru.alexeystarchikov.moneywallet.models.Budget;
 import ru.alexeystarchikov.moneywallet.models.BudgetType;
 import ru.alexeystarchikov.moneywallet.models.Currency;
@@ -45,16 +46,17 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
 
 public class BudgetListFragment extends Fragment {
 
     private static final String TAG = BudgetListFragment.class.getName();
 
-    private RecyclerView mBudgetRecyclerView;
-    private BudgetListFragment.BudgetAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
+
+    private RecyclerView mBudgetRecyclerView;
+    private BudgetListFragment.BudgetAdapter mAdapter;
+    private ScannerHelper.LifecycleObserver observer;
 
     public BudgetListFragment() {
         // Required empty public constructor
@@ -73,6 +75,11 @@ public class BudgetListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            observer = new ScannerHelper.LifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    result -> ScannerHelper.processScanResult(this, ScannerHelper.SCAN_QR_CODE_REQUEST, result.getResultCode(), result.getData())
+            );
+            getLifecycle().addObserver(observer);
         }
     }
 
@@ -114,7 +121,7 @@ public class BudgetListFragment extends Fragment {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    ScannerHelper.startScanActivity(this);
+                    observer.scan(getContext());
                     break;
             }
             return false;
@@ -124,9 +131,8 @@ public class BudgetListFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         mDatabase.getBudgetDao().getAllObservable().observe(getViewLifecycleOwner(), budgets -> {
             if (budgets != null) {
                 for (Budget budget : budgets) {
@@ -197,12 +203,6 @@ public class BudgetListFragment extends Fragment {
                 return true;
         }
         return super.onContextItemSelected(item);
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class BudgetHolder extends RecyclerView.ViewHolder

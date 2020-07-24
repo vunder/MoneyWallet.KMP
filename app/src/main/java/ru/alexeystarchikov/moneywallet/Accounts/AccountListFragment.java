@@ -43,6 +43,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -76,13 +77,14 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         return fragment;
     }
 
+    @Inject
+    MoneyWalletDatabase mDatabase;
     private RecyclerView mRecyclerView;
     private AccountAdapter mAdapter;
     private AccountsGroupsAdapter mGroupsAdapter;
     private Menu mOptionsMenu;
-    @Inject
-    MoneyWalletDatabase mDatabase;
     private boolean mViewGroups = false;
+    private ScannerHelper.LifecycleObserver observer;
 
     public AccountListFragment() {
         // Required empty public constructor
@@ -92,11 +94,16 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        Activity activity = getActivity();
+        FragmentActivity activity = getActivity();
         if (activity != null) {
             ((App) activity.getApplication()).getAppComponent().inject(this);
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
+            observer = new ScannerHelper.LifecycleObserver(
+                    activity.getActivityResultRegistry(),
+                    result -> ScannerHelper.processScanResult(this, ScannerHelper.SCAN_QR_CODE_REQUEST, result.getResultCode(), result.getData())
+            );
+            getLifecycle().addObserver(observer);
         }
     }
 
@@ -167,7 +174,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    ScannerHelper.startScanActivity(this);
+                    observer.scan(getContext());
                     break;
             }
             return false;
@@ -452,12 +459,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             }
         }
         return true;
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private class AccountHolder extends RecyclerView.ViewHolder
@@ -888,5 +889,4 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
 
     }
-
 }

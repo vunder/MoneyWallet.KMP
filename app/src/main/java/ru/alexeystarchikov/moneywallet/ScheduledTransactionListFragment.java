@@ -64,10 +64,12 @@ public class ScheduledTransactionListFragment extends Fragment {
         return fragment;
     }
 
-    private RecyclerView mScheduledTransactionRecyclerView;
-    private ScheduledTransactionAdapter mAdapter;
     @Inject
     MoneyWalletDatabase mDatabase;
+
+    private RecyclerView mScheduledTransactionRecyclerView;
+    private ScheduledTransactionAdapter mAdapter;
+    private ScannerHelper.LifecycleObserver observer;
 
     public ScheduledTransactionListFragment() {
         // Required empty public constructor
@@ -79,6 +81,11 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            observer = new ScannerHelper.LifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    result -> ScannerHelper.processScanResult(this, ScannerHelper.SCAN_QR_CODE_REQUEST, result.getResultCode(), result.getData())
+            );
+            getLifecycle().addObserver(observer);
         }
     }
 
@@ -129,7 +136,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    ScannerHelper.startScanActivity(this);
+                    observer.scan(getContext());
                     break;
             }
             return false;
@@ -319,12 +326,6 @@ public class ScheduledTransactionListFragment extends Fragment {
             otherModel.setNextPayDate(nextPayDate);
             dao.update(otherModel);
         }
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 
     private void launchBackgroundTasks(Context context, boolean enabled) {

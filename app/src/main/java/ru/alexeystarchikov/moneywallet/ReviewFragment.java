@@ -76,6 +76,7 @@ public class ReviewFragment extends Fragment
     private BigDecimal mTotalBalanceOld = BigDecimal.ZERO;
     private PublishSubject<String> mPreferencesObservable = PublishSubject.create();
     private Disposable mDisposable;
+    private ScannerHelper.LifecycleObserver observer;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -83,6 +84,11 @@ public class ReviewFragment extends Fragment
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            observer = new ScannerHelper.LifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    result -> ScannerHelper.processScanResult(this, ScannerHelper.SCAN_QR_CODE_REQUEST, result.getResultCode(), result.getData())
+            );
+            getLifecycle().addObserver(observer);
         }
 
         updateValues();
@@ -394,7 +400,7 @@ public class ReviewFragment extends Fragment
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    ScannerHelper.startScanActivity(this);
+                    observer.scan(getContext());
                     break;
             }
             return false;
@@ -446,11 +452,5 @@ public class ReviewFragment extends Fragment
         if (key.startsWith("review_") && (key.endsWith("_income") || key.endsWith("_expense") || key.endsWith("_balance"))) {
             mPreferencesObservable.onNext(key);
         }
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        ScannerHelper.processScanResult(this, requestCode, resultCode, data);
     }
 }

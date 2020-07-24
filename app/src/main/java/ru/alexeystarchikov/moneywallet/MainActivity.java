@@ -327,12 +327,9 @@ public class MainActivity extends AppCompatActivity
             Fragment fragment = fragments.get(fragments.size() - 1);
             if (fragment != null) {
                 fragment.onActivityResult(requestCode, resultCode, data);
-            } else {
-                super.onActivityResult(requestCode, resultCode, data);
             }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data);
         }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private boolean sending;
