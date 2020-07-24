@@ -9,9 +9,16 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.view.*
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
@@ -54,6 +61,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
     private var unbinder: Unbinder? = null
+    private lateinit var scanCodeObserver: ScanQRCodeLifecycleObserver
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         forceClosure = false
@@ -81,13 +90,17 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
             }
         }
+        scanCodeObserver = ScanQRCodeLifecycleObserver(requireActivity().activityResultRegistry, ActivityResultCallback { result ->
+            processQRCodeScanResult(result.resultCode, result.data)
+        })
+        lifecycle.addObserver(scanCodeObserver)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val activity = activity
-        if (savedInstanceState == null && activity != null && activity.intent.dataString != null && activity.intent.dataString == "SCAN_QR_CODE") {
-            ScannerHelper.startScanActivity(this)
+        if (savedInstanceState == null && activity?.intent?.dataString == "SCAN_QR_CODE") {
+            // Starting from "Scan QR Code" shortcut
+            scanCodeObserver.scan()
         }
     }
 
@@ -193,7 +206,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
                         .show()
             }
-            R.id.menu_transaction_scan_qr -> ScannerHelper.startScanActivity(this)
+            R.id.menu_transaction_scan_qr -> scanCodeObserver.scan()
         }
         return super.onOptionsItemSelected(item)
     }
@@ -265,8 +278,18 @@ class TransactionFragment : Fragment(), OnBackPressed {
         return view
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == ScannerHelper.SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK && data != null) {
+    @OnClick(R.id.transaction_edit_save)
+    fun saveTransactionClick() {
+        if (activity == null) return
+        viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess {
+            activity?.setResult(Activity.RESULT_OK, Intent().apply { putExtra("Changed", hasChanged) })
+            activity?.finish()
+            hasChanged = false
+        }?.subscribe()
+    }
+
+    private fun processQRCodeScanResult(resultCode: Int, data: Intent?) {
+        if (resultCode == Activity.RESULT_OK && data != null) {
             val format = data.getStringExtra("SCAN_RESULT_FORMAT")
             if (!StringUtils.isEmpty(format) && format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val scanResult = data.getStringExtra("SCAN_RESULT")
@@ -291,17 +314,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
             }
         }
-        super.onActivityResult(requestCode, resultCode, data)
-    }
-
-    @OnClick(R.id.transaction_edit_save)
-    fun saveTransactionClick() {
-        if (activity == null) return
-        viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess {
-            activity?.setResult(Activity.RESULT_OK, Intent().apply { putExtra("Changed", hasChanged) })
-            activity?.finish()
-            hasChanged = false
-        }?.subscribe()
     }
 
     private fun updateLocationMenuItems(ctx: Context?) {
@@ -424,5 +436,20 @@ ${item.name}"""
         }
 
         private const val LOCATION_PERMISSION_REQUEST = 1
+    }
+
+    class ScanQRCodeLifecycleObserver(private val registry: ActivityResultRegistry, private val callback: ActivityResultCallback<ActivityResult>)
+        : DefaultLifecycleObserver {
+        private lateinit var getContent: ActivityResultLauncher<Intent>
+
+        override fun onCreate(owner: LifecycleOwner) {
+            getContent = registry.register(this.javaClass.simpleName, owner, ActivityResultContracts.StartActivityForResult(), callback)
+        }
+
+        fun scan() {
+            val intent = Intent("com.google.zxing.client.android.SCAN")
+            intent.putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
+            getContent.launch(intent)
+        }
     }
 }
