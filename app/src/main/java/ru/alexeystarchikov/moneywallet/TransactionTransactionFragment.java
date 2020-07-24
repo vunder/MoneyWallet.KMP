@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
@@ -42,11 +41,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.ActivityResultRegistry;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 import androidx.core.app.ActivityCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 
 import butterknife.BindView;
@@ -68,19 +73,33 @@ import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-
 public class TransactionTransactionFragment extends TransactionFragmentBase {
 
     public static TransactionTransactionFragment newInstance() {
         return new TransactionTransactionFragment();
     }
 
-    private static final int CONTACTS_PERMISSION_REQUEST = 1;
     private Unbinder mUnbinder;
+    private LifecycleObserver observer;
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getActivity() != null) {
+            observer = new LifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    allow -> {
+                        if (allow)
+                            createContactsAdapter();
+                    }
+            );
+            getLifecycle().addObserver(observer);
+        }
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         viewModel.date().observe(getViewLifecycleOwner(), this::updateDateTime);
         viewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
@@ -138,16 +157,6 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                 mUseLocationSwitch.setVisibility(View.GONE);
             }
         }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == CONTACTS_PERMISSION_REQUEST) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                createContactsAdapter();
-            }
-        }
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     private void createContactsAdapter() {
@@ -281,11 +290,11 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
                                     new AlertDialog.Builder(getActivity())
                                             .setTitle(R.string.dialog_permissions_contacts_request_title)
                                             .setMessage(R.string.dialog_permissions_contacts_request_message)
-                                            .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestContactsPermission(getActivity()))
+                                            .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> observer.requestContactPermission())
                                             .setNegativeButton(R.string.dialog_permissions_deny, null)
                                             .show();
                                 } else {
-                                    requestContactsPermission(getActivity());
+                                    observer.requestContactPermission();
                                 }
                                 return;
                             }
@@ -609,7 +618,23 @@ public class TransactionTransactionFragment extends TransactionFragmentBase {
         }
     }
 
-    private void requestContactsPermission(Activity activity) {
-        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_CONTACTS}, CONTACTS_PERMISSION_REQUEST);
+    static class LifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Boolean> callback;
+        private ActivityResultLauncher<String> permissionsLauncher;
+
+        LifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Boolean> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            permissionsLauncher = registry.register(this.getClass().getSimpleName() + ".ContactsPermission", owner, new ActivityResultContracts.RequestPermission(), callback);
+        }
+
+        void requestContactPermission() {
+            permissionsLauncher.launch(Manifest.permission.READ_CONTACTS);
+        }
     }
 }
