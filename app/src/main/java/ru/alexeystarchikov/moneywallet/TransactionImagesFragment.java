@@ -321,7 +321,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                         inputStream.close();
                     }
                 } catch (IOException e) {
-                    CrashesHelper.logError(e, "TransactionImagesFragment.onActivityResult.from-stream");
+                    CrashesHelper.logError(e, "TransactionImagesFragment.processPictureIntent.from-stream");
                     rotation = 0;
                 }
                 if (bitmap != null) {

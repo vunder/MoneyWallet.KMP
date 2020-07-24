@@ -11,10 +11,17 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.ActivityResultRegistry;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreference;
@@ -55,14 +62,14 @@ import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
-    private static final int FILE_SELECT_CODE = 10;
-
     @Inject
     MoneyWalletDatabase mDatabase;
     @Inject
     OneDriveClientWrapper mWrapper;
+
     private Disposable mBackupDisposable;
     private Disposable mRestoreDisposable;
+    private ContentLifecycleObserver observer;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -70,6 +77,11 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
+            observer = new ContentLifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    this::restoreDatabaseFromUri
+            );
+            getLifecycle().addObserver(observer);
         }
 
         if (!mDatabase.getAccountDao().hasItems()) {
@@ -150,20 +162,21 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                         .show();
                 return true;
             case "button_database_restore":
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.setType("*/*");
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                try {
-                    activity.startActivityForResult(
-                            Intent.createChooser(intent, "Select database backup"),
-                            FILE_SELECT_CODE);
-                } catch (android.content.ActivityNotFoundException ex) {
-                    // Potentially direct the user to the Market with a Dialog
-                    Toast.makeText(activity,
-                            R.string.prefs_database_restore_install_file_manager,
-                            Toast.LENGTH_SHORT
-                    ).show();
-                }
+                observer.getContent();
+//                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+//                intent.setType("*/*");
+//                intent.addCategory(Intent.CATEGORY_OPENABLE);
+//                try {
+//                    activity.startActivityForResult(
+//                            Intent.createChooser(intent, "Select database backup"),
+//                            FILE_SELECT_CODE);
+//                } catch (android.content.ActivityNotFoundException ex) {
+//                    // Potentially direct the user to the Market with a Dialog
+//                    Toast.makeText(activity,
+//                            R.string.prefs_database_restore_install_file_manager,
+//                            Toast.LENGTH_SHORT
+//                    ).show();
+//                }
                 return true;
             case "button_database_shrink":
                 long oldLength = activity.getDatabasePath("moneywallet.sqlite").length();
@@ -205,16 +218,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 return true;
         }
         return super.onPreferenceTreeClick(preference);
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode == Activity.RESULT_OK) {
-            if (requestCode == FILE_SELECT_CODE) {
-                restoreDatabaseFromIntent(data);
-            }
-        }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -323,9 +326,8 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         startActivity(Intent.createChooser(shareIntent, getResources().getText(R.string.prefs_database_backup_select_target_title)));
     }
 
-    private void restoreDatabaseFromIntent(Intent data) {
+    private void restoreDatabaseFromUri(Uri uri) {
         // Get the Uri of the selected file
-        Uri uri = data.getData();
         if (uri != null && getActivity() != null) {
 //                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
 //                                mRestoreDisposable.dispose();
@@ -517,6 +519,26 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         if (preference != null) {
             preference.setEnabled(false);
             preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
+        }
+    }
+
+    static class ContentLifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Uri> callback;
+        private ActivityResultLauncher<String> launcher;
+
+        ContentLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Uri> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            launcher = registry.register(this.getClass().getSimpleName() + ".DBPrefsGetContent", owner, new ActivityResultContracts.GetContent(), callback);
+        }
+
+        void getContent() {
+            launcher.launch("*/*");
         }
     }
 }

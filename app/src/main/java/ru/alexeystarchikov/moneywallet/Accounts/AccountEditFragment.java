@@ -377,7 +377,7 @@ public class AccountEditFragment extends Fragment {
                         inputStream.close();
                     }
                 } catch (IOException e) {
-                    CrashesHelper.logError(e, "AccountEditFragment.onActivityResult.from-stream");
+                    CrashesHelper.logError(e, "AccountEditFragment.processPictureIntent.from-stream");
                     rotation = 0;
                 }
                 if (bitmap != null) {
