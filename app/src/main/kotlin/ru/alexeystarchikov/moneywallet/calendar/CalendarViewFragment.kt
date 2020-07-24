@@ -5,6 +5,7 @@ import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -15,6 +16,7 @@ import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
+import com.leinardi.android.speeddial.SpeedDialActionItem
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -23,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.Schedu
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.startScanActivity
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
@@ -63,6 +66,31 @@ class CalendarViewFragment : Fragment() {
             }
         })
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        binding.addButton.inflate(R.menu.menu_review_add_action)
+        binding.addButton.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+            if (!database.accountDao.hasItems()) {
+                if (context != null) {
+                    AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.transaction_create_title)
+                            .setMessage(R.string.transaction_cannot_create_without_accounts)
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                }
+                return@setOnActionSelectedListener false
+            }
+            when (actionItem.id) {
+                R.id.add_transaction -> {
+                    val transactionIntent = TransactionActivity.newIntent(context, binding.calendarView.firstSelectedDate.time, BigDecimal.ZERO, null)
+                    startActivity(transactionIntent)
+                }
+                R.id.add_scheduled_transaction -> {
+                    val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(context, binding.calendarView.firstSelectedDate.time)
+                    startActivity(scheduledTransactionIntent)
+                }
+                R.id.scan_qrcode -> startScanActivity(this)
+            }
+            false
+        }
         return binding.root
     }
 

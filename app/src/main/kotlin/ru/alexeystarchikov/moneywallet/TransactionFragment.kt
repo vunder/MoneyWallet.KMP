@@ -390,7 +390,7 @@ ${item.name}"""
         val ARG_ACCOUNT_ID = TransactionFragment::class.java.name + ".ACCOUNT_ID"
         private val ARG_RECEIPT_INFO = TransactionFragment::class.java.name + ".RECEIPT_INFO"
         private val ARG_EDIT_AND_EXECUTE = TransactionFragment::class.java.name + ".EDIT_AND_EXECUTE"
-        fun newInstance(transactionId: Int, isScheduled: Boolean, duplicate: Boolean, accountId: Int?, execute: Boolean): TransactionFragment {
+        fun newInstance(transactionId: Int, isScheduled: Boolean, duplicate: Boolean, accountId: Int?, execute: Boolean, date: Date?): TransactionFragment {
             val fragment = TransactionFragment()
             val args = Bundle()
             args.putInt(ARG_TRANSACTION_ID, transactionId)
@@ -400,6 +400,8 @@ ${item.name}"""
                 args.putInt(ARG_ACCOUNT_ID, accountId)
             }
             args.putBoolean(ARG_EDIT_AND_EXECUTE, execute)
+            if (date != null)
+                args.putSerializable(ARG_DATE, date)
             fragment.arguments = args
             return fragment
         }

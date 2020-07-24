@@ -8,6 +8,7 @@ import android.os.Bundle;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 public class TransactionActivity extends SingleFragmentActivity {
@@ -50,14 +51,24 @@ public class TransactionActivity extends SingleFragmentActivity {
         return intent;
     }
 
+    public static Intent newScheduledIntent(Context packageContext, Date date) {
+        return newScheduledIntent(packageContext, 0, false, date);
+    }
+
     public static Intent newScheduledIntent(Context packageContext, int scheduledTransactionId) {
         return newScheduledIntent(packageContext, scheduledTransactionId, false);
     }
 
     public static Intent newScheduledIntent(Context packageContext, int scheduledTransactionId, boolean duplicate) {
+        return newScheduledIntent(packageContext, scheduledTransactionId, duplicate, null);
+    }
+
+    public static Intent newScheduledIntent(Context packageContext, int scheduledTransactionId, boolean duplicate, @Nullable Date date) {
         Intent intent = new Intent(packageContext, TransactionActivity.class);
         intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId);
         intent.putExtra(EXTRA_DUPLICATE, duplicate);
+        if (date != null)
+            intent.putExtra(EXTRA_DATE, date);
         return intent;
     }
 
@@ -76,6 +87,7 @@ public class TransactionActivity extends SingleFragmentActivity {
         boolean isDuplicate = false;
         Integer accountId = null;
         boolean isExecute = false;
+        Date date = null;
         if (getIntent() != null && getIntent().getExtras() != null) {
             Bundle extras = getIntent().getExtras();
             if (extras.containsKey(EXTRA_DATE) && extras.containsKey(EXTRA_AMOUNT)) {
@@ -93,6 +105,8 @@ public class TransactionActivity extends SingleFragmentActivity {
                     accountId = extras.getInt(EXTRA_ACCOUNT_ID);
                 }
                 isExecute = extras.getBoolean(EXTRA_EDIT_AND_EXECUTE, false);
+                if (extras.containsKey(EXTRA_DATE))
+                    date = (Date) extras.getSerializable(EXTRA_DATE);
             }
         }
 
@@ -101,7 +115,8 @@ public class TransactionActivity extends SingleFragmentActivity {
                 isSchedule,
                 isDuplicate,
                 accountId,
-                isExecute
+                isExecute,
+                date
         );
     }
 }
