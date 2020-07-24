@@ -61,7 +61,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
     private var unbinder: Unbinder? = null
-    private lateinit var scanCodeObserver: ScanQRCodeLifecycleObserver
+    private lateinit var observer: LifecycleObserver
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,17 +90,27 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
             }
         }
-        scanCodeObserver = ScanQRCodeLifecycleObserver(requireActivity().activityResultRegistry, ActivityResultCallback { result ->
-            processQRCodeScanResult(result.resultCode, result.data)
-        })
-        lifecycle.addObserver(scanCodeObserver)
+        observer = LifecycleObserver(
+                requireActivity().activityResultRegistry,
+                ActivityResultCallback { result ->
+                    processQRCodeScanResult(result.resultCode, result.data)
+                },
+                ActivityResultCallback { allow ->
+                    if (allow) {
+                        val value = viewModel!!.canTrackLocation().value
+                        if (value == true) {
+                            lookupForLocation()
+                        }
+                    }
+                })
+        lifecycle.addObserver(observer)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (savedInstanceState == null && activity?.intent?.dataString == "SCAN_QR_CODE") {
             // Starting from "Scan QR Code" shortcut
-            scanCodeObserver.scan()
+            observer.scan()
         }
         viewModel!!.editMode().observe(viewLifecycleOwner, Observer { flag: Boolean ->
             activity?.setTitle(if (flag) R.string.transaction_edit_title else R.string.transaction_create_title)
@@ -113,16 +123,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 stopLocation()
             }
         })
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        if (requestCode == LOCATION_PERMISSION_REQUEST && permissions.firstOrNull() == Manifest.permission.ACCESS_FINE_LOCATION && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            val value = viewModel!!.canTrackLocation().value
-            if (value != null && value) {
-                lookupForLocation()
-            }
-        }
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     override fun onDestroyView() {
@@ -139,11 +139,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     AlertDialog.Builder(requireActivity())
                             .setTitle(R.string.dialog_permissions_location_request_title)
                             .setMessage(R.string.dialog_permissions_location_request_message)
-                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestLocationPermission(requireActivity()) }
+                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> observer.requestLocationPermission() }
                             .setNegativeButton(R.string.dialog_permissions_deny, null)
                             .show()
                 } else {
-                    requestLocationPermission(requireActivity())
+                    observer.requestLocationPermission()
                 }
                 return
             }
@@ -158,10 +158,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     private fun stopLocation() {
         locationObserver?.removeObserver(mLocationObserverOwner)
-    }
-
-    private fun requestLocationPermission(activity: Activity) {
-        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST)
     }
 
     private val mLocationObserverOwner: Observer<Location> = Observer { location -> viewModel?.location = location }
@@ -202,7 +198,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
                         .show()
             }
-            R.id.menu_transaction_scan_qr -> scanCodeObserver.scan()
+            R.id.menu_transaction_scan_qr -> observer.scan()
         }
         return super.onOptionsItemSelected(item)
     }
@@ -430,22 +426,29 @@ ${item.name}"""
             fragment.arguments = args
             return fragment
         }
-
-        private const val LOCATION_PERMISSION_REQUEST = 1
     }
 
-    class ScanQRCodeLifecycleObserver(private val registry: ActivityResultRegistry, private val callback: ActivityResultCallback<ActivityResult>)
+    class LifecycleObserver(
+            private val registry: ActivityResultRegistry,
+            private val scanCodeCallback: ActivityResultCallback<ActivityResult>,
+            private val locationPermissionsCallback: ActivityResultCallback<Boolean>)
         : DefaultLifecycleObserver {
-        private lateinit var getContent: ActivityResultLauncher<Intent>
+        private lateinit var scanLauncher: ActivityResultLauncher<Intent>
+        private lateinit var locationPermissionsLauncher: ActivityResultLauncher<String>
 
         override fun onCreate(owner: LifecycleOwner) {
-            getContent = registry.register(this.javaClass.simpleName, owner, ActivityResultContracts.StartActivityForResult(), callback)
+            scanLauncher = registry.register("${this.javaClass.simpleName}.ScanQRCode", owner, ActivityResultContracts.StartActivityForResult(), scanCodeCallback)
+            locationPermissionsLauncher = registry.register("${this.javaClass.simpleName}.cationPermission", owner, ActivityResultContracts.RequestPermission(), locationPermissionsCallback)
         }
 
         fun scan() {
             val intent = Intent("com.google.zxing.client.android.SCAN")
             intent.putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
-            getContent.launch(intent)
+            scanLauncher.launch(intent)
+        }
+
+        fun requestLocationPermission() {
+            locationPermissionsLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 }
