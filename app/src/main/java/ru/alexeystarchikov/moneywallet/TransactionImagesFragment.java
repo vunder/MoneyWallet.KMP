@@ -11,6 +11,11 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.ActivityResultRegistry;
+import androidx.activity.result.contract.ActivityResultContract;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.ActionBar;
 import androidx.exifinterface.media.ExifInterface;
 
@@ -37,6 +42,8 @@ import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionTracker;
@@ -74,8 +81,6 @@ import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class TransactionImagesFragment extends Fragment implements OnBackPressed {
-    private static final int PERMISSIONS_REQUEST = 1;
-    private static final int IMAGE_REQUEST = 2;
     private static final int IMAGE_MAX_SIZE = 1024 * 1024;//1Mb
     private static final int IMAGE_RECOMMENDED_SIZE = 200 * 1024;//200Kb
 
@@ -95,6 +100,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
     private Menu menu;
+    private LifecycleObserver observer;
+    private PictureLifecycleObserver pictureObserver;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -108,14 +115,20 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             } else {
                 viewModel = new ViewModelProvider(activity).get(TransactionEditViewModel.class);
             }
+            observer = new LifecycleObserver(
+                    activity.getActivityResultRegistry(),
+                    allow -> {
+                        if (allow)
+                            pictureObserver.requestPicture();
+                    }
+            );
+            getLifecycle().addObserver(observer);
+            pictureObserver = new PictureLifecycleObserver(
+                    activity.getActivityResultRegistry(),
+                    this::processPictureIntent
+            );
+            getLifecycle().addObserver(pictureObserver);
         }
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
-        viewModel.images().observe(getViewLifecycleOwner(), adapter::setItems);
     }
 
     @Nullable
@@ -218,6 +231,13 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        viewModel.images().observe(getViewLifecycleOwner(), adapter::setItems);
+    }
+
+    @Override
     public void onDestroyView() {
         unbinder.unbind();
         super.onDestroyView();
@@ -257,61 +277,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == PERMISSIONS_REQUEST) {
-            boolean granted = false;
-            for (int res : grantResults) {
-                granted = granted || res == PackageManager.PERMISSION_GRANTED;
-            }
-            if (grantResults.length > 0 && granted) {
-                doSelectImage();
-            }
-        } else {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        }
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == IMAGE_REQUEST && resultCode == Activity.RESULT_OK) {
-            Bundle extras = data.getExtras();
-            if (extras != null && extras.containsKey("data")) {
-                Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
-                if (selectedImage != null) {
-                    addBitmap(selectedImage, 0);
-                }
-            } else if (getContext() != null) {
-                Uri uri = data.getData();
-                if (uri != null) {
-                    Bitmap bitmap = null;
-                    int rotation = 0;
-                    try {
-                        InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
-                        if (inputStream != null) {
-                            bitmap = BitmapFactory.decodeStream(inputStream);
-                            inputStream.close();
-                        }
-                        inputStream = getContext().getContentResolver().openInputStream(uri);
-                        if (inputStream != null) {
-                            ExifInterface exif = new ExifInterface(inputStream);
-                            int exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
-                            rotation = exifToDegrees(exifRotation);
-                            inputStream.close();
-                        }
-                    } catch (IOException e) {
-                        CrashesHelper.logError(e, "TransactionImagesFragment.onActivityResult.from-stream");
-                        rotation = 0;
-                    }
-                    if (bitmap != null) {
-                        addBitmap(bitmap, rotation);
-                    }
-                }
-            }
-        }
-        super.onActivityResult(requestCode, resultCode, data);
-    }
-
-    @Override
     public boolean onBackPressed() {
         if (selectionMode) {
             int[] positions = new int[tracker.getSelection().size()];
@@ -328,6 +293,42 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             return false;
         }
         return true;
+    }
+
+    private void processPictureIntent(Intent data) {
+        Bundle extras = data.getExtras();
+        if (extras != null && extras.containsKey("data")) {
+            Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
+            if (selectedImage != null) {
+                addBitmap(selectedImage, 0);
+            }
+        } else if (getContext() != null) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                Bitmap bitmap = null;
+                int rotation = 0;
+                try {
+                    InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                    if (inputStream != null) {
+                        bitmap = BitmapFactory.decodeStream(inputStream);
+                        inputStream.close();
+                    }
+                    inputStream = getContext().getContentResolver().openInputStream(uri);
+                    if (inputStream != null) {
+                        ExifInterface exif = new ExifInterface(inputStream);
+                        int exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                        rotation = exifToDegrees(exifRotation);
+                        inputStream.close();
+                    }
+                } catch (IOException e) {
+                    CrashesHelper.logError(e, "TransactionImagesFragment.onActivityResult.from-stream");
+                    rotation = 0;
+                }
+                if (bitmap != null) {
+                    addBitmap(bitmap, rotation);
+                }
+            }
+        }
     }
 
     private void updateSelectionMode() {
@@ -359,54 +360,9 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         if (!hasCamera || !hasStorage) {
             ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
             ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
-            ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+            observer.requestPermissions();
         } else {
-            doSelectImage();
-        }
-    }
-
-    private void doSelectImage() {
-        Activity activity = getActivity();
-        if (activity == null) {
-            return;
-        }
-
-        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-
-        List<Intent> intentList = new ArrayList<>();
-
-        Intent pickIntent = new Intent(Intent.ACTION_PICK,
-                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-
-        if (hasStorage && hasCamera) {
-            addIntentsToList(activity, intentList, pickIntent);
-            addIntentsToList(activity, intentList, takePhotoIntent);
-
-            Intent chooserIntent = Intent.createChooser(
-                    takePhotoIntent,
-                    getString(R.string.account_edit_pick_image));
-
-            chooserIntent.putExtra(
-                    Intent.EXTRA_INITIAL_INTENTS,
-                    intentList.toArray(new Parcelable[]{}));
-
-            activity.startActivityForResult(chooserIntent, IMAGE_REQUEST);
-        } else if (hasStorage) {
-            activity.startActivityForResult(pickIntent, IMAGE_REQUEST);
-        } else {
-            activity.startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
-        }
-    }
-
-    private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
-        List<ResolveInfo> resInfo = context.getPackageManager().queryIntentActivities(intent, 0);
-        for (ResolveInfo resolveInfo : resInfo) {
-            String packageName = resolveInfo.activityInfo.packageName;
-            Intent targetedIntent = new Intent(intent);
-            targetedIntent.setPackage(packageName);
-            list.add(targetedIntent);
+            pictureObserver.requestPicture();
         }
     }
 
@@ -488,7 +444,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             os.write(transactionImage.getImage(), 0, transactionImage.getImage().length);
             os.close();
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>(){{
+            Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "TransactionImagesFragment.viewImage");
                 put("filename", filename);
                 put("imagesFolder", imagesFolder.getPath());
@@ -652,6 +608,100 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 CrashesHelper.logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray");
             }
             return bytes;
+        }
+    }
+
+    static class LifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Boolean> callback;
+        private ActivityResultLauncher<String[]> permissionsLauncher;
+
+        LifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Boolean> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            permissionsLauncher = registry.register(
+                    this.getClass().getSimpleName() + ".TransactionImagesPermissions",
+                    owner,
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    map -> callback.onActivityResult(map.containsValue(true))
+            );
+        }
+
+        void requestPermissions() {
+            permissionsLauncher.launch(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE});
+        }
+    }
+
+    static class PictureContract extends ActivityResultContract<Void, Intent> {
+        @NonNull
+        @Override
+        public Intent createIntent(@NonNull Context context, Void input) {
+            boolean hasCamera = ActivityCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+            boolean hasStorage = ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+
+            List<Intent> intentList = new ArrayList<>();
+
+            Intent pickIntent = new Intent(Intent.ACTION_PICK,
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+            Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+            if (hasStorage && hasCamera) {
+                addIntentsToList(context, intentList, pickIntent);
+                addIntentsToList(context, intentList, takePhotoIntent);
+
+                Intent chooserIntent = Intent.createChooser(
+                        takePhotoIntent,
+                        context.getString(R.string.account_edit_pick_image));
+
+                chooserIntent.putExtra(
+                        Intent.EXTRA_INITIAL_INTENTS,
+                        intentList.toArray(new Parcelable[]{}));
+
+                return chooserIntent;
+            } else if (hasStorage) {
+                return pickIntent;
+            } else {
+                return takePhotoIntent;
+            }
+        }
+
+        @Override
+        public Intent parseResult(int resultCode, @Nullable Intent intent) {
+            return resultCode == Activity.RESULT_OK ? intent : null;
+        }
+
+        private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
+            List<ResolveInfo> resInfo = context.getPackageManager().queryIntentActivities(intent, 0);
+            for (ResolveInfo resolveInfo : resInfo) {
+                String packageName = resolveInfo.activityInfo.packageName;
+                Intent targetedIntent = new Intent(intent);
+                targetedIntent.setPackage(packageName);
+                list.add(targetedIntent);
+            }
+        }
+    }
+
+    static class PictureLifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Intent> callback;
+        private ActivityResultLauncher<Void> launcher;
+
+        PictureLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Intent> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            launcher = registry.register(this.getClass().getSimpleName() + ".TransactionImagesPicture", owner, new PictureContract(), callback);
+        }
+
+        void requestPicture() {
+            launcher.launch(null);
         }
     }
 }

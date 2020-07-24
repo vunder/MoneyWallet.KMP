@@ -12,6 +12,11 @@ import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.ActivityResultRegistry;
+import androidx.activity.result.contract.ActivityResultContract;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 
 import android.os.Parcelable;
@@ -48,6 +53,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 
 import butterknife.BindView;
@@ -119,6 +126,8 @@ public class AccountEditFragment extends Fragment {
     private CompositeDisposable mDisposable = new CompositeDisposable();
     private AccountEditViewModel viewModel;
     private List<Currency> currencies;
+    private LifecycleObserver observer;
+    private PictureLifecycleObserver pictureObserver;
 
     private AccountEditFragment() {
         // Required empty public constructor
@@ -132,6 +141,19 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(AccountEditViewModel.class);
+            observer = new LifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    allow -> {
+                        if (allow)
+                            pictureObserver.requestPicture();
+                    }
+            );
+            getLifecycle().addObserver(observer);
+            pictureObserver = new PictureLifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    this::processPictureIntent
+            );
+            getLifecycle().addObserver(pictureObserver);
         }
 
         int accountId = getArguments() != null ? getArguments().getInt(ARG_ACCOUNT_ID, 0) : 0;
@@ -182,8 +204,8 @@ public class AccountEditFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         viewModel.editMode().observe(getViewLifecycleOwner(), editMode -> {
             mAmountButton.setVisibility(editMode ? View.GONE : View.VISIBLE);
@@ -250,9 +272,6 @@ public class AccountEditFragment extends Fragment {
         mDisposable.dispose();
     }
 
-    private static final int PERMISSIONS_REQUEST = 1;
-    private static final int IMAGE_REQUEST = 2;
-
     @OnClick(R.id.image)
     void selectImage() {
         Activity activity = getActivity();
@@ -267,74 +286,20 @@ public class AccountEditFragment extends Fragment {
                 new AlertDialog.Builder(activity)
                         .setTitle(R.string.dialog_permissions_image_select_request_title)
                         .setMessage(R.string.dialog_permissions_image_select_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestPermissions(getActivity()))
+                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> observer.requestPermissions())
                         .setNegativeButton(R.string.dialog_permissions_deny, null)
                         .show();
             } else {
-                requestPermissions(activity);
+                observer.requestPermissions();
             }
         } else {
-            doSelectImage();
+            pictureObserver.requestPicture();
         }
     }
 
     @OnClick(R.id.clear_image_button)
     void clearImage() {
         viewModel.setImage(null);
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == PERMISSIONS_REQUEST) {
-            boolean granted = false;
-            for (int res : grantResults) {
-                granted = granted || res == PackageManager.PERMISSION_GRANTED;
-            }
-            if (grantResults.length > 0 && granted) {
-                doSelectImage();
-            }
-        }
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == IMAGE_REQUEST && resultCode == Activity.RESULT_OK) {
-            Bundle extras = data.getExtras();
-            if (extras != null && extras.containsKey("data")) {
-                Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
-                if (selectedImage != null) {
-                    setAccountBitmap(selectedImage, 0);
-                }
-            } else if (getContext() != null) {
-                Uri uri = data.getData();
-                if (uri != null) {
-                    Bitmap bitmap = null;
-                    int rotation = 0;
-                    try {
-                        InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
-                        if (inputStream != null) {
-                            bitmap = BitmapFactory.decodeStream(inputStream);
-                            inputStream.close();
-                        }
-                        inputStream = getContext().getContentResolver().openInputStream(uri);
-                        if (inputStream != null) {
-                            ExifInterface exif = new ExifInterface(inputStream);
-                            int exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
-                            rotation = exifToDegrees(exifRotation);
-                            inputStream.close();
-                        }
-                    } catch (IOException e) {
-                        CrashesHelper.logError(e, "AccountEditFragment.onActivityResult.from-stream");
-                        rotation = 0;
-                    }
-                    if (bitmap != null) {
-                        setAccountBitmap(bitmap, rotation);
-                    }
-                }
-            }
-        }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @OnCheckedChanged(R.id.account_edit_status)
@@ -386,6 +351,42 @@ public class AccountEditFragment extends Fragment {
         }
     }
 
+    private void processPictureIntent(Intent data) {
+        Bundle extras = data.getExtras();
+        if (extras != null && extras.containsKey("data")) {
+            Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
+            if (selectedImage != null) {
+                setAccountBitmap(selectedImage, 0);
+            }
+        } else if (getContext() != null) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                Bitmap bitmap = null;
+                int rotation = 0;
+                try {
+                    InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                    if (inputStream != null) {
+                        bitmap = BitmapFactory.decodeStream(inputStream);
+                        inputStream.close();
+                    }
+                    inputStream = getContext().getContentResolver().openInputStream(uri);
+                    if (inputStream != null) {
+                        ExifInterface exif = new ExifInterface(inputStream);
+                        int exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                        rotation = exifToDegrees(exifRotation);
+                        inputStream.close();
+                    }
+                } catch (IOException e) {
+                    CrashesHelper.logError(e, "AccountEditFragment.onActivityResult.from-stream");
+                    rotation = 0;
+                }
+                if (bitmap != null) {
+                    setAccountBitmap(bitmap, rotation);
+                }
+            }
+        }
+    }
+
     private int exifToDegrees(int exifOrientation) {
         if (exifOrientation == ExifInterface.ORIENTATION_ROTATE_90) {
             return 90;
@@ -395,51 +396,6 @@ public class AccountEditFragment extends Fragment {
             return 270;
         }
         return 0;
-    }
-
-    private void doSelectImage() {
-        Activity activity = getActivity();
-        if (activity == null) {
-            return;
-        }
-
-        boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-        boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-
-        List<Intent> intentList = new ArrayList<>();
-
-        Intent pickIntent = new Intent(Intent.ACTION_PICK,
-                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-
-        if (hasStorage && hasCamera) {
-            addIntentsToList(activity, intentList, pickIntent);
-            addIntentsToList(activity, intentList, takePhotoIntent);
-
-            Intent chooserIntent = Intent.createChooser(
-                    takePhotoIntent,
-                    getString(R.string.account_edit_pick_image));
-
-            chooserIntent.putExtra(
-                    Intent.EXTRA_INITIAL_INTENTS,
-                    intentList.toArray(new Parcelable[]{}));
-
-            getActivity().startActivityForResult(chooserIntent, IMAGE_REQUEST);
-        } else if (hasStorage) {
-            getActivity().startActivityForResult(pickIntent, IMAGE_REQUEST);
-        } else {
-            getActivity().startActivityForResult(takePhotoIntent, IMAGE_REQUEST);
-        }
-    }
-
-    private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
-        List<ResolveInfo> resInfo = context.getPackageManager().queryIntentActivities(intent, 0);
-        for (ResolveInfo resolveInfo : resInfo) {
-            String packageName = resolveInfo.activityInfo.packageName;
-            Intent targetedIntent = new Intent(intent);
-            targetedIntent.setPackage(packageName);
-            list.add(targetedIntent);
-        }
     }
 
     private Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight, int rotation) {
@@ -551,7 +507,97 @@ public class AccountEditFragment extends Fragment {
 
     }
 
-    private void requestPermissions(Activity activity) {
-        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE}, PERMISSIONS_REQUEST);
+    static class LifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Boolean> callback;
+        private ActivityResultLauncher<String[]> permissionsLauncher;
+
+        LifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Boolean> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            permissionsLauncher = registry.register(
+                    this.getClass().getSimpleName() + ".AccountEditPermissions",
+                    owner,
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    map -> callback.onActivityResult(map.containsValue(true))
+            );
+        }
+
+        void requestPermissions() {
+            permissionsLauncher.launch(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE});
+        }
+    }
+
+    static class PictureContract extends ActivityResultContract<Void, Intent> {
+        @NonNull
+        @Override
+        public Intent createIntent(@NonNull Context context, Void input) {
+            boolean hasCamera = ActivityCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+            boolean hasStorage = ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+
+            List<Intent> intentList = new ArrayList<>();
+
+            Intent pickIntent = new Intent(Intent.ACTION_PICK,
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+            Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+            if (hasStorage && hasCamera) {
+                addIntentsToList(context, intentList, pickIntent);
+                addIntentsToList(context, intentList, takePhotoIntent);
+
+                Intent chooserIntent = Intent.createChooser(
+                        takePhotoIntent,
+                        context.getString(R.string.account_edit_pick_image));
+
+                chooserIntent.putExtra(
+                        Intent.EXTRA_INITIAL_INTENTS,
+                        intentList.toArray(new Parcelable[]{}));
+
+                return chooserIntent;
+            } else if (hasStorage) {
+                return pickIntent;
+            } else {
+                return takePhotoIntent;
+            }
+        }
+
+        @Override
+        public Intent parseResult(int resultCode, @Nullable Intent intent) {
+            return resultCode == Activity.RESULT_OK ? intent : null;
+        }
+
+        private void addIntentsToList(Context context, List<Intent> list, Intent intent) {
+            List<ResolveInfo> resInfo = context.getPackageManager().queryIntentActivities(intent, 0);
+            for (ResolveInfo resolveInfo : resInfo) {
+                String packageName = resolveInfo.activityInfo.packageName;
+                Intent targetedIntent = new Intent(intent);
+                targetedIntent.setPackage(packageName);
+                list.add(targetedIntent);
+            }
+        }
+    }
+
+    static class PictureLifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Intent> callback;
+        private ActivityResultLauncher<Void> launcher;
+
+        PictureLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Intent> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            launcher = registry.register(this.getClass().getSimpleName() + ".AccountEditPicture", owner, new PictureContract(), callback);
+        }
+
+        void requestPicture() {
+            launcher.launch(null);
+        }
     }
 }
