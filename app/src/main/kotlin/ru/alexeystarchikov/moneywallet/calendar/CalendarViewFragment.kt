@@ -57,8 +57,7 @@ class CalendarViewFragment : Fragment() {
         (requireActivity().application as App).appComponent.inject(this)
         observer = LifecycleObserver(requireActivity().activityResultRegistry, ActivityResultCallback { changed ->
             if (changed)
-                refreshEvents()
-                showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+                refreshCalendar()
         })
         lifecycle.addObserver(observer)
     }
@@ -109,6 +108,10 @@ class CalendarViewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        refreshCalendar()
+    }
+
+    private fun refreshCalendar() {
         refreshEvents()
         showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
     }
