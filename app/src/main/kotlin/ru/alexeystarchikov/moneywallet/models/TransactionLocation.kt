@@ -34,7 +34,7 @@ data class TransactionLocation(
         var altitudeAccuracy: Double? = null,
 
         @ColumnInfo(name = "Source", defaultValue = "0")
-        var locationSource: LocationSourceEnum = LocationSourceEnum.None
+        var locationSource: LocationSourceEnum? = LocationSourceEnum.None
 ) : Parcelable {
     fun assignData(source: TransactionLocation) {
         latitude = source.latitude

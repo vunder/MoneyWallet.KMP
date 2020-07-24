@@ -78,8 +78,10 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
 
     static synchronized MoneyWalletDatabaseInternal createInstance(Context context, String databaseName) {
         return Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, databaseName)
-                .addMigrations(Migration_1_2.MIGRATION)
-                .addMigrations(Migration_2_3.MIGRATION)
+                .addMigrations(
+                        Migration_1_2.MIGRATION,
+                        Migration_2_3.MIGRATION
+                )
 //                .fallbackToDestructiveMigrationOnDowngrade()
                 .addCallback(new Callback() {
                     @Override

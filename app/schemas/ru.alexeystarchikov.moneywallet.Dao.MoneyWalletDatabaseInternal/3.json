@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "a85c2c06dea5346c99ddbf87a372bb91",
+    "identityHash": "78f54aa53c2e923a15fd01b0499b4046",
     "entities": [
       {
         "tableName": "Account",
@@ -1436,7 +1436,7 @@
             "fieldPath": "locationSource",
             "columnName": "Source",
             "affinity": "INTEGER",
-            "notNull": true,
+            "notNull": false,
             "defaultValue": "0"
           }
         ],
