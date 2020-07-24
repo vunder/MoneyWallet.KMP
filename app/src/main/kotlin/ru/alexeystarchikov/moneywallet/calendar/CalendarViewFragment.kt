@@ -17,12 +17,14 @@ import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -115,7 +117,7 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun showTransactionsForDay(selectedDate: Date) {
-        ((binding.recyclerView.adapter as? MergeAdapter)?.adapters?.get(0) as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
+        ((binding.recyclerView.adapter as? MergeAdapter)?.adapters?.firstOrNull() as? TransactionAdapter)?.mTransactionsList?.removeObservers(viewLifecycleOwner)
 
         val scheduleAdapter = ScheduledTransactionAdapter(requireContext(), database)
         scheduleAdapter.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
@@ -125,7 +127,10 @@ class CalendarViewFragment : Fragment() {
                 requireContext(),
                 database,
                 database.transactionDao.getTransactions(query),
-                null,
+                OnIdClickListener { id: Long ->
+                    val transactionIntent = TransactionActivity.newIntent(context, id.toInt())
+                    startActivity(transactionIntent)
+                },
                 null
         )
         transactionAdapter.mTransactionsList.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
