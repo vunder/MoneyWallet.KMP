@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import java.text.SimpleDateFormat;
 import java.util.Dictionary;
 import java.util.Locale;
 
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
@@ -29,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;
 
-public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnCreateContextMenuListener {
+public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implements View.OnCreateContextMenuListener {
     private ScheduledTransaction mTransaction;
     private TextView mYearTextView;
     private TextView mDateTextView;
@@ -41,7 +43,7 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
     private TextView mProjectTextView;
     private TextView mMemoTextView;
 
-    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean addMargins) {
+    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean addMargins, @Nullable OnIdClickListener clickListener) {
         super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
         if (addMargins) {
@@ -56,8 +58,11 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
             lp.setMarginEnd(px);
         }
 
+        if (clickListener != null) {
+            itemView.setOnClickListener(v -> clickListener.onClick(mTransaction.getId()));
+        }
+
         if (addMargins) {
-            itemView.setOnClickListener(this);
             itemView.setOnCreateContextMenuListener(this);
         }
         mIconTextView = itemView.findViewById(R.id.schedule_icon);
@@ -133,12 +138,6 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
         } else {
             mMemoTextView.setVisibility(View.GONE);
         }
-    }
-
-    @Override
-    public void onClick(View view) {
-        Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(itemView.getContext(), mTransaction.getId());
-        itemView.getContext().startActivity(scheduledTransactionIntent);
     }
 
     @Override

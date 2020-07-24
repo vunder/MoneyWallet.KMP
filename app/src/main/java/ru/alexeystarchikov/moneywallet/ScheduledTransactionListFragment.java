@@ -141,7 +141,13 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (getContext() == null)
             return;
 
-        mAdapter = new ScheduledTransactionAdapter(getContext(), mDatabase);
+        mAdapter = new ScheduledTransactionAdapter(
+                getContext(),
+                mDatabase,
+                id -> {
+                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), (int) id);
+                    startActivity(scheduledTransactionIntent);
+                });
         StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
