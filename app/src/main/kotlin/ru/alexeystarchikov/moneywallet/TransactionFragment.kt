@@ -102,10 +102,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
             // Starting from "Scan QR Code" shortcut
             scanCodeObserver.scan()
         }
-    }
-
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
         viewModel!!.editMode().observe(viewLifecycleOwner, Observer { flag: Boolean ->
             activity?.setTitle(if (flag) R.string.transaction_edit_title else R.string.transaction_create_title)
         })
