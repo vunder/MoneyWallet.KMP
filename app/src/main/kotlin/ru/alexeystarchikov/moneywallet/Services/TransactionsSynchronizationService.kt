@@ -526,7 +526,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
             val allTags = mDatabase.tagDao.allTags
             for (tag in model.Tags!!) {
                 if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
-                mDatabase.tagDao.addTag(transaction.otherTransactionId, tag)
+                mDatabase.tagDao.addTag(transaction.otherTransactionId!!, tag)
             }
         }
         updateAccount(mDatabase.accountDao, accountToUpdate)
@@ -583,7 +583,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                         if (project == null) {
                             project = Project(parts[i], null)
                             project.parentId = parentId
-                            val fullNameParts = Arrays.copyOfRange(parts, 0, i + 1)
+                            val fullNameParts = parts.copyOfRange(0, i + 1)
                             project.fullName = TextUtils.join(":", fullNameParts)
                             parentId = mDatabase.projectDao.add(project).toInt()
                         } else {
@@ -603,7 +603,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
             for (i in parts.indices) {
                 category = if (parentId != null) mDatabase.categoryDao.find(parts[i], parentId) else mDatabase.categoryDao.find(parts[i])
                 if (category == null) {
-                    category = Category(parts[i], oldTransaction.amount.compareTo(BigDecimal.ZERO) > 0)
+                    category = Category(parts[i], oldTransaction.amount > BigDecimal.ZERO)
                     category.parentId = parentId
                     val name = java.lang.StringBuilder(parts[0])
                     for (j in 1 until i) {
@@ -646,11 +646,11 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
             }
         } else if (oldModel.OtherTransaction != null && oldTransaction.otherTransactionId != null) {
             //Have to remove paired transaction from transfer
-            val oldOtherTransaction = mDatabase.transactionDao[oldTransaction.otherTransactionId]
+            val oldOtherTransaction = mDatabase.transactionDao[oldTransaction.otherTransactionId!!]
             accountToUpdate.add(oldOtherTransaction.accountId)
-            mDatabase.transactionDao.removeLocation(oldTransaction.otherTransactionId)
-            mDatabase.transactionDao.removeSplits(oldTransaction.otherTransactionId)
-            mDatabase.transactionDao.removeTransaction(oldTransaction.otherTransactionId)
+            mDatabase.transactionDao.removeLocation(oldTransaction.otherTransactionId!!)
+            mDatabase.transactionDao.removeSplits(oldTransaction.otherTransactionId!!)
+            mDatabase.transactionDao.removeTransaction(oldTransaction.otherTransactionId!!)
             oldTransaction.otherTransactionId = null
         }
         mDatabase.transactionDao.update(oldTransaction)
@@ -800,11 +800,11 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
         }
         if (newModel.OtherTransaction != null && oldTransaction.otherTransactionId != null) {
             //Tags
-            currentTags = mDatabase.tagDao.getTags(oldTransaction.otherTransactionId)
+            currentTags = mDatabase.tagDao.getTags(oldTransaction.otherTransactionId!!)
             //Removing tags
             for (tag in currentTags) {
                 if (newModel.OtherTransaction!!.Tags == null || !newModel.OtherTransaction!!.Tags!!.contains(tag)) {
-                    mDatabase.tagDao.removeTag(oldTransaction.otherTransactionId, tag)
+                    mDatabase.tagDao.removeTag(oldTransaction.otherTransactionId!!, tag)
                 }
                 if (mDatabase.tagDao.tagIsNotUsing(tag)) {
                     mDatabase.tagDao.removeTag(tag)
@@ -816,7 +816,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                 for (tag in newModel.OtherTransaction!!.Tags!!) {
                     if (!currentTags.contains(tag)) {
                         if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
-                        mDatabase.tagDao.addTag(oldTransaction.otherTransactionId, tag)
+                        mDatabase.tagDao.addTag(oldTransaction.otherTransactionId!!, tag)
                     }
                 }
             }
@@ -866,7 +866,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
         fun saveToCache(context: Context, oldModel: TransactionModel?, newModel: TransactionModel?) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             val sender = preferences.getString("sync_device_name", "")
-            for (subscriber in TransactionsSynchronizationService.getSubscribers(preferences)) {
+            for (subscriber in getSubscribers(preferences)) {
                 if (StringUtils.isEmpty(subscriber)) continue
                 try {
                     val bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber)

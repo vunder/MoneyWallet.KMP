@@ -323,8 +323,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
         public void bind(ReceiverWithLocation receiver, double latitude, double longitude) {
             this.receiver = receiver;
-            nameTextView.setText(this.receiver.name);
-            double d = getDistance(receiver.latitude, receiver.longitude, latitude, longitude);
+            nameTextView.setText(this.receiver.getName());
+            double d = getDistance(receiver.getLatitude(), receiver.getLongitude(), latitude, longitude);
             if (d < KILOMETER_DISTANCE) {
                 distanceTextView.setText(getString(R.string.receiver_distance_meters, (int) d));
             } else {
@@ -335,9 +335,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         @Override
         public void onClick(View view) {
             Receiver r = new Receiver();
-            r.setId(receiver.id);
-            r.setName(receiver.name);
-            r.setDescription(receiver.description);
+            r.setId(receiver.getId());
+            r.setName(receiver.getName());
+            r.setDescription(receiver.getDescription());
             setSelectedReceiver(r);
         }
 
@@ -413,13 +413,13 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return oldList.get(oldItemPosition).id == newList.get(newItemPosition).id;
+                return oldList.get(oldItemPosition).getId() == newList.get(newItemPosition).getId();
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                return oldList.get(oldItemPosition).name
-                        .equals(newList.get(newItemPosition).name);
+                return oldList.get(oldItemPosition).getName()
+                        .equals(newList.get(newItemPosition).getName());
             }
 
             @Nullable

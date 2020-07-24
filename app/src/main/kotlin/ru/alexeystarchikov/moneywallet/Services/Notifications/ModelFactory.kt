@@ -6,7 +6,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import java.util.*
 
 object ModelFactory {
     @JvmStatic
@@ -17,7 +16,7 @@ object ModelFactory {
             notification.Transaction = toNotificationModel(transaction, db)
             if (transaction.otherTransactionId != null) {
                 notification.OtherTransaction = toNotificationModel(
-                        db.transactionDao[transaction.otherTransactionId],
+                        db.transactionDao[transaction.otherTransactionId!!],
                         db
                 )
             }
@@ -49,7 +48,7 @@ object ModelFactory {
         model.Contact = transaction.contact
         model.Location = db.transactionDao.getLocation(transaction.id)
         val splits = db.transactionDao.getSplits(transaction.id)
-        if (splits != null && !splits.isEmpty()) {
+        if (splits?.isNotEmpty() == true) {
             model.Splits = mutableListOf()
             for (split in splits) {
                 model.Splits!!.add(toNotificationModel(split, db))

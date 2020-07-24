@@ -29,7 +29,7 @@ class LocationModel(
                 model.Altitude = java.lang.Double.toString(location.altitude!!)
             }
             if (location.altitudeAccuracy != null) {
-                model.AltitudeAccuracy = java.lang.Double.toString(location.altitudeAccuracy)
+                model.AltitudeAccuracy = java.lang.Double.toString(location.altitudeAccuracy!!)
             }
             model.Source = location.locationSource.toString()
             return model
