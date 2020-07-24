@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Accounts;
 import android.animation.Animator;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
@@ -22,6 +23,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.ActivityResultRegistry;
+import androidx.activity.result.contract.ActivityResultContract;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,6 +34,8 @@ import androidx.appcompat.widget.SearchView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.selection.ItemDetailsLookup;
@@ -91,7 +98,6 @@ import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
 public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
-    private static final int TRANSACTION_EDIT_CODE = 1;
 
     @Inject
     MoneyWalletDatabase mDatabase;
@@ -114,6 +120,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
     private boolean searchActive = false;
+    private LifecycleObserver observer;
 
     public AccountDetailsFragment() {
         // Required empty public constructor
@@ -140,6 +147,14 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             } else {
                 getActivity().onBackPressed();
             }
+            observer = new LifecycleObserver(
+                    getActivity().getActivityResultRegistry(),
+                    changed -> {
+                        if (changed)
+                            adapter.clearBalance();
+                    }
+            );
+            getLifecycle().addObserver(observer);
         }
 
         Activity activity = getActivity();
@@ -195,8 +210,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
@@ -226,14 +241,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             compositeDisposable.dispose();
         }
         super.onDestroy();
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (requestCode == TRANSACTION_EDIT_CODE) {
-            adapter.clearBalance();
-        }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @OnClick(R.id.account_details_new_transaction)
@@ -382,7 +389,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         adapter = new TransactionAdapter(getContext(), mDatabase, searchText, filter,
                 id -> {
                     if (!selectionMode) {
-                        editTransaction((int) id);
+                        observer.editTransaction((int) id);
                     }
                 },
                 id -> {
@@ -831,11 +838,6 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         return true;
     }
 
-    private void editTransaction(int id) {
-        Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
-        startActivity(transactionIntent);
-    }
-
     private int deleteTransaction(Transaction transaction) {
         TransactionDao transactionDao = mDatabase.getTransactionDao();
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
@@ -1067,5 +1069,38 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             amountText = mCurrency.amountToText(balance);
         }
         return amountText;
+    }
+
+    static class TransactionEditContract extends ActivityResultContract<Integer, Boolean> {
+        @NonNull
+        @Override
+        public Intent createIntent(@NonNull Context context, Integer input) {
+            return TransactionActivity.newIntent(context, input);
+        }
+
+        @Override
+        public Boolean parseResult(int resultCode, @Nullable Intent intent) {
+            return intent != null && intent.getBooleanExtra("Changed", false);
+        }
+    }
+
+    static class LifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Boolean> callback;
+        private ActivityResultLauncher<Integer> launcher;
+
+        LifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Boolean> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            launcher = registry.register(this.getClass().getSimpleName() + ".AccountDetailsTransactionEdit", owner, new TransactionEditContract(), callback);
+        }
+
+        void editTransaction(int id) {
+            launcher.launch(id);
+        }
     }
 }

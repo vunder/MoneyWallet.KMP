@@ -318,20 +318,6 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        //Passing activity result to fragment
-        FragmentManager fm = getSupportFragmentManager();
-        List<Fragment> fragments = fm.getFragments();
-        if (!fragments.isEmpty()) {
-            Fragment fragment = fragments.get(fragments.size() - 1);
-            if (fragment != null) {
-                fragment.onActivityResult(requestCode, resultCode, data);
-            }
-        }
-        super.onActivityResult(requestCode, resultCode, data);
-    }
-
     private boolean sending;
     private boolean receiving;
     private String syncTitle;
