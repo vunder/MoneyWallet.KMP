@@ -77,7 +77,7 @@ public class BudgetListFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             observer = new ScannerHelper.LifecycleObserver(
                     getActivity().getActivityResultRegistry(),
-                    result -> ScannerHelper.processScanResult(this, ScannerHelper.SCAN_QR_CODE_REQUEST, result.getResultCode(), result.getData())
+                    result -> ScannerHelper.processScanResult(getActivity(), result.getResultCode(), result.getData())
             );
             getLifecycle().addObserver(observer);
         }

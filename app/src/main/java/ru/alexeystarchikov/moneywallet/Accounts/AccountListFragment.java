@@ -101,7 +101,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
             observer = new ScannerHelper.LifecycleObserver(
                     activity.getActivityResultRegistry(),
-                    result -> ScannerHelper.processScanResult(this, ScannerHelper.SCAN_QR_CODE_REQUEST, result.getResultCode(), result.getData())
+                    result -> ScannerHelper.processScanResult(activity, result.getResultCode(), result.getData())
             );
             getLifecycle().addObserver(observer);
         }

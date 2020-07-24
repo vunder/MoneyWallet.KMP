@@ -10,7 +10,6 @@ import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.microsoft.appcenter.crashes.Crashes
@@ -99,26 +98,24 @@ fun String.parseReceipt(): ReceiptInfo {
 }
 
 object ScannerHelper {
-    const val SCAN_QR_CODE_REQUEST = 999
-
     @JvmStatic
-    fun processScanResult(fragment: Fragment, requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == SCAN_QR_CODE_REQUEST && resultCode == Activity.RESULT_OK) {
+    fun processScanResult(context: Context, resultCode: Int, data: Intent?) {
+        if (resultCode == Activity.RESULT_OK) {
             val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
             if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
                 if (!StringUtils.isEmpty(content)) {
                     val receipt = content!!.parseReceipt()
                     if (receipt.hasError()) {
-                        AlertDialog.Builder(fragment.requireContext())
+                        AlertDialog.Builder(context)
                                 .setTitle(R.string.qrcode_error)
-                                .setMessage(receipt.getError(fragment.requireContext()))
+                                .setMessage(receipt.getError(context))
                                 .setPositiveButton(R.string.dialog_ok, null)
                                 .show()
                     } else {
                         val sign = if (receipt.type == 1) -1 else 1
-                        val transactionIntent = TransactionActivity.newIntent(fragment.context, receipt.date, BigDecimal.valueOf(receipt.amount * sign), content)
-                        fragment.startActivity(transactionIntent)
+                        val transactionIntent = TransactionActivity.newIntent(context, receipt.date, BigDecimal.valueOf(receipt.amount * sign), content)
+                        context.startActivity(transactionIntent)
                     }
                 }
             }
