@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.models.Theme;
 public class AppThemeHelper {
     public static void changeTheme(AppCompatActivity activity) {
         String theme = PreferenceManager.getDefaultSharedPreferences(activity).getString(PreferencesHelper.APP_THEME, "Default");
-        switch (Theme.fromString(theme)) {
+        switch (Theme.Companion.fromString(theme)) {
             case Light:
                 activity.getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_NO);
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);

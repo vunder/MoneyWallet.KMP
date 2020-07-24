@@ -15,7 +15,7 @@ public class ScheduleTypeTypeConverter {
 
     @TypeConverter
     public static ScheduleType toEnum(int value) {
-        return ScheduleType.fromInt(value);
+        return ScheduleType.Companion.fromInt(value);
     }
 
 }

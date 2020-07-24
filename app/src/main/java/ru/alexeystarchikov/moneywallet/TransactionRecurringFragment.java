@@ -264,7 +264,7 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     void templateSelected(int pos) {
         //Shifting forward for 1 to match ScheduleType to position
         //ScheduleType starts from None value, but the list shows items from Once, which has value 1
-        ScheduleType scheduleType = ScheduleType.fromInt(pos + 1);
+        ScheduleType scheduleType = ScheduleType.Companion.fromInt(pos + 1);
         viewModel.setScheduleType(scheduleType);
     }
 
