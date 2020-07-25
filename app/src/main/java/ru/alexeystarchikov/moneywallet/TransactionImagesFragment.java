@@ -424,6 +424,9 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     }
 
     private void viewImage(TransactionImage transactionImage, Activity activity) {
+        if (transactionImage.getImage() == null)
+            return;
+
         String filename = transactionImage.getId() + ".jpg";
 
         File imagesFolder = new File(activity.getFilesDir().getPath() + "/images");
@@ -487,9 +490,11 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         }
 
         void bind(@NonNull TransactionImage image, boolean active) {
-            Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
-            iv.setImageBitmap(bitmap);
-            tv.setText(String.format(Locale.getDefault(), "Width=%s Height=%s", String.valueOf(bitmap.getWidth()), String.valueOf(bitmap.getHeight())));
+            if (image.getImage() != null) {
+                Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
+                iv.setImageBitmap(bitmap);
+                tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
+            }
             itemView.setActivated(active);
         }
     }
