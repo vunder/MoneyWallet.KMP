@@ -151,7 +151,10 @@ public class AccountEditFragment extends Fragment {
             getLifecycle().addObserver(observer);
             pictureObserver = new PictureLifecycleObserver(
                     getActivity().getActivityResultRegistry(),
-                    this::processPictureIntent
+                    data -> {
+                        if (data != null)
+                            processPictureIntent(data);
+                    }
             );
             getLifecycle().addObserver(pictureObserver);
         }
@@ -351,7 +354,7 @@ public class AccountEditFragment extends Fragment {
         }
     }
 
-    private void processPictureIntent(Intent data) {
+    private void processPictureIntent(@NonNull Intent data) {
         Bundle extras = data.getExtras();
         if (extras != null && extras.containsKey("data")) {
             Bitmap selectedImage = (Bitmap) data.getExtras().get("data");

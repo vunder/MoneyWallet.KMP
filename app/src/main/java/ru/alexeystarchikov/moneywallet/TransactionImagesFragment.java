@@ -125,7 +125,10 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             getLifecycle().addObserver(observer);
             pictureObserver = new PictureLifecycleObserver(
                     activity.getActivityResultRegistry(),
-                    this::processPictureIntent
+                    data -> {
+                        if (data != null)
+                            processPictureIntent(data);
+                    }
             );
             getLifecycle().addObserver(pictureObserver);
         }
@@ -295,7 +298,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         return true;
     }
 
-    private void processPictureIntent(Intent data) {
+    private void processPictureIntent(@NonNull Intent data) {
         Bundle extras = data.getExtras();
         if (extras != null && extras.containsKey("data")) {
             Bitmap selectedImage = (Bitmap) data.getExtras().get("data");
