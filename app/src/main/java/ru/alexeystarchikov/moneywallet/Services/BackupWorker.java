@@ -168,14 +168,20 @@ public class BackupWorker extends Worker {
         //Uploading data by SESSION_PART_SIZE
         int position = 0;
         int sendErrorCount = 0;
+        StringBuilder partsRequests = new StringBuilder();
         while (position < bytes.length) {
             int endPosition = Math.min(position + SESSION_PART_SIZE, bytes.length);
             byte[] part = Arrays.copyOfRange(bytes, position, endPosition);
+            String rangeHeader = "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.length;
+            partsRequests
+                .append("Content-Length=" + part.length + "; ")
+                .append("Content-Range=" + rangeHeader)
+                .append("\r\n");
             Request partRequest = new Request.Builder()
                     .url(uploadSession.uploadUrl)
                     .addHeader("Authorization", "bearer " + token.accessToken)
                     .addHeader("Content-Length", Integer.toString(part.length))
-                    .addHeader("Content-Range", "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.length)
+                    .addHeader("Content-Range", rangeHeader)
                     .put(RequestBody.create(MediaType.get("application/x-binary"), part))
                     .build();
             Response partResponse;
@@ -186,7 +192,7 @@ public class BackupWorker extends Worker {
                 if (sendErrorCount >= 4) {
                     errorNotification(R.string.notifications_backup_error_send_part_request_error);
                     Map<String, String> properties = new HashMap<>();
-                    properties.put("Source", "Send part exception");
+                    properties.put("Source", "Send part timeout exception");
                     properties.put("bytesTransferred", String.valueOf(e.bytesTransferred));
                     Crashes.trackError(e, properties, null);
                     notifyStatus(false, false);
@@ -201,7 +207,7 @@ public class BackupWorker extends Worker {
                     errorNotification(R.string.notifications_backup_error_send_part_request_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     Map<String, String> properties = new HashMap<>();
-                    properties.put("Source", "Send part exception");
+                    properties.put("Source", "Send part io exception");
                     Crashes.trackError(e, properties, null);
                     notifyStatus(false, false);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
@@ -226,7 +232,7 @@ public class BackupWorker extends Worker {
                         continue;
                     }
                     errorNotification(R.string.notifications_backup_error_send_part_response_error);
-                    CrashesHelper.logError(partResponse, "Send part error error");
+                    CrashesHelper.logError(partResponse, "Send part error error", ErrorAttachmentLog.attachmentWithText(partsRequests.toString(), "Parts requests.txt"));
                 }
                 removeSession(client, uploadSession.uploadUrl, token.accessToken);
                 notifyStatus(false, false);

@@ -237,8 +237,8 @@ dependencies {
     implementation 'com.applandeo:material-calendar-view:1.9.0-alpha03'
 
     //AppCenter
-    implementation 'com.microsoft.appcenter:appcenter-analytics:3.2.1'
-    implementation 'com.microsoft.appcenter:appcenter-crashes:3.2.1'
+    implementation 'com.microsoft.appcenter:appcenter-analytics:3.3.0'
+    implementation 'com.microsoft.appcenter:appcenter-crashes:3.3.0'
 
     //Kotlin
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"

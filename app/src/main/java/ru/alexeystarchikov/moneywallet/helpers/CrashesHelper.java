@@ -13,6 +13,10 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CrashesHelper {
     public static void logError(Response response, String source) {
+        logError(response, source, null)
+    }
+
+    public static void logError(Response response, String source, Iterable<ErrorAttachmentLog> attachments) {
         Map<String, String> properties = new HashMap<>();
         properties.put("Source", source);
         properties.put("Url", response.request().url().toString());
@@ -34,10 +38,11 @@ public class CrashesHelper {
         }
         Throwable throwable = new Exception("Request error");
         throwable.setStackTrace(Thread.currentThread().getStackTrace());
-        Iterable<ErrorAttachmentLog> attachments = null;
         if (!StringUtils.isEmpty(body)) {
             ErrorAttachmentLog content = ErrorAttachmentLog.attachmentWithText(body, "response.txt");
-            attachments = Collections.singleton(content);
+            attachments = attachments != null
+                    ? Collections.list(attachments, content)
+                    : Collections.singleton(content);
         }
         Crashes.trackError(throwable, properties, attachments);
     }
