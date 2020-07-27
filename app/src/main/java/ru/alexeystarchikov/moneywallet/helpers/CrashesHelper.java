@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CrashesHelper {
     public static void logError(Response response, String source) {
-        logError(response, source, null)
+        logError(response, source, null);
     }
 
     public static void logError(Response response, String source, Iterable<ErrorAttachmentLog> attachments) {
