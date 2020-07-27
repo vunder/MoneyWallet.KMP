@@ -78,9 +78,38 @@ public class ReceiptInfoService {
         Gson gson = new GsonBuilder()
                 .setDateFormat(DATE_FORMAT)
                 .create();
+
+        OkHttpClient okHttpClient = new OkHttpClient.Builder()
+                .addInterceptor(chain -> {
+                    Request request = chain.request();
+                    okhttp3.Response response = chain.proceed(request);
+
+                    ResponseBody body = response.body();
+                    if (body == null || body.contentLength() == 0 || !response.isSuccessful()) {
+                        CrashesHelper.logError(response, "ReceiptInfoService -> Interceptor");
+                    }
+
+                    // todo deal with the issues the way you need to
+//                    if (response.code() == 500) {
+//                            startActivity(
+//                                    new Intent(
+//                                            ErrorHandlingActivity.this,
+//                                            ServerIsBrokenActivity.class
+//                                    )
+//                            );
+//
+//                        return response;
+//                    }
+
+                    return response;
+                })
+                .build();
+
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(BASE_URL)
+                .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
+                .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build();
         mApi = retrofit.create(FNSApi.class);
     }

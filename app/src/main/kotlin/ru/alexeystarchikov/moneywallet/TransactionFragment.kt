@@ -354,7 +354,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
                             }
                             Single.never<Receipt?>()
                         }
-                        .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSuccess { receipt: Receipt? ->
                             if (receipt != null && context != null) {
