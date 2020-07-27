@@ -1056,6 +1056,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private String getBalanceText() {
         String amountText;
         BigDecimal balance = mAccount.getBalance();
+        if (balance == null)
+            balance = BigDecimal.ZERO;
         if (mAccount.getType() == AccountType.Loan) {
             amountText = mCurrency.amountToText(balance.abs());
             if (balance.compareTo(BigDecimal.ZERO) > 0) {
