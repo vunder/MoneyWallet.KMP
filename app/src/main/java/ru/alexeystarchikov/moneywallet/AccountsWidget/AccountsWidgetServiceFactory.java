@@ -103,7 +103,7 @@ public class AccountsWidgetServiceFactory implements RemoteViewsService.RemoteVi
 
     @Override
     public boolean hasStableIds() {
-        return true;
+        return false;//true;
     }
 
     private void updateItem(RemoteViews remoteViews, int position) {

@@ -316,7 +316,7 @@ public class ProjectsSelectionDialogFragment extends DialogFragment {
         private SelectionTracker<Long> mTracker;
 
         ProjectAdapter() {
-            setHasStableIds(true);
+            // setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {

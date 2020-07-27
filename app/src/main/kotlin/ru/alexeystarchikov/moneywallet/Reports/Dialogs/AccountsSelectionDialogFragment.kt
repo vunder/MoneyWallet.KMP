@@ -243,7 +243,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
 
         init {
-            setHasStableIds(true)
+            // setHasStableIds(true)
         }
     }
 

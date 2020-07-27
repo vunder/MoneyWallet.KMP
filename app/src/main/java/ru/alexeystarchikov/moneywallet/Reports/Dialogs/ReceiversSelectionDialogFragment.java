@@ -304,7 +304,7 @@ public class ReceiversSelectionDialogFragment extends DialogFragment {
         private SelectionTracker<Long> mTracker;
 
         ReceiverAdapter() {
-            setHasStableIds(true);
+            // setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {
