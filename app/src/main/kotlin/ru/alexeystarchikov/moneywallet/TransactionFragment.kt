@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import android.Manifest
 import android.app.Activity
-import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -167,8 +166,10 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel!!.hasLocation().removeObservers(this)
         viewModel!!.hasLocation().observe(this, Observer { flag: Boolean? -> optionsMenu!!.findItem(R.id.menu_transaction_remove_location).isVisible = flag!! })
         viewModel!!.canChangeLocation().removeObservers(this)
-        viewModel!!.canChangeLocation().observe(this, Observer { flag: Boolean? -> optionsMenu!!.findItem(R.id.menu_transaction_location).isVisible = flag!! })
-        updateLocationMenuItems(context)
+        viewModel!!.canChangeLocation().observe(this, Observer { flag: Boolean? ->
+            optionsMenu!!.findItem(R.id.menu_transaction_location).isVisible = flag!!
+                    && context?.let { ActivityCompat.checkSelfPermission(it, Manifest.permission.ACCESS_FINE_LOCATION) } == PackageManager.PERMISSION_GRANTED
+        })
         optionsMenu!!.findItem(R.id.menu_transaction_images).isVisible = !viewModel!!.isScheduledMode
     }
 
@@ -200,11 +201,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
             R.id.menu_transaction_scan_qr -> observer.scan()
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updateLocationMenuItems(context)
     }
 
     override fun onBackPressed(): Boolean {
@@ -304,12 +300,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     }
                 }
             }
-        }
-    }
-
-    private fun updateLocationMenuItems(ctx: Context?) {
-        if (optionsMenu != null) {
-            optionsMenu!!.findItem(R.id.menu_transaction_location).isVisible = ActivityCompat.checkSelfPermission(ctx!!, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         }
     }
 
