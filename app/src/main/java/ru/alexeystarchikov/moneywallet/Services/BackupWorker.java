@@ -17,6 +17,7 @@ import androidx.work.WorkerParameters;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -174,9 +175,10 @@ public class BackupWorker extends Worker {
             byte[] part = Arrays.copyOfRange(bytes, position, endPosition);
             String rangeHeader = "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.length;
             partsRequests
-                .append("Content-Length=" + part.length + "; ")
-                .append("Content-Range=" + rangeHeader)
-                .append("\r\n");
+                    .append("Content-Length=").append(part.length)
+                    .append(";")
+                    .append("Content-Range=").append(rangeHeader)
+                    .append("\r\n");
             Request partRequest = new Request.Builder()
                     .url(uploadSession.uploadUrl)
                     .addHeader("Authorization", "bearer " + token.accessToken)

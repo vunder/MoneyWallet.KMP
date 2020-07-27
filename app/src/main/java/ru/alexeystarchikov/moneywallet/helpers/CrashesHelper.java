@@ -4,8 +4,10 @@ import com.microsoft.appcenter.crashes.Crashes;
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import okhttp3.Response;
@@ -13,10 +15,10 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class CrashesHelper {
     public static void logError(Response response, String source) {
-        logError(response, source, null);
+        logError(response, source, (ErrorAttachmentLog) null);
     }
 
-    public static void logError(Response response, String source, Iterable<ErrorAttachmentLog> attachments) {
+    public static void logError(Response response, String source, ErrorAttachmentLog... attachments) {
         Map<String, String> properties = new HashMap<>();
         properties.put("Source", source);
         properties.put("Url", response.request().url().toString());
@@ -38,13 +40,18 @@ public class CrashesHelper {
         }
         Throwable throwable = new Exception("Request error");
         throwable.setStackTrace(Thread.currentThread().getStackTrace());
+        Iterable<ErrorAttachmentLog> logs;
         if (!StringUtils.isEmpty(body)) {
             ErrorAttachmentLog content = ErrorAttachmentLog.attachmentWithText(body, "response.txt");
-            attachments = attachments != null
-                    ? Collections.list(attachments, content)
-                    : Collections.singleton(content);
+            List<ErrorAttachmentLog> list = Collections.singletonList(content);
+            if (attachments != null) {
+                Collections.addAll(list, attachments);
+            }
+            logs = list;
+        } else {
+            logs = Arrays.asList(attachments);
         }
-        Crashes.trackError(throwable, properties, attachments);
+        Crashes.trackError(throwable, properties, logs);
     }
 
     public static void logError(Throwable throwable, String source) {
