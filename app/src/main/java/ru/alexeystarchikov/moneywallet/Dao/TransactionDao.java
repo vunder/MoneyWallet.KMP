@@ -104,7 +104,7 @@ public abstract class TransactionDao {
         return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
     }
 
-    private String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+    public String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
         StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder("WHERE (`Transaction`.AccountAccountID=?)");
         parameters.add(accountId);
@@ -245,7 +245,7 @@ public abstract class TransactionDao {
         return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
     }
 
-    private String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+    public String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
         StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
