@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
+
 import android.view.LayoutInflater;
 
 import java.math.BigDecimal;
@@ -181,7 +183,8 @@ public class SplitEditDialogFragment extends DialogFragment {
     private void setupDialog(Bundle bundle, boolean initial) {
         if (bundle.containsKey(ARG_SPLIT_ID)) {
             mSplit = mDatabase.getTransactionDao().getSplit(bundle.getInt(ARG_SPLIT_ID));
-        } else {
+        }
+        if (mSplit == null) {
             mSplit = new Split();
         }
         mCurrency = mDatabase.getCurrencyDao().get(bundle.getInt(ARG_CURRENCY_ID));
