@@ -91,8 +91,21 @@ public abstract class TransactionDao {
     public abstract void removeLocation(int transactionId);
 
     public DataSource.Factory<Integer, Transaction> getForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
-        StringBuilder queryBuilder = new StringBuilder();
         List<Object> parameters = new ArrayList<>();
+        String sqlBody = getAccountBasicQuery(account, filter, filterMode, parameters);
+        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + sqlBody + " ORDER BY Date DESC", parameters.toArray());
+        return getTransactions(query);
+    }
+
+    public BigDecimal getSumForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
+        List<Object> parameters = new ArrayList<>();
+        String sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters);
+        String sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction`" + sqlBody + ")";
+        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
+    }
+
+    private String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+        StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder("WHERE (`Transaction`.AccountAccountID=?)");
         parameters.add(accountId);
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
@@ -171,8 +184,10 @@ public abstract class TransactionDao {
             conditionsBuilder.append(")");
         }
 
-        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + queryBuilder + " " + conditionsBuilder + " GROUP BY `Transaction`.TransactionID ORDER BY Date DESC", parameters.toArray());
-        return getTransactions(query);
+        if (!StringUtils.isEmpty(filter)) {
+            conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID");
+        
+        return queryBuilder + " " + conditionsBuilder;
     }
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
@@ -218,19 +233,19 @@ public abstract class TransactionDao {
 
     public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
         List<Object> parameters = new ArrayList<>();
-        String sqlBody = getBasicQuery(reviewType, filter, filterMode, parameters);
+        String sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters);
         SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + sqlBody + " ORDER BY Date DESC", parameters.toArray());
         return getTransactions(query);
     }
 
     public BigDecimal getReviewSum(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
         List<Object> parameters = new ArrayList<>();
-        String sqlBody = getBasicQuery(reviewType, filter, filterMode, parameters);
-        String sqlQuery = "SELECT SUM(Amount) FROM (SELECT `Transaction`.Amount * (" + SQLQueryHelper.getCurrencyRateStatementForCurrency("Account.CurrencyCurrencyID") + ") AS Amount FROM `Transaction` " + sqlBody + ")";
+        String sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters);
+        String sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + SQLQueryHelper.getCurrencyRateStatementForCurrency("Account.CurrencyCurrencyID") + ") AS Amount FROM `Transaction` " + sqlBody + ")";
         return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
     }
 
-    private String getBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+    private String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
         StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
