@@ -216,12 +216,22 @@ public abstract class TransactionDao {
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     public abstract boolean hasImages(int transactionId);
 
-//    @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
-//    public abstract List<TransactionImage> getImages(int transactionId);
-
     public DataSource.Factory<Integer, Transaction> getReviewTransactions(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
-        StringBuilder queryBuilder = new StringBuilder();
         List<Object> parameters = new ArrayList<>();
+        String sqlBody = getBasicQuery(reviewType, filter, filterMode, parameters);
+        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + sqlBody + " ORDER BY Date DESC", parameters.toArray());
+        return getTransactions(query);
+    }
+
+    public BigDecimal getReviewSum(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
+        List<Object> parameters = new ArrayList<>();
+        String sqlBody = getBasicQuery(reviewType, filter, filterMode, parameters);
+        String sqlQuery = "SELECT SUM(Amount) FROM (SELECT `Transaction`.Amount * (" + SQLQueryHelper.getCurrencyRateStatementForCurrency("Account.CurrencyCurrencyID") + ") AS Amount FROM `Transaction` " + sqlBody + ")";
+        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
+    }
+
+    private String getBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+        StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
             conditionsBuilder.append("(`Transaction`.IsConfirmed=?)");
@@ -260,12 +270,13 @@ public abstract class TransactionDao {
                 conditionsBuilder.append(" AND (`Transaction`.Amount>0)");
         }
 
+        queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID");
+
         if (!StringUtils.isEmpty(filter)) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID");
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID");
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID");
             queryBuilder.append(" LEFT JOIN Receiver ON `Transaction`.ReceiverReceiverID=Receiver.ReceiverID");
-            queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID");
             queryBuilder.append(" LEFT JOIN `Transaction` as OtherTransaction ON `Transaction`.OtherTransactionTransactionID=OtherTransaction.TransactionID");
             queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID");
 
@@ -330,9 +341,11 @@ public abstract class TransactionDao {
         }
         if (conditionsBuilder.length() > 0)
             conditionsBuilder.insert(0, " WHERE ");
+        
+        if (!StringUtils.isEmpty(filter)) {
+            conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID");
 
-        SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + queryBuilder + " " + conditionsBuilder + " GROUP BY `Transaction`.TransactionID ORDER BY Date DESC", parameters.toArray());
-        return getTransactions(query);
+        return queryBuilder + " " + conditionsBuilder;
     }
 
     @Query("SELECT count(*) <= 0 FROM `Transaction`")
