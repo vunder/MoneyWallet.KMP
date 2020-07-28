@@ -508,7 +508,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         ImagesAdapter(ImageViewHolder.OnClick clickListener, ImageViewHolder.OnClick longClickListener) {
             this.clickListener = clickListener;
             this.longClickListener = longClickListener;
-            // setHasStableIds(true);
+             setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {

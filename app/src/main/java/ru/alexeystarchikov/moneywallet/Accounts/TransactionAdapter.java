@@ -130,7 +130,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         this.showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
         this.clickListener = clickListener;
         this.longClickListener = longClickListener;
-        // setHasStableIds(true);
+         setHasStableIds(true);
     }
 
     void setTracker(SelectionTracker<Long> tracker) {

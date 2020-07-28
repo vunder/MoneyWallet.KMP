@@ -394,7 +394,7 @@ public class CategoriesSelectionDialogFragment extends DialogFragment {
         private SelectionTracker<Long> tracker;
 
         CategoryAdapter() {
-            // setHasStableIds(true);
+             setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {

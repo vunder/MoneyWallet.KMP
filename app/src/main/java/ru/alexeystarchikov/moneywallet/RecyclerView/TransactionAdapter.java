@@ -91,7 +91,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         this.clickListener = clickListener;
         this.longClickListener = longClickListener;
-        // setHasStableIds(true);
+         setHasStableIds(true);
     }
 
     public void setTracker(SelectionTracker<Long> tracker) {

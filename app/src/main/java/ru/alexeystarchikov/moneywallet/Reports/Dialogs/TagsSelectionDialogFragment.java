@@ -275,7 +275,7 @@ public class TagsSelectionDialogFragment extends DialogFragment {
         private SelectionTracker<Long> mTracker;
 
         TagAdapter() {
-            // setHasStableIds(true);
+             setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {
