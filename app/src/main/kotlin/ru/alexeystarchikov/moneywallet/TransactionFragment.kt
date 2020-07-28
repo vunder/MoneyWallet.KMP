@@ -30,8 +30,10 @@ import butterknife.Unbinder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
+import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.functions.BiFunction
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
@@ -323,16 +325,17 @@ class TransactionFragment : Fragment(), OnBackPressed {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
                 val svc = ReceiptInfoService()
-                svc.login().retry(3)
+                svc.login()
+                        .retryWhen(RetryWithDelay(3, 1000))
                         .flatMap { logged: Boolean ->
                             if (logged) {
-                                return@flatMap svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount).retry(3)
+                                return@flatMap svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount).retryWhen(RetryWithDelay(3, 1000))
                             }
                             Single.never<Boolean>()
                         }
                         .flatMap { present: Boolean ->
                             if (present) {
-                                return@flatMap svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd).retry(3)
+                                return@flatMap svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd).retryWhen(RetryWithDelay(3, 1000))
                             }
                             if (context != null) {
                                 AlertDialog.Builder(requireContext())
