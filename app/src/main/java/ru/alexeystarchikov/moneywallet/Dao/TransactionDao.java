@@ -104,7 +104,7 @@ public abstract class TransactionDao {
         return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
     }
 
-    public String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+    private String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
         StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder("WHERE (`Transaction`.AccountAccountID=?)");
         parameters.add(accountId);
@@ -184,7 +184,7 @@ public abstract class TransactionDao {
             conditionsBuilder.append(")");
         }
 
-        if (!StringUtils.isEmpty(filter)) {
+        if (!StringUtils.isEmpty(filter))
             conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID");
         
         return queryBuilder + " " + conditionsBuilder;
@@ -245,7 +245,7 @@ public abstract class TransactionDao {
         return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
     }
 
-    public String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
+    private String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
         StringBuilder queryBuilder = new StringBuilder();
         StringBuilder conditionsBuilder = new StringBuilder();
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
@@ -357,7 +357,7 @@ public abstract class TransactionDao {
         if (conditionsBuilder.length() > 0)
             conditionsBuilder.insert(0, " WHERE ");
         
-        if (!StringUtils.isEmpty(filter)) {
+        if (!StringUtils.isEmpty(filter))
             conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID");
 
         return queryBuilder + " " + conditionsBuilder;
