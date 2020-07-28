@@ -35,7 +35,8 @@ public class AccountGroupEditViewModel extends ViewModel {
             if (id > 0) {
                 mGroup = mDatabase.getAccountDao().getGroup(id);
                 mAccounts = mDatabase.getAccountDao().getGroupAccounts(id);
-            } else {
+            }
+            if (mGroup == null) {
                 mGroup = new AccountsGroup();
                 mAccounts = new ArrayList<>();
             }
@@ -61,7 +62,7 @@ public class AccountGroupEditViewModel extends ViewModel {
         }
 
         mChanged = true;
-        for (Account item: mAccounts) {
+        for (Account item : mAccounts) {
             if (item.getId() == account.getId()) {
                 mAccounts.remove(item);
                 break;

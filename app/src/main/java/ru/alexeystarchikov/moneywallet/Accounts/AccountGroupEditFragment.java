@@ -203,8 +203,8 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         mViewModel.name().observe(getViewLifecycleOwner(), text -> {
             String name = mGroupName.getText() != null
@@ -254,8 +254,6 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
                         mImageView.setImageResource(R.drawable.account_type_bankloan);
                         break;
                     case CreditCard:
-                        mImageView.setImageResource(R.drawable.account_type_card);
-                        break;
                     case DebitCard:
                         mImageView.setImageResource(R.drawable.account_type_card);
                         break;
