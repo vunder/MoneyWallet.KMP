@@ -92,7 +92,7 @@ public abstract class TransactionDao {
 
     public DataSource.Factory<Integer, Transaction> getForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
         List<Object> parameters = new ArrayList<>();
-        String sqlBody = getAccountBasicQuery(account, filter, filterMode, parameters);
+        String sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters);
         SimpleSQLiteQuery query = new SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` " + sqlBody + " ORDER BY Date DESC", parameters.toArray());
         return getTransactions(query);
     }
@@ -101,7 +101,7 @@ public abstract class TransactionDao {
         List<Object> parameters = new ArrayList<>();
         String sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters);
         String sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction`" + sqlBody + ")";
-        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
+        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters.toArray()));
     }
 
     private String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
@@ -242,7 +242,7 @@ public abstract class TransactionDao {
         List<Object> parameters = new ArrayList<>();
         String sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters);
         String sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + SQLQueryHelper.getCurrencyRateStatementForCurrency("Account.CurrencyCurrencyID") + ") AS Amount FROM `Transaction` " + sqlBody + ")";
-        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters));
+        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters.toArray()));
     }
 
     private String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
