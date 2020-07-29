@@ -25,6 +25,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -478,6 +479,13 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             }
         });
         adapter.setTracker(tracker);
+        if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
+            Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
+            BigDecimal amount = mDatabase.getTransactionDao().getReviewSum(mReviewType, searchText, filter);
+            Snackbar.make(getView(), getString(R.string.transactions_filter_total_sum, currency.amountToText(amount)), Snackbar.LENGTH_INDEFINITE)
+                    .setAction(R.string.transactions_filter_hide_total_sum, view -> view.setVisibility(View.GONE))
+                    .show();
+        }
     }
 
     @Override

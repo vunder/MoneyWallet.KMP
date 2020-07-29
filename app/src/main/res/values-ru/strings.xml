@@ -386,6 +386,8 @@
 	<string name="transactions_change_project_message">Изменить проект на \"%s\" у %d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
 	<string name="transactions_remove_location_title">Удаление координат</string>
 	<string name="transactions_remove_location_message">Удалить координаты у %d выбранных платежей</string>
+	<string name="transactions_filter_total_sum">По фильтру: %s</string>
+	<string name="transactions_filter_hide_total_sum">Скрыть</string>
 
 	<string name="account_list_show_all">Отображать все счета</string>
 	<string name="account_list_show_only_open">Отображать только открытые счета</string>
