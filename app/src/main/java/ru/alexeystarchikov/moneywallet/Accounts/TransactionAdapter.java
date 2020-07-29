@@ -189,7 +189,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         if (position == 0) {
             Transaction transaction = getItem(position);
             if (transaction != null) {
-                double balance = db.getAccountDao().getBalance(account.getId());
+                BigDecimal balance = db.getAccountDao().getBalance(account.getId());
                 if (mBalanceList.size() > 0) {
                     BalanceItem balanceItem = mBalanceList.get(0);
                     if (balanceItem.Id != transaction.getId()) {
@@ -219,7 +219,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                             if (t == null) {
                                 return BigDecimal.ZERO;
                             }
-                            double balance = db.getAccountDao().getBalance(account.getId());
+                            BigDecimal balance = db.getAccountDao().getBalance(account.getId());
                             mBalanceList.add(0, new BalanceItem(t.getId(), balance, t.getAmount()));
                         }
                         for (int i = mBalanceList.size() - 1; i < position; ++i) {

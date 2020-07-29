@@ -136,7 +136,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                         : currencyRate.getRate();
                 balance = balance.add(account.getBalance() != null
                         ? account.getBalance().multiply(BigDecimal.valueOf(rate))
-                        : BigDecimal.valueOf(dao.getBalance(account.getId()) * rate)
+                        : dao.getBalance(account.getId()).multiply(BigDecimal.valueOf(rate))
                 );
                 mItems.add(new AccountItem(account, currency));
             }
@@ -298,9 +298,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                     mTypeTextView.setText(R.string.account_type_other);
             }
             if (mAccount.getBalance() == null) {
-                mAccount.setBalance(
-                        BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()))
-                );
+                mAccount.setBalance(mDatabase.getAccountDao().getBalance(mAccount.getId()));
                 mDatabase.getAccountDao().update(mAccount);
             }
             mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));

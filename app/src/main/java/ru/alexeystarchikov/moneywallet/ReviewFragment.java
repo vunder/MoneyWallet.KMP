@@ -407,31 +407,31 @@ public class ReviewFragment extends Fragment
         });
 
         view.findViewById(R.id.review_incomes_day).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.DayIncome);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.DayIncome);
             startActivity(intent);
         });
         view.findViewById(R.id.review_expenses_day).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.DayExpense);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.DayExpense);
             startActivity(intent);
         });
         view.findViewById(R.id.review_incomes_week).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.WeekIncome);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.WeekIncome);
             startActivity(intent);
         });
         view.findViewById(R.id.review_expenses_week).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.WeekExpense);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.WeekExpense);
             startActivity(intent);
         });
         view.findViewById(R.id.review_incomes_month).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.MonthIncome);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.MonthIncome);
             startActivity(intent);
         });
         view.findViewById(R.id.review_expenses_month).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.MonthExpense);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.MonthExpense);
             startActivity(intent);
         });
         view.findViewById(R.id.review_total_balance).setOnClickListener(v -> {
-            Intent intent = TransactionListActivity.newIntent(getContext(), ReviewType.Total);
+            Intent intent = TransactionListActivity.Companion.newIntent(getContext(), ReviewType.Total);
             startActivity(intent);
         });
 

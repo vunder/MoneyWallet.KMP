@@ -466,7 +466,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
     private fun updateAccount(dao: AccountDao, accountIds: List<Int>) {
         for (id in accountIds) {
             val account = dao[id]
-            account.balance = BigDecimal.valueOf(dao.getBalance(id))
+            account.balance = dao.getBalance(id)
             dao.update(account)
         }
     }

@@ -389,6 +389,8 @@ App remains current database</string>
     <string name="transactions_change_project_message">Change project to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %d selected transaction(s)</string>
+    <string name="transactions_filter_total_sum">Filtered: %s</string>
+    <string name="transactions_filter_hide_total_sum">Hide</string>
 
     <string name="account_list_show_all">Show all accounts</string>
     <string name="account_list_show_only_open">Show only open accounts</string>

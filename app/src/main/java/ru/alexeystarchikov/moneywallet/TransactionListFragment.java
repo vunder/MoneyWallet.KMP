@@ -25,6 +25,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -97,7 +98,9 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     RecyclerView mTransactionRecyclerView;
     @BindView(R.id.no_transactions)
     TextView noTransactionTextView;
+
     private Unbinder unbinder;
+    private Snackbar snackbar;
 
     private ReviewType mReviewType;
     private TransactionAdapter adapter;
@@ -165,14 +168,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
@@ -187,6 +184,12 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             }
             updateUI(query, filter);
         });
+    }
+
+    @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
     }
 
     @Override
@@ -478,6 +481,19 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             }
         });
         adapter.setTracker(tracker);
+        if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
+            Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
+            BigDecimal amount = mDatabase.getTransactionDao().getReviewSum(mReviewType, searchText, filter);
+            String text = getString(R.string.transactions_filter_total_sum, currency.amountToText(amount));
+            if (snackbar == null)
+                snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE);
+//                        .setAction(R.string.transactions_filter_hide_total_sum, view -> snackbar.dismiss());
+            else
+                snackbar.setText(text);
+            snackbar.show();
+        } else if (snackbar != null) {
+            snackbar.dismiss();
+        }
     }
 
     @Override
@@ -580,12 +596,17 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
         Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
+        if (account.getBalance() == null) {
+            account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
+        }
         account.setBalance(account.getBalance().subtract(transaction.getAmount()));
         mDatabase.getAccountDao().update(account);
         if (transaction.getOtherTransactionId() != null) {
             Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
             if (otherTransaction != null) {
                 account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                if (account.getBalance() == null)
+                    account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
                 account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
                 mDatabase.getAccountDao().update(account);
             }
