@@ -45,6 +45,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -111,6 +112,9 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     FloatingActionButton fab;
     @BindView(R.id.account_details_no_transactions)
     TextView noTransactionTextView;
+
+    private Snackbar snackbar;
+
     private TransactionAdapter adapter;
     private Account mAccount;
     private Currency mCurrency;
@@ -465,6 +469,18 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
         });
         adapter.setTracker(tracker);
+        if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
+            BigDecimal amount = mDatabase.getTransactionDao().getSumForAccount(mAccount.getId(), searchText, filter);
+            String text = getString(R.string.transactions_filter_total_sum, mCurrency.amountToText(amount));
+            if (snackbar == null)
+                snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE);
+//                        .setAction(R.string.transactions_filter_hide_total_sum, view -> snackbar.dismiss());
+            else
+                snackbar.setText(text);
+            snackbar.show();
+        } else if (snackbar != null) {
+            snackbar.dismiss();
+        }
     }
 
     @Override
