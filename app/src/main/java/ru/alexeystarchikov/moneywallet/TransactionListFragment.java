@@ -165,14 +165,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     }
 
     @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
             String query = "";
@@ -187,6 +181,12 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             }
             updateUI(query, filter);
         });
+    }
+
+    @Override
+    public void onDestroyView() {
+        unbinder.unbind();
+        super.onDestroyView();
     }
 
     @Override
