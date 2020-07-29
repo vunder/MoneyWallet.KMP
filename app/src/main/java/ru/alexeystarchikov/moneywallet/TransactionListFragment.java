@@ -589,6 +589,8 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
             if (otherTransaction != null) {
                 account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
+                if (account.getBalance() == null)
+                    account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
                 account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
                 mDatabase.getAccountDao().update(account);
             }

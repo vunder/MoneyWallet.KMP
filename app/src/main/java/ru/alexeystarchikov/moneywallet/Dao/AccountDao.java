@@ -5,7 +5,6 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
-import androidx.room.TypeConverter;
 import androidx.room.TypeConverters;
 import androidx.room.Update;
 
@@ -16,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair;
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup;
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter;
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
 
 @Dao
 public interface AccountDao {
