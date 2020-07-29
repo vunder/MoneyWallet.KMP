@@ -98,7 +98,9 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     RecyclerView mTransactionRecyclerView;
     @BindView(R.id.no_transactions)
     TextView noTransactionTextView;
+
     private Unbinder unbinder;
+    private Snackbar snackbar;
 
     private ReviewType mReviewType;
     private TransactionAdapter adapter;
@@ -482,9 +484,15 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
             Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
             BigDecimal amount = mDatabase.getTransactionDao().getReviewSum(mReviewType, searchText, filter);
-            Snackbar.make(getView(), getString(R.string.transactions_filter_total_sum, currency.amountToText(amount)), Snackbar.LENGTH_INDEFINITE)
-                    .setAction(R.string.transactions_filter_hide_total_sum, view -> view.setVisibility(View.GONE))
-                    .show();
+            String text = getString(R.string.transactions_filter_total_sum, currency.amountToText(amount));
+            if (snackbar == null)
+                snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE);
+//                        .setAction(R.string.transactions_filter_hide_total_sum, view -> snackbar.dismiss());
+            else
+                snackbar.setText(text);
+            snackbar.show();
+        } else if (snackbar != null) {
+            snackbar.dismiss();
         }
     }
 
