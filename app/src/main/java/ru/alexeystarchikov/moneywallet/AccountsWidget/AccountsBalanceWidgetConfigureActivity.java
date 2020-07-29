@@ -342,7 +342,7 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
             for (Account account : mAccounts) {
                 BigDecimal balance = account.getBalance();
                 if (balance == null) {
-                    balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(account.getId()));
+                    balance = mDatabase.getAccountDao().getBalance(account.getId());
                 }
                 Currency currency = mDatabase.getCurrencyDao().get(account.getCurrencyId());
                 boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(AccountsBalanceWidgetConfigureActivity.this).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);

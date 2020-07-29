@@ -354,9 +354,9 @@ public class CategorySelectionDialogFragment extends DialogFragment {
             mNameTextView.setText(String.format(getString(R.string.category_transfer), mAccount.getName()));
             if (getContext() != null) {
                 if (mAccount.getBalance() == null) {
-                    mAccount.setBalance(BigDecimal.valueOf(
+                    mAccount.setBalance(
                             database.getAccountDao().getBalance(mAccount.getId())
-                    ));
+                    );
                     database.getAccountDao().update(mAccount);
                 }
                 mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));

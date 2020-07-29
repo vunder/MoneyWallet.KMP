@@ -5,13 +5,18 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.TypeConverter;
+import androidx.room.TypeConverters;
 import androidx.room.Update;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair;
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup;
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter;
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
 
 @Dao
 public interface AccountDao {
@@ -56,7 +61,8 @@ public interface AccountDao {
     boolean hasItems();
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
-    double getBalance(int accountId);
+    @TypeConverters({BigDecimalTypeConverter.class})
+    BigDecimal getBalance(int accountId);
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     LiveData<Double> getConfirmedBalance(int accountId);

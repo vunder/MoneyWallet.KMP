@@ -580,6 +580,9 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
         Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
+        if (account.getBalance() == null) {
+            account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
+        }
         account.setBalance(account.getBalance().subtract(transaction.getAmount()));
         mDatabase.getAccountDao().update(account);
         if (transaction.getOtherTransactionId() != null) {

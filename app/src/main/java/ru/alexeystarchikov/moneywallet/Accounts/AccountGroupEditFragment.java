@@ -274,9 +274,7 @@ public class AccountGroupEditFragment extends Fragment implements OnBackPressed 
             mStatusTextView.setVisibility(account.isOpen() ? View.GONE : View.VISIBLE);
             mNameTextView.setText(account.getName());
             if (account.getBalance() == null) {
-                account.setBalance(BigDecimal.valueOf(
-                        mDatabase.getAccountDao().getBalance(account.getId())
-                ));
+                account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
             }
             switch (account.getType()) {
                 case BankAccount:

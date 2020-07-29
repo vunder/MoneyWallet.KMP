@@ -430,7 +430,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                             mDatabase.getAccountDao().remove(account);
                             for (int i = 0; i < ids.size(); ++i) {
                                 Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
-                                otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
+                                otherAccount.setBalance(mDatabase.getAccountDao().getBalance(otherAccount.getId()));
                                 mDatabase.getAccountDao().update(otherAccount);
                             }
                             //Clearing "Review" data
@@ -529,9 +529,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mStatusTextView.setVisibility(mAccount.isOpen() ? View.GONE : View.VISIBLE);
             mNameTextView.setText(mAccount.getName());
             if (mAccount.getBalance() == null) {
-                mAccount.setBalance(BigDecimal.valueOf(
+                mAccount.setBalance(
                         mDatabase.getAccountDao().getBalance(mAccount.getId())
-                ));
+                );
             }
             switch (mAccount.getType()) {
                 case BankAccount:

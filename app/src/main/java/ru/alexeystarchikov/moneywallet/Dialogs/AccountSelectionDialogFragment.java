@@ -280,11 +280,11 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             if (getContext() != null) {
                 mNameTextView.setText(mAccount.getName());
                 if (mAccount.getBalance() == null) {
-                    mAccount.setBalance(BigDecimal.valueOf(
+                    mAccount.setBalance(
                             mDatabase
                                     .getAccountDao()
                                     .getBalance(mAccount.getId())
-                    ));
+                    );
                 }
                 mBalanceTextView.setText(currency.amountToText(mAccount.getBalance()));
                 if (mAccount.getBalance().compareTo(BigDecimal.ZERO) < 0) {

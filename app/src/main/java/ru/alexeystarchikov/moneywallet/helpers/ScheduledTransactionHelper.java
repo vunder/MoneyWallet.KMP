@@ -4,7 +4,6 @@ import android.content.Context;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -113,14 +112,14 @@ public class ScheduledTransactionHelper {
         //Adding new transaction
         Account account = database.getAccountDao().get(model.getAccountId());
         if (account.getBalance() == null) {
-            account.setBalance(BigDecimal.valueOf(database.getAccountDao().getBalance(account.getId())));
+            account.setBalance(database.getAccountDao().getBalance(account.getId()));
             database.getAccountDao().update(account);
         }
         Account otherAccount = otherModel != null
                 ? database.getAccountDao().get(otherModel.getAccountId())
                 : null;
         if (otherAccount != null && otherAccount.getBalance() == null) {
-            otherAccount.setBalance(BigDecimal.valueOf(database.getAccountDao().getBalance(otherAccount.getId())));
+            otherAccount.setBalance(database.getAccountDao().getBalance(otherAccount.getId()));
             database.getAccountDao().update(otherAccount);
         }
         account.setBalance(account.getBalance().add(model.getAmount()));

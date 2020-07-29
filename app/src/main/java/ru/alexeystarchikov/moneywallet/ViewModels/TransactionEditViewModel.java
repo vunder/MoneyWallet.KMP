@@ -957,12 +957,12 @@ public class TransactionEditViewModel extends AndroidViewModel {
         }
         //updating balance
         if (mAccount != null) {
-            mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
+            mAccount.setBalance(mDatabase.getAccountDao().getBalance(mAccount.getId()));
         } else {
             return 0;
         }
         if (mOtherAccount != null) {
-            mOtherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mOtherAccount.getId())));
+            mOtherAccount.setBalance(mDatabase.getAccountDao().getBalance(mOtherAccount.getId()));
         }
         if (mTransactionId > 0 && !mEditAndExecute) {
             Transaction oldTransaction = mDatabase.getTransactionDao().get(mTransactionId);
@@ -970,7 +970,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 //Changed transaction account
                 Account oldAccount = mDatabase.getAccountDao().get(oldTransaction.getAccountId());
                 if (oldAccount.getBalance() == null) {
-                    oldAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldAccount.getId())));
+                    oldAccount.setBalance(mDatabase.getAccountDao().getBalance(oldAccount.getId()));
                 }
                 oldAccount.setBalance(oldAccount.getBalance().subtract(oldTransaction.getAmount()));
                 mDatabase.getAccountDao().update(oldAccount);
@@ -984,7 +984,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 if (oldOtherTransaction != null) {
                     Account oldOtherAccount = mDatabase.getAccountDao().get(oldOtherTransaction.getAccountId());
                     if (oldOtherAccount != null) {
-                        BigDecimal oldOtherBalance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(oldOtherAccount.getId()));
+                        BigDecimal oldOtherBalance = mDatabase.getAccountDao().getBalance(oldOtherAccount.getId());
                         oldOtherAccount.setBalance(oldOtherBalance.subtract(oldOtherTransaction.getAmount()));
                         mDatabase.getAccountDao().update(oldOtherAccount);
                     }
@@ -1432,8 +1432,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         refreshCurrentCurrency();
         mAccountTextData.postValue(mAccount.getName());
         if (mAccount.getBalance() == null) {
-            double balance = mDatabase.getAccountDao().getBalance(mAccount.getId());
-            mAccount.setBalance(BigDecimal.valueOf(balance));
+            BigDecimal balance = mDatabase.getAccountDao().getBalance(mAccount.getId());
+            mAccount.setBalance(balance);
             mDatabase.getAccountDao().update(mAccount);
         }
         if (mCurrency != null) {

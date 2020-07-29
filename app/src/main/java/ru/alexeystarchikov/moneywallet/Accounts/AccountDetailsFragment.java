@@ -354,9 +354,9 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                     accountNameTextView.setText(searchModeActive ? null : mAccount.getName());
 
                     if (mAccount.getBalance() == null) {
-                        mAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId())));
+                        mAccount.setBalance(mDatabase.getAccountDao().getBalance(mAccount.getId()));
                     }
-                    BigDecimal balance = BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(mAccount.getId()));
+                    BigDecimal balance = mDatabase.getAccountDao().getBalance(mAccount.getId());
                     if (mAccount.getBalance() == null || mAccount.getBalance().compareTo(balance) != 0) {
                         mAccount.setBalance(balance);
                         mDatabase.getAccountDao().update(mAccount);
@@ -570,9 +570,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                             .setCancelable(false)
                             .setPositiveButton(R.string.account_details_match_balance, (dialog, which) -> {
                                 //Ask for amount
-                                BigDecimal amount = BigDecimal.valueOf(
-                                        mDatabase.getAccountDao().getBalance(mAccount.getId())
-                                );
+                                BigDecimal amount = mDatabase.getAccountDao().getBalance(mAccount.getId());
                                 amount = amount
                                         .scaleByPowerOfTen(mCurrency.getDigits());
                                 amount = amount
@@ -580,9 +578,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                         .scaleByPowerOfTen(-mCurrency.getDigits());
                                 AmountDialogFragment amountDialog = AmountDialogFragment.newInstance(amount, mCurrency, amount.compareTo(BigDecimal.ZERO) < 0);
                                 amountDialog.setAmountDialogListener(balance -> {
-                                    BigDecimal accountBalance = BigDecimal.valueOf(
-                                            mDatabase.getAccountDao().getBalance(mAccount.getId())
-                                    );
+                                    BigDecimal accountBalance = mDatabase.getAccountDao().getBalance(mAccount.getId());
                                     BigDecimal difference = balance.subtract(accountBalance);
                                     BigDecimal diff = difference
                                             .scaleByPowerOfTen(mCurrency.getDigits())
@@ -642,7 +638,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                 for (int i = 0; i < ids.size(); ++i) {
                                     Account otherAccount = mDatabase.getAccountDao().get(ids.get(i));
                                     if (otherAccount != null) {
-                                        otherAccount.setBalance(BigDecimal.valueOf(mDatabase.getAccountDao().getBalance(otherAccount.getId())));
+                                        otherAccount.setBalance(mDatabase.getAccountDao().getBalance(otherAccount.getId()));
                                         mDatabase.getAccountDao().update(otherAccount);
                                     }
                                 }
@@ -843,9 +839,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
         EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
         Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-        BigDecimal balance = BigDecimal.valueOf(
-                mDatabase.getAccountDao().getBalance(transaction.getAccountId())
-        ).subtract(transaction.getAmount());
+        BigDecimal balance = mDatabase.getAccountDao().getBalance(transaction.getAccountId()).subtract(transaction.getAmount());
         account.setBalance(balance);
         mDatabase.getAccountDao().update(account);
         if (transaction.getOtherTransactionId() != null) {
@@ -857,9 +851,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 otherTransaction.setAmount(transaction.getAmount().negate());
             }
             account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-            balance = BigDecimal.valueOf(
-                    mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId())
-            ).subtract(otherTransaction.getAmount());
+            balance = mDatabase.getAccountDao().getBalance(otherTransaction.getAccountId()).subtract(otherTransaction.getAmount());
             account.setBalance(balance);
             mDatabase.getAccountDao().update(account);
         }
