@@ -365,7 +365,7 @@ ${item.name}"""
                                         .show()
                             }
                         }
-                        .onErrorReturn { _ ->
+                        .onErrorReturn {
                             if (context != null) {
                                 AlertDialog.Builder(requireContext())
                                         .setTitle(R.string.receipt_error_title)
