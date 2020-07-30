@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.Expose;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -45,6 +46,8 @@ public class ReceiptInfoService {
         double ecashTotalSum;
         int taxationType;
         public ReceiptItem[] items;
+        @Expose(deserialize = false, serialize = false)
+        public boolean skipError;
     }
 
     public static class ReceiptItem {
@@ -170,6 +173,7 @@ public class ReceiptInfoService {
                                 }
                                 s.onSuccess(receipt);
                             } else {
+                                CrashesHelper.logError(response.raw(), "getReceipt: null body");
                                 s.onError(new Throwable());
                             }
                         }

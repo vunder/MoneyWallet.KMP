@@ -346,7 +346,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         }
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSuccess { receipt: Receipt? ->
-                            if (receipt != null && context != null) {
+                            if (receipt?.items != null && context != null) {
                                 viewModel!!.resetSplits()
                                 val splits: MutableList<Split> = ArrayList()
                                 for (item in receipt.items) {
@@ -357,7 +357,7 @@ ${item.name}"""
                                     splits.add(split)
                                 }
                                 viewModel!!.addSplits(splits)
-                            } else if (context != null) {
+                            } else if (context != null && receipt?.skipError == false) {
                                 AlertDialog.Builder(requireContext())
                                         .setTitle(R.string.receipt_no_data_title)
                                         .setMessage(R.string.receipt_no_data_message)
@@ -365,7 +365,7 @@ ${item.name}"""
                                         .show()
                             }
                         }
-                        .doOnError {
+                        .onErrorReturn {
                             if (context != null) {
                                 AlertDialog.Builder(requireContext())
                                         .setTitle(R.string.receipt_error_title)
@@ -373,6 +373,7 @@ ${item.name}"""
                                         .setNeutralButton(R.string.dialog_ok, null)
                                         .show()
                             }
+                            return@onErrorReturn Receipt().apply { skipError = true }
                         }
                         .subscribe()
             }
