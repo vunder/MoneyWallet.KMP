@@ -21,23 +21,23 @@
         android:id="@+id/account_details_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
         android:layout_marginStart="50dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="Account name"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="@android:color/primary_text_dark"
         android:textSize="20sp"
-        android:maxLines="1"
-        android:ellipsize="end"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Account name" />
 
     <TextView
         android:id="@+id/account_details_balance"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textColor="@android:color/primary_text_dark"
         app:layout_constraintStart_toStartOf="@id/account_details_name"
         app:layout_constraintTop_toBottomOf="@id/account_details_name"
-        android:textColor="@android:color/primary_text_dark"
         tools:text="$123.45" />
 
     <LinearLayout
@@ -62,9 +62,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            tools:text="$123.45"
             android:textColor="@android:color/secondary_text_dark"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            tools:text="$123.45" />
     </LinearLayout>
 
     <TextView
@@ -83,12 +83,12 @@
         android:layout_width="110dp"
         android:layout_height="110dp"
         android:layout_marginTop="145dp"
-        app:srcCompat="@drawable/account_type_bankaccount"
         app:civ_border_color="@color/primary_text"
         app:civ_border_width="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/account_type_bankaccount" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/account_details_transaction_recycler_view"
@@ -104,30 +104,36 @@
         app:layout_constraintTop_toBottomOf="@id/account_details_toolbar"
         app:layout_constraintVertical_bias="1.0" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/account_details_new_transaction"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end|bottom"
-        android:layout_margin="@dimen/activity_horizontal_margin"
-        android:contentDescription="@string/transaction_create_title"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/clayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/ic_add_white_24dp" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/account_details_new_transaction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_margin="@dimen/activity_horizontal_margin"
+            android:contentDescription="@string/transaction_create_title"
+            app:srcCompat="@drawable/ic_add_white_24dp" />
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <TextView
         android:id="@+id/account_details_no_transactions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="28sp"
-        android:lineSpacingExtra="8dp"
-        android:layout_marginTop="55dp"
         android:layout_marginStart="8dp"
+        android:layout_marginTop="55dp"
         android:layout_marginEnd="8dp"
+        android:lineSpacingExtra="8dp"
         android:text="@string/account_details_no_transactions"
+        android:textSize="28sp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/account_details_toolbar"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/account_details_toolbar" />
 
 </androidx.constraintlayout.motion.widget.MotionLayout>

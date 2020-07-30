@@ -200,6 +200,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     TextView confirmedBalanceTextView;
     @BindView(R.id.account_details_memo)
     TextView memoTextView;
+    @BindView(R.id.clayout)
+    View clayout;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -473,7 +475,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             BigDecimal amount = mDatabase.getTransactionDao().getSumForAccount(mAccount.getId(), searchText, filter);
             String text = getString(R.string.transactions_filter_total_sum, mCurrency.amountToText(amount));
             if (snackbar == null)
-                snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE);
+                snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE);
 //                        .setAction(R.string.transactions_filter_hide_total_sum, view -> snackbar.dismiss());
             else
                 snackbar.setText(text);
