@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Dao;
 
 import android.text.TextUtils;
 
+import androidx.lifecycle.LiveData;
 import androidx.paging.DataSource;
 import androidx.recyclerview.selection.Selection;
 import androidx.room.Dao;
@@ -97,11 +98,11 @@ public abstract class TransactionDao {
         return getTransactions(query);
     }
 
-    public BigDecimal getSumForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
+    public LiveData<BigDecimal> getSumForAccount(int accountId, String filter, TransactionFilterModeEnum filterMode) {
         List<Object> parameters = new ArrayList<>();
         String sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters);
         String sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction`" + sqlBody + ")";
-        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters.toArray()));
+        return sumTransactionsLive(new SimpleSQLiteQuery(sqlQuery, parameters.toArray()));
     }
 
     private String getAccountBasicQuery(int accountId, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
@@ -238,11 +239,11 @@ public abstract class TransactionDao {
         return getTransactions(query);
     }
 
-    public BigDecimal getReviewSum(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
+    public LiveData<BigDecimal> getReviewSum(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode) {
         List<Object> parameters = new ArrayList<>();
         String sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters);
         String sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + SQLQueryHelper.getCurrencyRateStatementForCurrency("Account.CurrencyCurrencyID") + ") AS Amount FROM `Transaction` " + sqlBody + ")";
-        return sumTransactions(new SimpleSQLiteQuery(sqlQuery, parameters.toArray()));
+        return sumTransactionsLive(new SimpleSQLiteQuery(sqlQuery, parameters.toArray()));
     }
 
     private String getReviewBasicQuery(ReviewType reviewType, String filter, TransactionFilterModeEnum filterMode, List<Object> parameters) {
@@ -407,6 +408,10 @@ public abstract class TransactionDao {
     @RawQuery
     @TypeConverters({BigDecimalTypeConverter.class})
     public abstract BigDecimal sumTransactions(SupportSQLiteQuery query);
+
+    @RawQuery(observedEntities = Transaction.class)
+    @TypeConverters({BigDecimalTypeConverter.class})
+    public abstract LiveData<BigDecimal> sumTransactionsLive(SupportSQLiteQuery query);
 
     @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
     public abstract List<Transaction> getTransactions(String date);

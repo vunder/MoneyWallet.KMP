@@ -472,14 +472,15 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
         });
         adapter.setTracker(tracker);
         if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
-            BigDecimal amount = mDatabase.getTransactionDao().getSumForAccount(mAccount.getId(), searchText, filter);
-            String text = getString(R.string.transactions_filter_total_sum, mCurrency.amountToText(amount));
-            if (snackbar == null)
-                snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE);
+            mDatabase.getTransactionDao().getSumForAccount(mAccount.getId(), searchText, filter).observe(getViewLifecycleOwner(), amount -> {
+                String text = getString(R.string.transactions_filter_total_sum, mCurrency.amountToText(amount));
+                if (snackbar == null)
+                    snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE);
 //                        .setAction(R.string.transactions_filter_hide_total_sum, view -> snackbar.dismiss());
-            else
-                snackbar.setText(text);
-            snackbar.show();
+                else
+                    snackbar.setText(text);
+                snackbar.show();
+            });
         } else if (snackbar != null) {
             snackbar.dismiss();
         }
