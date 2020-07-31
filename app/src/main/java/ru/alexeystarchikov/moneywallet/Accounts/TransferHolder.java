@@ -24,11 +24,11 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 public class TransferHolder extends RecyclerView.ViewHolder {
     private ListItemTransactionTransferBinding binding;
     private Transaction transaction;
-    private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+    private SimpleDateFormat mDateFormat;
     private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private boolean mShowTime;
 
-    TransferHolder(ListItemTransactionTransferBinding binding, boolean showTime,
+    TransferHolder(ListItemTransactionTransferBinding binding, String dateFormat, boolean showTime,
                    @Nullable OnIdClickListener clickListener,
                    @Nullable OnIdClickListener longClickListener) {
         super(binding.getRoot());
@@ -46,6 +46,8 @@ public class TransferHolder extends RecyclerView.ViewHolder {
 
         mShowTime = showTime;
         binding.transferTime.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
+
+        mDateFormat = new SimpleDateFormat(dateFormat, Locale.getDefault());
     }
 
     public void bind(Transaction transaction,

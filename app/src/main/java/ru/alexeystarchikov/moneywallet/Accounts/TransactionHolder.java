@@ -23,11 +23,11 @@ import static androidx.core.content.ContextCompat.getColor;
 public class TransactionHolder extends RecyclerView.ViewHolder {
     private ListItemTransactionBinding binding;
     private Transaction transaction;
-    private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+    private SimpleDateFormat mDateFormat;
     private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private boolean mShowTime;
 
-    TransactionHolder(ListItemTransactionBinding binding, boolean showTime,
+    TransactionHolder(ListItemTransactionBinding binding, String dateFormat, boolean showTime,
                       @Nullable OnIdClickListener clickListener,
                       @Nullable OnIdClickListener longClickListener) {
         super(binding.getRoot());
@@ -46,6 +46,8 @@ public class TransactionHolder extends RecyclerView.ViewHolder {
 
         mShowTime = showTime;
         binding.transactionTime.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
+
+        mDateFormat = new SimpleDateFormat(dateFormat, Locale.getDefault());
     }
 
     public void bind(Transaction transaction,

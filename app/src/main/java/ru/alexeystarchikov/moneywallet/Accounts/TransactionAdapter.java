@@ -40,6 +40,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     final LiveData<PagedList<Transaction>> transactionsList;
     private TransactionDao mTransactionsDao;
     private boolean preserveDecimals;
+    private String dateFormat;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private Dictionary<Integer, Account> mAccounts = new Hashtable<>();
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
@@ -81,6 +82,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         contextWeakReference = new WeakReference<>(context);
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         preserveDecimals = sharedPreferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        dateFormat = PreferencesHelper.getTransactionDateFormat(sharedPreferences);
         this.database = database;
         mTransactionsDao = database.getTransactionDao();
         PagedList.Config pagedListConfig =
@@ -107,6 +109,10 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                             if (mBalanceList.get(i).Id == itemAtFront.getId()) {
                                 //Edited existing item
                                 BigDecimal balance = TransactionAdapter.this.account.getBalance();
+                                if (balance == null) {
+                                    balance = database.getAccountDao().getBalance(TransactionAdapter.this.account.getId());
+                                    TransactionAdapter.this.account.setBalance(balance);
+                                }
                                 int position = Math.min(i + 1, mBalanceList.size() - 1);
                                 for (int j = 0; j <= position; ++j) {
                                     mBalanceList.get(j).Balance = balance;
@@ -130,7 +136,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         this.showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
         this.clickListener = clickListener;
         this.longClickListener = longClickListener;
-         setHasStableIds(true);
+        setHasStableIds(true);
     }
 
     void setTracker(SelectionTracker<Long> tracker) {
@@ -168,10 +174,6 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
         BalanceItem() {
             this(0, BigDecimal.ZERO, BigDecimal.ZERO);
-        }
-
-        BalanceItem(int id, double balance, BigDecimal amount) {
-            this(id, BigDecimal.valueOf(balance), amount);
         }
 
         BalanceItem(int id, BigDecimal balance, BigDecimal amount) {
@@ -245,9 +247,16 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
                                             //Updating balance between items
                                             int max = Math.min(Math.max(i, position) + 1, mBalanceList.size() - 1);
                                             int min = Math.min(i, position);
-                                            BigDecimal balance = min > 0
-                                                    ? mBalanceList.get(min - 1).Balance.subtract(mBalanceList.get(min - 1).Amount)
-                                                    : account.getBalance();
+                                            BigDecimal balance;
+                                            if (min > 0) {
+                                                balance = mBalanceList.get(min - 1).Balance.subtract(mBalanceList.get(min - 1).Amount);
+                                            } else {
+                                                balance = account.getBalance();
+                                                if (balance == null) {
+                                                    balance = database.getAccountDao().getBalance(account.getId());
+                                                    account.setBalance(balance);
+                                                }
+                                            }
                                             for (int j = min; j <= max; ++j) {
                                                 mBalanceList.get(j).Balance = balance;
                                                 balance = balance.subtract(mBalanceList.get(j).Amount);
@@ -480,9 +489,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         LayoutInflater layoutInflater = LayoutInflater.from(contextWeakReference.get());
         RecyclerView.ViewHolder viewHolder;
         if (viewType == 1) {
-            viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
+            viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener);
         } else {
-            viewHolder = new TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
+            viewHolder = new TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener);
         }
         return viewHolder;
     }
