@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -36,6 +37,7 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     private List<ScheduleItem> mItems = new ArrayList<>();
     private Currency mMainCurrency;
     private boolean preserveDecimals;
+    private String dateFormat;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
@@ -88,7 +90,9 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
     public ScheduledTransactionAdapter(Context context, MoneyWalletDatabase database, @Nullable OnIdClickListener clickListener) {
         this.context = new WeakReference<>(context);
         mDatabase = database;
-        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences);
         this.clickListener = clickListener;
     }
 
@@ -248,10 +252,10 @@ public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerVi
                 viewHolder = new ScheduledTransactionGroupHolder(layoutInflater, parent);
                 break;
             case 2:
-                viewHolder = new ScheduledTransferHolder(layoutInflater, parent, showHeaders, clickListener);
+                viewHolder = new ScheduledTransferHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener);
                 break;
             default:
-                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent, showHeaders, clickListener);
+                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener);
                 break;
         }
         viewHolder.itemView.setOnLongClickListener(v -> {
