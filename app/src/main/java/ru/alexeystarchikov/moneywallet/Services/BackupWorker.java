@@ -23,6 +23,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -154,7 +155,9 @@ public class BackupWorker extends Worker {
             }
         } catch (IOException e) {
             errorNotification(R.string.notifications_backup_error_session_request_error);
-            CrashesHelper.logError(e, "Create session exception");
+            if (!(e instanceof UnknownHostException)) {
+                CrashesHelper.logError(e, "Create session exception");
+            }
             notifyStatus(false, false);
             return Result.retry();
         }
@@ -208,9 +211,11 @@ public class BackupWorker extends Worker {
                 if (sendErrorCount >= 4) {
                     errorNotification(R.string.notifications_backup_error_send_part_request_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                    Map<String, String> properties = new HashMap<>();
-                    properties.put("Source", "Send part io exception");
-                    Crashes.trackError(e, properties, null);
+                    if (!(e instanceof UnknownHostException)) {
+                        Map<String, String> properties = new HashMap<>();
+                        properties.put("Source", "Send part io exception");
+                        Crashes.trackError(e, properties, null);
+                    }
                     notifyStatus(false, false);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
                     return Result.retry();
