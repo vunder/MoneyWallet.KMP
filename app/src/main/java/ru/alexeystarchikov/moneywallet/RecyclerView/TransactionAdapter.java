@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,6 +45,7 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private TransactionDao mTransactionsDao;
     private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
     private boolean preserveDecimals;
+    private String dateFormat;
     private Dictionary<Integer, String> mAccounts = new Hashtable<>();
     private Dictionary<Integer, String> mReceivers = new Hashtable<>();
     private Dictionary<Integer, String> mCategories = new Hashtable<>();
@@ -74,7 +76,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
             }
         });
 
-        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
+        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences);
         this.context = context;
         mDatabase = database;
         mTransactionsDao = database.getTransactionDao();
@@ -197,9 +201,9 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
         LayoutInflater layoutInflater = LayoutInflater.from(context);
         RecyclerView.ViewHolder viewHolder;
         if (viewType == 1) {
-            viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
+            viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener);
         } else {
-            viewHolder = new TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), showTime, clickListener, longClickListener);
+            viewHolder = new TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener);
         }
         return viewHolder;
     }
@@ -224,11 +228,11 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private class TransactionHolder extends RecyclerView.ViewHolder {
         private ListItemTransactionBinding binding;
         private Transaction transaction;
-        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        private SimpleDateFormat mDateFormat;
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransactionHolder(ListItemTransactionBinding binding, boolean showTime,
+        TransactionHolder(ListItemTransactionBinding binding, String dateFormat, boolean showTime,
                           @Nullable OnIdClickListener clickListener,
                           @Nullable OnIdClickListener longClickListener) {
             super(binding.getRoot());
@@ -246,6 +250,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
             mShowTime = showTime;
             binding.transactionTime.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
+
+            mDateFormat = new SimpleDateFormat(dateFormat, Locale.getDefault());
         }
 
         public void bind(Transaction transaction,
@@ -331,11 +337,11 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
     private class TransferHolder extends RecyclerView.ViewHolder {
         private ListItemTransactionTransferBinding binding;
         private Transaction transaction;
-        private SimpleDateFormat mDateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        private SimpleDateFormat mDateFormat;
         private SimpleDateFormat mTimeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
         private boolean mShowTime;
 
-        TransferHolder(ListItemTransactionTransferBinding binding, boolean showTime,
+        TransferHolder(ListItemTransactionTransferBinding binding, String dateFormat, boolean showTime,
                        @Nullable OnIdClickListener clickListener,
                        @Nullable OnIdClickListener longClickListener) {
             super(binding.getRoot());
@@ -353,6 +359,8 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 
             mShowTime = showTime;
             binding.transferTime.setVisibility(mShowTime ? View.VISIBLE : View.GONE);
+
+            mDateFormat = new SimpleDateFormat(dateFormat, Locale.getDefault());
         }
 
         public void bind(Transaction transaction,

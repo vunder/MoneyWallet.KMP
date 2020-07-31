@@ -300,7 +300,7 @@ Location data within payment information help app to detect closest receiver and
     </string-array>
     <string-array name="prefs_trn_view_date_format_values">
         <item>dd.MM</item>
-        <item>d.m</item>
+        <item>d.M</item>
         <item>MM.dd</item>
         <item>M.d</item>
     </string-array>
