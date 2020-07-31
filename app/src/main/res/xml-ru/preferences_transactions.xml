@@ -3,22 +3,31 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <SwitchPreference
-        app:key="preserve_decimals"
-        app:title="@string/prefs_trn_preserve_decimals"
-        app:summary="@string/prefs_trn_preserve_decimals_summary"
         app:defaultValue="false"
-        app:iconSpaceReserved="false" />
+        app:iconSpaceReserved="false"
+        app:key="preserve_decimals"
+        app:summary="@string/prefs_trn_preserve_decimals_summary"
+        app:title="@string/prefs_trn_preserve_decimals" />
 
     <PreferenceCategory
-        app:title="@string/prefs_trn_view_category"
-        app:iconSpaceReserved="false">
+        app:iconSpaceReserved="false"
+        app:title="@string/prefs_trn_view_category">
 
         <SwitchPreference
-            app:title="@string/prefs_trn_view_show_time"
-            app:summary="@string/prefs_trn_view_show_time_description"
-            app:key="show_transaction_time"
             app:defaultValue="false"
-            app:iconSpaceReserved="false" />
+            app:iconSpaceReserved="false"
+            app:key="show_transaction_time"
+            app:summary="@string/prefs_trn_view_show_time_description"
+            app:title="@string/prefs_trn_view_show_time" />
+
+        <ListPreference
+            app:defaultValue="dd.MM"
+            app:entries="@array/prefs_trn_view_date_format_titles"
+            app:entryValues="@array/prefs_trn_view_date_format_values"
+            app:iconSpaceReserved="false"
+            app:key="transaction_date_format"
+            app:summary="%s"
+            app:title="@string/prefs_trn_view_date_format" />
 
     </PreferenceCategory>
 
@@ -39,8 +48,8 @@
         <ru.alexeystarchikov.moneywallet.Preferences.AutoFillingFieldsPreference
             android:key="auto_filling_fields"
             app:dependency="transactionautofill"
-            app:title="@string/prefs_trn_auto_fill_fields"
-            app:iconSpaceReserved="false"/>
+            app:iconSpaceReserved="false"
+            app:title="@string/prefs_trn_auto_fill_fields" />
 
         <SwitchPreference
             app:defaultValue="true"
@@ -84,14 +93,15 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="@string/prefs_trn_scan_receipt_category"
-        app:iconSpaceReserved="false">
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/prefs_trn_scan_receipt_category">
         <SwitchPreference
-            app:title="@string/prefs_trn_fill_in_split"
-            app:summary="@string/prefs_trn_fill_in_split_description"
-            app:key="scan_fill_split"
             app:defaultValue="true"
-            app:iconSpaceReserved="false"/>
+            app:iconSpaceReserved="false"
+            app:key="scan_fill_split"
+            app:summary="@string/prefs_trn_fill_in_split_description"
+            app:title="@string/prefs_trn_fill_in_split" />
     </PreferenceCategory>
 
     <!--<PreferenceScreen-->
