@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Budgets;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -92,7 +93,7 @@ public class BudgetListFragment extends Fragment {
         mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view);
         mBudgetRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        mAdapter = new BudgetListFragment.BudgetAdapter(null);
+        mAdapter = new BudgetListFragment.BudgetAdapter(getContext(), null);
         mBudgetRecyclerView.setAdapter(mAdapter);
 
         SpeedDialView speedDialView = view.findViewById(R.id.button_add);
@@ -215,9 +216,12 @@ public class BudgetListFragment extends Fragment {
         private TextView mPercentTextView;
         private ProgressBar mProgressBar;
         private Budget mBudget;
+        private String dayMonthFormat;
 
-        BudgetHolder(LayoutInflater inflater, ViewGroup parent) {
+        BudgetHolder(LayoutInflater inflater, ViewGroup parent, String dateFormat) {
             super(inflater.inflate(R.layout.list_item_budget, parent, false));
+
+            this.dayMonthFormat = dateFormat;
 
             itemView.setOnClickListener(this);
             mNameTextView = itemView.findViewById(R.id.budget_name);
@@ -250,7 +254,7 @@ public class BudgetListFragment extends Fragment {
             if (mBudget.getType() == BudgetType.Weekly) {
                 dateFormat = new SimpleDateFormat("E", Locale.getDefault());
             } else if (mBudget.getType() == BudgetType.Monthly) {
-                dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
+                dateFormat = new SimpleDateFormat(dayMonthFormat, Locale.getDefault());
             } else if (mBudget.getType() == BudgetType.Yearly) {
                 dateFormat = new SimpleDateFormat("MMM", Locale.getDefault());
             }
@@ -278,10 +282,9 @@ public class BudgetListFragment extends Fragment {
     }
 
     private class BudgetAdapter extends RecyclerView.Adapter<BudgetListFragment.BudgetHolder> {
-
+        private String dateFormat;
         private List<Budget> mBudgets;
         private Currency mCurrency;
-
         private int mPosition;
 
         public int getPosition() {
@@ -292,13 +295,14 @@ public class BudgetListFragment extends Fragment {
             mPosition = value;
         }
 
-        BudgetAdapter(List<Budget> budgets) {
+        BudgetAdapter(Context context, List<Budget> budgets) {
             mBudgets = budgets;
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
             if (getContext() != null) {
                 boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
                 mCurrency.setPreserveDecimals(preserveDecimals);
             }
+            dateFormat = PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context));
         }
 
         @Override
@@ -320,7 +324,7 @@ public class BudgetListFragment extends Fragment {
         @Override
         public BudgetListFragment.BudgetHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new BudgetListFragment.BudgetHolder(layoutInflater, parent);
+            return new BudgetListFragment.BudgetHolder(layoutInflater, parent, dateFormat);
         }
 
         public void setData(List<Budget> budgets) {

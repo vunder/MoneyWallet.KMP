@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.content.res.Resources;
 import android.util.TypedValue;
 import android.view.ContextMenu;
@@ -25,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.TransactionActivity;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 
@@ -42,8 +40,10 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
     private TextView mCategoryTextView;
     private TextView mProjectTextView;
     private TextView mMemoTextView;
+    private SimpleDateFormat dateFormat;
 
-    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean addMargins, @Nullable OnIdClickListener clickListener) {
+    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean addMargins,
+                               String dateFormat, @Nullable OnIdClickListener clickListener) {
         super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
 
         if (addMargins) {
@@ -74,6 +74,8 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
         mCategoryTextView = itemView.findViewById(R.id.schedule_category);
         mProjectTextView = itemView.findViewById(R.id.schedule_project);
         mMemoTextView = itemView.findViewById(R.id.schedule_memo);
+
+        this.dateFormat = new SimpleDateFormat(dateFormat, Locale.getDefault());
     }
 
     public void bind(ScheduledTransaction transaction,
@@ -96,7 +98,6 @@ public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implemen
         } else {
             mYearTextView.setVisibility(View.GONE);
         }
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", Locale.getDefault());
         mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
         mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
         if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {

@@ -86,6 +86,7 @@ public final class PreferencesHelper {
     public static final String SYNCHRONIZATION_ENABLED = "sync_enabled";
     public static final String SYNCHRONIZATION_SUBSCRIBERS = "sync_subscribers";
     public static final String SYNCHRONIZATION_DEVICE_NAME = "sync_device_name";
+    public static final String TRANSACTION_DATE_FORMAT = "transaction_date_format";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -363,6 +364,9 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "transactionchangescancellationconfirmation":
                     editor.putBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "transactiondateformat":
+                    editor.putString(TRANSACTION_DATE_FORMAT, option.getValue());
                     break;
 //                case APPLICATION_PREFIX + "automaticallybackupdatabase":
 //                    editor.putBoolean(DATABASE_AUTO_BACKUP, Boolean.parseBoolean(option.getValue()));
@@ -747,6 +751,10 @@ public final class PreferencesHelper {
         return accountId;
     }
 
+    public static String getTransactionDateFormat(SharedPreferences preferences) {
+        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd.MM");
+    }
+
     public static void backupValues(Context context, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao);
@@ -760,6 +768,7 @@ public final class PreferencesHelper {
         updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "transactionchangescancellationconfirmation", preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true), dao);
+        updateOptionsValue(APPLICATION_PREFIX + "transactiondateformat", getTransactionDateFormat(preferences), dao);
 //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
 //        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
 //            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
