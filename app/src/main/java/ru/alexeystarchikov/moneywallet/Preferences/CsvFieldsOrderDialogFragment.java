@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -27,6 +26,7 @@ import java.util.Map;
 
 import ru.alexeystarchikov.moneywallet.DataExport.ExportField;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.helpers.TouchHelper;
 
 public class CsvFieldsOrderDialogFragment extends DialogFragment {
     private FieldsAdapter adapter;
@@ -133,61 +133,6 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
         @Override
         public void onViewSwiped(int position) {
 
-        }
-    }
-
-    private static class TouchHelper extends ItemTouchHelper.Callback {
-        private ActionCompletionContract contract;
-
-        TouchHelper(ActionCompletionContract contract) {
-            this.contract = contract;
-        }
-
-        @Override
-        public int getMovementFlags(@NonNull RecyclerView recyclerView,
-                                    @NonNull RecyclerView.ViewHolder viewHolder) {
-            int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
-            int swipeFlags = 0;//ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
-            return makeMovementFlags(dragFlags, swipeFlags);
-        }
-
-        @Override
-        public boolean onMove(@NonNull RecyclerView recyclerView,
-                              @NonNull RecyclerView.ViewHolder viewHolder,
-                              @NonNull RecyclerView.ViewHolder target) {
-            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getBindingAdapterPosition());
-            return true;
-        }
-
-        @Override
-        public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-            contract.onViewSwiped(viewHolder.getBindingAdapterPosition());
-        }
-
-        @Override
-        public boolean isLongPressDragEnabled() {
-            return false;
-        }
-
-        @Override
-        public void onChildDraw(@NonNull Canvas canvas,
-                                @NonNull RecyclerView recyclerView,
-                                @NonNull RecyclerView.ViewHolder viewHolder,
-                                float dX,
-                                float dY,
-                                int actionState,
-                                boolean isCurrentlyActive) {
-            if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
-                float alpha = 1 - (Math.abs(dX) / recyclerView.getWidth());
-                viewHolder.itemView.setAlpha(alpha);
-            }
-            super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
-        }
-
-        public interface ActionCompletionContract {
-            void onViewMoved(int oldPosition, int newPosition);
-
-            void onViewSwiped(int position);
         }
     }
 }

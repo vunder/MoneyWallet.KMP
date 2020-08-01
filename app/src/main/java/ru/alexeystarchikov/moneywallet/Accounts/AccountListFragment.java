@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.drawable.Animatable2;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
@@ -53,6 +52,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.helpers.TouchHelper;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountType;
 import ru.alexeystarchikov.moneywallet.models.Currency;
@@ -123,7 +123,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         mRecyclerView = view.findViewById(R.id.account_recycler_view);
         mAdapter = new AccountAdapter();
-        AccountTouchHelper helper = new AccountTouchHelper(mAdapter);
+        TouchHelper helper = new TouchHelper(mAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
         mAdapter.setTouchHelper(touchHelper);
         touchHelper.attachToRecyclerView(mRecyclerView);
@@ -606,6 +606,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         public void bind(Account account, Currency currency, boolean reorder) {
             super.bind(account, currency, reorder);
 
+            if (mAccount.getBalance() == null) {
+                mAccount.setBalance(mDatabase.getAccountDao().getBalance(mAccount.getId()));
+            }
             mBalanceTextView.setText(mCurrency.amountToText(mAccount.getBalance().abs()));
             if (mAccount.getBalance().compareTo(BigDecimal.ZERO) > 0) {
                 mBalanceCaption.setText(R.string.account_loan_owes_you);
@@ -679,7 +682,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         }
     }
 
-    private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> implements AccountTouchHelper.ActionCompletionContract {
+    private class AccountAdapter extends RecyclerView.Adapter<AccountHolder> implements TouchHelper.ActionCompletionContract {
         private List<Account> mAccounts = new ArrayList<>();
         private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
         private boolean reorder;
@@ -830,63 +833,6 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 //            }
 //
 //        }
-
-    }
-
-    private static class AccountTouchHelper extends ItemTouchHelper.Callback {
-
-        private ActionCompletionContract contract;
-
-        AccountTouchHelper(ActionCompletionContract contract) {
-            this.contract = contract;
-        }
-
-        @Override
-        public int getMovementFlags(@NonNull RecyclerView recyclerView,
-                                    @NonNull RecyclerView.ViewHolder viewHolder) {
-            int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
-            int swipeFlags = 0;//ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
-            return makeMovementFlags(dragFlags, swipeFlags);
-        }
-
-        @Override
-        public boolean onMove(@NonNull RecyclerView recyclerView,
-                              @NonNull RecyclerView.ViewHolder viewHolder,
-                              @NonNull RecyclerView.ViewHolder target) {
-            contract.onViewMoved(viewHolder.getBindingAdapterPosition(), target.getBindingAdapterPosition());
-            return true;
-        }
-
-        @Override
-        public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-            contract.onViewSwiped(viewHolder.getBindingAdapterPosition());
-        }
-
-        @Override
-        public boolean isLongPressDragEnabled() {
-            return false;
-        }
-
-        @Override
-        public void onChildDraw(@NonNull Canvas canvas,
-                                @NonNull RecyclerView recyclerView,
-                                @NonNull RecyclerView.ViewHolder viewHolder,
-                                float dX,
-                                float dY,
-                                int actionState,
-                                boolean isCurrentlyActive) {
-            if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
-                float alpha = 1 - (Math.abs(dX) / recyclerView.getWidth());
-                viewHolder.itemView.setAlpha(alpha);
-            }
-            super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
-        }
-
-        public interface ActionCompletionContract {
-            void onViewMoved(int oldPosition, int newPosition);
-
-            void onViewSwiped(int position);
-        }
 
     }
 }
