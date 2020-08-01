@@ -110,6 +110,7 @@ public class ReportSettingsFragment extends Fragment {
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_report_settings, menu);
         optionsMenu = menu;
+        updateMenu();
     }
 
     @Override
