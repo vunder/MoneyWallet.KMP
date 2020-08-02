@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 4,
-    "identityHash": "82df43f37467062e67311ccca4ff70df",
+    "identityHash": "d495363f878d1fc673fbfd5ab56676ec",
     "entities": [
       {
         "tableName": "Account",
@@ -1451,7 +1451,7 @@
       },
       {
         "tableName": "Version",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`VersionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Date` TEXT NOT NULL, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL, `AndroidMinor` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`VersionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Date` TEXT NOT NULL, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL, `AndroidVersion` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1478,8 +1478,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "androidMinor",
-            "columnName": "AndroidMinor",
+            "fieldPath": "androidVersion",
+            "columnName": "AndroidVersion",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -1572,7 +1572,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '82df43f37467062e67311ccca4ff70df')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd495363f878d1fc673fbfd5ab56676ec')"
     ]
   }
 }

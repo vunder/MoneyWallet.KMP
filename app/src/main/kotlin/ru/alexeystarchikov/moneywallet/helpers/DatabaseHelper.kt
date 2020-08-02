@@ -9,18 +9,44 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3
+import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_3_4
 
 object DatabaseHelper {
+    @JvmStatic
     fun checkDatabase(context: Context?, databaseName: String?): Boolean {
         var result: Boolean
-        val helper = DbHelper(context, databaseName, null, 3)
+        val helper = DbHelper(context, databaseName, null, 4)
         val database = helper.writableDatabase
         var isAndroidDb = false
+        // Is there Android migration info
         database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { cursor -> isAndroidDb = cursor.moveToNext() }
         result = if (!isAndroidDb) {
+            var version = 0
+            // Is there such column
+            var hasAndroidVersionColumn = false
+            database.rawQuery("pragma table_info('Version')", null).use { cursor ->
+                while (cursor.moveToNext())
+                    hasAndroidVersionColumn = hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
+            }
+            if (hasAndroidVersionColumn)
+                database.rawQuery("select AndroidVersion from Version order by Date DESC", null).use { cursor ->
+                    version = if (cursor.moveToNext()) cursor.getInt(0) else 0
+                }
             val wrapper = SupportSQLiteDatabaseWrapper(database)
-            runMigration(Migration_1_2.MIGRATION, wrapper)
-            runMigration(Migration_2_3.MIGRATION, wrapper)
+            val migrations = arrayOf(Migration_1_2.MIGRATION, Migration_2_3.MIGRATION, Migration_3_4.MIGRATION)
+            var tmpResult: Boolean? = null
+            migrations.forEach { migration ->
+                if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {
+                    val stepResult = runMigration(migration, wrapper)
+                    if (tmpResult == null) {
+                        if (stepResult)
+                            tmpResult = stepResult
+                    } else {
+                        tmpResult = tmpResult!! && stepResult
+                    }
+                }
+            }
+            return tmpResult ?: false
         } else {
             true
         }
