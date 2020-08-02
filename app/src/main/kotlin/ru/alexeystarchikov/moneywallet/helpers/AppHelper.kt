@@ -6,9 +6,10 @@ import android.content.Intent
 object AppHelper {
     @JvmStatic
     fun triggerRebirth(context: Context, cls: Class<*>?) {
-        val i = Intent(context, cls)
-        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(i)
+        val intent = Intent(context, cls).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
     }
 }
