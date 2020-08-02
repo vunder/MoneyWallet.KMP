@@ -20,5 +20,8 @@ data class Version(
         var versionMajor: Int = 0,
 
         @ColumnInfo(name = "VersionMinor")
-        var versionMinor: Int = 0
+        var versionMinor: Int = 0,
+
+        @ColumnInfo(name = "AndroidMinor")
+        var androidMinor: Int = 0
 )
