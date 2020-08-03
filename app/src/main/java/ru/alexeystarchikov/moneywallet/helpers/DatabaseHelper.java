@@ -24,8 +24,8 @@ public class DatabaseHelper {
         }
         if (!hasVersion) {
             SupportSQLiteDatabaseWrapper wrapper = new SupportSQLiteDatabaseWrapper(database);
-            result = runMigration(Migration_1_2.MIGRATION, wrapper)
-                    && runMigration(Migration_2_3.MIGRATION, wrapper);
+            runMigration(Migration_1_2.MIGRATION, wrapper);
+            result = runMigration(Migration_2_3.MIGRATION, wrapper);
         } else {
             result = true;
         }
