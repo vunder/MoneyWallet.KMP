@@ -136,8 +136,9 @@ object ScannerHelper {
         }
 
         fun scan(context: Context) {
-            val intent = Intent("com.google.zxing.client.android.SCAN")
-            intent.putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
+            val intent = Intent("com.google.zxing.client.android.SCAN").apply {
+                putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
+            }
             try {
                 scanLauncher.launch(intent)
             } catch (e: Exception) {

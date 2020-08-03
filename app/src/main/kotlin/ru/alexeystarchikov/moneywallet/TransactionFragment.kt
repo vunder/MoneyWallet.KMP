@@ -432,9 +432,16 @@ ${item.name}"""
         }
 
         fun scan() {
-            val intent = Intent("com.google.zxing.client.android.SCAN")
-            intent.putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
-            scanLauncher.launch(intent)
+            val intent = Intent("com.google.zxing.client.android.SCAN").apply {
+                putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
+            }
+            try {
+                scanLauncher.launch(intent)
+            } catch (e: Exception) {
+                val marketUri = Uri.parse("market://details?id=com.google.zxing.client.android")
+                val marketIntent = Intent(Intent.ACTION_VIEW, marketUri)
+                scanLauncher.launch(marketIntent)
+            }
         }
 
         fun requestLocationPermission() {
