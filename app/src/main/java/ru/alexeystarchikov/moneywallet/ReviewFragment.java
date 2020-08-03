@@ -400,7 +400,7 @@ public class ReviewFragment extends Fragment
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    observer.scan(getContext());
+                    observer.scan();
                     break;
             }
             return false;

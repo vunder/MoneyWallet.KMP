@@ -136,7 +136,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                     startActivity(transactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    observer.scan(getContext());
+                    observer.scan();
                     break;
             }
             return false;

@@ -174,7 +174,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    observer.scan(getContext());
+                    observer.scan();
                     break;
             }
             return false;
