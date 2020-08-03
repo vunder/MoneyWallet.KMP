@@ -203,7 +203,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
                         .show()
             }
-            R.id.menu_transaction_scan_qr -> observer.scan()
+            R.id.menu_transaction_scan_qr -> scanObserver.scan()
         }
         return super.onOptionsItemSelected(item)
     }
