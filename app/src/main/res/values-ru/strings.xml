@@ -204,6 +204,9 @@
 	<string name="template_year">ГОД</string>
 	<string name="template_date">ДАТА</string>
 	<string name="template_time">ВРЕМЯ</string>
+	<string name="day_text">День</string>
+	<string name="month_text">Месяц</string>
+	<string name="year_text">Год</string>
 
 	<string name="transaction_text">платеж</string>
 	<string name="splits_text">сплиты</string>

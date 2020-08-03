@@ -137,6 +137,9 @@
     <string name="template_year">ROK</string>
     <string name="template_date">DATUM</string>
     <string name="template_time">ČAS</string>
+    <string name="day_text">Den</string>
+    <string name="month_text">Měsíc</string>
+    <string name="year_text">Rok</string>
 
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>

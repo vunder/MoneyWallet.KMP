@@ -135,6 +135,9 @@
     <string name="template_year">YEAR</string>
     <string name="template_date">DATE</string>
     <string name="template_time">TIME</string>
+    <string name="day_text">Day</string>
+    <string name="month_text">Month</string>
+    <string name="year_text">Year</string>
 
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>
