@@ -182,8 +182,8 @@ public class ReportDateRangeDialogFragment extends DialogFragment {
                             calendar1.set(Calendar.YEAR, year);
                             calendar1.set(Calendar.MONTH, month);
                             calendar1.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-                            calendar.add(Calendar.DATE, 1);
-                            calendar.add(Calendar.MILLISECOND, -1);
+                            calendar1.add(Calendar.DATE, 1);
+                            calendar1.add(Calendar.MILLISECOND, -1);
                             endDate.setText(DateFormat.getDateInstance().format(calendar1.getTime()));
                             mDates[1] = calendar1.getTime();
                         },
