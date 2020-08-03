@@ -76,7 +76,7 @@ public class ReviewFragment extends Fragment
     private BigDecimal mTotalBalanceOld = BigDecimal.ZERO;
     private PublishSubject<String> mPreferencesObservable = PublishSubject.create();
     private Disposable mDisposable;
-    private ScannerHelper.LifecycleObserver observer;
+    private ScannerHelper.ScanQRCodeLifecycleObserver observer;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -84,7 +84,7 @@ public class ReviewFragment extends Fragment
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            observer = new ScannerHelper.LifecycleObserver(
+            observer = new ScannerHelper.ScanQRCodeLifecycleObserver(
                     getActivity().getActivityResultRegistry(),
                     result -> ScannerHelper.processScanResult(getActivity(), result.getResultCode(), result.getData())
             );
@@ -400,7 +400,7 @@ public class ReviewFragment extends Fragment
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    observer.scan(getContext());
+                    observer.scan();
                     break;
             }
             return false;

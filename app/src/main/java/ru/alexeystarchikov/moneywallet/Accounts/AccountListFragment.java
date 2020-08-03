@@ -84,7 +84,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
     private AccountsGroupsAdapter mGroupsAdapter;
     private Menu mOptionsMenu;
     private boolean mViewGroups = false;
-    private ScannerHelper.LifecycleObserver observer;
+    private ScannerHelper.ScanQRCodeLifecycleObserver observer;
 
     public AccountListFragment() {
         // Required empty public constructor
@@ -99,7 +99,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             ((App) activity.getApplication()).getAppComponent().inject(this);
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
             mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
-            observer = new ScannerHelper.LifecycleObserver(
+            observer = new ScannerHelper.ScanQRCodeLifecycleObserver(
                     activity.getActivityResultRegistry(),
                     result -> ScannerHelper.processScanResult(activity, result.getResultCode(), result.getData())
             );
@@ -174,7 +174,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    observer.scan(getContext());
+                    observer.scan();
                     break;
             }
             return false;

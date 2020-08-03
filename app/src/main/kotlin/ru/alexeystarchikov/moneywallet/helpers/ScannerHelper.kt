@@ -125,7 +125,7 @@ object ScannerHelper {
     @JvmStatic
     fun parseReceipt(info: String) = info.parseReceipt()
 
-    class LifecycleObserver(
+    class ScanQRCodeLifecycleObserver(
             private val registry: ActivityResultRegistry,
             private val scanCodeCallback: ActivityResultCallback<ActivityResult>
     ) : DefaultLifecycleObserver {
@@ -135,7 +135,7 @@ object ScannerHelper {
             scanLauncher = registry.register(this.javaClass.simpleName + ".ScanQRCode", owner, StartActivityForResult(), scanCodeCallback)
         }
 
-        fun scan(context: Context) {
+        fun scan() {
             val intent = Intent("com.google.zxing.client.android.SCAN").apply {
                 putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
             }
@@ -144,7 +144,7 @@ object ScannerHelper {
             } catch (e: Exception) {
                 val marketUri = Uri.parse("market://details?id=com.google.zxing.client.android")
                 val marketIntent = Intent(Intent.ACTION_VIEW, marketUri)
-                context.startActivity(marketIntent)
+                scanLauncher.launch(marketIntent)
             }
         }
     }
