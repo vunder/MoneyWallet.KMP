@@ -69,7 +69,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     private RecyclerView mScheduledTransactionRecyclerView;
     private ScheduledTransactionAdapter mAdapter;
-    private ScannerHelper.LifecycleObserver observer;
+    private ScannerHelper.ScanQRCodeLifecycleObserver observer;
 
     public ScheduledTransactionListFragment() {
         // Required empty public constructor
@@ -81,7 +81,7 @@ public class ScheduledTransactionListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            observer = new ScannerHelper.LifecycleObserver(
+            observer = new ScannerHelper.ScanQRCodeLifecycleObserver(
                     getActivity().getActivityResultRegistry(),
                     result -> ScannerHelper.processScanResult(getActivity(), result.getResultCode(), result.getData())
             );
