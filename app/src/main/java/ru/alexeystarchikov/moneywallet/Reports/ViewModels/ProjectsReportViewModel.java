@@ -202,14 +202,30 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         if (!splitProjects) {
             //Removing subprojects
             i = 0;
-            while (i < projects.size()) {
-                if (projects.get(i).getParentId() != null) {
-                    items.remove(i);
-                    projects.remove(i);
-                } else {
-                    ++i;
+            Set<Integer> indicesToRemove = new HashSet<>();
+            for (int i = 0; i < projects.size(); ++i) {
+                Project project = projects.get(i);
+                for (Project item : projects) {
+                    if (project != item && !IntegerUtils.valueChanged(project.getParentId(), item.getId()) && !indicesToRemove.contains(i)) {
+                        indicesToRemove.add(i);
+                    }
                 }
             }
+            int shift = 0;
+            for (int indexToRemove : indicesToRemove) {
+                int index = indexToRemove - shift++;
+                items.remove(index);
+                projects.remove(index);
+            }
+            // i = 0;
+            // while (i < projects.size()) {
+            //     if (projects.get(i).getParentId() != null) {
+            //         items.remove(i);
+            //         projects.remove(i);
+            //     } else {
+            //         ++i;
+            //     }
+            // }
         }
         //Reordering projects as a tree
         List<Project> newList = new ArrayList<>();

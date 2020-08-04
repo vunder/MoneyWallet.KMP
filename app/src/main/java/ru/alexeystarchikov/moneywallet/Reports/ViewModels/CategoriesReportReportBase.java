@@ -153,7 +153,6 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
 
         if (!splitCategories) {
             //Removing subcategories
-            i = 0;
             Set<Integer> indicesToRemove = new HashSet<>();
             for (int i = 0; i < categories.size(); ++i) {
                 Category category = categories.get(i);
@@ -169,6 +168,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
                 items.remove(index);
                 categories.remove(index);
             }
+            // i = 0;
             // while (i < categories.size()) {
             //     if (categories.get(i).getParentId() != null) {
             //         items.remove(i);
