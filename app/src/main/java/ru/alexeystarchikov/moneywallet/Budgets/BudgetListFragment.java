@@ -57,7 +57,7 @@ public class BudgetListFragment extends Fragment {
 
     private RecyclerView mBudgetRecyclerView;
     private BudgetListFragment.BudgetAdapter mAdapter;
-    private ScannerHelper.LifecycleObserver observer;
+    private ScannerHelper.ScanQRCodeLifecycleObserver observer;
 
     public BudgetListFragment() {
         // Required empty public constructor
@@ -76,7 +76,7 @@ public class BudgetListFragment extends Fragment {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            observer = new ScannerHelper.LifecycleObserver(
+            observer = new ScannerHelper.ScanQRCodeLifecycleObserver(
                     getActivity().getActivityResultRegistry(),
                     result -> ScannerHelper.processScanResult(getActivity(), result.getResultCode(), result.getData())
             );
@@ -122,7 +122,7 @@ public class BudgetListFragment extends Fragment {
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:
-                    observer.scan(getContext());
+                    observer.scan();
                     break;
             }
             return false;

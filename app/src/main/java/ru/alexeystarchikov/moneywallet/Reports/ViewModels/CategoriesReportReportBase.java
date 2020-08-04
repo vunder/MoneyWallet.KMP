@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -149,13 +151,25 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
             }
         }
 
+        Set<Integer> rootIds = new HashSet<>();
+        for (Category category : categories) {
+            boolean isChild = false;
+            for (Category item : categories) {
+                if (category != item && !IntegerUtils.valueChanged(category.getParentId(), item.getId())) {
+                    isChild = true;
+                }
+            }
+            if (!isChild)
+                rootIds.add(category.getId());
+        }
         if (!splitCategories) {
             //Removing subcategories
             i = 0;
             while (i < categories.size()) {
-                if (categories.get(i).getParentId() != null) {
-                    items.remove(i);
+                Category category = categories.get(i);
+                if (!rootIds.contains(category.getId())) {
                     categories.remove(i);
+                    items.remove(i);
                 } else {
                     ++i;
                 }
@@ -164,7 +178,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         //Reordering categories as a tree
         List<Category> newList = new ArrayList<>();
         for (Category category : categories) {
-            if (category.getParentId() == null) {
+            if (rootIds.contains(category.getId()) || category.getParentId() == null) {
                 newList.add(category);
             }
         }
@@ -172,7 +186,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
 
         int[] index = {0};
         for (Category category : newList) {
-            reorderCategory(category, index, items, 0);
+            reorderCategory(category, index, items);
         }
 
         setResults(items);
@@ -225,17 +239,18 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         return result;
     }
 
-    private void reorderCategory(Category category, int[] index, List<CategoryChartItem> list, int level) {
+    private void reorderCategory(Category category, int[] index, List<CategoryChartItem> list) {
         CategoryChartItem item = findItem(category.getId(), list);
         if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
+            int level = database.getCategoryDao().getLevel(category.getId());
             char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
             List<Category> subCategories = database.getCategoryDao().getSubcategories(category.getId());
             for (Category subCategory : subCategories) {
-                reorderCategory(subCategory, index, list, level + 1);
+                reorderCategory(subCategory, index, list);
             }
         }
     }

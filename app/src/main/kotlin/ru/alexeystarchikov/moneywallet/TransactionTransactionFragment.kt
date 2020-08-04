@@ -555,7 +555,6 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         fun requestContactPermission() {
             permissionsLauncher!!.launch(Manifest.permission.READ_CONTACTS)
         }
-
     }
 
     companion object {

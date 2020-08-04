@@ -4,6 +4,7 @@ import com.microsoft.appcenter.crashes.Crashes;
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -43,7 +44,9 @@ public class CrashesHelper {
         Iterable<ErrorAttachmentLog> logs;
         if (!StringUtils.isEmpty(body)) {
             ErrorAttachmentLog content = ErrorAttachmentLog.attachmentWithText(body, "response.txt");
-            List<ErrorAttachmentLog> list = Collections.singletonList(content);
+            List<ErrorAttachmentLog> list = new ArrayList<ErrorAttachmentLog>() {{
+                add(content);
+            }};
             if (attachments != null) {
                 Collections.addAll(list, attachments);
             }
