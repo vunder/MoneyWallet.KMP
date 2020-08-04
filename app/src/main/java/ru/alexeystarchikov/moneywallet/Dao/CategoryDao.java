@@ -97,4 +97,7 @@ public abstract class CategoryDao {
     public List<Category> getTopFrequentCategories() {
         return getTopFrequentCategories(5);
     }
+
+    @Query("WITH RECURSIVE  category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
+    public abstract int getLevel(int categoryId);
 }
