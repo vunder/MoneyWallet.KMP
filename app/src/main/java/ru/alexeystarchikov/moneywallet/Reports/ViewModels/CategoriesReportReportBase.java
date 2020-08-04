@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.inject.Inject;
 
@@ -152,14 +154,29 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         if (!splitCategories) {
             //Removing subcategories
             i = 0;
-            while (i < categories.size()) {
-                if (categories.get(i).getParentId() != null) {
-                    items.remove(i);
-                    categories.remove(i);
-                } else {
-                    ++i;
+            Set<Integer> indicesToRemove = new HashSet<>();
+            for (int i = 0; i < categories.size(); ++i) {
+                Category category = categories.get(i);
+                for (Category item : categories) {
+                    if (category != item && !IntegerUtils.valueChanged(category.getParentId(), item.getId()) && !indicesToRemove.contains(i)) {
+                        indicesToRemove.add(i);
+                    }
                 }
             }
+            int shift = 0;
+            for (int indexToRemove : indicesToRemove) {
+                int index = indexToRemove - shift++;
+                items.remove(index);
+                categories.remove(index);
+            }
+            // while (i < categories.size()) {
+            //     if (categories.get(i).getParentId() != null) {
+            //         items.remove(i);
+            //         categories.remove(i);
+            //     } else {
+            //         ++i;
+            //     }
+            // }
         }
         //Reordering categories as a tree
         List<Category> newList = new ArrayList<>();
