@@ -50,4 +50,6 @@ public interface ProjectDao {
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
     List<Project> getSubProjects(int projectId);
 
+    @Query("WITH RECURSIVE project_levels(n, Level) AS (SELECT ProjectID, 0 AS Level FROM Project WHERE ParentProjectProjectID IS NULL UNION ALL SELECT ProjectID, project_levels.Level+1 FROM Project JOIN project_levels ON Project.ParentProjectProjectID=project_levels.n) select Level from project_levels where project_levels.n=:projectId")
+    int getLevel(int projectId);
 }
