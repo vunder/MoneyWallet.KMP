@@ -201,37 +201,34 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
             }
         }
 
-        if (!splitProjects) {
-            //Removing subprojects
-            Set<Integer> indicesToRemove = new HashSet<>();
-            for (i = 0; i < projects.size(); ++i) {
-                Project project = projects.get(i);
-                for (Project item : projects) {
-                    if (project != item && !IntegerUtils.valueChanged(project.getParentId(), item.getId()) && !indicesToRemove.contains(i)) {
-                        indicesToRemove.add(i);
-                    }
+        Set<Integer> rootIds = new HashSet<>();
+        for (Project project : projects) {
+            boolean isChild = false;
+            for (Project item : projects) {
+                if (project != item && !IntegerUtils.valueChanged(project.getParentId(), item.getId())) {
+                    isChild = true;
                 }
             }
-            int shift = 0;
-            for (int indexToRemove : indicesToRemove) {
-                int index = indexToRemove - shift++;
-                items.remove(index);
-                projects.remove(index);
-            }
-            // i = 0;
-            // while (i < projects.size()) {
-            //     if (projects.get(i).getParentId() != null) {
-            //         items.remove(i);
-            //         projects.remove(i);
-            //     } else {
-            //         ++i;
-            //     }
-            // }
+            if (!isChild)
+                rootIds.add(project.getId());
+        }
+        if (!splitProjects) {
+            //Removing subprojects
+             i = 0;
+             while (i < projects.size()) {
+                 Project project = projects.get(i);
+                 if (!rootIds.contains(project.getId())) {
+                     items.remove(i);
+                     projects.remove(i);
+                 } else {
+                     ++i;
+                 }
+             }
         }
         //Reordering projects as a tree
         List<Project> newList = new ArrayList<>();
         for (Project project : projects) {
-            if (project.getParentId() == null) {
+            if (rootIds.contains(project.getId()) || project.getParentId() == null) {
                 newList.add(project);
             }
         }
@@ -239,7 +236,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
         int[] index = {0};
         for (Project project : newList) {
-            reorderProject(project, index, items, 0);
+            reorderProject(project, index, items);
         }
 
         setResults(items);
@@ -288,17 +285,18 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         return result;
     }
 
-    private void reorderProject(Project project, int[] index, List<ProjectChartItem> list, int level) {
+    private void reorderProject(Project project, int[] index, List<ProjectChartItem> list) {
         ProjectChartItem item = findItem(project.getId(), list);
         if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
+            int level = database.getProjectDao().getLevel(project.getId());
             char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
             List<Project> subProjects = database.getProjectDao().getSubProjects(project.getId());
             for (Project subProject : subProjects) {
-                reorderProject(subProject, index, list, level + 1);
+                reorderProject(subProject, index, list);
             }
         }
     }
