@@ -104,49 +104,6 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        viewModel.date().observe(viewLifecycleOwner, Observer { date: Date -> updateDateTime(date) })
-        viewModel.accountText().observe(viewLifecycleOwner, Observer { text: String? -> mAccountButton.text = text })
-        viewModel.amountText().observe(viewLifecycleOwner, Observer { text: String? -> mAmountButton.text = text })
-        viewModel.accountBalanceText().observe(viewLifecycleOwner, Observer { text: String? -> mAccountBalanceTextView.text = text })
-        viewModel.categoryText().observe(viewLifecycleOwner, Observer { text: String? -> mCategoryButton.text = text })
-        viewModel.receiverText().observe(viewLifecycleOwner, Observer { text: String? -> mReceiverButton.text = text })
-        viewModel.projectText().observe(viewLifecycleOwner, Observer { text: String? -> mProjectButton.text = text })
-        if (context != null) {
-            if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mUseLocationSwitch.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, Observer { x: Boolean -> mUseLocationSwitch.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
-            } else {
-                mUseLocationSwitch.visibility = View.GONE
-            }
-        }
-        viewModel.memo().observe(viewLifecycleOwner, Observer { text: String? ->
-            val oldText = if (mMemoEditText.text != null) mMemoEditText.text.toString() else null
-            if (StringUtils.textChanged(text, oldText)) {
-                mMemoEditText.setText(text)
-            }
-        })
-        viewModel.number().observe(viewLifecycleOwner, Observer { text: String? ->
-            val oldText = if (mNumberEditText.text != null) mNumberEditText.text.toString() else null
-            if (StringUtils.textChanged(text, oldText)) {
-                mNumberEditText.setText(text)
-            }
-        })
-        viewModel.confirmed().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mConfirmedCheckBox.isChecked = checked!! })
-        viewModel.contact().observe(viewLifecycleOwner, Observer { text: String? ->
-            val oldText = if (mContactTextView.text != null) mContactTextView.text.toString() else null
-            if (StringUtils.textChanged(text, oldText)) {
-                mContactTextView.setText(text)
-            }
-        })
-        viewModel.tags().observe(viewLifecycleOwner, Observer { tags: List<String?> ->
-            if (!tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
-                tagsTextView.setText(tags)
-            }
-        })
-    }
-
     override fun onResume() {
         super.onResume()
         viewModel.transactionLocation().removeObservers(viewLifecycleOwner)
@@ -261,6 +218,49 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         }
         reorderFields()
         return view
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel.date().observe(viewLifecycleOwner, Observer { date: Date -> updateDateTime(date) })
+        viewModel.accountText().observe(viewLifecycleOwner, Observer { text: String? -> mAccountButton.text = text })
+        viewModel.amountText().observe(viewLifecycleOwner, Observer { text: String? -> mAmountButton.text = text })
+        viewModel.accountBalanceText().observe(viewLifecycleOwner, Observer { text: String? -> mAccountBalanceTextView.text = text })
+        viewModel.categoryText().observe(viewLifecycleOwner, Observer { text: String? -> mCategoryButton.text = text })
+        viewModel.receiverText().observe(viewLifecycleOwner, Observer { text: String? -> mReceiverButton.text = text })
+        viewModel.projectText().observe(viewLifecycleOwner, Observer { text: String? -> mProjectButton.text = text })
+        if (context != null) {
+            if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                viewModel.transactionLocation().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mUseLocationSwitch.isChecked = checked!! })
+                viewModel.editMode().observe(viewLifecycleOwner, Observer { x: Boolean -> mUseLocationSwitch.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+            } else {
+                mUseLocationSwitch.visibility = View.GONE
+            }
+        }
+        viewModel.memo().observe(viewLifecycleOwner, Observer { text: String? ->
+            val oldText = if (mMemoEditText.text != null) mMemoEditText.text.toString() else null
+            if (StringUtils.textChanged(text, oldText)) {
+                mMemoEditText.setText(text)
+            }
+        })
+        viewModel.number().observe(viewLifecycleOwner, Observer { text: String? ->
+            val oldText = if (mNumberEditText.text != null) mNumberEditText.text.toString() else null
+            if (StringUtils.textChanged(text, oldText)) {
+                mNumberEditText.setText(text)
+            }
+        })
+        viewModel.confirmed().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mConfirmedCheckBox.isChecked = checked!! })
+        viewModel.contact().observe(viewLifecycleOwner, Observer { text: String? ->
+            val oldText = if (mContactTextView.text != null) mContactTextView.text.toString() else null
+            if (StringUtils.textChanged(text, oldText)) {
+                mContactTextView.setText(text)
+            }
+        })
+        viewModel.tags().observe(viewLifecycleOwner, Observer { tags: List<String?> ->
+            if (!tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
+                tagsTextView.setText(tags)
+            }
+        })
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
