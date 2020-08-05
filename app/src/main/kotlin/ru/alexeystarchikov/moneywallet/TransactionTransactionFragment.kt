@@ -187,6 +187,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                 .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
+                .filter { x -> this@TraqnsactionTransactionFragment::tagsTextView.isInitialized }
                 .doOnNext {
                     for (tag in tagsTextView.chipValues) {
                         if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
