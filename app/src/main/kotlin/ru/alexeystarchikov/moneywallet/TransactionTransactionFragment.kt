@@ -144,7 +144,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                 .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
-                .filter { x -> this@TraqnsactionTransactionFragment::tagsTextView.isInitialized }
+                .filter { x -> this@TransactionTransactionFragment::tagsTextView.isInitialized }
                 .doOnNext {
                     for (tag in tagsTextView.chipValues) {
                         if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
@@ -193,6 +193,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .observeOn(AndroidSchedulers.mainThread())
+                    .filter { x -> this@TransactionTransactionFragment::mContactTextView.isInitialized }
                     .doOnNext { text: String? ->
                         if (mContactTextView.adapter == null) {
                             val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
