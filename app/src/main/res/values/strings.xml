@@ -344,6 +344,7 @@ App remains current database</string>
     <string name="prefs_database_export_csv_end_date">End date</string>
     <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
     <string name="prefs_database_export_csv_fields_order">Fields order</string>
+    <string name="prefs_database_export_csv_date_format">Date format</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
     <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>

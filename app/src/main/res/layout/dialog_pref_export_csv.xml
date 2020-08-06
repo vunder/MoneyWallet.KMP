@@ -33,16 +33,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/prefs_database_export_csv_fields_order"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/date_format"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout2" />
+
+    <Button
+        android:id="@+id/date_format"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/prefs_database_export_csv_date_format"
+        app:layout_constraintBottom_toBottomOf="@+id/fields_order"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/fields_order"
+        app:layout_constraintTop_toTopOf="@+id/fields_order" />
 
     <TextView
         android:id="@+id/start_date_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:layout_marginStart="4dp"
+        android:layout_marginTop="8dp"
         android:text="@string/prefs_database_export_csv_start_date"
         app:layout_constraintStart_toStartOf="@+id/start_date"
         app:layout_constraintTop_toBottomOf="@+id/fields_order" />
@@ -64,8 +76,8 @@
         android:id="@+id/end_date_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:layout_marginStart="4dp"
+        android:layout_marginTop="8dp"
         android:text="@string/prefs_database_export_csv_end_date"
         app:layout_constraintStart_toStartOf="@+id/end_date"
         app:layout_constraintTop_toBottomOf="@+id/fields_order" />
