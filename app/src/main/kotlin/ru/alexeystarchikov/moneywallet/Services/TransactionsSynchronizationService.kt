@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.text.TextUtils
 import android.util.Log
-import androidx.annotation.Keep
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
@@ -17,8 +16,6 @@ import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 import io.reactivex.subjects.PublishSubject
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
 import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel
 import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel
@@ -34,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
 import ru.alexeystarchikov.moneywallet.StringUtils
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
@@ -42,20 +40,21 @@ import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
 import java.util.*
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
 
-class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
+class TransactionsSynchronizationService(private val mApp: App) : OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
     lateinit var mWrapper: OneDriveClientWrapper
 
-    var mApp: App
+    @Inject
+    lateinit var eventBus: ru.alexeystarchikov.moneywallet.eventbus.EventBus
+
     private val mCompositeDisposable = CompositeDisposable()
     private var sendDisposable: Disposable? = null
     private var receiveDisposable: Disposable? = null
@@ -64,26 +63,26 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
     private var mSending = false
     private var mReceiving = false
     private val mSubject = PublishSubject.create<Int>()
+    private var notification: Disposable
 
-    constructor(app: App) {
-        mApp = app
-        app.appComponent.inject(this)
+    init {
+        mApp.appComponent.inject(this)
         PreferenceManager.getDefaultSharedPreferences(mApp)
                 .registerOnSharedPreferenceChangeListener(this)
-        EventBus.getDefault().register(this)
+        notification = eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT).doOnNext(::onTransactionNotification).subscribe()
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { o: Any? -> querySend() })
+                .subscribe { _: Any? -> querySend() })
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { o: Any? -> queryReceive() })
-        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe { x: Int? -> updateAllWidgets(mApp.getActivity()) })
+                .subscribe { _: Any? -> queryReceive() })
+        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
     }
 
     fun destroy() {
-        EventBus.getDefault().unregister(this)
+        notification.dispose()
         if (!mCompositeDisposable.isDisposed) {
             mCompositeDisposable.dispose()
         }
@@ -98,26 +97,24 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { o: Any? -> querySend() })
+                .subscribe { _: Any? -> querySend() })
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { o: Any? -> queryReceive() })
-        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe { x: Int? -> updateAllWidgets(mApp.activity) })
+                .subscribe { _: Any? -> queryReceive() })
+        mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
     }
 
-    @Keep
-    @Subscribe
-    fun onTransactionNotification(pair: TransactionNotificationPair) {
+    private fun onTransactionNotification(pair: TransactionNotificationPair) {
         if (!OneDriveClientWrapper.isSyncEnabled(mApp)
-                || (pair.first != null && pair.first.FromSync)
-                || (pair.second != null && pair.second.FromSync))
-            return;
+                || (pair.first?.FromSync == true)
+                || (pair.second?.FromSync == true))
+            return
 
-        val oldTransaction = if (pair.first != null) TransactionModel.toTransactionModel(pair.first) else null;
-        val newTransaction = if (pair.second != null) TransactionModel.toTransactionModel(pair.second) else null;
-        saveToCache(mApp, oldTransaction, newTransaction);
-        sendCache();
+        val oldTransaction = if (pair.first != null) TransactionModel.toTransactionModel(pair.first) else null
+        val newTransaction = if (pair.second != null) TransactionModel.toTransactionModel(pair.second) else null
+        saveToCache(mApp, oldTransaction, newTransaction)
+        sendCache()
     }
 
     private fun disposeSend() {
@@ -143,9 +140,8 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                 Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .doOnSuccess { o: Any? -> querySend() }
+                        .doOnSuccess { querySend() }
                         .subscribe()
-                //new Handler().postDelayed(this::querySend, 30000);
             }
         }
     }
@@ -163,9 +159,8 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                 Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                         .observeOn(Schedulers.io())
                         .delay(30000, TimeUnit.MILLISECONDS)
-                        .doOnSuccess { o: Any? -> queryReceive() }
+                        .doOnSuccess { queryReceive() }
                         .subscribe()
-                //new Handler().postDelayed(this::queryReceive, 30000);
             }
         }
     }
@@ -179,7 +174,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                 if (files != null) {
                     disposeSend()
                     sendDisposable = Observable.fromArray(*files)
-                            .doOnNext { x: File? -> EventBus.getDefault().postSticky(SyncSendingNotification(true)) }
+                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(true)) }
                             .concatMap { file: File ->
                                 val total = StringBuilder()
                                 FileReader(file).use { fr ->
@@ -211,7 +206,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                                             file.name,
                                             text.toByteArray()
                                     )
-                                            .doOnEvent { x: Throwable? ->
+                                            .doOnEvent {
                                                 o.onNext(file)
                                                 o.onComplete()
                                             }
@@ -229,13 +224,13 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                                     { error: Throwable? ->
                                         CrashesHelper.logError(error, "Send transaction")
                                         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                        EventBus.getDefault().postSticky(SyncSendingNotification(false))
+                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(false))
                                         mSending = false
                                         querySend()
                                     }
                             ) {
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                EventBus.getDefault().postSticky(SyncSendingNotification(false))
+                                eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(false))
                                 mSending = false
                                 querySend()
                             }
@@ -257,7 +252,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
             mWrapper.init()
                     .subscribeOn(Schedulers.io())
                     .observeOn(Schedulers.io())
-                    .doOnSuccess { initialized: kotlin.Boolean ->
+                    .doOnSuccess { initialized: Boolean ->
                         val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "")
                         if (!StringUtils.isEmpty(deviceName) && initialized) {
                             val folder = File(mApp.filesDir.path + "/SyncReceive")
@@ -273,7 +268,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                             receiveDisposable = mWrapper.getTransactions(deviceName)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(Schedulers.io())
-                                    .doOnNext { x: ByteArray -> EventBus.getDefault().postSticky(SyncReceivingNotification(true)) }
+                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(true)) }
                                     .subscribe(
                                             { bytes: ByteArray ->
                                                 receiveTransaction(bytes, object : SynchronizationInterface {
@@ -290,15 +285,15 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                                                     }
                                                 })
                                             },
-                                            { error: Throwable? ->
+                                            {
                                                 mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                                EventBus.getDefault().postSticky(SyncReceivingNotification(false))
+                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(false))
                                                 mReceiving = false
                                                 queryReceive()
                                             }
                                     ) {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                        EventBus.getDefault().postSticky(SyncReceivingNotification(false))
+                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(false))
                                         mReceiving = false
                                         queryReceive()
                                     }
@@ -308,7 +303,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
                             queryReceive()
                         }
                     }
-                    .doOnError { exception: Throwable? ->
+                    .doOnError {
                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
                         mReceiving = false
                         queryReceive()
@@ -531,7 +526,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
         }
         updateAccount(mDatabase.accountDao, accountToUpdate)
         val transactionNotification = ModelFactory.toNotification(mDatabase, transaction)
-        EventBus.getDefault().post(TransactionNotificationPair(null, transactionNotification, true))
+        eventBus.publish(EventQueue.TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, transactionNotification, true))
         mSubject.onNext(0)
     }
 
@@ -823,7 +818,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
         }
         updateAccount(mDatabase.accountDao, accountToUpdate)
         val newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction)
-        EventBus.getDefault().post(TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true))
+        eventBus.publish(EventQueue.TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, newTransactionNotification, true))
         mSubject.onNext(0)
     }
 
@@ -858,7 +853,7 @@ class TransactionsSynchronizationService : OnSharedPreferenceChangeListener {
         if (transaction != null) {
             mDatabase.transactionDao.removeTransaction(transaction)
         }
-        EventBus.getDefault().post(TransactionNotificationPair(transactionNotification, null, true))
+        eventBus.publish(EventQueue.TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(transactionNotification, null, true))
         mSubject.onNext(0)
     }
 

@@ -2,14 +2,14 @@ package ru.alexeystarchikov.moneywallet.helpers;
 
 import android.content.Context;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.util.Date;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.HistoryScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit;
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction;
@@ -26,13 +26,17 @@ import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.Services.TransactionFactory;
 
 public class ScheduledTransactionHelper {
-    public static int executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction, boolean sync) {
+    public static int executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction) {
+        return executeScheduledTransaction(context, database, transaction, false, null);
+    }
+
+    public static int executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction, boolean sync, EventBus eventBus) {
         //Executing item
         List<ScheduledSplit> scheduledSplits = database.getScheduledTransactionDao().getSplits(transaction.getId());
         ScheduledTransaction otherTransaction = transaction.getOtherTransactionId() != null
                 ? database.getScheduledTransactionDao().get(transaction.getOtherTransactionId())
                 : null;
-        int id = doExecuteScheduledTransaction(context, database, transaction, otherTransaction, sync);
+        int id = doExecuteScheduledTransaction(context, database, transaction, otherTransaction, sync, eventBus);
         //Updating history
         updateScheduledHistory(database, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute);
         if (ScheduledTransactionFactory.isNothingToExecute(transaction)) {
@@ -108,7 +112,8 @@ public class ScheduledTransactionHelper {
     private static int doExecuteScheduledTransaction(Context context, MoneyWalletDatabase database,
                                                      ScheduledTransaction model,
                                                      ScheduledTransaction otherModel,
-                                                     boolean sync) {
+                                                     boolean sync,
+                                                     EventBus eventBus) {
         //Adding new transaction
         Account account = database.getAccountDao().get(model.getAccountId());
         if (account.getBalance() == null) {
@@ -142,7 +147,7 @@ public class ScheduledTransactionHelper {
 
         if (sync) {
             TransactionNotification transactionNotification = ModelFactory.toNotification(database, transaction);
-            EventBus.getDefault().post(new TransactionNotificationPair(null, transactionNotification));
+            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(null, transactionNotification));
         }
 
         //Skipping schedule

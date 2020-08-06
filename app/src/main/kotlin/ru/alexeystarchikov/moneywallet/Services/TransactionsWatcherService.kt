@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Services
 
-import androidx.annotation.Keep
 import androidx.preference.PreferenceManager
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
+import io.reactivex.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
@@ -21,13 +21,16 @@ import javax.inject.Inject
 class TransactionsWatcherService(private val mApp: App) {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+    @Inject
+    lateinit var eventBus: EventBus
+
+    private var subscription: Disposable? =null
+
     fun destroy() {
-        EventBus.getDefault().unregister(this)
+        subscription?.dispose()
     }
 
-    @Keep
-    @Subscribe
-    fun onTransactionNotification(pair: TransactionNotificationPair) {
+    private fun onTransactionNotification(pair: TransactionNotificationPair) {
         if (pair.first != null) {
             processTransactionForReview(pair.first, true)
             processTransactionForBudgets(pair.first, true)
@@ -70,7 +73,7 @@ class TransactionsWatcherService(private val mApp: App) {
             }
             cursor.close()
         }
-        val positiveAmount = amount!!.compareTo(BigDecimal.ZERO) > 0
+        val positiveAmount = amount!! > BigDecimal.ZERO
         val preferences = PreferenceManager.getDefaultSharedPreferences(mApp)
         val reviewHelper = ReviewHelper()
         val editor = preferences.edit()
@@ -127,8 +130,8 @@ class TransactionsWatcherService(private val mApp: App) {
         val budgets = mDatabase.budgetDao.all
         for (budget in budgets) {
             val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-            if (notification.Transaction!!.Date!!.compareTo(budgetTypeHelper.dateStart) >= 0 &&
-                    notification.Transaction!!.Date!!.compareTo(budgetTypeHelper.dateEnd) < 0) {
+            if (notification.Transaction!!.Date!! >= budgetTypeHelper.dateStart &&
+                    notification.Transaction!!.Date!! < budgetTypeHelper.dateEnd) {
                 val categories = mDatabase.budgetDao.getCategories(budget.id)
                 val accounts = mDatabase.budgetDao.getAccounts(budget.id)
                 val projects = mDatabase.budgetDao.getProjects(budget.id)
@@ -154,22 +157,22 @@ class TransactionsWatcherService(private val mApp: App) {
                                                categories: List<Category>, accounts: List<Account>,
                                                projects: List<Project?>, receivers: List<Receiver?>,
                                                negative: Boolean) {
-        val hasSplits = transaction!!.Splits != null && !transaction.Splits!!.isEmpty()
-        if (!accounts.isEmpty() && !accounts.contains(transaction.Account)) {
+        val hasSplits = transaction!!.Splits != null && transaction.Splits!!.isNotEmpty()
+        if (accounts.isNotEmpty() && !accounts.contains(transaction.Account)) {
             return
         }
         if ((transaction.Category == null || !categories.contains(transaction.Category!!)) && !hasSplits) {
             return
         }
-        if (!projects.isEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
+        if (projects.isNotEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
             return
         }
-        if (!receivers.isEmpty() && !receivers.contains(transaction.Receiver)) {
+        if (receivers.isNotEmpty() && !receivers.contains(transaction.Receiver)) {
             return
         }
         var balance = budget.balance
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-        if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart.compareTo(budget.lastUpdate) > 0 || budgetTypeHelper.dateEnd.compareTo(budget.lastUpdate) <= 0) {
+        if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate || budgetTypeHelper.dateEnd <= budget.lastUpdate) {
             balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
         }
         val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]
@@ -188,7 +191,7 @@ class TransactionsWatcherService(private val mApp: App) {
                 if (split.Category == null || !categories.contains(split.Category!!)) {
                     continue
                 }
-                if (!projects.isEmpty() && !projects.contains(split.Project)) {
+                if (projects.isNotEmpty() && !projects.contains(split.Project)) {
                     continue
                 }
                 balance = if (negative) balance!!.subtract(split.Amount!!.multiply(rate)) else balance!!.add(split.Amount!!.multiply(rate))
@@ -203,6 +206,6 @@ class TransactionsWatcherService(private val mApp: App) {
 
     init {
         mApp.appComponent.inject(this)
-        EventBus.getDefault().register(this)
+        subscription = eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT).doOnNext(::onTransactionNotification).subscribe()
     }
 }

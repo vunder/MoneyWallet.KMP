@@ -47,8 +47,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -73,6 +71,8 @@ import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountType;
 import ru.alexeystarchikov.moneywallet.models.Category;
@@ -104,6 +104,8 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
+    @Inject
+    EventBus eventBus;
     @BindView(R.id.account_details_transaction_recycler_view)
     RecyclerView recyclerView;
     @BindView(R.id.account_details_toolbar)
@@ -622,7 +624,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                                                     WidgetHelper.updateAllWidgets(getActivity());
 
                                                     TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-                                                    EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
+                                                    eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(null, newTransactionNotification));
                                                 })
                                                 .setCancelable(false)
                                                 .show();
@@ -856,7 +858,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
     private int deleteTransaction(Transaction transaction) {
         TransactionDao transactionDao = mDatabase.getTransactionDao();
         TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, null));
+        eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, null));
         Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
         BigDecimal balance = mDatabase.getAccountDao().getBalance(transaction.getAccountId()).subtract(transaction.getAmount());
         account.setBalance(balance);
@@ -891,7 +893,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
         }
         TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
     }
 
     private void changeReceiverTransaction(Transaction transaction, Receiver receiver) {
@@ -901,7 +903,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             mDatabase.getTransactionDao().update(transaction);
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
         }
     }
 
@@ -922,7 +924,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
         }
     }
 
@@ -943,7 +945,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
         }
     }
 
@@ -959,7 +961,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
         }
     }
 

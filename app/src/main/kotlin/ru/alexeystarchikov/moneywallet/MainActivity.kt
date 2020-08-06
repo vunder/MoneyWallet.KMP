@@ -30,8 +30,6 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import hotchemi.android.rate.AppRate
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
 import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
@@ -43,6 +41,8 @@ import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
@@ -56,6 +56,9 @@ import javax.inject.Inject
 class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var eventBus: EventBus
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
 
@@ -84,7 +87,12 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         (application as App).appComponent.inject(this)
+
+        eventBus.consumeReplayQueue(EventQueue.SYNC_SEND_EVENT).doOnNext(::onSyncSendingNotification).subscribe()
+        eventBus.consumeReplayQueue(EventQueue.SYNC_RECEIVE_EVENT).doOnNext(::onSyncReceivingNotification).subscribe()
+
         PreferencesHelper.fillDefaultValues(applicationContext)
         AppThemeHelper.changeTheme(this)
         AppLanguageHelper.changeLanguage(this)
@@ -173,6 +181,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
     }
 
+    @Suppress("DEPRECATION")
     @SuppressLint("VisibleForTests")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
         when (key) {
@@ -208,7 +217,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     override fun onResume() {
         super.onResume()
-        if (!EventBus.getDefault().isRegistered(this)) EventBus.getDefault().register(this)
+
         syncTitle = getString(R.string.prefs_sync_message_title)
         syncSendingAndReceiving = getString(R.string.prefs_sync_sending_and_receiving_data)
         syncSending = getString(R.string.prefs_sync_sending_data)
@@ -238,12 +247,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onDestroy() {
-        EventBus.getDefault().unregister(this)
-        //        getApplicationContext().unregisterReceiver(mPowerKeyReceiver);
-        super.onDestroy()
-    }
-
     private var lastPress: Long = 0
     private var backpressToast: Toast? = null
     override fun onBackPressed() {
@@ -270,20 +273,14 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     private var syncReceiving: String? = null
     private var syncSending: String? = null
 
-    @Subscribe
-    fun onSyncSendingNotification(syncNotification: SyncSendingNotification) {
-        if (syncNotification.active != sending) {
-            sending = syncNotification.active
-            refreshSyncNotification()
-        }
+    private fun onSyncSendingNotification(syncNotification: SyncSendingNotification) {
+        sending = syncNotification.active
+        refreshSyncNotification()
     }
 
-    @Subscribe
-    fun onSyncReceivingNotification(syncNotification: SyncReceivingNotification) {
-        if (syncNotification.active != receiving) {
-            receiving = syncNotification.active
-            refreshSyncNotification()
-        }
+    private fun onSyncReceivingNotification(syncNotification: SyncReceivingNotification) {
+        receiving = syncNotification.active
+        refreshSyncNotification()
     }
 
     private fun refreshSyncNotification() {

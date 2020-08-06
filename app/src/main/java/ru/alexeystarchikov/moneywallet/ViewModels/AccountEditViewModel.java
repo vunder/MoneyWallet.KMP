@@ -9,12 +9,12 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.preference.PreferenceManager;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.math.BigDecimal;
 import java.util.List;
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountType;
 import ru.alexeystarchikov.moneywallet.models.Currency;
@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class AccountEditViewModel extends ViewModel {
     private MoneyWalletDatabase database;
+    private EventBus eventBus;
 
     private int accountId;
     private Currency currency;
@@ -54,8 +55,9 @@ public class AccountEditViewModel extends ViewModel {
     private MutableLiveData<byte[]> imageData = new MutableLiveData<>();
 
     @Inject
-    AccountEditViewModel(MoneyWalletDatabase database) {
+    AccountEditViewModel(MoneyWalletDatabase database, EventBus eventBus) {
         this.database = database;
+        this.eventBus = eventBus;
     }
 
     public void init(Context context, int accountId) {
@@ -270,7 +272,7 @@ public class AccountEditViewModel extends ViewModel {
                 transaction.setId((int) database.getTransactionDao().add(transaction));
 
                 TransactionNotification newTransactionNotification = ModelFactory.toNotification(database, transaction);
-                EventBus.getDefault().post(new TransactionNotificationPair(null, newTransactionNotification));
+                eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(null, newTransactionNotification));
             }
         }
     }
