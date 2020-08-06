@@ -1,0 +1,386 @@
+package ru.alexeystarchikov.moneywallet
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.IntentSender.SendIntentException
+import android.content.SharedPreferences
+import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.res.Resources
+import android.os.Bundle
+import android.os.Handler
+import android.view.KeyEvent
+import android.view.Menu
+import android.view.MenuItem
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.TaskStackBuilder
+import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
+import androidx.viewpager2.adapter.FragmentStateAdapter
+import androidx.viewpager2.widget.ViewPager2
+import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
+import androidx.work.*
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.play.core.appupdate.AppUpdateInfo
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
+import com.microsoft.appcenter.analytics.Analytics
+import com.microsoft.appcenter.crashes.Crashes
+import hotchemi.android.rate.AppRate
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment
+import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import java.util.*
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+
+class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+    private lateinit var viewPager: ViewPager2
+    private lateinit var prevMenuItem: MenuItem
+
+    private fun changeCurrentTab(id: Int): Boolean {
+        when (id) {
+            R.id.main_navigation_review -> {
+                viewPager.currentItem = 0
+                return true
+            }
+            R.id.main_navigation_accounts -> {
+                viewPager.currentItem = 1
+                return true
+            }
+            R.id.main_navigation_schedule -> {
+                viewPager.currentItem = 2
+                return true
+            }
+            R.id.main_navigation_budgets -> {
+                viewPager.currentItem = 3
+                return true
+            }
+        }
+        return false
+    }
+
+    //    private BroadcastReceiver mPowerKeyReceiver;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        (application as App).appComponent.inject(this)
+        PreferencesHelper.fillDefaultValues(applicationContext)
+        AppThemeHelper.changeTheme(this)
+        AppLanguageHelper.changeLanguage(this)
+        if (PreferencesHelper.isReadyToRestore(this)) {
+            mDatabase.recreate(this.application)
+            PreferencesHelper.restoreValues(this,
+                    mDatabase.optionDao.all
+            )
+            updateAllWidgets(this)
+            PreferencesHelper.restoreDone(this)
+        }
+        setContentView(R.layout.activity_main)
+        PreferenceManager.getDefaultSharedPreferences(applicationContext)
+                .registerOnSharedPreferenceChangeListener(this)
+        val navigation = findViewById<BottomNavigationView>(R.id.main_navigation)
+        navigation.setOnNavigationItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
+        viewPager = findViewById(R.id.fragment_container_main)
+        viewPager.registerOnPageChangeCallback(object : OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                if (::prevMenuItem.isInitialized) prevMenuItem.isChecked = false else navigation.menu.getItem(0).isChecked = false
+                navigation.menu.getItem(position).isChecked = true
+                prevMenuItem = navigation.menu.getItem(position)
+            }
+        })
+        setupViewPager()
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
+                changeCurrentTab(savedInstanceState.getInt(SELECTED_TAB_ID))
+            }
+        } else if (intent?.extras?.containsKey(SELECTED_TAB_ID) == true) {
+            viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
+        }
+        createDatabaseCheckWorker(this)
+        createRateAppReminder(this)
+        checkForUpdate(this)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.main_top_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.main_top_menu_calendar -> {
+                val calendarIntent = Intent(this, CalendarViewActivity::class.java)
+                startActivity(calendarIntent)
+                true
+            }
+            R.id.main_top_menu_catalogs -> {
+                val catalogsIntent = Intent(this, CatalogsActivity::class.java)
+                startActivity(catalogsIntent)
+                true
+            }
+            R.id.main_top_menu_reports -> {
+                val reportsIntent = Intent(this, ReportsActivity::class.java)
+                startActivity(reportsIntent)
+                true
+            }
+            R.id.main_top_menu_currencies -> {
+                val currenciesIntent = Intent(this, CurrencyListActivity::class.java)
+                startActivity(currenciesIntent)
+                true
+            }
+            R.id.main_top_menu_settings -> {
+                val settingsIntent = Intent(this, SettingsActivity::class.java)
+                startActivity(settingsIntent)
+                true
+            }
+            R.id.main_top_menu_loan_calculator -> {
+                val loanCalculatorIntent = LoanCalculatorActivity.newIntent(this)
+                startActivity(loanCalculatorIntent)
+                true
+            }
+            R.id.main_top_menu_about -> {
+                val appAboutActivity = newIntent(this)
+                startActivity(appAboutActivity)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    @SuppressLint("VisibleForTests")
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+        when (key) {
+            "app_theme" ->                 //Recreating app main activity when changing theme
+                TaskStackBuilder.create(this)
+                        .addNextIntent(Intent(this, MainActivity::class.java))
+                        .addNextIntent(this.intent)
+                        .startActivities()
+            "app_language" -> {
+                val res = resources
+                val dm = res.displayMetrics
+                val conf = res.configuration
+                val lang = sharedPreferences.getString(key, "System")
+                conf.locale = if (!StringUtils.isEmpty(lang) && lang != "System") Locale(lang!!) else Resources.getSystem().configuration.locale
+                res.updateConfiguration(conf, dm)
+                TaskStackBuilder.create(this)
+                        .addNextIntent(Intent(this, MainActivity::class.java))
+                        .addNextIntent(this.intent)
+                        .startActivities()
+            }
+            "crash_reports_enabled" -> Crashes.setEnabled(sharedPreferences.getBoolean(key, true))
+            "crash_reports_auto_send" -> {
+                val autoSend = sharedPreferences.getBoolean(key, false)
+                if (autoSend) {
+                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                } else {
+                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+                }
+            }
+            "analytics_enabled" -> Analytics.setEnabled(sharedPreferences.getBoolean(key, true))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!EventBus.getDefault().isRegistered(this)) EventBus.getDefault().register(this)
+        syncTitle = getString(R.string.prefs_sync_message_title)
+        syncSendingAndReceiving = getString(R.string.prefs_sync_sending_and_receiving_data)
+        syncSending = getString(R.string.prefs_sync_sending_data)
+        syncReceiving = getString(R.string.prefs_sync_receiving_data)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            // https://stackoverflow.com/a/59281069/3859542
+            val fragmentName = "f" + viewPager.currentItem
+            var fragment = supportFragmentManager.findFragmentByTag(fragmentName)
+            if (fragment is OnBackPressed) {
+                if (!(fragment as OnBackPressed).onBackPressed()) return true
+            }
+            for (fmFragment in supportFragmentManager.fragments) {
+                if (fmFragment.isInLayout) {
+                    if (fmFragment is OnBackPressed) {
+                        if (!(fmFragment as OnBackPressed).onBackPressed()) return true
+                    }
+                }
+            }
+            fragment = supportFragmentManager.findFragmentById(R.id.fragment_container_main)
+            if (fragment is OnBackPressed) {
+                if (!(fragment as OnBackPressed).onBackPressed()) return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onDestroy() {
+        EventBus.getDefault().unregister(this)
+        //        getApplicationContext().unregisterReceiver(mPowerKeyReceiver);
+        super.onDestroy()
+    }
+
+    private var lastPress: Long = 0
+    private var backpressToast: Toast? = null
+    override fun onBackPressed() {
+        val appExitConfirmation = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
+        if (appExitConfirmation) {
+            val currentTime = System.currentTimeMillis()
+            if (currentTime - lastPress > 5000) {
+                backpressToast = Toast.makeText(baseContext, R.string.prefs_confirmations_app_exit_toast, Toast.LENGTH_LONG)
+                backpressToast?.show()
+                lastPress = currentTime
+            } else {
+                backpressToast?.cancel()
+                super.onBackPressed()
+            }
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    private var sending = false
+    private var receiving = false
+    private var syncTitle: String? = null
+    private var syncSendingAndReceiving: String? = null
+    private var syncReceiving: String? = null
+    private var syncSending: String? = null
+
+    @Subscribe
+    fun onSyncSendingNotification(syncNotification: SyncSendingNotification) {
+        if (syncNotification.active != sending) {
+            sending = syncNotification.active
+            refreshSyncNotification()
+        }
+    }
+
+    @Subscribe
+    fun onSyncReceivingNotification(syncNotification: SyncReceivingNotification) {
+        if (syncNotification.active != receiving) {
+            receiving = syncNotification.active
+            refreshSyncNotification()
+        }
+    }
+
+    private fun refreshSyncNotification() {
+        var message: String? = ""
+        if (receiving && sending) {
+            message = syncSendingAndReceiving
+        } else if (receiving) {
+            message += syncReceiving
+        } else if (sending) {
+            message += syncSending
+        }
+        if (!StringUtils.isEmpty(message)) {
+            val mainHandler = Handler(mainLooper)
+            val finalMessage = message
+            mainHandler.post { Toast.makeText(applicationContext, "$syncTitle $finalMessage", Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    private fun setupViewPager() {
+        viewPager.adapter = object : FragmentStateAdapter(this) {
+            override fun createFragment(position: Int): Fragment {
+                when (position) {
+                    0 -> return ReviewFragment.newInstance()
+                    1 -> return AccountListFragment.newInstance()
+                    2 -> return ScheduledTransactionListFragment.newInstance()
+                    3 -> return BudgetListFragment.newInstance()
+                }
+                return ReviewFragment.newInstance()
+            }
+
+            override fun getItemCount(): Int {
+                return 4
+            }
+        }
+    }
+
+    private fun createDatabaseCheckWorker(context: Context) {
+        var policy = ExistingPeriodicWorkPolicy.KEEP
+        try {
+            val info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
+            if (info.isEmpty() || info[0].state.isFinished) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE
+            } else if (info[0].state == WorkInfo.State.ENQUEUED) {
+                return
+            }
+        } catch (ignored: ExecutionException) {
+            policy = ExistingPeriodicWorkPolicy.REPLACE
+        } catch (ignored: InterruptedException) {
+            policy = ExistingPeriodicWorkPolicy.REPLACE
+        }
+        val now = Calendar.getInstance(Locale.getDefault())
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        DateTimeHelper.resetTime(calendar)
+        calendar[Calendar.HOUR_OF_DAY] = 12
+        if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
+        val scheduleRequest = PeriodicWorkRequest.Builder(DatabaseMaintenanceWorker::class.java, 7, TimeUnit.DAYS)
+                .setInitialDelay(calendar.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest)
+    }
+
+    private fun createRateAppReminder(activity: Activity) {
+        AppRate.with(activity)
+                .setInstallDays(3) // default 10, 0 means install day.
+                .setLaunchTimes(10) // default 10
+                .setRemindInterval(2) // default 1
+                .setShowLaterButton(true) // default true
+                .setDebug(false) // default false
+                .monitor()
+
+        // Show a dialog if meets conditions
+        AppRate.showRateDialogIfMeetsConditions(activity)
+    }
+
+    private fun checkForUpdate(activity: Activity) {
+        val appUpdateManager = AppUpdateManagerFactory.create(activity)
+        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
+        appUpdateInfoTask.addOnSuccessListener { appUpdateInfo: AppUpdateInfo ->
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                    && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                if (!activity.isFinishing) {
+                    try {
+                        appUpdateManager.startUpdateFlowForResult(
+                                appUpdateInfo,
+                                AppUpdateType.FLEXIBLE,
+                                activity,
+                                1)
+                    } catch (e: SendIntentException) {
+//                        CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
+                    }
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
+    }
+}
