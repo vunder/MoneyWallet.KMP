@@ -760,6 +760,10 @@ public final class PreferencesHelper {
         return preferences.getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString());
     }
 
+    public static void setExportDateFormat(SharedPreferences preferences, String value) {
+        preferences.edit().putString(EXPORT_DATE_FORMAT, value).apply();
+    }
+
     public static void backupValues(Context context, OptionDao dao) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao);
