@@ -137,6 +137,9 @@
     <string name="template_year">ROK</string>
     <string name="template_date">DATUM</string>
     <string name="template_time">ČAS</string>
+    <string name="day_text">Den</string>
+    <string name="month_text">Měsíc</string>
+    <string name="year_text">Rok</string>
 
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>
@@ -332,6 +335,7 @@ App remains current database</string>
     <string name="prefs_database_export_csv_end_date">Do</string>
     <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
     <string name="prefs_database_export_csv_fields_order">Pořadí polí</string>
+    <string name="prefs_database_export_csv_date_format">Date format</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>

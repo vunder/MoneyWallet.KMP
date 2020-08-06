@@ -22,6 +22,7 @@ import org.xml.sax.InputSource;
 import java.io.File;
 import java.io.StringReader;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -753,6 +754,14 @@ public final class PreferencesHelper {
 
     public static String getTransactionDateFormat(SharedPreferences preferences) {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd.MM");
+    }
+
+    public static String getExportDateFormat(SharedPreferences preferences) {
+        return preferences.getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString());
+    }
+
+    public static void setExportDateFormat(SharedPreferences preferences, String value) {
+        preferences.edit().putString(EXPORT_DATE_FORMAT, value).apply();
     }
 
     public static void backupValues(Context context, OptionDao dao) {
