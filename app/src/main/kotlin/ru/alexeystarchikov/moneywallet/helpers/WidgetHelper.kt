@@ -17,9 +17,10 @@ object WidgetHelper {
         var ids = AppWidgetManager.getInstance(context)
                 .getAppWidgetIds(ComponentName(context, AccountsBalanceWidget::class.java))
         if (ids.size > 0) {
-            val intent = Intent(context, AccountsBalanceWidget::class.java)
-            intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            val intent = Intent(context, AccountsBalanceWidget::class.java).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            }
             context.sendBroadcast(intent)
         }
 
@@ -34,9 +35,10 @@ object WidgetHelper {
     @JvmStatic
     fun updateAccountsBalanceWidget(context: Context?, widgetId: Int) {
         if (context == null) return
-        val intent = Intent(context, AccountsBalanceWidget::class.java)
-        intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        val intent = Intent(context, AccountsBalanceWidget::class.java).apply {
+            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        }
         context.sendBroadcast(intent)
     }
 }

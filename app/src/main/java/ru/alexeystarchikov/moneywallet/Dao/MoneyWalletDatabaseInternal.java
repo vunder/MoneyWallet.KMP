@@ -12,6 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Indices;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3;
+import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_3_4;
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Triggers;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair;
@@ -49,7 +50,7 @@ import ru.alexeystarchikov.moneywallet.models.Version;
                 TransactionImage.class, TransactionLocation.class, Version.class, Tag.class,
                 TagTransaction.class
         },
-        version = 3
+        version = 4
 )
 public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
     public abstract CurrencyDao getCurrencyDao();
@@ -80,7 +81,8 @@ public abstract class MoneyWalletDatabaseInternal extends RoomDatabase {
         return Room.databaseBuilder(context, MoneyWalletDatabaseInternal.class, databaseName)
                 .addMigrations(
                         Migration_1_2.MIGRATION,
-                        Migration_2_3.MIGRATION
+                        Migration_2_3.MIGRATION,
+                        Migration_3_4.getMIGRATION()
                 )
 //                .fallbackToDestructiveMigrationOnDowngrade()
                 .addCallback(new Callback() {
