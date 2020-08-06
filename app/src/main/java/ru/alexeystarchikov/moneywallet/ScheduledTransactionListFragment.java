@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dialogs.SchedulePostponeDialogFragment;
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory;
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit;
@@ -66,6 +67,8 @@ public class ScheduledTransactionListFragment extends Fragment {
 
     @Inject
     MoneyWalletDatabase mDatabase;
+    @Inject
+    EventBus eventBus;
 
     private RecyclerView mScheduledTransactionRecyclerView;
     private ScheduledTransactionAdapter mAdapter;
@@ -314,7 +317,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     }
 
     private void executeScheduledTransaction(Context context, MoneyWalletDatabase database, ScheduledTransaction transaction) {
-        ScheduledTransactionHelper.executeScheduledTransaction(context, database, transaction, true);
+        ScheduledTransactionHelper.executeScheduledTransaction(context, database, transaction, true, eventBus);
     }
 
     private void postponeScheduledTransaction(ScheduledTransaction model,

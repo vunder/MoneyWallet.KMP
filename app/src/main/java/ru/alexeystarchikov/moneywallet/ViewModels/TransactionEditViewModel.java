@@ -17,8 +17,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.preference.PreferenceManager;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
 import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Category;
 import ru.alexeystarchikov.moneywallet.models.Currency;
@@ -100,6 +100,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private MutableLiveData<Boolean> mSplitsHasExtraData = new MutableLiveData<>();
 
     private MoneyWalletDatabase mDatabase;
+    private EventBus eventBus;
     private boolean isEditMode;
     private int mTransactionId;
     private Date mDate;
@@ -133,9 +134,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private List<String> tags;
 
     @Inject
-    TransactionEditViewModel(Application application, MoneyWalletDatabase database) {
+    TransactionEditViewModel(Application application, MoneyWalletDatabase database, EventBus eventBus) {
         super(application);
         mDatabase = database;
+        this.eventBus = eventBus;
     }
 
     public void init(int transactionId, boolean isDuplicate, boolean isScheduledTransaction, boolean editAndExecute, Bundle arguments) {
@@ -1344,7 +1346,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             }
 
             TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            EventBus.getDefault().post(new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
         }
         if (mIsScheduledTransaction) {
             int id = mEditAndExecute
