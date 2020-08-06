@@ -35,7 +35,7 @@ public class CsvFieldsOrderDialogFragment extends DialogFragment {
     @Override
     @SuppressWarnings("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_csv_fields_roder, null, false);
+        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_csv_fields_reoder, null, false);
         RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
         adapter = new FieldsAdapter();
         TouchHelper helper = new TouchHelper(adapter);
