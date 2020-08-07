@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
 import ru.alexeystarchikov.moneywallet.StringUtils
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
@@ -53,7 +54,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
     lateinit var mWrapper: OneDriveClientWrapper
 
     @Inject
-    lateinit var eventBus: ru.alexeystarchikov.moneywallet.eventbus.EventBus
+    lateinit var eventBus: EventBus
 
     private val mCompositeDisposable = CompositeDisposable()
     private var sendDisposable: Disposable? = null
