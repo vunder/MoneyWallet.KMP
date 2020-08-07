@@ -35,7 +35,7 @@ interface AccountDao {
     fun remove(pair: AccountGroupPair?)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
-    val all: LiveData<List<Account>>
+    val all: LiveData<MutableList<Account>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
     fun all(): List<Account>

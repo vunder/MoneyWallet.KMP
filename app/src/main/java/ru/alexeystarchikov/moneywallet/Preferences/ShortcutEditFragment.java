@@ -406,7 +406,7 @@ public class ShortcutEditFragment extends Fragment {
     private void selectCategory() {
         if (getActivity() != null) {
             CategorySelectionDialogFragment fragment =
-                    CategorySelectionDialogFragment.newInstance(
+                    CategorySelectionDialogFragment.Companion.newInstance(
                             viewModel.getCategory(),
                             viewModel.getOtherAccount(),
                             true

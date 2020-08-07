@@ -83,7 +83,7 @@
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/currency_suffix_layout"/>
 
-            <Switch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/currency_suffix_or_prefix"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

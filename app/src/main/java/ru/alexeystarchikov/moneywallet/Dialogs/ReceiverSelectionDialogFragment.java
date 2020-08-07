@@ -21,9 +21,9 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.MergeAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -150,7 +150,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new ReceiverAdapter();
         adapterClosest = new ClosestReceiverAdapter();
-        recyclerView.setAdapter(new MergeAdapter(adapterClosest, adapter));
+        recyclerView.setAdapter(new ConcatAdapter(adapterClosest, adapter));
         BehaviorSubject<Location> locationSubject = BehaviorSubject.create();
         if (locateReceiver && getContext() != null) {
             locationObserver = new LocationObserver(getContext(), latitude == null || longitude == null);

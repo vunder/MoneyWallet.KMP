@@ -769,7 +769,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
                 case R.id.change_category:
                     activity = (AppCompatActivity) getActivity();
                     if (activity != null) {
-                        CategorySelectionDialogFragment fragment = CategorySelectionDialogFragment.newInstance(0);
+                        CategorySelectionDialogFragment fragment = CategorySelectionDialogFragment.Companion.newInstance(0);
                         fragment.setOnCategorySelectionDialogListener(
                                 new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
                                     @Override

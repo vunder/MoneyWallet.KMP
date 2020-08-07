@@ -20,6 +20,7 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -52,7 +53,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     lateinit var mTimeTextView: TextView
 
     @BindView(R.id.transaction_edit_use_location)
-    lateinit var mUseLocationSwitch: Switch
+    lateinit var mUseLocationSwitch: SwitchCompat
 
     @BindView(R.id.transaction_edit_memo)
     lateinit var mMemoEditText: TextInputEditText
@@ -144,7 +145,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                 .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
-                .filter { x -> this@TransactionTransactionFragment::tagsTextView.isInitialized }
+                .filter { this@TransactionTransactionFragment::tagsTextView.isInitialized }
                 .doOnNext {
                     for (tag in tagsTextView.chipValues) {
                         if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
@@ -193,7 +194,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .observeOn(AndroidSchedulers.mainThread())
-                    .filter { x -> this@TransactionTransactionFragment::mContactTextView.isInitialized }
+                    .filter { this@TransactionTransactionFragment::mContactTextView.isInitialized }
                     .doOnNext { text: String? ->
                         if (mContactTextView.adapter == null) {
                             val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
@@ -479,11 +480,11 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     true
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
-                override fun onCategorySelected(category: Category) {
+                override fun onCategorySelected(category: Category?) {
                     viewModel.category = category
                 }
 
-                override fun onAccountSelected(account: Account) {
+                override fun onAccountSelected(account: Account?) {
                     viewModel.otherAccount = account
                 }
             })

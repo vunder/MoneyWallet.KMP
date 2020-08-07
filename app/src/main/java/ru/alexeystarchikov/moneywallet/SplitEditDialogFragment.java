@@ -211,7 +211,7 @@ public class SplitEditDialogFragment extends DialogFragment {
         }
         binding.splitEditCategory.setOnClickListener(v -> {
             CategorySelectionDialogFragment fragment =
-                    CategorySelectionDialogFragment.newInstance(mSplit.getCategoryId());
+                    CategorySelectionDialogFragment.Companion.newInstance(mSplit.getCategoryId());
             fragment.setOnCategorySelectionDialogListener(new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
                 @Override
                 public void onCategorySelected(Category category) {

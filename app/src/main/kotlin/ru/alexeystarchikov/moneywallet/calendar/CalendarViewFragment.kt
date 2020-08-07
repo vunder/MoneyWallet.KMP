@@ -17,8 +17,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.MergeAdapter
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.EventDay
@@ -186,7 +186,7 @@ class CalendarViewFragment : Fragment() {
             transactionAdapter?.submitList(pageList)
         })
 
-        binding.recyclerView.adapter = MergeAdapter(scheduledTransactionAdapter, transactionAdapter)
+        binding.recyclerView.adapter = ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
     }
 
     companion object {
