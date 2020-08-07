@@ -14,6 +14,6 @@ public class DatabaseModule {
     @Provides
     @Singleton
     MoneyWalletDatabase provideMoneyWalletDatabase(Application application) {
-        return MoneyWalletDatabase.createInstance(application);
+        return MoneyWalletDatabase.Companion.createInstance(application);
     }
 }

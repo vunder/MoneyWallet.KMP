@@ -1,0 +1,77 @@
+package ru.alexeystarchikov.moneywallet.Dao
+
+import android.content.Context
+import android.database.Cursor
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.SupportSQLiteQuery
+
+class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInternal) {
+    val currencyDao: CurrencyDao
+        get() = mDatabaseInternal.currencyDao
+
+    val currencyRateDao: CurrencyRateDao
+        get() = mDatabaseInternal.currencyRateDao
+
+    val accountDao: AccountDao
+        get() = mDatabaseInternal.accountDao
+
+    val categoryDao: CategoryDao
+        get() = mDatabaseInternal.categoryDao
+
+    val projectDao: ProjectDao
+        get() = mDatabaseInternal.projectDao
+
+    val transactionDao: TransactionDao
+        get() = mDatabaseInternal.transactionDao
+
+    val tagDao: TagDao
+        get() = mDatabaseInternal.tagDao
+
+    val budgetDao: BudgetDao
+        get() = mDatabaseInternal.budgetDao
+
+    val scheduledTransactionDao: ScheduledTransactionDao
+        get() = mDatabaseInternal.scheduledTransactionDao
+
+    val receiverDao: ReceiverDao
+        get() = mDatabaseInternal.receiverDao
+
+    val optionDao: OptionDao
+        get() = mDatabaseInternal.optionDao
+
+    val historyScheduledTransactionDao: HistoryScheduledTransactionDao
+        get() = mDatabaseInternal.historyScheduledTransactionDao
+
+    fun recreate(context: Context) {
+        mDatabaseInternal = MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
+    }
+
+    //Exposing Room methods
+    fun close() {
+        mDatabaseInternal.close()
+    }
+
+    val openHelper: SupportSQLiteOpenHelper
+        get() = mDatabaseInternal.openHelper
+
+    fun query(query: String, args: Array<Any>?): Cursor {
+        return mDatabaseInternal.query(query, args)
+    }
+
+    fun query(query: SupportSQLiteQuery?): Cursor {
+        return mDatabaseInternal.query(query!!)
+    }
+
+    companion object {
+        @Synchronized
+        fun createInstance(context: Context): MoneyWalletDatabase {
+            return MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite"))
+        }
+
+        @Synchronized
+        fun createInstance(context: Context, databaseName: String?): MoneyWalletDatabase {
+            return MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, databaseName))
+        }
+    }
+
+}

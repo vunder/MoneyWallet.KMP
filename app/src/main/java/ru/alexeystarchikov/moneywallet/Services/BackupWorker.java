@@ -297,7 +297,7 @@ public class BackupWorker extends Worker {
     }
 
     private byte[] prepareDatabaseBackup() {
-        MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
+        MoneyWalletDatabase database = MoneyWalletDatabase.Companion.createInstance(getApplicationContext());
         PreferencesHelper.backupValues(getApplicationContext(), database.getOptionDao());
         database.getOpenHelper().getWritableDatabase().execSQL("VACUUM;");
         database.close();

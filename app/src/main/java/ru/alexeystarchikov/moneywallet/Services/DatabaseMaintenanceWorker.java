@@ -54,7 +54,7 @@ public class DatabaseMaintenanceWorker extends Worker {
         }
         //Creating notification
         createNotificationChannel();
-        MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
+        MoneyWalletDatabase database = MoneyWalletDatabase.Companion.createInstance(getApplicationContext());
         SupportSQLiteDatabase helper =database.getOpenHelper().getWritableDatabase();
         checkCategoriesFullName(helper);
         checkProjectsFullName(helper);

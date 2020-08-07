@@ -59,7 +59,7 @@ public class ReportUpdateWorker extends Worker {
         } catch (ClassNotFoundException e) {
             return Result.failure();
         }
-        MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
+        MoneyWalletDatabase database = MoneyWalletDatabase.Companion.createInstance(getApplicationContext());
         try {
             Constructor<? extends CustomReportViewModel> ctor = clazz.getConstructor(MoneyWalletDatabase.class);
             CustomReportViewModel vm = ctor.newInstance(database);

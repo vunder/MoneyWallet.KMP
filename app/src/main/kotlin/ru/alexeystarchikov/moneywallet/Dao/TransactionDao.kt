@@ -361,5 +361,5 @@ abstract class TransactionDao {
     abstract fun sumTransactionsLive(query: SupportSQLiteQuery): LiveData<BigDecimal>
 
     @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
-    abstract fun getTransactions(date: String?): List<Transaction?>?
+    abstract fun getTransactions(date: String?): List<Transaction>
 }

@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_3_4
 
 object DatabaseHelper {
     @JvmStatic
-    fun checkDatabase(context: Context?, databaseName: String?): Boolean {
+    fun checkDatabase(context: Context, databaseName: String): Boolean {
         var result: Boolean
         val helper = DbHelper(context, databaseName, null, 4)
         val database = helper.writableDatabase

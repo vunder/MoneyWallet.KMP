@@ -63,7 +63,7 @@ public class ScheduledTransactionsWorker extends Worker {
             CrashesHelper.logError(e, "ScheduledTransactionsWorker.doWork.setProgressAsync.get");
         }
         createNotificationChannel();
-        MoneyWalletDatabase database = MoneyWalletDatabase.createInstance(getApplicationContext());
+        MoneyWalletDatabase database = MoneyWalletDatabase.Companion.createInstance(getApplicationContext());
         processAutoExecution(database);
         processScheduleNotifications(database);
         database.close();
