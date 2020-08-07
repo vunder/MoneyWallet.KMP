@@ -132,7 +132,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_split_add) {
-            SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(null, null,
+            SplitEditDialogFragment fragment = SplitEditDialogFragment.Companion.newInstance(null, null,
                     viewModel.getNewSplitAmount(), null, viewModel.getCurrency().getId());
             fragment.setDialogListener(viewModel::addSplit);
             fragment.show(getChildFragmentManager(), "AddSplit");
@@ -145,7 +145,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
         if (getContext() == null)
             return;
 
-        SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(split, viewModel.getCurrency().getId());
+        SplitEditDialogFragment fragment = SplitEditDialogFragment.Companion.newInstance(split, viewModel.getCurrency().getId());
         fragment.setDialogListener(s -> viewModel.editSplit(split, s));
         fragment.show(getChildFragmentManager(), "EditSplit");
     }
@@ -168,7 +168,7 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
                 viewModel.deleteSplit(split);
                 return true;
             case R.id.split_item_menu_duplicate:
-                SplitEditDialogFragment fragment = SplitEditDialogFragment.newInstance(
+                SplitEditDialogFragment fragment = SplitEditDialogFragment.Companion.newInstance(
                         split.getCategoryId(), split.getProjectId(), split.getAmount(),
                         split.getMemo(), viewModel.getCurrency().getId()
                 );
