@@ -643,7 +643,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
         } else if (oldModel.OtherTransaction != null && oldTransaction.otherTransactionId != null) {
             //Have to remove paired transaction from transfer
             val oldOtherTransaction = mDatabase.transactionDao[oldTransaction.otherTransactionId!!]
-            accountToUpdate.add(oldOtherTransaction.accountId)
+            accountToUpdate.add(oldOtherTransaction!!.accountId)
             mDatabase.transactionDao.removeLocation(oldTransaction.otherTransactionId!!)
             mDatabase.transactionDao.removeSplits(oldTransaction.otherTransactionId!!)
             mDatabase.transactionDao.removeTransaction(oldTransaction.otherTransactionId!!)

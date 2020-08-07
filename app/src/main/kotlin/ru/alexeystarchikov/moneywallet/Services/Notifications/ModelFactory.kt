@@ -31,13 +31,13 @@ object ModelFactory {
         val model = TransactionNotificationModel()
         model.Id = transaction.id
         if (transaction.receiverId != null) {
-            model.Receiver = db.receiverDao[transaction.receiverId]
+            model.Receiver = db.receiverDao[transaction.receiverId!!]
         }
         model.Date = transaction.date
         model.Account = db.accountDao[transaction.accountId]
         model.Amount = transaction.amount
         if (transaction.categoryId != null) {
-            model.Category = db.categoryDao[transaction.categoryId]
+            model.Category = db.categoryDao[transaction.categoryId!!]
         }
         if (transaction.projectId != null) {
             model.Project = db.projectDao[transaction.projectId!!]
@@ -65,7 +65,7 @@ object ModelFactory {
         model.Id = split.id
         model.Amount = split.amount
         if (split.categoryId != null) {
-            model.Category = db.categoryDao[split.categoryId]
+            model.Category = db.categoryDao[split.categoryId!!]
         }
         if (split.projectId != null) {
             model.Project = db.projectDao[split.projectId!!]
