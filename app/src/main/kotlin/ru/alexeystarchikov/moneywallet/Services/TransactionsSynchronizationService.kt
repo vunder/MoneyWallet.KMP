@@ -779,7 +779,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
         for (tag in currentTags) {
             if (newModel.Tags == null || !newModel.Tags!!.contains(tag)) {
                 mDatabase.tagDao.removeTag(oldTransaction.id, tag)
-                if (mDatabase.tagDao.tagIsNotUsing(tag)) {
+                if (mDatabase.tagDao.isTagNotUsing(tag)) {
                     mDatabase.tagDao.removeTag(tag)
                 }
             }
@@ -802,7 +802,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
                 if (newModel.OtherTransaction!!.Tags == null || !newModel.OtherTransaction!!.Tags!!.contains(tag)) {
                     mDatabase.tagDao.removeTag(oldTransaction.otherTransactionId!!, tag)
                 }
-                if (mDatabase.tagDao.tagIsNotUsing(tag)) {
+                if (mDatabase.tagDao.isTagNotUsing(tag)) {
                     mDatabase.tagDao.removeTag(tag)
                 }
             }

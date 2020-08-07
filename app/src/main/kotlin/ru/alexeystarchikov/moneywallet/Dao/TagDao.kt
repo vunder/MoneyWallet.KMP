@@ -1,42 +1,39 @@
-package ru.alexeystarchikov.moneywallet.Dao;
+package ru.alexeystarchikov.moneywallet.Dao
 
-import androidx.room.Dao;
-import androidx.room.Insert;
-import androidx.room.Query;
-
-import java.util.List;
-
-import ru.alexeystarchikov.moneywallet.models.Tag;
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import ru.alexeystarchikov.moneywallet.models.Tag
 
 @Dao
-public interface TagDao {
+interface TagDao {
     @Insert
-    long insert(Tag tag);
+    fun insert(tag: Tag): Long
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    void removeTag(int transactionId, String tag);
+    fun removeTag(transactionId: Int, tag: String)
 
     @Query("DELETE FROM Tags WHERE Name=:tag")
-    void removeTag(String tag);
+    fun removeTag(tag: String)
 
     @Query("SELECT COUNT(*) > 0 FROM Tags")
-    Boolean hasItems();
+    fun hasItems(): Boolean
 
     @Query("SELECT * FROM Tags ORDER BY Name")
-    List<Tag> all();
+    fun all(): List<Tag>
 
-    @Query("SELECT Name FROM Tags ORDER BY Name")
-    List<String> getAllTags();
+    @get:Query("SELECT Name FROM Tags ORDER BY Name")
+    val allTags: List<String>
 
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
-    List<String> getTags(int transactionId);
+    fun getTags(transactionId: Int): List<String>
 
     @Query("INSERT INTO TagTransaction (TransactionId, TagId) VALUES(:transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
-    void addTag(int transactionId, String tag);
+    fun addTag(transactionId: Int, tag: String)
 
     @Query("SELECT * FROM Tags WHERE Id=:tagId")
-    Tag get(int tagId);
+    operator fun get(tagId: Int): Tag
 
     @Query("SELECT COUNT(*) <= 0 FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND Tags.Name=:tag")
-    boolean tagIsNotUsing(String tag);
+    fun isTagNotUsing(tag: String): Boolean
 }
