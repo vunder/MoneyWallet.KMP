@@ -1076,7 +1076,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         for (String tag : currentTags) {
             if (!tagsToSave.contains(tag)) {
                 mDatabase.getTagDao().removeTag(transactionId, tag);
-                if (mDatabase.getTagDao().tagIsNotUsing(tag)) {
+                if (mDatabase.getTagDao().isTagNotUsing(tag)) {
                     mDatabase.getTagDao().removeTag(tag);
                 }
             }
