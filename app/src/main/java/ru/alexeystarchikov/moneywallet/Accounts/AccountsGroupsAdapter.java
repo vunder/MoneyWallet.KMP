@@ -181,7 +181,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             mTitleTextView = itemView.findViewById(R.id.accounts_group_title);
             mAmountTextView = itemView.findViewById(R.id.accounts_group_amount);
             itemView.findViewById(R.id.accounts_group_edit).setOnClickListener(v -> {
-                Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(v.getContext(), mItem.Group.getId());
+                Intent accountGroupEditIntent = AccountGroupEditActivity.Companion.newIntent(v.getContext(), mItem.Group.getId());
                 v.getContext().startActivity(accountGroupEditIntent);
             });
             itemView.findViewById(R.id.accounts_group_delete).setOnClickListener(v ->
@@ -319,7 +319,7 @@ public class AccountsGroupsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(itemView.getContext());
                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
-                Intent intent = AccountDetailsActivity.newIntent(itemView.getContext(), mAccount.getId());
+                Intent intent = AccountDetailsActivity.Companion.newIntent(itemView.getContext(), mAccount.getId());
                 itemView.getContext().startActivity(intent);
             }
         }

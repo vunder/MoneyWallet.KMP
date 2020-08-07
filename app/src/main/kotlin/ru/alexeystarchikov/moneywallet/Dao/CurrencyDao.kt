@@ -32,7 +32,7 @@ interface CurrencyDao {
     fun observeAll(): LiveData<List<Currency>>
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
-    operator fun get(id: Int): Currency
+    operator fun get(id: Int): Currency?
 
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
     fun getForAccount(accountId: Int): Currency

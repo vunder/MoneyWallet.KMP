@@ -21,10 +21,11 @@ import javax.inject.Inject
 class TransactionsWatcherService(private val mApp: App) {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
     @Inject
     lateinit var eventBus: EventBus
 
-    private var subscription: Disposable? =null
+    private var subscription: Disposable? = null
 
     fun destroy() {
         subscription?.dispose()
@@ -175,14 +176,12 @@ class TransactionsWatcherService(private val mApp: App) {
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate || budgetTypeHelper.dateEnd <= budget.lastUpdate) {
             balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
         }
-        val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]
-        val cursor = mDatabase.query(getCurrencyRateStatementForCurrency("?", "'now'"), arrayOf<Any>(currency.id))
+        val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]!!
         var rate = BigDecimal.ONE
-        if (cursor != null) {
+        mDatabase.query(getCurrencyRateStatementForCurrency("?", "'now'"), arrayOf(currency.id)).use { cursor ->
             if (cursor.moveToNext()) {
                 rate = BigDecimal.valueOf(cursor.getDouble(0))
             }
-            cursor.close()
         }
         if (!hasSplits) {
             balance = if (negative) balance!!.subtract(transaction.Amount!!.multiply(rate)) else balance!!.add(transaction.Amount!!.multiply(rate))

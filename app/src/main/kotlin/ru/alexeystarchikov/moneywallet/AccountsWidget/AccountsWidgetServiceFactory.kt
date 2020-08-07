@@ -141,7 +141,7 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
             accounts.add(db.accountDao[id])
         }
         for (account in accounts) {
-            currencies[account!!.currencyId] = db.currencyDao[account.currencyId]
+            currencies[account!!.currencyId] = db.currencyDao[account.currencyId]!!
         }
         db.close()
     }

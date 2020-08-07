@@ -158,11 +158,11 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
             switch (actionItem.getId()) {
                 case R.id.add_account:
-                    Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+                    Intent accountEditIntent = AccountEditActivity.Companion.newIntent(getContext());
                     startActivity(accountEditIntent);
                     break;
                 case R.id.add_account_group:
-                    Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(getContext());
+                    Intent accountGroupEditIntent = AccountGroupEditActivity.Companion.newIntent(getContext());
                     startActivity(accountGroupEditIntent);
                     break;
                 case R.id.add_transaction:
@@ -230,10 +230,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         switch (item.getItemId()) {
             case R.id.menu_account_list_add:
                 if (mOptionsMenu.findItem(R.id.menu_account_view_mode).getTitle().toString().equals(getString(R.string.account_group_view_groups))) {
-                    Intent accountEditIntent = AccountEditActivity.newIntent(getContext());
+                    Intent accountEditIntent = AccountEditActivity.Companion.newIntent(getContext());
                     startActivity(accountEditIntent);
                 } else {
-                    Intent accountGroupEditIntent = AccountGroupEditActivity.newIntent(getContext());
+                    Intent accountGroupEditIntent = AccountGroupEditActivity.Companion.newIntent(getContext());
                     startActivity(accountGroupEditIntent);
                 }
                 return true;
@@ -419,7 +419,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
         switch (item.getItemId()) {
             case R.id.account_item_menu_edit:
-                Intent accountEditIntent = AccountEditActivity.newIntent(getContext(), account.getId());
+                Intent accountEditIntent = AccountEditActivity.Companion.newIntent(getContext(), account.getId());
                 startActivity(accountEditIntent);
                 return true;
             case R.id.account_item_menu_delete:
@@ -577,7 +577,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
                 SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                 preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.getId()).apply();
                 //launching account details
-                Intent intent = AccountDetailsActivity.newIntent(getContext(), mAccount.getId());
+                Intent intent = AccountDetailsActivity.Companion.newIntent(getContext(), mAccount.getId());
                 startActivity(intent);
             }
         }
