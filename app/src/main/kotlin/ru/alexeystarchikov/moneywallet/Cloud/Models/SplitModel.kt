@@ -10,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.math.BigDecimal
-import java.util.*
 
 @Parcelize
 class SplitModel(
@@ -25,7 +24,7 @@ class SplitModel(
         fun toSplitModel(split: SplitNotificationModel?): SplitModel? {
             if (split == null) return null
             val model = SplitModel()
-            model.ID = Integer.toString(split.Id)
+            model.ID = split.Id.toString()
             model.Amount = split.Amount.toString()
             if (split.Category != null) {
                 model.Category = split.Category!!.fullName
@@ -49,7 +48,7 @@ class SplitModel(
                 for (i in parts.indices) {
                     category = if (parentId != null) db.categoryDao.find(parts[i], parentId) else db.categoryDao.find(parts[i])
                     if (category == null) {
-                        category = Category(parts[i], split.amount.compareTo(BigDecimal.ZERO) > 0)
+                        category = Category(parts[i], split.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         val name = StringBuilder(parts[0])
                         for (j in 1 until i) {
@@ -68,7 +67,7 @@ class SplitModel(
             }
             if (!StringUtils.isEmpty(model.Project)) {
                 val parts = model.Project!!.split(":").toTypedArray()
-                var project = db.projectDao.findFullname(model.Project)
+                var project = db.projectDao.findFullname(model.Project!!)
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0], null)
@@ -80,7 +79,7 @@ class SplitModel(
                             if (project == null) {
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
-                                val fullNameParts = Arrays.copyOfRange(parts, 0, i + 1)
+                                val fullNameParts = parts.copyOfRange(0, i + 1)
                                 project.fullName = TextUtils.join(":", fullNameParts)
                                 parentId = db.projectDao.add(project).toInt()
                             } else {

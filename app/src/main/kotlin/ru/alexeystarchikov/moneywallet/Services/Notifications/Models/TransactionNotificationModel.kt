@@ -22,5 +22,5 @@ data class TransactionNotificationModel(
         var Location: TransactionLocation? = null,
         var Splits: MutableList<SplitNotificationModel>? = null,
         var Images: MutableList<TransactionImage>? = null,
-        var Tags: MutableList<String>? = null
+        var Tags: List<String>? = null
 ) : Parcelable

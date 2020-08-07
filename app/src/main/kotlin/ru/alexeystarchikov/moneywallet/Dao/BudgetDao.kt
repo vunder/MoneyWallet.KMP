@@ -36,7 +36,7 @@ interface BudgetDao {
     fun getLive(budgetId: Int): LiveData<Budget?>
 
     @get:Query("SELECT * FROM Budget")
-    val all: List<Budget?>?
+    val all: List<Budget>
 
     @get:Query("SELECT * FROM Budget")
     val allObservable: LiveData<List<Budget>>
@@ -45,7 +45,7 @@ interface BudgetDao {
     fun getCategories(budgetId: Int): List<Category>
 
     @Query("SELECT Project.* FROM BudgetProject INNER JOIN Project ON Project.ProjectID=BudgetProject.ProjectProjectID WHERE BudgetProject.ParentBudgetBudgetID=:budgetId")
-    fun getProjects(budgetId: Int): List<Project>
+    fun getProjects(budgetId: Int): MutableList<Project?>
 
     @Query("SELECT COUNT(*)>0 FROM BudgetProject WHERE BudgetProject.ParentBudgetBudgetID=:budgetId AND BudgetProject.ProjectProjectID IS NULL")
     fun hasNullProject(budgetId: Int): Boolean
@@ -54,7 +54,7 @@ interface BudgetDao {
     fun getAccounts(budgetId: Int): List<Account>
 
     @Query("SELECT Receiver.* FROM BudgetReceiver INNER JOIN Receiver ON Receiver.ReceiverID=BudgetReceiver.ReceiverReceiverID WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId")
-    fun getReceivers(budgetId: Int): List<Receiver>
+    fun getReceivers(budgetId: Int): MutableList<Receiver?>
 
     @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.ReceiverReceiverID IS NULL")
     fun hasNullReceiver(budgetId: Int): Boolean

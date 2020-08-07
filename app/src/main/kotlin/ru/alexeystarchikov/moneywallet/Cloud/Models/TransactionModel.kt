@@ -121,7 +121,7 @@ data class TransactionModel(
             }
             if (!StringUtils.isEmpty(model.Project)) {
                 val parts = model.Project!!.split(":").toTypedArray()
-                var project = db.projectDao.findFullname(model.Project)
+                var project = db.projectDao.findFullname(model.Project!!)
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0], null)

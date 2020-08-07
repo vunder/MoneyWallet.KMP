@@ -567,7 +567,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
         if (!StringUtils.isEmpty(newModel.Project)) {
             var project: Project?
             val parts = newModel.Project!!.split(":").toTypedArray()
-            project = mDatabase.projectDao.findFullname(newModel.Project)
+            project = mDatabase.projectDao.findFullname(newModel.Project!!)
             if (project == null) {
                 if (parts.size == 1) {
                     project = Project(parts[0], null)

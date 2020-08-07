@@ -40,7 +40,7 @@ object ModelFactory {
             model.Category = db.categoryDao[transaction.categoryId]
         }
         if (transaction.projectId != null) {
-            model.Project = db.projectDao[transaction.projectId]
+            model.Project = db.projectDao[transaction.projectId!!]
         }
         model.Confirmed = transaction.isConfirmed
         model.Number = transaction.number
@@ -68,7 +68,7 @@ object ModelFactory {
             model.Category = db.categoryDao[split.categoryId]
         }
         if (split.projectId != null) {
-            model.Project = db.projectDao[split.projectId]
+            model.Project = db.projectDao[split.projectId!!]
         }
         model.Memo = split.memo
         return model
