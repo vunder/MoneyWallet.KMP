@@ -288,7 +288,7 @@ public class AccountDetailsFragment extends Fragment implements OnBackPressed {
             mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).removeObservers(getViewLifecycleOwner());
             mDatabase.getAccountDao().getConfirmedBalance(mAccount.getId()).observe(
                     getViewLifecycleOwner(),
-                    confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(confirmedBalance)))
+                    confirmedBalance -> confirmedBalanceTextView.setText(mCurrency.amountToText(confirmedBalance))
             );
         } else {
             confirmedBalanceLayout.setVisibility(View.GONE);

@@ -461,7 +461,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
     private fun updateAccount(dao: AccountDao, accountIds: List<Int>) {
         for (id in accountIds) {
             val account = dao[id]
-            account.balance = dao.getBalance(id)
+            account?.balance = dao.getBalance(id)
             dao.update(account)
         }
     }
@@ -545,7 +545,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
         accountToUpdate.add(oldTransaction.accountId)
         val date = DateTypeConverter.toDate(newModel.Date)
         if (date != null) oldTransaction.date = date
-        oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account).id
+        oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account)?.id ?: 0
         if (!StringUtils.isEmpty(newModel.Receiver)) {
             var receiver = mDatabase.receiverDao.find(newModel.Receiver)
             if (receiver == null) {
