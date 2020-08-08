@@ -43,7 +43,7 @@ public class MigrationsTest {
 
         // Re-open the database with version 2 and provide
         // MIGRATION_1_2 as the migration process.
-        db = helper.runMigrationsAndValidate(TEST_DB, 2, true, Migration_1_2.MIGRATION);
+        db = helper.runMigrationsAndValidate(TEST_DB, 2, true, Migration_1_2.getMIGRATION());
 
         // MigrationTestHelper automatically verifies the schema changes,
         // but you need to validate that the data was migrated properly.
@@ -63,7 +63,7 @@ public class MigrationsTest {
 
         // Re-open the database with version 2 and provide
         // MIGRATION_1_2 as the migration process.
-        db = helper.runMigrationsAndValidate(TEST_DB, 3, true, Migration_2_3.MIGRATION);
+        db = helper.runMigrationsAndValidate(TEST_DB, 3, true, Migration_2_3.getMIGRATION());
 
         // MigrationTestHelper automatically verifies the schema changes,
         // but you need to validate that the data was migrated properly.
