@@ -21,6 +21,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -94,7 +95,7 @@ public class ShortcutEditFragment extends Fragment {
     @BindView(R.id.transaction_edit_account_header_balance)
     TextView mAccountBalanceTextView;
     @BindView(R.id.transaction_edit_use_location)
-    Switch locationSwitch;
+    SwitchCompat locationSwitch;
     @BindView(R.id.transaction_edit_memo)
     TextInputEditText mMemoEditText;
     @BindView(R.id.transaction_edit_project)

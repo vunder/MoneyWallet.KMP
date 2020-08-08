@@ -22,6 +22,7 @@ import java.util.Locale;
 import javax.inject.Inject;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 
 import butterknife.BindView;
@@ -108,7 +109,7 @@ public class CurrencyFragment extends Fragment {
     @BindView(R.id.currency_suffix)
     TextInputEditText suffixEdit;
     @BindView(R.id.currency_suffix_or_prefix)
-    Switch suffixOfPrefixSwitch;
+    SwitchCompat suffixOfPrefixSwitch;
     @BindView(R.id.currency_digits)
     Spinner digitsSpinner;
     @BindView(R.id.currency_exchange_rate)

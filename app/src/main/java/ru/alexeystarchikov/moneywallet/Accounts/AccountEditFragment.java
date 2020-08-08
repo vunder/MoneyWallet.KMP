@@ -49,6 +49,7 @@ import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
@@ -116,9 +117,9 @@ public class AccountEditFragment extends Fragment {
     @BindView(R.id.account_edit_status_value)
     TextView openedTextView;
     @BindView(R.id.account_edit_status)
-    Switch openedSwitch;
+    SwitchCompat openedSwitch;
     @BindView(R.id.account_edit_consider)
-    Switch considerSwitch;
+    SwitchCompat considerSwitch;
     @BindView(R.id.account_edit_currency)
     Spinner currencySpinner;
 

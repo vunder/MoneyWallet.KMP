@@ -70,7 +70,7 @@ public class CurrencyListFragment extends Fragment {
 
         updateUI(view);
         view.findViewById(R.id.floatingActionButton).setOnClickListener(v -> {
-            Intent intent = CurrencyActivity.newIntent(getContext(), 0);
+            Intent intent = CurrencyActivity.Companion.newIntent(getContext(), 0);
             startActivity(intent);
         });
 
@@ -166,7 +166,7 @@ public class CurrencyListFragment extends Fragment {
         if (currency != null) {
             switch (item.getItemId()) {
                 case R.id.currency_item_menu_edit:
-                    Intent intent = CurrencyActivity.newIntent(getContext(), currency.getId());
+                    Intent intent = CurrencyActivity.Companion.newIntent(getContext(), currency.getId());
                     startActivity(intent);
                     return true;
                 case R.id.currency_item_menu_delete:

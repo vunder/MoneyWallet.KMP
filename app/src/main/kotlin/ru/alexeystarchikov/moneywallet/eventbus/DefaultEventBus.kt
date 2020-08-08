@@ -22,6 +22,7 @@ import java.util.*
 class DefaultEventBus : EventBus {
     private val queues: MutableMap<Int, EventSubject<*>> = HashMap()
 
+    @Suppress("UNCHECKED_CAST")
     override fun <E : BusEvent> queue(queue: Queue<E>): EventSubject<E> {
         var subject = this.queues[queue.id] as EventSubject<E>?
         if (subject == null) {
@@ -51,6 +52,7 @@ class DefaultEventBus : EventBus {
     }
 
 
+    @Suppress("UNCHECKED_CAST")
     override fun <E : BusEvent> clearReplayQueue(queue: Queue<E>) {
         publish(queue, IdleEvent() as E)
     }

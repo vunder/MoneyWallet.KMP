@@ -85,7 +85,7 @@ abstract class TransactionDao {
     }
 
     private fun getAccountBasicQuery(accountId: Int, filter: String, filterMode: TransactionFilterModeEnum, parameters: MutableList<Any>): String {
-        var filter = filter
+        val filterValue = filter.toLowerCase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
         parameters.add(accountId)
@@ -99,7 +99,7 @@ abstract class TransactionDao {
         } else if (filterMode == TransactionFilterModeEnum.Expenses) {
             conditionsBuilder.append(" AND (`Transaction`.Amount<=0)")
         }
-        if (!StringUtils.isEmpty(filter)) {
+        if (!StringUtils.isEmpty(filterValue)) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
@@ -109,41 +109,40 @@ abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID")
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID")
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID")
-            filter = filter.toLowerCase()
             val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
             var date: Date? = null
             try {
-                date = dateFormat.parse(filter)
+                date = dateFormat.parse(filterValue)
             } catch (ignored: ParseException) {
             }
             var amount: BigDecimal? = null
             try {
-                amount = BigDecimal.valueOf(filter.toDouble()).abs()
+                amount = BigDecimal.valueOf(filterValue.toDouble()).abs()
             } catch (ignored: NumberFormatException) {
             }
             conditionsBuilder.append(" AND (")
             conditionsBuilder.append(" (`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Account.Name IS NOT NULL AND (Account.Name LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             if (date != null) {
                 conditionsBuilder.append(" OR (date(`Transaction`.Date)=date(?))")
                 parameters.add(DateTypeConverter.toString(date))
@@ -154,10 +153,10 @@ abstract class TransactionDao {
                 parameters.add(amount.toDouble() * 1.05)
             }
             conditionsBuilder.append(" OR ((SELECT COUNT(*) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(")")
         }
-        if (!StringUtils.isEmpty(filter)) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        if (!StringUtils.isEmpty(filterValue)) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
         return "$queryBuilder $conditionsBuilder"
     }
 
@@ -215,7 +214,7 @@ abstract class TransactionDao {
     }
 
     private fun getReviewBasicQuery(reviewType: ReviewType, filter: String, filterMode: TransactionFilterModeEnum, parameters: MutableList<Any>): String {
-        var filter = filter
+        val filterValue = filter.toLowerCase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder()
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
@@ -229,27 +228,31 @@ abstract class TransactionDao {
             conditionsBuilder.append("(`Transaction`.Amount<=0)")
         }
         if (reviewType !== ReviewType.Total) {
-            if (conditionsBuilder.length > 0) conditionsBuilder.append(" AND ")
+            if (conditionsBuilder.isNotEmpty()) conditionsBuilder.append(" AND ")
             conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<date(?)))")
             val reviewHelper = ReviewHelper()
             val dateStart: Date
             val dateEnd: Date
-            if (reviewType.isDay) {
-                dateStart = reviewHelper.dayStart
-                dateEnd = reviewHelper.dayEnd
-            } else if (reviewType.isWeek) {
-                dateStart = reviewHelper.weekStart
-                dateEnd = reviewHelper.weekEnd
-            } else { //if (reviewType.isMonth()) {
-                dateStart = reviewHelper.monthStart
-                dateEnd = reviewHelper.monthEnd
+            when {
+                reviewType.isDay -> {
+                    dateStart = reviewHelper.dayStart
+                    dateEnd = reviewHelper.dayEnd
+                }
+                reviewType.isWeek -> {
+                    dateStart = reviewHelper.weekStart
+                    dateEnd = reviewHelper.weekEnd
+                }
+                else -> { //if (reviewType.isMonth()) {
+                    dateStart = reviewHelper.monthStart
+                    dateEnd = reviewHelper.monthEnd
+                }
             }
             parameters.add(DateTypeConverter.toString(dateStart))
             parameters.add(DateTypeConverter.toString(dateEnd))
             if (reviewType.isExpense) conditionsBuilder.append(" AND (`Transaction`.Amount<=0)") else conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
         }
         queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID")
-        if (!StringUtils.isEmpty(filter)) {
+        if (!StringUtils.isEmpty(filterValue)) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
@@ -258,42 +261,41 @@ abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID")
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID")
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID")
-            filter = filter.toLowerCase()
             val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
             var date: Date? = null
             try {
-                date = dateFormat.parse(filter)
+                date = dateFormat.parse(filterValue)
             } catch (ignored: ParseException) {
             }
             var amount: BigDecimal? = null
             try {
-                amount = BigDecimal.valueOf(filter.toDouble()).abs()
+                amount = BigDecimal.valueOf(filterValue.toDouble()).abs()
             } catch (ignored: NumberFormatException) {
             }
-            if (conditionsBuilder.length > 0) conditionsBuilder.append(" AND ")
+            if (conditionsBuilder.isNotEmpty()) conditionsBuilder.append(" AND ")
             conditionsBuilder.append("(")
             conditionsBuilder.append(" (`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Account.Name IS NOT NULL AND (Account.Name LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(" OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             if (date != null) {
                 conditionsBuilder.append(" OR (date(`Transaction`.Date)=date(?))")
                 parameters.add(DateTypeConverter.toString(date))
@@ -304,11 +306,11 @@ abstract class TransactionDao {
                 parameters.add(amount.toDouble() * 1.05)
             }
             conditionsBuilder.append(" OR ((SELECT COUNT(*) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
-            parameters.add("%$filter%")
+            parameters.add("%$filterValue%")
             conditionsBuilder.append(")")
         }
-        if (conditionsBuilder.length > 0) conditionsBuilder.insert(0, " WHERE ")
-        if (!StringUtils.isEmpty(filter)) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        if (conditionsBuilder.isNotEmpty()) conditionsBuilder.insert(0, " WHERE ")
+        if (!StringUtils.isEmpty(filterValue)) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
         return "$queryBuilder $conditionsBuilder"
     }
 
@@ -329,7 +331,7 @@ abstract class TransactionDao {
         val idStrings = arrayOfNulls<String>(ids.size())
         var i = 0
         for (id in ids) {
-            idStrings[i++] = java.lang.Long.toString(id)
+            idStrings[i++] = id.toString()
         }
         val query = String.format(
                 "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
@@ -343,7 +345,7 @@ abstract class TransactionDao {
         val idStrings = arrayOfNulls<String>(ids.size())
         var i = 0
         for (id in ids) {
-            idStrings[i++] = java.lang.Long.toString(id)
+            idStrings[i++] = id.toString()
         }
         val query = String.format(
                 "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",

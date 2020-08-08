@@ -4,13 +4,13 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
@@ -39,86 +39,6 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
         return new TransactionRecurringFragment();
     }
 
-    private CompositeDisposable compositeDisposable = new CompositeDisposable();
-    private Unbinder mUnbinder;
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
-        viewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
-        //Shifting back for 1 to match ScheduleType to position
-        viewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
-        viewModel.scheduleType().observe(getViewLifecycleOwner(), scheduleType -> {
-            boolean isPeriodical = scheduleType == ScheduleType.EveryNDays ||
-                    scheduleType == ScheduleType.EveryNWeeks ||
-                    scheduleType == ScheduleType.EveryNMonths;
-            boolean isRepeatable = scheduleType != ScheduleType.Once;
-
-            mPeriodEditLayout.setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
-            mDaysOfWeekTitleTextView.setVisibility(
-                    scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
-            );
-            mDaysOfWeekSpinner.setVisibility(
-                    scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
-            );
-
-            //EverySomeDayOfWeekOfMonth
-            int everySomeDayOfWeekOfMonth = scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
-                    View.VISIBLE :
-                    View.GONE;
-            mDayOfWeekTitleTextView.setVisibility(everySomeDayOfWeekOfMonth);
-            mDayOfWeekSpinner.setVisibility(everySomeDayOfWeekOfMonth);
-            mWeekOfMonthTextView.setVisibility(everySomeDayOfWeekOfMonth);
-            mWeekOfMonthSpinner.setVisibility(everySomeDayOfWeekOfMonth);
-
-            //isRepeatable
-            mCountEditLayout.setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
-            mBusinessDaysSwitch.setVisibility(
-                    (scheduleType == ScheduleType.EveryFirstBankingDayOfMonth ||
-                            scheduleType == ScheduleType.EveryLastBankingDayOfMonth ||
-                            scheduleType == ScheduleType.Once) ?
-                            View.GONE :
-                            View.VISIBLE
-            );
-        });
-        viewModel.repeatCount().observe(getViewLifecycleOwner(), text -> {
-            String oldText = mCountEditText.getText() != null ? mCountEditText.getText().toString() : null;
-            if (StringUtils.textChanged(text, oldText)) {
-                mCountEditText.setText(text);
-            }
-        });
-        viewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
-            String oldText = mPeriodEditText.getText() != null ? mPeriodEditText.getText().toString() : null;
-            if (StringUtils.textChanged(text, oldText)) {
-                mPeriodEditText.setText(text);
-                Integer period = viewModel.getRepeatPeriod();
-                if (period != null) {
-                    for (int i = 0; i < 7; ++i) {
-                        int shift = 1 << i;
-                        if ((viewModel.getRepeatPeriod() & shift) != 0) {
-                            mDaysOfWeekSpinner.selectItem(i, true);
-                        }
-                    }
-                    int dayOfWeek = (period & 0xFF) % 7;
-                    int weekPosition = (period >> 8) & 0xFF;
-                    mDayOfWeekSpinner.setSelection(dayOfWeek);
-                    mWeekOfMonthSpinner.setSelection(weekPosition);
-                }
-            }
-        });
-        viewModel.businessDaysOnly().observe(getViewLifecycleOwner(), mBusinessDaysSwitch::setChecked);
-        viewModel.executeAutomatically().observe(getViewLifecycleOwner(), mExecuteAutomaticallySwitch::setChecked);
-        viewModel.generateNumber().observe(getViewLifecycleOwner(), mGenerateNumberSwitch::setChecked);
-    }
-
-    @Override
-    public void onDestroy() {
-        compositeDisposable.dispose();
-
-        super.onDestroy();
-    }
-
     @BindView(R.id.recurring_edit_template)
     Spinner mTemplateSpinner;
     @BindView(R.id.recurring_edit_days_of_week_title)
@@ -132,11 +52,11 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     @BindView(R.id.recurring_edit_single_day_of_week)
     Spinner mDayOfWeekSpinner;
     @BindView(R.id.recurring_edit_business_days_only)
-    Switch mBusinessDaysSwitch;
+    SwitchCompat mBusinessDaysSwitch;
     @BindView(R.id.recurring_edit_execute_automatically)
-    Switch mExecuteAutomaticallySwitch;
+    SwitchCompat mExecuteAutomaticallySwitch;
     @BindView(R.id.recurring_edit_generate_number)
-    Switch mGenerateNumberSwitch;
+    SwitchCompat mGenerateNumberSwitch;
     @BindView(R.id.recurring_edit_repeat_count)
     TextInputEditText mCountEditText;
     @BindView(R.id.recurring_edit_period)
@@ -149,6 +69,9 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     TextView mWeekOfMonthTextView;
     @BindView(R.id.recurring_edit_repeat_count_layout)
     TextInputLayout mCountEditLayout;
+
+    private CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private Unbinder mUnbinder;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -252,12 +175,89 @@ public class TransactionRecurringFragment extends TransactionFragmentBase {
     }
 
     @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        viewModel.date().observe(getViewLifecycleOwner(), x -> mEditDateTextView.setText(DateFormat.getDateInstance().format(x)));
+        //Shifting back for 1 to match ScheduleType to position
+        viewModel.scheduleType().observe(getViewLifecycleOwner(), type -> mTemplateSpinner.setSelection(type.getInt() - 1));
+        viewModel.scheduleType().observe(getViewLifecycleOwner(), scheduleType -> {
+            boolean isPeriodical = scheduleType == ScheduleType.EveryNDays ||
+                    scheduleType == ScheduleType.EveryNWeeks ||
+                    scheduleType == ScheduleType.EveryNMonths;
+            boolean isRepeatable = scheduleType != ScheduleType.Once;
+
+            mPeriodEditLayout.setVisibility(isPeriodical ? View.VISIBLE : View.GONE);
+            mDaysOfWeekTitleTextView.setVisibility(
+                    scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+            );
+            mDaysOfWeekSpinner.setVisibility(
+                    scheduleType == ScheduleType.EveryDaysOfWeek ? View.VISIBLE : View.GONE
+            );
+
+            //EverySomeDayOfWeekOfMonth
+            int everySomeDayOfWeekOfMonth = scheduleType == ScheduleType.EverySomeDayOfWeekOfMonth ?
+                    View.VISIBLE :
+                    View.GONE;
+            mDayOfWeekTitleTextView.setVisibility(everySomeDayOfWeekOfMonth);
+            mDayOfWeekSpinner.setVisibility(everySomeDayOfWeekOfMonth);
+            mWeekOfMonthTextView.setVisibility(everySomeDayOfWeekOfMonth);
+            mWeekOfMonthSpinner.setVisibility(everySomeDayOfWeekOfMonth);
+
+            //isRepeatable
+            mCountEditLayout.setVisibility(isRepeatable ? View.VISIBLE : View.GONE);
+            mBusinessDaysSwitch.setVisibility(
+                    (scheduleType == ScheduleType.EveryFirstBankingDayOfMonth ||
+                            scheduleType == ScheduleType.EveryLastBankingDayOfMonth ||
+                            scheduleType == ScheduleType.Once) ?
+                            View.GONE :
+                            View.VISIBLE
+            );
+        });
+        viewModel.repeatCount().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mCountEditText.getText() != null ? mCountEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mCountEditText.setText(text);
+            }
+        });
+        viewModel.repeatPeriod().observe(getViewLifecycleOwner(), text -> {
+            String oldText = mPeriodEditText.getText() != null ? mPeriodEditText.getText().toString() : null;
+            if (StringUtils.textChanged(text, oldText)) {
+                mPeriodEditText.setText(text);
+                Integer period = viewModel.getRepeatPeriod();
+                if (period != null) {
+                    for (int i = 0; i < 7; ++i) {
+                        int shift = 1 << i;
+                        if ((viewModel.getRepeatPeriod() & shift) != 0) {
+                            mDaysOfWeekSpinner.selectItem(i, true);
+                        }
+                    }
+                    int dayOfWeek = (period & 0xFF) % 7;
+                    int weekPosition = (period >> 8) & 0xFF;
+                    mDayOfWeekSpinner.setSelection(dayOfWeek);
+                    mWeekOfMonthSpinner.setSelection(weekPosition);
+                }
+            }
+        });
+        viewModel.businessDaysOnly().observe(getViewLifecycleOwner(), mBusinessDaysSwitch::setChecked);
+        viewModel.executeAutomatically().observe(getViewLifecycleOwner(), mExecuteAutomaticallySwitch::setChecked);
+        viewModel.generateNumber().observe(getViewLifecycleOwner(), mGenerateNumberSwitch::setChecked);
+    }
+
+    @Override
     public void onDestroyView() {
         if (mUnbinder != null) {
             mUnbinder.unbind();
         }
 
         super.onDestroyView();
+    }
+
+    @Override
+    public void onDestroy() {
+        compositeDisposable.dispose();
+
+        super.onDestroy();
     }
 
     @OnItemSelected(R.id.recurring_edit_template)
