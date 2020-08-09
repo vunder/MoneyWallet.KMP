@@ -22,6 +22,7 @@ import org.xml.sax.InputSource;
 import java.io.File;
 import java.io.StringReader;
 import java.math.BigDecimal;
+import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -289,10 +290,12 @@ public final class PreferencesHelper {
                     break;
                 case APPLICATION_PREFIX + "accountsorder":
                     List<String> ids = new ArrayList<>();
-                    for (String pair : option.getValue().split("&")) {
-                        String[] items = pair.split("=");
-                        if (items.length > 1) {
-                            ids.add(items[1]);
+                    if (!StringUtils.isEmpty(option.getValue())) {
+                        for (String pair : option.getValue().split("&")) {
+                            String[] items = pair.split("=");
+                            if (items.length > 1) {
+                                ids.add(items[1]);
+                            }
                         }
                     }
                     editor.putString(ACCOUNTS_ORDER, TextUtils.join(",", ids));
@@ -503,7 +506,7 @@ public final class PreferencesHelper {
             }
             prefsEditor.apply();
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>(){{
+            Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "PreferencesHelper.restoreCustomReports");
                 put("xmlString", xmlString);
             }};
@@ -600,7 +603,7 @@ public final class PreferencesHelper {
                 }
             }
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>(){{
+            Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "PreferencesHelper.processReportConfiguration");
                 put("preferencesXmlString", preferencesXmlString);
             }};
@@ -642,7 +645,7 @@ public final class PreferencesHelper {
             }
             prefsEditor.apply();
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>(){{
+            Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "PreferencesHelper.restoreTransactionFieldsOrder");
                 put("xmlString", xmlString);
             }};
@@ -658,7 +661,7 @@ public final class PreferencesHelper {
             Element root = dom.getDocumentElement();
             return Integer.parseInt(root.getTextContent());
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>(){{
+            Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "PreferencesHelper.extractIntFromXml");
                 put("xmlString", xmlString);
             }};
@@ -756,12 +759,40 @@ public final class PreferencesHelper {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd.MM");
     }
 
-    public static String getExportDateFormat(SharedPreferences preferences) {
-        return preferences.getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString());
+    public static String getExportDateFormat(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString());
     }
 
-    public static void setExportDateFormat(SharedPreferences preferences, String value) {
-        preferences.edit().putString(EXPORT_DATE_FORMAT, value).apply();
+    public static void setExportDateFormat(Context context, String value) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(EXPORT_DATE_FORMAT, value)
+                .apply();
+    }
+
+    public static String getExportDecimalSeparator(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(EXPORT_DECIMAL_SEPARATOR, String.valueOf(DecimalFormatSymbols.getInstance().getDecimalSeparator()));
+    }
+
+    public static void setExportDecimalSeparator(Context context, String value) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(EXPORT_DECIMAL_SEPARATOR, value)
+                .apply();
+    }
+
+    public static String getExportGroupSeparator(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(EXPORT_GROUP_SEPARATOR, String.valueOf(DecimalFormatSymbols.getInstance().getGroupingSeparator()));
+    }
+
+    public static void setExportGroupSeparator(Context context, String value) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(EXPORT_GROUP_SEPARATOR, value)
+                .apply();
     }
 
     public static void backupValues(Context context, OptionDao dao) {

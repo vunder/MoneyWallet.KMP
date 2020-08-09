@@ -18,5 +18,5 @@ interface OptionDao {
     fun remove(option: Option)
 
     @Query("SELECT * FROM Option WHERE Name=:name LIMIT 1")
-    fun find(name: String): Option
+    fun find(name: String): Option?
 }
