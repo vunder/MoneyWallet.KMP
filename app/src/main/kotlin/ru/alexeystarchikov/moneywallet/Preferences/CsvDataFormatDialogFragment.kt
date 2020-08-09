@@ -44,25 +44,40 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
         binding.decimalSeparator.setText(PreferencesHelper.getExportDecimalSeparator(context))
-        RxTextView.textChanges(binding.decimalSeparator).distinctUntilChanged().filter { x -> x.isNotEmpty() }.doOnNext { x ->
-            PreferencesHelper.setExportDecimalSeparator(context, x)
-            updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
-        }.subscribe()
-        RxTextView.textChanges(binding.groupSeparator).distinctUntilChanged().filter { x -> x.isNotEmpty() }.doOnNext { x ->
-            PreferencesHelper.setExportGroupSeparator(context, x)
-            updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
-        }.subscribe()
         binding.groupSeparator.setText(PreferencesHelper.getExportGroupSeparator(context))
 
-        updateDateResult(format)
-        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
-
-        return AlertDialog.Builder(context)
+        val alertDialog = AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { _, _ -> saveFormat() }
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setView(binding.root)
                 .create()
+
+        RxTextView.textChanges(binding.decimalSeparator)
+                .distinctUntilChanged()
+                .doOnNext { x ->
+                    alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = x.isNotEmpty()
+                    if (x.isNotEmpty()) {
+                        PreferencesHelper.setExportDecimalSeparator(context, x)
+                        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
+                    }
+                }
+                .subscribe()
+        RxTextView.textChanges(binding.groupSeparator)
+                .distinctUntilChanged()
+                .doOnNext { x ->
+                    alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = x.isNotEmpty()
+                    if (x.isNotEmpty()) {
+                        PreferencesHelper.setExportGroupSeparator(context, x)
+                        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
+                    }
+                }
+                .subscribe()
+
+        updateDateResult(format)
+        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
+
+        return alertDialog
     }
 
     private fun updateDateResult(format: String) {
@@ -74,8 +89,8 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         val symbols = DecimalFormatSymbols(Locale.getDefault())
         symbols.decimalSeparator = decimal.first()
         symbols.groupingSeparator = group.first()
-        val format = DecimalFormat("#", symbols)
-        binding.numberResult.text = format.format(Date())
+        val format = DecimalFormat(DecimalFormat().toPattern(), symbols)
+        binding.numberResult.text = format.format(123456.789)
     }
 
     private fun saveFormat() {
