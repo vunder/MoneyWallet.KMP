@@ -11,44 +11,92 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
+import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.concurrent.TimeUnit
 
-class CsvDateFormatDialogFragment : DialogFragment() {
+class CsvDataFormatDialogFragment : DialogFragment() {
+    private lateinit var binding: DialogCsvDataFormatBinding
     private lateinit var adapter: DateAdapter
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_csv_date_format, null, false)
-        val recyclerView: RecyclerView = view.findViewById(R.id.recycler_view)
-        adapter = DateAdapter(PreferencesHelper.getExportDateFormat(PreferenceManager.getDefaultSharedPreferences(context)))
+        binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
+        val format = PreferencesHelper.getExportDateFormat(context)
+        adapter = DateAdapter(format, object : DateAdapter.OnFormatChangeListener {
+            override fun formatChange(format: String) {
+                updateDateResult(format)
+            }
+        })
         val helper = TouchHelper(adapter)
         val touchHelper = ItemTouchHelper(helper)
         adapter.touchHelper = touchHelper
-        touchHelper.attachToRecyclerView(recyclerView)
-        recyclerView.layoutManager = LinearLayoutManager(context)
-        recyclerView.adapter = adapter
+        touchHelper.attachToRecyclerView(binding.recyclerView)
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        binding.recyclerView.adapter = adapter
+        binding.decimalSeparator.setText(PreferencesHelper.getExportDecimalSeparator(context))
+        binding.groupSeparator.setText(PreferencesHelper.getExportGroupSeparator(context))
 
-        return AlertDialog.Builder(context)
+        val alertDialog = AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { _, _ -> saveFormat() }
                 .setNegativeButton(R.string.dialog_cancel, null)
-                .setView(view)
+                .setView(binding.root)
                 .create()
+
+        RxTextView.textChanges(binding.decimalSeparator)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .doOnNext { checkNumberFormat() }
+                .subscribe()
+        RxTextView.textChanges(binding.groupSeparator)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .doOnNext { checkNumberFormat() }
+                .subscribe()
+
+        updateDateResult(format)
+        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
+
+        return alertDialog
+    }
+
+    private fun updateDateResult(format: String) {
+        val sdf = SimpleDateFormat(format, Locale.getDefault())
+        binding.dateResult.text = sdf.format(Date())
+    }
+
+    private fun checkNumberFormat() {
+        (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = binding.decimalSeparator.text!!.isNotEmpty() && binding.groupSeparator.text!!.isNotEmpty()
+        updateNumberResult(binding.decimalSeparator.text.toString(), binding.groupSeparator.text.toString())
+    }
+
+    private fun updateNumberResult(decimal: String, group: String) {
+        val symbols = DecimalFormatSymbols(Locale.getDefault())
+        symbols.decimalSeparator = decimal.first()
+        symbols.groupingSeparator = group.first()
+        val format = DecimalFormat(DecimalFormat().toPattern(), symbols)
+        binding.numberResult.text = format.format(123456.789)
     }
 
     private fun saveFormat() {
-        PreferencesHelper.setExportDateFormat(PreferenceManager.getDefaultSharedPreferences(context), adapter.getFormat())
+        PreferencesHelper.setExportDateFormat(context, adapter.getFormat())
+        PreferencesHelper.setExportDecimalSeparator(context, binding.decimalSeparator.text.toString())
+        PreferencesHelper.setExportGroupSeparator(context, binding.groupSeparator.text.toString())
     }
 
-    class DateAdapter(private val format: String) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
+    class DateAdapter(private val format: String, private val listener: OnFormatChangeListener) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
         private val items: MutableList<Char> = mutableListOf()
         private val textMap: Map<Char, Int> = hashMapOf(
                 'd' to R.string.day_text,
@@ -95,10 +143,10 @@ class CsvDateFormatDialogFragment : DialogFragment() {
         override fun onViewMoved(oldPosition: Int, newPosition: Int) {
             items.add(newPosition, items.removeAt(oldPosition))
             notifyItemMoved(oldPosition, newPosition)
+            listener.formatChange(getFormat())
         }
 
         override fun onViewSwiped(position: Int) {
-            TODO("Not yet implemented")
         }
 
         fun getFormat(): String {
@@ -111,6 +159,10 @@ class CsvDateFormatDialogFragment : DialogFragment() {
                     format += "."
             }
             return format
+        }
+
+        interface OnFormatChangeListener {
+            fun formatChange(format: String)
         }
     }
 }

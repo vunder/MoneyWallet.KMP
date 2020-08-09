@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.DataExport
 
 import android.content.Context
 import android.text.TextUtils
-import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -12,6 +11,8 @@ import java.io.OutputStream
 import java.io.OutputStreamWriter
 import java.io.Writer
 import java.nio.charset.StandardCharsets
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.regex.Pattern
@@ -23,7 +24,9 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
     private val projectNames: MutableMap<Int, String?> = HashMap()
     private val receiverNames: MutableMap<Int, String?> = HashMap()
     private val regEx = Pattern.compile("[,\"\\r\\n]")
-    private var dateFormat: String = PreferencesHelper.getExportDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
+    private var dateFormat: String = PreferencesHelper.getExportDateFormat(context)
+    private var decimalSeparator: String = PreferencesHelper.getExportDecimalSeparator(context)
+    private var groupSeparator: String = PreferencesHelper.getExportGroupSeparator(context)
 
     override fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream) {
         try {
@@ -69,6 +72,10 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
         }
 
         val sdf = SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
+        val symbols = DecimalFormatSymbols(Locale.getDefault())
+        symbols.decimalSeparator = decimalSeparator.first()
+        symbols.groupingSeparator = groupSeparator.first()
+        val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
         cursor = database.query(sqlQuery, queryParameter)
         while (cursor.moveToNext()) {
             if (cursor.isNull(0)) continue
@@ -113,7 +120,7 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
                                     cursor.getInt(colIndex)
                             )))
                         }
-                        ExportField.Amount -> writer.append(quoteText(cursor.getDouble(cursor.getColumnIndex("Amount")).toString()))
+                        ExportField.Amount -> writer.append(quoteText(decimalFormat.format(cursor.getDouble(cursor.getColumnIndex("Amount")))))
                         ExportField.Confirmation -> {
                             val colIndex = cursor.getColumnIndex("IsConfirmed")
                             if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0) writer.append(quoteText("X"))
@@ -139,7 +146,7 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
                 writer.append("\r\n")
                 if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
                     val transactionId = cursor.getInt(cursor.getColumnIndex("TransactionID"))
-                    database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", arrayOf<Any>(transactionId)).use { splitCursor ->
+                    database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", arrayOf(transactionId)).use { splitCursor ->
                         while (splitCursor.moveToNext()) {
                             fieldIndex = 0
                             for (field in fieldsOrder.keys) {
