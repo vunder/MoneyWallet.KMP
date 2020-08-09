@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
@@ -24,6 +25,7 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.concurrent.TimeUnit
 
 class CsvDataFormatDialogFragment : DialogFragment() {
     private lateinit var binding: DialogCsvDataFormatBinding
@@ -54,24 +56,14 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                 .create()
 
         RxTextView.textChanges(binding.decimalSeparator)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
-                .doOnNext { x ->
-                    alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = x.isNotEmpty()
-                    if (x.isNotEmpty()) {
-                        PreferencesHelper.setExportDecimalSeparator(context, x)
-                        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
-                    }
-                }
+                .doOnNext { checkNumberFormat() }
                 .subscribe()
         RxTextView.textChanges(binding.groupSeparator)
+                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
-                .doOnNext { x ->
-                    alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = x.isNotEmpty()
-                    if (x.isNotEmpty()) {
-                        PreferencesHelper.setExportGroupSeparator(context, x)
-                        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
-                    }
-                }
+                .doOnNext { checkNumberFormat() }
                 .subscribe()
 
         updateDateResult(format)
@@ -83,6 +75,11 @@ class CsvDataFormatDialogFragment : DialogFragment() {
     private fun updateDateResult(format: String) {
         val sdf = SimpleDateFormat(format, Locale.getDefault())
         binding.dateResult.text = sdf.format(Date())
+    }
+
+    private fun checkNumberFormat() {
+        (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = binding.decimalSeparator.text!!.isNotEmpty() && binding.groupSeparator.text!!.isNotEmpty()
+        updateNumberResult(binding.decimalSeparator.text.toString(), binding.groupSeparator.text.toString())
     }
 
     private fun updateNumberResult(decimal: String, group: String) {
