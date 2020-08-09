@@ -69,7 +69,8 @@
             android:id="@+id/decimalSeparator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/prefs_database_export_csv_data_format_number_decimal_separator" />
+            android:hint="@string/prefs_database_export_csv_data_format_number_decimal_separator"
+            android:maxLength="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -82,7 +83,28 @@
             android:id="@+id/groupSeparator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/prefs_database_export_csv_data_format_number_groupd_separator" />
+            android:hint="@string/prefs_database_export_csv_data_format_number_groupd_separator"
+            android:maxLength="1" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/textView2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/prefs_database_export_csv_data_format_result"
+        app:layout_constraintBottom_toBottomOf="@+id/numberResult"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/numberResult"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textColor="@color/colorAccent"
+        android:textSize="18sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/textView2"
+        app:layout_constraintTop_toBottomOf="@+id/textInputLayout5"
+        tools:text="123.45" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
