@@ -9,9 +9,10 @@ import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 abstract class FragmentActivityBase : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         AppThemeHelper.changeTheme(this)
         AppLanguageHelper.changeLanguage(this)
-        if (supportActionBar != null) supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
