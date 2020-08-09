@@ -92,6 +92,8 @@ class CsvDataFormatDialogFragment : DialogFragment() {
 
     private fun saveFormat() {
         PreferencesHelper.setExportDateFormat(context, adapter.getFormat())
+        PreferencesHelper.setExportDecimalSeparator(context, binding.decimalSeparator.text.toString())
+        PreferencesHelper.setExportGroupSeparator(context, binding.groupSeparator.text.toString())
     }
 
     class DateAdapter(private val format: String, private val listener: OnFormatChangeListener) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
