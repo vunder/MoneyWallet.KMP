@@ -146,7 +146,7 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
                 writer.append("\r\n")
                 if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
                     val transactionId = cursor.getInt(cursor.getColumnIndex("TransactionID"))
-                    database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", arrayOf<Any>(transactionId)).use { splitCursor ->
+                    database.query("SELECT * FROM Split WHERE ParentTransactionTransactionID=?", arrayOf(transactionId)).use { splitCursor ->
                         while (splitCursor.moveToNext()) {
                             fieldIndex = 0
                             for (field in fieldsOrder.keys) {
