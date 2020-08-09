@@ -193,7 +193,7 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
     @OnClick(R.id.date_format)
     void dateFormatClick() {
         if (getActivity() != null)
-            new CsvDateFormatDialogFragment().show(getActivity().getSupportFragmentManager(), "CsvDateFormat");
+            new CsvDataFormatDialogFragment().show(getActivity().getSupportFragmentManager(), "CsvDateFormat");
     }
 
     @OnClick({R.id.start_date, R.id.end_date})

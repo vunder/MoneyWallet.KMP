@@ -23,7 +23,7 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
     private val projectNames: MutableMap<Int, String?> = HashMap()
     private val receiverNames: MutableMap<Int, String?> = HashMap()
     private val regEx = Pattern.compile("[,\"\\r\\n]")
-    private var dateFormat: String = PreferencesHelper.getExportDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
+    private var dateFormat: String = PreferencesHelper.getExportDateFormat(context)
 
     override fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream) {
         try {

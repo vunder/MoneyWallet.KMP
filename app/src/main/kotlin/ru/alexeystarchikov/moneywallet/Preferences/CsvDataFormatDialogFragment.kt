@@ -11,44 +11,56 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
 import java.text.SimpleDateFormat
 import java.util.*
 
-class CsvDateFormatDialogFragment : DialogFragment() {
+class CsvDataFormatDialogFragment : DialogFragment() {
+    private lateinit var binding: DialogCsvDataFormatBinding
     private lateinit var adapter: DateAdapter
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_csv_date_format, null, false)
-        val recyclerView: RecyclerView = view.findViewById(R.id.recycler_view)
-        adapter = DateAdapter(PreferencesHelper.getExportDateFormat(PreferenceManager.getDefaultSharedPreferences(context)))
+        binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
+        val format = PreferencesHelper.getExportDateFormat(context)
+        adapter = DateAdapter(format, object: DateAdapter.OnFormatChangeListener{
+            override fun formatChange(format: String) {
+                updateDateResult(format)
+            }
+        })
         val helper = TouchHelper(adapter)
         val touchHelper = ItemTouchHelper(helper)
         adapter.touchHelper = touchHelper
-        touchHelper.attachToRecyclerView(recyclerView)
-        recyclerView.layoutManager = LinearLayoutManager(context)
-        recyclerView.adapter = adapter
+        touchHelper.attachToRecyclerView(binding.recyclerView)
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        binding.recyclerView.adapter = adapter
+
+        updateDateResult(format)
 
         return AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { _, _ -> saveFormat() }
                 .setNegativeButton(R.string.dialog_cancel, null)
-                .setView(view)
+                .setView(binding.root)
                 .create()
     }
 
-    private fun saveFormat() {
-        PreferencesHelper.setExportDateFormat(PreferenceManager.getDefaultSharedPreferences(context), adapter.getFormat())
+    private fun updateDateResult(format: String) {
+        val sdf = SimpleDateFormat(format, Locale.getDefault())
+        binding.dateResult.text = sdf.format(Date())
     }
 
-    class DateAdapter(private val format: String) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
+    private fun saveFormat() {
+        PreferencesHelper.setExportDateFormat(context, adapter.getFormat())
+    }
+
+    class DateAdapter(private val format: String, private val listener: OnFormatChangeListener) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
         private val items: MutableList<Char> = mutableListOf()
         private val textMap: Map<Char, Int> = hashMapOf(
                 'd' to R.string.day_text,
@@ -95,6 +107,7 @@ class CsvDateFormatDialogFragment : DialogFragment() {
         override fun onViewMoved(oldPosition: Int, newPosition: Int) {
             items.add(newPosition, items.removeAt(oldPosition))
             notifyItemMoved(oldPosition, newPosition)
+            listener.formatChange(getFormat())
         }
 
         override fun onViewSwiped(position: Int) {
@@ -111,6 +124,10 @@ class CsvDateFormatDialogFragment : DialogFragment() {
                     format += "."
             }
             return format
+        }
+
+        interface OnFormatChangeListener {
+            fun formatChange(format: String)
         }
     }
 }
