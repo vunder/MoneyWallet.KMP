@@ -43,10 +43,8 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotific
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -98,9 +96,18 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         AppLanguageHelper.changeLanguage(this)
         if (PreferencesHelper.isReadyToRestore(this)) {
             mDatabase.recreate(this.application)
-            PreferencesHelper.restoreValues(this,
-                    mDatabase.optionDao.all
-            )
+            try {
+                PreferencesHelper.restoreValues(this,
+                        mDatabase.optionDao.all
+                )
+            } catch (exception: java.lang.IllegalStateException) {
+                DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, 4).use { helper ->
+                    helper.writableDatabase.use { database -> database.execSQL("pragma user_version=0") }
+                }
+                triggerRebirth(this, MainActivity::class.java)
+                finish()
+                return
+            }
             updateAllWidgets(this)
             PreferencesHelper.restoreDone(this)
         }
