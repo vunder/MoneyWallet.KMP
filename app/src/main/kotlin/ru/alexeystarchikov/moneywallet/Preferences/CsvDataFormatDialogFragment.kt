@@ -34,11 +34,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
         val format = PreferencesHelper.getExportDateFormat(context)
-        adapter = DateAdapter(format, object : DateAdapter.OnFormatChangeListener {
-            override fun formatChange(format: String) {
-                updateDateResult(format)
-            }
-        })
+        adapter = DateAdapter(format) { x -> updateDateResult(x) }
         val helper = TouchHelper(adapter)
         val touchHelper = ItemTouchHelper(helper)
         adapter.touchHelper = touchHelper
@@ -96,7 +92,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         PreferencesHelper.setExportGroupSeparator(context, binding.groupSeparator.text.toString())
     }
 
-    class DateAdapter(private val format: String, private val listener: OnFormatChangeListener) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
+    class DateAdapter(private val format: String, private val listener: (fmt: String) -> Unit) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
         private val items: MutableList<Char> = mutableListOf()
         private val textMap: Map<Char, Int> = hashMapOf(
                 'd' to R.string.day_text,
@@ -143,7 +139,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         override fun onViewMoved(oldPosition: Int, newPosition: Int) {
             items.add(newPosition, items.removeAt(oldPosition))
             notifyItemMoved(oldPosition, newPosition)
-            listener.formatChange(getFormat())
+            listener.invoke(getFormat())
         }
 
         override fun onViewSwiped(position: Int) {

@@ -156,16 +156,26 @@ dependencies {
     androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
     })
+
+    //Kotlin
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+
     //AndroidX
+    implementation 'androidx.core:core-ktx:1.3.1'
     implementation 'androidx.vectordrawable:vectordrawable:1.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.0-rc1'
     implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.0-rc1'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+
+    //Lifecycle
     implementation 'androidx.lifecycle:lifecycle-runtime:2.2.0'
     implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
     //maybe need to enable
 //    annotationProcessor 'androidx.lifecycle:lifecycle-compiler:2.0.0'
     implementation 'androidx.lifecycle:lifecycle-reactivestreams:2.2.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0'
+    implementation 'androidx.lifecycle:lifecycle-common-java8:2.2.0'
+
     implementation 'androidx.recyclerview:recyclerview:1.2.0-alpha05'
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0-rc01'
     implementation 'androidx.appcompat:appcompat:1.2.0'
@@ -181,21 +191,12 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.2.0-alpha07'
     implementation 'androidx.fragment:fragment-ktx:1.3.0-alpha07'
 
-    //AndroidX Kotlin
-    implementation 'androidx.core:core-ktx:1.3.1'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0'
-    implementation 'androidx.lifecycle:lifecycle-common-java8:2.2.0'
-
-    implementation 'com.google.android.material:material:1.3.0-alpha02'
-
+    //Dagger (IoC)
     implementation 'com.google.dagger:dagger:2.26'
     kapt 'com.google.dagger:dagger-compiler:2.26'
 
-//    implementation 'org.jetbrains:annotations-java5:15.0' //used for Java, replaced with org.jetbrains.kotlin:kotlin-stdlib-jdk7
     implementation 'io.reactivex.rxjava2:rxjava:2.2.9'
     implementation 'io.reactivex.rxjava2:rxandroid:2.0.2'
-    implementation 'de.hdodenhof:circleimageview:3.1.0'
-    implementation 'com.brandongogetap:stickyheaders:0.5.1'
 
     //Unit tests
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.6.0'
@@ -213,7 +214,10 @@ dependencies {
     implementation 'androidx.paging:paging-runtime:2.1.2'
     kapt 'androidx.room:room-compiler:2.2.5'
     androidTestImplementation 'androidx.room:room-testing:2.2.5'
+    implementation "androidx.room:room-ktx:2.2.5"
 
+    //Google
+    implementation 'com.google.android.material:material:1.3.0-alpha02'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'
     implementation 'com.google.android.play:core:1.8.0'
     implementation('com.onedrive.sdk:onedrive-sdk-android:1.3.1') {
@@ -221,6 +225,10 @@ dependencies {
     }
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.microsoft.services.msa:msa-auth:0.8.6'
+
+    //Third-party
+    implementation 'de.hdodenhof:circleimageview:3.1.0'
+    implementation 'com.brandongogetap:stickyheaders:0.5.1'
     implementation 'io.apptik.widget:multiselectspinner:1.0.12'
     implementation 'com.jakewharton:butterknife:10.2.1'
     kapt 'com.jakewharton:butterknife-compiler:10.2.1'
@@ -238,7 +246,4 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:3.3.0'
     implementation 'com.microsoft.appcenter:appcenter-crashes:3.3.0'
-
-    //Kotlin
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
 }
