@@ -16,7 +16,7 @@ interface ProjectDao {
     fun delete(project: Project)
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
-    operator fun get(id: Int): Project?
+    operator fun get(id: Int?): Project?
 
     @Query("SELECT * FROM Project ORDER BY FullName")
     fun all(): List<Project>
@@ -31,7 +31,7 @@ interface ProjectDao {
     fun getAll(query: String): LiveData<List<Project>>
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
-    fun find(name: String): Project
+    fun find(name: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
     fun find(name: String, parentId: Int): Project?

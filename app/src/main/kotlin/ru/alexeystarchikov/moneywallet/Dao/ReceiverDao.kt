@@ -19,7 +19,7 @@ abstract class ReceiverDao {
     abstract fun delete(receiver: Receiver)
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    abstract operator fun get(id: Int): Receiver?
+    abstract operator fun get(id: Int?): Receiver?
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
     abstract fun all(): List<Receiver>

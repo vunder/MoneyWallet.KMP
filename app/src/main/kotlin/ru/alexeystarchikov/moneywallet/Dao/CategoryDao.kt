@@ -44,10 +44,10 @@ abstract class CategoryDao {
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
-    abstract operator fun get(id: Int): Category
+    abstract operator fun get(id: Int?): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%'")
-    abstract fun find(name: String): Category
+    abstract fun find(name: String): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String, parentId: Int): Category?
