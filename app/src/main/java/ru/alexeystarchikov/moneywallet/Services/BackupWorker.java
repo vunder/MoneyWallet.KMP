@@ -22,6 +22,7 @@ import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
@@ -155,7 +156,7 @@ public class BackupWorker extends Worker {
             }
         } catch (IOException e) {
             errorNotification(R.string.notifications_backup_error_session_request_error);
-            if (!(e instanceof UnknownHostException)) {
+            if (!(e instanceof UnknownHostException) && !(e instanceof SocketTimeoutException)) {
                 CrashesHelper.logError(e, "Create session exception");
             }
             notifyStatus(false, false);
@@ -211,7 +212,7 @@ public class BackupWorker extends Worker {
                 if (sendErrorCount >= 4) {
                     errorNotification(R.string.notifications_backup_error_send_part_request_error);
                     removeSession(client, uploadSession.uploadUrl, token.accessToken);
-                    if (!(e instanceof UnknownHostException)) {
+                    if (!(e instanceof UnknownHostException) && !(e instanceof ConnectException)) {
                         Map<String, String> properties = new HashMap<>();
                         properties.put("Source", "Send part io exception");
                         Crashes.trackError(e, properties, null);
