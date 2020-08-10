@@ -59,7 +59,8 @@ object DatabaseHelper {
                 val d = db.openHelper.writableDatabase
                 d.query("SELECT * FROM Account").use { cursor -> cursor.moveToNext() }
                 db.close()
-            } catch (ignored: Exception) {
+            } catch (exception: Exception) {
+                CrashesHelper.logError(exception, "DatabaseHelper.checkDatabase")
                 result = false
             }
         }
