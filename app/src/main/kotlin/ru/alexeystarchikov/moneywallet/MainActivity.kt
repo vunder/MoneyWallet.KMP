@@ -101,9 +101,11 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                         mDatabase.optionDao.all
                 )
             } catch (exception: java.lang.IllegalStateException) {
-                DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, 4).use { helper ->
-                    helper.writableDatabase.use { database -> database.execSQL("pragma user_version=0") }
-                }
+                val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, 4)
+                val database = helper.writableDatabase
+                database.execSQL("pragma user_version=0")
+                database.close()
+                helper.close()
                 triggerRebirth(this, MainActivity::class.java)
                 finish()
                 return
