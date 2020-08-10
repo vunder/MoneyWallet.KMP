@@ -128,7 +128,7 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || initial && bundle.containsKey(ARG_AMOUNT)
         if (mSplit!!.categoryId != null) {
-            binding!!.splitEditCategory.text = mDatabase.categoryDao[mSplit!!.categoryId!!].fullName
+            binding!!.splitEditCategory.text = mDatabase.categoryDao[mSplit!!.categoryId!!]!!.fullName
         } else {
             binding!!.splitEditCategory.setText(R.string.EmptyText)
         }
