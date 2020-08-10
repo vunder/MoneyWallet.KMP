@@ -163,20 +163,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 return true;
             case "button_database_restore":
                 observer.getContent();
-//                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-//                intent.setType("*/*");
-//                intent.addCategory(Intent.CATEGORY_OPENABLE);
-//                try {
-//                    activity.startActivityForResult(
-//                            Intent.createChooser(intent, "Select database backup"),
-//                            FILE_SELECT_CODE);
-//                } catch (android.content.ActivityNotFoundException ex) {
-//                    // Potentially direct the user to the Market with a Dialog
-//                    Toast.makeText(activity,
-//                            R.string.prefs_database_restore_install_file_manager,
-//                            Toast.LENGTH_SHORT
-//                    ).show();
-//                }
                 return true;
             case "button_database_shrink":
                 long oldLength = activity.getDatabasePath("moneywallet.sqlite").length();
@@ -329,74 +315,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     private void restoreDatabaseFromUri(Uri uri) {
         // Get the Uri of the selected file
         if (uri != null && getActivity() != null) {
-//                            if (mRestoreDisposable != null && !mRestoreDisposable.isDisposed()) {
-//                                mRestoreDisposable.dispose();
-//                                mRestoreDisposable = null;
-//                            }
-//                            Toast toast = Toast.makeText(getActivity(), "Restore progress: 0%", Toast.LENGTH_SHORT);
-//                            mDatabase.getOpenHelper().close();
-//                            mRestoreDisposable = Observable.fromCallable(() -> getActivity().getContentResolver().openInputStream(uri))
-//                                    .flatMap(is -> Observable.create(s -> {
-//                                        Activity activity = getActivity();
-//                                        if (activity != null) {
-//                                            OutputStream os = new FileOutputStream(activity.getDatabasePath("moneywallet.sqlite"));
-//                                            byte[] header = new byte[15];
-//                                            long offset = is.read(header, 0, header.length);
-//                                            is.skip(-offset);
-//                                            if (!new String(header).equals("SQLite format 3")) {
-//                                                //No SQLite header - decrypting
-//                                                Encryption.decrypt(is, os, s::onNext);
-//                                            } else {
-//                                                //SQLite header - coping file "as is"
-//                                                byte[] buffer = new byte[4 * 1024]; // or other buffer size
-//                                                int read;
-//                                                int written = 0;
-//                                                float lenght = is.available();
-//                                                while ((read = is.read(buffer)) != -1) {
-//                                                    s.onNext(written / lenght);
-//                                                    os.write(buffer, 0, read);
-//                                                    written += read;
-//                                                }
-//                                                s.onNext(1f);
-//                                                os.flush();
-//                                            }
-//                                            os.close();
-//                                            is.close();
-//                                            s.onComplete();
-//                                        } else {
-//                                            s.onError(new NullPointerException("Cannot get activity"));
-//                                        }
-//                                    }))
-//                                    .subscribeOn(Schedulers.io())
-//                                    .map(f -> (int) ((float) f * 100))
-//                                    .distinctUntilChanged()
-//                                    .observeOn(AndroidSchedulers.mainThread())
-//                                    .subscribe(
-//                                            o -> {
-//                                                Log.d("Restore progress", o.toString());
-//                                                toast.setText(String.format(Locale.getDefault(), "Restore progress: %d", (int) o));
-//                                                toast.show();
-//                                            },
-//                                            error -> {
-//                                                toast.cancel();
-//                                                Toast.makeText(getActivity(),
-//                                                        "Restore error\n" + error.getMessage(),
-//                                                        Toast.LENGTH_SHORT
-//                                                ).show();
-//                                            },
-//                                            () -> {
-//                                                PreferencesHelper.restoreValues(getActivity(),
-//                                                        mDatabase.getOptionDao().getAll()
-//                                                );
-//                                                toast.cancel();
-//                                                mRestoreDisposable.dispose();
-//                                                mRestoreDisposable = null;
-//                                                Toast.makeText(getActivity(),
-//                                                        R.string.prefs_restore_restore_success,
-//                                                        Toast.LENGTH_SHORT
-//                                                ).show();
-//                                            }
-//                                    );
             InputStream is = null;
             OutputStream os = null;
             boolean restored = false;
