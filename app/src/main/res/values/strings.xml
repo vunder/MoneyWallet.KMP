@@ -302,10 +302,10 @@ Location data within payment information help app to detect closest receiver and
         <item>Month(1–12).Day(1–31)</item>
     </string-array>
     <string-array name="prefs_trn_view_date_format_values">
-        <item>dd.MM</item>
-        <item>d.M</item>
-        <item>MM.dd</item>
-        <item>M.d</item>
+        <item>dd/MM</item>
+        <item>d/M</item>
+        <item>MM/dd</item>
+        <item>M/d</item>
     </string-array>
     <string name="prefs_trn_editing_category">Transaction editing</string>
     <string name="prefs_trn_auto_fill_transaction">Autofill transaction</string>

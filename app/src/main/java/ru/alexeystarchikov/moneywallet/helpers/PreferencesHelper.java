@@ -756,7 +756,7 @@ public final class PreferencesHelper {
     }
 
     public static String getTransactionDateFormat(SharedPreferences preferences) {
-        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd.MM");
+        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM").replace("/", ".");
     }
 
     public static String getExportDateFormat(Context context) {

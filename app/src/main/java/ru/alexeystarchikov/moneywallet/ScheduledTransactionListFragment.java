@@ -217,7 +217,7 @@ public class ScheduledTransactionListFragment extends Fragment {
             boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
             currency.setPreserveDecimals(preserveDecimals);
         }
-        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM", Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(getContext())), Locale.getDefault());
         switch (item.getItemId()) {
             case R.id.schedule_item_menu_edit:
                 Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId());

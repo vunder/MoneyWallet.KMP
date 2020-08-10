@@ -21,7 +21,7 @@
             app:title="@string/prefs_trn_view_show_time" />
 
         <ListPreference
-            app:defaultValue="dd.MM"
+            app:defaultValue="dd/MM"
             app:entries="@array/prefs_trn_view_date_format_titles"
             app:entryValues="@array/prefs_trn_view_date_format_values"
             app:iconSpaceReserved="false"
