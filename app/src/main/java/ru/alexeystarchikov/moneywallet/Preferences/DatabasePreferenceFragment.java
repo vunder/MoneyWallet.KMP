@@ -462,10 +462,16 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
                     AppHelper.triggerRebirth(getActivity(), MainActivity.class);
                 } else {
-                    Toast.makeText(getActivity(),
-                            R.string.prefs_restore_restore_error,
-                            Toast.LENGTH_LONG
-                    ).show();
+                new AlertDialog.Builder(getActivity())
+                        .setTitle(R.string.prefs_database_section_restoring)
+                        .setMessage(R.string.prefs_restore_restore_error)
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .create()
+                        .show();
+                    // Toast.makeText(getActivity(),
+                    //         R.string.prefs_restore_restore_error,
+                    //         Toast.LENGTH_LONG
+                    // ).show();
                 }
                 SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("temp.sqlite"));
             }
