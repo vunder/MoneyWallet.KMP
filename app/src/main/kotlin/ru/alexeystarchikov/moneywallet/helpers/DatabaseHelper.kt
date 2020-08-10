@@ -20,7 +20,8 @@ object DatabaseHelper {
         var isAndroidDb = false
         // Is there Android migration info
         database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { cursor -> isAndroidDb = cursor.moveToNext() }
-        result = if (!isAndroidDb) {
+        if (!isAndroidDb) {
+            database.execSQL("pragma user_version=0")
             var version = 0
             // Is there such column
             var hasAndroidVersionColumn = false
@@ -46,9 +47,9 @@ object DatabaseHelper {
                     }
                 }
             }
-            return tmpResult ?: false
+            result = tmpResult ?: false
         } else {
-            true
+            result = true
         }
         database.close()
         helper.close()
