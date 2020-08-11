@@ -14,17 +14,12 @@ import android.view.*
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.result.ActivityResultCallback
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.paging.PagedList
@@ -103,7 +98,9 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     private var tracker: SelectionTracker<Long>? = null
     private var selectionMode = false
     private var searchActive = false
-    private var observer: LifecycleObserver? = null
+    private val transactionEditObserver = registerForActivityResult(TransactionEditContract()) { changed ->
+        if (changed) adapter!!.clearBalance()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,11 +113,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             } else {
                 activity?.onBackPressed()
             }
-            observer = LifecycleObserver(
-                    requireActivity().activityResultRegistry,
-                    ActivityResultCallback { changed: Boolean -> if (changed) adapter!!.clearBalance() }
-            )
-            lifecycle.addObserver(observer!!)
         }
         val activity: Activity? = activity
         if (activity != null) {
@@ -195,6 +187,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     override fun onDestroy() {
         compositeDisposable?.dispose()
+        transactionEditObserver.unregister()
+
         super.onDestroy()
     }
 
@@ -306,7 +300,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         adapter = TransactionAdapter(context, mDatabase, searchText, filter,
                 OnIdClickListener { id: Long ->
                     if (!selectionMode) {
-                        observer!!.editTransaction(id.toInt())
+                        transactionEditObserver.launch(id.toInt())
                     }
                 },
                 OnIdClickListener { id: Long ->
@@ -400,7 +394,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             }
         })
         compositeDisposable!!.add(RxSearchView.queryTextChangeEvents(searchView)
-                .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -839,8 +833,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun updateSelectionMode() {
-        if (searchActive) accountNameTextView!!.text = null else accountNameTextView!!.text = if (selectionMode) tracker!!.selection.size().toString() else mAccount!!.name
-        if (searchActive) balanceTextView!!.text = null else balanceTextView!!.text = if (selectionMode) mCurrency!!.amountToText(mDatabase.transactionDao.sumTransactionsForAccount(tracker!!.selection)) else balanceText
+        if (searchActive) accountNameTextView.text = null else accountNameTextView.text = if (selectionMode) tracker!!.selection.size().toString() else mAccount!!.name
+        if (searchActive) balanceTextView.text = null else balanceTextView.text = if (selectionMode) mCurrency!!.amountToText(mDatabase.transactionDao.sumTransactionsForAccount(tracker!!.selection)) else balanceText
         toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
         if (optionsMenu != null) {
             optionsMenu!!.findItem(R.id.list_transaction_menu_filter).isVisible = !selectionMode
@@ -909,12 +903,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             if (balance == null) balance = BigDecimal.ZERO
             if (mAccount!!.type == AccountType.Loan) {
                 amountText = mCurrency!!.amountToText(balance!!.abs())
-                amountText = if (balance.compareTo(BigDecimal.ZERO) > 0) {
-                    getString(R.string.account_loan_owes_you) + " " + amountText
-                } else if (balance < BigDecimal.ZERO) {
-                    getString(R.string.account_loan_you_owe) + " " + amountText
-                } else {
-                    getString(R.string.dialog_ok)
+                amountText = when {
+                    balance > BigDecimal.ZERO -> {
+                        getString(R.string.account_loan_owes_you) + " " + amountText
+                    }
+                    balance < BigDecimal.ZERO -> {
+                        getString(R.string.account_loan_you_owe) + " " + amountText
+                    }
+                    else -> {
+                        getString(R.string.dialog_ok)
+                    }
                 }
             } else {
                 amountText = mCurrency!!.amountToText(balance)
@@ -930,18 +928,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         override fun parseResult(resultCode: Int, intent: Intent?): Boolean {
             return intent != null && intent.getBooleanExtra("Changed", false)
         }
-    }
-
-    internal class LifecycleObserver(private val registry: ActivityResultRegistry, private val callback: ActivityResultCallback<Boolean>) : DefaultLifecycleObserver {
-        private var launcher: ActivityResultLauncher<Int>? = null
-        override fun onCreate(owner: LifecycleOwner) {
-            launcher = registry.register<Int, Boolean>(this.javaClass.simpleName + ".AccountDetailsTransactionEdit", owner, TransactionEditContract(), callback)
-        }
-
-        fun editTransaction(id: Int) {
-            launcher!!.launch(id)
-        }
-
     }
 
     companion object {

@@ -11,17 +11,12 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.ActivityResultRegistry;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
-import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreference;
@@ -69,7 +64,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
     private Disposable mBackupDisposable;
     private Disposable mRestoreDisposable;
-    private ContentLifecycleObserver observer;
+    private ActivityResultLauncher<String> contentObserver;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -77,12 +72,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            observer = new ContentLifecycleObserver(
-                    getActivity().getActivityResultRegistry(),
-                    this::restoreDatabaseFromUri
-            );
-            getLifecycle().addObserver(observer);
         }
+
+        contentObserver = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                this::restoreDatabaseFromUri
+        );
 
         if (!mDatabase.getAccountDao().hasItems()) {
             disableAccountSensitive("database_export_excel");
@@ -101,6 +96,8 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             mRestoreDisposable.dispose();
             mRestoreDisposable = null;
         }
+        contentObserver.unregister();
+
         super.onDestroy();
     }
 
@@ -162,7 +159,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                         .show();
                 return true;
             case "button_database_restore":
-                observer.getContent();
+                contentObserver.launch("*/*");
                 return true;
             case "button_database_shrink":
                 long oldLength = activity.getDatabasePath("moneywallet.sqlite").length();
@@ -380,12 +377,12 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
                     AppHelper.triggerRebirth(getActivity(), MainActivity.class);
                 } else {
-                new AlertDialog.Builder(getActivity())
-                        .setTitle(R.string.prefs_database_section_restoring)
-                        .setMessage(R.string.prefs_restore_restore_error)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .create()
-                        .show();
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(R.string.prefs_database_section_restoring)
+                            .setMessage(R.string.prefs_restore_restore_error)
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .create()
+                            .show();
                     // Toast.makeText(getActivity(),
                     //         R.string.prefs_restore_restore_error,
                     //         Toast.LENGTH_LONG
@@ -443,26 +440,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         if (preference != null) {
             preference.setEnabled(false);
             preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
-        }
-    }
-
-    static class ContentLifecycleObserver implements DefaultLifecycleObserver {
-        private ActivityResultRegistry registry;
-        private ActivityResultCallback<Uri> callback;
-        private ActivityResultLauncher<String> launcher;
-
-        ContentLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Uri> callback) {
-            this.registry = registry;
-            this.callback = callback;
-        }
-
-        @Override
-        public void onCreate(@NonNull LifecycleOwner owner) {
-            launcher = registry.register(this.getClass().getSimpleName() + ".DBPrefsGetContent", owner, new ActivityResultContracts.GetContent(), callback);
-        }
-
-        void getContent() {
-            launcher.launch("*/*");
         }
     }
 }
