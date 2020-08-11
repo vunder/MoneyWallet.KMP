@@ -14,16 +14,11 @@ import android.provider.ContactsContract
 import android.text.format.DateFormat
 import android.view.*
 import android.widget.*
-import androidx.activity.result.ActivityResultCallback
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import butterknife.*
 import com.google.android.material.textfield.TextInputEditText
@@ -93,16 +88,8 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     private var tagsAdapter: ArrayAdapter<String>? = null
     private var mUnbinder: Unbinder? = null
-    private var observer: LifecycleObserver? = null
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (activity != null) {
-            observer = LifecycleObserver(
-                    requireActivity().activityResultRegistry,
-                    ActivityResultCallback { allow: Boolean -> if (allow) createContactsAdapter() }
-            )
-            lifecycle.addObserver(observer!!)
-        }
+    private val contactsPermissionObserver = registerForActivityResult(RequestPermission()) { allow ->
+        if (allow) createContactsAdapter()
     }
 
     override fun onResume() {
@@ -142,7 +129,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         tagsTextView.addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
         tagsTextView.enableEditChipOnTouch(false, true)
         RxTextView.textChanges(tagsTextView)
-                .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
                 .filter { this@TransactionTransactionFragment::tagsTextView.isInitialized }
@@ -191,7 +178,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             RxTextView.textChanges(mMemoEditText).distinctUntilChanged().doOnNext { memo: String? -> viewModel.setMemo(memo) }.subscribe()
             RxTextView.textChanges(mNumberEditText).distinctUntilChanged().doOnNext { numberText: String? -> viewModel.setNumber(numberText) }.subscribe()
             RxTextView.textChanges(mContactTextView)
-                    .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
+                    .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .observeOn(AndroidSchedulers.mainThread())
                     .filter { this@TransactionTransactionFragment::mContactTextView.isInitialized }
@@ -204,11 +191,11 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                                     AlertDialog.Builder(requireActivity())
                                             .setTitle(R.string.dialog_permissions_contacts_request_title)
                                             .setMessage(R.string.dialog_permissions_contacts_request_message)
-                                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> observer!!.requestContactPermission() }
+                                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS) }
                                             .setNegativeButton(R.string.dialog_permissions_deny, null)
                                             .show()
                                 } else {
-                                    observer!!.requestContactPermission()
+                                    contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
                                 }
                                 return@doOnNext
                             }
@@ -279,10 +266,14 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     }
 
     override fun onDestroyView() {
-        if (mUnbinder != null) {
-            mUnbinder!!.unbind()
-        }
+        mUnbinder?.unbind()
         super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        contactsPermissionObserver.unregister()
+
+        super.onDestroy()
     }
 
     @OnClick(R.id.transaction_edit_date)
@@ -546,17 +537,6 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     itemsLayout.addView(child, position)
                 }
             }
-        }
-    }
-
-    internal class LifecycleObserver(private val registry: ActivityResultRegistry, private val callback: ActivityResultCallback<Boolean>) : DefaultLifecycleObserver {
-        private var permissionsLauncher: ActivityResultLauncher<String>? = null
-        override fun onCreate(owner: LifecycleOwner) {
-            permissionsLauncher = registry.register(this.javaClass.simpleName + ".ContactsPermission", owner, RequestPermission(), callback)
-        }
-
-        fun requestContactPermission() {
-            permissionsLauncher!!.launch(Manifest.permission.READ_CONTACTS)
         }
     }
 

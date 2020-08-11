@@ -9,14 +9,10 @@ import android.location.Location
 import android.os.Bundle
 import android.view.*
 import androidx.activity.result.ActivityResultCallback
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
@@ -53,8 +49,16 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
     private var unbinder: Unbinder? = null
-    private lateinit var locationPermissionObserver: LifecycleObserver
     private lateinit var scanObserver: ScannerHelper.ScanQRCodeLifecycleObserver
+    private val locationPermissionObserver = registerForActivityResult(ActivityResultContracts.RequestPermission())
+    { allow ->
+        if (allow) {
+            val value = viewModel!!.canTrackLocation().value
+            if (value == true) {
+                lookupForLocation()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,17 +87,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
             }
         }
-        locationPermissionObserver = LifecycleObserver(
-                requireActivity().activityResultRegistry,
-                ActivityResultCallback { allow ->
-                    if (allow) {
-                        val value = viewModel!!.canTrackLocation().value
-                        if (value == true) {
-                            lookupForLocation()
-                        }
-                    }
-                })
-        lifecycle.addObserver(locationPermissionObserver)
         scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
                 requireActivity().activityResultRegistry,
                 ActivityResultCallback { result ->
@@ -122,9 +115,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        if (unbinder != null) {
-            unbinder!!.unbind()
-        }
+        unbinder?.unbind()
+        locationPermissionObserver.unregister()
+
         super.onDestroyView()
     }
 
@@ -135,11 +128,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     AlertDialog.Builder(requireActivity())
                             .setTitle(R.string.dialog_permissions_location_request_title)
                             .setMessage(R.string.dialog_permissions_location_request_message)
-                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> locationPermissionObserver.requestLocationPermission() }
+                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> locationPermissionObserver.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
                             .setNegativeButton(R.string.dialog_permissions_deny, null)
                             .show()
                 } else {
-                    locationPermissionObserver.requestLocationPermission()
+                    locationPermissionObserver.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                 }
                 return
             }
@@ -416,18 +409,4 @@ class TransactionFragment : Fragment(), OnBackPressed {
         }
     }
 
-    class LifecycleObserver(
-            private val registry: ActivityResultRegistry,
-            private val locationPermissionsCallback: ActivityResultCallback<Boolean>)
-        : DefaultLifecycleObserver {
-        private lateinit var locationPermissionsLauncher: ActivityResultLauncher<String>
-
-        override fun onCreate(owner: LifecycleOwner) {
-            locationPermissionsLauncher = registry.register("${this.javaClass.simpleName}.cationPermission", owner, ActivityResultContracts.RequestPermission(), locationPermissionsCallback)
-        }
-
-        fun requestLocationPermission() {
-            locationPermissionsLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-        }
-    }
 }

@@ -11,9 +11,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.ActivityResultRegistry;
 import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.ActionBar;
@@ -42,8 +40,6 @@ import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.selection.ItemDetailsLookup;
 import androidx.recyclerview.selection.SelectionTracker;
@@ -100,8 +96,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
     private SelectionTracker<Long> tracker;
     private boolean selectionMode = false;
     private Menu menu;
-    private LifecycleObserver observer;
-    private PictureLifecycleObserver pictureObserver;
+    private ActivityResultLauncher<String[]> permissionsObserver;
+    private ActivityResultLauncher<Void> pictureObserver;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -115,22 +111,20 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
             } else {
                 viewModel = new ViewModelProvider(activity).get(TransactionEditViewModel.class);
             }
-            observer = new LifecycleObserver(
-                    activity.getActivityResultRegistry(),
-                    allow -> {
-                        if (allow)
-                            pictureObserver.requestPicture();
+            permissionsObserver = registerForActivityResult(
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    map -> {
+                        if (map.containsValue(true))
+                            pictureObserver.launch(null);
                     }
             );
-            getLifecycle().addObserver(observer);
-            pictureObserver = new PictureLifecycleObserver(
-                    activity.getActivityResultRegistry(),
+            pictureObserver = registerForActivityResult(
+                    new PictureContract(),
                     data -> {
                         if (data != null)
                             processPictureIntent(data);
                     }
             );
-            getLifecycle().addObserver(pictureObserver);
         }
     }
 
@@ -298,6 +292,18 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         return true;
     }
 
+    @Override
+    public void onDestroy() {
+        permissionsObserver.unregister();
+        pictureObserver.unregister();
+
+        super.onDestroy();
+    }
+
+    private void requestPicturePermissions() {
+        permissionsObserver.launch(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE});
+    }
+
     private void processPictureIntent(@NonNull Intent data) {
         Bundle extras = data.getExtras();
         if (extras != null && extras.containsKey("data")) {
@@ -360,12 +366,19 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
 
         boolean hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         boolean hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        if (!hasCamera || !hasStorage) {
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA);
-            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE);
-            observer.requestPermissions();
+        if (!hasCamera && !hasStorage) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                new AlertDialog.Builder(activity)
+                        .setTitle(R.string.dialog_permissions_image_select_request_title)
+                        .setMessage(R.string.dialog_permissions_image_select_request_message)
+                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestPicturePermissions())
+                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                        .show();
+            } else {
+                requestPicturePermissions();
+            }
         } else {
-            pictureObserver.requestPicture();
+            pictureObserver.launch(null);
         }
     }
 
@@ -508,7 +521,7 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         ImagesAdapter(ImageViewHolder.OnClick clickListener, ImageViewHolder.OnClick longClickListener) {
             this.clickListener = clickListener;
             this.longClickListener = longClickListener;
-             setHasStableIds(true);
+            setHasStableIds(true);
         }
 
         void setTracker(SelectionTracker<Long> tracker) {
@@ -619,31 +632,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
         }
     }
 
-    static class LifecycleObserver implements DefaultLifecycleObserver {
-        private ActivityResultRegistry registry;
-        private ActivityResultCallback<Boolean> callback;
-        private ActivityResultLauncher<String[]> permissionsLauncher;
-
-        LifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Boolean> callback) {
-            this.registry = registry;
-            this.callback = callback;
-        }
-
-        @Override
-        public void onCreate(@NonNull LifecycleOwner owner) {
-            permissionsLauncher = registry.register(
-                    this.getClass().getSimpleName() + ".TransactionImagesPermissions",
-                    owner,
-                    new ActivityResultContracts.RequestMultiplePermissions(),
-                    map -> callback.onActivityResult(map.containsValue(true))
-            );
-        }
-
-        void requestPermissions() {
-            permissionsLauncher.launch(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE});
-        }
-    }
-
     static class PictureContract extends ActivityResultContract<Void, Intent> {
         @NonNull
         @Override
@@ -690,26 +678,6 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
                 targetedIntent.setPackage(packageName);
                 list.add(targetedIntent);
             }
-        }
-    }
-
-    static class PictureLifecycleObserver implements DefaultLifecycleObserver {
-        private ActivityResultRegistry registry;
-        private ActivityResultCallback<Intent> callback;
-        private ActivityResultLauncher<Void> launcher;
-
-        PictureLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Intent> callback) {
-            this.registry = registry;
-            this.callback = callback;
-        }
-
-        @Override
-        public void onCreate(@NonNull LifecycleOwner owner) {
-            launcher = registry.register(this.getClass().getSimpleName() + ".TransactionImagesPicture", owner, new PictureContract(), callback);
-        }
-
-        void requestPicture() {
-            launcher.launch(null);
         }
     }
 }
