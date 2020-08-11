@@ -12,9 +12,7 @@ import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.ActivityResultRegistry;
 import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -29,7 +27,6 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputEditText;
@@ -54,8 +51,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 
 import butterknife.BindView;
@@ -127,8 +122,8 @@ public class AccountEditFragment extends Fragment {
     private CompositeDisposable mDisposable = new CompositeDisposable();
     private AccountEditViewModel viewModel;
     private List<Currency> currencies;
-    private LifecycleObserver observer;
-    private PictureLifecycleObserver pictureObserver;
+    private ActivityResultLauncher<String[]> permissionsObserver;
+    private ActivityResultLauncher<Void> pictureObserver;
 
     private AccountEditFragment() {
         // Required empty public constructor
@@ -142,22 +137,20 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(AccountEditViewModel.class);
-            observer = new LifecycleObserver(
-                    getActivity().getActivityResultRegistry(),
-                    allow -> {
-                        if (allow)
-                            pictureObserver.requestPicture();
+            permissionsObserver = registerForActivityResult(
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    map -> {
+                        if (map.containsValue(true))
+                            pictureObserver.launch(null);
                     }
             );
-            getLifecycle().addObserver(observer);
-            pictureObserver = new PictureLifecycleObserver(
-                    getActivity().getActivityResultRegistry(),
+            pictureObserver = registerForActivityResult(
+                    new PictureContract(),
                     data -> {
                         if (data != null)
                             processPictureIntent(data);
                     }
             );
-            getLifecycle().addObserver(pictureObserver);
         }
 
         int accountId = getArguments() != null ? getArguments().getInt(ARG_ACCOUNT_ID, 0) : 0;
@@ -272,8 +265,11 @@ public class AccountEditFragment extends Fragment {
 
     @Override
     public void onDestroy() {
-        super.onDestroy();
+        permissionsObserver.unregister();
+        pictureObserver.unregister();
         mDisposable.dispose();
+
+        super.onDestroy();
     }
 
     @OnClick(R.id.image)
@@ -290,14 +286,14 @@ public class AccountEditFragment extends Fragment {
                 new AlertDialog.Builder(activity)
                         .setTitle(R.string.dialog_permissions_image_select_request_title)
                         .setMessage(R.string.dialog_permissions_image_select_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> observer.requestPermissions())
+                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestPicturePermissions())
                         .setNegativeButton(R.string.dialog_permissions_deny, null)
                         .show();
             } else {
-                observer.requestPermissions();
+                requestPicturePermissions();
             }
         } else {
-            pictureObserver.requestPicture();
+            pictureObserver.launch(null);
         }
     }
 
@@ -353,6 +349,10 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() != null) {
             getActivity().onBackPressed();
         }
+    }
+
+    private void requestPicturePermissions() {
+        permissionsObserver.launch(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE});
     }
 
     private void processPictureIntent(@NonNull Intent data) {
@@ -511,31 +511,6 @@ public class AccountEditFragment extends Fragment {
 
     }
 
-    static class LifecycleObserver implements DefaultLifecycleObserver {
-        private ActivityResultRegistry registry;
-        private ActivityResultCallback<Boolean> callback;
-        private ActivityResultLauncher<String[]> permissionsLauncher;
-
-        LifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Boolean> callback) {
-            this.registry = registry;
-            this.callback = callback;
-        }
-
-        @Override
-        public void onCreate(@NonNull LifecycleOwner owner) {
-            permissionsLauncher = registry.register(
-                    this.getClass().getSimpleName() + ".AccountEditPermissions",
-                    owner,
-                    new ActivityResultContracts.RequestMultiplePermissions(),
-                    map -> callback.onActivityResult(map.containsValue(true))
-            );
-        }
-
-        void requestPermissions() {
-            permissionsLauncher.launch(new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE});
-        }
-    }
-
     static class PictureContract extends ActivityResultContract<Void, Intent> {
         @NonNull
         @Override
@@ -582,26 +557,6 @@ public class AccountEditFragment extends Fragment {
                 targetedIntent.setPackage(packageName);
                 list.add(targetedIntent);
             }
-        }
-    }
-
-    static class PictureLifecycleObserver implements DefaultLifecycleObserver {
-        private ActivityResultRegistry registry;
-        private ActivityResultCallback<Intent> callback;
-        private ActivityResultLauncher<Void> launcher;
-
-        PictureLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Intent> callback) {
-            this.registry = registry;
-            this.callback = callback;
-        }
-
-        @Override
-        public void onCreate(@NonNull LifecycleOwner owner) {
-            launcher = registry.register(this.getClass().getSimpleName() + ".AccountEditPicture", owner, new PictureContract(), callback);
-        }
-
-        void requestPicture() {
-            launcher.launch(null);
         }
     }
 }
