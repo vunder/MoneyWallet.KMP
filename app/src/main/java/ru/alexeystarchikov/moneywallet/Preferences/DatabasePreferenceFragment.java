@@ -442,24 +442,4 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
         }
     }
-
-    static class ContentLifecycleObserver implements DefaultLifecycleObserver {
-        private ActivityResultRegistry registry;
-        private ActivityResultCallback<Uri> callback;
-        private ActivityResultLauncher<String> launcher;
-
-        ContentLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Uri> callback) {
-            this.registry = registry;
-            this.callback = callback;
-        }
-
-        @Override
-        public void onCreate(@NonNull LifecycleOwner owner) {
-            launcher = registry.register(this.getClass().getSimpleName() + ".DBPrefsGetContent", owner, new ActivityResultContracts.GetContent(), callback);
-        }
-
-        void getContent() {
-            launcher.launch("*/*");
-        }
-    }
 }
