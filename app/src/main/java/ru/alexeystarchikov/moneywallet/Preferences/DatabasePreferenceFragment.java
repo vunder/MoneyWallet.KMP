@@ -319,7 +319,6 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
             OutputStream os = null;
             boolean restored = false;
             try {
-                mDatabase.close();
                 is = getActivity().getContentResolver().openInputStream(uri);
                 if (is != null) {
                     os = new FileOutputStream(getActivity().getDatabasePath("temp.sqlite"));
@@ -380,16 +379,16 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
 
                     AppHelper.triggerRebirth(getActivity(), MainActivity.class);
                 } else {
-                new AlertDialog.Builder(getActivity())
-                        .setTitle(R.string.prefs_database_section_restoring)
-                        .setMessage(R.string.prefs_restore_restore_error)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .create()
-                        .show();
-                    // Toast.makeText(getActivity(),
-                    //         R.string.prefs_restore_restore_error,
-                    //         Toast.LENGTH_LONG
-                    // ).show();
+                    new AlertDialog.Builder(getActivity())
+                            .setTitle(R.string.prefs_database_section_restoring)
+                            .setMessage(R.string.prefs_restore_restore_error)
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .create()
+                            .show();
+                        // Toast.makeText(getActivity(),
+                        //         R.string.prefs_restore_restore_error,
+                        //         Toast.LENGTH_LONG
+                        // ).show();
                 }
                 SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("temp.sqlite"));
             }
