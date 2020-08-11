@@ -383,10 +383,10 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                             .setPositiveButton(R.string.dialog_ok, null)
                             .create()
                             .show();
-                    // Toast.makeText(getActivity(),
-                    //         R.string.prefs_restore_restore_error,
-                    //         Toast.LENGTH_LONG
-                    // ).show();
+                        // Toast.makeText(getActivity(),
+                        //         R.string.prefs_restore_restore_error,
+                        //         Toast.LENGTH_LONG
+                        // ).show();
                 }
                 SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("temp.sqlite"));
             }
@@ -440,6 +440,26 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
         if (preference != null) {
             preference.setEnabled(false);
             preference.setSummary(R.string.prefs_database_export_not_available_without_accounts);
+        }
+    }
+
+    static class ContentLifecycleObserver implements DefaultLifecycleObserver {
+        private ActivityResultRegistry registry;
+        private ActivityResultCallback<Uri> callback;
+        private ActivityResultLauncher<String> launcher;
+
+        ContentLifecycleObserver(ActivityResultRegistry registry, ActivityResultCallback<Uri> callback) {
+            this.registry = registry;
+            this.callback = callback;
+        }
+
+        @Override
+        public void onCreate(@NonNull LifecycleOwner owner) {
+            launcher = registry.register(this.getClass().getSimpleName() + ".DBPrefsGetContent", owner, new ActivityResultContracts.GetContent(), callback);
+        }
+
+        void getContent() {
+            launcher.launch("*/*");
         }
     }
 }
