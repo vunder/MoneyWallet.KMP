@@ -54,16 +54,16 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         RxTextView.textChanges(binding.decimalSeparator)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
-                .doOnNext { checkNumberFormat() }
+                .doOnNext { checkNumberFormat(binding.decimalSeparator) }
                 .subscribe()
         RxTextView.textChanges(binding.groupSeparator)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
-                .doOnNext { checkNumberFormat() }
+                .doOnNext { checkNumberFormat(binding.groupSeparator) }
                 .subscribe()
 
         updateDateResult(format)
-        updateNumberResult(PreferencesHelper.getExportDecimalSeparator(context), PreferencesHelper.getExportGroupSeparator(context))
+        checkNumberFormat(null)
 
         return alertDialog
     }
@@ -73,9 +73,29 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         binding.dateResult.text = sdf.format(Date())
     }
 
-    private fun checkNumberFormat() {
-        (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = binding.decimalSeparator.text!!.isNotEmpty() && binding.groupSeparator.text!!.isNotEmpty()
-        updateNumberResult(binding.decimalSeparator.text.toString(), binding.groupSeparator.text.toString())
+    private fun checkNumberFormat(inputLayout: TextInputLayout?) {
+        val isNotEmpty = binding.decimalSeparator.text!!.isNotEmpty() && binding.groupSeparator.text!!.isNotEmpty()
+        var isFormatCorrect = false
+        if (isNotEmpty) {
+            try {
+                val symbols = DecimalFormatSymbols(Locale.getDefault())
+                symbols.decimalSeparator = decimalSeparator.first()
+                symbols.groupingSeparator = groupSeparator.first()
+                val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
+                decimalFormat.format(123.456)
+                inputLayout?.error = null
+                isFormatCorrect = true
+            } catch (ignored: IllegalArgumentException) {
+                isFormatCorrect = false
+                inputLayout?.error = "wrong text"
+            }
+        } else if (inputLayout != null) {
+            inputLayout.error = "cannot be empty"
+        }
+        val noError = isNotEmpty && isFormatCorrect
+        (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = noError
+        if (noError)
+            updateNumberResult(binding.decimalSeparator.text.toString(), binding.groupSeparator.text.toString())
     }
 
     private fun updateNumberResult(decimal: String, group: String) {
@@ -146,7 +166,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         }
 
         fun getFormat(): String {
-            val localFormat = (SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault()) as SimpleDateFormat).toPattern()
+            val localFormat = "dd.MM.yyyy"//(SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault()) as SimpleDateFormat).toPattern()
             var format = ""
             items.forEachIndexed { i, x ->
                 val count = localFormat.count { c -> c == x }
