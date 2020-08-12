@@ -149,8 +149,17 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
                 put("startDate", dateFormat.format(startDate));
                 put("endDate", dateFormat.format(endDate));
                 put("Filename", filename);
+                put("ExportDateFormat", PreferencesHelper.getExportDateFormat(getActivity()));
+                put("ExportDecimalSeparator", PreferencesHelper.getExportDecimalSeparator(getActivity()));
+                put("ExportGroupSeparator", PreferencesHelper.getExportGroupSeparator(getActivity()));
             }};
             Crashes.trackError(e, properties, null);
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.prefs_database_export_csv_title)
+                    .setMessage("Error while exporting data to CSV. Please contact support\n" + e.getMessage())
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .create()
+                    .show();
             return;
         }
 

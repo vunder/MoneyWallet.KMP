@@ -151,6 +151,12 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
                 put("Filename", filename);
             }};
             Crashes.trackError(e, properties, null);
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.prefs_database_export_excel_title)
+                    .setMessage("Error while exporting data to Excel. Please contact support\n" + e.getMessage())
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .create()
+                    .show();
             return;
         }
 
