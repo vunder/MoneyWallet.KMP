@@ -14,6 +14,9 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+
+import com.google.android.material.textfield.TextInputLayout;
+
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
@@ -79,8 +82,8 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         if (isNotEmpty) {
             try {
                 val symbols = DecimalFormatSymbols(Locale.getDefault())
-                symbols.decimalSeparator = decimalSeparator.first()
-                symbols.groupingSeparator = groupSeparator.first()
+                symbols.decimalSeparator = PreferencesHelper.getExportDecimalSeparator(context).first()
+                symbols.groupingSeparator = PreferencesHelper.getExportGroupSeparator(context).first()
                 val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
                 decimalFormat.format(123.456)
                 inputLayout?.error = null
