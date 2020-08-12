@@ -346,6 +346,7 @@ App remains current database</string>
     <string name="prefs_database_export_csv_data_format_number_decimal_separator">Decimal separator</string>
     <string name="prefs_database_export_csv_data_format_number_groups_separator">Group separator</string>
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Wrong separator</string>
+    <string name="prefs_database_export_csv_data_format_number_empty_separator">Empty separator</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
