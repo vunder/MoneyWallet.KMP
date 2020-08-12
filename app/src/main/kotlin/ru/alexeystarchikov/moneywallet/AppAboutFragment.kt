@@ -43,11 +43,12 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun sendEmailClick() {
-        val emailIntent = Intent(Intent.ACTION_SENDTO)
-        emailIntent.type = "plain/text"
-        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("wp7apps@mail.ru"))
-        emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
-        emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL))
+        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+            type = "plain/text"
+            putExtra(Intent.EXTRA_EMAIL, arrayOf("wp7apps@mail.ru"))
+            putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
+            putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL))
+        }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
 
