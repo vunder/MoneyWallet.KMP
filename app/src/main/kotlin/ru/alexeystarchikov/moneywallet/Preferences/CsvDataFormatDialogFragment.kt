@@ -87,10 +87,10 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                 isFormatCorrect = true
             } catch (ignored: IllegalArgumentException) {
                 isFormatCorrect = false
-                inputLayout?.error = "wrong text"
+                inputLayout?.error = R.string.prefs_database_export_csv_data_format_number_wrong_separator
             }
         } else if (inputLayout != null) {
-            inputLayout.error = "cannot be empty"
+            inputLayout.error = R.string.prefs_database_export_csv_data_format_number_empty_separator
         }
         val noError = isNotEmpty && isFormatCorrect
         (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = noError

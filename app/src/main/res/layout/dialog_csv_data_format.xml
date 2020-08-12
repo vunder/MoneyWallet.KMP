@@ -83,7 +83,7 @@
             android:id="@+id/groupSeparator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/prefs_database_export_csv_data_format_number_groupd_separator"
+            android:hint="@string/prefs_database_export_csv_data_format_number_groups_separator"
             android:maxLength="1" />
     </com.google.android.material.textfield.TextInputLayout>
 

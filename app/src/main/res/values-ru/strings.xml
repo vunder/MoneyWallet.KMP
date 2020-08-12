@@ -347,7 +347,9 @@
 	<string name="prefs_database_export_csv_data_format_date">Формат даты</string>
 	<string name="prefs_database_export_csv_data_format_number">Формат числа</string>
 	<string name="prefs_database_export_csv_data_format_number_decimal_separator">Дробный разделитель</string>
-	<string name="prefs_database_export_csv_data_format_number_groupd_separator">Разделитель группы</string>
+	<string name="prefs_database_export_csv_data_format_number_groups_separator">Разделитель группы</string>
+    <string name="prefs_database_export_csv_data_format_number_wrong_separator">Некорректный разделитель</string>
+    <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
 	<string name="prefs_database_section_other">Другое</string>
 	<string name="prefs_sync_cloud_provider">Провайдер</string>
 	<string name="prefs_sync_settings">Синхронизация платежей</string>
