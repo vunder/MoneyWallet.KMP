@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Preferences;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.util.Log;
@@ -12,6 +13,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceDialogFragmentCompat;
 
@@ -39,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.DataExport.CsvDataExporter;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
@@ -142,7 +145,7 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
             else
                 exporter.exportSingleAccount(startDate, calendar.getTime(), account.getId(), os);
         } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>(){{
+            Map<String, String> properties = new HashMap<String, String>() {{
                 put("Source", "CsvExport");
                 put("AllAccounts", Boolean.toString(allAccounts));
                 java.text.DateFormat dateFormat = DateFormat.getDateFormat(getActivity());
@@ -160,7 +163,7 @@ public class DatabaseCsvExportPreferenceDialogFragmentCompat extends PreferenceD
                     .setPositiveButton(R.string.dialog_contact_support, (di, w) -> {
                         Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
                         emailIntent.setType("plain/text");
-                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("wp7apps@mail.ru"));
+                        emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{"wp7apps@mail.ru"});
                         emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME));
                         emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s\nError while CSV export (%s)", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, e.getMessage()));
                         startActivity(Intent.createChooser(emailIntent, "Send email..."));
