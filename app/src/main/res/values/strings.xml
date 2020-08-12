@@ -195,6 +195,8 @@
     <string name="dialog_yes">Yes</string>
     <string name="dialog_no">No</string>
     <string name="dialog_save">Save</string>
+    <string name="dialog_contact_support">Contact support</string>
+    <string name="dialog_ignore">Ignore</string>
     <string name="dialog_purchase">Purchase</string>
     <string name="dialog_permissions_location_request_title">Location permissions required</string>
     <string name="dialog_permissions_location_request_message">To save payment location app needs grant LOCATION PERMISSION.
@@ -336,6 +338,7 @@ App remains current database</string>
     <string name="prefs_database_export_excel_summary">Export transactions data to Excel file</string>
     <string name="prefs_database_export_excel_not_available">Excel export is not available\nYou need to purchase PRO-version to unlock this feature</string>
     <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
+    <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%s</string>
     <string name="prefs_database_export_csv_title">CSV export</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
     <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
@@ -344,6 +347,7 @@ App remains current database</string>
     <string name="prefs_database_export_csv_end_date">End date</string>
     <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
     <string name="prefs_database_export_csv_fields_order">Fields order</string>
+    <string name="prefs_database_export_csv_error">Error while exporting data to CSV. Please contact support\n%s</string>
     <string name="prefs_database_export_csv_data_format">Data format</string>
     <string name="prefs_database_export_csv_data_format_result">Result</string>
     <string name="prefs_database_export_csv_data_format_date">Date format</string>

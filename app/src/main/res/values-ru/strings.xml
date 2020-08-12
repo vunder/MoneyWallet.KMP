@@ -265,6 +265,8 @@
 	<string name="dialog_no">Нет</string>
 	<string name="dialog_save">Сохранить</string>
 	<string name="dialog_purchase">Купить</string>
+    <string name="dialog_contact_support">Обратиться в поддержку</string>
+    <string name="dialog_ignore">Пропустить</string>
 	<string name="dialog_permissions_location_request_title">Запрос разрешения на местоположение</string>
 	<string name="dialog_permissions_location_request_message">Для сохранения местоположения платежа приложению требуется доступ к данным о местоположении устройства.
 Данные о местоположении позволят приложению определять ближайшего получателя и отображать, где именно были выполнены платежи</string>
@@ -330,6 +332,7 @@
 	<string name="prefs_database_export_excel_summary">Экспортировать данные платежей в Excel файл</string>
 	<string name="prefs_database_export_excel_not_available">Экспорт в Excel недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
 	<string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
+    <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%s</string>
 	<string name="prefs_database_export_csv_title">CSV экспорт</string>
 	<string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
 	<string name="prefs_database_export_csv_not_available">Экспорт в CSV недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
@@ -338,6 +341,7 @@
 	<string name="prefs_database_export_csv_end_date">По</string>
 	<string name="prefs_database_export_csv_select_target_title">Отправить csv файл в…</string>
 	<string name="prefs_database_export_csv_fields_order">Порядок полей</string>
+    <string name="prefs_database_export_csv_error">Ошибка экспорта в CSV. Обратитесь в поддержку для уточнения проблемы\n%s</string>
 	<string name="prefs_database_export_csv_data_format">Формат данных</string>
 	<string name="prefs_database_export_csv_data_format_result">Результат</string>
 	<string name="prefs_database_export_csv_data_format_date">Формат даты</string>

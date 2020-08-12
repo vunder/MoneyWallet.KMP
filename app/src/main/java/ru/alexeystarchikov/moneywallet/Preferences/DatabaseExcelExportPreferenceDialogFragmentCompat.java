@@ -153,8 +153,16 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
             Crashes.trackError(e, properties, null);
             new AlertDialog.Builder(getActivity())
                     .setTitle(R.string.prefs_database_export_excel_title)
-                    .setMessage("Error while exporting data to Excel. Please contact support\n" + e.getMessage())
-                    .setPositiveButton(R.string.dialog_ok, null)
+                    .setMessage(getString(R.string.prefs_database_export_excel_error, e.getMessage()))
+                    .setPositiveButton(R.string.dialog_contact_support, (di, w) -> {
+                        Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
+                        emailIntent.setType("plain/text");
+                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("wp7apps@mail.ru"));
+                        emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME));
+                        emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s\nError while Excel export (%s)", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, e.getMessage()));
+                        startActivity(Intent.createChooser(emailIntent, "Send email..."));
+                    })
+                    .setNegativeButton(R.string.dialog_ignore, null)
                     .create()
                     .show();
             return;
