@@ -57,12 +57,12 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         RxTextView.textChanges(binding.decimalSeparator)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
-                .doOnNext { checkNumberFormat(binding.decimalSeparator) }
+                .doOnNext { checkNumberFormat(binding.decimalSeparatorLayout) }
                 .subscribe()
         RxTextView.textChanges(binding.groupSeparator)
                 .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
-                .doOnNext { checkNumberFormat(binding.groupSeparator) }
+                .doOnNext { checkNumberFormat(binding.groupSeparatorLayout) }
                 .subscribe()
 
         updateDateResult(format)
