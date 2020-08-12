@@ -36,8 +36,10 @@ object DatabaseHelper {
             val wrapper = SupportSQLiteDatabaseWrapper(database)
             val migrations = arrayOf(Migration_1_2.MIGRATION, Migration_2_3.MIGRATION, Migration_3_4.MIGRATION)
             var tmpResult: Boolean? = null
+            var appliedMigrations = 0
             migrations.forEach { migration ->
                 if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {
+                    ++appliedMigrations
                     val stepResult = runMigration(migration, wrapper)
                     if (tmpResult == null) {
                         if (stepResult)
@@ -47,7 +49,7 @@ object DatabaseHelper {
                     }
                 }
             }
-            result = tmpResult ?: false
+            result = (tmpResult ?: false) || appliedMigrations == 0
         } else {
             result = true
         }
