@@ -14,9 +14,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-
-import com.google.android.material.textfield.TextInputLayout;
-
+import com.google.android.material.textfield.TextInputLayout
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
@@ -90,10 +88,10 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                 isFormatCorrect = true
             } catch (ignored: IllegalArgumentException) {
                 isFormatCorrect = false
-                inputLayout?.error = R.string.prefs_database_export_csv_data_format_number_wrong_separator
+                inputLayout?.error = getString(R.string.prefs_database_export_csv_data_format_number_wrong_separator)
             }
         } else if (inputLayout != null) {
-            inputLayout.error = R.string.prefs_database_export_csv_data_format_number_empty_separator
+            inputLayout.error = getString(R.string.prefs_database_export_csv_data_format_number_empty_separator)
         }
         val noError = isNotEmpty && isFormatCorrect
         (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = noError
@@ -178,10 +176,6 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                     format += "."
             }
             return format
-        }
-
-        interface OnFormatChangeListener {
-            fun formatChange(format: String)
         }
     }
 }
