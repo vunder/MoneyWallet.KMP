@@ -189,7 +189,7 @@ abstract class TransactionDao {
     abstract fun find(date: String?, amount: Double, account: String?, receiver: String?, category: String?, project: String?): Transaction?
 
     @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
-    abstract fun getLatestNumber(accountId: Int): String
+    abstract fun getLatestNumber(accountId: Int): String?
 
     @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
     abstract fun getLatestTransactionForReceiver(receiverId: Int): Transaction?
