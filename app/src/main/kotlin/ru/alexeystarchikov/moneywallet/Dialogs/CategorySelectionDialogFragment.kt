@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Dialogs
 
-import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.Dialog
 import android.graphics.Typeface
@@ -42,7 +41,6 @@ class CategorySelectionDialogFragment : DialogFragment() {
 
     private var categorySelectionDialogListener: CategorySelectionDialogListener? = null
     private val mCompositeDisposable = CompositeDisposable()
-    private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: CategoryAdapter
     private lateinit var frequentAdapter: FrequentCategoryAdapter
 
@@ -74,7 +72,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         adapter = CategoryAdapter()
         frequentAdapter = FrequentCategoryAdapter()
-        recyclerView.adapter = ConcatAdapter(frequentAdapter, adapter)
+        binding.recyclerView.adapter = ConcatAdapter(frequentAdapter, adapter)
         if (context != null) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             val topFrequentCategories = database.categoryDao.topFrequentCategories
@@ -101,7 +99,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             }
                             if (needToScroll) for (i in categories.indices) {
                                 if (categories[i].id == categoryId) {
-                                    recyclerView.scrollToPosition(i + topFrequentCategories.size)
+                                    binding.recyclerView.scrollToPosition(i + topFrequentCategories.size)
                                     break
                                 }
                             }
@@ -125,7 +123,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                                 if (accountId > 0) {
                                                     for (i in accounts.indices) {
                                                         if (accounts[i].id == accountId) {
-                                                            recyclerView.scrollToPosition(topFrequentCategories.size + categories.size + i)
+                                                            binding.recyclerView.scrollToPosition(topFrequentCategories.size + categories.size + i)
                                                             break
                                                         }
                                                     }
