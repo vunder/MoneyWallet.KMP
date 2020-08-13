@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
-enum class Theme(value: Int) {
+enum class Theme(val value: Int) {
     System(0), Light(1), Dark(2);
 
     companion object {

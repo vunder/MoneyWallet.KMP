@@ -6,12 +6,9 @@ import android.app.Dialog
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.widget.SearchView
-import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Observer
@@ -28,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils
+import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -39,13 +37,14 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class CategorySelectionDialogFragment : DialogFragment() {
+    @Inject
+    lateinit var database: MoneyWalletDatabase
+
     private var categorySelectionDialogListener: CategorySelectionDialogListener? = null
+    private val mCompositeDisposable = CompositeDisposable()
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: CategoryAdapter
     private lateinit var frequentAdapter: FrequentCategoryAdapter
-
-    @Inject
-    lateinit var database: MoneyWalletDatabase
 
     interface CategorySelectionDialogListener {
         fun onCategorySelected(category: Category?)
@@ -61,24 +60,21 @@ class CategorySelectionDialogFragment : DialogFragment() {
         (requireActivity().application as App).appComponent.inject(this)
     }
 
-    @SuppressLint("InflateParams")
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(R.layout.dialog_category_selection, null, false)
-        setupDialog(view, savedInstanceState ?: requireArguments())
+        val binding = DialogCategorySelectionBinding.inflate(inflater)
+        setupDialog(binding, savedInstanceState ?: requireArguments())
         return AlertDialog.Builder(context)
                 .setCancelable(true)
-                .setView(view)
+                .setView(binding.root)
                 .create()
     }
 
-    private val mCompositeDisposable = CompositeDisposable()
-    private fun setupDialog(dialogView: View, bundle: Bundle) {
-        recyclerView = dialogView.findViewById(R.id.recycler_view)
-        recyclerView.setLayoutManager(LinearLayoutManager(context))
+    private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
         adapter = CategoryAdapter()
         frequentAdapter = FrequentCategoryAdapter()
-        recyclerView.setAdapter(ConcatAdapter(frequentAdapter, adapter))
+        recyclerView.adapter = ConcatAdapter(frequentAdapter, adapter)
         if (context != null) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             val topFrequentCategories = database.categoryDao.topFrequentCategories
@@ -139,21 +135,19 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                     })
                         }
                     })
-            val searchView: SearchView = dialogView.findViewById(R.id.search_view)
-            mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-                    .debounce(Settings.SEARCH_DELAY.toLong(), TimeUnit.MILLISECONDS)
+            mCompositeDisposable.add(RxSearchView.queryTextChangeEvents(binding.searchView)
+                    .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe { searchText: String -> queryCategories(searchText) })
             if (preferences.getBoolean("activate_category_search", false)) {
-                searchView.isIconified = false
+                binding.searchView.isIconified = false
             }
         }
-        val toolbar: Toolbar = dialogView.findViewById(R.id.toolbar)
-        toolbar.inflateMenu(R.menu.menu_category_selection)
-        val addMenuItem = toolbar.menu.findItem(R.id.category_add)
-        addMenuItem.setOnMenuItemClickListener { menuItem: MenuItem? ->
+        binding.toolbar.inflateMenu(R.menu.menu_category_selection)
+        val addMenuItem = binding.toolbar.menu.findItem(R.id.category_add)
+        addMenuItem.setOnMenuItemClickListener {
             mCompositeDisposable.add(CategoryDialogFragment.edit(parentFragmentManager, 0).subscribe { category: Category? ->
                 category?.let { setSelectedCategory(it) }
             })
@@ -186,9 +180,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                     .observe(this, Observer { accounts: MutableList<Account> ->
                                         PreferencesHelper.reorderAccountList(accounts, context)
                                         var i = 0
-                                        val text = searchText.toLowerCase()
+                                        val text = searchText.toLowerCase(Locale.getDefault())
                                         while (i < accounts.size) {
-                                            if (!accounts[i].name.toLowerCase().contains(text)) {
+                                            if (!accounts[i].name.toLowerCase(Locale.getDefault()).contains(text)) {
                                                 accounts.removeAt(i)
                                             } else {
                                                 ++i
@@ -319,7 +313,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         fun setCategories(categories: List<Category>, filter: String) {
-            var filter = filter
+            var filterValue = filter
             while (mCategories.size > 0 && mCategories[0].Category != null) {
                 mCategories.removeAt(0)
             }
@@ -337,11 +331,11 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 }
             }
             var index = 0
-            if (!filter.isEmpty()) {
-                filter = filter.toLowerCase()
+            if (filterValue.isNotEmpty()) {
+                filterValue = filterValue.toLowerCase(Locale.getDefault())
             }
             for (i in result.indices) {
-                val has = categoryHasText(result[i], filter, result)
+                val has = categoryHasText(result[i], filterValue, result)
                 if (has) {
                     mCategories.add(index++, result[i])
                 }
@@ -350,7 +344,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         private fun categoryHasText(item: CategoryItem, filter: String, allItems: List<CategoryItem>): Boolean {
-            var result = hasFilter(filter, item.Category!!.name.toLowerCase())
+            var result = hasFilter(filter, item.Category!!.name.toLowerCase(Locale.getDefault()))
             if (!result) {
                 val subs = item.Subcategories
                 for (i in subs!!.indices) {
@@ -379,7 +373,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                         return true
                     }
                 }
-            } else if (filters.size > 0) {
+            } else if (filters.isNotEmpty()) {
                 return name.contains(filters[0])
             }
             return false
