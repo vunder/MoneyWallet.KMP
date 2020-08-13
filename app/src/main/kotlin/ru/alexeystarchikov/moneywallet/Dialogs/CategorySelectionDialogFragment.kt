@@ -315,17 +315,11 @@ class CategorySelectionDialogFragment : DialogFragment() {
             while (mCategories.size > 0 && mCategories[0].Category != null) {
                 mCategories.removeAt(0)
             }
-            Collections.sort(categories) { c1: Category, c2: Category ->
-                val i1 = if (c1.isIncome) 0 else 1
-                val i2 = if (c2.isIncome) 0 else 1
-                val s1 = if (!StringUtils.isEmpty(c1.fullName)) c1.fullName else getFullName(c1, categories)
-                val s2 = if (!StringUtils.isEmpty(c2.fullName)) c2.fullName else getFullName(c2, categories)
-                (i1 - i2) * 1000 + s1!!.compareTo(s2!!)
-            }
+            val sorted = categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy { if (!StringUtils.isEmpty(it.fullName)) it.fullName else getFullName(it, categories) })
             val result: MutableList<CategoryItem> = ArrayList()
-            for (i in categories.indices) {
-                if (categories[i].parentId == null) {
-                    fillCategories(result, categories[i], 0, categories)
+            for (category in sorted) {
+                if (category.parentId == null) {
+                    fillCategories(result, category, 0, categories)
                 }
             }
             var index = 0
