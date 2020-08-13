@@ -267,7 +267,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 }
                 return true;
             case R.id.duplicate_transaction:
-                Intent transactionIntent = TransactionActivity.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
+                Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
                 startActivity(transactionIntent);
                 tracker.clearSelection();
                 return true;
@@ -375,7 +375,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
 
     @OnClick(R.id.transactions_add_transaction)
     void addTransactionClick() {
-        Intent transactionIntent = TransactionActivity.newIntent(getContext());
+        Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext());
         startActivity(transactionIntent);
     }
 
@@ -591,7 +591,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
     }
 
     private void editTransaction(int id) {
-        Intent transactionIntent = TransactionActivity.newIntent(getContext(), id);
+        Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext(), id);
         startActivity(transactionIntent);
     }
 

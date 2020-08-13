@@ -29,5 +29,5 @@ interface HistoryScheduledTransactionDao {
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY HistoryScheduleID DESC LIMIT 1")
-    fun getLastHistory(scheduledTransactionId: Int): HistoryScheduledTransaction
+    fun getLastHistory(scheduledTransactionId: Int): HistoryScheduledTransaction?
 }

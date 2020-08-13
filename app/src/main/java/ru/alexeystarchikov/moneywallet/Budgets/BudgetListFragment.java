@@ -114,11 +114,11 @@ public class BudgetListFragment extends Fragment {
                     startActivity(budgetIntent);
                     break;
                 case R.id.add_transaction:
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
+                    Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext());
                     startActivity(transactionIntent);
                     break;
                 case R.id.add_scheduled_transaction:
-                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+                    Intent scheduledTransactionIntent = TransactionActivity.Companion.newScheduledIntent(getContext(), 0);
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.scan_qrcode:

@@ -131,11 +131,11 @@ public class ScheduledTransactionListFragment extends Fragment {
 
             switch (actionItem.getId()) {
                 case R.id.add_scheduled_transaction:
-                    Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+                    Intent scheduledTransactionIntent = TransactionActivity.Companion.newScheduledIntent(getContext(), 0);
                     startActivity(scheduledTransactionIntent);
                     break;
                 case R.id.add_transaction:
-                    Intent transactionIntent = TransactionActivity.newIntent(getContext());
+                    Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext());
                     startActivity(transactionIntent);
                     break;
                 case R.id.scan_qrcode:
@@ -186,7 +186,7 @@ public class ScheduledTransactionListFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_schedule_add) {
-            Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), 0);
+            Intent scheduledTransactionIntent = TransactionActivity.Companion.newScheduledIntent(getContext(), 0);
             startActivity(scheduledTransactionIntent);
             return true;
         }
@@ -220,7 +220,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         SimpleDateFormat sdf = new SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(getContext())), Locale.getDefault());
         switch (item.getItemId()) {
             case R.id.schedule_item_menu_edit:
-                Intent scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId());
+                Intent scheduledTransactionIntent = TransactionActivity.Companion.newScheduledIntent(getContext(), transaction.getId());
                 startActivity(scheduledTransactionIntent);
                 return true;
             case R.id.schedule_item_menu_execute:
@@ -239,7 +239,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 }
                 return true;
             case R.id.schedule_item_menu_edit_and_execute:
-                Intent transactionIntent = TransactionActivity.newScheduleExecuteIntent(getContext(), transaction.getId());
+                Intent transactionIntent = TransactionActivity.Companion.newScheduleExecuteIntent(getContext(), transaction.getId());
                 startActivity(transactionIntent);
                 return true;
             case R.id.schedule_item_menu_skip:
@@ -309,7 +309,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 }
                 break;
             case R.id.schedule_item_menu_duplicate:
-                scheduledTransactionIntent = TransactionActivity.newScheduledIntent(getContext(), transaction.getId(), true);
+                scheduledTransactionIntent = TransactionActivity.Companion.newScheduledIntent(getContext(), transaction.getId(), true);
                 startActivity(scheduledTransactionIntent);
                 return true;
         }
@@ -367,7 +367,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         @NonNull
         @Override
         public Intent createIntent(@NonNull Context context, Integer input) {
-            return TransactionActivity.newScheduledIntent(getContext(), input);
+            return TransactionActivity.Companion.newScheduledIntent(getContext(), input);
         }
 
         @Override

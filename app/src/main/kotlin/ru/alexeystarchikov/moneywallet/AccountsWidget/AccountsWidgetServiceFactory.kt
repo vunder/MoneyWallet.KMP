@@ -104,7 +104,7 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
                     AccountType.Investments -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_investments)
                     AccountType.Loan -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_loan)
                     AccountType.Other -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_other)
-                    else -> remoteViews.setImageViewResource(R.id.account_image, android.R.color.transparent)
+//                    else -> remoteViews.setImageViewResource(R.id.account_image, android.R.color.transparent)
                 }
             }
             remoteViews.setTextViewText(R.id.account_name, account.name)
