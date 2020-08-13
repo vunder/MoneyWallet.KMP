@@ -50,7 +50,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         if (viewModel == null) {
             requireActivity().onBackPressed()
         }
-        viewModel!!.selectedChartItem().observe(this, Observer {
+        viewModel?.selectedChartItem()?.observe(this, Observer {
             if (activity != null) {
                 val fragmentManager = requireActivity().supportFragmentManager
                 fragmentManager
