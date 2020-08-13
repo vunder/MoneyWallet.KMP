@@ -6,7 +6,7 @@ import java.util.*
 
 object ScheduledTransactionFactory {
     @JvmStatic
-    fun getNextPayDate(type: ScheduleType, startDate: Date, lastDate: Date, payedCount: Int,
+    fun getNextPayDate(type: ScheduleType?, startDate: Date, lastDate: Date, payedCount: Int,
                        repeatPeriod: Int?, businessDaysOnly: Boolean, locale: Locale): Date {
         val nextPayDate = Calendar.getInstance(locale)
         nextPayDate.time = lastDate
@@ -124,7 +124,7 @@ object ScheduledTransactionFactory {
     }
 
     @JvmStatic
-    fun getNextPayDate(type: ScheduleType, startDate: Date, lastDate: Date, payedCount: Int,
+    fun getNextPayDate(type: ScheduleType?, startDate: Date, lastDate: Date, payedCount: Int,
                        repeatPeriod: Int?, businessDaysOnly: Boolean): Date {
         return getNextPayDate(type, startDate, lastDate, payedCount, repeatPeriod, businessDaysOnly, Locale.getDefault())
     }
