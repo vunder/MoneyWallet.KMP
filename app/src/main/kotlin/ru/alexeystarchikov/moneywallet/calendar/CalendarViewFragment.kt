@@ -56,7 +56,7 @@ class CalendarViewFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentCalendarViewBinding.inflate(inflater)
+        binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
                 Handler().postDelayed({ refreshEvents() }, 150)

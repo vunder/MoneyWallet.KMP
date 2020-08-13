@@ -28,7 +28,7 @@ class CatalogsFragment : Fragment() {
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        val binding = FragmentCatalogsBinding.inflate(inflater)
+        val binding = FragmentCatalogsBinding.inflate(inflater, container, false)
         binding.viewpager.adapter = object : FragmentStateAdapter(requireActivity()) {
             override fun createFragment(position: Int): Fragment {
                 when (position) {
