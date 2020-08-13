@@ -9,7 +9,7 @@ import java.util.*
 
 object TransactionFactory {
     @JvmStatic
-    fun fromScheduledTransaction(scheduledTransaction: ScheduledTransaction, db: MoneyWalletDatabase, context: Context?): Transaction {
+    fun fromScheduledTransaction(scheduledTransaction: ScheduledTransaction, db: MoneyWalletDatabase?, context: Context?): Transaction {
         val transaction = Transaction()
         transaction.receiverId = scheduledTransaction.receiverId
         transaction.date = Calendar.getInstance(Locale.getDefault()).time
@@ -19,7 +19,7 @@ object TransactionFactory {
         transaction.projectId = scheduledTransaction.projectId
         transaction.isConfirmed = scheduledTransaction.isConfirmed
         if (scheduledTransaction.isGenerateNumber) {
-            val numberText = db.transactionDao.getLatestNumber(transaction.accountId)
+            val numberText = db?.transactionDao?.getLatestNumber(transaction.accountId)
             var number = 1
             if (!numberText.isNullOrEmpty()) {
                 number = numberText.toInt() + 1

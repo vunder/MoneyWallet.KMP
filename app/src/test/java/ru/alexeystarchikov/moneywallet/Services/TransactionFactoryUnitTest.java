@@ -10,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
 import ru.alexeystarchikov.moneywallet.models.Transaction;
 
 public class TransactionFactoryUnitTest {
-
     @Test
     public void fromScheduledTransaction() {
         ScheduledTransaction scheduledTransaction = new ScheduledTransaction();
@@ -26,10 +25,9 @@ public class TransactionFactoryUnitTest {
         Assert.assertNotNull(transaction.getReceiverId());
         Assert.assertEquals(5, transaction.getReceiverId().intValue());
         Assert.assertNull(transaction.getProjectId());
-        Assert.assertEquals(null, transaction.getProjectId());
+        Assert.assertNull(transaction.getProjectId());
         Assert.assertEquals("some notes", transaction.getMemo());
         Assert.assertEquals(Calendar.getInstance().getTime().toString(), transaction.getDate().toString());
         Assert.assertEquals("John Smith", transaction.getContact());
     }
-
 }
