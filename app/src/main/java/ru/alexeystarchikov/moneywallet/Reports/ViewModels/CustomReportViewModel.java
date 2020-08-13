@@ -66,7 +66,7 @@ public class CustomReportViewModel extends ViewModel {
         reportTitleData.postValue(presenter.Name);
         if (configuration == null || reCreate) {
             configuration = new ReportConfiguration(
-                    InMemorySharedPreferences.fromSharedPreferences(
+                    InMemorySharedPreferences.Companion.fromSharedPreferences(
                             context.getSharedPreferences(
                                     String.format(
                                             "Report_%s_%s",
