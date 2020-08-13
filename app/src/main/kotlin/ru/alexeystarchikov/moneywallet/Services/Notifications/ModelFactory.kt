@@ -48,7 +48,7 @@ object ModelFactory {
         model.Contact = transaction.contact
         model.Location = db.transactionDao.getLocation(transaction.id)
         val splits = db.transactionDao.getSplits(transaction.id)
-        if (splits?.isNotEmpty() == true) {
+        if (splits.isNotEmpty()) {
             model.Splits = mutableListOf()
             for (split in splits) {
                 model.Splits!!.add(toNotificationModel(split, db))
