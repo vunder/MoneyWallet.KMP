@@ -248,7 +248,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                             AccountType.Investments -> imageView.setImageResource(R.drawable.account_type_investments)
                             AccountType.Loan -> imageView.setImageResource(R.drawable.account_type_loan)
                             AccountType.Other -> imageView.setImageResource(R.drawable.account_type_other)
-                            else -> imageView.setImageResource(android.R.color.transparent)
+//                            else -> imageView.setImageResource(android.R.color.transparent)
                         }
                     }
                     var searchModeActive = false
