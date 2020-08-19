@@ -123,7 +123,6 @@
 
 	<string name="prefs_application">Приложение</string>
 	<string name="prefs_database">База данных</string>
-	<string name="prefs_synchronization">Синхронизация</string>
 	<string name="prefs_transactions">Платежи</string>
 	<string name="prefs_transactions_description">Параметры платежей</string>
 	<string name="prefs_confirmations">Подтверждения</string>
@@ -144,7 +143,8 @@
 	<string name="prefs_shortcuts_remove_title">Удалить ярлык</string>
 	<string name="prefs_shortcuts_remove_message">Удалить ярлык \"%s\"</string>
 	<string name="prefs_database_description">Операции с базой данных</string>
-    <string name="prefs_synchronization_description">Облачная синхронизация данных</string>
+	<string name="prefs_synchronization">Общие данные</string>
+    <string name="prefs_synchronization_description">Обмен данными через облако</string>
 	<string name="prefs_security">Безопасность</string>
 	<string name="prefs_security_description">Защита паролем</string>
 	<string name="prefs_security_change_pin">Изменить пароль</string>
@@ -279,7 +279,7 @@
 
 	<string name="prefs_purchase">Купить</string>
 	<string name="prefs_purchase_description">Разблокировать все функции</string>
-	<string name="prefs_purchase_unlock_sync">Вы можете приобрести полную версию программы, чтобы разблокировать синхронизацию</string>
+	<string name="prefs_purchase_unlock_sync">Вы можете приобрести полную версию программы, чтобы разблокировать обмен данными</string>
 	<string name="prefs_purchase_unlock_title">Эта функция недоступна в бесплатной версии</string>
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
@@ -352,18 +352,18 @@
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
 	<string name="prefs_database_section_other">Другое</string>
 	<string name="prefs_sync_cloud_provider">Провайдер</string>
-	<string name="prefs_sync_settings">Синхронизация платежей</string>
+	<string name="prefs_sync_settings">Обмен данными</string>
 	<string name="prefs_sync_configure">Настройка</string>
-	<string name="prefs_sync_configure_description">Настроить параметры синхронизации платеже</string>
+	<string name="prefs_sync_configure_description">Настроить параметры обмена данными</string>
 	<string name="prefs_sync_messages_not_signed_in">Вход не выполнен</string>
 	<string name="prefs_sync_messages_no_subscribers">Нет подписчиков</string>
-	<string name="prefs_sync_messages_sync_disabled">Синхронизация выключена</string>
+	<string name="prefs_sync_messages_sync_disabled">Обмен данными выключен</string>
 	<string name="prefs_sync_dialog_device_name">Наименование устройства</string>
 	<string name="prefs_sync_dialog_subscribers">Подписчики</string>
 	<string name="prefs_sync_dialog_wifi_only">Использовать только Wi-Fi подключение</string>
-	<string name="prefs_sync_dialog_wifi_only_on">Использовать только подключение по Wi-Fi для синхронизации</string>
-	<string name="prefs_sync_dialog_wifi_only_off">Использовать любое подключение для синхронизации</string>
-	<string name="prefs_sync_message_title">Синхронизация:</string>
+	<string name="prefs_sync_dialog_wifi_only_on">Использовать только подключение по Wi-Fi для обмена данными</string>
+	<string name="prefs_sync_dialog_wifi_only_off">Использовать любое подключение для обмена данными</string>
+	<string name="prefs_sync_message_title">Обмен данными:</string>
 	<string name="prefs_sync_sending_and_receiving_data">Отправка и Получение…</string>
 	<string name="prefs_sync_sending_data">Отправка…</string>
 	<string name="prefs_sync_receiving_data">Получение…</string>

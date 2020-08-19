@@ -249,8 +249,8 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_shortcuts_remove_message">Remove shortcut \"%s\"</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
-    <string name="prefs_synchronization">Synchronization</string>
-    <string name="prefs_synchronization_description">Data synchronization settings</string>
+    <string name="prefs_synchronization">Shared data</string>
+    <string name="prefs_synchronization_description">Sharing data via cloud</string>
     <string name="prefs_database_backup_select_target_title">Send database backup to…</string>
     <string-array name="prefs_database_backup_target">
         <item>OneDrive</item>
@@ -279,7 +279,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the weekly automatic run</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
-    <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock synchronization</string>
+    <string name="prefs_purchase_unlock_sync">You can purchase additional product to unlock shared data</string>
     <string name="prefs_purchase_unlock_title">This feature is unavailable in free version</string>
     <string name="prefs_app_theme">Theme</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
@@ -361,18 +361,18 @@ App remains current database</string>
     <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_sync_cloud_provider">Cloud provider</string>
-    <string name="prefs_sync_settings">Synchronization settings</string>
-    <string name="prefs_sync_configure">Configure sync</string>
-    <string name="prefs_sync_configure_description">Configure synchronization parameters</string>
+    <string name="prefs_sync_settings">Shared data settings</string>
+    <string name="prefs_sync_configure">Configure shared data</string>
+    <string name="prefs_sync_configure_description">Shared data configuration parameters</string>
     <string name="prefs_sync_messages_not_signed_in">Not signed in</string>
     <string name="prefs_sync_messages_no_subscribers">No subscribers</string>
-    <string name="prefs_sync_messages_sync_disabled">Sync disabled</string>
+    <string name="prefs_sync_messages_sync_disabled">Shared data disabled</string>
     <string name="prefs_sync_dialog_device_name">Device name</string>
     <string name="prefs_sync_dialog_subscribers">Subscribers</string>
     <string name="prefs_sync_dialog_wifi_only">Use Wi-Fi only</string>
-    <string name="prefs_sync_dialog_wifi_only_on">Use Wi-Fi connection only to sync data</string>
-    <string name="prefs_sync_dialog_wifi_only_off">Use any connection to sync data</string>
-    <string name="prefs_sync_message_title">Sync:</string>
+    <string name="prefs_sync_dialog_wifi_only_on">Use Wi-Fi connection only to share data</string>
+    <string name="prefs_sync_dialog_wifi_only_off">Use any connection to share data</string>
+    <string name="prefs_sync_message_title">Shared data:</string>
     <string name="prefs_sync_sending_and_receiving_data">Sending and Receiving…</string>
     <string name="prefs_sync_sending_data">Sending…</string>
     <string name="prefs_sync_receiving_data">Receiving…</string>
