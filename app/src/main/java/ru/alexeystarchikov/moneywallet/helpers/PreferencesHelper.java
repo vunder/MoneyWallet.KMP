@@ -105,7 +105,7 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false);
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false);
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false);
         PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false);
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
