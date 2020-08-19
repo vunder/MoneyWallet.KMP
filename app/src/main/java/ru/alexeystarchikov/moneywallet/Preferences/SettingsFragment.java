@@ -50,11 +50,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                     return true;
                 }
             }
-        } else if (preference.getTitle() == getString(R.string.prefs_synchronization)) {
+        } else if (preference.getTitle() == getString(R.string.prefs_shared_data)) {
             if (getContext() != null) {
                 if (!PreferencesHelper.isProVersion(getContext())) {
                     new AlertDialog.Builder(getContext())
-                            .setMessage(R.string.prefs_purchase_unlock_sync)
+                            .setMessage(R.string.prefs_purchase_unlock_shared_data)
                             .setTitle(R.string.prefs_purchase_unlock_title)
                             .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> createBillingClient())
                             .setNegativeButton(R.string.dialog_no, null)

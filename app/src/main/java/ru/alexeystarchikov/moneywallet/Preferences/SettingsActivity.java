@@ -73,7 +73,7 @@ public class SettingsActivity extends SingleFragmentActivity
         } else if (fragment instanceof DatabasePreferenceFragment) {
             setTitle(R.string.prefs_database);
         } else if (fragment instanceof SynchronizationPreferenceFragment) {
-            setTitle(R.string.prefs_synchronization);
+            setTitle(R.string.prefs_shared_data);
         } else if (fragment instanceof AnalyticsPreferenceFragment) {
             setTitle(R.string.prefs_app_analytics);
         } else {

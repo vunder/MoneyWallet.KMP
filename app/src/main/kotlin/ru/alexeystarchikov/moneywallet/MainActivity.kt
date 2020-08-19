@@ -228,10 +228,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     override fun onResume() {
         super.onResume()
 
-        syncTitle = getString(R.string.prefs_sync_message_title)
-        syncSendingAndReceiving = getString(R.string.prefs_sync_sending_and_receiving_data)
-        syncSending = getString(R.string.prefs_sync_sending_data)
-        syncReceiving = getString(R.string.prefs_sync_receiving_data)
+        syncTitle = getString(R.string.prefs_shared_data_message_title)
+        syncSendingAndReceiving = getString(R.string.prefs_shared_data_sending_and_receiving_data)
+        syncSending = getString(R.string.prefs_shared_data_sending_data)
+        syncReceiving = getString(R.string.prefs_shared_data_receiving_data)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

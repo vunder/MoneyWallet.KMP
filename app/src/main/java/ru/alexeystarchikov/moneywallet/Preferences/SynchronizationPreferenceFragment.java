@@ -216,17 +216,17 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
                 !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""))
         );
         if (!initialized) {
-            buttonCloudProvider.setTitle(R.string.prefs_sync_cloud_provider);
+            buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider);
             if (sharedPreferences.getBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false)) {
                 sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
             }
-            buttonCloudProvider.setSummary(R.string.prefs_sync_messages_not_signed_in);
+            buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_not_signed_in);
         } else {
-            buttonCloudProvider.setTitle(getString(R.string.prefs_sync_cloud_provider) + " (OneDrive)");
+            buttonCloudProvider.setTitle(getString(R.string.prefs_shared_data_cloud_provider) + " (OneDrive)");
             if (StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""))) {
-                buttonCloudProvider.setSummary(R.string.prefs_sync_messages_no_subscribers);
+                buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_no_subscribers);
             } else if (!syncEnabledPreference.isChecked()) {
-                buttonCloudProvider.setSummary(R.string.prefs_sync_messages_sync_disabled);
+                buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_sync_disabled);
             } else {
                 buttonCloudProvider.setSummary("");
             }
