@@ -26,7 +26,7 @@
             app:iconSpaceReserved="false"
             />
 
-        <ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreference
+        <ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreference
             app:key="sync_subscribers"
             app:title="@string/prefs_shared_data_dialog_subscribers"
             app:iconSpaceReserved="false"/>

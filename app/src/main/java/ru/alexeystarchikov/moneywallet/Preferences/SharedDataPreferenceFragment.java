@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
+public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
         implements SharedPreferences.OnSharedPreferenceChangeListener {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -39,10 +39,10 @@ public class SynchronizationPreferenceFragment extends PreferenceFragmentCompat
     @Override
     public void onDisplayPreferenceDialog(Preference preference) {
         DialogFragment dialogFragment = null;
-        if (preference instanceof SyncSubscribersPreference) {
+        if (preference instanceof SharedDataSubscribersPreference) {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
             // Preference
-            dialogFragment = SyncSubscribersPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+            dialogFragment = SharedDataSubscribersPreferenceDialogFragmentCompat.newInstance(preference.getKey());
         }
 
         if (dialogFragment != null) {

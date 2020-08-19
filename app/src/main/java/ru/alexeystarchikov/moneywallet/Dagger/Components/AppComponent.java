@@ -39,11 +39,11 @@ import ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreferenceDi
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseExcelExportPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment;
+import ru.alexeystarchikov.moneywallet.Preferences.SharedDataPreferenceFragment;
+import ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutEditFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
-import ru.alexeystarchikov.moneywallet.Preferences.SyncSubscribersPreferenceDialogFragmentCompat;
-import ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment;
 import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment;
 import ru.alexeystarchikov.moneywallet.ReceiversCatalogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.AccountsSelectionDialogFragment;
@@ -96,8 +96,8 @@ public interface AppComponent {
     void inject(DatabasePreferenceFragment fragment);
     void inject(TransactionsWatcherService service);
     void inject(TransactionsSynchronizationService service);
-    void inject(SyncSubscribersPreferenceDialogFragmentCompat preference);
-    void inject(SynchronizationPreferenceFragment fragment);
+    void inject(SharedDataSubscribersPreferenceDialogFragmentCompat preference);
+    void inject(SharedDataPreferenceFragment fragment);
     void inject(TransactionListFragment fragment);
     void inject(BudgetDetailsFragment fragment);
     void inject(CategoryDialogFragment fragment);
