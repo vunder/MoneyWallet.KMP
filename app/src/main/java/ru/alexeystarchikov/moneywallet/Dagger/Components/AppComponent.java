@@ -61,7 +61,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity;
 import ru.alexeystarchikov.moneywallet.ReviewFragment;
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
+import ru.alexeystarchikov.moneywallet.Services.SharedDataService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
@@ -95,7 +95,7 @@ public interface AppComponent {
     void inject(AccountListFragment fragment);
     void inject(DatabasePreferenceFragment fragment);
     void inject(TransactionsWatcherService service);
-    void inject(TransactionsSynchronizationService service);
+    void inject(SharedDataService service);
     void inject(SharedDataSubscribersPreferenceDialogFragmentCompat preference);
     void inject(SharedDataPreferenceFragment fragment);
     void inject(TransactionListFragment fragment);

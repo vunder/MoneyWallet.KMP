@@ -46,7 +46,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
 
-class TransactionsSynchronizationService(private val mApp: App) : OnSharedPreferenceChangeListener {
+class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

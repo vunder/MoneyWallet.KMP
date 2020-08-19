@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createI
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService.Companion.saveToCache
+import ru.alexeystarchikov.moneywallet.Services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.SimpleDateFormat

@@ -32,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModu
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsSynchronizationService;
+import ru.alexeystarchikov.moneywallet.Services.SharedDataService;
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
@@ -43,7 +43,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private AppComponent mAppComponent;
     private WeakReference<Activity> mActivity;
     private TransactionsWatcherService mTransactionsWatcherService;
-    private TransactionsSynchronizationService mTransactionsSynchronizationService;
+    private SharedDataService sharedDataService;
     private boolean restart;
 
     @Override
@@ -66,7 +66,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onTerminate() {
-        mTransactionsSynchronizationService.destroy();
+        sharedDataService.destroy();
         mTransactionsWatcherService.destroy();
         unregisterActivityLifecycleCallbacks(this);
         super.onTerminate();
@@ -125,10 +125,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService = new TransactionsWatcherService(this);
         }
-        if (mTransactionsSynchronizationService == null) {
-            mTransactionsSynchronizationService = new TransactionsSynchronizationService(this);
+        if (sharedDataService == null) {
+            sharedDataService = new SharedDataService(this);
         } else if (restart) {
-            mTransactionsSynchronizationService.restart();
+            sharedDataService.restart();
         }
         restart = false;
     }
