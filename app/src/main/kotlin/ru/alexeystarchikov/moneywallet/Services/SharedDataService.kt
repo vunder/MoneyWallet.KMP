@@ -272,7 +272,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                     .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(true)) }
                                     .subscribe(
                                             { bytes: ByteArray ->
-                                                receiveTransaction(bytes, object : SynchronizationInterface {
+                                                receiveTransaction(bytes, object : SharedDataInterface {
                                                     override fun onAddTransaction(model: TransactionModel) {
                                                         addSyncTransaction(model)
                                                     }
@@ -348,13 +348,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     //        }
     //    }
 
-    interface SynchronizationInterface {
+    interface SharedDataInterface {
         fun onAddTransaction(model: TransactionModel)
         fun onEditTransaction(oldModel: TransactionModel, newModel: TransactionModel)
         fun onRemoveTransaction(model: TransactionModel)
     }
 
-    private fun receiveTransaction(data: ByteArray, sync: SynchronizationInterface) {
+    private fun receiveTransaction(data: ByteArray, sync: SharedDataInterface) {
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()
