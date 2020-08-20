@@ -103,20 +103,18 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 } else if (activity instanceof FragmentActivity) {
                     FragmentManager fragmentManager = ((FragmentActivity) activity).getSupportFragmentManager();
                     List<Fragment> fragments = fragmentManager.getFragments();
-                    if (fragments.isEmpty()) {
-                        PINDialogFragment
+                    SharedPreferences appPreferences = getSharedPreferences("APP_OBJECT_PREFS", MODE_PRIVATE);
+                    int prevOrientation = appPreferences.getInt("ORIENTATION", getResources().getConfiguration().orientation);
+                    boolean hasPinDialog = false;
+                    for (Fragment fragment : fragments) {
+                        hasPinDialog = hasPinDialog || fragment instanceof PINDialogFragment;
+                    }
+                    boolean orientationChanged = getResources().getConfiguration().orientation != prevOrientation;
+                    appPreferences.edit().putInt("ORIENTATION", getResources().getConfiguration().orientation).apply();
+                    if (fragments.isEmpty() || hasPinDialog || (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true) && !orientationChanged)) {
+                        PINDialogFragment.Companion
                                 .askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
                                 .subscribe();
-                    } else if (preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)) {
-                        boolean hasPin = false;
-                        for (Fragment fragment : fragments) {
-                            hasPin = hasPin || fragment instanceof PINDialogFragment;
-                        }
-                        if (!hasPin) {
-                            PINDialogFragment
-                                    .askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
-                                    .subscribe();
-                        }
                     }
                 }
             }

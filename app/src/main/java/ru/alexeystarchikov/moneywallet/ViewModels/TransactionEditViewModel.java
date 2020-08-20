@@ -1447,7 +1447,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     private void refreshCurrentCurrency() {
-        mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
+        if (mAccount != null)
+            mCurrency = mDatabase.getCurrencyDao().getForAccount(mAccount.getId());
         if (mCurrency == null) {
             mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
         }
