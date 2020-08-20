@@ -28,8 +28,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
@@ -175,7 +175,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 if (files != null) {
                     disposeSend()
                     sendDisposable = Observable.fromArray(*files)
-                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(true)) }
+                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(true)) }
                             .concatMap { file: File ->
                                 val total = StringBuilder()
                                 FileReader(file).use { fr ->
@@ -225,13 +225,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                     { error: Throwable? ->
                                         CrashesHelper.logError(error, "Send transaction")
                                         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(false))
+                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
                                         mSending = false
                                         querySend()
                                     }
                             ) {
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(false))
+                                eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
                                 mSending = false
                                 querySend()
                             }
@@ -269,7 +269,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                             receiveDisposable = mWrapper.getTransactions(deviceName)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(Schedulers.io())
-                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(true)) }
+                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(true)) }
                                     .subscribe(
                                             { bytes: ByteArray ->
                                                 receiveTransaction(bytes, object : SharedDataInterface {
@@ -288,13 +288,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                             },
                                             {
                                                 mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(false))
+                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
                                                 mReceiving = false
                                                 queryReceive()
                                             }
                                     ) {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(false))
+                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
                                         mReceiving = false
                                         queryReceive()
                                     }

@@ -38,8 +38,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
@@ -283,12 +283,12 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     private var syncReceiving: String? = null
     private var syncSending: String? = null
 
-    private fun onSyncSendingNotification(syncNotification: SyncSendingNotification) {
+    private fun onSyncSendingNotification(syncNotification: SharedDataSendingNotification) {
         sending = syncNotification.active
         refreshSyncNotification()
     }
 
-    private fun onSyncReceivingNotification(syncNotification: SyncReceivingNotification) {
+    private fun onSyncReceivingNotification(syncNotification: SharedDataReceivingNotification) {
         receiving = syncNotification.active
         refreshSyncNotification()
     }
