@@ -1,291 +1,247 @@
-package ru.alexeystarchikov.moneywallet.Dialogs;
+package ru.alexeystarchikov.moneywallet.Dialogs
 
-import android.app.Dialog;
-import android.content.DialogInterface;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.app.Dialog
+import android.content.DialogInterface
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.biometric.BiometricPrompt.PromptInfo
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.preference.PreferenceManager
+import com.goodiebag.pinview.Pinview
+import com.goodiebag.pinview.Pinview.PinViewEventListener
+import io.reactivex.Single
+import io.reactivex.SingleEmitter
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
+import ru.alexeystarchikov.moneywallet.databinding.DialogPinBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.biometric.BiometricManager;
-import androidx.biometric.BiometricPrompt;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.preference.PreferenceManager;
+class PINDialogFragment : DialogFragment(), PinViewEventListener {
+    private lateinit var binding: DialogPinBinding
+    private var pinListener: ((String?) -> Unit)? = null
+    private var pinResultListener: ((Boolean) -> Unit)? = null
+    private var skipDismissLogic = false
 
-import com.goodiebag.pinview.Pinview;
-
-import java.util.concurrent.Executor;
-
-import io.reactivex.Single;
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
-public class PINDialogFragment extends DialogFragment implements Pinview.PinViewEventListener {
-    public static Single<String> newPin(Boolean canDismiss, FragmentManager fragmentManager) {
-        return Single.create(s -> {
-            PINDialogFragment fragment = new PINDialogFragment();
-            fragment.setPinListener(x -> {
-                if (x == null) {
-                    fragment.dismiss();
-                    s.onError(null);
-                } else {
-                    fragment.dismiss();
-                    s.onSuccess(x);
-                }
-            });
-            Bundle args = new Bundle();
-            args.putBoolean(NEW_PIN, true);
-            args.putBoolean(CAN_DISMISS, canDismiss);
-            fragment.setArguments(args);
-
-            fragmentManager.beginTransaction().add(fragment, "NewPIN").commitNowAllowingStateLoss();
-        });
-    }
-
-    public static Single<Boolean> askPin(String pin, Boolean canDismiss, boolean biometrics, FragmentManager fragmentManager) {
-        return Single.create(s -> {
-            PINDialogFragment fragment = new PINDialogFragment();
-            fragment.setPinResultListener(x -> {
-                fragment.skipDismissLogic = true;
-                fragment.dismiss();
-                s.onSuccess(x);
-            });
-            Bundle args = new Bundle();
-            args.putBoolean(ASK_PIN, true);
-            args.putBoolean(BIOMETRICS, biometrics);
-            args.putString(PIN, pin);
-            args.putBoolean(CAN_DISMISS, canDismiss);
-            fragment.setArguments(args);
-
-            fragmentManager.beginTransaction().add(fragment, "AskPIN").commitNowAllowingStateLoss();
-        });
-    }
-
-    public static Single<String> changePin(String pin, FragmentManager fragmentManager) {
-        return Single.create(s -> {
-            PINDialogFragment fragment = new PINDialogFragment();
-            fragment.setPinListener(x -> {
-                if (x == null) {
-                    fragment.dismiss();
-                    s.onError(null);
-                } else {
-                    fragment.dismiss();
-                    s.onSuccess(x);
-                }
-            });
-            Bundle args = new Bundle();
-            args.putBoolean(CHANGE_PIN, true);
-            args.putString(PIN, pin);
-            args.putBoolean(CAN_DISMISS, true);
-            fragment.setArguments(args);
-
-            fragmentManager.beginTransaction().add(fragment, "ChangesPIN").commitNowAllowingStateLoss();
-        });
-    }
-
-    private interface PINListener {
-        void onPin(String pin);
-    }
-
-    private interface PINResultListener {
-        void onPin(boolean success);
-    }
-
-    private final static String NEW_PIN = "NEW_PIN";
-    private final static String ASK_PIN = "ASK_PIN";
-    private final static String BIOMETRICS = "BIOMETRICS";
-    private final static String CHANGE_PIN = "CHANGE_PIN";
-    private final static String PIN = "PIN";
-    private final static String CAN_DISMISS = "CAN_DISMISS";
-
-    public PINDialogFragment() {}
-
-    private Pinview pinEntryView;
-    private TextView messageTextView;
-    private ImageView imageView;
-    private PINListener pinListener;
-    private PINResultListener pinResultListener;
-    private boolean skipDismissLogic;
-
-    private void setPinListener(PINListener listener) {
-        this.pinListener = listener;
-    }
-
-    private void setPinResultListener(PINResultListener listener) {
-        this.pinResultListener = listener;
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        setCancelable(getArguments() != null && getArguments().getBoolean(CAN_DISMISS));
-        View view = inflater.inflate(R.layout.dialog_pin, container, false);
-        pinEntryView = view.findViewById(R.id.pin_entry_view);
-        pinEntryView.setPinViewEventListener(this);
-        messageTextView = view.findViewById(R.id.message);
-        imageView = view.findViewById(R.id.image);
-        if (getContext() != null
-                && PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
-                && getArguments() != null && getArguments().getBoolean(ASK_PIN)) {
-            BiometricManager biometricManager = BiometricManager.from(getContext());
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        isCancelable = arguments?.getBoolean(CAN_DISMISS) ?: false
+        binding = DialogPinBinding.inflate(inflater, container, false)
+        binding.pinEntryView.setPinViewEventListener(this)
+        val isAskPin = arguments?.getBoolean(ASK_PIN) == true
+        val isChangePin = arguments?.getBoolean(CHANGE_PIN) == true
+        val isNewPin = arguments?.getBoolean(NEW_PIN) == true
+        if (context != null && PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                && (arguments?.getBoolean(ASK_PIN) == true)) {
+            val biometricManager = BiometricManager.from(requireContext())
             if (biometricManager.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS) {
-                imageView.setOnClickListener(v -> showBiometrics());
+                binding.image.setOnClickListener { showBiometrics() }
             }
         }
-        if (getArguments() != null) {
-            if (getArguments().getBoolean(ASK_PIN) || getArguments().getBoolean(CHANGE_PIN))
-                messageTextView.setText(R.string.prefs_security_enter_pin);
-            else if (getArguments().getBoolean(NEW_PIN))
-                messageTextView.setText(R.string.prefs_security_enter_new_pin);
-        }
-
+        if (isAskPin || isChangePin)
+            binding.message.setText(R.string.prefs_security_enter_pin)
+        else if (isNewPin)
+            binding.message.setText(R.string.prefs_security_enter_new_pin)
         if (savedInstanceState != null) {
-            skipDismissLogic = true;
-            dismiss();
+            skipDismissLogic = true
+            dismiss()
         }
-
-        return view;
+        return binding.root
     }
 
-    @Override
-    public void onDismiss(@NonNull DialogInterface dialog) {
-        if (!skipDismissLogic && getArguments() != null && getArguments().getBoolean(CAN_DISMISS)) {
-            skipDismissLogic = true;
-            if (pinListener != null)
-                pinListener.onPin(null);
-            if (pinResultListener != null)
-                pinResultListener.onPin(false);
+    override fun onDismiss(dialog: DialogInterface) {
+        if (!skipDismissLogic && arguments?.getBoolean(CAN_DISMISS) == true) {
+            skipDismissLogic = true
+            pinListener?.invoke(null)
+            pinResultListener?.invoke(false)
         }
-        if (biometricPrompt != null) {
-            biometricPrompt.cancelAuthentication();
-            biometricPrompt = null;
-        }
-        super.onDismiss(dialog);
+        biometricPrompt?.cancelAuthentication()
+        biometricPrompt = null
+        super.onDismiss(dialog)
     }
 
-    @NonNull
-    @Override
-    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Dialog dialog = super.onCreateDialog(savedInstanceState);
-        dialog.setOnShowListener(di -> {
-            boolean biometrics = getArguments() != null && getArguments().getBoolean(BIOMETRICS);
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.setOnShowListener {
+            val biometrics = arguments?.getBoolean(BIOMETRICS) == true
             if (biometrics) {
-                showBiometrics();
+                showBiometrics()
             } else {
-                pinEntryView.requestPinEntryFocus();
+                binding.pinEntryView.requestPinEntryFocus()
             }
-        });
-        return dialog;
-    }
-
-    @Override
-    public int getTheme() {
-        return R.style.FullScreenDialogTheme;
-    }
-
-    @Override
-    public void onDataEntered(Pinview pinview, boolean fromUser) {
-        if (getArguments() == null) {
-            skipDismissLogic = true;
-            dismiss();
-            return;
         }
-        String pin = pinview.getValue();
-        if (getArguments().getBoolean(ASK_PIN)) {
-            if (pin.equals(getArguments().getString(PIN))) {
-                if (pinResultListener != null)
-                    pinResultListener.onPin(true);
+        return dialog
+    }
+
+    override fun getTheme(): Int {
+        return R.style.FullScreenDialogTheme
+    }
+
+    override fun onDataEntered(pinview: Pinview, fromUser: Boolean) {
+        if (arguments == null) {
+            skipDismissLogic = true
+            dismiss()
+            return
+        }
+        val enteredPin = pinview.value
+        val currentPin = arguments?.getSerializable(PIN)
+        val isAskPin = arguments?.getBoolean(ASK_PIN) == true
+        val isChangePin = arguments?.getBoolean(CHANGE_PIN) == true
+        val isNewPin = arguments?.getBoolean(NEW_PIN) == true
+        if (isAskPin) {
+            if (enteredPin == currentPin) {
+                pinResultListener?.invoke(true)
             } else {
-                Toast.makeText(getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
+                Toast.makeText(context, R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show()
             }
-        } else if (getArguments().getBoolean(NEW_PIN)) {
-            if (StringUtils.isEmpty(newPin)) {
-                newPin = pin;
-                messageTextView.setText(R.string.prefs_security_confirm_pin);
-            } else if (pin.equals(newPin)) {
-                skipDismissLogic = true;
-                if (pinListener != null)
-                    pinListener.onPin(pin);
-            } else {
-                newPin = null;
-                messageTextView.setText(R.string.prefs_security_enter_new_pin);
-                Toast.makeText(getContext(), R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show();
+        } else if (isNewPin) {
+            when {
+                isEmpty(newPin) -> {
+                    newPin = enteredPin
+                    binding.message.setText(R.string.prefs_security_confirm_pin)
+                }
+                enteredPin == newPin -> {
+                    skipDismissLogic = true
+                    pinListener?.invoke(enteredPin)
+                }
+                else -> {
+                    newPin = null
+                    binding.message.setText(R.string.prefs_security_enter_new_pin)
+                    Toast.makeText(context, R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show()
+                }
             }
-        } else if (getArguments().getBoolean(CHANGE_PIN)) {
+        } else if (isChangePin) {
             if (!pinVerified) {
-                if (pin.equals(getArguments().getString(PIN))) {
-                    pinVerified = true;
-                    messageTextView.setText(R.string.prefs_security_enter_new_pin);
+                if (enteredPin == currentPin) {
+                    pinVerified = true
+                    binding.message.setText(R.string.prefs_security_enter_new_pin)
                 } else {
-                    Toast.makeText(getContext(), R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show();
+                    Toast.makeText(context, R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show()
                 }
             } else {
-                if (StringUtils.isEmpty(newPin)) {
-                    newPin = pin;
-                    messageTextView.setText(R.string.prefs_security_confirm_pin);
-                } else if (pin.equals(newPin)) {
-                    skipDismissLogic = true;
-                    if (pinListener != null)
-                        pinListener.onPin(pin);
-                } else {
-                    newPin = null;
-                    messageTextView.setText(R.string.prefs_security_enter_new_pin);
-                    Toast.makeText(getContext(), R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show();
+                when {
+                    isEmpty(newPin) -> {
+                        newPin = enteredPin
+                        binding.message.setText(R.string.prefs_security_confirm_pin)
+                    }
+                    enteredPin == newPin -> {
+                        skipDismissLogic = true
+                        pinListener?.invoke(enteredPin)
+                    }
+                    else -> {
+                        newPin = null
+                        binding.message.setText(R.string.prefs_security_enter_new_pin)
+                        Toast.makeText(context, R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
-        pinview.clearValue();
+        pinview.clearValue()
     }
 
-    private String newPin;
-    private boolean pinVerified;
-    private BiometricPrompt biometricPrompt;
-
-    private void showBiometrics() {
-        if (getActivity() == null)
-            return;
-
-        imageView.setVisibility(View.GONE);
-        if (!pinEntryView.getValue().isEmpty())
-            pinEntryView.clearValue();
-        pinEntryView.clearFocus();
-
-        Executor executor = ContextCompat.getMainExecutor(getActivity());
-        biometricPrompt = new BiometricPrompt(this, executor, new BiometricPrompt.AuthenticationCallback() {
-            @Override
-            public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
-                super.onAuthenticationSucceeded(result);
-                biometricPrompt = null;
-                if (pinResultListener != null)
-                    pinResultListener.onPin(true);
+    private var newPin: String? = null
+    private var pinVerified = false
+    private var biometricPrompt: BiometricPrompt? = null
+    private fun showBiometrics() {
+        if (activity == null) return
+        binding.image.visibility = View.GONE
+        if (binding.pinEntryView.value.isNotEmpty()) binding.pinEntryView.clearValue()
+        binding.pinEntryView.clearFocus()
+        val executor = ContextCompat.getMainExecutor(activity)
+        biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                biometricPrompt = null
+                pinResultListener?.invoke(true)
             }
 
-            @Override
-            public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
-                super.onAuthenticationError(errorCode, errString);
-                if (errorCode == BiometricPrompt.ERROR_CANCELED
-                        || errorCode == BiometricPrompt.ERROR_USER_CANCELED
-                        || errorCode == BiometricPrompt.ERROR_LOCKOUT
-                        || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
-                    biometricPrompt = null;
-                    pinEntryView.requestPinEntryFocus();
-                    imageView.setVisibility(View.VISIBLE);
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                super.onAuthenticationError(errorCode, errString)
+                if (errorCode == BiometricPrompt.ERROR_CANCELED || errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                    biometricPrompt = null
+                    binding.pinEntryView.requestPinEntryFocus()
+                    binding.image.visibility = View.VISIBLE
                 }
             }
-        });
-        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
+        })
+        val promptInfo = PromptInfo.Builder()
                 .setTitle(getString(R.string.prefs_security_biometrics_prompt_title))
                 .setSubtitle(getString(R.string.prefs_security_biometrics_prompt_subtitle))
                 .setNegativeButtonText(getString(R.string.prefs_security_enter_pin))
-                .build();
-        biometricPrompt.authenticate(promptInfo);
+                .build()
+        biometricPrompt!!.authenticate(promptInfo)
+    }
+
+    companion object {
+        fun newPin(canDismiss: Boolean?, fragmentManager: FragmentManager): Single<String?> {
+            return Single.create { s: SingleEmitter<String?> ->
+                val fragment = PINDialogFragment()
+                fragment.pinListener = { pin: String? ->
+                    if (pin == null) {
+                        fragment.dismiss()
+                        s.onError(Throwable())
+                    } else {
+                        fragment.dismiss()
+                        s.onSuccess(pin)
+                    }
+                }
+                val args = Bundle()
+                args.putBoolean(NEW_PIN, true)
+                args.putBoolean(CAN_DISMISS, canDismiss!!)
+                fragment.arguments = args
+                fragmentManager.beginTransaction().add(fragment, "NewPIN").commitNowAllowingStateLoss()
+            }
+        }
+
+        fun askPin(pin: String?, canDismiss: Boolean?, biometrics: Boolean, fragmentManager: FragmentManager): Single<Boolean?> {
+            return Single.create { s: SingleEmitter<Boolean?> ->
+                val fragment = PINDialogFragment()
+                fragment.pinResultListener = { success: Boolean ->
+                    fragment.skipDismissLogic = true
+                    fragment.dismiss()
+                    s.onSuccess(success)
+                }
+                val args = Bundle()
+                args.putBoolean(ASK_PIN, true)
+                args.putBoolean(BIOMETRICS, biometrics)
+                args.putString(PIN, pin)
+                args.putBoolean(CAN_DISMISS, canDismiss!!)
+                fragment.arguments = args
+                fragmentManager.beginTransaction().add(fragment, "AskPIN").commitNowAllowingStateLoss()
+            }
+        }
+
+        fun changePin(pin: String?, fragmentManager: FragmentManager): Single<String?> {
+            return Single.create { s: SingleEmitter<String?> ->
+                val fragment = PINDialogFragment()
+                fragment.pinListener = { pin: String? ->
+                    if (pin == null) {
+                        fragment.dismiss()
+                        s.onError(Throwable())
+                    } else {
+                        fragment.dismiss()
+                        s.onSuccess(pin)
+                    }
+                }
+                val args = Bundle()
+                args.putBoolean(CHANGE_PIN, true)
+                args.putString(PIN, pin)
+                args.putBoolean(CAN_DISMISS, true)
+                fragment.arguments = args
+                fragmentManager.beginTransaction().add(fragment, "ChangesPIN").commitNowAllowingStateLoss()
+            }
+        }
+
+        private const val NEW_PIN = "NEW_PIN"
+        private const val ASK_PIN = "ASK_PIN"
+        private const val BIOMETRICS = "BIOMETRICS"
+        private const val CHANGE_PIN = "CHANGE_PIN"
+        private const val PIN = "PIN"
+        private const val CAN_DISMISS = "CAN_DISMISS"
     }
 }

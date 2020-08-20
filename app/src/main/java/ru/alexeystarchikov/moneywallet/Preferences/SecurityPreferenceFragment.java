@@ -72,7 +72,7 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
         if (preference.getKey().equals("change_password") && getActivity() != null) {
             SharedPreferences sharedPreferences = getPreferenceManager().getSharedPreferences();
             String pin = Encryption.decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
-            PINDialogFragment.changePin(pin, getActivity().getSupportFragmentManager())
+            PINDialogFragment.Companion.changePin(pin, getActivity().getSupportFragmentManager())
                     .onErrorReturnItem("")
                     .filter(x -> !StringUtils.isEmpty(x))
                     .doOnSuccess(x -> sharedPreferences.edit().putString(PreferencesHelper.PASSWORD_PIN_VALUE, Encryption.encrypt(x)).apply())
@@ -130,7 +130,7 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
                     preference.setChecked(false);
                 sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false).apply();
                 if (!sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
-                    PINDialogFragment.newPin(true, getActivity().getSupportFragmentManager())
+                    PINDialogFragment.Companion.newPin(true, getActivity().getSupportFragmentManager())
                             .doOnError(x -> {
                                 SwitchPreference sp = this.findPreference(PreferencesHelper.PASSWORD_PROTECTION);
                                 if (sp != null)
@@ -144,7 +144,7 @@ public class SecurityPreferenceFragment extends PreferenceFragmentCompat impleme
             } else {
                 if (sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
                     String pin = Encryption.decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""));
-                    PINDialogFragment.askPin(
+                    PINDialogFragment.Companion.askPin(
                             pin,
                             true,
                             sharedPreferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false),
