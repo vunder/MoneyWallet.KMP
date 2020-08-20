@@ -1,65 +1,51 @@
-package ru.alexeystarchikov.moneywallet.helpers;
+package ru.alexeystarchikov.moneywallet.helpers
 
-import com.microsoft.appcenter.crashes.Crashes;
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import okhttp3.Response
+import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
+import java.io.IOException
+import java.util.*
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import okhttp3.Response;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-
-public class CrashesHelper {
-    public static void logError(Response response, String source) {
-        logError(response, source, (ErrorAttachmentLog) null);
+object CrashesHelper {
+    @JvmStatic
+    fun logError(response: Response, source: String?) {
+        logError(response, source, null as ErrorAttachmentLog?)
     }
 
-    public static void logError(Response response, String source, ErrorAttachmentLog... attachments) {
-        Map<String, String> properties = new HashMap<>();
-        properties.put("Source", source);
-        properties.put("Url", response.request().url().toString());
-        for (String headerName : response.request().headers().names()) {
-            properties.put(
-                    "Header \"" + headerName + "\"",
-                    response.request().headers().get(headerName)
-            );
+    @JvmStatic
+    fun logError(response: Response, source: String?, vararg attachments: ErrorAttachmentLog?) {
+        val properties: MutableMap<String, String?> = HashMap()
+        properties["Source"] = source
+        properties["Url"] = response.request().url().toString()
+        for (headerName in response.request().headers().names()) {
+            properties["Header \"$headerName\""] = response.request().headers()[headerName]
         }
-        properties.put("Response code", Integer.toString(response.code()));
-        String body = null;
+        properties["Response code"] = response.code().toString()
+        var body: String? = null
         if (response.body() != null) {
             try {
-                body = response.body().string();
-                properties.put("Response body", body);
-            } catch (IOException e) {
-                properties.put("Response body", "<Cannot read body>: " + e.toString());
+                body = response.body()!!.string()
+                properties["Response body"] = body
+            } catch (e: IOException) {
+                properties["Response body"] = "<Cannot read body>: $e"
             }
         }
-        Throwable throwable = new Exception("Request error");
-        throwable.setStackTrace(Thread.currentThread().getStackTrace());
-        Iterable<ErrorAttachmentLog> logs;
-        if (!StringUtils.isEmpty(body)) {
-            ErrorAttachmentLog content = ErrorAttachmentLog.attachmentWithText(body, "response.txt");
-            List<ErrorAttachmentLog> list = new ArrayList<ErrorAttachmentLog>() {{
-                add(content);
-            }};
-            if (attachments != null) {
-                Collections.addAll(list, attachments);
-            }
-            logs = list;
+        val throwable: Throwable = Exception("Request error")
+        throwable.stackTrace = Thread.currentThread().stackTrace
+        val logs = if (!isEmpty(body)) {
+            val content = ErrorAttachmentLog.attachmentWithText(body, "response.txt")
+            attachments.filterNotNull().union(listOf(content))
         } else {
-            logs = Arrays.asList(attachments);
+            attachments.filterNotNull()
         }
-        Crashes.trackError(throwable, properties, logs);
+        Crashes.trackError(throwable, properties, logs)
     }
 
-    public static void logError(Throwable throwable, String source) {
-        Map<String, String> properties = new HashMap<>();
-        properties.put("Source", source);
-        Crashes.trackError(throwable, properties, null);
+    @JvmStatic
+    fun logError(throwable: Throwable?, source: String) {
+        val properties: MutableMap<String, String> = HashMap()
+        properties["Source"] = source
+        Crashes.trackError(throwable, properties, null)
     }
 }

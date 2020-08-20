@@ -38,7 +38,7 @@ class TransferHolder internal constructor(private val binding: ListItemTransacti
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility = if (transaction.isConfirmed) View.VISIBLE else View.GONE
         val year = DateTimeHelper.getYear(transaction.date)
-        if (year != DateTimeHelper.getYear()) {
+        if (year != DateTimeHelper.year) {
             binding.transferDateYear.text = year.toString() //Integer.toString(year));
             binding.transferDateYear.visibility = View.VISIBLE
         } else {

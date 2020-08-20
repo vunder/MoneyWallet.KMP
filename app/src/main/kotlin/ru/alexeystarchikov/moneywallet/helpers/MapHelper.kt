@@ -1,41 +1,36 @@
-package ru.alexeystarchikov.moneywallet.helpers;
+package ru.alexeystarchikov.moneywallet.helpers
 
-import android.text.TextUtils;
+import android.text.TextUtils
+import java.util.*
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.StringTokenizer;
-
-import ru.alexeystarchikov.moneywallet.StringUtils;
-
-public class MapHelper {
-    public static Map<String, String> unpack(String value) {
-        Map<String, String> map = new LinkedHashMap<>();
-        StringTokenizer tokens = new StringTokenizer(value, "&");
+object MapHelper {
+    @JvmStatic
+    fun unpack(value: String?): Map<String, String> {
+        val map: MutableMap<String, String> = LinkedHashMap()
+        val tokens = StringTokenizer(value, "&")
         while (tokens.hasMoreTokens()) {
-            String pair = tokens.nextToken();
-            StringTokenizer tokenPairs = new StringTokenizer(pair, "=");
+            val pair = tokens.nextToken()
+            val tokenPairs = StringTokenizer(pair, "=")
             if (tokenPairs.hasMoreTokens()) {
-                String nameToken = tokenPairs.nextToken();
-                if (StringUtils.isEmpty(nameToken)) {
-                    continue;
+                val nameToken = tokenPairs.nextToken()
+                if (nameToken.isNullOrEmpty()) {
+                    continue
                 }
                 if (tokenPairs.hasMoreTokens()) {
-                    map.put(nameToken, tokenPairs.nextToken());
+                    map[nameToken] = tokenPairs.nextToken()
                 }
             }
         }
-        return map;
+        return map
     }
 
-    public static <KT, VT> String pack(Map<KT, VT> map) {
-        List<String> pairs = new ArrayList<>();
-        for (KT key : map.keySet()) {
-            VT value = map.get(key);
-            pairs.add(key.toString() + "=" + (value != null ? value.toString() : ""));
+    @JvmStatic
+    fun <KT, VT> pack(map: Map<KT, VT>): String {
+        val pairs: MutableList<String?> = ArrayList()
+        for (key in map.keys) {
+            val value = map[key]
+            pairs.add(key.toString() + "=" + (value?.toString() ?: ""))
         }
-        return TextUtils.join("&", pairs);
+        return TextUtils.join("&", pairs)
     }
 }

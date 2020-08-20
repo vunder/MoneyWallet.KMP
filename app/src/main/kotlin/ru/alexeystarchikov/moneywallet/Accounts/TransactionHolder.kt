@@ -38,7 +38,7 @@ class TransactionHolder internal constructor(private val binding: ListItemTransa
         binding.transactionIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transactionIconConfirm.visibility = if (transaction.isConfirmed) View.VISIBLE else View.GONE
         val year = DateTimeHelper.getYear(transaction.date)
-        if (year != DateTimeHelper.getYear()) {
+        if (year != DateTimeHelper.year) {
             binding.transactionDateYear.text = year.toString() //Integer.toString(year));
             binding.transactionDateYear.visibility = View.VISIBLE
         } else {
