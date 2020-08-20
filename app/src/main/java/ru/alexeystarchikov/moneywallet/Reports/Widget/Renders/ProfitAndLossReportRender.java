@@ -33,29 +33,29 @@ public class ProfitAndLossReportRender implements BarChartRenderInterface {
         int baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight)).intValue();
 
         Paint profitFillPaint = new Paint();
-        profitFillPaint.setColor(ProfitAndLossReportViewBarFragment.PROFIT_COLOR);
+        profitFillPaint.setColor(ProfitAndLossReportViewBarFragment.Companion.getPROFIT_COLOR());
         profitFillPaint.setAlpha(150);
         profitFillPaint.setStyle(Paint.Style.FILL);
         Paint profitStrokePaint = new Paint();
-        profitStrokePaint.setColor(ProfitAndLossReportViewBarFragment.PROFIT_COLOR);
+        profitStrokePaint.setColor(ProfitAndLossReportViewBarFragment.Companion.getPROFIT_COLOR());
         profitStrokePaint.setStyle(Paint.Style.STROKE);
         profitStrokePaint.setStrokeWidth(1);
 
         Paint lossFillPaint = new Paint();
-        lossFillPaint.setColor(ProfitAndLossReportViewBarFragment.LOSS_COLOR);
+        lossFillPaint.setColor(ProfitAndLossReportViewBarFragment.Companion.getLOSS_COLOR());
         lossFillPaint.setAlpha(150);
         lossFillPaint.setStyle(Paint.Style.FILL);
         Paint lossStrokePaint = new Paint();
-        lossStrokePaint.setColor(ProfitAndLossReportViewBarFragment.LOSS_COLOR);
+        lossStrokePaint.setColor(ProfitAndLossReportViewBarFragment.Companion.getLOSS_COLOR());
         lossStrokePaint.setStyle(Paint.Style.STROKE);
         lossStrokePaint.setStrokeWidth(1);
 
         Paint diffFillPaint = new Paint();
-        diffFillPaint.setColor(ProfitAndLossReportViewBarFragment.DIFF_COLOR);
+        diffFillPaint.setColor(ProfitAndLossReportViewBarFragment.Companion.getDIFF_COLOR());
         diffFillPaint.setAlpha(150);
         diffFillPaint.setStyle(Paint.Style.FILL);
         Paint diffStrokePaint = new Paint();
-        diffStrokePaint.setColor(ProfitAndLossReportViewBarFragment.DIFF_COLOR);
+        diffStrokePaint.setColor(ProfitAndLossReportViewBarFragment.Companion.getDIFF_COLOR());
         diffStrokePaint.setStyle(Paint.Style.STROKE);
         diffStrokePaint.setStrokeWidth(1);
 

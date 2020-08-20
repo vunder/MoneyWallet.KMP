@@ -1,149 +1,106 @@
-package ru.alexeystarchikov.moneywallet.Reports.Views;
+package ru.alexeystarchikov.moneywallet.Reports.Views
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.components.Legend
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.formatter.IValueFormatter
+import com.github.mikephil.charting.formatter.PercentFormatter
+import com.github.mikephil.charting.utils.ColorTemplate
+import com.github.mikephil.charting.utils.ViewPortHandler
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewPieBinding
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+import java.math.MathContext
+import java.util.*
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+class ReportViewPieFragment : ReportViewFragmentBase() {
+    private var showPercent = false
+    private lateinit var binding: FragmentReportViewPieBinding
 
-import com.github.mikephil.charting.charts.PieChart;
-import com.github.mikephil.charting.components.Legend;
-import com.github.mikephil.charting.data.PieData;
-import com.github.mikephil.charting.data.PieDataSet;
-import com.github.mikephil.charting.data.PieEntry;
-import com.github.mikephil.charting.formatter.PercentFormatter;
-import com.github.mikephil.charting.utils.ColorTemplate;
-
-import java.math.BigDecimal;
-import java.math.MathContext;
-import java.util.ArrayList;
-import java.util.List;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnCheckedChanged;
-import butterknife.Unbinder;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-
-public class ReportViewPieFragment extends ReportViewFragmentBase {
-    private Unbinder unbinder;
-
-    @BindView(R.id.pie_chart)
-    PieChart mPieChart;
-    private boolean showPercent;
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_report_view_pie, container, false);
-        unbinder = ButterKnife.bind(this, view);
-
-        setupPieChart();
-
-        return view;
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        binding = FragmentReportViewPieBinding.inflate(inflater, container, false)
+        setupPieChart()
+        binding.showPercent.setOnCheckedChangeListener { _, x -> showPercentChecked(x) }
+        return binding.root
     }
 
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-
-        viewModel.chartItems().observe(getViewLifecycleOwner(), list -> {
-            mPieChart.clear();
-            if (list != null && !list.isEmpty()) {
-                BigDecimal total = BigDecimal.ZERO;
-                for (ChartItem item : list) {
-                    total = total.add(item.Value.abs());
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+            binding.pieChart.clear()
+            if (list.isNotEmpty()) {
+                var total = BigDecimal.ZERO
+                for (item in list) {
+                    total = total.add(item.Value.abs())
                 }
-
-                BigDecimal leftValue = BigDecimal.ZERO;
-                List<PieEntry> entries = new ArrayList<>();
-                for (ChartItem item : list) {
-                    if (item.Value.abs().divide(total, MathContext.DECIMAL128).floatValue() > 0.01f)
-                        entries.add(new PieEntry(item.Value.abs().floatValue(), item.Title));
-                    else
-                        leftValue = leftValue.add(item.Value.abs());
+                var leftValue = BigDecimal.ZERO
+                val entries: MutableList<PieEntry> = ArrayList()
+                for (item in list) {
+                    if (item.Value.abs().divide(total, MathContext.DECIMAL128).toFloat() > 0.01f) entries.add(PieEntry(item.Value.abs().toFloat(), item.Title)) else leftValue = leftValue.add(item.Value.abs())
                 }
                 if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
-                    entries.add(new PieEntry(leftValue.floatValue(), getString(R.string.report_view_pie_other)));
+                    entries.add(PieEntry(leftValue.toFloat(), getString(R.string.report_view_pie_other)))
                 }
-
-                PieDataSet dataSet = new PieDataSet(entries, "");
-
-                ArrayList<Integer> colors = new ArrayList<>();
-                for (int c : ColorTemplate.VORDIPLOM_COLORS)
-                    colors.add(c);
-                for (int c : ColorTemplate.JOYFUL_COLORS)
-                    colors.add(c);
-                for (int c : ColorTemplate.COLORFUL_COLORS)
-                    colors.add(c);
-                for (int c : ColorTemplate.LIBERTY_COLORS)
-                    colors.add(c);
-                for (int c : ColorTemplate.PASTEL_COLORS)
-                    colors.add(c);
-                colors.add(ColorTemplate.getHoloBlue());
-
-                dataSet.setColors(colors);
-                dataSet.setYValuePosition(PieDataSet.ValuePosition.OUTSIDE_SLICE);
-                dataSet.setXValuePosition(PieDataSet.ValuePosition.OUTSIDE_SLICE);
-
-                dataSet.setSliceSpace(3f);
-                dataSet.setSelectionShift(5f);
-
-                PieData pieData = new PieData(dataSet);
-                if (getContext() != null) {
-                    pieData.setValueTextColor(getTextColor(getContext()));
+                val dataSet = PieDataSet(entries, "")
+                val colors = ArrayList<Int>()
+                for (c in ColorTemplate.VORDIPLOM_COLORS) colors.add(c)
+                for (c in ColorTemplate.JOYFUL_COLORS) colors.add(c)
+                for (c in ColorTemplate.COLORFUL_COLORS) colors.add(c)
+                for (c in ColorTemplate.LIBERTY_COLORS) colors.add(c)
+                for (c in ColorTemplate.PASTEL_COLORS) colors.add(c)
+                colors.add(ColorTemplate.getHoloBlue())
+                dataSet.colors = colors
+                dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
+                dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
+                dataSet.sliceSpace = 3f
+                dataSet.selectionShift = 5f
+                val pieData = PieData(dataSet)
+                if (context != null) {
+                    pieData.setValueTextColor(getTextColor(context))
                 }
-                triggerPercents(showPercent, mPieChart, pieData, viewModel.reportCurrency());
-
-                mPieChart.setData(pieData);
-                mPieChart.highlightValues(null);
-                mPieChart.invalidate();
+                triggerPercents(showPercent, binding.pieChart, pieData, viewModel.reportCurrency())
+                binding.pieChart.data = pieData
+                binding.pieChart.highlightValues(null)
+                binding.pieChart.invalidate()
             }
-        });
+        })
     }
 
-    @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
+    private fun showPercentChecked(flag: Boolean) {
+        showPercent = flag
+        triggerPercents(showPercent, binding.pieChart, binding.pieChart.data, viewModel.reportCurrency())
+        binding.pieChart.invalidate()
     }
 
-    @OnCheckedChanged(R.id.show_percent)
-    void showPercentChecked(boolean flag) {
-        showPercent = flag;
-        triggerPercents(showPercent, mPieChart, mPieChart.getData(), viewModel.reportCurrency());
-        mPieChart.invalidate();
+    private fun setupPieChart() {
+        binding.pieChart.description.isEnabled = false
+        binding.pieChart.animateXY(500, 500)
+        binding.pieChart.holeRadius = 58f
+        binding.pieChart.transparentCircleRadius = 61f
+        binding.pieChart.setExtraOffsets(15f, 0f, 15f, 0f)
+        binding.pieChart.isDrawHoleEnabled = true
+        binding.pieChart.setEntryLabelColor(getTextColor(context))
+        val legend = binding.pieChart.legend
+        legend.setDrawInside(false)
+        legend.verticalAlignment = Legend.LegendVerticalAlignment.TOP
+        legend.horizontalAlignment = Legend.LegendHorizontalAlignment.RIGHT
+        legend.orientation = Legend.LegendOrientation.VERTICAL
+        legend.textColor = getTextColor(context)
     }
 
-    private void setupPieChart() {
-        mPieChart.getDescription().setEnabled(false);
-        mPieChart.animateXY(500, 500);
-        mPieChart.setHoleRadius(58);
-        mPieChart.setTransparentCircleRadius(61);
-        mPieChart.setExtraOffsets(15, 0, 15, 0);
-        mPieChart.setDrawHoleEnabled(true);
-        mPieChart.setEntryLabelColor(getTextColor(getContext()));
-
-        Legend legend = mPieChart.getLegend();
-        legend.setDrawInside(false);
-        legend.setVerticalAlignment(Legend.LegendVerticalAlignment.TOP);
-        legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.RIGHT);
-        legend.setOrientation(Legend.LegendOrientation.VERTICAL);
-        legend.setTextColor(getTextColor(getContext()));
-    }
-
-    private void triggerPercents(boolean flag, PieChart chart, PieData data, Currency currency) {
-        chart.setUsePercentValues(flag);
-        if (data != null) {
-            data.setValueFormatter(
-                    flag
-                            ? new PercentFormatter()
-                            : (value, entry, dataSetIndex, viewPortHandler) -> currency.amountToText(BigDecimal.valueOf(value))
-            );
-        }
+    private fun triggerPercents(flag: Boolean, chart: PieChart, data: PieData?, currency: Currency) {
+        chart.setUsePercentValues(flag)
+        data?.setValueFormatter(
+                if (flag) PercentFormatter() else IValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
+        )
     }
 }

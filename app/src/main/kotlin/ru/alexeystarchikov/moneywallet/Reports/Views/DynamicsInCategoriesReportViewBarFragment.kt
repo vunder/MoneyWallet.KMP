@@ -1,0 +1,98 @@
+package ru.alexeystarchikov.moneywallet.Reports.Views
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import com.github.mikephil.charting.components.AxisBase
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.formatter.IAxisValueFormatter
+import com.github.mikephil.charting.formatter.LargeValueFormatter
+import com.github.mikephil.charting.utils.ViewPortHandler
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.Models.DynamicsInCategoryChartItem
+import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarDynamicsInCategoriesBinding
+import java.util.*
+
+class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
+    private lateinit var binding: FragmentReportViewBarDynamicsInCategoriesBinding
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        binding = FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
+        setupChart()
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+            binding.chart.clear()
+            if (list.isNotEmpty()) {
+                val barData = BarData()
+                val colors = intArrayOf(
+                        Color.parseColor("#F44336"), Color.parseColor("#3F51B5"), Color.parseColor("#009688"),
+                        Color.parseColor("#FFEB3B"), Color.parseColor("#795548"), Color.parseColor("#E91E63"),
+                        Color.parseColor("#2196F3"), Color.parseColor("#4CAF50"), Color.parseColor("#FFC107"),
+                        Color.parseColor("#9E9E9E"), Color.parseColor("#9C27B0"), Color.parseColor("#03A9F4"),
+                        Color.parseColor("#8BC34A"), Color.parseColor("#FF9800")
+                )
+                for (i in (list[0] as DynamicsInCategoryChartItem).months.indices) {
+                    val entries: MutableList<BarEntry> = ArrayList()
+                    for (item in list) {
+                        val dcItem = item as DynamicsInCategoryChartItem
+                        entries.add(BarEntry(i.toFloat(), dcItem.months[i].Value.abs().toFloat() + 1, dcItem.months[i]))
+                    }
+                    val dataSet = BarDataSet(entries, (list[0] as DynamicsInCategoryChartItem).months[i].Title)
+                    dataSet.color = colors[barData.dataSetCount % colors.size]
+                    barData.addDataSet(dataSet)
+                }
+                val di = list[0] as DynamicsInCategoryChartItem
+                barData.barWidth = 0.8f / di.months.size
+                barData.setValueFormatter(object : LargeValueFormatter() {
+                    override fun getFormattedValue(value: Float, entry: Entry, dataSetIndex: Int, viewPortHandler: ViewPortHandler): String {
+//                        ChartItem ci = (ChartItem) entry.getData();
+//                        return super.getFormattedValue(ci.Value.floatValue(), entry, dataSetIndex, viewPortHandler);
+                        // Empty string to hide values
+                        return ""
+                    }
+                })
+                binding.chart.data = barData
+                if (list.size > 2) {
+                    binding.chart.groupBars(0f, 0.2f, 0f)
+                }
+                binding.chart.xAxis.axisMinimum = 0f
+                binding.chart.xAxis.axisMaximum = list.size.toFloat()
+                binding.chart.invalidate() // refresh
+            }
+        })
+    }
+
+    private fun setupChart() {
+        binding.chart.axisRight.isEnabled = false
+        binding.chart.axisLeft.valueFormatter = LargeValueFormatter()
+        binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
+            val items = viewModel.reportItems
+            val index = value.toInt()
+            if (index >= 0 && index < items.size) items[index].Title else ""
+        }
+        binding.chart.xAxis.position = XAxis.XAxisPosition.BOTTOM
+        binding.chart.xAxis.setCenterAxisLabels(true)
+        binding.chart.xAxis.granularity = 1f
+        binding.chart.legend.isEnabled = true
+        binding.chart.description.isEnabled = false
+        binding.chart.animateX(500)
+        val mv = TitleValueMarkerView(context)
+        mv.chartView = binding.chart // For bounds control
+        binding.chart.marker = mv // Set the marker to the chart
+        if (context != null) {
+            binding.chart.axisLeft.textColor = getTextColor(context)
+            binding.chart.xAxis.textColor = getTextColor(context)
+        }
+    }
+}
