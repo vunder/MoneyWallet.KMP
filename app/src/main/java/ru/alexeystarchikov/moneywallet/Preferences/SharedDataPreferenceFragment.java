@@ -26,11 +26,11 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences_shared_data, rootKey);
 
-        Preference preference = findPreference(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS);
+        Preference preference = findPreference(PreferencesHelper.SHARED_DATA_SUBSCRIBERS);
         if (preference != null)
-            preference.setSummary(getPreferenceManager().getSharedPreferences().getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""));
+            preference.setSummary(getPreferenceManager().getSharedPreferences().getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, ""));
         if (!PreferencesHelper.isProVersion(getContext())) {
-            SwitchPreference syncEnabledPreference = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
+            SwitchPreference syncEnabledPreference = findPreference(PreferencesHelper.SHARED_DATA_ENABLED);
             if (syncEnabledPreference != null)
                 syncEnabledPreference.setChecked(false);
         }
@@ -105,10 +105,10 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        final String deviceName = sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_DEVICE_NAME, "");
+        final String deviceName = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "");
         Preference key_preference = findPreference(key);
         switch (key) {
-            case PreferencesHelper.SYNCHRONIZATION_ENABLED:
+            case PreferencesHelper.SHARED_DATA_ENABLED:
                 if (key_preference != null)
                     key_preference.setEnabled(false);
                 if (sharedPreferences.getBoolean(key, false)) {
@@ -132,7 +132,7 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
                                 if (!success) {
                                     if (key_preference1 instanceof SwitchPreference)
                                         ((SwitchPreference) key_preference1).setChecked(false);
-                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
+                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply();
                                 }
                             });
                 } else {
@@ -160,15 +160,15 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
                             });
                 }
                 break;
-            case PreferencesHelper.SYNCHRONIZATION_DEVICE_NAME:
-                Preference sync_preference = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
-                if (sharedPreferences.getBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false)) {
+            case PreferencesHelper.SHARED_DATA_DEVICE_NAME:
+                Preference sync_preference = findPreference(PreferencesHelper.SHARED_DATA_ENABLED);
+                if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
                     if (sync_preference != null) {
                         sync_preference.setEnabled(false);
                     }
                     mWrapper
                             .register(deviceName, (success) -> {
-                                Preference sync_preference1 = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
+                                Preference sync_preference1 = findPreference(PreferencesHelper.SHARED_DATA_ENABLED);
                                 if (sync_preference1 != null)
                                     sync_preference1.setEnabled(true);
                                 Toast.makeText(
@@ -179,7 +179,7 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
                                         Toast.LENGTH_SHORT
                                 ).show();
                                 if (!success) {
-                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
+                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply();
                                     SwitchPreference key_preference1 = findPreference(key);
                                     if (key_preference1 != null) {
                                         key_preference1.setChecked(false);
@@ -189,7 +189,7 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
                 }
 //                ssp.setDeviceName(deviceName);
                 break;
-            case PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS:
+            case PreferencesHelper.SHARED_DATA_SUBSCRIBERS:
                 if (key_preference != null)
                     key_preference.setSummary(sharedPreferences.getString(key, ""));
                 break;
@@ -203,7 +203,7 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
 
     private void updateUI(boolean initialized) {
         SharedPreferences sharedPreferences = getPreferenceScreen().getSharedPreferences();
-        SwitchPreference syncEnabledPreference = findPreference(PreferencesHelper.SYNCHRONIZATION_ENABLED);
+        SwitchPreference syncEnabledPreference = findPreference(PreferencesHelper.SHARED_DATA_ENABLED);
         Preference buttonCloudProvider = findPreference("button_cloud_provider");
         if (buttonCloudProvider == null || syncEnabledPreference == null)
             return;
@@ -212,18 +212,18 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
         if (syncCategoryPreference != null)
             syncCategoryPreference.setEnabled(initialized);
         syncEnabledPreference.setEnabled(initialized &&
-                !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_DEVICE_NAME, "")) &&
-                !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""))
+                !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")) &&
+                !StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, ""))
         );
         if (!initialized) {
             buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider);
-            if (sharedPreferences.getBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false)) {
-                sharedPreferences.edit().putBoolean(PreferencesHelper.SYNCHRONIZATION_ENABLED, false).apply();
+            if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
+                sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply();
             }
             buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_not_signed_in);
         } else {
             buttonCloudProvider.setTitle(getString(R.string.prefs_shared_data_cloud_provider) + " (OneDrive)");
-            if (StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SYNCHRONIZATION_SUBSCRIBERS, ""))) {
+            if (StringUtils.isEmpty(sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, ""))) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_no_subscribers);
             } else if (!syncEnabledPreference.isChecked()) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_sync_disabled);

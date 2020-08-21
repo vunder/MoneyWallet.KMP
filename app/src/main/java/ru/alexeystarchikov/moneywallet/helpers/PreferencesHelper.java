@@ -85,9 +85,9 @@ public final class PreferencesHelper {
     private static final String EXPORT_GROUP_SEPARATOR = "export_group_separator";
     private static final String EXPORT_DATE_FORMAT = "export_date_format";
     public static final String EXPORT_FIELDS_ORDER = "export_fields_order";
-    public static final String SYNCHRONIZATION_ENABLED = "sync_enabled";
-    public static final String SYNCHRONIZATION_SUBSCRIBERS = "sync_subscribers";
-    public static final String SYNCHRONIZATION_DEVICE_NAME = "sync_device_name";
+    public static final String SHARED_DATA_ENABLED = "shared_data_enabled";
+    public static final String SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers";
+    public static final String SHARED_DATA_DEVICE_NAME = "shared_data_device_name";
     public static final String TRANSACTION_DATE_FORMAT = "transaction_date_format";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
@@ -109,10 +109,9 @@ public final class PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false);
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!sharedPreferences.contains(SYNCHRONIZATION_DEVICE_NAME) ||
-                sharedPreferences.getString(SYNCHRONIZATION_DEVICE_NAME, null) == null) {
+        if (StringUtils.isEmpty(sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null))) {
             sharedPreferences.edit().putString(
-                    SYNCHRONIZATION_DEVICE_NAME,
+                    SHARED_DATA_DEVICE_NAME,
                     Settings.Secure.getString(context.getContentResolver(),
                             Settings.Secure.ANDROID_ID)).apply();
         }
@@ -204,7 +203,21 @@ public final class PreferencesHelper {
             }
             editor.apply();
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 5).apply();
+        if (version  < 6) {
+            boolean enabled = sharedPreferences.getBoolean( "sync_enabled", false);
+            String subscribers = sharedPreferences.getString("sync_subscribers", "");
+            String deviceName = sharedPreferences.getString("sync_device_name", "");
+            sharedPreferences.edit()
+                    .remove("sync_enabled")
+                    .remove("sync_subscribers")
+                    .remove("sync_device_name")
+                    .putBoolean(SHARED_DATA_ENABLED, enabled)
+                    .putString(SHARED_DATA_SUBSCRIBERS, subscribers)
+                    .putString(SHARED_DATA_DEVICE_NAME, deviceName)
+                    .apply();
+        }
+
+        sharedPreferences.edit().putInt(PREFS_VERSION, 6).apply();
     }
 
     public static void readyToRestore(Context context) {

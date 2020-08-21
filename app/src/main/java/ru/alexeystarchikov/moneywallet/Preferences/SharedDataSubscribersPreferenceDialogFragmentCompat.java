@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class SharedDataSubscribersPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
 
@@ -66,7 +67,7 @@ public class SharedDataSubscribersPreferenceDialogFragmentCompat extends Prefere
         if (getContext() == null)
             return;
 
-        final String deviceName = PreferenceManager.getDefaultSharedPreferences(getContext()).getString("sync_device_name", "");
+        final String deviceName = PreferenceManager.getDefaultSharedPreferences(getContext()).getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "");
         if (StringUtils.isEmpty(deviceName))
             return;
 

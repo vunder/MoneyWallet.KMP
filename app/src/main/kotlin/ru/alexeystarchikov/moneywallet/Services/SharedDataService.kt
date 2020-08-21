@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.*
@@ -375,7 +376,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 }
             }
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mApp)
-            if (dest == sharedPreferences.getString("sync_device_name", "") && getSubscribers(sharedPreferences).contains(sender)) {
+            if (dest == sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "") && getSubscribers(sharedPreferences).contains(sender)) {
                 val newModel = parseModel(root)
                 when (operation) {
                     "Add" -> sync.onAddTransaction(newModel)
@@ -861,7 +862,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     companion object {
         fun saveToCache(context: Context, oldModel: TransactionModel?, newModel: TransactionModel?) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-            val sender = preferences.getString("sync_device_name", "")
+            val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
             for (subscriber in getSubscribers(preferences)) {
                 if (StringUtils.isEmpty(subscriber)) continue
                 try {
@@ -891,7 +892,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         }
 
         private fun getSubscribers(sharedPreferences: SharedPreferences): List<String> {
-            val value = sharedPreferences.getString("sync_subscribers", "")
+            val value = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
             val list = value!!.split(",")
             var i = 0
             while (i < list.size) {
@@ -931,7 +932,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (key == "sync_enabled") {
+        if (key == PreferencesHelper.SHARED_DATA_ENABLED) {
             if (sharedPreferences!!.getBoolean(key, false)) {
                 querySend()
                 queryReceive()

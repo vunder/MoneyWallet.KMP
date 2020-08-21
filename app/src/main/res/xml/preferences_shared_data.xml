@@ -14,20 +14,20 @@
         app:iconSpaceReserved="false">
 
         <SwitchPreference
-            app:key="sync_enabled"
+            app:key="shared_data_enabled"
             app:title="@string/prefs_shared_data"
             app:enabled="false"
             app:iconSpaceReserved="false"/>
 
         <EditTextPreference
-            app:key="sync_device_name"
+            app:key="shared_data_device_name"
             app:title="@string/prefs_shared_data_dialog_device_name"
             app:useSimpleSummaryProvider="true"
             app:iconSpaceReserved="false"
             />
 
         <ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreference
-            app:key="sync_subscribers"
+            app:key="shared_data_subscribers"
             app:title="@string/prefs_shared_data_dialog_subscribers"
             app:iconSpaceReserved="false"/>
 
@@ -36,7 +36,7 @@
             app:title="@string/prefs_shared_data_dialog_wifi_only"
             app:summaryOff="@string/prefs_shared_data_dialog_wifi_only_off"
             app:summaryOn="@string/prefs_shared_data_dialog_wifi_only_on"
-            app:dependency="sync_enabled"
+            app:dependency="shared_data_enabled"
             app:iconSpaceReserved="false"/>
 
     </PreferenceCategory>
