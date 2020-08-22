@@ -17,7 +17,7 @@ object DatabaseHelper {
         var result: Boolean
         val helper = DbHelper(context, databaseName, null, 4)
         val database = helper.writableDatabase
-        var isAndroidDb = false
+        var isAndroidDb: Boolean
         // Is there Android migration info
         database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { cursor -> isAndroidDb = cursor.moveToNext() }
         if (!isAndroidDb) {

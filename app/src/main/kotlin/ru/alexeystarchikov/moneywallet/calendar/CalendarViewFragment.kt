@@ -23,7 +23,6 @@ import com.leinardi.android.speeddial.SpeedDialActionItem
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.TransactionActivity
@@ -169,11 +168,10 @@ class CalendarViewFragment : Fragment() {
 
         scheduledTransactionAdapter = ScheduledTransactionAdapter(
                 requireContext(),
-                database,
-                OnIdClickListener { id ->
-                    editScheduledTransactionObserver.launch(id.toInt())
-                }
-        )
+                database
+        ) { id ->
+            editScheduledTransactionObserver.launch(id.toInt())
+        }
         scheduledTransactionAdapter?.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
@@ -181,12 +179,12 @@ class CalendarViewFragment : Fragment() {
                 requireContext(),
                 database,
                 database.transactionDao.getTransactions(query),
-                OnIdClickListener { id: Long ->
+                { id: Long ->
                     editTransactionObserver.launch(id.toInt())
                 },
                 null
         )
-        transactionAdapter?.mTransactionsList?.observe(viewLifecycleOwner, androidx.lifecycle.Observer { pageList ->
+        transactionAdapter?.mTransactionsList?.observe(viewLifecycleOwner, { pageList ->
             transactionAdapter?.submitList(pageList)
         })
 
