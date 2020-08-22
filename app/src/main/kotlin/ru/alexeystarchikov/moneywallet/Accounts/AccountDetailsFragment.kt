@@ -47,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory.toNotification
@@ -167,7 +166,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        mViewModel.filter().observe(viewLifecycleOwner, Observer { filter: TransactionFilterModeEnum ->
+        mViewModel.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
             var query = ""
             if (optionsMenu != null) {
                 val item = optionsMenu!!.findItem(R.id.account_details_menu_search)
@@ -218,7 +217,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).removeObservers(viewLifecycleOwner)
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).observe(
                     viewLifecycleOwner,
-                    Observer { confirmedBalance: BigDecimal? -> confirmedBalanceTextView.text = mCurrency!!.amountToText(confirmedBalance) }
+                    { confirmedBalance: BigDecimal? -> confirmedBalanceTextView.text = mCurrency!!.amountToText(confirmedBalance) }
             )
         } else {
             confirmedBalanceLayout.visibility = View.GONE
@@ -298,12 +297,12 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             adapter!!.transactionsList.removeObservers(viewLifecycleOwner)
         }
         adapter = TransactionAdapter(context, mDatabase, searchText, filter,
-                OnIdClickListener { id: Long ->
+                { id: Long ->
                     if (!selectionMode) {
                         transactionEditObserver.launch(id.toInt())
                     }
                 },
-                OnIdClickListener { id: Long ->
+                { id: Long ->
                     if (!selectionMode) {
                         selectionMode = true
                         tracker!!.select(id)
@@ -311,7 +310,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 },
                 mAccount
         )
-        adapter!!.transactionsList.observe(viewLifecycleOwner, Observer { pagedList: PagedList<Transaction?>? ->
+        adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?>? ->
             selectionMode = false
             updateSelectionMode()
             adapter!!.setPagedList(pagedList)
@@ -365,7 +364,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         })
         adapter!!.setTracker(tracker)
         if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
-            mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, Observer { amount: BigDecimal? ->
+            mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
                 if (snackbar == null) snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE) else snackbar!!.setText(text)
                 snackbar!!.show()
@@ -409,7 +408,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     updateUI("", filterMode ?: TransactionFilterModeEnum.None)
                 })
         mViewModel.filter().removeObservers(this)
-        mViewModel.filter().observe(this, Observer { filter: TransactionFilterModeEnum? ->
+        mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum? ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp)
