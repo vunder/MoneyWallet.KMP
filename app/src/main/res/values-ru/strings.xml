@@ -143,7 +143,7 @@
 	<string name="prefs_shortcuts_remove_title">Удалить ярлык</string>
 	<string name="prefs_shortcuts_remove_message">Удалить ярлык \"%s\"</string>
 	<string name="prefs_database_description">Операции с базой данных</string>
-	<string name="prefs_shared_data">Общие данные</string>
+	<string name="prefs_shared_data">Обмен данными</string>
     <string name="prefs_shared_data_description">Обмен данными через облако</string>
 	<string name="prefs_security">Безопасность</string>
 	<string name="prefs_security_description">Защита паролем</string>
