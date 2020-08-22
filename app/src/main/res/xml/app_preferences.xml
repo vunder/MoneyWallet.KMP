@@ -43,10 +43,10 @@
         app:title="@string/prefs_database" />
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SynchronizationPreferenceFragment"
-        app:icon="@drawable/ic_sync_black_24dp"
-        app:summary="@string/prefs_synchronization_description"
-        app:title="@string/prefs_synchronization" />
+        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SharedDataPreferenceFragment"
+        app:icon="@drawable/ic_share_black_24dp"
+        app:summary="@string/prefs_shared_data_description"
+        app:title="@string/prefs_shared_data" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.Preferences.AnalyticsPreferenceFragment"

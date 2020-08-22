@@ -7,15 +7,15 @@ import androidx.preference.DialogPreference;
 
 import ru.alexeystarchikov.moneywallet.R;
 
-public class SyncSubscribersPreference extends DialogPreference {
+public class SharedDataSubscribersPreference extends DialogPreference {
 
-    public SyncSubscribersPreference(Context context, AttributeSet attrs) {
+    public SharedDataSubscribersPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
     }
 
     @Override
     public int getDialogLayoutResource() {
-        return R.layout.dialog_pref_sync;
+        return R.layout.dialog_pref_shared_data;
     }
 
     String getValue() {

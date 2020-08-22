@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services.Notifications;
 
-public class SyncNotification {
-    SyncNotification(boolean active) {
+public class SharedDataNotification {
+    SharedDataNotification(boolean active) {
         this.active = active;
     }
 

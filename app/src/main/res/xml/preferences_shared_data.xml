@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceScreen
+        app:key="button_cloud_provider"
+        app:title="@string/prefs_shared_data_cloud_provider"
+        app:iconSpaceReserved="false"/>
+
+    <PreferenceCategory
+        app:key="sync_category"
+        app:enabled="false"
+        app:title="@string/prefs_shared_data_settings"
+        app:summary="@string/prefs_shared_data_configure_description"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreference
+            app:key="shared_data_enabled"
+            app:title="@string/prefs_shared_data"
+            app:enabled="false"
+            app:iconSpaceReserved="false"/>
+
+        <EditTextPreference
+            app:key="shared_data_device_name"
+            app:title="@string/prefs_shared_data_dialog_device_name"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false"
+            />
+
+        <ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreference
+            app:key="shared_data_subscribers"
+            app:title="@string/prefs_shared_data_dialog_subscribers"
+            app:iconSpaceReserved="false"/>
+
+        <SwitchPreference
+            app:key="sync_use_wifi_only"
+            app:title="@string/prefs_shared_data_dialog_wifi_only"
+            app:summaryOff="@string/prefs_shared_data_dialog_wifi_only_off"
+            app:summaryOn="@string/prefs_shared_data_dialog_wifi_only_on"
+            app:dependency="shared_data_enabled"
+            app:iconSpaceReserved="false"/>
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

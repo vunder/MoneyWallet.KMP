@@ -17,15 +17,15 @@
 package ru.alexeystarchikov.moneywallet.eventbus
 
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
 
 /**
  * Queues of events based on subjects. Keep in mind that they all are hot and if you need just
  * one event use smth like .take(1) to finish stream.
  */
 object EventQueue {
-    val SYNC_SEND_EVENT: Queue<SyncSendingNotification> = Queue.of(SyncSendingNotification::class.java).defaultEvent(SyncSendingNotification(false)).replay().get()
-    val SYNC_RECEIVE_EVENT: Queue<SyncReceivingNotification> = Queue.of(SyncReceivingNotification::class.java).defaultEvent(SyncReceivingNotification(false)).replay().get()
+    val SYNC_SEND_EVENT: Queue<SharedDataSendingNotification> = Queue.of(SharedDataSendingNotification::class.java).defaultEvent(SharedDataSendingNotification(false)).replay().get()
+    val SYNC_RECEIVE_EVENT: Queue<SharedDataReceivingNotification> = Queue.of(SharedDataReceivingNotification::class.java).defaultEvent(SharedDataReceivingNotification(false)).replay().get()
     val TRANSACTION_NOTIFICATION_EVENT: Queue<TransactionNotificationPair> = Queue.of(TransactionNotificationPair::class.java).get()
 }

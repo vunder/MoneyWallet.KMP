@@ -38,8 +38,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
@@ -228,10 +228,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     override fun onResume() {
         super.onResume()
 
-        syncTitle = getString(R.string.prefs_sync_message_title)
-        syncSendingAndReceiving = getString(R.string.prefs_sync_sending_and_receiving_data)
-        syncSending = getString(R.string.prefs_sync_sending_data)
-        syncReceiving = getString(R.string.prefs_sync_receiving_data)
+        syncTitle = getString(R.string.prefs_shared_data_message_title)
+        syncSendingAndReceiving = getString(R.string.prefs_shared_data_sending_and_receiving_data)
+        syncSending = getString(R.string.prefs_shared_data_sending_data)
+        syncReceiving = getString(R.string.prefs_shared_data_receiving_data)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -283,12 +283,12 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     private var syncReceiving: String? = null
     private var syncSending: String? = null
 
-    private fun onSyncSendingNotification(syncNotification: SyncSendingNotification) {
+    private fun onSyncSendingNotification(syncNotification: SharedDataSendingNotification) {
         sending = syncNotification.active
         refreshSyncNotification()
     }
 
-    private fun onSyncReceivingNotification(syncNotification: SyncReceivingNotification) {
+    private fun onSyncReceivingNotification(syncNotification: SharedDataReceivingNotification) {
         receiving = syncNotification.active
         refreshSyncNotification()
     }

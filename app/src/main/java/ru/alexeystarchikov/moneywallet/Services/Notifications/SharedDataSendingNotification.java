@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.Services.Notifications;
 
 import ru.alexeystarchikov.moneywallet.eventbus.BusEvent;
 
-public class SyncReceivingNotification extends SyncNotification implements BusEvent {
-    public SyncReceivingNotification(boolean active) {
+public class SharedDataSendingNotification extends SharedDataNotification implements BusEvent {
+    public SharedDataSendingNotification(boolean active) {
         super(active);
     }
 }

@@ -52,6 +52,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 public class OneDriveClientWrapper {
 
@@ -64,8 +65,11 @@ public class OneDriveClientWrapper {
     private IOneDriveClient mClient;
     private String mDeviceName;
 
-    private static final String FIELD_DEVICE_NAME = OneDriveClientWrapper.class.getName() + ".DeviceName";
-    private static final String FIELD_REGISTERED = OneDriveClientWrapper.class.getName() + ".Registered";
+    private SharedPreferences preferences;
+
+    private static final String PREFERENCES_NAME = OneDriveClientWrapper.class.getName();
+    private static final String FIELD_DEVICE_NAME = "DeviceName";
+    private static final String FIELD_REGISTERED = "Registered";
 
     private static void Log(String message) {
         Log.d(OneDriveClientWrapper.class.getSimpleName(), "Thread " + Thread.currentThread().getName() + ": " + message);
@@ -74,8 +78,19 @@ public class OneDriveClientWrapper {
     public OneDriveClientWrapper(App app) {
         mApp = new WeakReference<>(app);
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.getActivity());
-        mDeviceName = sharedPreferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString("sync_device_name", ""));
-        mRegistered = sharedPreferences.getBoolean(FIELD_REGISTERED, false);
+        preferences = app.getApplicationContext().getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
+        if (sharedPreferences.contains(OneDriveClientWrapper.class.getName() + FIELD_DEVICE_NAME)) {
+            preferences.edit()
+                    .putString(FIELD_DEVICE_NAME, sharedPreferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")))
+                    .putBoolean(FIELD_DEVICE_NAME, sharedPreferences.getBoolean(FIELD_REGISTERED, false))
+                    .apply();
+            sharedPreferences.edit()
+                    .remove(OneDriveClientWrapper.class.getName() + "." + FIELD_DEVICE_NAME)
+                    .remove(OneDriveClientWrapper.class.getName() + "." + FIELD_REGISTERED)
+                    .apply();
+        }
+        mDeviceName = preferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, ""));
+        mRegistered = preferences.getBoolean(FIELD_REGISTERED, false);
     }
 
     private boolean mInitialising = false;
@@ -273,7 +288,7 @@ public class OneDriveClientWrapper {
                                                     @Override
                                                     public void success(Void aVoid) {
                                                         mRegistered = false;
-                                                        PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
+                                                        preferences
                                                                 .edit()
                                                                 .putBoolean(FIELD_REGISTERED, mRegistered)
                                                                 .apply();
@@ -291,7 +306,7 @@ public class OneDriveClientWrapper {
                                 }
                                 if (!hasFolder) {
                                     mRegistered = false;
-                                    PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
+                                    preferences
                                             .edit()
                                             .putBoolean(FIELD_REGISTERED, mRegistered)
                                             .apply();
@@ -381,7 +396,7 @@ public class OneDriveClientWrapper {
                             public void success(Item item) {
                                 mDeviceName = deviceName;
                                 mRegistered = true;
-                                PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
+                                preferences
                                         .edit()
                                         .putString(FIELD_DEVICE_NAME, mDeviceName)
                                         .putBoolean(FIELD_REGISTERED, mRegistered)
@@ -723,10 +738,10 @@ public class OneDriveClientWrapper {
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
                         // No folder. Removing this subscriber from the list
                         mRegistered = false;
-                        PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
+                        preferences
                                 .edit()
                                 .putBoolean(FIELD_REGISTERED, mRegistered)
-                                .putBoolean("sync_enabled", false)
+                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                                 .apply();
                         Toast.makeText(mApp.get().getActivity(), "Error while sync. Sync stopped", Toast.LENGTH_LONG).show();
                     }
@@ -908,12 +923,12 @@ public class OneDriveClientWrapper {
         if (context != null) {
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
             if (preferences != null) {
-                return preferences.getBoolean("sync_enabled", false);
+                return preferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false);
             }
         }
         return false;
 //        return PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
-//                .getBoolean("sync_enabled", false);
+//                .getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false);
     }
 
     /**

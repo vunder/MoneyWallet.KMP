@@ -28,12 +28,13 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SyncSendingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.*
@@ -46,7 +47,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
 
-class TransactionsSynchronizationService(private val mApp: App) : OnSharedPreferenceChangeListener {
+class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -175,7 +176,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
                 if (files != null) {
                     disposeSend()
                     sendDisposable = Observable.fromArray(*files)
-                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(true)) }
+                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(true)) }
                             .concatMap { file: File ->
                                 val total = StringBuilder()
                                 FileReader(file).use { fr ->
@@ -225,13 +226,13 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
                                     { error: Throwable? ->
                                         CrashesHelper.logError(error, "Send transaction")
                                         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(false))
+                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
                                         mSending = false
                                         querySend()
                                     }
                             ) {
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                eventBus.publish(EventQueue.SYNC_SEND_EVENT, SyncSendingNotification(false))
+                                eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
                                 mSending = false
                                 querySend()
                             }
@@ -269,10 +270,10 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
                             receiveDisposable = mWrapper.getTransactions(deviceName)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(Schedulers.io())
-                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(true)) }
+                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(true)) }
                                     .subscribe(
                                             { bytes: ByteArray ->
-                                                receiveTransaction(bytes, object : SynchronizationInterface {
+                                                receiveTransaction(bytes, object : SharedDataInterface {
                                                     override fun onAddTransaction(model: TransactionModel) {
                                                         addSyncTransaction(model)
                                                     }
@@ -288,13 +289,13 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
                                             },
                                             {
                                                 mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(false))
+                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
                                                 mReceiving = false
                                                 queryReceive()
                                             }
                                     ) {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SyncReceivingNotification(false))
+                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
                                         mReceiving = false
                                         queryReceive()
                                     }
@@ -348,13 +349,13 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
     //        }
     //    }
 
-    interface SynchronizationInterface {
+    interface SharedDataInterface {
         fun onAddTransaction(model: TransactionModel)
         fun onEditTransaction(oldModel: TransactionModel, newModel: TransactionModel)
         fun onRemoveTransaction(model: TransactionModel)
     }
 
-    private fun receiveTransaction(data: ByteArray, sync: SynchronizationInterface) {
+    private fun receiveTransaction(data: ByteArray, sync: SharedDataInterface) {
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()
@@ -375,7 +376,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
                 }
             }
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(mApp)
-            if (dest == sharedPreferences.getString("sync_device_name", "") && getSubscribers(sharedPreferences).contains(sender)) {
+            if (dest == sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "") && getSubscribers(sharedPreferences).contains(sender)) {
                 val newModel = parseModel(root)
                 when (operation) {
                     "Add" -> sync.onAddTransaction(newModel)
@@ -861,7 +862,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
     companion object {
         fun saveToCache(context: Context, oldModel: TransactionModel?, newModel: TransactionModel?) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-            val sender = preferences.getString("sync_device_name", "")
+            val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
             for (subscriber in getSubscribers(preferences)) {
                 if (StringUtils.isEmpty(subscriber)) continue
                 try {
@@ -891,7 +892,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
         }
 
         private fun getSubscribers(sharedPreferences: SharedPreferences): List<String> {
-            val value = sharedPreferences.getString("sync_subscribers", "")
+            val value = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
             val list = value!!.split(",")
             var i = 0
             while (i < list.size) {
@@ -931,7 +932,7 @@ class TransactionsSynchronizationService(private val mApp: App) : OnSharedPrefer
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (key == "sync_enabled") {
+        if (key == PreferencesHelper.SHARED_DATA_ENABLED) {
             if (sharedPreferences!!.getBoolean(key, false)) {
                 querySend()
                 queryReceive()

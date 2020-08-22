@@ -26,11 +26,12 @@ import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.StringUtils;
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
-public class SyncSubscribersPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
+public class SharedDataSubscribersPreferenceDialogFragmentCompat extends PreferenceDialogFragmentCompat {
 
-    static SyncSubscribersPreferenceDialogFragmentCompat newInstance(String key) {
-        final SyncSubscribersPreferenceDialogFragmentCompat fragment = new SyncSubscribersPreferenceDialogFragmentCompat();
+    static SharedDataSubscribersPreferenceDialogFragmentCompat newInstance(String key) {
+        final SharedDataSubscribersPreferenceDialogFragmentCompat fragment = new SharedDataSubscribersPreferenceDialogFragmentCompat();
         final Bundle b = new Bundle(1);
         b.putString(ARG_KEY, key);
         fragment.setArguments(b);
@@ -66,7 +67,7 @@ public class SyncSubscribersPreferenceDialogFragmentCompat extends PreferenceDia
         if (getContext() == null)
             return;
 
-        final String deviceName = PreferenceManager.getDefaultSharedPreferences(getContext()).getString("sync_device_name", "");
+        final String deviceName = PreferenceManager.getDefaultSharedPreferences(getContext()).getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "");
         if (StringUtils.isEmpty(deviceName))
             return;
 
@@ -122,8 +123,8 @@ public class SyncSubscribersPreferenceDialogFragmentCompat extends PreferenceDia
             }
             String value = TextUtils.join(",", items);
             DialogPreference preference = getPreference();
-            if (preference instanceof SyncSubscribersPreference) {
-                SyncSubscribersPreference syncPreference = (SyncSubscribersPreference) preference;
+            if (preference instanceof SharedDataSubscribersPreference) {
+                SharedDataSubscribersPreference syncPreference = (SharedDataSubscribersPreference) preference;
                 if (syncPreference.callChangeListener(value)) {
                     syncPreference.setValue(value);
                     getPreference().setSummary(value);
@@ -133,7 +134,7 @@ public class SyncSubscribersPreferenceDialogFragmentCompat extends PreferenceDia
     }
 
     private List<String> getItems() {
-        String value = ((SyncSubscribersPreference) getPreference()).getValue();
+        String value = ((SharedDataSubscribersPreference) getPreference()).getValue();
         List<String> list = new ArrayList<>();
         Collections.addAll(list, value.split(Pattern.quote(",")));
         return list;
