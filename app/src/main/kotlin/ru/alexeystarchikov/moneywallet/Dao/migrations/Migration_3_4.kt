@@ -15,7 +15,7 @@ object Migration_3_4 {
                     hasAndroidVersion = hasAndroidVersion || cursor.getString(1) == "AndroidVersion"
                 }
             }
-            var hasVersion = false
+            var hasVersion: Boolean
             database.query("SELECT *FROM Version WHERE VersionMajor=2 AND VersionMinor=21").use { cursor ->
                 hasVersion = cursor.moveToNext()
             }
