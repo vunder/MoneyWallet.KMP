@@ -49,10 +49,10 @@ def getVersionTag = { ->
 
 android {
     compileSdkVersion 29
-    buildToolsVersion '28.0.3'
+    buildToolsVersion '29.0.3'
     defaultConfig {
         applicationId 'ru.alexeystarchikov.moneywallet'
-        minSdkVersion 19
+        minSdkVersion 29
         targetSdkVersion 29
         multiDexEnabled true
         versionCode getVersionCode()
