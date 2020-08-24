@@ -16,7 +16,7 @@ data class BudgetReceiver(
 
         @ColumnInfo(name = "ReceiverReceiverID")
         var receiverId: Int? = null
-) {
+) : SyncModel() {
     @Ignore
     constructor(receiverId: Int, budgetId: Int) : this(0, budgetId, receiverId)
 }

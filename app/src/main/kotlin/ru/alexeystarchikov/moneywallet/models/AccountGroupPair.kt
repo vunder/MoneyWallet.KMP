@@ -22,6 +22,6 @@ data class AccountGroupPair(
 
         @ColumnInfo(name = "AccountAccountID")
         var accountId: Int = 0
-) {
+) : SyncModel() {
     constructor(groupId: Int, accountId: Int) : this(accountGroupId = groupId, accountId = accountId)
 }

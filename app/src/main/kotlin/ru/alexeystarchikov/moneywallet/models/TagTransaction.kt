@@ -19,7 +19,7 @@ data class TagTransaction(
 
         @ColumnInfo(name = "TransactionId")
         var transactionId: Int = 0
-) {
+) : SyncModel() {
     @Ignore
     constructor(tagId: Int, transactionId: Int) : this(0, tagId, transactionId)
 }

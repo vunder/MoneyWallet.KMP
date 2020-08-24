@@ -16,7 +16,7 @@ data class Option(
 
         @ColumnInfo(name = "Value")
         var value: String? = null
-) {
+) : SyncModel() {
     @Ignore
     constructor(name: String, value: String?) : this(0, name, value)
 }

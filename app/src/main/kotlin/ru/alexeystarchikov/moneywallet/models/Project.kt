@@ -25,7 +25,7 @@ data class Project(
 
         @ColumnInfo(name = "ParentProjectProjectID")
         var parentId: Int? = null
-) : Parcelable {
+) : SyncModel(), Parcelable {
 
     @Ignore
     constructor(name: String) : this(name, null) {

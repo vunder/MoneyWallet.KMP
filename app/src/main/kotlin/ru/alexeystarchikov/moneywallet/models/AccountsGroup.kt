@@ -6,10 +6,10 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "AccountsGroup")
 data class AccountsGroup(
-    @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "AccountsGroupID")
-    var id: Int = 0,
+        @PrimaryKey(autoGenerate = true)
+        @ColumnInfo(name = "AccountsGroupID")
+        var id: Int = 0,
 
-    @ColumnInfo(name = "Name")
-    var name: String = ""
-)
+        @ColumnInfo(name = "Name")
+        var name: String = ""
+) : SyncModel()

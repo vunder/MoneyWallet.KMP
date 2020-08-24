@@ -35,7 +35,7 @@ data class TransactionLocation(
 
         @ColumnInfo(name = "Source", defaultValue = "0")
         var locationSource: LocationSourceEnum? = LocationSourceEnum.None
-) : Parcelable {
+) : SyncModel(), Parcelable {
     fun assignData(source: TransactionLocation) {
         latitude = source.latitude
         longitude = source.longitude

@@ -28,7 +28,7 @@ data class Category(
 
         @ColumnInfo(name = "ParentCategoryCategoryID")
         var parentId: Int? = null
-) : Parcelable {
+) : SyncModel(), Parcelable {
     @Ignore
     constructor(name: String, income: Boolean, parent: Category?) : this() {
         this.name = name

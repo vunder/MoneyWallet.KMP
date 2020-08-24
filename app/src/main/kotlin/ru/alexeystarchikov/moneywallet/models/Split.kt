@@ -35,7 +35,7 @@ data class Split(
 
         @ColumnInfo(name = "ParentTransactionTransactionID")
         var transactionId: Int = 0
-) : Parcelable {
+) : SyncModel(), Parcelable {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true
         val otherSplit = other as Split?

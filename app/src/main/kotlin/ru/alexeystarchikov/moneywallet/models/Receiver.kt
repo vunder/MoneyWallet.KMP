@@ -29,7 +29,7 @@ data class Receiver(
         //    private String mFullName;
         @ColumnInfo(name = "Description")
         var description: String? = null
-) : Parcelable {
+) : SyncModel(), Parcelable {
     @Ignore
     constructor(name: String) : this(id = 0, name = name)
 

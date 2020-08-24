@@ -79,4 +79,4 @@ data class HistoryScheduledTransaction(
 
         @ColumnInfo(name = "GenerateNumber", defaultValue = "0")
         var isGenerateNumber: Boolean = false
-)
+) : SyncModel()

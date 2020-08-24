@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_3_4
+import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_4_5
 
 object DatabaseHelper {
     @JvmStatic
@@ -35,7 +36,7 @@ object DatabaseHelper {
                 }
             val wrapper = SupportSQLiteDatabaseWrapper(database)
             var tmpResult: Boolean? = null
-            val migrations = arrayOf(Migration_1_2.MIGRATION, Migration_2_3.MIGRATION, Migration_3_4.MIGRATION)
+            val migrations = arrayOf(Migration_1_2.MIGRATION, Migration_2_3.MIGRATION, Migration_3_4.MIGRATION, Migration_4_5.MIGRATION)
                     .filter { migration -> version == 0 || migration.startVersion >= version }
             migrations.forEach { migration ->
                 if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {
@@ -85,4 +86,6 @@ object DatabaseHelper {
         override fun onCreate(db: SQLiteDatabase) {}
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
     }
+
+    const val newGuidSql: String = "select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v)"
 }
