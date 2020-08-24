@@ -82,7 +82,7 @@ public class OneDriveClientWrapper {
         if (sharedPreferences.contains(OneDriveClientWrapper.class.getName() + FIELD_DEVICE_NAME)) {
             preferences.edit()
                     .putString(FIELD_DEVICE_NAME, sharedPreferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")))
-                    .putBoolean(FIELD_DEVICE_NAME, sharedPreferences.getBoolean(FIELD_REGISTERED, false))
+                    .putBoolean(FIELD_REGISTERED, sharedPreferences.getBoolean(FIELD_REGISTERED, false))
                     .apply();
             sharedPreferences.edit()
                     .remove(OneDriveClientWrapper.class.getName() + "." + FIELD_DEVICE_NAME)

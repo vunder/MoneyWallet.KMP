@@ -216,8 +216,16 @@ public final class PreferencesHelper {
                     .putString(SHARED_DATA_DEVICE_NAME, deviceName)
                     .apply();
         }
+        if (version < 7) {
+            SharedPreferences oneDrivePrefs = context.getSharedPreferences("ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper", Context.MODE_PRIVATE);
+            if (!StringUtils.isEmpty(sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, "")) && !oneDrivePrefs.getBoolean("Registered", false) && sharedPreferences.getBoolean(SHARED_DATA_ENABLED, false)) {
+                oneDrivePrefs.edit()
+                        .putBoolean("Registered", true)
+                        .apply();
+            }
+        }
 
-        sharedPreferences.edit().putInt(PREFS_VERSION, 6).apply();
+        sharedPreferences.edit().putInt(PREFS_VERSION, 7).apply();
     }
 
     public static void readyToRestore(Context context) {
