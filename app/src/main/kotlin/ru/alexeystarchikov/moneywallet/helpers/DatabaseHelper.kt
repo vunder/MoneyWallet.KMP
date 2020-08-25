@@ -7,10 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_3_4
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_4_5
+import ru.alexeystarchikov.moneywallet.Dao.migrations.*
 
 object DatabaseHelper {
     @JvmStatic
@@ -36,7 +33,7 @@ object DatabaseHelper {
                 }
             val wrapper = SupportSQLiteDatabaseWrapper(database)
             var tmpResult: Boolean? = null
-            val migrations = arrayOf(Migration_1_2.MIGRATION, Migration_2_3.MIGRATION, Migration_3_4.MIGRATION, Migration_4_5.MIGRATION)
+            val migrations = arrayOf(Migration_1_2.MIGRATION, Migration_2_3.MIGRATION, Migration_3_4.MIGRATION, Migration_4_5.MIGRATION, Migration_5_6.MIGRATION)
                     .filter { migration -> version == 0 || migration.startVersion >= version }
             migrations.forEach { migration ->
                 if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {

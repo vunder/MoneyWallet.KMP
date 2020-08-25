@@ -6,12 +6,9 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.Dao.migrations.*
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Indices.createIndices
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_1_2
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_2_3
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_3_4
 import ru.alexeystarchikov.moneywallet.Dao.migrations.Triggers.createTriggers
-import ru.alexeystarchikov.moneywallet.Dao.migrations.Migration_4_5
 import ru.alexeystarchikov.moneywallet.models.*
 
 @Database(
@@ -24,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.models.*
             TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
             TagTransaction::class
         ],
-        version = 5)
+        version = 6)
 @TypeConverters(UUIDTypeConverter::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao
@@ -55,7 +52,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                             Migration_1_2.MIGRATION,
                             Migration_2_3.MIGRATION,
                             Migration_3_4.MIGRATION,
-                            Migration_4_5.MIGRATION
+                            Migration_4_5.MIGRATION,
+                            Migration_5_6.MIGRATION
                     ) //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
