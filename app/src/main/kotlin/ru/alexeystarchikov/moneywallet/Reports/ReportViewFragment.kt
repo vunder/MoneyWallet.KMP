@@ -113,10 +113,9 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroy() {
-        if (unbinder != null) {
-            unbinder!!.unbind()
-        }
-        viewModel!!.selectedChartItem().removeObservers(this)
+        unbinder?.unbind()
+        viewModel?.selectedChartItem()?.removeObservers(this)
+
         super.onDestroy()
     }
 
