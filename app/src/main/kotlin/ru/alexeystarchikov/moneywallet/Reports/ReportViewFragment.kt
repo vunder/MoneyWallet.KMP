@@ -6,7 +6,6 @@ import android.view.*
 import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import butterknife.BindView
 import butterknife.ButterKnife
@@ -50,7 +49,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         if (viewModel == null) {
             requireActivity().onBackPressed()
         }
-        viewModel?.selectedChartItem()?.observe(this, Observer {
+        viewModel?.selectedChartItem()?.observe(this, {
             if (activity != null) {
                 val fragmentManager = requireActivity().supportFragmentManager
                 fragmentManager
@@ -94,7 +93,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.reportTitle().observe(viewLifecycleOwner, Observer { title: String? ->
+        viewModel!!.reportTitle().observe(viewLifecycleOwner, { title: String? ->
             if (activity != null) {
                 val actionBar = (activity as ReportsActivity?)!!.supportActionBar
                 if (actionBar != null) {
@@ -102,7 +101,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
                 }
             }
         })
-        viewModel!!.progress().observe(viewLifecycleOwner, Observer { progress: Int? ->
+        viewModel!!.progress().observe(viewLifecycleOwner, { progress: Int? ->
             if (progress != null && progress > 0) {
                 progressBar.visibility = View.VISIBLE
                 progressBar.progress = progress
