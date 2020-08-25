@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.Dao.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import java.util.*
 
 object Migration_4_5 {
     @JvmStatic
@@ -16,6 +18,7 @@ object Migration_4_5 {
             addSyncIdColumn(database, "BudgetProject")
             addSyncIdColumn(database, "BudgetReceiver")
             addSyncIdColumn(database, "Category")
+            addSyncIdColumn(database, "Currency")
             addSyncIdColumn(database, "CurrencyRate")
             addSyncIdColumn(database, "HistoryScheduledSplit")
             addSyncIdColumn(database, "HistoryScheduledTransaction")
@@ -30,6 +33,13 @@ object Migration_4_5 {
             addSyncIdColumn(database, "Transaction")
             addSyncIdColumn(database, "TransactionImage")
             addSyncIdColumn(database, "TransactionLocation")
+
+            var hasVersion: Boolean
+            database.query("SELECT *FROM Version WHERE VersionMajor=2 AND VersionMinor=22").use { cursor ->
+                hasVersion = cursor.moveToNext()
+            }
+            if (!hasVersion)
+                database.execSQL("INSERT INTO Version (Date,VersionMajor,VersionMinor,AndroidVersion) VALUES('${DateTypeConverter.toString(Calendar.getInstance(Locale.getDefault()).time)}',2,22,5)")
         }
 
         private fun addSyncIdColumn(database: SupportSQLiteDatabase, tableName: String) {
