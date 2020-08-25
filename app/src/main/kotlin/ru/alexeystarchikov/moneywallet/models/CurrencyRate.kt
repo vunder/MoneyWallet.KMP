@@ -21,7 +21,7 @@ data class CurrencyRate(
 
         @ColumnInfo(name = "Rate")
         var rate: Double? = null
-) {
+) : SyncModel() {
     private constructor(currency: Currency?) : this() {
         if (currency != null) {
             parentCurrencyId = currency.id

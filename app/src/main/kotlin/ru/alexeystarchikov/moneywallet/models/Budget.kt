@@ -34,4 +34,4 @@ data class Budget(
 
         @ColumnInfo(name = "EndDate")
         var endDate: Int? = null
-)
+) : SyncModel()

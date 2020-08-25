@@ -27,4 +27,4 @@ data class HistoryScheduledSplit(
 
         @ColumnInfo(name = "Memo")
         var memo: String? = null
-)
+) : SyncModel()

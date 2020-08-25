@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet.Dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.Tag
+import java.util.*
 
 @Dao
 interface TagDao {
@@ -28,7 +30,7 @@ interface TagDao {
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
     fun getTags(transactionId: Int): List<String>
 
-    @Query("INSERT INTO TagTransaction (TransactionId, TagId) VALUES(:transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
+    @Query("INSERT INTO TagTransaction (TransactionId, TagId, SyncId) VALUES(:transactionId, (SELECT Id FROM Tags WHERE Name=:tag), (" + DatabaseHelper.newGuidSql + "))")
     fun addTag(transactionId: Int, tag: String)
 
     @Query("SELECT * FROM Tags WHERE Id=:tagId")

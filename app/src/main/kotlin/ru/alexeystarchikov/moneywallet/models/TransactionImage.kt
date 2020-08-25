@@ -25,4 +25,4 @@ data class TransactionImage(
 
         @ColumnInfo(name = "Note")
         var note: String? = null
-) : Parcelable
+) : SyncModel(), Parcelable

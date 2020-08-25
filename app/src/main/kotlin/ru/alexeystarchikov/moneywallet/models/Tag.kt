@@ -13,7 +13,7 @@ data class Tag(
 
         @ColumnInfo(name = "Name")
         var name: String = ""
-) {
+) : SyncModel() {
     @Ignore
     constructor(name: String) : this(0, name)
 }

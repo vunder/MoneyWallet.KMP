@@ -277,24 +277,24 @@ internal class DatabasePopulator {
 
     private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): Int {
         db.execSQL(
-                "INSERT INTO Category (Name, FullName, IsIncome) VALUES (?,?,?)", arrayOf(name, name, income))
+                "INSERT INTO Category (Name, FullName, IsIncome, SyncId) VALUES (?,?,?,?)", arrayOf(name, name, income,UUID.randomUUID().toString()))
         db.query("SELECT CategoryID FROM Category ORDER BY CategoryID DESC LIMIT 1").use { cursor -> return if (cursor.moveToNext()) cursor.getInt(0) else -1 }
     }
 
     private fun insertCategory(db: SupportSQLiteDatabase, name: String, parentFullName: String, income: Boolean, parentId: Int) {
         db.execSQL(
-                "INSERT INTO Category (Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?)", arrayOf(name, "$parentFullName:$name", income, parentId))
+                "INSERT INTO Category (Name, FullName, IsIncome, ParentCategoryCategoryID, SyncId) VALUES (?,?,?,?,?)", arrayOf(name, "$parentFullName:$name", income, parentId, UUID.randomUUID().toString()))
     }
 
     private fun insertCurrency(db: SupportSQLiteDatabase, name: String, suffix: String, isoCode: String, prefix: Boolean, main: Boolean): Int {
         db.execSQL(
-                "INSERT INTO Currency (Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,?)", arrayOf(name, isoCode, suffix, prefix, 2, main))
+                "INSERT INTO Currency (Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES (?,?,?,?,?,?,?)", arrayOf(name, isoCode, suffix, prefix, 2, main, UUID.randomUUID().toString()))
         db.query("SELECT CurrencyID FROM Currency ORDER BY CurrencyID DESC LIMIT 1").use { cursor -> return if (cursor.moveToNext()) cursor.getInt(0) else -1 }
     }
 
     private fun insertCurrencyRate(db: SupportSQLiteDatabase, date: Date, rate: Double, currencyId: Int) {
         db.execSQL(
-                "INSERT INTO CurrencyRate (ParentCurrencyCurrencyID, Date, Rate) VALUES (?,?,?)", arrayOf(currencyId, DateTypeConverter.toString(date), rate))
+                "INSERT INTO CurrencyRate (ParentCurrencyCurrencyID, Date, Rate, SyncId) VALUES (?,?,?,?)", arrayOf(currencyId, DateTypeConverter.toString(date), rate, UUID.randomUUID().toString()))
     }
 
     private fun getMainCurrency(db: SupportSQLiteDatabase): Int {
@@ -305,7 +305,7 @@ internal class DatabasePopulator {
 
         }
         if (id <= 0) {
-            db.execSQL("INSERT INTO Currency (Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES ('US dollar', 'USD', '$', 1, 2, 1)")
+            db.execSQL("INSERT INTO Currency (Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES ('US dollar', 'USD', '$', 1, 2, 1, ${UUID.randomUUID()})")
             db.query("SELECT CurrencyID FROM Currency WHERE IsMain=1").use { cursor ->
                 if (cursor.moveToNext())
                     id = cursor.getInt(0)
@@ -323,6 +323,6 @@ internal class DatabasePopulator {
 
     private fun insertAccount(db: SupportSQLiteDatabase, name: String, type: AccountType, currencyId: Int) {
         db.execSQL(
-                "INSERT INTO Account (Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID) VALUES (?,?,1,1,?)", arrayOf(name, AccountTypeTypeConverter.toInt(type), currencyId))
+                "INSERT INTO Account (Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID, SyncId) VALUES (?,?,1,1,?,?)", arrayOf(name, AccountTypeTypeConverter.toInt(type), currencyId, UUID.randomUUID().toString()))
     }
 }

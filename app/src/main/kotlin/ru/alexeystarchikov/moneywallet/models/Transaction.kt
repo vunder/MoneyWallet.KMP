@@ -52,7 +52,7 @@ data class Transaction(
 
         @ColumnInfo(name = "OtherTransactionTransactionID")
         var otherTransactionId: Int? = null
-) {
+) : SyncModel() {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true
         other as Transaction?

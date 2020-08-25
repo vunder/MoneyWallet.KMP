@@ -21,10 +21,7 @@ object Migration_3_4 {
             }
             if (!hasAndroidVersion)
                 database.execSQL("ALTER TABLE Version ADD COLUMN `AndroidVersion` INTEGER NOT NULL DEFAULT(0)")
-            if (!hasVersion)
-                database.execSQL("INSERT INTO Version (Date,VersionMajor,VersionMinor,AndroidVersion) VALUES('${DateTypeConverter.toString(Calendar.getInstance(Locale.getDefault()).time)}',2,21,4)")
-            else
-                database.execSQL("UPDATE Version SET AndroidVersion=4 WHERE VersionMajor=2 AND VersionMinor=21")
+            database.updateDb(2, 21, 4)
         }
     }
 }

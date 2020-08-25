@@ -7,11 +7,11 @@ import java.util.*
 @Entity(
         tableName = "ScheduledTransaction",
         indices = [
-            Index(name = "ScheduledTransactionReceiverIndex", value = ["ReceiverReceiverID"]),
-            Index(name = "ScheduledTransactionAccountIndex", value = ["AccountAccountID"]),
-            Index(name = "ScheduledTransactionCategoryIndex", value = ["CategoryCategoryID"]),
-            Index(name = "ScheduledTransactionProjectIndex", value = ["ProjectProjectID"]),
-            Index(name = "ScheduledTransactionOtherTransactionIndex", value = ["OtherTransactionScheduleID"])
+                Index(name = "ScheduledTransactionReceiverIndex", value = ["ReceiverReceiverID"]),
+                Index(name = "ScheduledTransactionAccountIndex", value = ["AccountAccountID"]),
+                Index(name = "ScheduledTransactionCategoryIndex", value = ["CategoryCategoryID"]),
+                Index(name = "ScheduledTransactionProjectIndex", value = ["ProjectProjectID"]),
+                Index(name = "ScheduledTransactionOtherTransactionIndex", value = ["OtherTransactionScheduleID"])
         ]
 )
 @TypeConverters(DateTypeConverter::class, ScheduleTypeTypeConverter::class, BigDecimalTypeConverter::class)
@@ -76,4 +76,4 @@ data class ScheduledTransaction(
 
         @ColumnInfo(name = "GenerateNumber", defaultValue = "0")
         var isGenerateNumber: Boolean = false
-)
+) : SyncModel()

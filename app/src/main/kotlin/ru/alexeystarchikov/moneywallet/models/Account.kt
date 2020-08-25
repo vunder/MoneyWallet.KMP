@@ -41,7 +41,7 @@ data class Account(
 
         @ColumnInfo(name = "ConsiderBalance")
         var isConsiderBalance: Boolean = true
-) : Parcelable {
+) : SyncModel(), Parcelable {
     constructor(name: String, type: AccountType, currency: Currency) : this(
             name = name,
             type = type,

@@ -31,4 +31,4 @@ data class ScheduledSplit(
 
         @ColumnInfo(name = "ParentTransactionScheduleID")
         var transactionId: Int = 0
-)
+) : SyncModel()

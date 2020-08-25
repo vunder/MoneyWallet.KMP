@@ -19,7 +19,7 @@ data class BudgetCategory(
 
         @ColumnInfo(name = "CategoryCategoryID")
         var categoryId: Int = 0
-) {
+) : SyncModel() {
     @Ignore
     constructor(categoryId: Int, budgetId: Int) : this(0, budgetId, categoryId)
 }

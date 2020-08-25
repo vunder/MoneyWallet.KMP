@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dao
 import androidx.lifecycle.LiveData
 import androidx.room.*
 import androidx.sqlite.db.SupportSQLiteQuery
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Transaction
 
@@ -71,7 +72,7 @@ interface BudgetDao {
     @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID IS NULL")
     fun removeEmptyProject(budgetId: Int)
 
-    @Query("INSERT INTO BudgetProject (ParentBudgetBudgetID, ProjectProjectID) VALUES (:budgetId, NULL)")
+    @Query("INSERT INTO BudgetProject (ParentBudgetBudgetID, ProjectProjectID, SyncId) VALUES (:budgetId, NULL, (" + DatabaseHelper.newGuidSql + "))")
     fun addEmptyProject(budgetId: Int)
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID=:receiverId")
@@ -80,7 +81,7 @@ interface BudgetDao {
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
     fun removeEmptyReceiver(budgetId: Int)
 
-    @Query("INSERT INTO BudgetReceiver (ParentBudgetBudgetID, ReceiverReceiverID) VALUES (:budgetId, NULL)")
+    @Query("INSERT INTO BudgetReceiver (ParentBudgetBudgetID, ReceiverReceiverID, SyncId) VALUES (:budgetId, NULL, (" + DatabaseHelper.newGuidSql + "))")
     fun addEmptyReceiver(budgetId: Int)
 
     @RawQuery(observedEntities = [Transaction::class])
