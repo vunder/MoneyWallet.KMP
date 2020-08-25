@@ -33,7 +33,7 @@ data class Currency(
 
         @ColumnInfo(name = "IsMain")
         var isMain: Boolean = false
-) {
+) : SyncModel() {
     @Ignore
     private var preserveDecimals = true
 

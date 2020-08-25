@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "6541044e23fd0c334d635b2febe31c52",
+    "identityHash": "f479db7437fcb8bd5dbb79fa54f624fd",
     "entities": [
       {
         "tableName": "Account",
@@ -527,7 +527,7 @@
       },
       {
         "tableName": "Currency",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CurrencyID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `ISOCode` TEXT NOT NULL, `Suffix` TEXT, `IsPrefix` INTEGER NOT NULL, `Digits` INTEGER NOT NULL, `IsMain` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CurrencyID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `ISOCode` TEXT NOT NULL, `Suffix` TEXT, `IsPrefix` INTEGER NOT NULL, `Digits` INTEGER NOT NULL, `IsMain` INTEGER NOT NULL, `SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000')",
         "fields": [
           {
             "fieldPath": "id",
@@ -570,6 +570,13 @@
             "columnName": "IsMain",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "syncId",
+            "columnName": "SyncId",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'00000000-0000-0000-0000-000000000000'"
           }
         ],
         "primaryKey": {
@@ -1733,7 +1740,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6541044e23fd0c334d635b2febe31c52')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f479db7437fcb8bd5dbb79fa54f624fd')"
     ]
   }
 }
