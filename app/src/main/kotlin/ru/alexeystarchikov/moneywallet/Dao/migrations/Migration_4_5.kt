@@ -34,12 +34,7 @@ object Migration_4_5 {
             addSyncIdColumn(database, "TransactionImage")
             addSyncIdColumn(database, "TransactionLocation")
 
-            var hasVersion: Boolean
-            database.query("SELECT *FROM Version WHERE VersionMajor=2 AND VersionMinor=22").use { cursor ->
-                hasVersion = cursor.moveToNext()
-            }
-            if (!hasVersion)
-                database.execSQL("INSERT INTO Version (Date,VersionMajor,VersionMinor,AndroidVersion) VALUES('${DateTypeConverter.toString(Calendar.getInstance(Locale.getDefault()).time)}',2,22,5)")
+            database.updateDb(2, 22, 5)
         }
 
         private fun addSyncIdColumn(database: SupportSQLiteDatabase, tableName: String) {
