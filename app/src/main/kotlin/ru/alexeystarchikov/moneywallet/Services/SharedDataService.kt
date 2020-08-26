@@ -30,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -255,8 +254,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                     .subscribeOn(Schedulers.io())
                     .observeOn(Schedulers.io())
                     .doOnSuccess { initialized: Boolean ->
-                        val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString("sync_device_name", "")
-                        if (!StringUtils.isEmpty(deviceName) && initialized) {
+                        val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+                        if (!deviceName.isNullOrBlank() && initialized) {
                             val folder = File(mApp.filesDir.path + "/SyncReceive")
                             if (!folder.exists()) {
                                 if (!folder.mkdir()) {
@@ -548,7 +547,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         val date = DateTypeConverter.toDate(newModel.Date)
         if (date != null) oldTransaction.date = date
         oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account)?.id ?: 0
-        if (!StringUtils.isEmpty(newModel.Receiver)) {
+        if (!newModel.Receiver.isNullOrBlank()) {
             var receiver = mDatabase.receiverDao.find(newModel.Receiver)
             if (receiver == null) {
                 receiver = Receiver()
@@ -565,7 +564,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         oldTransaction.number = newModel.Number
         oldTransaction.isConfirmed = newModel.IsConfirmed
         oldTransaction.contact = newModel.Contact
-        if (!StringUtils.isEmpty(newModel.Project)) {
+        if (!newModel.Project.isNullOrBlank()) {
             var project: Project?
             val parts = newModel.Project!!.split(":").toTypedArray()
             project = mDatabase.projectDao.findFullname(newModel.Project!!)
@@ -593,7 +592,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         } else {
             oldTransaction.projectId = null
         }
-        if (!StringUtils.isEmpty(newModel.Category)) {
+        if (!newModel.Category.isNullOrBlank()) {
             val parts = newModel.Category!!.split(":").toTypedArray()
             var parentId: Int? = null
             var category: Category?
@@ -667,7 +666,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         if (syncSplit.amount.compareTo(dbSplit.amount) == 0 &&
                                 !IntegerUtils.valueChanged(syncSplit.categoryId, dbSplit.categoryId) &&
                                 !IntegerUtils.valueChanged(syncSplit.projectId, dbSplit.projectId) &&
-                                !StringUtils.textChanged(syncSplit.memo, dbSplit.memo)) {
+                                syncSplit.memo == dbSplit.memo) {
                             resolvedSplits.add(syncSplit)
                             break
                         }
@@ -714,7 +713,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         if (ps.amount.compareTo(oldSplits[i].amount) == 0 &&
                                 !IntegerUtils.valueChanged(ps.categoryId, oldSplits[i].categoryId) &&
                                 !IntegerUtils.valueChanged(ps.projectId, oldSplits[i].projectId) &&
-                                !StringUtils.textChanged(ps.memo, oldSplits[i].memo)) {
+                                ps.memo == oldSplits[i].memo) {
                             currentSplit = ps
                             break
                         }
@@ -864,7 +863,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
             for (subscriber in getSubscribers(preferences)) {
-                if (StringUtils.isEmpty(subscriber)) continue
+                if (subscriber.isBlank()) continue
                 try {
                     val bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber)
                             ?: continue
@@ -896,7 +895,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             val list = value!!.split(",")
             var i = 0
             while (i < list.size) {
-                if (StringUtils.isEmpty(list[i])) list.drop(i) else ++i
+                if (list[i].isBlank()) list.drop(i) else ++i
             }
             return list
         }
