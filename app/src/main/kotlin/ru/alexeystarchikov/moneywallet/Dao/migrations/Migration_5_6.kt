@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Dao.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import java.util.ArrayList
 
 object Migration_5_6 {
     @JvmStatic
