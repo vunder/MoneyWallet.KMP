@@ -294,7 +294,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     }
 
     private fun refreshSyncNotification() {
-        var message: String? = ""
+        var message: String? = null
         if (receiving && sending) {
             message = syncSendingAndReceiving
         } else if (receiving) {
@@ -302,7 +302,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         } else if (sending) {
             message += syncSending
         }
-        if (!StringUtils.isEmpty(message)) {
+        if (!message.isNullOrBlank()) {
             val mainHandler = Handler(mainLooper)
             val finalMessage = message
             mainHandler.post { Toast.makeText(applicationContext, "$syncTitle $finalMessage", Toast.LENGTH_SHORT).show() }
