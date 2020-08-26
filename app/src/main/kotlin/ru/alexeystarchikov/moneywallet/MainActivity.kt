@@ -278,10 +278,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     private var sending = false
     private var receiving = false
-    private var syncTitle: String? = null
-    private var syncSendingAndReceiving: String? = null
-    private var syncReceiving: String? = null
-    private var syncSending: String? = null
+    private var syncTitle: String = ""
+    private var syncSendingAndReceiving: String = ""
+    private var syncReceiving: String = ""
+    private var syncSending: String = ""
 
     private fun onSyncSendingNotification(syncNotification: SharedDataSendingNotification) {
         sending = syncNotification.active
@@ -294,7 +294,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     }
 
     private fun refreshSyncNotification() {
-        var message: String? = null
+        var message = ""
         if (receiving && sending) {
             message = syncSendingAndReceiving
         } else if (receiving) {
@@ -302,10 +302,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         } else if (sending) {
             message += syncSending
         }
-        if (!message.isNullOrBlank()) {
+        if (!message.isBlank()) {
             val mainHandler = Handler(mainLooper)
-            val finalMessage = message
-            mainHandler.post { Toast.makeText(applicationContext, "$syncTitle $finalMessage", Toast.LENGTH_SHORT).show() }
+            mainHandler.post { Toast.makeText(applicationContext, "$syncTitle $message", Toast.LENGTH_SHORT).show() }
         }
     }
 
