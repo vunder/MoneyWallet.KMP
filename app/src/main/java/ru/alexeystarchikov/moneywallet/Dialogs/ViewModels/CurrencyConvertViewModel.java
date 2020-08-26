@@ -111,7 +111,7 @@ public class CurrencyConvertViewModel extends ViewModel {
     }
 
     public void updateRate(CurrencyListService.RateInfo rateInfo) {
-        updateRate(mRevertRate ? 1d / rateInfo.Rate : rateInfo.Rate,true);
+        updateRate(mRevertRate ? 1d / rateInfo.getRate() : rateInfo.getRate(),true);
     }
 
     private void updateRate(double rate, boolean raiseRate) {

@@ -1,9 +1,5 @@
-package ru.alexeystarchikov.moneywallet.Services.Notifications;
+package ru.alexeystarchikov.moneywallet.Services.Notifications
 
-import ru.alexeystarchikov.moneywallet.eventbus.BusEvent;
+import ru.alexeystarchikov.moneywallet.eventbus.BusEvent
 
-public class SharedDataReceivingNotification extends SharedDataNotification implements BusEvent {
-    public SharedDataReceivingNotification(boolean active) {
-        super(active);
-    }
-}
+class SharedDataReceivingNotification(active: Boolean) : SharedDataNotification(active), BusEvent

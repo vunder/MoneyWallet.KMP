@@ -58,17 +58,17 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
         CurrencyListService.CurrencyModel currency = getItem(position);
         if (currency != null) {
             TextView name = view.findViewById(R.id.currency_name);
-            Spannable span = new SpannableString(currency.Name);
-            highlightSpan(span, currency.Name, mTemplate, mColorSpan);
+            Spannable span = new SpannableString(currency.getName());
+            highlightSpan(span, currency.getName(), mTemplate, mColorSpan);
             name.setText(span);
 
             TextView isoCode = view.findViewById(R.id.currency_iso_code);
-            span = new SpannableString(currency.Code);
-            highlightSpan(span, currency.Code, mTemplate, mColorSpan);
+            span = new SpannableString(currency.getCode());
+            highlightSpan(span, currency.getCode(), mTemplate, mColorSpan);
             isoCode.setText(span);
 
             TextView suffix = view.findViewById(R.id.currency_suffix);
-            suffix.setText(currency.Suffix);
+            suffix.setText(currency.getSuffix());
         }
         return view;
     }
@@ -108,7 +108,7 @@ public class CurrencyAdapter extends ArrayAdapter<CurrencyListService.CurrencyMo
                 String pattern = constraint.toString().toLowerCase();
                 mSuggestions.clear();
                 for (CurrencyListService.CurrencyModel currency : mTempItems) {
-                    if (currency.Name.toLowerCase().contains(pattern) || currency.Code.toLowerCase().contains(pattern)) {
+                    if (currency.getName().toLowerCase().contains(pattern) || currency.getCode().toLowerCase().contains(pattern)) {
                         mSuggestions.add(currency);
                     }
                 }

@@ -2,15 +2,17 @@ package ru.alexeystarchikov.moneywallet.Dao.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlin.reflect.typeOf
 
 object Migration_5_6 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(5, 6) {
         override fun migrate(database: SupportSQLiteDatabase) {
-
-            var hasError: Boolean
-            database.query("SELECT * FROM pragma_table_info('ScheduledTransaction') where type='INTEGER ull'").use { cursor ->
-                hasError = cursor.moveToNext()
+            var hasError = false
+            database.query("pragma table_info('ScheduledTransaction')").use { cursor ->
+                val index = cursor.getColumnIndex("type")
+                while (cursor.moveToNext())
+                    hasError = hasError || cursor.getString(index) == "INTEGER ull"
             }
             if (hasError) {
                 val seq = database.query("select seq from sqlite_sequence where name='ScheduledTransaction'").use { cursor ->

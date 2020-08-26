@@ -1,6 +1,6 @@
-package ru.alexeystarchikov.moneywallet.Services.Models;
+package ru.alexeystarchikov.moneywallet.Services.Notifications.Models
 
-public class UploadSession {
-    public String uploadUrl;
-    public String expirationDateTime;
+class UploadSession {
+    var uploadUrl: String = ""
+    var expirationDateTime: String = ""
 }

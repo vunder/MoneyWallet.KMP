@@ -1,147 +1,141 @@
-package ru.alexeystarchikov.moneywallet.Services;
+package ru.alexeystarchikov.moneywallet.Services
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.annotations.SerializedName;
+import com.google.gson.*
+import com.google.gson.annotations.SerializedName
+import io.reactivex.Single
+import io.reactivex.schedulers.Schedulers
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Query
+import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import java.lang.reflect.Type
+import java.util.*
 
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-
-import io.reactivex.Single;
-import io.reactivex.schedulers.Schedulers;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.ResponseBody;
-import retrofit2.Retrofit;
-import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
-import retrofit2.converter.gson.GsonConverterFactory;
-import retrofit2.http.GET;
-import retrofit2.http.Query;
-import ru.alexeystarchikov.moneywallet.BuildConfig;
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
-
-public class CurrencyListService {
-
-    public static class CurrencyModel {
+class CurrencyListService {
+    class CurrencyModel {
         @SerializedName("id")
-        public String Code;
+        var code: String? = null
+
         @SerializedName("currencyName")
-        public String Name;
+        var name: String? = null
+
         @SerializedName("currencySymbol")
-        public String Suffix;
+        var suffix: String? = null
     }
 
-    public static class RateInfo {
-        public double Rate;
-        String MainCode;
-        public String Code;
-        public Date UpdateTime;
+    class RateInfo {
+        var rate = 0.0
+        var mainCode: String? = null
+        var code: String? = null
+        var updateTime: Date? = null
     }
 
-    static class CurrenciesList {
-        public List<CurrencyModel> list;
+    internal class CurrenciesList {
+        var list: MutableList<CurrencyModel>? = null
     }
 
-    interface CurrencyService {
+    internal interface CurrencyService {
         @GET("currencies?apiKey=" + BuildConfig.CurrenciesApiKey)
-        Single<CurrenciesList> currenciesList();
+        fun currenciesList(): Single<CurrenciesList>
 
         @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
-        Single<RateInfo> currencyRate(@Query("q") String codes);
+        fun currencyRate(@Query("q") codes: String?): Single<RateInfo?>?
     }
 
-    interface FreeCurrencyService {
+    internal interface FreeCurrencyService {
         @GET("latest")
-        Single<RateInfo> currencyRate(@Query("symbols") String codes, @Query("base") String base);
+        fun currencyRate(@Query("symbols") codes: String?, @Query("base") base: String?): Single<RateInfo?>
     }
 
-    static class ListDeserializer implements JsonDeserializer<CurrenciesList> {
-        @Override
-        public CurrenciesList deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            CurrenciesList result = new CurrenciesList();
-            result.list = new ArrayList<>();
-
-            JsonObject jsonObject = json.getAsJsonObject().getAsJsonObject("results");
-            for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                CurrencyModel model = new CurrencyModel();
-                model.Code = entry.getKey();
-                JsonObject obj = entry.getValue().getAsJsonObject();
-                model.Name = obj.get("currencyName").getAsString();
+    internal class ListDeserializer : JsonDeserializer<CurrenciesList> {
+        @Throws(JsonParseException::class)
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): CurrenciesList {
+            val result = CurrenciesList()
+            result.list = ArrayList()
+            val jsonObject = json.asJsonObject.getAsJsonObject("results")
+            for ((key, value) in jsonObject.entrySet()) {
+                val model = CurrencyModel()
+                model.code = key
+                val obj = value.asJsonObject
+                model.name = obj["currencyName"].asString
                 if (obj.has("currencySymbol")) {
-                    model.Suffix = obj.get("currencySymbol").getAsString();
+                    model.suffix = obj["currencySymbol"].asString
                 }
-                result.list.add(model);
+                result.list?.add(model)
             }
-
-            return result;
+            return result
         }
     }
 
-    static class RateDeserializer implements JsonDeserializer<RateInfo> {
-        @Override
-        public RateInfo deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            JsonObject jsonObject = json.getAsJsonObject().getAsJsonObject("results");
+    internal class RateDeserializer : JsonDeserializer<RateInfo?> {
+        @Throws(JsonParseException::class)
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): RateInfo? {
+            var jsonObject = json.asJsonObject.getAsJsonObject("results")
             if (jsonObject == null || jsonObject.entrySet().isEmpty()) {
-                return null;
+                return null
             }
-            jsonObject = jsonObject.entrySet().iterator().next().getValue().getAsJsonObject();
-            RateInfo rate = new RateInfo();
-            rate.Code = jsonObject.get("fr").getAsString();
-            rate.MainCode = jsonObject.get("to").getAsString();
-            rate.Rate = jsonObject.get("val").getAsDouble();
-            rate.UpdateTime = Calendar.getInstance(Locale.getDefault()).getTime();
-
-            return rate;
+            jsonObject = jsonObject.entrySet().iterator().next().value.asJsonObject
+            val rate = RateInfo()
+            rate.code = jsonObject["fr"].asString
+            rate.mainCode = jsonObject["to"].asString
+            rate.rate = jsonObject["val"].asDouble
+            rate.updateTime = Calendar.getInstance(Locale.getDefault()).time
+            return rate
         }
     }
 
-    static class FreeRateDeserializer implements JsonDeserializer<RateInfo> {
-        @Override
-        public RateInfo deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            JsonObject jsonObject = json.getAsJsonObject().getAsJsonObject("rates");
+    internal class FreeRateDeserializer : JsonDeserializer<RateInfo?> {
+        @Throws(JsonParseException::class)
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): RateInfo? {
+            val jsonObject = json.asJsonObject.getAsJsonObject("rates")
             if (jsonObject == null || jsonObject.entrySet().isEmpty()) {
-                return null;
+                return null
             }
-            RateInfo rate = new RateInfo();
-            rate.Code = jsonObject.entrySet().iterator().next().getKey();
-            rate.MainCode = json.getAsJsonObject().get("base").getAsString();
-            rate.Rate = 1 / jsonObject.entrySet().iterator().next().getValue().getAsDouble();
-            rate.UpdateTime = Calendar.getInstance(Locale.getDefault()).getTime();
-
-            return rate;
+            val rate = RateInfo()
+            rate.code = jsonObject.entrySet().iterator().next().key
+            rate.mainCode = json.asJsonObject["base"].asString
+            rate.rate = 1 / jsonObject.entrySet().iterator().next().value.asDouble
+            rate.updateTime = Calendar.getInstance(Locale.getDefault()).time
+            return rate
         }
     }
 
-    private CurrencyService service;
-    private FreeCurrencyService freeService;
+    private val service: CurrencyService
+    private val freeService: FreeCurrencyService
+    fun currenciesList(): Single<List<CurrencyModel>?> {
+        return service.currenciesList().doOnError { }.map { x: CurrenciesList -> x.list }
+    }
 
-    private static final String API_BASE_URL = "https://free.currconv.com/api/v7/";
+    fun getRate(code: String?, mainCode: String?): Single<RateInfo?> {
+//        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {});
+        return freeService.currencyRate(code, mainCode).doOnError { }
+    } //    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
 
-    public CurrencyListService() {
-        Gson gson = new GsonBuilder()
-//                .setDateFormat(DATE_FORMAT)
-                .registerTypeAdapter(CurrenciesList.class, new ListDeserializer())
-                .registerTypeAdapter(RateInfo.class, new RateDeserializer())
-                .create();
+    //        return Observable.fromArray(codes)
+    //                .flatMap(code -> service.currencyRate(code + "_" + mainCode).doOnError(e -> {}).toObservable())
+    //                .doOnError(e -> {});
+    //    }
+    companion object {
+        private const val API_BASE_URL = "https://free.currconv.com/api/v7/"
+    }
 
-        OkHttpClient okHttpClient = new OkHttpClient.Builder()
-                .addInterceptor(chain -> {
-                    Request request = chain.request();
-                    okhttp3.Response response = chain.proceed(request);
-
-                    ResponseBody body = response.body();
-                    if (body == null || body.contentLength() == 0 || !response.isSuccessful()) {
-                        CrashesHelper.logError(response, "CurrencyListService -> Interceptor");
+    init {
+        var gson = GsonBuilder() //                .setDateFormat(DATE_FORMAT)
+                .registerTypeAdapter(CurrenciesList::class.java, ListDeserializer())
+                .registerTypeAdapter(RateInfo::class.java, RateDeserializer())
+                .create()
+        val okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain: Interceptor.Chain ->
+                    val request = chain.request()
+                    val response = chain.proceed(request)
+                    val body = response.body()
+                    if (body == null || body.contentLength() == 0L || !response.isSuccessful) {
+                        logError(response, "CurrencyListService -> Interceptor")
                     }
 
                     // todo deal with the issues the way you need to
@@ -152,49 +146,27 @@ public class CurrencyListService {
 //                                            ServerIsBrokenActivity.class
 //                                    )
 //                            );
-
-                        return response;
+                        return@addInterceptor response
                     }
-
-                    return response;
-                })
-                .build();
-
-        Retrofit retrofit = new Retrofit.Builder()
+                    response
+                }
+                .build()
+        var retrofit = Retrofit.Builder()
                 .baseUrl(API_BASE_URL)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
-                .build();
-        service = retrofit.create(CurrencyService.class);
-
-        gson = new GsonBuilder()
-//                .setDateFormat(DATE_FORMAT)
-                .registerTypeAdapter(RateInfo.class, new FreeRateDeserializer())
-                .create();
-        retrofit = new Retrofit.Builder()
+                .build()
+        service = retrofit.create(CurrencyService::class.java)
+        gson = GsonBuilder() //                .setDateFormat(DATE_FORMAT)
+                .registerTypeAdapter(RateInfo::class.java, FreeRateDeserializer())
+                .create()
+        retrofit = Retrofit.Builder()
                 .baseUrl("https://api.exchangeratesapi.io/")
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
-                .build();
-        freeService = retrofit.create(FreeCurrencyService.class);
+                .build()
+        freeService = retrofit.create(FreeCurrencyService::class.java)
     }
-
-    public Single<List<CurrencyModel>> currenciesList() {
-        return service.currenciesList().doOnError(e -> {
-        }).map(x -> x.list);
-    }
-
-    public Single<RateInfo> getRate(String code, String mainCode) {
-//        return service.currencyRate(code + "_" + mainCode).doOnError(e -> {});
-        return freeService.currencyRate(code, mainCode).doOnError(e -> {});
-    }
-
-//    public Observable<RateInfo> getRates(String[] codes, String mainCode) {
-//        return Observable.fromArray(codes)
-//                .flatMap(code -> service.currencyRate(code + "_" + mainCode).doOnError(e -> {}).toObservable())
-//                .doOnError(e -> {});
-//    }
-
 }

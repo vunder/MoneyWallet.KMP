@@ -119,10 +119,10 @@ public class CurrencyListFragment extends Fragment {
                         .subscribe(
                                 rateInfo -> {
                                     for (Currency currency : list) {
-                                        if (currency.getISOCode().equals(rateInfo.Code)) {
+                                        if (currency.getISOCode().equals(rateInfo.getCode())) {
                                             mDatabase.getCurrencyRateDao().add(new CurrencyRate(
-                                                    rateInfo.UpdateTime,
-                                                    rateInfo.Rate,
+                                                    rateInfo.getUpdateTime(),
+                                                    rateInfo.getRate(),
                                                     currency
                                             ));
                                             break;
@@ -273,7 +273,7 @@ public class CurrencyListFragment extends Fragment {
                                 .subscribe(
                                         rateInfo -> {
                                             if (rateInfo != null) {
-                                                CurrencyRate rate = new CurrencyRate(rateInfo.UpdateTime, rateInfo.Rate, currency);
+                                                CurrencyRate rate = new CurrencyRate(rateInfo.getUpdateTime(), rateInfo.getRate(), currency);
                                                 mDatabase.getCurrencyDao().add(rate);
                                                 mAdapter.notifyItemChanged(position);
                                                 PreferencesHelper.resetReview(this);

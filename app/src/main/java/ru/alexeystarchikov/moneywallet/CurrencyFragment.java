@@ -10,7 +10,6 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
@@ -131,9 +130,9 @@ public class CurrencyFragment extends Fragment {
             Object itemObject = parent.getItemAtPosition(position);
             if (itemObject instanceof CurrencyListService.CurrencyModel) {
                 CurrencyListService.CurrencyModel model = (CurrencyListService.CurrencyModel) itemObject;
-                nameEdit.setText(model.Name);
-                isoCodeEdit.setText(model.Code);
-                suffixEdit.setText(model.Suffix);
+                nameEdit.setText(model.getName());
+                isoCodeEdit.setText(model.getCode());
+                suffixEdit.setText(model.getSuffix());
             }
         });
         isoCodeEdit.setOnItemClickListener(nameEdit.getOnItemClickListener());
@@ -143,8 +142,8 @@ public class CurrencyFragment extends Fragment {
 
         compositeDisposable.add(
                 new CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe(list -> {
-                            nameEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_name, list, c -> c.Name));
-                            isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.Code));
+                            nameEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_name, list, c -> c.getName()));
+                            isoCodeEdit.setAdapter(new CurrencyAdapter(getActivity(), R.layout.list_item_currency_adapter_iso_code, list, c -> c.getCode()));
                         },
                         error -> {
                             Toast.makeText(getContext(), "Error while getting list of currencies", Toast.LENGTH_LONG).show();
@@ -218,7 +217,7 @@ public class CurrencyFragment extends Fragment {
                                         rateInfo -> {
                                             double multiplier = Math.pow(10, Math.max(mCurrency.getDigits(), 1) * 2);
                                             if (rateInfo != null) {
-                                                rateEdit.setText(Double.toString(Math.round(rateInfo.Rate * multiplier) / multiplier));
+                                                rateEdit.setText(Double.toString(Math.round(rateInfo.getRate() * multiplier) / multiplier));
                                             } else {
                                                 Toast.makeText(getContext(), "Rate for " + mCurrency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
                                             }

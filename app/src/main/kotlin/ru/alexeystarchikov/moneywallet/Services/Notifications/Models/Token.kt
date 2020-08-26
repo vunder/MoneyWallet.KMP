@@ -1,23 +1,23 @@
-package ru.alexeystarchikov.moneywallet.Services.Models;
+package ru.alexeystarchikov.moneywallet.Services.Notifications.Models
 
-import com.google.gson.annotations.SerializedName;
+import com.google.gson.annotations.SerializedName
 
-public class Token {
+class Token {
     @SerializedName("token_type")
-    public String tokenType;
+    var tokenType: String = ""
 
     @SerializedName("expires_in")
-    public int expiresIn;
+    var expiresIn: Int = 0
 
     @SerializedName("scope")
-    public String scope;
+    var scope: String = ""
 
     @SerializedName("access_token")
-    public String accessToken;
+    var accessToken: String = ""
 
     @SerializedName("refresh_token")
-    public String refreshToken;
+    var refreshToken: String = ""
 
     @SerializedName("user_id")
-    public String userId;
+    var userId: String = ""
 }

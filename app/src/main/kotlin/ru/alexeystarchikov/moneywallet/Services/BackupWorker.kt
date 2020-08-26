@@ -17,8 +17,8 @@ import okhttp3.*
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Services.Models.Token
-import ru.alexeystarchikov.moneywallet.Services.Models.UploadSession
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Token
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.UploadSession
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
