@@ -293,6 +293,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         refreshSyncNotification()
     }
 
+    private var syncToast: Toast? = null
+
     private fun refreshSyncNotification() {
         var message = ""
         if (receiving && sending) {
@@ -304,7 +306,15 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
         if (!message.isBlank()) {
             val mainHandler = Handler(mainLooper)
-            mainHandler.post { Toast.makeText(applicationContext, "$syncTitle $message", Toast.LENGTH_SHORT).show() }
+            mainHandler.post {
+                if (syncToast == null)
+                    Toast.makeText(applicationContext, "", Toast.LENGTH_SHORT)
+                syncToast?.setText("$syncTitle $message")
+                syncToast?.show()
+            }
+        } else {
+            syncToast?.cancel()
+            syncToast = null
         }
     }
 
