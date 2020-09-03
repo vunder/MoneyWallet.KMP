@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.models.*
             TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
             TagTransaction::class
         ],
-        version = 7)
+        version = 8)
 @TypeConverters(UUIDTypeConverter::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao
@@ -54,7 +54,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                             Migration_3_4.MIGRATION,
                             Migration_4_5.MIGRATION,
                             Migration_5_6.MIGRATION,
-                            Migration_6_7.MIGRATION
+                            Migration_6_7.MIGRATION,
+                            Migration_7_8.MIGRATION
                     ) //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
