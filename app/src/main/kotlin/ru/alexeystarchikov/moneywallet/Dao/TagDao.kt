@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.Tag
-import java.util.*
 
 @Dao
 interface TagDao {
