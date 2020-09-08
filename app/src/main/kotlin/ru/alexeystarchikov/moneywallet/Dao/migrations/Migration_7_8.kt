@@ -5,7 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 object Migration_7_8 {
     @JvmStatic
-    val MIGRATION: Migration = object : Migration(6, 7) {
+    val MIGRATION: Migration = object : Migration(7, 8) {
         override fun migrate(database: SupportSQLiteDatabase) {
             database.execSQL("UPDATE `Budget` SET BalanceLastUpdate=datetime(BalanceLastUpdate) WHERE BalanceLastUpdate IS NOT NULL")
             database.execSQL("UPDATE `CurrencyRate` SET Date=datetime(Date)")
