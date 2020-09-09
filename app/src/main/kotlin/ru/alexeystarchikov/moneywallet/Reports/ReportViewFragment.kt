@@ -123,7 +123,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     private fun refreshNavigationBar() {
         val hasNavigation = (viewModel!!.hasLineView() || viewModel!!.hasBarView()
-                || viewModel!!.hasPieView() || viewModel!!.hasListView())
+                || viewModel!!.hasPieView() || viewModel!!.hasListView()) && ::navigationBar.isInitialized
         if (hasNavigation) {
             navigationBar.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)
