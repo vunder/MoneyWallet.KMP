@@ -38,8 +38,6 @@ public class SettingsActivity extends SingleFragmentActivity
         super.onCreate(savedInstanceState);
 
         ((App) getApplication()).getAppComponent().inject(this);
-
-        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
@@ -93,9 +91,15 @@ public class SettingsActivity extends SingleFragmentActivity
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onStart() {
+        super.onStart();
+        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
         PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
-        super.onDestroy();
     }
 
     private void configureAutoBackup(boolean enabled, String period) {
