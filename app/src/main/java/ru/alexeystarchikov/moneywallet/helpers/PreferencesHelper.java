@@ -342,11 +342,17 @@ public final class PreferencesHelper {
                 case "customreports":
                     restoreCustomReports(activity, option.getValue(), options);
                     break;
-                case "viewgroupsofaccounts":
+                case APPLICATION_PREFIX + "viewgroupsofaccounts":
                     editor.putBoolean(VIEW_GROUPS_OF_ACCOUNTS, Boolean.parseBoolean(option.getValue()));
                     break;
-                case FILL_SPLIT_FROM_RECEIPT:
+                case APPLICATION_PREFIX + "fillsplitfromreceipt":
                     editor.putBoolean(FILL_SPLIT_FROM_RECEIPT, Boolean.parseBoolean(option.getValue()));
+                    break;
+                case APPLICATION_PREFIX + "fnslklogin":
+                    editor.putString(FNS_LK_LOGIN, option.getValue());
+                    break;
+                case APPLICATION_PREFIX + "fnslkpassword":
+                    editor.putString(FNS_LK_PASSWORD, option.getValue());
                     break;
                 case APPLICATION_PREFIX + "crashesenabled":
                     editor.putBoolean("crash_reports_enabled", Boolean.parseBoolean(option.getValue()));
@@ -357,7 +363,7 @@ public final class PreferencesHelper {
                 case APPLICATION_PREFIX + "analyticsenabled":
                     editor.putBoolean("analytics_enabled", Boolean.parseBoolean(option.getValue()));
                     break;
-                case "showtransactiontime":
+                case APPLICATION_PREFIX + "showtransactiontime":
                     editor.putBoolean(SHOW_TRANSACTION_TIME, Boolean.parseBoolean(option.getValue()));
                     break;
                 case "container_transactiobeditfieldsorder":
@@ -863,7 +869,6 @@ public final class PreferencesHelper {
 
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao);
-        updateOptionsValue(FILL_SPLIT_FROM_RECEIPT, preferences.getBoolean(FILL_SPLIT_FROM_RECEIPT, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "preservedecimals", preferences.getBoolean(PRESERVE_DECIMALS, false), dao);
         updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao);
         updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao);
@@ -916,6 +921,10 @@ public final class PreferencesHelper {
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesenabled", "crash_reports_enabled", true, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesautosend", "crash_reports_auto_send", false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "analyticsenabled", "analytics_enabled", true, preferences, dao);
+
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fillsplitfromreceipt", FILL_SPLIT_FROM_RECEIPT, false, preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fnslklogin", FNS_LK_LOGIN, "", preferences, dao);
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fnslkpassword", FNS_LK_PASSWORD, "", preferences, dao);
 
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao);
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao);
