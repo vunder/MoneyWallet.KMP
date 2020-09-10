@@ -371,6 +371,10 @@
 	<string name="prefs_trn_scan_receipt_category">Сканирование чеков</string>
 	<string name="prefs_trn_fill_in_split">Заполнять сплиты</string>
 	<string name="prefs_trn_fill_in_split_description">Заполнять сплиты данными из чека</string>
+	<string name="prefs_trn_scan_receipt_fns_login">Войти в ЛК ФНС</string>
+	<string name="prefs_trn_scan_receipt_fns_login_description">Для получения информации о чеках необходимо войти в ЛК ФНС</string>
+	<string name="prefs_trn_scan_receipt_login">Имя пользователя</string>
+	<string name="prefs_trn_scan_receipt_password">Пароль</string>
 
 	<string-array name="prefs_app_theme_names">
 		<item>По-умолчанию</item>

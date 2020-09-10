@@ -36,6 +36,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
+import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Option;
 import ru.alexeystarchikov.moneywallet.R;
@@ -89,6 +90,8 @@ public final class PreferencesHelper {
     public static final String SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers";
     public static final String SHARED_DATA_DEVICE_NAME = "shared_data_device_name";
     public static final String TRANSACTION_DATE_FORMAT = "transaction_date_format";
+    public static final String FNS_LK_LOGIN = "fns_lk_login";
+    public static final String FNS_LK_PASSWORD = "fns_lk_password";
 
     public static final String TRANSACTION_AUTO_FILL = "transactionautofill";
     private static final String TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount";
@@ -203,8 +206,8 @@ public final class PreferencesHelper {
             }
             editor.apply();
         }
-        if (version  < 6) {
-            boolean enabled = sharedPreferences.getBoolean( "sync_enabled", false);
+        if (version < 6) {
+            boolean enabled = sharedPreferences.getBoolean("sync_enabled", false);
             String subscribers = sharedPreferences.getString("sync_subscribers", "");
             String deviceName = sharedPreferences.getString("sync_device_name", "");
             sharedPreferences.edit()
@@ -814,6 +817,36 @@ public final class PreferencesHelper {
                 .edit()
                 .putString(EXPORT_GROUP_SEPARATOR, value)
                 .apply();
+    }
+
+    public static void setFnsLogin(Context context, String value) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(FNS_LK_LOGIN, Encryption.encrypt(value))
+                .apply();
+    }
+
+    public static String getFnsLogin(Context context) {
+        String value = PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(FNS_LK_LOGIN, "");
+        return StringUtils.isEmpty(value)
+                ? Encryption.decrypt(value)
+                : value;
+    }
+
+    public static void setFnsPassword(Context context, String value) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(FNS_LK_PASSWORD, Encryption.encrypt(value))
+                .apply();
+    }
+
+    public static String getFnsPassword(Context context) {
+        String value = PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(FNS_LK_PASSWORD, "");
+        return StringUtils.isEmpty(value)
+                ? Encryption.decrypt(value)
+                : value;
     }
 
     public static void backupValues(Context context, OptionDao dao) {

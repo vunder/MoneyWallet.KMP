@@ -380,6 +380,10 @@ App remains current database</string>
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
     <string name="prefs_trn_fill_in_split">Fill in split</string>
     <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
+    <string name="prefs_trn_scan_receipt_fns_login">Login to FNS</string>
+    <string name="prefs_trn_scan_receipt_fns_login_description">Login to FNS to get receipt details</string>
+    <string name="prefs_trn_scan_receipt_login">Login</string>
+    <string name="prefs_trn_scan_receipt_password">Password</string>
 
     <string-array name="prefs_app_theme_names">
         <item>Default</item>
