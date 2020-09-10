@@ -10,6 +10,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.annotations.Expose;
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
 import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
 import okhttp3.OkHttpClient;
@@ -213,11 +217,18 @@ public class ReceiptInfoService {
                                         item.price /= 100d * sign;
                                         item.sum /= 100d * sign;
                                     }
+                                    s.onSuccess(receipt);
                                 } else {
-                                    receipt = new Receipt();
-                                    receipt.skipError = true;
+                                    List<ErrorAttachmentLog> attachments = new ArrayList<>();
+                                    if (response.errorBody() != null) {
+                                        try {
+                                            attachments.add(ErrorAttachmentLog.attachmentWithText(response.errorBody().string(), "errorBody.txt"));
+                                        } catch (IOException ignored) {
+                                        }
+                                    }
+                                    CrashesHelper.logError(response.raw(), "getReceipt: null body (some part)", attachments.toArray(new ErrorAttachmentLog[0]));
+                                    s.onError(new Throwable());
                                 }
-                                s.onSuccess(receipt);
                             } else {
                                 CrashesHelper.logError(response.raw(), "getReceipt: null body");
                                 s.onError(new Throwable());
