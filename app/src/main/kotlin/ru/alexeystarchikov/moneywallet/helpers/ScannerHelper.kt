@@ -21,18 +21,17 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 fun String.parseReceipt(): ReceiptInfo {
-    val info = this
-    if (!info.contains("&")) {
+    if (!this.contains("&")) {
         val properties: MutableMap<String, String> = HashMap()
         properties["Source"] = "ScannerHelper.parseReceipt"
-        properties["Info"] = info
+        properties["Info"] = this
         val exception = Exception("Wrong info")
         exception.stackTrace = Thread.currentThread().stackTrace
         Crashes.trackError(exception, properties, null)
         return ReceiptInfo(R.string.qrcode_error_wrong_data)
     }
-    val tokens = StringTokenizer(info, "&")
-    val result = ReceiptInfo(date = Calendar.getInstance(Locale.getDefault()).time)
+    val tokens = StringTokenizer(this, "&")
+    val result = ReceiptInfo(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
     val locale = Locale.getDefault()
     while (tokens.hasMoreTokens()) {
         val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
@@ -78,20 +77,20 @@ fun String.parseReceipt(): ReceiptInfo {
     if (result.date == null) {
         val properties: MutableMap<String, String> = HashMap()
         properties["Source"] = "ScannerHelper.parseReceipt"
-        properties["Info"] = info
+        properties["Info"] = this
         val exception = Exception("Date is null")
         exception.stackTrace = Thread.currentThread().stackTrace
         Crashes.trackError(exception, properties, null)
-        return ReceiptInfo(R.string.qrcode_error_no_date, info)
+        return ReceiptInfo(R.string.qrcode_error_no_date, this)
     }
     if (result.fn.isNullOrBlank()) {
         val properties: MutableMap<String, String> = HashMap()
         properties["Source"] = "ScannerHelper.parseReceipt"
-        properties["Info"] = info
+        properties["Info"] = this
         val exception = Exception("fn is null")
         exception.stackTrace = Thread.currentThread().stackTrace
         Crashes.trackError(exception, properties, null)
-        return ReceiptInfo(R.string.qrcode_error_no_fn, info)
+        return ReceiptInfo(R.string.qrcode_error_no_fn, this)
     }
     return result
 }

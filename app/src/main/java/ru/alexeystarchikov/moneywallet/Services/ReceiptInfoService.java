@@ -6,39 +6,69 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.Expose;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import io.reactivex.Single;
 import io.reactivex.schedulers.Schedulers;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okio.Buffer;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
 import retrofit2.converter.gson.GsonConverterFactory;
+import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.Headers;
+import retrofit2.http.POST;
 import retrofit2.http.Path;
-import retrofit2.http.Query;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ReceiptInfoService {
 
     private static final String TAG = ReceiptInfoService.class.getSimpleName();
 
-    public static class UserInfo {
-        String email;
-        public String name;
+    public static class LoginData {
+        LoginData(String inn, String password) {
+            this.inn = inn;
+            this.password = password;
+        }
+
+        final String inn;
+        final String client_secret = "IyvrAbKt9h/8p6a7QPh8gpkXYQ4=";
+        final String password;
+    }
+
+    public static class SessionInfo {
+        public String sessionId;
+        public String refresh_token;
+    }
+
+    public static class QRInfo {
+        public QRInfo(String qr) {
+            this.qr = qr;
+        }
+
+        public String qr;
+    }
+
+    public static class ReceiptInfo {
+        public String kind;
+        public String id;
+        public int status;
     }
 
     public static class Receipt {
-//        public Date dateTime;
+        //        public Date dateTime;
         public String user;
         double totalSum;
         double cashTotalSum;
@@ -56,28 +86,33 @@ public class ReceiptInfoService {
         public double price;
     }
 
-    public static class RootObject {
-        Document document;
-    }
-
     public static class Document {
         Receipt receipt;
     }
 
-    public interface FNSApi {
-        @GET("/v1/mobile/users/login")
-        @Headers({"Authorization: Basic Kzc5MDUyNzY4MzEwOjY1ODI3MA=="})
-        Call<UserInfo> login();
-
-        @GET("/v1/ofds/*/inns/*/fss/{fn}/operations/{receiptType}/tickets/{fd}")
-        Call<Void> checkReceipt(@Path("fn") String fn, @Path("fd") String fd, @Path("receiptType") int receiptType, @Query("fiscalSign") String fpd, @Query(value = "date", encoded = true) String date, @Query("sum") String amount);
-
-        @GET("/v1/inns/*/kkts/*/fss/{fn}/tickets/{fd}?sendToEmail=no")
-        @Headers({"Authorization: Basic Kzc5MDUyNzY4MzEwOjY1ODI3MA==", "Device-Id: ", "Device-OS: "})
-        Call<RootObject> getReceipt(@Path("fn") String fn, @Path("fd") String fd, @Query("fiscalSign") String fpd);
+    public static class Ticket {
+        Document document;
     }
 
-    private static final String BASE_URL = "https://proverkacheka.nalog.ru:9999/";
+    public static class RootObject {
+        Ticket ticket;
+    }
+
+    public interface FNSApi {
+        @POST("/v2/mobile/users/lkfl/auth")
+        @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
+        Call<SessionInfo> login(@Body LoginData data);
+
+        @POST("/v2/ticket")
+        @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
+        Call<ReceiptInfo> getTicket(@Header("sessionId") String sessionId, @Body QRInfo qr);
+
+        @GET("v2/tickets/{ticket}")
+        @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
+        Call<RootObject> getReceipt(@Header("sessionId") String sessionId, @Path("ticket") String ticket);
+    }
+
+    private static final String BASE_URL = "https://irkkt-mobile.nalog.ru:8888/";
     private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
     private FNSApi mApi;
@@ -93,7 +128,14 @@ public class ReceiptInfoService {
                     okhttp3.Response response = chain.proceed(request);
 
                     if (!response.isSuccessful()) {
-                        CrashesHelper.logError(response, "ReceiptInfoService -> Interceptor");
+                        final Request reqCopy = request.newBuilder().build();
+                        final Buffer buffer = new Buffer();
+                        reqCopy.body().writeTo(buffer);
+                        String requestJson = buffer.readUtf8();
+                        final okhttp3.Response respCopy = response.newBuilder().build();
+                        buffer.clear();
+                        String responseJson = respCopy.body().string();
+                        CrashesHelper.logError(response, "ReceiptInfoService -> Interceptor", ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"), ErrorAttachmentLog.attachmentWithText(responseJson, "response.json"));
                     }
 
                     // todo deal with the issues the way you need to
@@ -121,55 +163,72 @@ public class ReceiptInfoService {
         mApi = retrofit.create(FNSApi.class);
     }
 
-    public Single<Boolean> login() {
-        return Single.create(s -> mApi.login().enqueue(new Callback<UserInfo>() {
+    public Single<String> login(String login, String password) {
+        JsonObject paramObject = new JsonObject();
+        paramObject.addProperty("inn", "781145690085");// login);
+        paramObject.addProperty("client_secret", "IyvrAbKt9h/8p6a7QPh8gpkXYQ4=");
+        paramObject.addProperty("password", "5lauhG7m%");//password);
+
+        LoginData data = new LoginData(login, password);
+        return Single.create(s -> mApi.login(data).enqueue(new Callback<SessionInfo>() {
             @Override
-            public void onResponse(@NonNull Call<UserInfo> call, @NonNull Response<UserInfo> response) {
-                s.onSuccess(response.body() != null && response.body().email.equals("vunder@bk.ru"));
+            public void onResponse(@NonNull Call<SessionInfo> call, @NonNull Response<SessionInfo> response) {
+                s.onSuccess(response.body() != null ? response.body().sessionId : "");
             }
 
             @Override
-            public void onFailure(@NonNull Call<UserInfo> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<SessionInfo> call, @NonNull Throwable t) {
                 s.onError(t);
             }
         }));
     }
 
-    public Single<Boolean> checkReceipt(String fn, String fd, String fpd, int receiptType, Date date, double amount) {
-        String dateString = new SimpleDateFormat(DATE_FORMAT, new Locale("ru", "ru")).format(date);
-        String amountString = Integer.toString((int)Math.ceil(amount * 100));
-        return Single.create(s -> mApi.checkReceipt(fn, fd, receiptType, fpd, dateString, amountString)
-                .enqueue(new Callback<Void>() {
+    public Single<String> getTicket(String sessionId, String qr) {
+        return Single.create(s -> mApi.getTicket(sessionId, new QRInfo(qr))
+                .enqueue(new Callback<ReceiptInfo>() {
                     @Override
-                    public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                        s.onSuccess(response.code() == 204);
+                    public void onResponse(@NonNull Call<ReceiptInfo> call, @NonNull Response<ReceiptInfo> response) {
+                        s.onSuccess(response.body() != null ? response.body().id : "");
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                    public void onFailure(@NonNull Call<ReceiptInfo> call, @NonNull Throwable t) {
                         s.onError(t);
                     }
                 }));
     }
 
-    public Single<Receipt> getReceipt(String fn, String fd, String fpd) {
+    public Single<Receipt> getReceipt(String sessionId, String ticket) {
         return Single.create(s -> {
             Log.d(TAG, "sending getReceipt request");
-            mApi.getReceipt(fn, fd, fpd)
+            mApi.getReceipt(sessionId, ticket)
                     .enqueue(new Callback<RootObject>() {
                         @Override
                         public void onResponse(@NonNull Call<RootObject> call, @NonNull Response<RootObject> response) {
                             if (response.body() != null) {
-                                Receipt receipt = response.body().document.receipt;
-                                int sign = receipt.taxationType == 1 ? -1 : 1;
-                                receipt.totalSum /= 100d * sign;
-                                receipt.cashTotalSum /= 100d * sign;
-                                receipt.ecashTotalSum /= 100d * sign;
-                                for (ReceiptItem item : receipt.items) {
-                                    item.price /= 100d * sign;
-                                    item.sum /= 100d * sign;
+                                Receipt receipt;
+                                if (response.body().ticket != null && response.body().ticket.document != null && response.body().ticket.document.receipt != null) {
+                                    receipt = response.body().ticket.document.receipt;
+                                    int sign = receipt.taxationType == 1 ? -1 : 1;
+                                    receipt.totalSum /= 100d * sign;
+                                    receipt.cashTotalSum /= 100d * sign;
+                                    receipt.ecashTotalSum /= 100d * sign;
+                                    for (ReceiptItem item : receipt.items) {
+                                        item.price /= 100d * sign;
+                                        item.sum /= 100d * sign;
+                                    }
+                                    s.onSuccess(receipt);
+                                } else {
+                                    List<ErrorAttachmentLog> attachments = new ArrayList<>();
+                                    if (response.errorBody() != null) {
+                                        try {
+                                            attachments.add(ErrorAttachmentLog.attachmentWithText(response.errorBody().string(), "errorBody.txt"));
+                                        } catch (IOException ignored) {
+                                        }
+                                    }
+                                    CrashesHelper.logError(response.raw(), "getReceipt: null body (some part)", attachments.toArray(new ErrorAttachmentLog[0]));
+                                    s.onError(new Throwable());
                                 }
-                                s.onSuccess(receipt);
                             } else {
                                 CrashesHelper.logError(response.raw(), "getReceipt: null body");
                                 s.onError(new Throwable());

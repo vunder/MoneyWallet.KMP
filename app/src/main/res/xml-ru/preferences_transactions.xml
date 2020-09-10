@@ -97,11 +97,16 @@
         app:iconSpaceReserved="false"
         app:title="@string/prefs_trn_scan_receipt_category">
         <SwitchPreference
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="scan_fill_split"
             app:summary="@string/prefs_trn_fill_in_split_description"
             app:title="@string/prefs_trn_fill_in_split" />
+        <ru.alexeystarchikov.moneywallet.Preferences.FnsLoginPreference
+            app:key="fns_login_key"
+            app:title="@string/prefs_trn_scan_receipt_fns_login"
+            android:dependency="scan_fill_split"
+            app:iconSpaceReserved="false"/>
     </PreferenceCategory>
 
     <!--<PreferenceScreen-->

@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.view.*
-import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -24,14 +23,17 @@ import butterknife.OnClick
 import butterknife.Unbinder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
+import io.reactivex.Single
+import io.reactivex.android.schedulers.AndroidSchedulers
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.Split
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -87,11 +89,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
             }
         }
-        scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
-                requireActivity().activityResultRegistry,
-                ActivityResultCallback { result ->
-                    processQRCodeScanResult(result.resultCode, result.data)
-                })
+        scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(requireActivity().activityResultRegistry) { result ->
+            processQRCodeScanResult(result.resultCode, result.data)
+        }
         lifecycle.addObserver(scanObserver)
     }
 
@@ -101,11 +101,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
             // Starting from "Scan QR Code" shortcut
             scanObserver.scan()
         }
-        viewModel!!.editMode().observe(viewLifecycleOwner, Observer { flag: Boolean ->
+        viewModel!!.editMode().observe(viewLifecycleOwner, { flag: Boolean ->
             activity?.setTitle(if (flag) R.string.transaction_edit_title else R.string.transaction_create_title)
         })
-        viewModel!!.hasChanged().observe(viewLifecycleOwner, Observer { flag: Boolean -> hasChanged = flag })
-        viewModel!!.canTrackLocation().observe(viewLifecycleOwner, Observer { trackLocation: Boolean ->
+        viewModel!!.hasChanged().observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
+        viewModel!!.canTrackLocation().observe(viewLifecycleOwner, { trackLocation: Boolean ->
             if (trackLocation) {
                 lookupForLocation()
             } else {
@@ -155,9 +155,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
         inflater.inflate(R.menu.menu_transaction, menu)
         optionsMenu = menu
         viewModel!!.hasLocation().removeObservers(this)
-        viewModel!!.hasLocation().observe(this, Observer { flag: Boolean? -> optionsMenu!!.findItem(R.id.menu_transaction_remove_location).isVisible = flag!! })
+        viewModel!!.hasLocation().observe(this, { flag: Boolean? -> optionsMenu!!.findItem(R.id.menu_transaction_remove_location).isVisible = flag!! })
         viewModel!!.canChangeLocation().removeObservers(this)
-        viewModel!!.canChangeLocation().observe(this, Observer { flag: Boolean? ->
+        viewModel!!.canChangeLocation().observe(this, { flag: Boolean? ->
             optionsMenu!!.findItem(R.id.menu_transaction_location).isVisible = flag!!
                     && context?.let { ActivityCompat.checkSelfPermission(it, Manifest.permission.ACCESS_FINE_LOCATION) } == PackageManager.PERMISSION_GRANTED
         })
@@ -243,15 +243,13 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     return if (viewModel!!.isScheduledMode) 3 else 2
                 }
             }
-            TabLayoutMediator(tabLayout, mViewPager,
-                    TabConfigurationStrategy { tab: TabLayout.Tab, position: Int ->
-                        when (position) {
-                            0 -> tab.setText(R.string.transaction_text)
-                            1 -> tab.setText(R.string.splits_text)
-                            2 -> tab.setText(R.string.recurring_text)
-                        }
-                    }
-            ).attach()
+            TabLayoutMediator(tabLayout, mViewPager) { tab: TabLayout.Tab, position: Int ->
+                when (position) {
+                    0 -> tab.setText(R.string.transaction_text)
+                    1 -> tab.setText(R.string.splits_text)
+                    2 -> tab.setText(R.string.recurring_text)
+                }
+            }.attach()
         }
         return view
     }
@@ -310,65 +308,64 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun scanSplits(receiptInfo: ReceiptInfo) {
-//        if (context != null) {
-//            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-//            if (preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, true)) {
-//                val svc = ReceiptInfoService()
-//                svc.login()
-//                        .retryWhen(RetryWithDelay(3, 1000))
-//                        .flatMap { logged: Boolean ->
-//                            if (logged) {
-//                                return@flatMap svc.checkReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd, receiptInfo.type, receiptInfo.date, receiptInfo.amount).retryWhen(RetryWithDelay(3, 1000))
-//                            }
-//                            Single.never<Boolean>()
-//                        }
-//                        .flatMap { present: Boolean ->
-//                            if (present) {
-//                                return@flatMap svc.getReceipt(receiptInfo.fn, receiptInfo.fd, receiptInfo.fpd).retryWhen(RetryWithDelay(3, 1000))
-//                            }
-//                            if (context != null) {
-//                                AlertDialog.Builder(requireContext())
-//                                        .setTitle(R.string.receipt_not_found_title)
-//                                        .setMessage(R.string.receipt_not_found_message)
-//                                        .setNeutralButton(R.string.dialog_ok, null)
-//                                        .show()
-//                            }
-//                            Single.never<Receipt?>()
-//                        }
-//                        .observeOn(AndroidSchedulers.mainThread())
-//                        .doOnSuccess { receipt: Receipt? ->
-//                            if (receipt?.items != null && context != null) {
-//                                viewModel!!.resetSplits()
-//                                val splits: MutableList<Split> = ArrayList()
-//                                for (item in receipt.items) {
-//                                    val split = Split()
-//                                    split.amount = BigDecimal.valueOf(item.sum)
-//                                    split.memo = """${item.price} x ${item.quantity}
-//${item.name}"""
-//                                    splits.add(split)
-//                                }
-//                                viewModel!!.addSplits(splits)
-//                            } else if (context != null && receipt?.skipError == false) {
-//                                AlertDialog.Builder(requireContext())
-//                                        .setTitle(R.string.receipt_no_data_title)
-//                                        .setMessage(R.string.receipt_no_data_message)
-//                                        .setNeutralButton(R.string.dialog_ok, null)
-//                                        .show()
-//                            }
-//                        }
-//                        .onErrorReturn {
-//                            if (context != null) {
-//                                AlertDialog.Builder(requireContext())
-//                                        .setTitle(R.string.receipt_error_title)
-//                                        .setMessage(R.string.receipt_error_message)
-//                                        .setNeutralButton(R.string.dialog_ok, null)
-//                                        .show()
-//                            }
-//                            return@onErrorReturn Receipt().apply { skipError = true }
-//                        }
-//                        .subscribe()
-//            }
-//        }
+        if (context == null || !PreferencesHelper.isFnsEnabled(context))
+            return
+        val login = PreferencesHelper.getFnsLogin(context)
+        val password = PreferencesHelper.getFnsPassword(context)
+        val svc = ReceiptInfoService()
+        svc.login(login, password)
+                .retryWhen(RetryWithDelay(3, 1000))
+                .flatMap { sessionId: String ->
+                    if (!sessionId.isBlank()) {
+                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3, 1000)).map { ticket -> Pair(sessionId, ticket) }
+                    }
+                    Single.never()
+                }
+                .flatMap { pair: Pair<String, String> ->
+                    if (!pair.first.isBlank() && !pair.second.isBlank()) {
+                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(3, 1000))
+                    }
+                    if (context != null) {
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.receipt_not_found_title)
+                                .setMessage(R.string.receipt_not_found_message)
+                                .setNeutralButton(R.string.dialog_ok, null)
+                                .show()
+                    }
+                    Single.never()
+                }
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnSuccess { receipt: ReceiptInfoService.Receipt? ->
+                    if (receipt?.items != null && context != null) {
+                        viewModel!!.resetSplits()
+                        val splits: MutableList<Split> = ArrayList()
+                        for (item in receipt.items) {
+                            val split = Split()
+                            split.amount = BigDecimal.valueOf(item.sum)
+                            split.memo = """${item.price} x ${item.quantity}
+${item.name}"""
+                            splits.add(split)
+                        }
+                        viewModel!!.addSplits(splits)
+                    } else if (context != null && receipt?.skipError == false) {
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.receipt_no_data_title)
+                                .setMessage(R.string.receipt_no_data_message)
+                                .setNeutralButton(R.string.dialog_ok, null)
+                                .show()
+                    }
+                }
+                .onErrorReturn {
+                    if (context != null) {
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.receipt_error_title)
+                                .setMessage(R.string.receipt_error_message)
+                                .setNeutralButton(R.string.dialog_ok, null)
+                                .show()
+                    }
+                    return@onErrorReturn ReceiptInfoService.Receipt().apply { skipError = true }
+                }
+                .subscribe()
     }
 
     companion object {

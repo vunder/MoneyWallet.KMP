@@ -45,8 +45,8 @@ public class TransactionSplitsFragment extends TransactionFragmentBase {
     private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         viewModel.accountText().observe(getViewLifecycleOwner(), x -> mSplitsAdapter.setCurrency(viewModel.getCurrency()));
         viewModel.amountText().observe(getViewLifecycleOwner(), mAmountValueTextView::setText);

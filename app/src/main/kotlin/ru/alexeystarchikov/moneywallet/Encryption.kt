@@ -10,6 +10,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
+fun String.encrypt(): String = Encryption.encrypt(this)
+fun String.decrypt(): String = Encryption.decrypt(this)
+
 object Encryption {
     const val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
     private const val CIPHER_ALGORITHM = "AES/CBC/PKCS7PADDING"
