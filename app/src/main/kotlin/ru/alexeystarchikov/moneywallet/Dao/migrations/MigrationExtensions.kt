@@ -22,12 +22,20 @@ fun SupportSQLiteDatabase.recreateTable(tableName: String, createSql: String) {
     }
     this.execSQL(createSql.replace("`$tableName`", "`${tableName}_tmp`"))
     val cols = ArrayList<String>()
-    this.query("pragma table_info('$tableName')").use { cursor ->
-        while (cursor.moveToNext()) {
-            cols.add(cursor.getString(1))
-        }
-    }
-    val columns: String = cols.joinToString(",")
+//    this.query("pragma table_info('$tableName')").use { cursor ->
+//        while (cursor.moveToNext()) {
+//            cols.add(cursor.getString(1))
+//        }
+//    }
+    val pattern = "`${tableName}`";
+    val sourceString = createSql.substring(createSql.indexOf(pattern) + pattern.length).replace("(", "").replace(")", "");
+    cols.addAll(
+            sourceString.split(',')
+                    .map { x -> x.trim() }
+                    .map { x -> x.substring(x.indexOf('`') + 1) }
+                    .map { x -> x.substring(0, x.indexOf('`')) }
+    )
+    val columns: String = cols.joinToString(",") { x -> "`${x}`" }
     this.execSQL(String.format("INSERT INTO `%s_tmp` (%s) SELECT %s FROM `%s`", tableName, columns, columns, tableName))
     this.execSQL(String.format("DROP TABLE `%s`", tableName))
     this.execSQL(String.format("ALTER TABLE `%s_tmp` RENAME TO `%s`", tableName, tableName))
