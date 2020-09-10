@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Cloud.Models
 
 import android.os.Parcelable
 import kotlinx.android.parcel.Parcelize
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 
@@ -21,15 +20,15 @@ class LocationModel(
         fun toLocationModel(location: TransactionLocation?): LocationModel? {
             if (location == null) return null
             val model = LocationModel()
-            model.ID = Integer.toString(location.id)
-            model.Latitude = java.lang.Double.toString(location.latitude)
-            model.Longitude = java.lang.Double.toString(location.longitude)
-            model.Accuracy = java.lang.Double.toString(location.accuracy)
+            model.ID = location.id.toString()
+            model.Latitude = location.latitude.toString()
+            model.Longitude = location.longitude.toString()
+            model.Accuracy = location.accuracy.toString()
             if (location.altitude != null) {
-                model.Altitude = java.lang.Double.toString(location.altitude!!)
+                model.Altitude = (location.altitude!!).toString()
             }
             if (location.altitudeAccuracy != null) {
-                model.AltitudeAccuracy = java.lang.Double.toString(location.altitudeAccuracy!!)
+                model.AltitudeAccuracy = (location.altitudeAccuracy!!).toString()
             }
             model.Source = location.locationSource.toString()
             return model
@@ -40,10 +39,10 @@ class LocationModel(
             location.latitude = model.Latitude!!.toDouble()
             location.longitude = model.Longitude!!.toDouble()
             location.accuracy = model.Accuracy!!.toDouble()
-            if (!StringUtils.isEmpty(model.Altitude)) {
+            if (!model.Altitude.isNullOrBlank()) {
                 location.altitude = model.Altitude!!.toDouble()
             }
-            if (!StringUtils.isEmpty(model.AltitudeAccuracy)) {
+            if (!model.AltitudeAccuracy.isNullOrBlank()) {
                 location.altitudeAccuracy = model.AltitudeAccuracy!!.toDouble()
             }
             location.locationSource = LocationSourceEnum.parse(model.Source)

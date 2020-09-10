@@ -5,7 +5,6 @@ import android.text.TextUtils
 import kotlinx.android.parcel.Parcelize
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -32,7 +31,7 @@ class SplitModel(
             if (split.Project != null) {
                 model.Project = split.Project!!.fullName
             }
-            if (split.Memo != null && !StringUtils.isEmpty(split.Memo!!.trim { it <= ' ' })) {
+            if (split.Memo != null && !split.Memo!!.trim { it <= ' ' }.isBlank()) {
                 model.Memo = split.Memo
             }
             return model
@@ -41,7 +40,7 @@ class SplitModel(
         fun toSplit(model: SplitModel, db: MoneyWalletDatabase): Split {
             val split = Split()
             split.amount = BigDecimal.valueOf(model.Amount!!.toDouble())
-            if (!StringUtils.isEmpty(model.Category)) {
+            if (!model.Category.isNullOrBlank()) {
                 val parts = model.Category!!.split(":").toTypedArray()
                 var parentId: Int? = null
                 var category: Category?
@@ -65,7 +64,7 @@ class SplitModel(
                 }
                 split.categoryId = parentId
             }
-            if (!StringUtils.isEmpty(model.Project)) {
+            if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
                 if (project == null) {
@@ -90,7 +89,7 @@ class SplitModel(
                 }
                 if (project != null) split.projectId = project.id
             }
-            if (!StringUtils.isEmpty(model.Memo)) {
+            if (!model.Memo.isNullOrBlank()) {
                 split.memo = model.Memo
             }
             return split

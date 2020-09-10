@@ -14,7 +14,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import java.math.BigDecimal
 import java.text.ParsePosition
@@ -85,7 +84,7 @@ fun String.parseReceipt(): ReceiptInfo {
         Crashes.trackError(exception, properties, null)
         return ReceiptInfo(R.string.qrcode_error_no_date, info)
     }
-    if (StringUtils.isEmpty(result.fn)) {
+    if (result.fn.isNullOrBlank()) {
         val properties: MutableMap<String, String> = HashMap()
         properties["Source"] = "ScannerHelper.parseReceipt"
         properties["Info"] = info
@@ -104,8 +103,8 @@ object ScannerHelper {
             val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
             if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
-                if (!StringUtils.isEmpty(content)) {
-                    val receipt = content!!.parseReceipt()
+                if (!content.isNullOrBlank()) {
+                    val receipt = content.parseReceipt()
                     if (receipt.hasError()) {
                         AlertDialog.Builder(context)
                                 .setTitle(R.string.qrcode_error)

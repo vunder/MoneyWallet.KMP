@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.Observer
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -23,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView
 import ru.alexeystarchikov.moneywallet.Settings
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -80,7 +78,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             database
                     .categoryDao
                     .all
-                    .observe(this, Observer { categories: List<Category> ->
+                    .observe(this, { categories: List<Category> ->
                         adapter.setCategories(categories, "")
                         var categoryId = 0
                         if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -109,7 +107,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             database
                                     .accountDao
                                     .all
-                                    .observe(this, Observer { accounts: List<Account>? ->
+                                    .observe(this, { accounts: List<Account>? ->
                                         if (accounts != null) {
                                             PreferencesHelper.reorderAccountList(accounts, context)
                                             adapter.setAccounts(accounts, database.currencyDao.all)
@@ -159,7 +157,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
     }
 
     private fun queryCategories(searchText: String) {
-        if (StringUtils.isEmpty(searchText)) {
+        if (searchText.isBlank()) {
             val topFrequentCategories = database.categoryDao.topFrequentCategories
             frequentAdapter.setCategories(topFrequentCategories)
         } else {
@@ -169,13 +167,13 @@ class CategorySelectionDialogFragment : DialogFragment() {
             database
                     .categoryDao
                     .all
-                    .observe(this, Observer { categories: List<Category> ->
+                    .observe(this, { categories: List<Category> ->
                         adapter.setCategories(categories, searchText)
                         if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
                             database
                                     .accountDao
                                     .all
-                                    .observe(this, Observer { accounts: MutableList<Account> ->
+                                    .observe(this, { accounts: MutableList<Account> ->
                                         PreferencesHelper.reorderAccountList(accounts, context)
                                         var i = 0
                                         val text = searchText.toLowerCase(Locale.getDefault())
@@ -315,7 +313,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             while (mCategories.size > 0 && mCategories[0].Category != null) {
                 mCategories.removeAt(0)
             }
-            val sorted = categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy { if (!StringUtils.isEmpty(it.fullName)) it.fullName else getFullName(it, categories) })
+            val sorted = categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy { if (!it.fullName.isNullOrBlank()) it.fullName else getFullName(it, categories) })
             val result: MutableList<CategoryItem> = ArrayList()
             for (category in sorted) {
                 if (category.parentId == null) {

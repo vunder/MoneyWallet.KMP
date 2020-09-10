@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.DataExport
 import android.content.Context
 import android.text.TextUtils
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.IOException
@@ -190,8 +189,8 @@ class CsvDataExporter(context: Context?, private val database: MoneyWalletDataba
     }
 
     private fun quoteText(text: String?): String {
-        if (text == null) return ""
-        return if (!StringUtils.isEmpty(text) && regEx.matcher(text).find()) String.format("\"%s\"", text.replace("\"", "\"\"")) else text
+        if (text.isNullOrBlank()) return ""
+        return if (regEx.matcher(text).find()) String.format("\"%s\"", text.replace("\"", "\"\"")) else text
     }
 
     private fun resolveAccount(accountId: Int?): String? {

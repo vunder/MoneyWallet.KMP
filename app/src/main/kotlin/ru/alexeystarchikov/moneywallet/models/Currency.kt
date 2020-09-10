@@ -4,7 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
-import ru.alexeystarchikov.moneywallet.StringUtils
 import java.lang.StringBuilder
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -74,7 +73,9 @@ data class Currency(
     }
 
     val isValid: Boolean
-        get() = !StringUtils.isEmpty(name) &&
-                !StringUtils.isEmpty(iSOCode) &&
-                !StringUtils.isEmpty(suffix)
+        get() = !(
+                name.isBlank() ||
+                        iSOCode.isBlank() ||
+                        suffix.isNullOrBlank()
+                )
 }

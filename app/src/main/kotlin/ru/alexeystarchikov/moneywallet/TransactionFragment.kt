@@ -269,7 +269,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private fun processQRCodeScanResult(resultCode: Int, data: Intent?) {
         if (resultCode == Activity.RESULT_OK && data != null) {
             val format = data.getStringExtra("SCAN_RESULT_FORMAT")
-            if (!StringUtils.isEmpty(format) && format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
+            if (!format.isNullOrBlank() && format.toUpperCase(Locale.getDefault()).compareTo("QR_CODE") == 0) {
                 val scanResult = data.getStringExtra("SCAN_RESULT")
                 if (scanResult != null) {
                     val content = scanResult.trim { it <= ' ' }.replace("\u0000", "")
@@ -295,9 +295,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun scanSplits(content: String?) {
-        if (StringUtils.isEmpty(content))
+        if (content.isNullOrBlank())
             return
-        val receiptInfo = content!!.parseReceipt()
+        val receiptInfo = content.parseReceipt()
         if (!receiptInfo.hasError())
             scanSplits(receiptInfo)
         else {
@@ -378,7 +378,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         val ARG_DATE = TransactionFragment::class.java.name + ".DATE"
         val ARG_AMOUNT = TransactionFragment::class.java.name + ".AMOUNT"
         val ARG_ACCOUNT_ID = TransactionFragment::class.java.name + ".ACCOUNT_ID"
-        private val ARG_RECEIPT_INFO = TransactionFragment::class.java.name + ".RECEIPT_INFO"
+        val ARG_RECEIPT_INFO = TransactionFragment::class.java.name + ".RECEIPT_INFO"
         private val ARG_EDIT_AND_EXECUTE = TransactionFragment::class.java.name + ".EDIT_AND_EXECUTE"
         fun newInstance(transactionId: Int, isScheduled: Boolean, duplicate: Boolean, accountId: Int?, execute: Boolean, date: Date?): TransactionFragment {
             val fragment = TransactionFragment()
@@ -401,7 +401,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             val args = Bundle()
             args.putSerializable(ARG_DATE, date)
             args.putSerializable(ARG_AMOUNT, amount)
-            if (!StringUtils.isEmpty(receiptInfo)) {
+            if (!receiptInfo.isNullOrBlank()) {
                 args.putString(ARG_RECEIPT_INFO, receiptInfo)
             }
             fragment.arguments = args

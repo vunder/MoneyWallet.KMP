@@ -363,7 +363,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             }
         })
         adapter!!.setTracker(tracker)
-        if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
+        if (!searchText.isBlank() || filter != TransactionFilterModeEnum.None) {
             mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
                 if (snackbar == null) snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE) else snackbar!!.setText(text)

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import java.io.IOException
 import java.util.*
 
@@ -33,7 +32,7 @@ object CrashesHelper {
         }
         val throwable: Throwable = Exception("Request error")
         throwable.stackTrace = Thread.currentThread().stackTrace
-        val logs = if (!isEmpty(body)) {
+        val logs = if (!body.isNullOrBlank()) {
             val content = ErrorAttachmentLog.attachmentWithText(body, "response.txt")
             attachments.filterNotNull().union(listOf(content))
         } else {

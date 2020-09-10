@@ -19,7 +19,6 @@ import com.goodiebag.pinview.Pinview.PinViewEventListener
 import io.reactivex.Single
 import io.reactivex.SingleEmitter
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.databinding.DialogPinBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
@@ -101,7 +100,7 @@ class PINDialogFragment : DialogFragment(), PinViewEventListener {
             }
         } else if (isNewPin) {
             when {
-                isEmpty(newPin) -> {
+                newPin.isNullOrBlank() -> {
                     newPin = enteredPin
                     binding.message.setText(R.string.prefs_security_confirm_pin)
                 }
@@ -125,7 +124,7 @@ class PINDialogFragment : DialogFragment(), PinViewEventListener {
                 }
             } else {
                 when {
-                    isEmpty(newPin) -> {
+                    newPin.isNullOrBlank() -> {
                         newPin = enteredPin
                         binding.message.setText(R.string.prefs_security_confirm_pin)
                     }

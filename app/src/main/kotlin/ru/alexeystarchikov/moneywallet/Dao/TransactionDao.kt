@@ -7,7 +7,6 @@ import androidx.recyclerview.selection.Selection
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -99,7 +98,7 @@ abstract class TransactionDao {
         } else if (filterMode == TransactionFilterModeEnum.Expenses) {
             conditionsBuilder.append(" AND (`Transaction`.Amount<=0)")
         }
-        if (!StringUtils.isEmpty(filterValue)) {
+        if (!filterValue.isNullOrBlank()) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
@@ -156,7 +155,7 @@ abstract class TransactionDao {
             parameters.add("%$filterValue%")
             conditionsBuilder.append(")")
         }
-        if (!StringUtils.isEmpty(filterValue)) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        if (!filterValue.isBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
         return "$queryBuilder $conditionsBuilder"
     }
 
@@ -252,7 +251,7 @@ abstract class TransactionDao {
             if (reviewType.isExpense) conditionsBuilder.append(" AND (`Transaction`.Amount<=0)") else conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
         }
         queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID")
-        if (!StringUtils.isEmpty(filterValue)) {
+        if (!filterValue.isBlank()) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
@@ -310,7 +309,7 @@ abstract class TransactionDao {
             conditionsBuilder.append(")")
         }
         if (conditionsBuilder.isNotEmpty()) conditionsBuilder.insert(0, " WHERE ")
-        if (!StringUtils.isEmpty(filterValue)) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        if (!filterValue.isBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
         return "$queryBuilder $conditionsBuilder"
     }
 

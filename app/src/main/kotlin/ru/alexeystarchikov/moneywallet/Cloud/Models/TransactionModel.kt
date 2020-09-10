@@ -6,7 +6,6 @@ import kotlinx.android.parcel.Parcelize
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
-import ru.alexeystarchikov.moneywallet.StringUtils
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*
@@ -41,7 +40,7 @@ data class TransactionModel(
 
         private fun processTransactionModel(transactionNotification: TransactionNotificationModel?): TransactionModel {
             val model = TransactionModel()
-            model.ID = Integer.toString(transactionNotification!!.Id)
+            model.ID = transactionNotification!!.Id.toString()
             model.Account = transactionNotification.Account!!.name
             model.Date = DateTypeConverter.toString(transactionNotification.Date)
             if (transactionNotification.Receiver != null) {
@@ -54,14 +53,14 @@ data class TransactionModel(
             if (transactionNotification.Project != null) {
                 model.Project = transactionNotification.Project!!.fullName
             }
-            if (transactionNotification.Memo != null && !StringUtils.isEmpty(transactionNotification.Memo!!.trim { it <= ' ' })) {
+            if (transactionNotification.Memo != null && !transactionNotification.Memo!!.trim { it <= ' ' }.isBlank()) {
                 model.Memo = transactionNotification.Memo
             }
-            if (transactionNotification.Number != null && !StringUtils.isEmpty(transactionNotification.Number!!.trim { it <= ' ' })) {
+            if (transactionNotification.Number != null && !transactionNotification.Number!!.trim { it <= ' ' }.isBlank()) {
                 model.Number = transactionNotification.Number
             }
             model.IsConfirmed = transactionNotification.Confirmed
-            if (transactionNotification.Contact != null && !StringUtils.isEmpty(transactionNotification.Contact!!.trim { it <= ' ' })) {
+            if (transactionNotification.Contact != null && !transactionNotification.Contact!!.trim { it <= ' ' }.isBlank()) {
                 model.Contact = transactionNotification.Contact
             }
             if (transactionNotification.Splits != null) {
@@ -85,7 +84,7 @@ data class TransactionModel(
             transaction.accountId = id
             val date = DateTypeConverter.toDate(model.Date)
             if (date != null) transaction.date = date
-            if (!StringUtils.isEmpty(model.Receiver)) {
+            if (!model.Receiver.isNullOrBlank()) {
                 var receiver = db.receiverDao.find(model.Receiver)
                 if (receiver == null) {
                     receiver = Receiver()
@@ -95,7 +94,7 @@ data class TransactionModel(
                 transaction.receiverId = receiver.id
             }
             transaction.amount = BigDecimal.valueOf(model.Amount!!.toDouble())
-            if (!StringUtils.isEmpty(model.Category)) {
+            if (!model.Category.isNullOrBlank()) {
                 val parts = model.Category!!.split(":").toTypedArray()
                 var parentId: Int? = null
                 var category: Category?
@@ -119,7 +118,7 @@ data class TransactionModel(
                 }
                 transaction.categoryId = parentId
             }
-            if (!StringUtils.isEmpty(model.Project)) {
+            if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
                 if (project == null) {
@@ -133,7 +132,7 @@ data class TransactionModel(
                             if (project == null) {
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
-                                val fullNameParts = Arrays.copyOfRange(parts, 0, i + 1)
+                                val fullNameParts = parts.copyOfRange(0, i + 1)
                                 project.fullName = TextUtils.join(":", fullNameParts)
                                 parentId = db.projectDao.add(project).toInt()
                             } else {
@@ -144,14 +143,14 @@ data class TransactionModel(
                 }
                 if (project != null) transaction.projectId = project.id
             }
-            if (!StringUtils.isEmpty(model.Memo)) {
+            if (!model.Memo.isNullOrBlank()) {
                 transaction.memo = model.Memo
             }
-            if (!StringUtils.isEmpty(model.Number)) {
+            if (!model.Number.isNullOrBlank()) {
                 transaction.number = model.Number
             }
             transaction.isConfirmed = model.IsConfirmed
-            if (!StringUtils.isEmpty(model.Contact)) {
+            if (!model.Contact.isNullOrBlank()) {
                 transaction.contact = model.Contact
             }
             if (model.Splits != null && model.Splits!!.size > 0) {
