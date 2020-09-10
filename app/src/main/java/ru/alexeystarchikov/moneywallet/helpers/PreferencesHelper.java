@@ -819,6 +819,12 @@ public final class PreferencesHelper {
                 .apply();
     }
 
+    public static boolean isFnsEnabled(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(FILL_SPLIT_FROM_RECEIPT, false)
+                && !StringUtils.isEmpty(getFnsLogin(context))
+                && !StringUtils.isEmpty(getFnsPassword(context));
+    }
+
     public static void setFnsLogin(Context context, String value) {
         PreferenceManager.getDefaultSharedPreferences(context)
                 .edit()
@@ -829,7 +835,7 @@ public final class PreferencesHelper {
     public static String getFnsLogin(Context context) {
         String value = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(FNS_LK_LOGIN, "");
-        return StringUtils.isEmpty(value)
+        return !StringUtils.isEmpty(value)
                 ? Encryption.decrypt(value)
                 : value;
     }
@@ -844,7 +850,7 @@ public final class PreferencesHelper {
     public static String getFnsPassword(Context context) {
         String value = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(FNS_LK_PASSWORD, "");
-        return StringUtils.isEmpty(value)
+        return !StringUtils.isEmpty(value)
                 ? Encryption.decrypt(value)
                 : value;
     }

@@ -5,6 +5,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils
 import java.util.*
 
 data class ReceiptInfo(
+        val qr: String? = null,
         var fn: String? = null,
         var fd: String? = null,
         var fpd: String? = null,
