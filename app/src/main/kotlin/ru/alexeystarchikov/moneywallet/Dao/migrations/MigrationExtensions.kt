@@ -27,8 +27,8 @@ fun SupportSQLiteDatabase.recreateTable(tableName: String, createSql: String) {
 //            cols.add(cursor.getString(1))
 //        }
 //    }
-    val pattern = "`${tableName}`";
-    val sourceString = createSql.substring(createSql.indexOf(pattern) + pattern.length).replace("(", "").replace(")", "");
+    val pattern = "`${tableName}`"
+    val sourceString = createSql.substring(createSql.indexOf(pattern) + pattern.length).replace("(", "").replace(")", "")
     cols.addAll(
             sourceString.split(',')
                     .map { x -> x.trim() }
