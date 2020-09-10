@@ -10,6 +10,7 @@ import com.google.android.material.textfield.TextInputEditText
 import io.reactivex.Observable
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
@@ -20,10 +21,10 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         super.onBindDialogView(view)
         if (context == null) return
         login = PreferencesHelper.getFnsLogin(context)
-        password = PreferencesHelper.getFnsLogin(context)
+        password = PreferencesHelper.getFnsPassword(context)
         view.findViewById<TextInputEditText>(R.id.login).setText(login)
-        view.findViewById<TextInputEditText>(R.id.login).setText(password)
-        Observable.zip(
+        view.findViewById<TextInputEditText>(R.id.password).setText(password)
+        Observable.combineLatest(
                 RxTextView.textChanges(view.findViewById(R.id.login)),
                 RxTextView.textChanges(view.findViewById(R.id.password))
         ) { a, b -> Pair(a, b) }
@@ -42,7 +43,24 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         dialog.setOnShowListener {
             val okButton = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
             okButton.isEnabled = !login.isBlank() && !password.isBlank()
-            okButton.setOnClickListener(null)
+            okButton.setOnClickListener {
+                var svc = ReceiptInfoService();
+                svc.login(login, password)
+                        .doOnSuccess { x ->
+                            if (!x.isNullOrBlank()) {
+                                this.onDialogClosed(true)
+                                this.dismiss()
+                            } else {
+                                AlertDialog.Builder(requireContext())
+                                        .setTitle("ЛК ФНС")
+                                        .setMessage("Ошибка входа в сервис")
+                                        .setPositiveButton(R.string.dialog_ok, null)
+                                        .show()
+                            }
+                        }
+                        .onErrorReturn { "" }
+                        .subscribe()
+            }
         }
         return dialog
     }
