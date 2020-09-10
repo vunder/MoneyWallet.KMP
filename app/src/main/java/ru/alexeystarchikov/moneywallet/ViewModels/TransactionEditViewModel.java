@@ -295,6 +295,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     transaction.setAmount((BigDecimal) value);
                 }
             }
+            if (arguments.containsKey(TransactionFragment.Companion.getARG_RECEIPT_INFO())) {
+                raiseChanged();
+            }
 
             if (mIsScheduledTransaction) {
                 mScheduleType = ScheduleType.Once;
