@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 
 abstract class SingleFragmentActivity : FragmentActivityBase() {
-    protected abstract fun createFragment(): Fragment?
+    protected abstract fun createFragment(): Fragment
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_fragment)
@@ -13,7 +13,7 @@ abstract class SingleFragmentActivity : FragmentActivityBase() {
         if (fragment == null) {
             fragment = createFragment()
             fm.beginTransaction()
-                    .add(R.id.fragment_container, fragment!!)
+                    .add(R.id.fragment_container, fragment)
                     .commit()
         }
     }

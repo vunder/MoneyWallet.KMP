@@ -5,7 +5,7 @@ import android.content.Intent
 import androidx.fragment.app.Fragment
 
 class CatalogsActivity : SingleFragmentActivity() {
-    override fun createFragment(): Fragment? {
+    override fun createFragment(): Fragment {
 //        int accountId = getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID);
         return CatalogsFragment.newInstance()
     }

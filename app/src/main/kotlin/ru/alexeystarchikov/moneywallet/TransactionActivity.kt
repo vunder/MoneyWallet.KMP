@@ -9,7 +9,7 @@ import java.math.BigDecimal
 import java.util.*
 
 class TransactionActivity : SingleFragmentActivity() {
-    override fun createFragment(): Fragment? {
+    override fun createFragment(): Fragment {
         setResult(Activity.RESULT_OK)
         var transactionId = 0
         var isSchedule = false
