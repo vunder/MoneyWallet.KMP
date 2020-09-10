@@ -96,15 +96,15 @@ public class ReceiptInfoService {
 
     public interface FNSApi {
         @POST("/v2/mobile/users/lkfl/auth")
-        @Headers({"Host: irkkt-mobile.nalog.ru:8888", "Accept: */*", "Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS", "clientVersion: 2.9.0", "Accept-Language: ru-RU;q=1, en-US;q=0.9", "User-Agent: billchecker/2.9.0 (iPhone; iOS 13.6; Scale/2.00)"})
+        @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
         Call<SessionInfo> login(@Body LoginData data);
 
         @POST("/v2/ticket")
-        @Headers({"Host: irkkt-mobile.nalog.ru:8888", "Accept: */*", "Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS", "clientVersion: 2.9.0", "Accept-Language: ru-RU;q=1, en-US;q=0.9", "User-Agent: billchecker/2.9.0 (iPhone; iOS 13.6; Scale/2.00)"})
+        @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
         Call<ReceiptInfo> getTicket(@Header("sessionId") String sessionId, @Body QRInfo qr);
 
         @GET("v2/tickets/{ticket}")
-        @Headers({"Host: irkkt-mobile.nalog.ru:8888", "Accept: */*", "Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS", "clientVersion: 2.9.0", "Accept-Language: ru-RU;q=1, en-US;q=0.9", "User-Agent: billchecker/2.9.0 (iPhone; iOS 13.6; Scale/2.00)"})
+        @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
         Call<RootObject> getReceipt(@Header("sessionId") String sessionId, @Path("ticket") String ticket);
     }
 
@@ -202,14 +202,20 @@ public class ReceiptInfoService {
                         @Override
                         public void onResponse(@NonNull Call<RootObject> call, @NonNull Response<RootObject> response) {
                             if (response.body() != null) {
-                                Receipt receipt = response.body().ticket.document.receipt;
-                                int sign = receipt.taxationType == 1 ? -1 : 1;
-                                receipt.totalSum /= 100d * sign;
-                                receipt.cashTotalSum /= 100d * sign;
-                                receipt.ecashTotalSum /= 100d * sign;
-                                for (ReceiptItem item : receipt.items) {
-                                    item.price /= 100d * sign;
-                                    item.sum /= 100d * sign;
+                                Receipt receipt;
+                                if (response.body().ticket != null && response.body().ticket.document != null && response.body().ticket.document.receipt != null) {
+                                    receipt = response.body().ticket.document.receipt;
+                                    int sign = receipt.taxationType == 1 ? -1 : 1;
+                                    receipt.totalSum /= 100d * sign;
+                                    receipt.cashTotalSum /= 100d * sign;
+                                    receipt.ecashTotalSum /= 100d * sign;
+                                    for (ReceiptItem item : receipt.items) {
+                                        item.price /= 100d * sign;
+                                        item.sum /= 100d * sign;
+                                    }
+                                } else {
+                                    receipt = new Receipt();
+                                    receipt.skipError = true;
                                 }
                                 s.onSuccess(receipt);
                             } else {
