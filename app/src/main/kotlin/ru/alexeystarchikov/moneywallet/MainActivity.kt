@@ -313,7 +313,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 syncToast?.show()
             }
         } else {
-            syncToast?.cancel()
+//            syncToast?.cancel()
             syncToast = null
         }
     }
