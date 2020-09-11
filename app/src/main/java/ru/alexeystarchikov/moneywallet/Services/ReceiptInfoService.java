@@ -6,7 +6,6 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
 import com.google.gson.annotations.Expose;
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
@@ -107,7 +106,7 @@ public class ReceiptInfoService {
         @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
         Call<ReceiptInfo> getTicket(@Header("sessionId") String sessionId, @Body QRInfo qr);
 
-        @GET("v2/tickets/{ticket}")
+        @GET("/v2/tickets/{ticket}")
         @Headers({"Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS"})
         Call<RootObject> getReceipt(@Header("sessionId") String sessionId, @Path("ticket") String ticket);
     }
@@ -164,11 +163,6 @@ public class ReceiptInfoService {
     }
 
     public Single<String> login(String login, String password) {
-        JsonObject paramObject = new JsonObject();
-        paramObject.addProperty("inn", "781145690085");// login);
-        paramObject.addProperty("client_secret", "IyvrAbKt9h/8p6a7QPh8gpkXYQ4=");
-        paramObject.addProperty("password", "5lauhG7m%");//password);
-
         LoginData data = new LoginData(login, password);
         return Single.create(s -> mApi.login(data).enqueue(new Callback<SessionInfo>() {
             @Override
