@@ -44,7 +44,7 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
             val okButton = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
             okButton.isEnabled = !login.isBlank() && !password.isBlank()
             okButton.setOnClickListener {
-                var svc = ReceiptInfoService();
+                val svc = ReceiptInfoService()
                 svc.login(login, password)
                         .doOnSuccess { x ->
                             if (!x.isNullOrBlank()) {
