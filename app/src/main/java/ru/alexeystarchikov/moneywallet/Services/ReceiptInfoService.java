@@ -68,6 +68,7 @@ public class ReceiptInfoService {
 
     public static class Receipt {
         //        public Date dateTime;
+        public long dateTime;
         public String user;
         double totalSum;
         double cashTotalSum;
