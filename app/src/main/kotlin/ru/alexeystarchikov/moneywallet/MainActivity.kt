@@ -308,7 +308,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             val mainHandler = Handler(mainLooper)
             mainHandler.post {
                 if (syncToast == null)
-                    Toast.makeText(applicationContext, "", Toast.LENGTH_SHORT)
+                    syncToast = Toast.makeText(applicationContext, "", Toast.LENGTH_SHORT)
                 syncToast?.setText("$syncTitle $message")
                 syncToast?.show()
             }
