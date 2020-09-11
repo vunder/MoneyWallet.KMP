@@ -33,6 +33,8 @@ import retrofit2.http.Path;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class ReceiptInfoService {
+    // http://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
+    // http://leftjoin.ru/all/nalog-ru-client/
 
     private static final String TAG = ReceiptInfoService.class.getSimpleName();
 
