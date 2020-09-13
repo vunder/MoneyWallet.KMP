@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
-import ru.alexeystarchikov.moneywallet.StringUtils
 import java.util.*
 
 data class ReceiptInfo(

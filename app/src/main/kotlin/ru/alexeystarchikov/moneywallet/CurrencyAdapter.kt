@@ -23,7 +23,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
         fun toString(currency: CurrencyModel): String
     }
 
-    private val mTempItems: List<CurrencyModel> = ArrayList()
+    private val mTempItems: List<CurrencyModel> = ArrayList(mItems)
     private val mSuggestions: MutableList<CurrencyModel> = ArrayList()
     private var mTemplate = ""
     private val mColorSpan: Int = ContextCompat.getColor(context, R.color.colorAccent)
@@ -90,10 +90,10 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
             }
         }
 
-        override fun publishResults(constraint: CharSequence, results: FilterResults) {
-            val tempValues = results.values as ArrayList<CurrencyModel>
-            if (results.count > 0) {
-                mItems = tempValues
+        override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+            val tempValues = results?.values as? ArrayList<CurrencyModel>
+            if ((results?.count ?: 0) > 0) {
+                mItems = tempValues!!
                 notifyDataSetChanged()
             } else {
                 clear()
