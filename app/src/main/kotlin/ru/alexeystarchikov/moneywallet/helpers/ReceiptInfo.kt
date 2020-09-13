@@ -5,10 +5,10 @@ import ru.alexeystarchikov.moneywallet.StringUtils
 import java.util.*
 
 data class ReceiptInfo(
-        val qr: String? = null,
-        var fn: String? = null,
-        var fd: String? = null,
-        var fpd: String? = null,
+        val qr: String = "",
+        var fn: String = "",
+        var fd: String = "",
+        var fpd: String = "",
         var type: Int = 0,
         var date: Date? = null,
         var amount: Double = 0.0) {
