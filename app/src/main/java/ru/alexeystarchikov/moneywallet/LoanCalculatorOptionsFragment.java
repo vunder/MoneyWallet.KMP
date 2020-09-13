@@ -86,8 +86,8 @@ public class LoanCalculatorOptionsFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         viewModel.payment().observe(getViewLifecycleOwner(), payment -> {
             if (payment != null) {

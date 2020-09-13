@@ -103,8 +103,8 @@ public class ReceiversCatalogFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         ReceiversAdapter adapter = (ReceiversAdapter) recyclerView.getAdapter();
         if (adapter != null) {

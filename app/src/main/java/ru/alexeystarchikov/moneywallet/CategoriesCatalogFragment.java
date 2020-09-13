@@ -98,8 +98,8 @@ public class CategoriesCatalogFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         CategoriesAdapter adapter = (CategoriesAdapter) recyclerView.getAdapter();
         if (adapter != null) {
