@@ -1,87 +1,75 @@
-package ru.alexeystarchikov.moneywallet.Preferences;
+package ru.alexeystarchikov.moneywallet.Preferences
 
-import android.os.Bundle;
-import android.widget.Toast;
+import android.content.DialogInterface
+import android.os.Build
+import android.os.Bundle
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper.OnPurchaseListener
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
-
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
-public class SettingsFragment extends PreferenceFragmentCompat {
-    @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        setPreferencesFromResource(R.xml.app_preferences, rootKey);
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N_MR1) {
-            Preference preference = findPreference("shortcuts_key");
-            if (preference != null) {
-                preference.setVisible(false);
-            }
+class SettingsFragment : PreferenceFragmentCompat() {
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.app_preferences, rootKey)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
+            findPreference<Preference>("shortcuts_key")?.isVisible = false
         }
-        if (getContext() != null) {
+        if (context != null) {
             //Do not add "purchase" is case there is no info in options
             //It means that purchase history processing failed in the main activity
-            if (!PreferencesHelper.isProVersion(getContext())) {
-                addPreferencesFromResource(R.xml.app_purchase);
+            if (!PreferencesHelper.isProVersion(context)) {
+                addPreferencesFromResource(R.xml.app_purchase)
             }
         }
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-
-        if (getActivity() != null) {
-            getActivity().setTitle(R.string.prefs_activity_title);
-        }
+    override fun onResume() {
+        super.onResume()
+        activity?.setTitle(R.string.prefs_activity_title)
     }
 
-    @Override
-    public boolean onPreferenceTreeClick(Preference preference) {
-        if (preference.getTitle() == getString(R.string.prefs_purchase)) {
-            if (getContext() != null) {
-                if (PreferencesHelper.isProVersion(getContext())) {
-                    Toast.makeText(getContext(), "Already bought this", Toast.LENGTH_SHORT).show();
+    override fun onPreferenceTreeClick(preference: Preference): Boolean {
+        if (preference.title === getString(R.string.prefs_purchase)) {
+            if (context != null) {
+                if (PreferencesHelper.isProVersion(context)) {
+                    Toast.makeText(context, "Already bought this", Toast.LENGTH_SHORT).show()
                 } else {
-                    createBillingClient();
-                    return true;
+                    createBillingClient()
+                    return true
                 }
             }
-        } else if (preference.getTitle() == getString(R.string.prefs_shared_data)) {
-            if (getContext() != null) {
-                if (!PreferencesHelper.isProVersion(getContext())) {
-                    new AlertDialog.Builder(getContext())
+        } else if (preference.title === getString(R.string.prefs_shared_data)) {
+            if (context != null) {
+                if (!PreferencesHelper.isProVersion(context)) {
+                    AlertDialog.Builder(requireContext())
                             .setMessage(R.string.prefs_purchase_unlock_shared_data)
                             .setTitle(R.string.prefs_purchase_unlock_title)
-                            .setPositiveButton(R.string.dialog_purchase, (dialogInterface, what) -> createBillingClient())
+                            .setPositiveButton(R.string.dialog_purchase) { _: DialogInterface?, _: Int -> createBillingClient() }
                             .setNegativeButton(R.string.dialog_no, null)
-                            .show();
-                    return true;
+                            .show()
+                    return true
                 }
             }
         }
-        return super.onPreferenceTreeClick(preference);
+        return super.onPreferenceTreeClick(preference)
     }
 
-    private void createBillingClient() {
-        Preference preference = findPreference("purchase_pro_version");
-        if (preference != null) {
-            preference.setEnabled(false);
-        }
-
-        new BillingHelper(getActivity())
-                .setOnPurchaseListener(x -> {
-                    Preference p = findPreference("purchase_pro_version");
-                    if (p != null) {
-                        if (x)
-                            p.setVisible(false);
+    private fun createBillingClient() {
+        findPreference<Preference>("purchase_pro_version")?.isEnabled = false
+        BillingHelper(requireActivity())
+                .setOnPurchaseListener(object : OnPurchaseListener {
+                    override fun onPurchase(purchased: Boolean) {
+                        val p = findPreference<Preference>("purchase_pro_version")
+                        if (purchased)
+                            p?.isVisible = false
                         else
-                            p.setEnabled(true);
+                            p?.isEnabled = true
                     }
                 })
-                .purchaseProVersion();
+                .purchaseProVersion()
     }
 }
