@@ -13,7 +13,6 @@ import android.widget.Filter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import ru.alexeystarchikov.moneywallet.Services.CurrencyListService.CurrencyModel
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import java.util.*
 
 class CurrencyAdapter internal constructor(context: Context, private val mResourceId: Int,
@@ -73,7 +72,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
 
         override fun performFiltering(constraint: CharSequence): FilterResults {
             mTemplate = constraint.toString().toLowerCase(Locale.getDefault())
-            return if (!isEmpty(constraint)) {
+            return if (constraint.isNotBlank()) {
                 val pattern = constraint.toString().toLowerCase(Locale.getDefault())
                 mSuggestions.clear()
                 for (currency in mTempItems) {
@@ -103,7 +102,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
     }
 
     private fun highlightSpan(span: Spannable, text: String?, template: String, color: Int) {
-        if (!isEmpty(template)) {
+        if (template.isNotBlank()) {
             var fromIndex = 0
             val normalizedText = text!!.toLowerCase(Locale.getDefault())
             val normalizedTemplate = template.toLowerCase(Locale.getDefault())
