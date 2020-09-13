@@ -1,253 +1,234 @@
-package ru.alexeystarchikov.moneywallet.ViewModels;
+package ru.alexeystarchikov.moneywallet.ViewModels
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.math.MathContext
+import java.math.RoundingMode
+import javax.inject.Inject
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.math.MathContext;
-import java.math.RoundingMode;
+class AmountViewModel @Inject internal constructor() : ViewModel() {
+    var currentNumber = BigDecimal.ZERO!!
+        private set
+    
+    val canChangeSign: Boolean
+        get() = signUsage == NegativeSignUsage.DontCare
 
-import javax.inject.Inject;
-
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-
-public class AmountViewModel extends ViewModel {
-
-    @Inject
-    AmountViewModel() {
-    }
-
-    private BigDecimal mAmount = null;
-    private Currency mCurrency;
-    private boolean mIsNegative = false;
-
-    private BigDecimal mCurrentNumber = BigDecimal.ZERO;
-    private int mDigits = 0;
-    private int mFraction = 0;
-    private boolean mHasFraction = false;
-    private StringBuilder mHistory = new StringBuilder();
-    private String mOperation = "";
-    private boolean mStartInput = true;
+    private var mAmount: BigDecimal? = null
+    private var mCurrency: Currency? = null
+    private var mIsNegative = false
+    private var mDigits = 0
+    private var mFraction = 0
+    private var mHasFraction = false
+    private var mHistory = StringBuilder()
+    private var mOperation = ""
+    private var mStartInput = true
+    private var signUsage: NegativeSignUsage = NegativeSignUsage.DontCare
 
     //RxJava sources
-    private MutableLiveData<String> mCurrentNumberSubject = new MutableLiveData<>();
-    private MutableLiveData<String> mHistorySubject = new MutableLiveData<>();
+    private val mCurrentNumberSubject = MutableLiveData<String>()
+    private val mHistorySubject = MutableLiveData<String>()
 
-    public void setup(BigDecimal amount, Currency currency, boolean isNegative, NegativeSignUsage signUsage) {
-        mAmount = null;
-        mCurrency = currency;
-        mIsNegative = isNegative || amount.compareTo(BigDecimal.ZERO) < 0;
-        mCurrentNumber = amount;
+    fun setup(amount: BigDecimal, currency: Currency, isNegative: Boolean, signUsage: NegativeSignUsage) {
+        mAmount = null
+        mCurrency = currency
+        this.signUsage = signUsage
+        mIsNegative = isNegative || amount < BigDecimal.ZERO
+        currentNumber = amount
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
-            mDigits = mCurrentNumber.unscaledValue().toString().length();
-            mFraction = mCurrentNumber.scale();
+            mDigits = currentNumber.unscaledValue().toString().length
+            mFraction = currentNumber.scale()
         } else {
-            mDigits = 0;
-            mFraction = 0;
+            mDigits = 0
+            mFraction = 0
         }
-        mHasFraction = mFraction > 0;
-        mHistory = new StringBuilder();
-        mOperation = "";
-        mStartInput = true;
-        raiseCurrentNumber();
-        raiseHistory();
+        mHasFraction = mFraction > 0
+        mHistory = StringBuilder()
+        mOperation = ""
+        mStartInput = true
+        raiseCurrentNumber()
+        raiseHistory()
     }
 
-    public void inputNumber(String digit) {
+    fun inputNumber(digit: String) {
         if (mStartInput) {
-            mCurrentNumber = BigDecimal.ZERO;
-            mDigits = 0;
-            mFraction = 0;
-            mHasFraction = false;
-            mStartInput = false;
-            if (mHistory.length() > 0) {
-                mIsNegative = false;
+            currentNumber = BigDecimal.ZERO
+            mDigits = 0
+            mFraction = 0
+            mHasFraction = false
+            mStartInput = false
+            if (mHistory.isNotEmpty()) {
+                mIsNegative = false
             }
         }
-        int number = Integer.parseInt(digit);
+        val number = digit.toInt()
         if (mDigits > 0) {
-            mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue()).multiply(BigDecimal.TEN);
+            currentNumber = BigDecimal(currentNumber.unscaledValue()).multiply(BigDecimal.TEN)
         }
-        if (mDigits > 0 || number != 0)
-            ++mDigits;
+        if (mDigits > 0 || number != 0) ++mDigits
         if (number != 0) {
-            mCurrentNumber = mIsNegative ?
-                    mCurrentNumber.subtract(BigDecimal.valueOf(number)) :
-                    mCurrentNumber.add(BigDecimal.valueOf(number));
+            currentNumber = if (mIsNegative) currentNumber.subtract(BigDecimal.valueOf(number.toLong())) else currentNumber.add(BigDecimal.valueOf(number.toLong()))
         }
         if (mHasFraction) {
-            ++mFraction;
-            mCurrentNumber = BigDecimal.valueOf(mCurrentNumber.longValue(), mFraction);
+            ++mFraction
+            currentNumber = BigDecimal.valueOf(currentNumber.toLong(), mFraction)
         }
-        raiseCurrentNumber();
+        raiseCurrentNumber()
     }
 
-    public void separator() {
+    fun separator() {
         if (!mHasFraction) {
-            mHasFraction = true;
-            if (/*!StringUtils.isEmpty(mOperation) &&*/ mStartInput) {
-                mStartInput = false;
-                mCurrentNumber = BigDecimal.ZERO;
-                if (mHistory.length() > 0) {
-                    mIsNegative = false;
+            mHasFraction = true
+            if ( /*!StringUtils.isEmpty(mOperation) &&*/mStartInput) {
+                mStartInput = false
+                currentNumber = BigDecimal.ZERO
+                if (mHistory.isNotEmpty()) {
+                    mIsNegative = false
                 }
-                raiseCurrentNumber();
+                raiseCurrentNumber()
             }
         }
     }
 
     //"Backspace" operation
-    public void back() {
-        if ((!mStartInput || StringUtils.isEmpty(mOperation)) && mDigits > 0) {
-            mStartInput = false;
-            --mDigits;
+    fun back() {
+        if ((!mStartInput || isEmpty(mOperation)) && mDigits > 0) {
+            mStartInput = false
+            --mDigits
             if (mHasFraction) {
                 if (mFraction > 0) {
-                    mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN), --mFraction);
+                    currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN), --mFraction)
                 } else {
-                    mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
-                    mHasFraction = false;
+                    currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN))
+                    mHasFraction = false
                 }
             } else {
-                mCurrentNumber = new BigDecimal(mCurrentNumber.unscaledValue().divide(BigInteger.TEN));
+                currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN))
             }
-            raiseCurrentNumber();
+            raiseCurrentNumber()
         }
     }
 
     //"Plus" operation
-    public void plus() {
-        operation("+");
+    fun plus() {
+        operation("+")
     }
 
     //"Minus" operation
-    public void minus() {
-        operation("-");
+    fun minus() {
+        operation("-")
     }
 
     //"Multiply" operation
-    public void multiply() {
-        operation("×");
+    fun multiply() {
+        operation("×")
     }
 
     //"Divide" operation
-    public void divide() {
-        operation("÷");
+    fun divide() {
+        operation("÷")
     }
 
     //"Equals" operation
-    public void equals() {
+    fun equals() {
         if (calculate()) {
-            mCurrentNumber = mAmount;
-            mAmount = null;
-            mDigits = mCurrentNumber.unscaledValue().toString().length();
-            mFraction = mCurrentNumber.scale();
-            mHasFraction = mFraction > 0;
-            mHistory = new StringBuilder();
-            mStartInput = true;
-            raiseCurrentNumber();
-            raiseHistory();
+            currentNumber = mAmount!!
+            mAmount = null
+            mDigits = currentNumber.unscaledValue().toString().length
+            mFraction = currentNumber.scale()
+            mHasFraction = mFraction > 0
+            mHistory = StringBuilder()
+            mStartInput = true
+            raiseCurrentNumber()
+            raiseHistory()
         }
     }
 
     //"Change sign" operation
-    public void sign() {
-        mIsNegative = !mIsNegative;
-        mCurrentNumber = mCurrentNumber.negate();
-        raiseCurrentNumber();
+    fun sign() {
+        mIsNegative = !mIsNegative
+        currentNumber = currentNumber.negate()
+        raiseCurrentNumber()
     }
 
     //"Clear" operation
-    public void reset() {
-        mAmount = null;
-        mCurrentNumber = BigDecimal.ZERO;
-        mDigits = 0;
-        mFraction = 0;
-        mHasFraction = false;
-        mStartInput = true;
-        mHistory = new StringBuilder();
-        mOperation = "";
-        raiseCurrentNumber();
-        raiseHistory();
+    fun reset() {
+        mAmount = null
+        currentNumber = BigDecimal.ZERO
+        mDigits = 0
+        mFraction = 0
+        mHasFraction = false
+        mStartInput = true
+        mHistory = StringBuilder()
+        mOperation = ""
+        raiseCurrentNumber()
+        raiseHistory()
     }
 
-    private void operation(String operation) {
+    private fun operation(operation: String) {
         if (mAmount != null) {
-            if (!calculate())
-                return;
+            if (!calculate()) return
         } else {
-            mAmount = mCurrentNumber;
+            mAmount = currentNumber
         }
-        if (!StringUtils.isEmpty(mOperation)) {
+        if (!isEmpty(mOperation)) {
             //Already pressed some operation. Just replacing it
-            mHistory.delete(mHistory.length() - 3, mHistory.length());
+            mHistory.delete(mHistory.length - 3, mHistory.length)
         } else {
             //There were no operations
-            mHistory.append(mCurrentNumber);
+            mHistory.append(currentNumber)
         }
-        mCurrentNumber = mAmount;
-        mHistory.append(" ").append(operation).append(" ");
-        mOperation = operation;
-        mStartInput = true;
-        raiseCurrentNumber();
-        raiseHistory();
+        currentNumber = mAmount!!
+        mHistory.append(" ").append(operation).append(" ")
+        mOperation = operation
+        mStartInput = true
+        raiseCurrentNumber()
+        raiseHistory()
     }
 
-    private boolean calculate() {
-        if (!StringUtils.isEmpty(mOperation)) {
-            switch (mOperation) {
-                case "+":
-                    mAmount = mAmount.add(mCurrentNumber);
-                    break;
-                case "-":
-                    mAmount = mAmount.subtract(mCurrentNumber);
-                    break;
-                case "×":
-                    mAmount = mAmount.multiply(mCurrentNumber);
-                    break;
-                case "÷":
-                    if (mCurrentNumber.compareTo(BigDecimal.ZERO) == 0) {
-                        return false;
+    private fun calculate(): Boolean {
+        if (!isEmpty(mOperation)) {
+            when (mOperation) {
+                "+" -> mAmount = mAmount!!.add(currentNumber)
+                "-" -> mAmount = mAmount!!.subtract(currentNumber)
+                "×" -> mAmount = mAmount!!.multiply(currentNumber)
+                "÷" -> {
+                    if (currentNumber == BigDecimal.ZERO) {
+                        return false
                     }
-
-                    mAmount = mAmount.divide(mCurrentNumber, MathContext.DECIMAL128);
-                    if (mAmount.scale() > mCurrency.getDigits()) {
-                        mAmount = mAmount.setScale(mCurrency.getDigits(), RoundingMode.HALF_EVEN);
+                    mAmount = mAmount!!.divide(currentNumber, MathContext.DECIMAL128)
+                    if (mAmount!!.scale() > mCurrency!!.digits) {
+                        mAmount = mAmount!!.setScale(mCurrency!!.digits, RoundingMode.HALF_EVEN)
                     }
-                    break;
+                }
             }
-            mOperation = "";
-            return true;
+            mOperation = ""
+            return true
         }
-        return false;
+        return false
     }
 
-    public BigDecimal getCurrentNumber() {
-        return mCurrentNumber;
+    private fun raiseHistory() {
+        mHistorySubject.postValue(mHistory.toString())
     }
 
-    private void raiseHistory() {
-        mHistorySubject.postValue(mHistory.toString());
+    fun history(): LiveData<String> {
+        return mHistorySubject
     }
 
-    public LiveData<String> history() {
-        return mHistorySubject;
+    val history: String
+        get() = mHistory.toString()
+
+    private fun raiseCurrentNumber() {
+        mCurrentNumberSubject.postValue(currentNumber.toString())
     }
 
-    String getHistory() {
-        return mHistory.toString();
+    fun currentNumber(): LiveData<String> {
+        return mCurrentNumberSubject
     }
-
-    private void raiseCurrentNumber() {
-        mCurrentNumberSubject.postValue(mCurrentNumber.toString());
-    }
-
-    public LiveData<String> currentNumber() {
-        return mCurrentNumberSubject;
-    }
-
 }

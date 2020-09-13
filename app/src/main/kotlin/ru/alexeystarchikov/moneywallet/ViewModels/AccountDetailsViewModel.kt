@@ -1,34 +1,24 @@
-package ru.alexeystarchikov.moneywallet.ViewModels;
+package ru.alexeystarchikov.moneywallet.ViewModels
 
-import javax.inject.Inject;
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import javax.inject.Inject
 
-import androidx.lifecycle.LifecycleOwner;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
+class AccountDetailsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
+    private val mFilterLiveData = MutableLiveData<TransactionFilterModeEnum>()
+    private val mLifecycleOwner: LifecycleOwner? = null
+    private val mAccount: Account? = null
+    private val mTitleData = MutableLiveData<String>()
+    private val mBalanceTextData = MutableLiveData<String>()
 
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.models.Account;
-import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum;
-
-public class AccountDetailsViewModel extends ViewModel {
-
-    @Inject
-    AccountDetailsViewModel(MoneyWalletDatabase database) {
-        mDatabase = database;
-        mFilterLiveData.setValue(TransactionFilterModeEnum.None);
-    }
-
-    private MutableLiveData<TransactionFilterModeEnum> mFilterLiveData = new MutableLiveData<>();
-    private MoneyWalletDatabase mDatabase;
-    private LifecycleOwner mLifecycleOwner;
-    private Account mAccount;
-    private MutableLiveData<String> mTitleData = new MutableLiveData<>();
-    private MutableLiveData<String> mBalanceTexteData = new MutableLiveData<>();
-
-    public void setAccountId(int accountId) {
-        LiveData<Account> accountLive = mDatabase.getAccountDao().getLive(accountId);
-//        Transformations.switchMap(accountLive, account -> {
+    fun setAccountId(accountId: Int) {
+        val accountLive = mDatabase.accountDao.getLive(accountId)
+        //        Transformations.switchMap(accountLive, account -> {
 //            mAccount = account;
 //            mTitleData.postValue(mAccount.getName());
 //                    if (mAccount.getType() == AccountType.BankAccount ||
@@ -43,12 +33,15 @@ public class AccountDetailsViewModel extends ViewModel {
 //        });
     }
 
-    public void setFilter(TransactionFilterModeEnum value) {
-        mFilterLiveData.postValue(value);
+    fun setFilter(value: TransactionFilterModeEnum) {
+        mFilterLiveData.postValue(value)
     }
 
-    public LiveData<TransactionFilterModeEnum> filter() {
-        return mFilterLiveData;
+    fun filter(): LiveData<TransactionFilterModeEnum> {
+        return mFilterLiveData
     }
 
+    init {
+        mFilterLiveData.value = TransactionFilterModeEnum.None
+    }
 }

@@ -206,6 +206,8 @@ public class AmountDialogFragment extends DialogFragment implements DialogInterf
     TextView mHistoryTextView;
     @BindView(R.id.dialog_calculator_separator)
     Button mSeparatorButton;
+    @BindView(R.id.dialog_calculator_change_sign)
+    Button changeSignButton;
 
     @OnClick({R.id.dialog_calculator_digit0, R.id.dialog_calculator_digit1,
             R.id.dialog_calculator_digit2, R.id.dialog_calculator_digit3,
@@ -289,6 +291,7 @@ public class AmountDialogFragment extends DialogFragment implements DialogInterf
 
         if (!mInitialized) {
             mViewModel.setup(amount, mCurrency, mIsNegative, mSignUsage);
+            changeSignButton.setEnabled(mViewModel.getCanChangeSign());
             mInitialized = true;
         }
     }
