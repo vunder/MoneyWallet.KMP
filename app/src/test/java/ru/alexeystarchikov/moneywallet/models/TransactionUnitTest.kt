@@ -1,80 +1,66 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.Assert
+import org.junit.Test
+import java.math.BigDecimal
 
-import java.math.BigDecimal;
-
-public class TransactionUnitTest {
-
+class TransactionUnitTest {
     @Test
-    public void equals_true() {
-        Transaction one = new Transaction();
-        one.setId(1);
-        one.setCategoryId(111);
-        one.setAmount(BigDecimal.valueOf(33.21));
-        Transaction other = new Transaction();
-        other.setId(1);
-        other.setCategoryId(111);
-        other.setAmount(BigDecimal.valueOf(33.21));
-
-        Assert.assertEquals(one, other);
-        Assert.assertEquals(other, one);
-
-        one.setMemo("");
-        other.setMemo("");
-        Assert.assertEquals(one, other);
-        Assert.assertEquals(other, one);
+    fun equals_true() {
+        val one = Transaction()
+        one.id = 1
+        one.categoryId = 111
+        one.amount = BigDecimal.valueOf(33.21)
+        val other = Transaction()
+        other.id = 1
+        other.categoryId = 111
+        other.amount = BigDecimal.valueOf(33.21)
+        Assert.assertEquals(one, other)
+        Assert.assertEquals(other, one)
+        one.memo = ""
+        other.memo = ""
+        Assert.assertEquals(one, other)
+        Assert.assertEquals(other, one)
     }
 
     @Test
-    public void equals_false() {
-        Transaction one = new Transaction();
-        one.setAmount(BigDecimal.valueOf(33.21));
-        Transaction other = new Transaction();
-        other.setAmount(BigDecimal.valueOf(33.21));
-
-        one.setCategoryId(111);
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setCategoryId(null);
-        one.setReceiverId(1);
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setReceiverId(null);
-        one.setProjectId(1);
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setProjectId(null);
-        one.setNumber("1");
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setNumber(null);
-        one.setMemo("1");
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setMemo("1");
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setMemo("");
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setMemo(null);
-        one.setContact("1");
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
-
-        one.setContact(null);
-        one.setOtherTransactionId(1);
-        Assert.assertNotEquals(one, other);
-        Assert.assertNotEquals(other, one);
+    fun equals_false() {
+        val one = Transaction()
+        one.amount = BigDecimal.valueOf(33.21)
+        val other = Transaction()
+        other.amount = BigDecimal.valueOf(33.21)
+        one.categoryId = 111
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.categoryId = null
+        one.receiverId = 1
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.receiverId = null
+        one.projectId = 1
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.projectId = null
+        one.number = "1"
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.number = null
+        one.memo = "1"
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.memo = "1"
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.memo = ""
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.memo = null
+        one.contact = "1"
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
+        one.contact = null
+        one.otherTransactionId = 1
+        Assert.assertNotEquals(one, other)
+        Assert.assertNotEquals(other, one)
     }
-
 }

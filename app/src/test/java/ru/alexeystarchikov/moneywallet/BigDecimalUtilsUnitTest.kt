@@ -1,60 +1,58 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet
 
-import org.junit.Test;
+import org.junit.Assert
+import org.junit.Test
+import ru.alexeystarchikov.moneywallet.BigDecimalUtils.valueChanged
+import java.math.BigDecimal
 
-import java.math.BigDecimal;
-
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
-public class BigDecimalUtilsUnitTest {
+class BigDecimalUtilsUnitTest {
     @Test
-    public void valueChanged_null_null() {
-        assertFalse(BigDecimalUtils.valueChanged(null, null));
+    fun valueChanged_null_null() {
+        Assert.assertFalse(valueChanged(null, null))
     }
 
     @Test
-    public void valueChanged_null_empty() {
-        assertTrue(BigDecimalUtils.valueChanged(null, BigDecimal.ZERO));
+    fun valueChanged_null_empty() {
+        Assert.assertTrue(valueChanged(null, BigDecimal.ZERO))
     }
 
     @Test
-    public void valueChanged_empty_null() {
-        assertTrue(BigDecimalUtils.valueChanged(BigDecimal.ZERO, null));
+    fun valueChanged_empty_null() {
+        Assert.assertTrue(valueChanged(BigDecimal.ZERO, null))
     }
 
     @Test
-    public void valueChanged_0_0() {
-        assertFalse(BigDecimalUtils.valueChanged(BigDecimal.ZERO, BigDecimal.ZERO));
+    fun valueChanged_0_0() {
+        Assert.assertFalse(valueChanged(BigDecimal.ZERO, BigDecimal.ZERO))
     }
 
     @Test
-    public void valueChanged_null_0() {
-        assertTrue(BigDecimalUtils.valueChanged(null, BigDecimal.valueOf(3)));
+    fun valueChanged_null_0() {
+        Assert.assertTrue(valueChanged(null, BigDecimal.valueOf(3)))
     }
 
     @Test
-    public void valueChanged_0_3() {
-        assertTrue(BigDecimalUtils.valueChanged(BigDecimal.ZERO, BigDecimal.valueOf(3)));
+    fun valueChanged_0_3() {
+        Assert.assertTrue(valueChanged(BigDecimal.ZERO, BigDecimal.valueOf(3)))
     }
 
     @Test
-    public void valueChanged_3_null() {
-        assertTrue(BigDecimalUtils.valueChanged(BigDecimal.valueOf(3), null));
+    fun valueChanged_3_null() {
+        Assert.assertTrue(valueChanged(BigDecimal.valueOf(3), null))
     }
 
     @Test
-    public void valueChanged_3_0() {
-        assertTrue(BigDecimalUtils.valueChanged(BigDecimal.valueOf(3), BigDecimal.ZERO));
+    fun valueChanged_3_0() {
+        Assert.assertTrue(valueChanged(BigDecimal.valueOf(3), BigDecimal.ZERO))
     }
 
     @Test
-    public void valueChanged_4_4() {
-        assertFalse(BigDecimalUtils.valueChanged(BigDecimal.valueOf(3), BigDecimal.valueOf(3)));
+    fun valueChanged_4_4() {
+        Assert.assertFalse(valueChanged(BigDecimal.valueOf(3), BigDecimal.valueOf(3)))
     }
 
     @Test
-    public void valueChanged_1_434() {
-        assertTrue(BigDecimalUtils.valueChanged(BigDecimal.ONE, BigDecimal.valueOf(434)));
+    fun valueChanged_1_434() {
+        Assert.assertTrue(valueChanged(BigDecimal.ONE, BigDecimal.valueOf(434)))
     }
 }

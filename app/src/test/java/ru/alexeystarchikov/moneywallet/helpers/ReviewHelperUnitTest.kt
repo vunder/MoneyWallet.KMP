@@ -1,42 +1,37 @@
-package ru.alexeystarchikov.moneywallet.helpers;
+package ru.alexeystarchikov.moneywallet.helpers
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.Assert
+import org.junit.Before
+import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.*
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Locale;
-
-import static org.junit.Assert.assertEquals;
-
-public class ReviewHelperUnitTest {
-
-    private Locale mLocale;
+class ReviewHelperUnitTest {
+    private var mLocale: Locale? = null
 
     @Before
-    public void setup() {
-        mLocale = new Locale("ru", "ru");
+    fun setup() {
+        mLocale = Locale("ru", "ru")
     }
 
     @Test
-    public void rangeWeeklyBudget() {
-        Calendar calendar = Calendar.getInstance(mLocale);
-        calendar.set(2018, 2, 11);
-        ReviewHelper helper = new ReviewHelper(mLocale, calendar.getTime());
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong week start", "05/03/2018", sdf.format(helper.getWeekStart()));
-        assertEquals("Wrong week end", "12/03/2018", sdf.format(helper.getWeekEnd()));
+    fun rangeWeeklyBudget() {
+        val calendar = Calendar.getInstance(mLocale!!)
+        calendar[2018, 2] = 11
+        val helper = ReviewHelper(mLocale, calendar.time)
+        val sdf = SimpleDateFormat("dd/MM/yyyy")
+        Assert.assertEquals("Wrong week start", "05/03/2018", sdf.format(helper.weekStart))
+        Assert.assertEquals("Wrong week end", "12/03/2018", sdf.format(helper.weekEnd))
     }
 
     @Test
-    public void rangeWeeklyBudget_en_US() {
-        mLocale = new Locale("en", "us");
-        Calendar calendar = Calendar.getInstance(mLocale);
-        calendar.set(2019, 1, 21);
-        ReviewHelper helper = new ReviewHelper(mLocale, calendar.getTime());
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        assertEquals("Wrong week start", "17/02/2019", sdf.format(helper.getWeekStart()));
-        assertEquals("Wrong week end", "24/02/2019", sdf.format(helper.getWeekEnd()));
+    fun rangeWeeklyBudget_en_US() {
+        mLocale = Locale("en", "us")
+        val calendar = Calendar.getInstance(mLocale!!)
+        calendar[2019, 1] = 21
+        val helper = ReviewHelper(mLocale, calendar.time)
+        val sdf = SimpleDateFormat("dd/MM/yyyy")
+        Assert.assertEquals("Wrong week start", "17/02/2019", sdf.format(helper.weekStart))
+        Assert.assertEquals("Wrong week end", "24/02/2019", sdf.format(helper.weekEnd))
     }
-
 }

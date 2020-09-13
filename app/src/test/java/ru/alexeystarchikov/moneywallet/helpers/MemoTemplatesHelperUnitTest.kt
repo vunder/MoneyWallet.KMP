@@ -1,51 +1,45 @@
-package ru.alexeystarchikov.moneywallet.helpers;
+package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context;
+import android.content.Context
+import org.junit.Assert
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.Mock
+import org.mockito.Mockito
+import org.mockito.MockitoAnnotations
+import org.mockito.junit.MockitoJUnitRunner
+import ru.alexeystarchikov.moneywallet.R
+import java.text.SimpleDateFormat
+import java.util.*
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-
-import ru.alexeystarchikov.moneywallet.R;
-
-import static junit.framework.Assert.assertEquals;
-import static org.mockito.Mockito.when;
-
-
-@RunWith(MockitoJUnitRunner.class)
-public class MemoTemplatesHelperUnitTest {
+@RunWith(MockitoJUnitRunner::class)
+class MemoTemplatesHelperUnitTest {
+    @Mock
+    var mMockContext: Context? = null
+    var mCalendar: Calendar? = null
+    var mDate: Date? = null
 
     @Mock
-    Context mMockContext;
-    Calendar mCalendar;
-    Date mDate;
-    @Mock
-    SimpleDateFormat sdf;
+    var sdf: SimpleDateFormat? = null
 
     @Before
-    public void SetUp() {
-        MockitoAnnotations.initMocks(this);
-        Calendar mCalendar = Calendar.getInstance();
-        mCalendar.set(2017, 9, 13, 20, 39, 17);
-        mDate = mCalendar.getTime();
+    fun setup() {
+        MockitoAnnotations.initMocks(this)
+        val mCalendar = Calendar.getInstance()
+        mCalendar[2017, 9, 13, 20, 39] = 17
+        mDate = mCalendar.time
     }
 
     @Test
-    public void replaceTemplate_day() {
-        when(mMockContext.getString(R.string.template_day))
-                .thenReturn("day");
-        assertEquals("some 13 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {DAY} value", mDate));
+    fun replaceTemplate_day() {
+        Mockito.`when`(mMockContext!!.getString(R.string.template_day))
+                .thenReturn("day")
+        Assert.assertEquals("some 13 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {DAY} value", mDate))
     }
 
     @Test
-    public void replaceTemplate_month() {
+    fun replaceTemplate_month() {
 //        when(mMockContext.getString(R.string.template_month))
 //                .thenReturn("month");
 //        when(sdf.format(any(Date.class), any(StringBuffer.class), any(FieldPosition.class)))
@@ -56,20 +50,19 @@ public class MemoTemplatesHelperUnitTest {
     }
 
     @Test
-    public void replaceTemplate_year() {
-        when(mMockContext.getString(R.string.template_year))
-                .thenReturn("Y");
-        assertEquals("some 2017 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {YEAR} value", mDate));
-        assertEquals("some 2017 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {y} value", mDate));
+    fun replaceTemplate_year() {
+        Mockito.`when`(mMockContext!!.getString(R.string.template_year))
+                .thenReturn("Y")
+        Assert.assertEquals("some 2017 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {YEAR} value", mDate))
+        Assert.assertEquals("some 2017 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {y} value", mDate))
     }
 
     @Test
-    public void replaceTemplate_date() {
-
+    fun replaceTemplate_date() {
     }
 
     @Test
-    public void replaceTemplate_time() {
+    fun replaceTemplate_time() {
 //        when(mMockContext.getString(R.string.template_time))
 //                .thenReturn("TM");
 //        assertEquals("some 20:39 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {TIME} value", mDate));
@@ -77,8 +70,6 @@ public class MemoTemplatesHelperUnitTest {
     }
 
     @Test
-    public void replaceTemplate_month_year() {
-
+    fun replaceTemplate_month_year() {
     }
-
 }

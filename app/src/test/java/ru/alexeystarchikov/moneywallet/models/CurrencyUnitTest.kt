@@ -1,37 +1,33 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.Test;
-
-import java.math.BigDecimal;
-import java.text.DecimalFormatSymbols;
-
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert
+import org.junit.Test
+import java.math.BigDecimal
+import java.text.DecimalFormatSymbols
 
 /**
  * Example local unit test, which will execute on the development machine (host).
  *
- * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
+ * @see [Testing documentation](http://d.android.com/tools/testing)
  */
-public class CurrencyUnitTest {
-
+class CurrencyUnitTest {
     @Test
-    public void amountToText_Prefix_isCorrect() throws Exception {
-        Currency currency = new Currency("", "$", 2, "USD", true, true);
-        BigDecimal amount = BigDecimal.valueOf(450.24);
-        char decimalChar = DecimalFormatSymbols.getInstance().getDecimalSeparator();
-        assertEquals("Default convertion", "$450"+ decimalChar +"24", currency.amountToText(amount));
-        assertEquals("With suffix", "$450"+ decimalChar +"24", currency.amountToText(amount, true));
-        assertEquals("Without suffix", "450"+ decimalChar +"24", currency.amountToText(amount, false));
+    fun amountToText_Prefix_isCorrect() {
+        val currency = Currency("", "$", 2, "USD", prefix = true, main = true)
+        val amount = BigDecimal.valueOf(450.24)
+        val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
+        Assert.assertEquals("Default convertion", "$450" + decimalChar + "24", currency.amountToText(amount))
+        Assert.assertEquals("With suffix", "$450" + decimalChar + "24", currency.amountToText(amount, true))
+        Assert.assertEquals("Without suffix", "450" + decimalChar + "24", currency.amountToText(amount, false))
     }
 
     @Test
-    public void amountToText_Suffix_isCorrect() throws Exception {
-        Currency currency = new Currency("", "$", 2, "USD", false, true);
-        BigDecimal amount = BigDecimal.valueOf(450.24);
-        char decimalChar = DecimalFormatSymbols.getInstance().getDecimalSeparator();
-        assertEquals("Default convertion", "450" + decimalChar + "24$", currency.amountToText(amount));
-        assertEquals("With suffix", "450" + decimalChar + "24$", currency.amountToText(amount, true));
-        assertEquals("Without suffix", "450" + decimalChar + "24", currency.amountToText(amount, false));
+    fun amountToText_Suffix_isCorrect() {
+        val currency = Currency("", "$", 2, "USD", prefix = false, main = true)
+        val amount = BigDecimal.valueOf(450.24)
+        val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
+        Assert.assertEquals("Default convertion", "450" + decimalChar + "24$", currency.amountToText(amount))
+        Assert.assertEquals("With suffix", "450" + decimalChar + "24$", currency.amountToText(amount, true))
+        Assert.assertEquals("Without suffix", "450" + decimalChar + "24", currency.amountToText(amount, false))
     }
-
 }

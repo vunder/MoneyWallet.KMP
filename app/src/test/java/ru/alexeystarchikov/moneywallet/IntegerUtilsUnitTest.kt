@@ -1,58 +1,57 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet
 
-import org.junit.Test;
+import org.junit.Assert
+import org.junit.Test
+import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
-public class IntegerUtilsUnitTest {
+class IntegerUtilsUnitTest {
     @Test
-    public void valueChanged_null_null() {
-        assertFalse(IntegerUtils.valueChanged(null, null));
+    fun valueChanged_null_null() {
+        Assert.assertFalse(valueChanged(null, null))
     }
 
     @Test
-    public void valueChanged_null_empty() {
-        assertTrue(IntegerUtils.valueChanged(null, 0));
+    fun valueChanged_null_empty() {
+        Assert.assertTrue(valueChanged(null, 0))
     }
 
     @Test
-    public void valueChanged_empty_null() {
-        assertTrue(IntegerUtils.valueChanged(0, null));
+    fun valueChanged_empty_null() {
+        Assert.assertTrue(valueChanged(0, null))
     }
 
     @Test
-    public void valueChanged_0_0() {
-        assertFalse(IntegerUtils.valueChanged(0, 0));
+    fun valueChanged_0_0() {
+        Assert.assertFalse(valueChanged(0, 0))
     }
 
     @Test
-    public void valueChanged_null_0() {
-        assertTrue(IntegerUtils.valueChanged(null, 3));
+    fun valueChanged_null_0() {
+        Assert.assertTrue(valueChanged(null, 3))
     }
 
     @Test
-    public void valueChanged_0_3() {
-        assertTrue(IntegerUtils.valueChanged(0, 3));
+    fun valueChanged_0_3() {
+        Assert.assertTrue(valueChanged(0, 3))
     }
 
     @Test
-    public void valueChanged_3_null() {
-        assertTrue(IntegerUtils.valueChanged(3, null));
+    fun valueChanged_3_null() {
+        Assert.assertTrue(valueChanged(3, null))
     }
 
     @Test
-    public void valueChanged_3_0() {
-        assertTrue(IntegerUtils.valueChanged(3, 0));
+    fun valueChanged_3_0() {
+        Assert.assertTrue(valueChanged(3, 0))
     }
 
     @Test
-    public void valueChanged_4_4() {
-        assertFalse(IntegerUtils.valueChanged(3, 3));
+    fun valueChanged_4_4() {
+        Assert.assertFalse(valueChanged(3, 3))
     }
 
     @Test
-    public void valueChanged_1_434() {
-        assertTrue(IntegerUtils.valueChanged(1, 434));
+    fun valueChanged_1_434() {
+        Assert.assertTrue(valueChanged(1, 434))
     }
 }
