@@ -98,7 +98,7 @@ abstract class TransactionDao {
         } else if (filterMode == TransactionFilterModeEnum.Expenses) {
             conditionsBuilder.append(" AND (`Transaction`.Amount<=0)")
         }
-        if (!filterValue.isNullOrBlank()) {
+        if (filterValue.isNotBlank()) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
