@@ -121,17 +121,17 @@ class BudgetDetailsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.period().observe(viewLifecycleOwner, { text: String? -> mPeriodTextView.text = text })
-        viewModel.limit().observe(viewLifecycleOwner, { text: String? -> mLimitTextView.text = text })
-        viewModel.spendHeader().observe(viewLifecycleOwner, { text: String? -> mSpendHeaderTextView.text = text })
-        viewModel.spend().observe(viewLifecycleOwner, { text: String? -> mSpendTextView.text = text })
-        viewModel.leftHeader().observe(viewLifecycleOwner, { text: String? -> mLeftHeaderTextView.text = text })
-        viewModel.left().observe(viewLifecycleOwner, { text: String? -> mLeftTextView.text = text })
+        viewModel.period().observe(viewLifecycleOwner, { text: String -> mPeriodTextView.text = text })
+        viewModel.limit().observe(viewLifecycleOwner, { text: String -> mLimitTextView.text = text })
+        viewModel.spendHeader().observe(viewLifecycleOwner, { text: String -> mSpendHeaderTextView.text = text })
+        viewModel.spend().observe(viewLifecycleOwner, { text: String -> mSpendTextView.text = text })
+        viewModel.leftHeader().observe(viewLifecycleOwner, { text: String -> mLeftHeaderTextView.text = text })
+        viewModel.left().observe(viewLifecycleOwner, { text: String -> mLeftTextView.text = text })
         viewModel.progress().observe(viewLifecycleOwner, { x: Double ->
             mProgressProgressBar.progress = x.toInt()
             mPercentTextView.text = String.format(Locale.getDefault(), "%.2f%%", x)
         })
-        viewModel.transactions().observe(viewLifecycleOwner, { factory: DataSource.Factory<Int?, Transaction?>? ->
+        viewModel.transactions().observe(viewLifecycleOwner, { factory: DataSource.Factory<Int, Transaction> ->
             adapter?.mTransactionsList?.removeObservers(viewLifecycleOwner)
             adapter = TransactionAdapter(
                     activity,
