@@ -110,7 +110,7 @@ public class BudgetListFragment extends Fragment {
 
             switch (actionItem.getId()) {
                 case R.id.add_budget:
-                    Intent budgetIntent = BudgetActivity.newIntent(getContext(), 0);
+                    Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), 0);
                     startActivity(budgetIntent);
                     break;
                 case R.id.add_transaction:
@@ -163,7 +163,7 @@ public class BudgetListFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_budgets_add) {
-            Intent budgetIntent = BudgetActivity.newIntent(getContext(), 0);
+            Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), 0);
             startActivity(budgetIntent);
             return true;
         }
@@ -185,7 +185,7 @@ public class BudgetListFragment extends Fragment {
         Budget budget = mAdapter.mBudgets.get(position);
         switch (item.getItemId()) {
             case R.id.budget_item_menu_edit:
-                Intent budgetIntent = BudgetActivity.newIntent(getContext(), budget.getId());
+                Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), budget.getId());
                 startActivity(budgetIntent);
                 return true;
             case R.id.budget_item_menu_delete:
@@ -268,7 +268,7 @@ public class BudgetListFragment extends Fragment {
 
         @Override
         public void onClick(View view) {
-            Intent intent = BudgetDetailsActivity.newIntent(getContext(), mBudget.getId());
+            Intent intent = BudgetDetailsActivity.Companion.newIntent(getContext(), mBudget.getId());
             startActivity(intent);
         }
 

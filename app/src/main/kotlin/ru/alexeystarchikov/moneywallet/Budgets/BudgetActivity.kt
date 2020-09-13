@@ -1,28 +1,22 @@
-package ru.alexeystarchikov.moneywallet.Budgets;
+package ru.alexeystarchikov.moneywallet.Budgets
 
-import android.content.Context;
-import android.content.Intent;
+import android.content.Context
+import android.content.Intent
+import androidx.fragment.app.Fragment
+import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 
-import androidx.fragment.app.Fragment;
-
-import ru.alexeystarchikov.moneywallet.SingleFragmentActivity;
-
-public class BudgetActivity extends SingleFragmentActivity {
-
-    private static final String EXTRA_BUDGET_ID = BudgetActivity.class.getName() + "BUDGET_ID";
-
-    public static Intent newIntent(Context packageContext, int budgetId) {
-        Intent intent = new Intent(packageContext, BudgetActivity.class);
-        intent.putExtra(EXTRA_BUDGET_ID, budgetId);
-        return  intent;
+class BudgetActivity : SingleFragmentActivity() {
+    override fun createFragment(): Fragment {
+        val budgetId = if (intent != null && intent.extras != null) intent.extras!!.getInt(EXTRA_BUDGET_ID) else 0
+        return BudgetFragment.newInstance(budgetId)
     }
 
-    @Override
-    protected Fragment createFragment() {
-        int budgetId = getIntent() != null && getIntent().getExtras() != null ?
-                getIntent().getExtras().getInt(EXTRA_BUDGET_ID) :
-                0;
-        return BudgetFragment.newInstance(budgetId);
+    companion object {
+        private val EXTRA_BUDGET_ID = BudgetActivity::class.java.name + "BUDGET_ID"
+        fun newIntent(packageContext: Context?, budgetId: Int): Intent {
+            val intent = Intent(packageContext, BudgetActivity::class.java)
+            intent.putExtra(EXTRA_BUDGET_ID, budgetId)
+            return intent
+        }
     }
-
 }

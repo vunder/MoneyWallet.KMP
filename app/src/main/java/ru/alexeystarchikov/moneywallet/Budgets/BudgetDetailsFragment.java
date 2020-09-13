@@ -126,7 +126,7 @@ public class BudgetDetailsFragment extends Fragment {
             });
             RxView.clickEvents(mEditButton)
                     .doOnNext(o -> {
-                        Intent budgetIntent = BudgetActivity.newIntent(getContext(), getArguments().getInt(ARG_BUDGET_ID));
+                        Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), getArguments().getInt(ARG_BUDGET_ID));
                         startActivity(budgetIntent);
                     })
                     .subscribe();
