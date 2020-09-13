@@ -272,11 +272,9 @@ public class AmountDialogFragment extends DialogFragment implements DialogInterf
             amount = BigDecimal.ZERO;
         mSignUsage = NegativeSignUsage.values()[bundle.getInt(ARG_SIGN_USAGE, 0)];
         mIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, amount.compareTo(BigDecimal.ZERO) < 0);
-        if (mIsNegative) {
-            amount = amount.abs().negate();
-        } else {
-            amount = amount.abs();
-        }
+        amount = mIsNegative
+                ? amount.abs().negate()
+                : amount.abs();
 
         String d = new String(new char[]{getDecimalSeparator()});
         mSeparatorButton.setText(d);
