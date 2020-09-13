@@ -1,336 +1,288 @@
-package ru.alexeystarchikov.moneywallet.Budgets;
+package ru.alexeystarchikov.moneywallet.Budgets
 
-import android.content.Context;
-import android.content.Intent;
-import android.os.Bundle;
+import android.content.Context
+import android.content.DialogInterface
+import android.os.Bundle
+import android.util.Log
+import android.view.*
+import android.view.ContextMenu.ContextMenuInfo
+import android.view.View.OnCreateContextMenuListener
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.activity.result.ActivityResult
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.leinardi.android.speeddial.SpeedDialActionItem
+import com.leinardi.android.speeddial.SpeedDialView
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
+import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+import java.math.MathContext
+import java.text.SimpleDateFormat
+import java.util.*
+import javax.inject.Inject
+import kotlin.math.min
 
-import androidx.annotation.NonNull;
-
-import android.util.Log;
-import android.view.ContextMenu;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ProgressBar;
-import android.widget.TextView;
-
-import com.leinardi.android.speeddial.SpeedDialView;
-
-import java.math.BigDecimal;
-import java.math.MathContext;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
-import javax.inject.Inject;
-
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
-import androidx.preference.PreferenceManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper;
-import ru.alexeystarchikov.moneywallet.models.Budget;
-import ru.alexeystarchikov.moneywallet.models.BudgetType;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.TransactionActivity;
-import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper;
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
-public class BudgetListFragment extends Fragment {
-
-    private static final String TAG = BudgetListFragment.class.getName();
-
+class BudgetListFragment : Fragment() {
     @Inject
-    MoneyWalletDatabase mDatabase;
+    lateinit var mDatabase: MoneyWalletDatabase
 
-    private RecyclerView mBudgetRecyclerView;
-    private BudgetListFragment.BudgetAdapter mAdapter;
-    private ScannerHelper.ScanQRCodeLifecycleObserver observer;
+    private var mBudgetRecyclerView: RecyclerView? = null
+    private var mAdapter: BudgetAdapter? = null
+    private var observer: ScanQRCodeLifecycleObserver? = null
 
-    public BudgetListFragment() {
-        // Required empty public constructor
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (activity?.application as App).appComponent.inject(this)
+        observer = ScanQRCodeLifecycleObserver(
+                requireActivity().activityResultRegistry
+        ) { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) }
+        lifecycle.addObserver(observer!!)
     }
 
-    public static BudgetListFragment newInstance() {
-        BudgetListFragment fragment = new BudgetListFragment();
-        Bundle args = new Bundle();
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            observer = new ScannerHelper.ScanQRCodeLifecycleObserver(
-                    getActivity().getActivityResultRegistry(),
-                    result -> ScannerHelper.processScanResult(getActivity(), result.getResultCode(), result.getData())
-            );
-            getLifecycle().addObserver(observer);
-        }
-    }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        setHasOptionsMenu(true);
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_budget_list, container, false);
-        mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view);
-        mBudgetRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-
-        mAdapter = new BudgetListFragment.BudgetAdapter(getContext(), null);
-        mBudgetRecyclerView.setAdapter(mAdapter);
-
-        SpeedDialView speedDialView = view.findViewById(R.id.button_add);
-        speedDialView.inflate(R.menu.menu_budgets_add_action);
-        speedDialView.setOnActionSelectedListener(actionItem -> {
-            if (!mDatabase.getAccountDao().hasItems() && (actionItem.getId() != R.id.add_budget) && getContext() != null) {
-                new AlertDialog.Builder(getContext())
+        val view = inflater.inflate(R.layout.fragment_budget_list, container, false)
+        mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view)
+        mBudgetRecyclerView?.layoutManager = LinearLayoutManager(context)
+        mAdapter = BudgetAdapter(context, null)
+        mBudgetRecyclerView?.adapter = mAdapter
+        val speedDialView: SpeedDialView = view.findViewById(R.id.button_add)
+        speedDialView.inflate(R.menu.menu_budgets_add_action)
+        speedDialView.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+            if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_budget && context != null) {
+                AlertDialog.Builder(requireContext())
                         .setTitle(R.string.transaction_create_title)
                         .setMessage(R.string.transaction_cannot_create_without_accounts)
                         .setPositiveButton(R.string.dialog_ok, null)
-                        .show();
-                return false;
+                        .show()
+                return@setOnActionSelectedListener false
             }
-
-            switch (actionItem.getId()) {
-                case R.id.add_budget:
-                    Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), 0);
-                    startActivity(budgetIntent);
-                    break;
-                case R.id.add_transaction:
-                    Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext());
-                    startActivity(transactionIntent);
-                    break;
-                case R.id.add_scheduled_transaction:
-                    Intent scheduledTransactionIntent = TransactionActivity.Companion.newScheduledIntent(getContext(), 0);
-                    startActivity(scheduledTransactionIntent);
-                    break;
-                case R.id.scan_qrcode:
-                    observer.scan();
-                    break;
+            when (actionItem.id) {
+                R.id.add_budget -> {
+                    val budgetIntent = BudgetActivity.newIntent(context, 0)
+                    startActivity(budgetIntent)
+                }
+                R.id.add_transaction -> {
+                    val transactionIntent = newIntent(context)
+                    startActivity(transactionIntent)
+                }
+                R.id.add_scheduled_transaction -> {
+                    val scheduledTransactionIntent = newScheduledIntent(context, 0)
+                    startActivity(scheduledTransactionIntent)
+                }
+                R.id.scan_qrcode -> observer!!.scan()
             }
-            return false;
-        });
-
-        return view;
+            false
+        }
+        return view
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        mDatabase.getBudgetDao().getAllObservable().observe(getViewLifecycleOwner(), budgets -> {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        mDatabase.budgetDao.allObservable.observe(viewLifecycleOwner, { budgets: List<Budget>? ->
             if (budgets != null) {
-                for (Budget budget : budgets) {
-                    BudgetTypeHelper budgetTypeHelper = new BudgetTypeHelper(
-                            budget.getType(),
-                            budget.getStartDate(),
-                            budget.getEndDate()
-                    );
-                    Date date = budget.getLastUpdate();
-                    if (date != null && date.compareTo(budgetTypeHelper.getDateStart()) < 0) {
-                        budget.setBalance(BudgetBalanceHelper.getBudgetBalance(budget, mDatabase));
-                        budget.setLastUpdate(Calendar.getInstance(Locale.getDefault()).getTime());
-                        mDatabase.getBudgetDao().update(budget);
-                        return;
+                for (budget in budgets) {
+                    val budgetTypeHelper = BudgetTypeHelper(
+                            budget.type,
+                            budget.startDate,
+                            budget.endDate
+                    )
+                    val date = budget.lastUpdate
+                    if (date != null && date < budgetTypeHelper.dateStart) {
+                        budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
+                        budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
+                        mDatabase.budgetDao.update(budget)
+                        return@observe
                     }
                 }
-                mAdapter.setData(budgets);
+                mAdapter?.setData(budgets)
             }
-        });
+        })
     }
 
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_budgets, menu);
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.menu_budgets, menu)
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.menu_budgets_add) {
-            Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), 0);
-            startActivity(budgetIntent);
-            return true;
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menu_budgets_add) {
+            val budgetIntent = BudgetActivity.newIntent(context, 0)
+            startActivity(budgetIntent)
+            return true
         }
-        return super.onOptionsItemSelected(item);
+        return super.onOptionsItemSelected(item)
     }
 
-    @Override
-    public boolean onContextItemSelected(@NonNull MenuItem item) {
-        int position;
-        try {
-            position = mAdapter.getPosition();
-        } catch (Exception e) {
-            Log.d(TAG, e.getLocalizedMessage(), e);
-            return super.onContextItemSelected(item);
-        }
-        if (position < 0 || position >= mAdapter.mBudgets.size())
-            return super.onContextItemSelected(item);
+    override fun onContextItemSelected(item: MenuItem): Boolean {
+        if (mAdapter == null)
+            return super.onContextItemSelected(item)
 
-        Budget budget = mAdapter.mBudgets.get(position);
-        switch (item.getItemId()) {
-            case R.id.budget_item_menu_edit:
-                Intent budgetIntent = BudgetActivity.Companion.newIntent(getContext(), budget.getId());
-                startActivity(budgetIntent);
-                return true;
-            case R.id.budget_item_menu_delete:
-                if (getContext() != null) {
-                    new AlertDialog.Builder(getContext())
+        val position: Int
+        position = try {
+            mAdapter!!.position
+        } catch (e: Exception) {
+            Log.d(TAG, e.localizedMessage, e)
+            return super.onContextItemSelected(item)
+        }
+        if (position < 0 || position >= mAdapter!!.mBudgets!!.size) return super.onContextItemSelected(item)
+        val budget = mAdapter!!.mBudgets!![position]
+        when (item.itemId) {
+            R.id.budget_item_menu_edit -> {
+                val budgetIntent = BudgetActivity.newIntent(context, budget.id)
+                startActivity(budgetIntent)
+                return true
+            }
+            R.id.budget_item_menu_delete -> {
+                if (context != null) {
+                    AlertDialog.Builder(requireContext())
                             .setTitle(R.string.budget_delete_title)
-                            .setMessage(getString(R.string.budget_delete_message, budget.getName()))
+                            .setMessage(getString(R.string.budget_delete_message, budget.name))
                             .setCancelable(true)
                             .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.budget_delete_button_yes, (dialogInterface, what) -> {
-                                mDatabase.getBudgetDao().remove(budget);
-                                mAdapter.notifyItemRemoved(position);
-                            })
-                            .show();
+                            .setPositiveButton(R.string.budget_delete_button_yes) { _: DialogInterface?, _: Int ->
+                                mDatabase.budgetDao.remove(budget)
+                                mAdapter!!.notifyItemRemoved(position)
+                            }
+                            .show()
                 }
-                return true;
+                return true
+            }
         }
-        return super.onContextItemSelected(item);
+        return super.onContextItemSelected(item)
     }
 
-    private class BudgetHolder extends RecyclerView.ViewHolder
-            implements View.OnClickListener, View.OnCreateContextMenuListener {
+    private inner class BudgetHolder(inflater: LayoutInflater, parent: ViewGroup?, private val dayMonthFormat: String)
+        : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_budget, parent, false)), View.OnClickListener, OnCreateContextMenuListener {
+        private val mNameTextView: TextView
+        private val mPeriodTextView: TextView
+        private val mLimitTextView: TextView
+        private val mBalanceTextView: TextView
+        private val mPercentTextView: TextView
+        private val mProgressBar: ProgressBar
+        private var mBudget: Budget? = null
 
-        private TextView mNameTextView;
-        private TextView mPeriodTextView;
-        private TextView mLimitTextView;
-        private TextView mBalanceTextView;
-        private TextView mPercentTextView;
-        private ProgressBar mProgressBar;
-        private Budget mBudget;
-        private String dayMonthFormat;
-
-        BudgetHolder(LayoutInflater inflater, ViewGroup parent, String dateFormat) {
-            super(inflater.inflate(R.layout.list_item_budget, parent, false));
-
-            this.dayMonthFormat = dateFormat;
-
-            itemView.setOnClickListener(this);
-            mNameTextView = itemView.findViewById(R.id.budget_name);
-            mPeriodTextView = itemView.findViewById(R.id.budget_period);
-            mLimitTextView = itemView.findViewById(R.id.budget_limit);
-            mBalanceTextView = itemView.findViewById(R.id.budget_balance);
-            mProgressBar = itemView.findViewById(R.id.budget_progress);
-            mPercentTextView = itemView.findViewById(R.id.budget_percent);
-            itemView.setOnCreateContextMenuListener(this);
-        }
-
-        public void bind(Budget budget, Currency currency) {
-            mBudget = budget;
-
-            mNameTextView.setText(mBudget.getName());
-            mLimitTextView.setText(currency.amountToText(mBudget.getLimit()));
-            mBalanceTextView.setText(currency.amountToText(mBudget.getBalance()));
-            double progress = 0;
-            if (mBudget.getBalance() != null && mBudget.getLimit().compareTo(BigDecimal.ZERO) != 0) {
-                progress = mBudget.getBalance()
-                        .divide(mBudget.getLimit(), MathContext.DECIMAL128)
+        fun bind(budget: Budget, currency: Currency?) {
+            mBudget = budget
+            mNameTextView.text = mBudget!!.name
+            mLimitTextView.text = currency!!.amountToText(mBudget!!.limit)
+            mBalanceTextView.text = currency.amountToText(mBudget!!.balance)
+            var progress = 0.0
+            if (mBudget!!.balance != null && mBudget!!.limit.compareTo(BigDecimal.ZERO) != 0) {
+                progress = mBudget!!.balance!!
+                        .divide(mBudget!!.limit, MathContext.DECIMAL128)
                         .multiply(BigDecimal.valueOf(100))
                         .abs()
-                        .doubleValue();
+                        .toDouble()
             }
-            mProgressBar.setProgress((int) Math.min(progress, 100));
-            mPercentTextView.setText(String.format(Locale.getDefault(), "%.2f%%", progress));
-            BudgetTypeHelper helper = new BudgetTypeHelper(mBudget.getType(), mBudget.getStartDate(), mBudget.getEndDate());
-            SimpleDateFormat dateFormat = null;
-            if (mBudget.getType() == BudgetType.Weekly) {
-                dateFormat = new SimpleDateFormat("E", Locale.getDefault());
-            } else if (mBudget.getType() == BudgetType.Monthly) {
-                dateFormat = new SimpleDateFormat(dayMonthFormat, Locale.getDefault());
-            } else if (mBudget.getType() == BudgetType.Yearly) {
-                dateFormat = new SimpleDateFormat("MMM", Locale.getDefault());
+            mProgressBar.progress = min(progress, 100.0).toInt()
+            mPercentTextView.text = String.format(Locale.getDefault(), "%.2f%%", progress)
+            val helper = BudgetTypeHelper(mBudget!!.type, mBudget!!.startDate, mBudget!!.endDate)
+            var dateFormat: SimpleDateFormat? = null
+            when {
+                mBudget!!.type === BudgetType.Weekly -> {
+                    dateFormat = SimpleDateFormat("E", Locale.getDefault())
+                }
+                mBudget!!.type === BudgetType.Monthly -> {
+                    dateFormat = SimpleDateFormat(dayMonthFormat, Locale.getDefault())
+                }
+                mBudget!!.type === BudgetType.Yearly -> {
+                    dateFormat = SimpleDateFormat("MMM", Locale.getDefault())
+                }
             }
             if (dateFormat != null) {
-                String text = dateFormat.format(helper.getDateStart()) +
+                val text = dateFormat.format(helper.dateStart) +
                         " - " +
-                        dateFormat.format(helper.getBudgetDateEnd());
-                mPeriodTextView.setText(text);
+                        dateFormat.format(helper.budgetDateEnd)
+                mPeriodTextView.text = text
             }
         }
 
-        @Override
-        public void onClick(View view) {
-            Intent intent = BudgetDetailsActivity.Companion.newIntent(getContext(), mBudget.getId());
-            startActivity(intent);
+        override fun onClick(view: View) {
+            val intent = BudgetDetailsActivity.newIntent(context, mBudget!!.id)
+            startActivity(intent)
         }
 
-        @Override
-        public void onCreateContextMenu(ContextMenu contextMenu, View view, ContextMenu.ContextMenuInfo contextMenuInfo) {
-            if (getActivity() != null) {
-                MenuInflater inflater = getActivity().getMenuInflater();
-                inflater.inflate(R.menu.context_menu_budget_item, contextMenu);
+        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View, contextMenuInfo: ContextMenuInfo) {
+            if (activity != null) {
+                val inflater = activity!!.menuInflater
+                inflater.inflate(R.menu.context_menu_budget_item, contextMenu)
             }
+        }
+
+        init {
+            itemView.setOnClickListener(this)
+            mNameTextView = itemView.findViewById(R.id.budget_name)
+            mPeriodTextView = itemView.findViewById(R.id.budget_period)
+            mLimitTextView = itemView.findViewById(R.id.budget_limit)
+            mBalanceTextView = itemView.findViewById(R.id.budget_balance)
+            mProgressBar = itemView.findViewById(R.id.budget_progress)
+            mPercentTextView = itemView.findViewById(R.id.budget_percent)
+            itemView.setOnCreateContextMenuListener(this)
         }
     }
 
-    private class BudgetAdapter extends RecyclerView.Adapter<BudgetListFragment.BudgetHolder> {
-        private String dateFormat;
-        private List<Budget> mBudgets;
-        private Currency mCurrency;
-        private int mPosition;
+    private inner class BudgetAdapter(context: Context?, var mBudgets: List<Budget>?) : RecyclerView.Adapter<BudgetHolder>() {
+        private val dateFormat: String
+        private val mCurrency: Currency? = mDatabase.currencyDao.mainCurrency
 
-        public int getPosition() {
-            return mPosition;
+        var position = 0
+        override fun getItemCount(): Int {
+            return if (mBudgets != null) mBudgets!!.size else 0
         }
 
-        public void setPosition(int value) {
-            mPosition = value;
+        override fun onBindViewHolder(holder: BudgetHolder, position: Int) {
+            val budget = mBudgets!![position]
+            holder.bind(budget, mCurrency)
+            holder.itemView.setOnLongClickListener {
+                this.position = holder.bindingAdapterPosition
+                false
+            }
         }
 
-        BudgetAdapter(Context context, List<Budget> budgets) {
-            mBudgets = budgets;
-            mCurrency = mDatabase.getCurrencyDao().getMainCurrency();
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BudgetHolder {
+            val layoutInflater = LayoutInflater.from(context)
+            return BudgetHolder(layoutInflater, parent, dateFormat)
+        }
+
+        fun setData(budgets: List<Budget>?) {
+            mBudgets = budgets
+            notifyDataSetChanged()
+        }
+
+        init {
             if (getContext() != null) {
-                boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-                mCurrency.setPreserveDecimals(preserveDecimals);
+                val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+                mCurrency!!.setPreserveDecimals(preserveDecimals)
             }
-            dateFormat = PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context));
-        }
-
-        @Override
-        public int getItemCount() {
-            return mBudgets != null ? mBudgets.size() : 0;
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull BudgetListFragment.BudgetHolder holder, int position) {
-            Budget budget = mBudgets.get(position);
-            holder.bind(budget, mCurrency);
-            holder.itemView.setOnLongClickListener(v -> {
-                setPosition(holder.getBindingAdapterPosition());
-                return false;
-            });
-        }
-
-        @NonNull
-        @Override
-        public BudgetListFragment.BudgetHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            LayoutInflater layoutInflater = LayoutInflater.from(getContext());
-            return new BudgetListFragment.BudgetHolder(layoutInflater, parent, dateFormat);
-        }
-
-        public void setData(List<Budget> budgets) {
-            mBudgets = budgets;
-            notifyDataSetChanged();
+            dateFormat = PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
         }
     }
 
+    companion object {
+        private val TAG = BudgetListFragment::class.java.name
+        fun newInstance(): BudgetListFragment {
+            val fragment = BudgetListFragment()
+            val args = Bundle()
+            fragment.arguments = args
+            return fragment
+        }
+    }
 }
