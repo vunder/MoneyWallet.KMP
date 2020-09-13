@@ -13,7 +13,6 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -209,8 +208,8 @@ public class ShortcutEditFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         viewModel.accountText().observe(getViewLifecycleOwner(), mAccountButton::setText);
         viewModel.amountText().observe(getViewLifecycleOwner(), mAmountButton::setText);
@@ -263,7 +262,7 @@ public class ShortcutEditFragment extends Fragment {
         } else {
             negative = amount.compareTo(BigDecimal.ZERO) < 0;
         }
-        AmountDialogFragment dialog = AmountDialogFragment.newInstance(amount, viewModel.getCurrency(), negative);
+        AmountDialogFragment dialog = AmountDialogFragment.Companion.newInstance(amount, viewModel.getCurrency(), negative);
         dialog.setAmountDialogListener(viewModel::setAmount);
         dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
     }

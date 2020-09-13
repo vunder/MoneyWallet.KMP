@@ -3,9 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
-import android.app.DatePickerDialog.OnDateSetListener
 import android.app.TimePickerDialog
-import android.app.TimePickerDialog.OnTimeSetListener
 import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.PackageManager
@@ -19,7 +17,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.Observer
 import butterknife.*
 import com.google.android.material.textfield.TextInputEditText
 import com.hootsuite.nachos.NachoTextView
@@ -98,8 +95,8 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         viewModel.editMode().removeObservers(viewLifecycleOwner)
         if (context != null) {
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mUseLocationSwitch.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, Observer { x: Boolean -> mUseLocationSwitch.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> mUseLocationSwitch.isChecked = checked!! })
+                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> mUseLocationSwitch.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
             } else {
                 mUseLocationSwitch.visibility = View.GONE
             }
@@ -211,41 +208,41 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.date().observe(viewLifecycleOwner, Observer { date: Date -> updateDateTime(date) })
-        viewModel.accountText().observe(viewLifecycleOwner, Observer { text: String? -> mAccountButton.text = text })
-        viewModel.amountText().observe(viewLifecycleOwner, Observer { text: String? -> mAmountButton.text = text })
-        viewModel.accountBalanceText().observe(viewLifecycleOwner, Observer { text: String? -> mAccountBalanceTextView.text = text })
-        viewModel.categoryText().observe(viewLifecycleOwner, Observer { text: String? -> mCategoryButton.text = text })
-        viewModel.receiverText().observe(viewLifecycleOwner, Observer { text: String? -> mReceiverButton.text = text })
-        viewModel.projectText().observe(viewLifecycleOwner, Observer { text: String? -> mProjectButton.text = text })
+        viewModel.date().observe(viewLifecycleOwner, { date: Date -> updateDateTime(date) })
+        viewModel.accountText().observe(viewLifecycleOwner, { text: String? -> mAccountButton.text = text })
+        viewModel.amountText().observe(viewLifecycleOwner, { text: String? -> mAmountButton.text = text })
+        viewModel.accountBalanceText().observe(viewLifecycleOwner, { text: String? -> mAccountBalanceTextView.text = text })
+        viewModel.categoryText().observe(viewLifecycleOwner, { text: String? -> mCategoryButton.text = text })
+        viewModel.receiverText().observe(viewLifecycleOwner, { text: String? -> mReceiverButton.text = text })
+        viewModel.projectText().observe(viewLifecycleOwner, { text: String? -> mProjectButton.text = text })
         if (context != null) {
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mUseLocationSwitch.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, Observer { x: Boolean -> mUseLocationSwitch.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> mUseLocationSwitch.isChecked = checked!! })
+                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> mUseLocationSwitch.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
             } else {
                 mUseLocationSwitch.visibility = View.GONE
             }
         }
-        viewModel.memo().observe(viewLifecycleOwner, Observer { text: String? ->
+        viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
             val oldText = if (mMemoEditText.text != null) mMemoEditText.text.toString() else null
             if (StringUtils.textChanged(text, oldText)) {
                 mMemoEditText.setText(text)
             }
         })
-        viewModel.number().observe(viewLifecycleOwner, Observer { text: String? ->
+        viewModel.number().observe(viewLifecycleOwner, { text: String? ->
             val oldText = if (mNumberEditText.text != null) mNumberEditText.text.toString() else null
             if (StringUtils.textChanged(text, oldText)) {
                 mNumberEditText.setText(text)
             }
         })
-        viewModel.confirmed().observe(viewLifecycleOwner, Observer { checked: Boolean? -> mConfirmedCheckBox.isChecked = checked!! })
-        viewModel.contact().observe(viewLifecycleOwner, Observer { text: String? ->
+        viewModel.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> mConfirmedCheckBox.isChecked = checked!! })
+        viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
             val oldText = if (mContactTextView.text != null) mContactTextView.text.toString() else null
             if (StringUtils.textChanged(text, oldText)) {
                 mContactTextView.setText(text)
             }
         })
-        viewModel.tags().observe(viewLifecycleOwner, Observer { tags: List<String?> ->
+        viewModel.tags().observe(viewLifecycleOwner, { tags: List<String?> ->
             if (!tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
                 tagsTextView.setText(tags)
             }
@@ -282,7 +279,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         calendar.time = viewModel.date
         if (context != null) {
             val datePickerDialog = DatePickerDialog(requireContext(),
-                    OnDateSetListener { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
+                    { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                         val calendar2 = Calendar.getInstance(Locale.getDefault())
                         calendar2.time = viewModel.date
                         calendar2[Calendar.YEAR] = year
@@ -301,7 +298,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
         val timePickerDialog = TimePickerDialog(context,
-                OnTimeSetListener { _: TimePicker?, hourOfDay: Int, minute: Int ->
+                { _: TimePicker?, hourOfDay: Int, minute: Int ->
                     val calendar2 = Calendar.getInstance(Locale.getDefault())
                     calendar2.time = viewModel.date
                     calendar2[Calendar.HOUR_OF_DAY] = hourOfDay
@@ -343,7 +340,11 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             amount < BigDecimal.ZERO
         }
         val dialog = AmountDialogFragment.newInstance(amount, viewModel.currency, negative)
-        dialog.setAmountDialogListener { value: BigDecimal? -> viewModel.amount = value }
+        dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
+            override fun onAmountInput(amount: BigDecimal) {
+                viewModel.amount = amount
+            }
+        })
         dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
     }
 

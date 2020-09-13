@@ -47,7 +47,7 @@ class CreditCardEditFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel!!.additionalInfo().observe(viewLifecycleOwner, Observer { info: String? ->
+        viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
             val creditLimit = AccountHelper.getValue(info, Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO)
             creditLimitButton.text = viewModel!!.currency.amountToText(creditLimit)
         })
@@ -63,7 +63,11 @@ class CreditCardEditFragment : Fragment() {
         if (activity == null) return
         val creditLimit = viewModel!!.getAdditionalValue(Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO)
         val dialog = AmountDialogFragment.newInstance(creditLimit, viewModel!!.currency, creditLimit.compareTo(BigDecimal.ZERO) <= 0)
-        dialog.setAmountDialogListener { amount: BigDecimal -> viewModel!!.setAdditionalValue(Account.CREDIT_LIMIT_INFO, amount.abs().negate()) }
+        dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
+            override fun onAmountInput(amount: BigDecimal) {
+                viewModel!!.setAdditionalValue(Account.CREDIT_LIMIT_INFO, amount.abs().negate())
+            }
+        })
         dialog.show(requireActivity().supportFragmentManager, "OverdraftValueEditDialog")
     }
 }

@@ -44,7 +44,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
     interface AmountDialogListener {
-        fun onAmountInput(amount: BigDecimal?)
+        fun onAmountInput(amount: BigDecimal)
     }
 
     fun setAmountDialogListener(listener: AmountDialogListener?) {
@@ -138,16 +138,16 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         get() = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator
 
     @BindView(R.id.dialog_calculator_amount)
-    var mAmountTextView: TextView? = null
+    lateinit var mAmountTextView: TextView
 
     @BindView(R.id.dialog_calculator_history)
-    var mHistoryTextView: TextView? = null
+    lateinit var mHistoryTextView: TextView
 
     @BindView(R.id.dialog_calculator_separator)
-    var mSeparatorButton: Button? = null
+    lateinit var mSeparatorButton: Button
 
     @BindView(R.id.dialog_calculator_change_sign)
-    var changeSignButton: Button? = null
+    lateinit var changeSignButton: Button
 
     @OnClick(R.id.dialog_calculator_digit0, R.id.dialog_calculator_digit1, R.id.dialog_calculator_digit2, R.id.dialog_calculator_digit3, R.id.dialog_calculator_digit4, R.id.dialog_calculator_digit5, R.id.dialog_calculator_digit6, R.id.dialog_calculator_digit7, R.id.dialog_calculator_digit8, R.id.dialog_calculator_digit9)
     fun digitClick(buttonView: Button) {
@@ -208,17 +208,17 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         mIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, amount!! < BigDecimal.ZERO)
         amount = if (mIsNegative) amount.abs().negate() else amount.abs()
         val d = String(charArrayOf(decimalSeparator))
-        mSeparatorButton!!.text = d
-        mSeparatorButton!!.isEnabled = mCurrency != null && mCurrency!!.digits > 0
+        mSeparatorButton.text = d
+        mSeparatorButton.isEnabled = mCurrency != null && mCurrency!!.digits > 0
 
         //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
         mViewModel!!.currentNumber().removeObservers(this)
-        mViewModel!!.currentNumber().observe(this, { text: String? -> mAmountTextView!!.text = text })
+        mViewModel!!.currentNumber().observe(this, { text: String? -> mAmountTextView.text = text })
         mViewModel!!.history().removeObservers(this)
-        mViewModel!!.history().observe(this, { text: String? -> mHistoryTextView!!.text = text })
+        mViewModel!!.history().observe(this, { text: String? -> mHistoryTextView.text = text })
         if (!mInitialized) {
             mViewModel!!.setup(amount, mCurrency!!, mIsNegative, mSignUsage!!)
-            changeSignButton!!.isEnabled = mViewModel!!.canChangeSign
+            changeSignButton.isEnabled = mViewModel!!.canChangeSign
             mInitialized = true
         }
     }

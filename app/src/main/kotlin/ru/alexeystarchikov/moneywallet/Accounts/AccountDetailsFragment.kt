@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment
+import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment.AmountDialogListener
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
@@ -475,45 +476,45 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                         .round(MathContext(amount.abs().toInt().toString().length, RoundingMode.HALF_EVEN))
                                         .scaleByPowerOfTen(-mCurrency!!.digits)
                                 val amountDialog = AmountDialogFragment.newInstance(amount, mCurrency!!, amount < BigDecimal.ZERO)
-                                amountDialog.setAmountDialogListener { balance: BigDecimal ->
-                                    val accountBalance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                                    val difference = balance.subtract(accountBalance)
-                                    val diff = difference
-                                            .scaleByPowerOfTen(mCurrency!!.digits)
-                                            .abs()
-                                    if (diff > BigDecimal.ONE) {
-                                        AlertDialog.Builder(context)
-                                                .setTitle(R.string.account_details_matching_balance)
-                                                .setMessage(String.format(getString(R.string.account_details_matching_balance_create_transaction), mCurrency!!.amountToText(difference), mAccount!!.name, mCurrency!!.amountToText(balance)))
-                                                .setNegativeButton(R.string.dialog_no, null)
-                                                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
-                                                    mAccount!!.balance = accountBalance.add(difference)
-                                                    mDatabase.accountDao.update(mAccount)
-                                                    val transaction = Transaction()
-                                                    transaction.amount = difference
-                                                    transaction.accountId = mAccount!!.id
-                                                    transaction.isConfirmed = true
-                                                    transaction.date = Calendar.getInstance(Locale.getDefault()).time
-                                                    transaction.memo = getString(R.string.account_details_matching_balance)
-                                                    mDatabase.transactionDao.add(transaction)
-                                                    updateAllWidgets(activity)
-                                                    val newTransactionNotification = toNotification(mDatabase, transaction)
-                                                    eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
-                                                }
-                                                .setCancelable(false)
-                                                .show()
-                                    } else {
-                                        AlertDialog.Builder(context)
-                                                .setTitle(R.string.account_details_matching_balance)
-                                                .setMessage(String.format(getString(R.string.account_details_matching_balance_nothing_to_match), mCurrency!!.amountToText(balance), mAccount!!.name, mCurrency!!.amountToText(mAccount!!.balance)))
-                                                .setNeutralButton(R.string.dialog_no, null)
-                                                .setCancelable(false)
-                                                .show()
+                                amountDialog.setAmountDialogListener(object : AmountDialogListener {
+                                    override fun onAmountInput(amount: BigDecimal) {
+                                        val accountBalance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                                        val difference = amount.subtract(accountBalance)
+                                        val diff = difference
+                                                .scaleByPowerOfTen(mCurrency!!.digits)
+                                                .abs()
+                                        if (diff > BigDecimal.ONE) {
+                                            AlertDialog.Builder(context)
+                                                    .setTitle(R.string.account_details_matching_balance)
+                                                    .setMessage(String.format(getString(R.string.account_details_matching_balance_create_transaction), mCurrency!!.amountToText(difference), mAccount!!.name, mCurrency!!.amountToText(amount)))
+                                                    .setNegativeButton(R.string.dialog_no, null)
+                                                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
+                                                        mAccount!!.balance = accountBalance.add(difference)
+                                                        mDatabase.accountDao.update(mAccount)
+                                                        val transaction = Transaction()
+                                                        transaction.amount = difference
+                                                        transaction.accountId = mAccount!!.id
+                                                        transaction.isConfirmed = true
+                                                        transaction.date = Calendar.getInstance(Locale.getDefault()).time
+                                                        transaction.memo = getString(R.string.account_details_matching_balance)
+                                                        mDatabase.transactionDao.add(transaction)
+                                                        updateAllWidgets(activity)
+                                                        val newTransactionNotification = toNotification(mDatabase, transaction)
+                                                        eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
+                                                    }
+                                                    .setCancelable(false)
+                                                    .show()
+                                        } else {
+                                            AlertDialog.Builder(context)
+                                                    .setTitle(R.string.account_details_matching_balance)
+                                                    .setMessage(String.format(getString(R.string.account_details_matching_balance_nothing_to_match), mCurrency!!.amountToText(amount), mAccount!!.name, mCurrency!!.amountToText(mAccount!!.balance)))
+                                                    .setNeutralButton(R.string.dialog_no, null)
+                                                    .setCancelable(false)
+                                                    .show()
+                                        }
                                     }
-                                }
-                                if (activity != null) {
-                                    amountDialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
-                                }
+                                })
+                                amountDialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
                             }
                             .setNegativeButton(R.string.dialog_no, null)
                             .show()

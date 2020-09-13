@@ -317,7 +317,7 @@ public class AccountEditFragment extends Fragment {
         if (getActivity() == null)
             return;
 
-        AmountDialogFragment dialog = AmountDialogFragment.newInstance(viewModel.getInitialBalance(), viewModel.getCurrency(), false);
+        AmountDialogFragment dialog = AmountDialogFragment.Companion.newInstance(viewModel.getInitialBalance(), viewModel.getCurrency(), false);
         dialog.setAmountDialogListener(viewModel::setInitialBalance);
         dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
     }

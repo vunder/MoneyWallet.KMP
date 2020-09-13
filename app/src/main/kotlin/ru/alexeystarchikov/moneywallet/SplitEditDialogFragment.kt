@@ -188,11 +188,13 @@ class SplitEditDialogFragment : DialogFragment() {
                 mSplit!!.amount < BigDecimal.ZERO
             }
             val dialog = AmountDialogFragment.newInstance(mSplit!!.amount, mCurrency!!, negative)
-            dialog.setAmountDialogListener { amount: BigDecimal? ->
-                mSplit!!.amount = amount!!
-                updateAmount()
-                mHasChanged = true
-            }
+            dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
+                override fun onAmountInput(amount: BigDecimal) {
+                    mSplit!!.amount = amount
+                    updateAmount()
+                    mHasChanged = true
+                }
+            })
             if (activity != null) {
                 dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
             }

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import butterknife.BindView
 import butterknife.ButterKnife
@@ -49,14 +48,14 @@ class BankAccountEditFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel!!.additionalInfo().observe(viewLifecycleOwner, Observer { info: String? ->
+        viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
             val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
             interestRateButton.text = String.format(Locale.getDefault(), "%." + viewModel!!.currency.digits + "f%%", interestRate)
         })
     }
 
     override fun onDestroyView() {
-        unbinder!!.unbind()
+        unbinder?.unbind()
         super.onDestroyView()
     }
 
@@ -65,7 +64,11 @@ class BankAccountEditFragment : Fragment() {
         if (activity == null) return
         val interestRate = viewModel!!.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
         val dialog = AmountDialogFragment.newInstance(BigDecimal.valueOf(interestRate), viewModel!!.currency, false)
-        dialog.setAmountDialogListener { amount: BigDecimal -> viewModel!!.setAdditionalValue<Double>(Account.INTEREST_RATE_INFO, amount.abs().toDouble()) }
+        dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
+            override fun onAmountInput(amount: BigDecimal) {
+                viewModel!!.setAdditionalValue(Account.INTEREST_RATE_INFO, amount.abs().toDouble())
+            }
+        })
         dialog.show(requireActivity().supportFragmentManager, "InterestRateValueEditDialog")
     }
 }

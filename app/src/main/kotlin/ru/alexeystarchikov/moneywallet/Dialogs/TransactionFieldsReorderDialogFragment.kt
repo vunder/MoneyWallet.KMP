@@ -1,102 +1,71 @@
-package ru.alexeystarchikov.moneywallet.Dialogs;
+package ru.alexeystarchikov.moneywallet.Dialogs
 
-import android.annotation.SuppressLint;
-import android.app.AlertDialog;
-import android.app.Dialog;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.app.Dialog
+import android.content.Context
+import android.content.DialogInterface
+import android.os.Bundle
+import android.text.format.DateFormat
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.databinding.DialogTransactionFieldsReorderBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
+import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
+import java.util.*
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.DialogFragment;
-import androidx.recyclerview.widget.ItemTouchHelper;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class TransactionFieldsReorderDialogFragment : DialogFragment() {
+    private var onApplyListener: DialogInterface.OnClickListener? = null
 
-import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-import ru.alexeystarchikov.moneywallet.helpers.TouchHelper;
-
-public class TransactionFieldsReorderDialogFragment extends DialogFragment {
-    @BindView(R.id.recycler_view)
-    RecyclerView recyclerView;
-
-    private Unbinder unbinder;
-    private DialogInterface.OnClickListener onApplyListener;
-
-    public void setOnApplyListener(DialogInterface.OnClickListener listener) {
-        this.onApplyListener = listener;
+    fun setOnApplyListener(listener: DialogInterface.OnClickListener?) {
+        onApplyListener = listener
     }
 
-    @NonNull
-    @Override
-    @SuppressWarnings("InflateParams")
-    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_transaction_fields_reorder, null, false);
-
-        unbinder = ButterKnife.bind(this, view);
-
-        Adapter adapter = new Adapter(getContext());
-        TouchHelper helper = new TouchHelper(adapter);
-        ItemTouchHelper touchHelper = new ItemTouchHelper(helper);
-        adapter.setTouchHelper(touchHelper);
-        touchHelper.attachToRecyclerView(recyclerView);
-
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
-
-        return new AlertDialog.Builder(getContext())
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val binding = DialogTransactionFieldsReorderBinding.inflate(LayoutInflater.from(context))
+        val adapter = Adapter(context)
+        val helper = TouchHelper(adapter)
+        val touchHelper = ItemTouchHelper(helper)
+        adapter.setTouchHelper(touchHelper)
+        touchHelper.attachToRecyclerView(binding.recyclerView)
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        binding.recyclerView.adapter = adapter
+        return AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setTitle(R.string.transaction_editor_reordering_fields)
-                .setPositiveButton(R.string.dialog_ok, (di, w) -> {
-                    adapter.saveOrder(getContext());
+                .setPositiveButton(R.string.dialog_ok) { di: DialogInterface?, w: Int ->
+                    adapter.saveOrder(context)
                     if (onApplyListener != null) {
-                        onApplyListener.onClick(di, w);
+                        onApplyListener!!.onClick(di, w)
                     }
-                })
+                }
                 .setNegativeButton(R.string.dialog_cancel, null)
-                .setView(view)
-                .create();
+                .setView(binding.root)
+                .create()
     }
 
-    @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
-    }
+    private class LayoutHolder(inflater: LayoutInflater, parent: ViewGroup?, layoutId: Int) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_transaction_fields_reorder, parent, false)) {
+        var imageView: ImageView = itemView.findViewById(R.id.reorder_icon)
 
-    private static class LayoutHolder extends RecyclerView.ViewHolder {
-        ImageView imageView;
-
-        LayoutHolder(LayoutInflater inflater, ViewGroup parent, int layoutId) {
-            super(inflater.inflate(R.layout.list_item_transaction_fields_reorder, parent, false));
-
-            imageView = itemView.findViewById(R.id.reorder_icon);
-            LinearLayout container = itemView.findViewById(R.id.container_layout);
-            inflater.inflate(layoutId, container, true);
+        init {
+            val container = itemView.findViewById<LinearLayout>(R.id.container_layout)
+            inflater.inflate(layoutId, container, true)
         }
     }
 
-    private class Adapter extends RecyclerView.Adapter<LayoutHolder> implements TouchHelper.ActionCompletionContract {
-        private int[] layouts = new int[]{
+    private inner class Adapter(context: Context?) : RecyclerView.Adapter<LayoutHolder>(), ActionCompletionContract {
+        private val layouts = intArrayOf(
                 R.layout.transaction_field_date_time,
                 R.layout.transaction_field_amount,
                 R.layout.transaction_field_category,
@@ -108,109 +77,97 @@ public class TransactionFieldsReorderDialogFragment extends DialogFragment {
                 R.layout.transaction_field_number,
                 R.layout.transaction_field_contact,
                 R.layout.transaction_field_tags
-        };
-        private Map<String, Integer> map = new HashMap<String, Integer>() {{
-            put("DatePicker", R.layout.transaction_field_date_time);
-            put("AmountTextBox", R.layout.transaction_field_amount);
-            put("CategorySelect", R.layout.transaction_field_category);
-            put("ReceiverSelect", R.layout.transaction_field_receiver);
-            put("AccountSelect", R.layout.transaction_field_account);
-            put("ConfirmationAndLocation", R.layout.transaction_field_confirmation_and_location);
-            put("MemoEdit", R.layout.transaction_field_memo);
-            put("ProjectSelect", R.layout.transaction_field_project);
-            put("NumberEdit", R.layout.transaction_field_number);
-            put("ContactEdit", R.layout.transaction_field_contact);
-            put("TagsEdit", R.layout.transaction_field_tags);
-        }};
-        private ItemTouchHelper touchHelper;
+        )
+        private val map: Map<String, Int> = hashMapOf(
+                "DatePicker" to R.layout.transaction_field_date_time,
+                "AmountTextBox" to R.layout.transaction_field_amount,
+                "CategorySelect" to R.layout.transaction_field_category,
+                "ReceiverSelect" to R.layout.transaction_field_receiver,
+                "AccountSelect" to R.layout.transaction_field_account,
+                "ConfirmationAndLocation" to R.layout.transaction_field_confirmation_and_location,
+                "MemoEdit" to R.layout.transaction_field_memo,
+                "ProjectSelect" to R.layout.transaction_field_project,
+                "NumberEdit" to R.layout.transaction_field_number,
+                "ContactEdit" to R.layout.transaction_field_contact,
+                "TagsEdit" to R.layout.transaction_field_tags
+        )
 
-        Adapter(Context context) {
+        private var touchHelper: ItemTouchHelper? = null
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LayoutHolder {
+            return LayoutHolder(
+                    LayoutInflater.from(context),
+                    parent,
+                    viewType
+            )
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onBindViewHolder(holder: LayoutHolder, position: Int) {
+            val dateView = holder.itemView.findViewById<TextView>(R.id.transaction_edit_date)
+            if (dateView != null) {
+                val dateFormat = DateFormat.getDateFormat(context)
+                dateView.text = dateFormat.format(Calendar.getInstance(Locale.getDefault()).time)
+            }
+            val timeView = holder.itemView.findViewById<TextView>(R.id.transaction_edit_time)
+            if (timeView != null) {
+                val dateFormat = DateFormat.getTimeFormat(context)
+                timeView.text = dateFormat.format(Calendar.getInstance(Locale.getDefault()).time)
+            }
+            holder.imageView.setOnLongClickListener { true }
+            holder.imageView.setOnTouchListener { _: View?, motionEvent: MotionEvent ->
+                if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN) {
+                    touchHelper!!.startDrag(holder)
+                }
+                false
+            }
+        }
+
+        override fun getItemViewType(position: Int): Int {
+            return layouts[position]
+        }
+
+        override fun getItemCount(): Int {
+            return layouts.size
+        }
+
+        fun setTouchHelper(touchHelper: ItemTouchHelper?) {
+            this.touchHelper = touchHelper
+        }
+
+        override fun onViewMoved(oldPosition: Int, newPosition: Int) {
+            val x = layouts[oldPosition]
+            layouts[oldPosition] = layouts[newPosition]
+            layouts[newPosition] = x
+            notifyItemMoved(oldPosition, newPosition)
+        }
+
+        override fun onViewSwiped(position: Int) {}
+        fun saveOrder(context: Context?) {
+            if (context == null) return
+            val reversedMap: MutableMap<Int?, String> = HashMap()
+            for (key in map.keys) {
+                reversedMap[map[key]] = key
+            }
+            val orderPrefs = context.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
+            val editor = orderPrefs.edit()
+            editor.clear()
+            for (i in layouts.indices) {
+                editor.putInt(reversedMap[layouts[i]], i)
+            }
+            editor.apply()
+        }
+
+        init {
             if (context != null) {
-                SharedPreferences orderPrefs = context.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-                for (String key : map.keySet()) {
-                    int position = orderPrefs.getInt(key, -1);
-                    Integer id = map.get(key);
+                val orderPrefs = context.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
+                for (key in map.keys) {
+                    val position = orderPrefs.getInt(key, -1)
+                    val id = map[key]
                     if (position >= 0 && id != null) {
-                        layouts[position] = id;
+                        layouts[position] = id
                     }
                 }
             }
-        }
-
-        @NonNull
-        @Override
-        public LayoutHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new LayoutHolder(
-                    LayoutInflater.from(getContext()),
-                    parent,
-                    viewType
-            );
-        }
-
-        @Override
-        @SuppressLint("ClickableViewAccessibility")
-        public void onBindViewHolder(@NonNull LayoutHolder holder, int position) {
-            TextView dateView = holder.itemView.findViewById(R.id.transaction_edit_date);
-            if (dateView != null) {
-                DateFormat dateFormat = android.text.format.DateFormat.getDateFormat(getContext());
-                dateView.setText(dateFormat.format(Calendar.getInstance(Locale.getDefault()).getTime()));
-            }
-            TextView timeView = holder.itemView.findViewById(R.id.transaction_edit_time);
-            if (timeView != null) {
-                DateFormat dateFormat = android.text.format.DateFormat.getTimeFormat(getContext());
-                timeView.setText(dateFormat.format(Calendar.getInstance(Locale.getDefault()).getTime()));
-            }
-
-            holder.imageView.setOnLongClickListener(v -> true);
-            holder.imageView.setOnTouchListener((view, motionEvent) -> {
-                if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                    touchHelper.startDrag(holder);
-                }
-                return false;
-            });
-        }
-
-        @Override
-        public int getItemViewType(int position) {
-            return layouts[position];
-        }
-
-        @Override
-        public int getItemCount() {
-            return layouts.length;
-        }
-
-        void setTouchHelper(ItemTouchHelper touchHelper) {
-            this.touchHelper = touchHelper;
-        }
-
-        @Override
-        public void onViewMoved(int oldPosition, int newPosition) {
-            int x = layouts[oldPosition];
-            layouts[oldPosition] = layouts[newPosition];
-            layouts[newPosition] = x;
-            notifyItemMoved(oldPosition, newPosition);
-        }
-
-        @Override
-        public void onViewSwiped(int position) {
-
-        }
-
-        void saveOrder(Context context) {
-            if (context == null)
-                return;
-            Map<Integer, String> reversedMap = new HashMap<>();
-            for (String key : map.keySet()) {
-                reversedMap.put(map.get(key), key);
-            }
-            SharedPreferences orderPrefs = context.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE);
-            SharedPreferences.Editor editor = orderPrefs.edit();
-            editor.clear();
-            for (int i = 0; i < layouts.length; ++i) {
-                editor.putInt(reversedMap.get(layouts[i]), i);
-            }
-            editor.apply();
         }
     }
 }

@@ -177,10 +177,12 @@ class BudgetFragment : Fragment() {
         updateLimitText()
         limitButton.setOnClickListener {
             val dialog = AmountDialogFragment.newInstance(mBudget!!.limit, mCurrency!!, true)
-            dialog.setAmountDialogListener { amount: BigDecimal? ->
-                mBudget!!.limit = amount!!
-                updateLimitText()
-            }
+            dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
+                override fun onAmountInput(amount: BigDecimal) {
+                    mBudget!!.limit = amount
+                    updateLimitText()
+                }
+            })
             if (activity != null) {
                 dialog.show(requireActivity().supportFragmentManager, "BudgetLimitEditDialog")
             }
