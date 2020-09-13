@@ -1,107 +1,93 @@
-package ru.alexeystarchikov.moneywallet.ViewModels;
+package ru.alexeystarchikov.moneywallet.ViewModels
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Transformations
+import androidx.lifecycle.ViewModel
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
+import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
+import ru.alexeystarchikov.moneywallet.models.Project
+import java.util.*
+import javax.inject.Inject
 
-import javax.inject.Inject;
+class ProjectsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
+    private val mProjectsTree: LiveData<MutableList<Project>>
+    private val mProjects: LiveData<List<Project>> = mDatabase.projectDao.all
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Transformations;
-import androidx.lifecycle.ViewModel;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.models.Project;
-import ru.alexeystarchikov.moneywallet.IntegerUtils;
-import ru.alexeystarchikov.moneywallet.StringUtils;
+    private fun fillProjects(source: MutableList<Project>, dest: MutableList<Project>, parent: Project, level: Int) {
+        val prefix = CharArray(5 * level)
+        Arrays.fill(prefix, ' ')
+        val newProject = Project(String(prefix) + parent.name)
+        newProject.id = parent.id
+        newProject.parentId = parent.parentId
+        dest.add(newProject)
+        var i = 0
+        while (i < source.size) {
+            val project = source[i]
+            if (!valueChanged(project.parentId, parent.id)) {
+                source.remove(project)
+                fillProjects(source, dest, project, level + 1)
+            } else {
+                ++i
+            }
+        }
+    }
 
-public class ProjectsViewModel extends ViewModel {
+    fun projectsTree(): LiveData<MutableList<Project>> {
+        return mProjectsTree
+    }
 
-    private MoneyWalletDatabase mDatabase;
-    private LiveData<List<Project>> mProjectsTree;
-    private LiveData<List<Project>> mProjects;
+    fun projects(): LiveData<MutableList<Project>> {
+        return Transformations.map(mProjects) { it.toMutableList() }
+    }
 
-    @Inject
-    ProjectsViewModel(MoneyWalletDatabase database) {
-        mDatabase = database;
-        mProjects = mDatabase.getProjectDao().getAll();
-        mProjectsTree = Transformations.map(mProjects, list -> {
-            List<Project> projects = new ArrayList<>(list.size());
-            int i = 0;
-            while (i < list.size()) {
-                Project project = list.get(i);
-                if (project.getParentId() == null) {
-                    list.remove(project);
-                    fillProjects(list, projects, project, 0);
+    fun add(name: String) {
+        mDatabase.projectDao.add(Project(name))
+    }
+
+    fun update(project: Project) {
+        val sourceProject = mDatabase.projectDao[project.id]
+        mDatabase.projectDao.update(project)
+        if (textChanged(sourceProject!!.name, project.name)) {
+            val parentProject = if (project.parentId != null) mDatabase.projectDao[project.parentId] else null
+            updateFullNameOnDelete(project, parentProject)
+        }
+    }
+
+    fun delete(item: Project) {
+        val dbProject = mDatabase.projectDao[item.id]
+        if (dbProject != null) {
+            val parent = if (dbProject.parentId != null) mDatabase.projectDao[dbProject.parentId] else null
+            updateFullNameOnDelete(dbProject, parent)
+            //Удаляем проект из базы
+            mDatabase.projectDao.delete(dbProject)
+        }
+    }
+
+    private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {
+        for (subProject in mDatabase.projectDao.getSubProjects(project.id)) {
+            val prefix = if (parentProject != null) parentProject.fullName + ":" else project.fullName + ":"
+            subProject.fullName = prefix + subProject.name
+            mDatabase.projectDao.update(subProject)
+            updateFullNameOnDelete(subProject, subProject)
+        }
+    }
+
+    init {
+        mProjectsTree = Transformations.map(mProjects) { list: List<Project> ->
+            val lst = list.toMutableList()
+            val projects: MutableList<Project> = ArrayList(list.size)
+            var i = 0
+            while (i < lst.size) {
+                val project = lst[i]
+                if (project.parentId == null) {
+                    lst.remove(project)
+                    fillProjects(lst, projects, project, 0)
                 } else {
-                    ++i;
+                    ++i
                 }
             }
-            return projects;
-        });
-    }
-
-    private void fillProjects(List<Project> source, List<Project> dest, Project parent, int level) {
-        char[] prefix = new char[5 * level];
-        Arrays.fill(prefix, ' ');
-        Project newProject = new Project(new String(prefix) + parent.getName());
-        newProject.setId(parent.getId());
-        newProject.setParentId(parent.getParentId());
-        dest.add(newProject);
-        int i = 0;
-        while (i < source.size()) {
-            Project project = source.get(i);
-            if (!IntegerUtils.valueChanged(project.getParentId(), parent.getId())) {
-                source.remove(project);
-                fillProjects(source, dest, project, level + 1);
-            } else {
-                ++i;
-            }
-        }
-    }
-
-    public LiveData<List<Project>> projectsTree() {
-        return mProjectsTree;
-    }
-
-    public LiveData<List<Project>> projects() {
-        return mProjects;
-    }
-
-    public void add(String name) {
-        mDatabase.getProjectDao().add(new Project(name));
-    }
-
-    public void update(Project project) {
-        Project sourceProject = mDatabase.getProjectDao().get(project.getId());
-        mDatabase.getProjectDao().update(project);
-        if (StringUtils.textChanged(sourceProject.getName(), project.getName())) {
-            Project parentProject = project.getParentId() != null
-                    ? mDatabase.getProjectDao().get(project.getParentId())
-                    : null;
-            updateFullNameOnDelete(project, parentProject);
-        }
-    }
-
-    public void delete(Project project) {
-        project = mDatabase.getProjectDao().get(project.getId());
-        if (project != null) {
-            Project parent = project.getParentId() != null
-                    ? mDatabase.getProjectDao().get(project.getParentId())
-                    : null;
-            updateFullNameOnDelete(project, parent);
-            //Удаляем проект из базы
-            mDatabase.getProjectDao().delete(project);
-        }
-    }
-
-    private void updateFullNameOnDelete(Project project, Project parentProject) {
-        for (Project subProject : mDatabase.getProjectDao().getSubProjects(project.getId())) {
-            String prefix = parentProject != null
-                    ? parentProject.getFullName() + ":"
-                    : project.getFullName() + ":";
-            subProject.setFullName(prefix + subProject.getName());
-            mDatabase.getProjectDao().update(subProject);
-            updateFullNameOnDelete(subProject, subProject);
+            projects
         }
     }
 }
