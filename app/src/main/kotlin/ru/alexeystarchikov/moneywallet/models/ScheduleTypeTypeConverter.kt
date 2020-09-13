@@ -1,21 +1,18 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
+import androidx.room.TypeConverter
+import ru.alexeystarchikov.moneywallet.models.ScheduleType.Companion.fromInt
 
-/**
- * Created by alexe on 25.09.2017.
- */
-
-public class ScheduleTypeTypeConverter {
-
+object ScheduleTypeTypeConverter {
+    @JvmStatic
     @TypeConverter
-    public static int toInt(ScheduleType value) {
-        return value.getInt();
+    fun toInt(value: ScheduleType): Int {
+        return value.getInt()
     }
 
+    @JvmStatic
     @TypeConverter
-    public static ScheduleType toEnum(int value) {
-        return ScheduleType.Companion.fromInt(value);
+    fun toEnum(value: Int): ScheduleType {
+        return fromInt(value)
     }
-
 }

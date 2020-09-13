@@ -1,21 +1,17 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
+import androidx.room.TypeConverter
 
-/**
- * Created by alexe on 25.09.2017.
- */
-
-public class ScheduleEditHistoryTypeConverter {
-
+object ScheduleEditHistoryTypeConverter {
+    @JvmStatic
     @TypeConverter
-    public static int toInt(ScheduleEditHistory value) {
-        return value.ordinal();
+    fun toInt(value: ScheduleEditHistory): Int {
+        return value.ordinal
     }
 
+    @JvmStatic
     @TypeConverter
-    public static ScheduleEditHistory toEnum(int value) {
-        return ScheduleEditHistory.values()[value];
+    fun toEnum(value: Int): ScheduleEditHistory {
+        return ScheduleEditHistory.values()[value]
     }
-
 }

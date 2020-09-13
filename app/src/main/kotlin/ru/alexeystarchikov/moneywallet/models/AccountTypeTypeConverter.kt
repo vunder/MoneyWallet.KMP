@@ -1,17 +1,17 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
+import androidx.room.TypeConverter
 
-public class AccountTypeTypeConverter {
-
+object AccountTypeTypeConverter {
+    @JvmStatic
     @TypeConverter
-    public static int toInt(AccountType value) {
-        return value.getInt();
+    fun toInt(value: AccountType): Int {
+        return value.int
     }
 
+    @JvmStatic
     @TypeConverter
-    public static AccountType toAccountType(int value) {
-        return AccountType.fromInt(value);
+    fun toAccountType(value: Int): AccountType {
+        return AccountType.fromInt(value)
     }
-
 }

@@ -1,34 +1,26 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
-import androidx.annotation.Nullable;
+import androidx.room.TypeConverter
+import java.math.BigDecimal
 
-import java.math.BigDecimal;
-
-/**
- * Created by alexe on 25.09.2017.
- */
-
-public class BigDecimalTypeConverter {
-
-//    @TypeConverter
-//    public static double toReal(BigDecimal value) {
-//        return value.doubleValue();
-//    }
-
-//    @TypeConverter
-//    public static BigDecimal toBigDecimal(double value) {
-//        return BigDecimal.valueOf(value);
-//    }
-
+object BigDecimalTypeConverter {
+    //    @TypeConverter
+    //    public static double toReal(BigDecimal value) {
+    //        return value.doubleValue();
+    //    }
+    //    @TypeConverter
+    //    public static BigDecimal toBigDecimal(double value) {
+    //        return BigDecimal.valueOf(value);
+    //    }
+    @JvmStatic
     @TypeConverter
-    public static Double toNullableReal(@Nullable BigDecimal value) {
-        return value == null ? null : value.doubleValue();
+    fun toNullableReal(value: BigDecimal?): Double? {
+        return value?.toDouble()
     }
 
+    @JvmStatic
     @TypeConverter
-    public static BigDecimal toNullableBigDecimal(@Nullable Double value) {
-        return value == null ? null : BigDecimal.valueOf(value);
+    fun toNullableBigDecimal(value: Double?): BigDecimal? {
+        return if (value == null) null else BigDecimal.valueOf(value)
     }
-
 }

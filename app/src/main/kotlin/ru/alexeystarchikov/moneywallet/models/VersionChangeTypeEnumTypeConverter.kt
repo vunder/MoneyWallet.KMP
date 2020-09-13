@@ -1,21 +1,17 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
+import androidx.room.TypeConverter
 
-/**
- * Created by alexe on 24.09.2017.
- */
-
-public class VersionChangeTypeEnumTypeConverter {
-
+object VersionChangeTypeEnumTypeConverter {
+    @JvmStatic
     @TypeConverter
-    public static int toInt(VersionChangeTypeEnum value) {
-        return value.ordinal();
+    fun toInt(value: VersionChangeTypeEnum): Int {
+        return value.ordinal
     }
 
+    @JvmStatic
     @TypeConverter
-    public static VersionChangeTypeEnum toEnum(int value) {
-        return VersionChangeTypeEnum.values()[value];
+    fun toEnum(value: Int): VersionChangeTypeEnum {
+        return VersionChangeTypeEnum.values()[value]
     }
-
 }
