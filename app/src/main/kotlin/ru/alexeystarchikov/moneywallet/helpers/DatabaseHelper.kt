@@ -13,7 +13,7 @@ object DatabaseHelper {
     @JvmStatic
     fun checkDatabase(context: Context, databaseName: String): Boolean {
         var result: Boolean
-        val helper = DbHelper(context, databaseName, null, 4)
+        val helper = DbHelper(context, databaseName, null, 8)
         val database = helper.writableDatabase
         var isAndroidDb: Boolean
         // Is there Android migration info
