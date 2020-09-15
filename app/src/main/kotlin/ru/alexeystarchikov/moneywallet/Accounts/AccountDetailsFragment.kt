@@ -205,12 +205,12 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         recyclerView.layoutManager = LinearLayoutManager(activity)
         recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) showFAB(fab)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE && ::fab.isInitialized) showFAB(fab)
                 super.onScrollStateChanged(recyclerView, newState)
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && fab.isShown) hideFAB(fab)
+                if ((dy > 0 || dy < 0 && fab.isShown) && ::fab.isInitialized) hideFAB(fab)
             }
         })
         if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
