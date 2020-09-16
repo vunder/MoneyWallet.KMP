@@ -36,9 +36,9 @@ fun SupportSQLiteDatabase.recreateTable(tableName: String, createSql: String) {
                     .map { x -> x.substring(0, x.indexOf('`')) }
     )
     val columns: String = cols.joinToString(",") { x -> "`${x}`" }
-    this.execSQL(String.format("INSERT INTO `%s_tmp` (%s) SELECT %s FROM `%s`", tableName, columns, columns, tableName))
-    this.execSQL(String.format("DROP TABLE `%s`", tableName))
-    this.execSQL(String.format("ALTER TABLE `%s_tmp` RENAME TO `%s`", tableName, tableName))
+    this.execSQL("INSERT INTO `${tableName}_tmp` (${columns}) SELECT $columns FROM `${tableName}`")
+    this.execSQL("DROP TABLE `${tableName}`")
+    this.execSQL("ALTER TABLE `${tableName}_tmp` RENAME TO `${tableName}`")
 }
 
 fun SupportSQLiteDatabase.getSequences(): List<Sequence> {
