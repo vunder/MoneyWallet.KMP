@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.ViewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
@@ -97,7 +96,7 @@ class AmountViewModel @Inject internal constructor() : ViewModel() {
 
     //"Backspace" operation
     fun back() {
-        if ((!mStartInput || isEmpty(mOperation)) && mDigits > 0) {
+        if ((!mStartInput || mOperation.isBlank()) && mDigits > 0) {
             mStartInput = false
             --mDigits
             if (mHasFraction) {
@@ -172,11 +171,12 @@ class AmountViewModel @Inject internal constructor() : ViewModel() {
 
     private fun operation(operation: String) {
         if (mAmount != null) {
-            if (!calculate()) return
+            if (!calculate())
+                return
         } else {
             mAmount = currentNumber
         }
-        if (!isEmpty(mOperation)) {
+        if (mOperation.isNotBlank()) {
             //Already pressed some operation. Just replacing it
             mHistory.delete(mHistory.length - 3, mHistory.length)
         } else {
@@ -192,7 +192,7 @@ class AmountViewModel @Inject internal constructor() : ViewModel() {
     }
 
     private fun calculate(): Boolean {
-        if (!isEmpty(mOperation)) {
+        if (mOperation.isNotBlank()) {
             when (mOperation) {
                 "+" -> mAmount = mAmount!!.add(currentNumber)
                 "-" -> mAmount = mAmount!!.subtract(currentNumber)

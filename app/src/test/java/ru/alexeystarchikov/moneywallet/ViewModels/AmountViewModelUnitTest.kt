@@ -1,0 +1,468 @@
+package ru.alexeystarchikov.moneywallet.ViewModels
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import org.junit.Assert
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestRule
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import java.math.BigDecimal
+
+class AmountViewModelUnitTest {
+    private var viewModel: AmountViewModel? = null
+    private var currency: Currency? = null
+
+    @get:Rule
+    var rule: TestRule = InstantTaskExecutorRule()
+
+    @Before
+    fun setup() {
+        viewModel = AmountViewModel()
+        currency = Currency()
+        currency!!.digits = 2
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+    }
+
+    @Test
+    fun shouldReturn524() {
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("4")
+        Assert.assertEquals(524.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun shouldReturn524Too() {
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("4")
+        viewModel!!.separator()
+        Assert.assertEquals(524.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun shouldReturn524_1() {
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("4")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("1")
+        Assert.assertEquals(524.1, viewModel!!.currentNumber.toDouble(), 0.01)
+    }
+
+    @Test
+    fun shouldReturn123_456() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("6")
+        Assert.assertEquals(123.456, viewModel!!.currentNumber.toDouble(), 1e-4)
+    }
+
+    @Test
+    fun shouldReturn583839_5831() {
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("8")
+        viewModel!!.inputNumber("3")
+        viewModel!!.inputNumber("8")
+        viewModel!!.inputNumber("3")
+        viewModel!!.inputNumber("9")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("8")
+        viewModel!!.inputNumber("3")
+        viewModel!!.inputNumber("1")
+        Assert.assertEquals(583839.5831, viewModel!!.currentNumber.toDouble(), 1e-5)
+    }
+
+    @Test
+    fun shouldReturn123_456_del_del_del() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("6")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.back()
+        Assert.assertEquals(123.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun shouldReturn123_456_del_del_del_1() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("6")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.inputNumber("1")
+        Assert.assertEquals(123.1, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+    @Test
+    fun shouldReturn123_456_del_del_del_del() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("6")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.back()
+        Assert.assertEquals(12.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun shouldReturn123_456_del_del_del_del_1() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("6")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.inputNumber("1")
+        Assert.assertEquals(121.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun replacingOperations() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.plus()
+        viewModel!!.minus()
+        //Assert.assertEquals("123 - ", viewModel.history());
+        viewModel!!.multiply()
+        //Assert.assertEquals("123 × ", viewModel.history());
+        viewModel!!.divide()
+        //Assert.assertEquals("123 ÷ ", viewModel.history());
+        Assert.assertEquals("123 + 123 - 246 × 0 ÷ ", viewModel!!.history)
+    }
+
+    @Test
+    fun number_after_operation() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.inputNumber("1")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("2")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("1")
+        Assert.assertEquals("101 + ", viewModel!!.history)
+        Assert.assertEquals(42.1, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+    @Test
+    fun plus_operation() {
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.inputNumber("1")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("2")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("1")
+        viewModel!!.equals()
+        Assert.assertEquals(143.1, viewModel!!.currentNumber.toDouble(), 1e-2)
+        Assert.assertEquals("", viewModel!!.history)
+    }
+
+    @Test
+    fun plus_minus_operations() {
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.inputNumber("1")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("2")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("3")
+        viewModel!!.minus()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("5")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("1")
+        viewModel!!.equals()
+        Assert.assertEquals(11.1, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+    @Test
+    fun inputingNegative() {
+        viewModel!!.setup(BigDecimal.TEN, currency!!, true, NegativeSignUsage.DontCare)
+        viewModel!!.inputNumber("3")
+        viewModel!!.multiply()
+        viewModel!!.inputNumber("2")
+        Assert.assertEquals("-3 × ", viewModel!!.history)
+        viewModel!!.equals()
+        Assert.assertEquals(-6.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun startsFromTen() {
+        viewModel!!.setup(BigDecimal.TEN, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.minus()
+        viewModel!!.inputNumber("3")
+        viewModel!!.multiply()
+        viewModel!!.inputNumber("2")
+        Assert.assertEquals("10 - 3 × ", viewModel!!.history)
+        viewModel!!.equals()
+        Assert.assertEquals(14.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun changingSign() {
+        viewModel!!.setup(BigDecimal.TEN, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.plus()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.sign()
+        viewModel!!.inputNumber("4")
+        viewModel!!.equals()
+        Assert.assertEquals(-94.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun deviceByZeroInEquals() {
+        viewModel!!.setup(BigDecimal.TEN, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.divide()
+        viewModel!!.inputNumber("0")
+        viewModel!!.equals()
+        Assert.assertEquals(0.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun clearOperation() {
+        viewModel!!.setup(BigDecimal.TEN, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.plus()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.sign()
+        viewModel!!.inputNumber("4")
+        viewModel!!.reset()
+        Assert.assertEquals(0.0, viewModel!!.currentNumber.toDouble(), 0.0)
+        Assert.assertEquals("", viewModel!!.history)
+    }
+
+    @Test
+    fun longFraction() {
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("7")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.inputNumber("4")
+        viewModel!!.inputNumber("5")
+        viewModel!!.plus()
+        Assert.assertEquals("47.12345 + ", viewModel!!.history)
+        viewModel!!.inputNumber("1")
+        viewModel!!.equals()
+        Assert.assertEquals(48.12345, viewModel!!.currentNumber.toDouble(), 1e-6)
+    }
+
+    @Test
+    fun backAfterSetup() {
+        viewModel!!.setup(BigDecimal.valueOf(144.55), currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.separator()
+        viewModel!!.inputNumber("3")
+        Assert.assertEquals(144.3, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+    @Test
+    fun operationsAfterEquals() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.minus()
+        viewModel!!.inputNumber("3")
+        viewModel!!.equals()
+        viewModel!!.plus()
+        Assert.assertEquals("7 + ", viewModel!!.history)
+        viewModel!!.inputNumber("3")
+        viewModel!!.equals()
+        Assert.assertEquals(10.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun crashOnMinusAfterReset() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.minus()
+        viewModel!!.inputNumber("3")
+        viewModel!!.plus()
+        viewModel!!.reset()
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("6")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("0")
+        viewModel!!.minus()
+        Assert.assertEquals("26.0 - ", viewModel!!.history)
+        Assert.assertEquals(26.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun crashOnClear() {
+        viewModel!!.inputNumber("7")
+        viewModel!!.inputNumber("6")
+        viewModel!!.inputNumber("9")
+        viewModel!!.minus()
+        viewModel!!.sign()
+        viewModel!!.inputNumber("6")
+        viewModel!!.separator()
+        viewModel!!.divide()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("9")
+        viewModel!!.inputNumber("0")
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("8")
+        viewModel!!.inputNumber("3")
+        viewModel!!.multiply()
+        viewModel!!.reset()
+        viewModel!!.reset()
+        viewModel!!.equals()
+        Assert.assertEquals("", viewModel!!.history)
+        Assert.assertEquals(0.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun deleteAfterSomeCalculations() {
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("2")
+        viewModel!!.divide()
+        viewModel!!.inputNumber("2")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.inputNumber("3")
+        viewModel!!.inputNumber("4")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.separator()
+        viewModel!!.inputNumber("9")
+        viewModel!!.inputNumber("8")
+        Assert.assertEquals(12.98, viewModel!!.currentNumber.toDouble(), 1e-3)
+    }
+
+    @Test
+    fun fullNumberDeleteInCalculation() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.inputNumber("0")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("0")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.equals()
+        Assert.assertEquals(112.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun fullNumberDeleteInCalculation1() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.inputNumber("0")
+        viewModel!!.plus()
+        viewModel!!.inputNumber("5")
+        viewModel!!.inputNumber("1")
+        viewModel!!.back()
+        viewModel!!.back()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("2")
+        viewModel!!.equals()
+        Assert.assertEquals(112.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun shouldResetAfterEqual() {
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("5")
+        viewModel!!.divide()
+        viewModel!!.inputNumber("2")
+        viewModel!!.equals()
+        viewModel!!.inputNumber("1")
+        Assert.assertEquals(1.0, viewModel!!.currentNumber.toDouble(), 0.0)
+    }
+
+    @Test
+    fun shouldRoundAfterDevice() {
+        currency!!.digits = 1
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.inputNumber("8")
+        viewModel!!.separator()
+        viewModel!!.inputNumber("5")
+        viewModel!!.divide()
+        viewModel!!.inputNumber("4")
+        viewModel!!.equals() //2.125
+        Assert.assertEquals(2.1, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+    @Test
+    fun shouldCalculateAfterMultipleOnPoint() {
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("0")
+        viewModel!!.multiply()
+        viewModel!!.separator()
+        viewModel!!.inputNumber("5")
+        viewModel!!.equals()
+        Assert.assertEquals(5.0, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+    @Test
+    fun shouldGetFloatAfterSeparator() {
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.separator()
+        viewModel!!.inputNumber("1")
+        viewModel!!.inputNumber("7")
+        Assert.assertEquals(0.17, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+//    @Test
+    fun shouldReplaceOperation() {
+        viewModel?.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel?.inputNumber("1")
+        viewModel?.inputNumber("7")
+        viewModel?.divide()
+        viewModel?.plus()
+        viewModel?.inputNumber("3")
+        viewModel?.equals()
+        Assert.assertEquals(20.0, viewModel!!.currentNumber.toDouble(), 1e-2)
+    }
+
+//    @Test
+    fun shouldPassDivisionByZero() {
+        viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel!!.multiply()
+        viewModel!!.divide()
+        viewModel!!.equals()
+    }
+}
