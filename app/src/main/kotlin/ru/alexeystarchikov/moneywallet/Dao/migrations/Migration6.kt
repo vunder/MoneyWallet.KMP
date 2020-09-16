@@ -4,7 +4,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlin.reflect.typeOf
 
-object Migration_5_6 {
+object Migration6 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(5, 6) {
         override fun migrate(database: SupportSQLiteDatabase) {

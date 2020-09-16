@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dao.migrations
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-object Migration_6_7 {
+object Migration7 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(6, 7) {
         override fun migrate(database: SupportSQLiteDatabase) {

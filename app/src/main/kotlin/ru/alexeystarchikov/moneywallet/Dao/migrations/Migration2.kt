@@ -8,7 +8,7 @@ import java.util.*
  * Migration to make database has the same structure as on Windows because of some NULLABLE columns
  * mismatch
  */
-object Migration_1_2 {
+object Migration2 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(1, 2) {
         override fun migrate(database: SupportSQLiteDatabase) {

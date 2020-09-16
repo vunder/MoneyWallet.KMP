@@ -34,13 +34,13 @@ object DatabaseHelper {
             val wrapper = SupportSQLiteDatabaseWrapper(database)
             var tmpResult: Boolean? = null
             val migrations = arrayOf(
-                    Migration_1_2.MIGRATION,
-                    Migration_2_3.MIGRATION,
-                    Migration_3_4.MIGRATION,
-                    Migration_4_5.MIGRATION,
-                    Migration_5_6.MIGRATION,
-                    Migration_6_7.MIGRATION,
-                    Migration_7_8.MIGRATION,
+                    Migration2.MIGRATION,
+                    Migration3.MIGRATION,
+                    Migration4.MIGRATION,
+                    Migration5.MIGRATION,
+                    Migration6.MIGRATION,
+                    Migration7.MIGRATION,
+                    Migration8.MIGRATION,
                     Migration9.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             migrations.forEach { migration ->

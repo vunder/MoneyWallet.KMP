@@ -5,7 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.util.*
 
-object Migration_4_5 {
+object Migration5 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(4, 5) {
         override fun migrate(database: SupportSQLiteDatabase) {
