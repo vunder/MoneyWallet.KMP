@@ -14,7 +14,6 @@ object Migration_7_8 {
             database.execSQL("UPDATE `Transaction` SET Date=datetime(Date)")
             database.execSQL("UPDATE `Version` SET Date=datetime(Date)")
 
-
             database.updateDb(2, 25, 8)
         }
     }

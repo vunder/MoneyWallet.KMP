@@ -13,7 +13,7 @@ object DatabaseHelper {
     @JvmStatic
     fun checkDatabase(context: Context, databaseName: String): Boolean {
         var result: Boolean
-        val helper = DbHelper(context, databaseName, null, 8)
+        val helper = DbHelper(context, databaseName, null, 9)
         val database = helper.writableDatabase
         var isAndroidDb: Boolean
         // Is there Android migration info
@@ -28,7 +28,7 @@ object DatabaseHelper {
                     hasAndroidVersionColumn = hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
             }
             if (hasAndroidVersionColumn)
-                database.rawQuery("select AndroidVersion from Version order by Date DESC", null).use { cursor ->
+                database.rawQuery("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1", null).use { cursor ->
                     version = if (cursor.moveToNext()) cursor.getInt(0) else 0
                 }
             val wrapper = SupportSQLiteDatabaseWrapper(database)
@@ -40,7 +40,8 @@ object DatabaseHelper {
                     Migration_4_5.MIGRATION,
                     Migration_5_6.MIGRATION,
                     Migration_6_7.MIGRATION,
-                    Migration_7_8.MIGRATION
+                    Migration_7_8.MIGRATION,
+                    Migration9.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             migrations.forEach { migration ->
                 if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {

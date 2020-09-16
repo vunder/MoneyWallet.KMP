@@ -55,7 +55,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                             Migration_4_5.MIGRATION,
                             Migration_5_6.MIGRATION,
                             Migration_6_7.MIGRATION,
-                            Migration_7_8.MIGRATION
+                            Migration_7_8.MIGRATION,
+                            Migration9.MIGRATION
                     ) //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
