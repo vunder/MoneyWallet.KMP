@@ -13,7 +13,7 @@ object DatabaseHelper {
     @JvmStatic
     fun checkDatabase(context: Context, databaseName: String): Boolean {
         var result: Boolean
-        val helper = DbHelper(context, databaseName, null, 9)
+        val helper = DbHelper(context, databaseName, null, 10)
         val database = helper.writableDatabase
         var isAndroidDb: Boolean
         // Is there Android migration info
@@ -41,7 +41,8 @@ object DatabaseHelper {
                     Migration6.MIGRATION,
                     Migration7.MIGRATION,
                     Migration8.MIGRATION,
-                    Migration9.MIGRATION
+                    Migration9.MIGRATION,
+                    Migration10.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             migrations.forEach { migration ->
                 if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {

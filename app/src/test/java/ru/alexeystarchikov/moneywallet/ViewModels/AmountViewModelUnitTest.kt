@@ -446,19 +446,23 @@ class AmountViewModelUnitTest {
         Assert.assertEquals(0.17, viewModel!!.currentNumber.toDouble(), 1e-2)
     }
 
-//    @Test
+    //    @Test
     fun shouldReplaceOperation() {
         viewModel?.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
         viewModel?.inputNumber("1")
         viewModel?.inputNumber("7")
+        viewModel?.minus()
+        viewModel?.inputNumber("5")
         viewModel?.divide()
+        viewModel?.plus()
+        viewModel?.multiply()
         viewModel?.plus()
         viewModel?.inputNumber("3")
         viewModel?.equals()
-        Assert.assertEquals(20.0, viewModel!!.currentNumber.toDouble(), 1e-2)
+        Assert.assertEquals(15, viewModel!!.currentNumber.toInt())
     }
 
-//    @Test
+    //    @Test
     fun shouldPassDivisionByZero() {
         viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
         viewModel!!.multiply()
