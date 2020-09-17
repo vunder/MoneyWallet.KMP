@@ -145,21 +145,6 @@ class AmountViewModelUnitTest {
     }
 
     @Test
-    fun replacingOperations() {
-        viewModel!!.inputNumber("1")
-        viewModel!!.inputNumber("2")
-        viewModel!!.inputNumber("3")
-        viewModel!!.plus()
-        viewModel!!.minus()
-        //Assert.assertEquals("123 - ", viewModel.history());
-        viewModel!!.multiply()
-        //Assert.assertEquals("123 × ", viewModel.history());
-        viewModel!!.divide()
-        //Assert.assertEquals("123 ÷ ", viewModel.history());
-        Assert.assertEquals("123 + 123 - 246 × 0 ÷ ", viewModel!!.history)
-    }
-
-    @Test
     fun number_after_operation() {
         viewModel!!.inputNumber("1")
         viewModel!!.inputNumber("0")
@@ -446,7 +431,7 @@ class AmountViewModelUnitTest {
         Assert.assertEquals(0.17, viewModel!!.currentNumber.toDouble(), 1e-2)
     }
 
-    //    @Test
+    @Test
     fun shouldReplaceOperation() {
         viewModel?.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
         viewModel?.inputNumber("1")
@@ -462,7 +447,7 @@ class AmountViewModelUnitTest {
         Assert.assertEquals(15, viewModel!!.currentNumber.toInt())
     }
 
-    //    @Test
+    @Test
     fun shouldPassDivisionByZero() {
         viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
         viewModel!!.multiply()
