@@ -15,14 +15,14 @@ object Migration7 {
                     "Split", "Tags", "TagTransaction", "Transaction", "TransactionImage",
                     "TransactionLocation"
             ).forEach { tableName ->
-                var hasColumn = false;
+                var hasColumn = false
                 database.query("pragma table_info(`${tableName}`)", null).use { cursor ->
                     while (cursor.moveToNext())
                         hasColumn = hasColumn || cursor.getString(1) == "UserId"
                 }
 
                 if (!hasColumn)
-                    database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT NULL")
+                    database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT")
             }
 
             database.updateDb(2, 24, 7)

@@ -20,7 +20,7 @@ object Migration10 {
                 }
             }
             if (!hasUserIdColumn) {
-                database.execSQL("ALTER TABLE `ScheduledTransaction` ADD COLUMN `UserId` TEXT NULL")
+                database.execSQL("ALTER TABLE `ScheduledTransaction` ADD COLUMN `UserId` TEXT")
             }
 
             database.updateDb(2, 27, 10)
