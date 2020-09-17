@@ -122,8 +122,9 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
             )
             //Open account details on click
             val intent = Intent(context, AccountDetailsActivity::class.java)
-            val bundle = Bundle()
-            bundle.putInt(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
+            val bundle = Bundle().apply {
+                putInt(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
+            }
             intent.putExtras(bundle)
             intent.data = Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
             val pendingIntent = PendingIntent.getActivity(context, 0, intent, 0)
@@ -138,7 +139,9 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
         val db = MoneyWalletDatabase.createInstance(context)
         val accountIds = AccountsBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId)
         for (id in accountIds) {
-            accounts.add(db.accountDao[id])
+            val account = db.accountDao[id]
+            if (account != null)
+                accounts.add(account)
         }
         for (account in accounts) {
             currencies[account!!.currencyId] = db.currencyDao[account.currencyId]!!
