@@ -171,7 +171,7 @@ class AmountViewModel @Inject internal constructor() : ViewModel() {
 
     private fun operation(operation: String) {
         if (mAmount != null) {
-            if (!calculate())
+            if (!mStartInput && !calculate())
                 return
         } else {
             mAmount = currentNumber
