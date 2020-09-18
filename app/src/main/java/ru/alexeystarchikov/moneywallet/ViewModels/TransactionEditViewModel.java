@@ -1069,6 +1069,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
                 mDatabase.getTransactionDao().update(transaction);
             }
             processTransactionTags(otherTransaction.getId());
+        } else {
+            transaction.setOtherTransactionId(null);
         }
 
         WidgetHelper.updateAllWidgets(getApplication());
