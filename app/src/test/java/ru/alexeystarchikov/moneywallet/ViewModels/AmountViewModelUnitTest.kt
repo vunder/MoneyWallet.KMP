@@ -463,7 +463,6 @@ class AmountViewModelUnitTest {
         viewModel?.inputNumber("0")
         viewModel?.inputNumber("0")
         viewModel?.inputNumber("0")
-        viewModel?.inputNumber("1")
         viewModel?.multiply()
         viewModel?.divide()
         viewModel?.equals()

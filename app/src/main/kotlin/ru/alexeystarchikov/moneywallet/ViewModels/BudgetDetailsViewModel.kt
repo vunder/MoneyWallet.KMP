@@ -311,7 +311,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
                 BudgetType.Yearly -> pi.Period = SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.dateStart)
             }
             val amount = BudgetBalanceHelper.getBudgetBalance(budget!!.id, database, helper.dateStart, helper.dateEnd)
-            if (amount == BigDecimal.ZERO) continue
+            if (amount.compareTo(BigDecimal.ZERO) == 0) continue
             pi.Amount = currency!!.amountToText(amount)
             val diffValue = amount.subtract(budget!!.limit)
             if (diffValue > BigDecimal.ZERO) {

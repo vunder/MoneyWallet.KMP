@@ -334,7 +334,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val category = viewModel.category
         val negative: Boolean
         val amount = viewModel.amount
-        negative = if (amount == BigDecimal.ZERO) {
+        negative = if (amount.compareTo(BigDecimal.ZERO) == 0) {
             category == null || !category.isIncome
         } else {
             amount < BigDecimal.ZERO
