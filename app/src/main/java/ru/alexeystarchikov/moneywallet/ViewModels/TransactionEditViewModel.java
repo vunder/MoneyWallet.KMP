@@ -996,7 +996,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     if (mOtherAccount == null) {
                         //removing transaction when changing transfer to transaction
                         oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                        oldTransaction.setOtherTransactionId(null);
                         mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
+                        mDatabase.getTransactionDao().update(oldTransaction);
                     }
                 }
             }
@@ -1031,7 +1033,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
             mDatabase.getAccountDao().update(mOtherAccount);
         }
         //Saving transaction
-        Transaction transaction = mTransactionId > 0 && !mEditAndExecute ? mDatabase.getTransactionDao().get(mTransactionId) : new Transaction();
+        Transaction transaction = mTransactionId > 0 && !mEditAndExecute
+                ? mDatabase.getTransactionDao().get(mTransactionId)
+                : new Transaction();
         transaction.setDate(mDate);
         transaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
         transaction.setAmount(mAmount);
