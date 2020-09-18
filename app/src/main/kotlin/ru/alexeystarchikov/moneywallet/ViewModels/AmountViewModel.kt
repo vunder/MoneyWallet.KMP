@@ -198,7 +198,7 @@ class AmountViewModel @Inject internal constructor() : ViewModel() {
                 "-" -> mAmount = mAmount!!.subtract(currentNumber)
                 "×" -> mAmount = mAmount!!.multiply(currentNumber)
                 "÷" -> {
-                    if (currentNumber == BigDecimal.ZERO) {
+                    if (currentNumber == BigDecimal.ZERO || currentNumber.unscaledValue().toInt() == 0) {
                         return false
                     }
                     mAmount = mAmount!!.divide(currentNumber, MathContext.DECIMAL128)

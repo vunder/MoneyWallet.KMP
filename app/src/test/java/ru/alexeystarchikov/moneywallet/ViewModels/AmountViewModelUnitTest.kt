@@ -448,10 +448,24 @@ class AmountViewModelUnitTest {
     }
 
     @Test
-    fun shouldPassDivisionByZero() {
+    fun shouldPassDivisionByZeroWithoutInputingNumber() {
         viewModel!!.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
         viewModel!!.multiply()
         viewModel!!.divide()
         viewModel!!.equals()
+    }
+
+    @Test
+    fun shouldPassDivisionByZero() {
+        viewModel?.setup(BigDecimal.ZERO, currency!!, false, NegativeSignUsage.DontCare)
+        viewModel?.inputNumber("0")
+        viewModel?.separator()
+        viewModel?.inputNumber("0")
+        viewModel?.inputNumber("0")
+        viewModel?.inputNumber("0")
+        viewModel?.inputNumber("1")
+        viewModel?.multiply()
+        viewModel?.divide()
+        viewModel?.equals()
     }
 }
