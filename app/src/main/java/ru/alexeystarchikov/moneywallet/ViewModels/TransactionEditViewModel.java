@@ -996,7 +996,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
                     if (mOtherAccount == null) {
                         //removing transaction when changing transfer to transaction
                         oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
-                        oldTransaction.setOtherTransactionId(null);
                         mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
                         mDatabase.getTransactionDao().update(oldTransaction);
                     }
@@ -1124,7 +1123,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             if (oldTransaction.getOtherTransactionId() != null) {
                 //Edited transfer - need to update other account balance
                 ScheduledTransaction oldOtherTransaction = mDatabase.getScheduledTransactionDao().get(oldTransaction.getOtherTransactionId());
-                if (scheduledTransaction.getOtherTransactionId() == null) {
+                if (scheduledTransaction.getOtherTransactionId() == null && oldOtherTransaction != null) {
                     //removing transaction when changing transfer to transaction
                     oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
                     mDatabase.getScheduledTransactionDao().remove(oldOtherTransaction);
