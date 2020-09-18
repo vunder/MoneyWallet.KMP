@@ -997,6 +997,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         //removing transaction when changing transfer to transaction
                         oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
                         mDatabase.getTransactionDao().removeTransaction(oldOtherTransaction);
+                        oldTransaction.setOtherTransactionId(null);
                         mDatabase.getTransactionDao().update(oldTransaction);
                     }
                 }
@@ -1123,11 +1124,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
             ScheduledTransaction oldTransaction = mDatabase.getScheduledTransactionDao().get(mTransactionId);
             if (oldTransaction.getOtherTransactionId() != null) {
                 //Edited transfer - need to update other account balance
-                ScheduledTransaction oldOtherTransaction = mDatabase.getScheduledTransactionDao().get(oldTransaction.getOtherTransactionId());
-                if (scheduledTransaction.getOtherTransactionId() == null && oldOtherTransaction != null) {
+                if (scheduledTransaction.getOtherTransactionId() == null) {
                     //removing transaction when changing transfer to transaction
-                    oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
-                    mDatabase.getScheduledTransactionDao().remove(oldOtherTransaction);
+                    ScheduledTransaction oldOtherTransaction = mDatabase.getScheduledTransactionDao().get(oldTransaction.getOtherTransactionId());
+                    if (oldOtherTransaction != null) {
+                        oldOtherTransaction.setOtherTransactionId(null); //preventing removal of initial transaction
+                        mDatabase.getScheduledTransactionDao().remove(oldOtherTransaction);
+                    }
+                    oldTransaction.setOtherTransactionId(null);
+                    mDatabase.getScheduledTransactionDao().update(oldTransaction);
                 }
             }
         }
