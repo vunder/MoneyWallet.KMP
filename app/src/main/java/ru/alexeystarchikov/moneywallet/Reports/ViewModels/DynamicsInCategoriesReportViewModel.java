@@ -193,7 +193,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.SeveralCategories,
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,

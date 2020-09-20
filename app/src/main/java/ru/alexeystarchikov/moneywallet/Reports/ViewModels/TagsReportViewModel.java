@@ -118,7 +118,7 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,

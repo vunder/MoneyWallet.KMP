@@ -230,7 +230,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     //Settings
-    open fun GetReportSettings(): Array<ReportSettings?>? {
+     open fun getReportSettings(): Array<ReportSettings?>? {
         return null
     }
 

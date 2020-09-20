@@ -16,7 +16,7 @@ public class IncomeCategoriesReportViewModel extends CategoriesReportReportBase 
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[] {
                 ReportSettings.IncomeCategories, ReportSettings.SplitCategories,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,

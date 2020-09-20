@@ -146,7 +146,7 @@ public class ReportSettingsFragment extends Fragment {
 
     private void updateUI() {
         if (viewModel != null) {
-            ReportSettingsAdapter adapter = new ReportSettingsAdapter(viewModel.GetReportSettings());
+            ReportSettingsAdapter adapter = new ReportSettingsAdapter(viewModel.getReportSettings());
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
             recyclerView.setAdapter(adapter);
         }
@@ -707,7 +707,7 @@ public class ReportSettingsFragment extends Fragment {
         }
 
         private void refresh() {
-            ReportSettings[] settings = viewModel.GetReportSettings();
+            ReportSettings[] settings = viewModel.getReportSettings();
             for (int i = 0; i < settings.length; ++i) {
                 if (settings[i] == mReportSettings && recyclerView.getAdapter() != null) {
                     recyclerView.getAdapter().notifyItemChanged(i);

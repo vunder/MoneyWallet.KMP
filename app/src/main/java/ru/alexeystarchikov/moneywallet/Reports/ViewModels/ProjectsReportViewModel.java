@@ -43,7 +43,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,

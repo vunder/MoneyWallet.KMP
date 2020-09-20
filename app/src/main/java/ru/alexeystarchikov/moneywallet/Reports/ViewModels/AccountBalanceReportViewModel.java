@@ -211,7 +211,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SeveralAccounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
