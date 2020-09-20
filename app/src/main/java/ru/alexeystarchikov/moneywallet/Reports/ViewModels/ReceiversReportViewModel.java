@@ -98,12 +98,13 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
                         new Object[]{receiver.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])}
                 );
                 BigDecimal sum = BigDecimal.ZERO;
+                ChartItem item = new ChartItem();
                 if (cursor.moveToNext()) {
+                    item.hasResult = true;
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
                 cursor.close();
 
-                ChartItem item = new ChartItem();
                 item.Id = receiver.getId();
                 item.Title = receiver.getName();
                 item.Value = sum;
@@ -118,7 +119,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         int i = 0;
         while (i < items.size()) {
             ChartItem item = items.get(i);
-            if (item.Value.compareTo(BigDecimal.ZERO) == 0) {
+            if (!item.hasResult && item.Value.compareTo(BigDecimal.ZERO) == 0) {
                 items.remove(i);
                 receivers.remove(i);
             } else {

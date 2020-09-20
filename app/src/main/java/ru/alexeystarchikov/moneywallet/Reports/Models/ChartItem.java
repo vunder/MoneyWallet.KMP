@@ -9,4 +9,5 @@ public class ChartItem {
     public String Title;
     public BigDecimal Value;
     public String ValueText;
+    public boolean hasResult;
 }
