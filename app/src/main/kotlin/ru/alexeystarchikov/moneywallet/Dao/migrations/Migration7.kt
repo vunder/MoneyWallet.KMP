@@ -14,16 +14,9 @@ object Migration7 {
                     "Option", "Project", "Receiver", "ScheduledSplit", "ScheduledTransaction",
                     "Split", "Tags", "TagTransaction", "Transaction", "TransactionImage",
                     "TransactionLocation"
-            ).forEach { tableName ->
-                var hasColumn = false
-                database.query("pragma table_info(`${tableName}`)", null).use { cursor ->
-                    while (cursor.moveToNext())
-                        hasColumn = hasColumn || cursor.getString(1) == "UserId"
-                }
-
-                if (!hasColumn)
-                    database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT")
-            }
+            )
+                    .filter { tableName -> !database.hasColumn(tableName, "UserId") }
+                    .forEach { tableName -> database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT") }
 
             database.updateDb(2, 24, 7)
         }

@@ -71,6 +71,16 @@ fun SupportSQLiteDatabase.getSqlInfo(): List<SqlInfo> {
     return result
 }
 
+fun SupportSQLiteDatabase.hasColumn(tableName: String, columnName: String): Boolean {
+    var hasColumn = false
+    this.query("pragma table_info(`${tableName}`)").use { cursor ->
+        val index = cursor.getColumnIndex("name")
+        while (cursor.moveToNext())
+            hasColumn = hasColumn || cursor.getString(index) == columnName
+    }
+    return hasColumn
+}
+
 class Sequence(
         var name: String,
         var seq: Int
