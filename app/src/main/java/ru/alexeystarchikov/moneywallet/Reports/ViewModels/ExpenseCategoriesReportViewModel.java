@@ -16,7 +16,7 @@ public class ExpenseCategoriesReportViewModel extends CategoriesReportReportBase
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[] {
                 ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
@@ -27,6 +27,6 @@ public class ExpenseCategoriesReportViewModel extends CategoriesReportReportBase
 
     @Override
     protected List<Category> getDefaultCategories() {
-        return database.getCategoryDao().allExpense();
+        return getDatabase().getCategoryDao().allExpense();
     }
 }

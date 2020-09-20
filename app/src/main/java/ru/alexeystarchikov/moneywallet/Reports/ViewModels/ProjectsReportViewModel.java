@@ -43,7 +43,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
@@ -54,18 +54,18 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Projects
         int[] projectIds = configuration.getProjects();
         List<Project> projects;
         if (projectIds == null) {
-            projects = database.getProjectDao().all();
+            projects = getDatabase().getProjectDao().all();
         } else {
             projects = new ArrayList<>();
             for (int projectId : projectIds) {
-                Project project = database.getProjectDao().get(projectId);
+                Project project = getDatabase().getProjectDao().get(projectId);
                 if (project != null) {
                     projects.add(project);
                 }
@@ -82,9 +82,9 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ProjectProjectID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
@@ -121,7 +121,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 //Transactions
                 Cursor cursor;
                 try {
-                    cursor = database.query(
+                    cursor = getDatabase().query(
                             transactionsQuery,
                             new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 } catch (Exception e) {
@@ -146,7 +146,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
                     try {
-                        cursor = database.query(
+                        cursor = getDatabase().query(
                                 splitsQuery,
                                 new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     } catch (Exception e) {
@@ -290,11 +290,11 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
         if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
-            int level = database.getProjectDao().getLevel(project.getId());
+            int level = getDatabase().getProjectDao().getLevel(project.getId());
             char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
-            List<Project> subProjects = database.getProjectDao().getSubProjects(project.getId());
+            List<Project> subProjects = getDatabase().getProjectDao().getSubProjects(project.getId());
             for (Project subProject : subProjects) {
                 reorderProject(subProject, index, list);
             }
@@ -360,7 +360,7 @@ public class ProjectsReportViewModel extends CustomReportViewModel implements Re
 
     private void fillProjects(int parentId, List<Integer> ids) {
         ids.add(parentId);
-        List<Project> projects = database.getProjectDao().getSubProjects(parentId);
+        List<Project> projects = getDatabase().getProjectDao().getSubProjects(parentId);
         for (Project project : projects) {
             fillProjects(project.getId(), ids);
         }

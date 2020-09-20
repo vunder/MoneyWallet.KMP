@@ -25,6 +25,7 @@ import java.util.*
 
 class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
     private lateinit var binding: FragmentReportViewBarProfitAndLossBinding
+    private lateinit var reportList: List<ChartItem>
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = FragmentReportViewBarProfitAndLossBinding.inflate(inflater, container, false)
@@ -36,6 +37,7 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
         super.onViewCreated(view, savedInstanceState)
 
         viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+            reportList = list
             binding.chart.clear()
             val currency = viewModel.reportCurrency()
             if (list.isNotEmpty()) {
@@ -88,12 +90,10 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
             ReportFrequency.Day, ReportFrequency.Week -> DateFormat.getDateInstance(DateFormat.SHORT)
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
             ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
-            else -> null
         }
         binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
-            val items = viewModel.reportItems
             val index = value.toInt()
-            if (index >= 0 && index < items.size) dateFormat?.format(items[index].Date) else ""
+            if (::reportList.isInitialized && index >= 0 && index < reportList.size) dateFormat?.format(reportList[index].Date) else ""
         }
         binding.chart.xAxis.granularity = 1f
         binding.chart.legend.isEnabled = false

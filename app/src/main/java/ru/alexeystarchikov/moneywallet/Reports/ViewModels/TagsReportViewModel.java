@@ -28,18 +28,18 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Receivers
         int[] tagIds = configuration.getTags();
         List<Tag> tags;
         if (tagIds == null) {
-            tags = database.getTagDao().all();
+            tags = getDatabase().getTagDao().all();
         } else {
             tags = new ArrayList<>();
             for (int tagId : tagIds) {
-                Tag tag = database.getTagDao().get(tagId);
+                Tag tag = getDatabase().getTagDao().get(tagId);
                 if (tag != null) {
                     tags.add(tag);
                 }
@@ -55,9 +55,9 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         StringBuilder transactionsConditions = new StringBuilder("(TagTransaction.TagId=?)");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
@@ -81,7 +81,7 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
             Tag tag = tags.get(i);
             if (tag != null) {
                 //Transactions
-                Cursor cursor = database.query(
+                Cursor cursor = getDatabase().query(
                         transactionsQuery,
                         new Object[]{tag.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])}
                 );
@@ -118,7 +118,7 @@ public class TagsReportViewModel extends CustomReportViewModel implements Report
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,

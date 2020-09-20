@@ -35,7 +35,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Categories
@@ -46,7 +46,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         } else {
             categories = new ArrayList<>();
             for (int categoryId : categoryIds) {
-                Category category = database.getCategoryDao().get(categoryId);
+                Category category = getDatabase().getCategoryDao().get(categoryId);
                 if (category != null) {
                     categories.add(category);
                 }
@@ -63,9 +63,9 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         StringBuilder transactionsConditions = new StringBuilder("(`Transaction`.CategoryCategoryID=?)");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
@@ -100,7 +100,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
             Category category = categories.get(i);
             if (category != null) {
                 //Transactions
-                Cursor cursor = database.query(
+                Cursor cursor = getDatabase().query(
                         transactionsQuery,
                         new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                 BigDecimal sum = BigDecimal.ZERO;
@@ -110,7 +110,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
                 cursor.close();
                 //Splits
                 if (!StringUtils.isEmpty(splitsQuery)) {
-                    cursor = database.query(
+                    cursor = getDatabase().query(
                             splitsQuery,
                             new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
                     if (cursor.moveToNext()) {
@@ -244,11 +244,11 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
         if (item != null) {
             list.remove(item);
             list.add(index[0]++, item);
-            int level = database.getCategoryDao().getLevel(category.getId());
+            int level = getDatabase().getCategoryDao().getLevel(category.getId());
             char[] prefix = new char[5 * level];
             Arrays.fill(prefix, ' ');
             item.Title = new String(prefix) + item.Title;
-            List<Category> subCategories = database.getCategoryDao().getSubcategories(category.getId());
+            List<Category> subCategories = getDatabase().getCategoryDao().getSubcategories(category.getId());
             for (Category subCategory : subCategories) {
                 reorderCategory(subCategory, index, list);
             }
@@ -314,7 +314,7 @@ public class CategoriesReportReportBase extends CustomReportViewModel implements
 
     private void fillCategories(int parentId, List<Integer> ids) {
         ids.add(parentId);
-        List<Category> categories = database.getCategoryDao().getSubcategories(parentId);
+        List<Category> categories = getDatabase().getCategoryDao().getSubcategories(parentId);
         for (Category category : categories) {
             fillCategories(category.getId(), ids);
         }

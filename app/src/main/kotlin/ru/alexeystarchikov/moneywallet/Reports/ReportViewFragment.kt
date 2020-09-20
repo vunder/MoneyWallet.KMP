@@ -43,7 +43,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
-            viewModel!!.setPresenter(presenter, activity)
+            viewModel!!.setPresenter(presenter, requireActivity())
         }
         if (viewModel == null) {
             requireActivity().onBackPressed()

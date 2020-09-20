@@ -34,7 +34,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Date range
@@ -47,9 +47,9 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         StringBuilder transactionsConditions = new StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)");
         applyAccountsFilter(transactionsConditions);
@@ -111,7 +111,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
             }
             Date date = calendar.getTime();
             //Transactions
-            Cursor cursor = database.query(
+            Cursor cursor = getDatabase().query(
                     transactionsQuery,
                     new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
             BigDecimal sum = BigDecimal.ZERO;
@@ -121,7 +121,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
             cursor.close();
             //Splits
             if (!StringUtils.isEmpty(splitsQuery)) {
-                cursor = database.query(
+                cursor = getDatabase().query(
                         splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
                 if (cursor.moveToNext()) {
@@ -162,7 +162,7 @@ public class DailyExpensesReportViewModel extends CustomReportViewModel implemen
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

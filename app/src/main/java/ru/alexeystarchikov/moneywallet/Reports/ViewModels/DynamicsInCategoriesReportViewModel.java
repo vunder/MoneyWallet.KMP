@@ -32,7 +32,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Categories
@@ -40,13 +40,13 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         List<Category> categories;
         if (categoryIds == null) {
             //Getting top frequent categories
-            categories = database.getCategoryDao().getTopFrequentCategories(5);
+            categories = getDatabase().getCategoryDao().getTopFrequentCategories(5);
             if (categories.isEmpty())
                 return;
         } else {
             categories = new ArrayList<>();
             for (int categoryId : categoryIds) {
-                Category category = database.getCategoryDao().get(categoryId);
+                Category category = getDatabase().getCategoryDao().get(categoryId);
                 if (category != null) {
                     categories.add(category);
                 }
@@ -62,9 +62,9 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         String currencyStatement = currency.isMain()
                 ? SQLQueryHelper.getCurrencyRateStatement()
@@ -154,7 +154,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 Date date = calendar.getTime();
 
                 BigDecimal sum = BigDecimal.ZERO;
-                Cursor cursor = database.query(
+                Cursor cursor = getDatabase().query(
                         transactionsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
                 );
@@ -163,7 +163,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
                 }
                 cursor.close();
 
-                cursor = database.query(
+                cursor = getDatabase().query(
                         splitsQuery,
                         new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)}
                 );
@@ -193,7 +193,7 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[]{
                 ReportSettings.SeveralCategories,
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
@@ -203,8 +203,9 @@ public class DynamicsInCategoriesReportViewModel extends CustomReportViewModel {
         };
     }
 
-    ReportDateRange getDefaultDateRange() {
-        return ReportDateRange.Months3;
+    @Override
+    public ReportDateRange getDefaultDateRange() {
+        return ReportDateRange.HalfYear;
     }
 
     @Override

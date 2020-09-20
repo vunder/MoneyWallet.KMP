@@ -21,6 +21,7 @@ import java.util.*
 
 class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
     private lateinit var binding: FragmentReportViewBarDynamicsInCategoriesBinding
+    private lateinit var reportList: List<ChartItem>
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
@@ -32,6 +33,7 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
         super.onViewCreated(view, savedInstanceState)
 
         viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+            reportList = list
             binding.chart.clear()
             if (list.isNotEmpty()) {
                 val barData = BarData()
@@ -77,9 +79,8 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
         binding.chart.axisRight.isEnabled = false
         binding.chart.axisLeft.valueFormatter = LargeValueFormatter()
         binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
-            val items = viewModel.reportItems
             val index = value.toInt()
-            if (index >= 0 && index < items.size) items[index].Title else ""
+            if (::reportList.isInitialized && index >= 0 && index < reportList.size) reportList[index].Title else ""
         }
         binding.chart.xAxis.position = XAxis.XAxisPosition.BOTTOM
         binding.chart.xAxis.setCenterAxisLabels(true)

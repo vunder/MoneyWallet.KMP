@@ -16,7 +16,7 @@ public class IncomeCategoriesReportViewModel extends CategoriesReportReportBase 
     }
 
     @Override
-    public ReportSettings[] GetReportSettings() {
+    public ReportSettings[] getReportSettings() {
         return new ReportSettings[] {
                 ReportSettings.IncomeCategories, ReportSettings.SplitCategories,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
@@ -27,6 +27,6 @@ public class IncomeCategoriesReportViewModel extends CategoriesReportReportBase 
 
     @Override
     protected List<Category> getDefaultCategories() {
-        return database.getCategoryDao().allIncome();
+        return getDatabase().getCategoryDao().allIncome();
     }
 }
