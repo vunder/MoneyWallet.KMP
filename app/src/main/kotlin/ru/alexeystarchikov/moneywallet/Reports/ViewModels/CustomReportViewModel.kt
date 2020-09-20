@@ -1,362 +1,307 @@
-package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
+package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import android.annotation.SuppressLint;
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.AsyncTask
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.preference.PreferenceManager
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
+import ru.alexeystarchikov.moneywallet.Reports.Models.*
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.util.*
+import javax.inject.Inject
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
-import androidx.preference.PreferenceManager;
-
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.os.AsyncTask;
-
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
-import javax.inject.Inject;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
-public class CustomReportViewModel extends ViewModel {
-    static final int MAX_PARENT_LEVEL = 128;
-
-    private MutableLiveData<List<? extends ChartItem>> reportItemsData = new MutableLiveData<>();
-    private MutableLiveData<Integer> progressData = new MutableLiveData<>();
-
-    protected ReportConfiguration configuration;
-    protected MoneyWalletDatabase database;
-    protected boolean preserveDecimals;
-
-    private ReportPresenter presenter;
-
-    private MutableLiveData<String> reportTitleData = new MutableLiveData<>();
-    private MutableLiveData<String> totalValueTextData = new MutableLiveData<>();
-    private MutableLiveData<ChartItem> selectedChartItemData = new MutableLiveData<>();
-    private List<? extends ChartItem> reportItems;
-    private boolean configurationChanged;
-
-    @Inject
-    public CustomReportViewModel(MoneyWalletDatabase database) {
-        this.database = database;
+open class CustomReportViewModel @Inject constructor(protected var database: MoneyWalletDatabase) : ViewModel() {
+    private val reportItemsData = MutableLiveData<List<ChartItem>>()
+    private val progressData = MutableLiveData<Int?>()
+    lateinit var configuration: ReportConfiguration
+        protected set
+    protected var preserveDecimals = false
+    var presenter: ReportPresenter? = null
+        private set
+    private val reportTitleData = MutableLiveData<String>()
+    private val totalValueTextData = MutableLiveData<String>()
+    private val selectedChartItemData = MutableLiveData<ChartItem>()
+    private var reportItems: List<ChartItem>? = null
+    private var configurationChanged = false
+    fun setPresenter(presenter: ReportPresenter, context: Context) {
+        setPresenter(presenter, context, false)
     }
 
-    public void setPresenter(ReportPresenter presenter, Context context) {
-        setPresenter(presenter, context, false);
-    }
-
-    public void setPresenter(ReportPresenter presenter, Context context, boolean reCreate) {
-        this.presenter = presenter;
-        this.preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-        reportTitleData.postValue(presenter.Name);
-        if (configuration == null || reCreate) {
-            configuration = new ReportConfiguration(
-                    InMemorySharedPreferences.Companion.fromSharedPreferences(
-                            context.getSharedPreferences(
-                                    String.format(
-                                            "Report_%s_%s",
-                                            this.getClass().getName(),
-                                            (StringUtils.isEmpty(presenter.ConfigName)
-                                                    ? "Default"
-                                                    : presenter.ConfigName)
-                                    ),
+    fun setPresenter(presenter: ReportPresenter, context: Context, reCreate: Boolean) {
+        this.presenter = presenter
+        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        reportTitleData.postValue(presenter.Name)
+        if (!::configuration.isInitialized || reCreate) {
+            configuration = ReportConfiguration(
+                    fromSharedPreferences(
+                            context.getSharedPreferences(String.format(
+                                    "Report_%s_%s",
+                                    this.javaClass.name,
+                                    if (isEmpty(presenter.ConfigName)) "Default" else presenter.ConfigName
+                            ),
                                     Context.MODE_PRIVATE)
                     )
-            );
-            configurationChanged = true;
-            configuration.setOnChangeListener(() -> configurationChanged = true);
+            )
+            configurationChanged = true
+            configuration.setOnChangeListener { configurationChanged = true }
         }
     }
 
-    public LiveData<List<? extends ChartItem>> chartItems() {
-        return reportItemsData;
+    fun chartItems(): LiveData<List<ChartItem>> {
+        return reportItemsData
     }
 
-    public LiveData<String> totalValueText() {
-        return totalValueTextData;
+    fun totalValueText(): LiveData<String> {
+        return totalValueTextData
     }
 
-    public LiveData<String> reportTitle() {
-        return reportTitleData;
+    fun reportTitle(): LiveData<String> {
+        return reportTitleData
     }
 
-    public LiveData<Integer> progress() {
-        return progressData;
+    fun progress(): LiveData<Int?> {
+        return progressData
     }
 
-    public LiveData<ChartItem> selectedChartItem() {
-        return selectedChartItemData;
+    fun selectedChartItem(): LiveData<ChartItem> {
+        return selectedChartItemData
     }
 
-    public ReportPresenter getPresenter() {
-        return presenter;
+    protected fun setResults(results: List<ChartItem>) {
+        reportItems = results
+        reportItemsData.postValue(results)
     }
 
-    public List<? extends ChartItem> getReportItems() {
-        return this.reportItems;
+    protected fun setProgress(progress: Int?) {
+        progressData.postValue(progress)
     }
 
-    protected void setResults(List<? extends ChartItem> results) {
-        this.reportItems = results;
-        reportItemsData.postValue(results);
-    }
-
-    protected void setProgress(Integer progress) {
-        progressData.postValue(progress);
-    }
-
-    public void updateInternal() {
-    }
-
-    void updateTotalValueText(String value) {
-        totalValueTextData.postValue(value);
+    open fun updateInternal() {}
+    fun updateTotalValueText(value: String) {
+        totalValueTextData.postValue(value)
     }
 
     @SuppressLint("StaticFieldLeak")
-    class ReportUpdateTask extends AsyncTask<Void, Integer, Void> {
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            progressData.postValue(0);
+    internal inner class ReportUpdateTask : AsyncTask<Void?, Int?, Void?>() {
+        override fun onPreExecute() {
+            super.onPreExecute()
+            progressData.postValue(0)
         }
 
-        @Override
-        protected Void doInBackground(Void... params) {
-            updateInternal();
-            return null;
+        override fun doInBackground(vararg params: Void?): Void? {
+            updateInternal()
+            return null
         }
 
-        @Override
-        protected void onPostExecute(Void result) {
-            super.onPostExecute(result);
-            progressData.postValue(null);
+        override fun onPostExecute(result: Void?) {
+            super.onPostExecute(result)
+            progressData.postValue(null)
         }
 
-        @Override
-        protected void onCancelled() {
-            super.onCancelled();
-            progressData.postValue(null);
+        override fun onCancelled() {
+            super.onCancelled()
+            progressData.postValue(null)
         }
     }
 
-    public void refreshIfChanged() {
-        if (configurationChanged)
-            new ReportUpdateTask().execute();
-        configurationChanged = false;
+    fun refreshIfChanged() {
+        if (configurationChanged) ReportUpdateTask().execute()
+        configurationChanged = false
     }
 
     //Filters
-    void applyAccountsFilter(StringBuilder query) {
-        int[] accounts = configuration.getAccounts();
-        if (accounts != null && accounts.length > 0) {
-            query.append("AND (`Transaction`.AccountAccountID IN (");
-            for (int i = 0; i < accounts.length - 1; ++i) {
-                query.append(accounts[i]).append(", ");
+    fun applyAccountsFilter(query: StringBuilder) {
+        val accounts = configuration.accounts
+        if (accounts != null && accounts.isNotEmpty()) {
+            query.append("AND (`Transaction`.AccountAccountID IN (")
+            for (i in 0 until accounts.size - 1) {
+                query.append(accounts[i]).append(", ")
             }
-            query.append(accounts[accounts.length - 1]).append("))").append("\n");
+            query.append(accounts[accounts.size - 1]).append("))").append("\n")
         }
     }
 
-    void applyReceiversFilter(StringBuilder query) {
+    fun applyReceiversFilter(query: StringBuilder) {
         applyListCondition(
                 query,
-                configuration.getReceivers(),
+                configuration.receivers,
                 configuration.considerEmptyReceiver(),
                 "`Transaction`.ReceiverReceiverID"
-        );
+        )
     }
 
-    boolean applyCategoriesFilter(StringBuilder query, String table) {
+    fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
                 query,
-                configuration.getCategories(),
+                configuration.categories,
                 configuration.considerEmptyCategory(),
-                "`" + table + "`.CategoryCategoryID"
-        );
+                "`$table`.CategoryCategoryID"
+        )
     }
 
-    boolean applyProjectsFilter(StringBuilder query, String table) {
+    fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
                 query,
-                configuration.getProjects(),
+                configuration.projects,
                 configuration.considerEmptyProject(),
-                "`" + table + "`.ProjectProjectID"
-        );
+                "`$table`.ProjectProjectID"
+        )
     }
 
-    private boolean applyListCondition(StringBuilder query, int[] ids, boolean includeEmpty, String field) {
-        if (includeEmpty && (ids == null || ids.length == 0)) {
-            return false;
+    private fun applyListCondition(query: StringBuilder, ids: IntArray?, includeEmpty: Boolean, field: String): Boolean {
+        if (includeEmpty && (ids == null || ids.isEmpty())) {
+            return false
         }
-        query.append(" AND (");
-        if (ids != null && ids.length > 0) {
+        query.append(" AND (")
+        if (ids != null && ids.isNotEmpty()) {
             query
                     .append("(")
                     .append(field)
                     .append(" IN (")
                     .append(Arrays.toString(ids).replace("[", "").replace("]", ""))
-                    .append("))");
+                    .append("))")
             if (includeEmpty) {
                 query
                         .append(" OR (")
                         .append(field)
-                        .append(" IS NULL)");
+                        .append(" IS NULL)")
             }
         } else {
 //            if (includeEmpty) {
 //                query.append("(").append(field).append(" IS NULL)");
 //            } else {
-            query.append("(NOT ").append(field).append(" IS NULL)");
-//            }
+            query.append("(NOT ").append(field).append(" IS NULL)")
+            //            }
         }
-        query.append(")\n");
-        return true;
+        query.append(")\n")
+        return true
     }
 
-    void applyConfirmationFilter(StringBuilder query) {
-        ConfirmStatus status = configuration.confirmation();
+    fun applyConfirmationFilter(query: StringBuilder) {
+        val status = configuration.confirmation()
         if (status != ConfirmStatus.AnyTransaction) {
-            query.append(" AND (\"Transaction\".IsConfirmed=");
+            query.append(" AND (\"Transaction\".IsConfirmed=")
             if (status == ConfirmStatus.ConfirmedTransactions) {
-                query.append("1");
+                query.append("1")
             } else {
-                query.append("0");
+                query.append("0")
             }
-            query.append(")");
+            query.append(")")
         }
     }
 
-    void applyTagsFilter(StringBuilder query) {
-        boolean without = configuration.withoutTags();
-        int[] ids = configuration.getTags();
+    fun applyTagsFilter(query: StringBuilder) {
+        val without = configuration.withoutTags()
+        val ids = configuration.tags
         if (!without || ids != null) {
-            query.append(" AND (");
-            query.append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)");
+            query.append(" AND (")
+            query.append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
             if (ids != null) {
                 query
                         .append("AND (TagTransaction.TagId IN (")
                         .append(Arrays.toString(ids).replace("[", "").replace("]", ""))
-                        .append("))");
+                        .append("))")
             }
             query
                     .append(")")
-                    .append(without ? ">=" : ">")
-                    .append("0)");
+                    .append(if (without) ">=" else ">")
+                    .append("0)")
         }
     }
 
-    void getAllDateRange(Date[] dates) {
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.setTime(database.getTransactionDao().getMinDate());
-        DateTimeHelper.resetTime(calendar);
-        dates[0] = calendar.getTime();
-
-        calendar.setTime(dates[1] = database.getTransactionDao().getMaxDate());
-        DateTimeHelper.resetTime(calendar);
-        calendar.add(Calendar.MONTH, 1);
-        calendar.add(Calendar.MILLISECOND, -1);
-        dates[1] = calendar.getTime();
+    fun getAllDateRange(dates: Array<Date?>) {
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.time = database.transactionDao.minDate ?: Date()
+        resetTime(calendar)
+        dates[0] = calendar.time
+        calendar.time = database.transactionDao.maxDate ?: Date()
+        resetTime(calendar)
+        calendar.add(Calendar.DATE, 1)
+        calendar.add(Calendar.MILLISECOND, -1)
+        dates[1] = calendar.time
     }
 
     //Settings
-    public ReportSettings[] GetReportSettings() {
-        return null;
+    open fun GetReportSettings(): Array<ReportSettings?>? {
+        return null
     }
 
-    public Currency reportCurrency() {
-        int currencyId = configuration.getCurrencyId();
-        Currency currency = (currencyId > 0)
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
-        return currency;
+    fun reportCurrency(): Currency {
+        val currencyId = configuration.currencyId
+        val currency = if (currencyId > 0) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        currency!!.setPreserveDecimals(preserveDecimals)
+        return currency
     }
 
-    public ReportConfiguration getConfiguration() {
-        return configuration;
+    fun saveNewReport(context: Context, presenter: ReportPresenter) {
+        this.presenter = presenter
+        saveCurrentConfiguration(context)
+        setPresenter(presenter, context, true)
     }
 
-    public void saveNewReport(Context context, ReportPresenter presenter) {
-        this.presenter = presenter;
-        saveCurrentConfiguration(context);
-        setPresenter(presenter, context, true);
-    }
-
-    public void saveCurrentConfiguration(Context context) {
-        String reportKey = String.format(
+    fun saveCurrentConfiguration(context: Context) {
+        val reportKey = String.format(
                 "Report_%s_%s",
-                this.getClass().getName(),
-                (StringUtils.isEmpty(presenter.ConfigName)
-                        ? "Default"
-                        : presenter.ConfigName)
-        );
-        SharedPreferences preferences = context.getSharedPreferences(
+                this.javaClass.name,
+                if (isEmpty(presenter!!.ConfigName)) "Default" else presenter!!.ConfigName
+        )
+        val preferences = context.getSharedPreferences(
                 reportKey,
                 Context.MODE_PRIVATE
-        );
-        configuration.saveTo(preferences);
+        )
+        configuration.saveTo(preferences)
     }
 
-    ReportDateRange getDefaultDateRange() {
-        return ReportDateRange.Months3;
+    open val defaultDateRange: ReportDateRange?
+        get() = ReportDateRange.Year
+
+    var dateRange: ReportDateRange?
+        get() = configuration.getDateRange(defaultDateRange)
+        set(value) {
+            configuration.setDateRange(value, defaultDateRange)
+        }
+
+    fun getDates(dates: Array<Date?>?) {
+        configuration.getDateRange(dates, defaultDateRange)
     }
 
-    public ReportDateRange getDateRange() {
-        return configuration.getDateRange(getDefaultDateRange());
-    }
-
-    public void setDateRange(ReportDateRange value) {
-        configuration.setDateRange(value, getDefaultDateRange());
-    }
-
-    public void getDates(Date[] dates) {
-        configuration.getDateRange(dates, getDefaultDateRange());
-    }
-
-    private ReportFrequency getDefaultFrequency() {
-        return ReportFrequency.Month;
-    }
-
-    public ReportFrequency getFrequency() {
-        return configuration.reportFrequency(getDefaultFrequency());
-    }
+    private val defaultFrequency: ReportFrequency
+        get() = ReportFrequency.Month
+    val frequency: ReportFrequency
+        get() = configuration.reportFrequency(defaultFrequency)
 
     //View settings
-    public boolean hasLineView() {
-        return false;
+    open fun hasLineView(): Boolean {
+        return false
     }
 
-    public boolean hasBarView() {
-        return false;
+    open fun hasBarView(): Boolean {
+        return false
     }
 
-    public boolean hasPieView() {
-        return false;
+    open fun hasPieView(): Boolean {
+        return false
     }
 
-    public boolean hasListView() {
-        return false;
+    open fun hasListView(): Boolean {
+        return false
     }
 
-    public void setChartItem(ChartItem chartItem) {
-        if (this instanceof ReportItemTransaction) {
-            selectedChartItemData.postValue(chartItem);
+    fun setChartItem(chartItem: ChartItem) {
+        if (this is ReportItemTransaction) {
+            selectedChartItemData.postValue(chartItem)
         }
+    }
+
+    companion object {
+        const val MAX_PARENT_LEVEL = 128
     }
 }

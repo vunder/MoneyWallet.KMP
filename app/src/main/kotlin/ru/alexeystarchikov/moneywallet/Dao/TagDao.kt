@@ -33,7 +33,7 @@ interface TagDao {
     fun addTag(transactionId: Int, tag: String)
 
     @Query("SELECT * FROM Tags WHERE Id=:tagId")
-    operator fun get(tagId: Int): Tag
+    operator fun get(tagId: Int): Tag?
 
     @Query("SELECT COUNT(*) <= 0 FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND Tags.Name=:tag")
     fun isTagNotUsing(tag: String): Boolean

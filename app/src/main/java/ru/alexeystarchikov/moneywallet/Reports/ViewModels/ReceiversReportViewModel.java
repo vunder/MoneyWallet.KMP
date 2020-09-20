@@ -40,18 +40,18 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Receivers
         int[] receiverIds = configuration.getReceivers();
         List<Receiver> receivers;
         if (receiverIds == null) {
-            receivers = database.getReceiverDao().all();
+            receivers = getDatabase().getReceiverDao().all();
         } else {
             receivers = new ArrayList<>();
             for (int receiverId : receiverIds) {
-                Receiver receiver = database.getReceiverDao().get(receiverId);
+                Receiver receiver = getDatabase().getReceiverDao().get(receiverId);
                 if (receiver != null) {
                     receivers.add(receiver);
                 }
@@ -67,9 +67,9 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ReceiverReceiverID=?");
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
@@ -93,14 +93,13 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
             Receiver receiver = receivers.get(i);
             if (receiver != null) {
                 //Transactions
-                Cursor cursor = database.query(
+                Cursor cursor = getDatabase().query(
                         transactionsQuery,
                         new Object[]{receiver.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])}
                 );
                 BigDecimal sum = BigDecimal.ZERO;
                 ChartItem item = new ChartItem();
                 if (cursor.moveToNext()) {
-                    item.hasResult = true;
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
                 }
                 cursor.close();
@@ -119,7 +118,7 @@ public class ReceiversReportViewModel extends CustomReportViewModel implements R
         int i = 0;
         while (i < items.size()) {
             ChartItem item = items.get(i);
-            if (!item.hasResult && item.Value.compareTo(BigDecimal.ZERO) == 0) {
+            if (item.Value.compareTo(BigDecimal.ZERO) == 0) {
                 items.remove(i);
                 receivers.remove(i);
             } else {

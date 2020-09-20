@@ -27,6 +27,6 @@ public class IncomeCategoriesReportViewModel extends CategoriesReportReportBase 
 
     @Override
     protected List<Category> getDefaultCategories() {
-        return database.getCategoryDao().allIncome();
+        return getDatabase().getCategoryDao().allIncome();
     }
 }

@@ -32,7 +32,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
 
     @Override
     public void updateInternal() {
-        if (database.getTransactionDao().noTransactions())
+        if (getDatabase().getTransactionDao().noTransactions())
             return;
 
         //Date range
@@ -46,7 +46,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
         int[] accounts = configuration.getAccounts();
         if (accounts == null) {
             List<Integer> ids = new ArrayList<>();
-            for (Account account : database.getAccountDao().all()) {
+            for (Account account : getDatabase().getAccountDao().all()) {
                 if (!account.isOpen())
                     continue;
                 if (ids.size() >= 3)
@@ -65,9 +65,9 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
         //Currency
         int currencyId = configuration.getCurrencyId();
         Currency currency = currencyId > -1
-                ? database.getCurrencyDao().get(currencyId)
-                : database.getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(preserveDecimals);
+                ? getDatabase().getCurrencyDao().get(currencyId)
+                : getDatabase().getCurrencyDao().getMainCurrency();
+        currency.setPreserveDecimals(getPreserveDecimals());
 
         StringBuilder transactionsConditions = new StringBuilder();
         StringBuilder splitsConditions = new StringBuilder();
@@ -109,14 +109,14 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
         List<AccountChartItem> items = new ArrayList<>();
         Date sd = dates[0];
         for (int accountId : accounts) {
-            Account account = database.getAccountDao().get(accountId);
+            Account account = getDatabase().getAccountDao().get(accountId);
             if (account == null)
                 continue;
 
             dates[0] = sd;
             AccountChartItem chartItem = new AccountChartItem(accountId, account.getName());
             BigDecimal sum = BigDecimal.ZERO;
-            Cursor cursor = database.query(
+            Cursor cursor = getDatabase().query(
                     String.format(
                             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) %s",
                             currencyStatement,
@@ -127,7 +127,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
                 sum = BigDecimal.valueOf(cursor.getDouble(0));
             }
             if (hasCategories || hasProjects) {
-                cursor = database.query(
+                cursor = getDatabase().query(
                         String.format(
                                 "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) %s",
                                 currencyStatement,
@@ -160,7 +160,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
                 }
                 Date date = calendar.getTime();
                 //Transactions
-                cursor = database.query(
+                cursor = getDatabase().query(
                         String.format(
                                 "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                                 currencyStatement,
@@ -173,7 +173,7 @@ public class AccountBalanceReportViewModel extends CustomReportViewModel {
                 cursor.close();
                 //Splits
                 if (hasCategories || hasProjects) {
-                    cursor = database.query(
+                    cursor = getDatabase().query(
                             String.format(
                                     "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) %s",
                                     currencyStatement,

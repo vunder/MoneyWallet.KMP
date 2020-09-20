@@ -66,7 +66,7 @@ public class ReportUpdateWorker extends Worker {
             ReportPresenter reportPresenter = new ReportPresenter(clazz, name, "", config);
             vm.setPresenter(reportPresenter, getApplicationContext());
             vm.updateInternal();
-            chartItems = vm.getReportItems();
+            chartItems = vm.chartItems().getValue();
         } catch (IllegalAccessException | InstantiationException | InvocationTargetException | NoSuchMethodException e) {
             return Result.failure();
         } finally {

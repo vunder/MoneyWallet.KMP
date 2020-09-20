@@ -67,7 +67,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
-            viewModel!!.setPresenter(presenter, activity)
+            viewModel!!.setPresenter(presenter, requireActivity())
         }
     }
 
@@ -119,7 +119,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         recyclerView.adapter = adapter
         database.accountDao
                 .all
-                .observe(this, Observer { list: List<Account>? ->
+                .observe(this, { list: List<Account>? ->
                     if (list != null) {
                         items = list
                         adapter.setItems(list)
@@ -149,7 +149,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                                 },
                                 StorageStrategy.createLongStorage())
                                 .build()
-                        val ids = viewModel!!.configuration.accounts
+                        val ids = viewModel!!.configuration!!.accounts
                         if (ids != null) {
                             for (id in ids) {
                                 tracker!!.select(id.toLong())
