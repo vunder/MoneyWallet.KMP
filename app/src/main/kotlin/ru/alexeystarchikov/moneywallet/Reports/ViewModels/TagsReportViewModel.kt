@@ -88,12 +88,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : 
         setResults(items)
 
         //Calculating total value
-        var totalValue = BigDecimal.ZERO
-        i = 0
-        while (i < items.size) {
-            totalValue = totalValue.add(items[i].Value)
-            ++i
-        }
+        val totalValue = items.sumOf { x -> x.Value }
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
