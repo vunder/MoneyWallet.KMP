@@ -1,204 +1,156 @@
-package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
+package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import android.database.Cursor;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import java.math.BigDecimal
+import java.text.SimpleDateFormat
+import java.util.*
+import javax.inject.Inject
 
-import java.math.BigDecimal;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
-import javax.inject.Inject;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
-
-public class NetWorthReportViewModel extends CustomReportViewModel {
-
-    @Inject
-    public NetWorthReportViewModel(MoneyWalletDatabase database) {
-        super(database);
-    }
-
-    @Override
-    public void updateInternal() {
-        if (getDatabase().getTransactionDao().noTransactions())
-            return;
+class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!) {
+    override fun updateInternal() {
+        if (database.transactionDao.noTransactions()) return
 
         //Date range
-        Date[] dates = new Date[2];
-        if (!configuration.isAllTheTime(this.getDateRange())) {
-            configuration.getDateRange(dates, this.getDateRange());
+        val dates = arrayOfNulls<Date>(2)
+        if (!configuration.isAllTheTime(dateRange)) {
+            configuration.getDateRange(dates, dateRange)
         } else {
-            getAllDateRange(dates);
+            getAllDateRange(dates)
         }
         //Currency
-        int currencyId = configuration.getCurrencyId();
-        Currency currency = currencyId > -1
-                ? getDatabase().getCurrencyDao().get(currencyId)
-                : getDatabase().getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(getPreserveDecimals());
-
-        StringBuilder transactionsConditions = new StringBuilder();
-        applyAccountsFilter(transactionsConditions);
-        applyReceiversFilter(transactionsConditions);
-        boolean hasCategories = applyCategoriesFilter(transactionsConditions, "Transaction");
-        boolean hasProjects = applyProjectsFilter(transactionsConditions, "Transaction");
-        applyConfirmationFilter(transactionsConditions);
-        applyTagsFilter(transactionsConditions);
-
-        StringBuilder splitsConditions = new StringBuilder();
+        val currencyId = configuration.currencyId
+        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        currency!!.setPreserveDecimals(preserveDecimals)
+        val transactionsConditions = StringBuilder()
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        val hasCategories = applyCategoriesFilter(transactionsConditions, "Transaction")
+        val hasProjects = applyProjectsFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        val splitsConditions = StringBuilder()
         if (hasCategories || hasProjects) {
-            transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n");
+            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n")
         }
-        String currencyStatement = currency.isMain()
-                ? SQLQueryHelper.getCurrencyRateStatement()
-                : String.format(
+        val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
                 "(%s) / (%s)",
-                SQLQueryHelper.getCurrencyRateStatement(),
-                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
+                currencyRateStatement,
+                getCurrencyRateStatementForCurrency(currency.id.toString()))
 
         //Getting initial value
-        Cursor cursor = getDatabase().query(
+        var sum = database.query(
                 String.format(
-                        "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
-                        currencyStatement,
-                        transactionsConditions),
-                new Object[]{DateTypeConverter.toString(dates[0])});
-        BigDecimal sum = BigDecimal.ZERO;
-        if (cursor.moveToNext()) {
-            sum = BigDecimal.valueOf(cursor.getDouble(0));
+                        "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) %s",
+                        currencyStatement, transactionsConditions),
+                arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
+            if (cursor.moveToNext())
+                BigDecimal.valueOf(cursor.getDouble(0))
+            else
+                BigDecimal.ZERO
         }
-        cursor.close();
-
         if (hasCategories || hasProjects) {
-            applyAccountsFilter(splitsConditions);
-            applyReceiversFilter(splitsConditions);
-            applyCategoriesFilter(splitsConditions, "Split");
-            applyProjectsFilter(splitsConditions, "Split");
-            applyConfirmationFilter(splitsConditions);
-            cursor = getDatabase().query(
+            applyAccountsFilter(splitsConditions)
+            applyReceiversFilter(splitsConditions)
+            applyCategoriesFilter(splitsConditions, "Split")
+            applyProjectsFilter(splitsConditions, "Split")
+            applyConfirmationFilter(splitsConditions)
+            sum = sum.add(database.query(
                     String.format(
-                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date<?) %s",
-                            currencyStatement,
-                            splitsConditions),
-                    new Object[]{DateTypeConverter.toString(dates[0])});
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-            }
-            cursor.close();
+                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) %s",
+                            currencyStatement, splitsConditions),
+                    arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
+            })
         }
-        List<ChartItem> items = new ArrayList<>();
-        double total = dates[1].getTime() - dates[0].getTime();
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        calendar.setTime(dates[0]);
-        DateFormat sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault());
-        switch (getFrequency()) {
-            case Day:
-            case Week:
-                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
-                break;
-            case Month:
-                sdf = new SimpleDateFormat("MMM yy", Locale.getDefault());
-                break;
-            case Year:
-                sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
-                break;
+        val items: MutableList<ChartItem> = ArrayList()
+        val total = dates[1]!!.time - dates[0]!!.time.toDouble()
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.time = dates[0]!!
+        var sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault())
+        sdf = when (frequency) {
+            ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat("d MMMM", Locale.getDefault())
+            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
+            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
         }
-        while (dates[0].compareTo(dates[1]) < 0) {
-            switch (getFrequency()) {
-                case Day:
-                    calendar.add(Calendar.DATE, 1);
-                    break;
-                case Week:
-                    calendar.add(Calendar.DATE, 7);
-                    break;
-                case Month:
-                    calendar.add(Calendar.MONTH, 1);
-                    break;
-                case Year:
-                    calendar.add(Calendar.YEAR, 1);
-                    break;
+        while (dates[0]!! < dates[1]) {
+            when (frequency) {
+                ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
+                ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
+                ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
+                ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
             }
-            Date date = calendar.getTime();
+            val date = calendar.time
             //Transactions
-            cursor = getDatabase().query(
+            sum = sum.add(database.query(
                     String.format(
-                            "SELECT total(\"Transaction\".Amount * (%s)) FROM \"Transaction\" JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
-                            currencyStatement,
-                            transactionsConditions),
-                    new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-            }
-            cursor.close();
+                            "SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
+                            currencyStatement, transactionsConditions),
+                    arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
+            })
             //Splits
             if (hasCategories || hasProjects) {
-                cursor = getDatabase().query(
+                sum = sum.add(database.query(
                         String.format(
-                                "SELECT total(Split.Amount * (%s)) FROM Split JOIN \"Transaction\" ON \"Transaction\".TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
-                                currencyStatement,
-                                splitsConditions),
-                        new Object[]{DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)});
-                if (cursor.moveToNext()) {
-                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-                }
-                cursor.close();
+                                "SELECT TOTAL(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
+                                currencyStatement, splitsConditions),
+                        arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                    if (cursor.moveToNext())
+                        BigDecimal.valueOf(cursor.getDouble(0))
+                    else
+                        BigDecimal.ZERO
+                })
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                ChartItem item = new ChartItem();
-                item.Id = items.size();
-                item.Date = dates[0];
-                item.Value = sum;
-                item.Title = sdf.format(item.Date);
-                item.ValueText = currency.amountToText(item.Value);
-                items.add(item);
-
-                int index = items.size() - 3;
-                if (index > 0 && items.get(index).Value.compareTo(items.get(index + 1).Value) == 0
-                        && items.get(index + 1).Value.compareTo(items.get(index + 2).Value) == 0) {
-                    items.remove(index);
+                val item = ChartItem()
+                item.Id = items.size
+                item.Date = dates[0]
+                item.Value = sum
+                item.Title = sdf.format(item.Date)
+                item.ValueText = currency.amountToText(item.Value)
+                items.add(item)
+                val index = items.size - 3
+                if (index > 0 && items[index].Value.compareTo(items[index + 1].Value) == 0 && items[index + 1].Value.compareTo(items[index + 2].Value) == 0) {
+                    items.removeAt(index)
                 }
             }
-
-            setProgress(100 - (int) ((dates[1].getTime() - date.getTime()) / total * 100));
-
-            dates[0] = date;
+            setProgress(100 - ((dates[1]!!.time - date.time) / total * 100).toInt())
+            dates[0] = date
         }
-        setResults(items);
+        setResults(items)
     }
 
-    @Override
-    public ReportSettings[] getReportSettings() {
-        return new ReportSettings[]{
+    override fun getReportSettings(): Array<ReportSettings?>? {
+        return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
                 ReportSettings.Tags
-        };
+        )
     }
 
-    @Override
-    public ReportDateRange getDefaultDateRange() {
-        return ReportDateRange.Year;
+    override val defaultDateRange: ReportDateRange
+        get() = ReportDateRange.Year
+
+    override fun hasLineView(): Boolean {
+        return true
     }
 
-    @Override
-    public boolean hasLineView() {
-        return true;
-    }
-
-    @Override
-    public boolean hasListView() {
-        return true;
+    override fun hasListView(): Boolean {
+        return true
     }
 }
