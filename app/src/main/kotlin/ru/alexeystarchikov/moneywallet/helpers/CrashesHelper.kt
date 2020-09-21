@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
-import java.io.IOException
 import java.util.*
 
 object CrashesHelper {
@@ -26,7 +25,7 @@ object CrashesHelper {
             try {
                 body = response.body()!!.string()
                 properties["Response body"] = body
-            } catch (e: IOException) {
+            } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"
             }
         }

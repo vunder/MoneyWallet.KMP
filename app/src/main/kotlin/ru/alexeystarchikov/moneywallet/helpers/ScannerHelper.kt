@@ -83,7 +83,7 @@ fun String.parseReceipt(): ReceiptInfo {
         Crashes.trackError(exception, properties, null)
         return ReceiptInfo(R.string.qrcode_error_no_date, this)
     }
-    if (result.fn.isNullOrBlank()) {
+    if (result.fn.isBlank()) {
         val properties: MutableMap<String, String> = HashMap()
         properties["Source"] = "ScannerHelper.parseReceipt"
         properties["Info"] = this
