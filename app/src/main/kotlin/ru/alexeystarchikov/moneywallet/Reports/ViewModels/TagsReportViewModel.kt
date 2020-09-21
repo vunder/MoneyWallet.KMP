@@ -52,24 +52,30 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : 
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
                 "(%s) / (%s)",
                 currencyRateStatement,
-                getCurrencyRateStatementForCurrency(Integer.toString(currency.id)))
-        val transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE %s", currencyStatement, transactionsConditions)
+                getCurrencyRateStatementForCurrency(currency.id.toString()))
+        val transactionsQuery = String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE %s", currencyStatement, transactionsConditions)
+        val transactionsCountQuery = String.format("SELECT COUNT(*) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE %s", transactionsConditions)
         val items = ArrayList<ChartItem>()
         for (i in tags.indices) {
             val tag = tags[i]
             //Transactions
-            val cursor = database.query(
-                    transactionsQuery, arrayOf(tag.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
-            var sum = BigDecimal.ZERO
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
-            }
-            cursor.close()
             val item = ChartItem()
             item.Id = tag.id
             item.Title = tag.name
-            item.Value = sum
+            item.Value = database.query(transactionsQuery, arrayOf(tag.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                var sum = BigDecimal.ZERO
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
+                }
+                sum
+            }
             item.ValueText = currency.amountToText(item.Value)
+            item.count = database.query(transactionsCountQuery, arrayOf(tag.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                if (cursor.moveToNext())
+                    cursor.getInt(0)
+                else
+                    0
+            }
             items.add(item)
             setProgress((i.toDouble() / tags.size * 100).toInt())
         }
@@ -78,7 +84,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : 
         var i = 0
         while (i < items.size) {
             val item = items[i]
-            if (item.Value.compareTo(BigDecimal.ZERO) == 0) {
+            if (item.count == 0) {
                 items.removeAt(i)
                 tags.removeAt(i)
             } else {

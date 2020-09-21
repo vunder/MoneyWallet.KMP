@@ -63,7 +63,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                 currencyRateStatement,
                 getCurrencyRateStatementForCurrency(currency.id.toString()))
         val transactionsQuery = String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions)
-        val transactionsCountQuery = String.format("SELECT COUNT(*) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions)
+        val transactionsCountQuery = String.format("SELECT COUNT(*) FROM `Transaction` WHERE %s", transactionsConditions)
         val items: MutableList<ChartItem> = ArrayList()
         for (i in receivers.indices) {
             val receiver = receivers[i]
