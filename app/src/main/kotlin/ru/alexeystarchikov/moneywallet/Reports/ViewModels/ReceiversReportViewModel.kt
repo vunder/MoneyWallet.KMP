@@ -62,23 +62,28 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                 "(%s) / (%s)",
                 currencyRateStatement,
                 getCurrencyRateStatementForCurrency(currency.id.toString()))
-        val transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions)
+        val transactionsQuery = String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions)
+        val transactionsCountQuery = String.format("SELECT COUNT(*) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions)
         val items: MutableList<ChartItem> = ArrayList()
         for (i in receivers.indices) {
             val receiver = receivers[i]
-            //Transactions
-            val cursor = database.query(
-                    transactionsQuery, arrayOf(receiver.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
-            var sum = BigDecimal.ZERO
             val item = ChartItem()
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
-            }
-            cursor.close()
             item.Id = receiver.id
             item.Title = receiver.name
-            item.Value = sum
+            item.Value = database.query(transactionsQuery, arrayOf(receiver.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                var sum = BigDecimal.ZERO
+                if (cursor.moveToNext()) {
+                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
+                }
+                sum
+            }
             item.ValueText = currency.amountToText(item.Value)
+            item.count = database.query(transactionsCountQuery, arrayOf(receiver.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                if (cursor.moveToNext())
+                    cursor.getInt(0)
+                else
+                    0
+            }
             items.add(item)
             setProgress((i.toDouble() / receivers.size * 100).toInt())
         }
@@ -87,7 +92,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         var i = 0
         while (i < items.size) {
             val item = items[i]
-            if (item.Value.compareTo(BigDecimal.ZERO) == 0) {
+            if (item.count == 0) {
                 items.removeAt(i)
                 receivers.removeAt(i)
             } else {
