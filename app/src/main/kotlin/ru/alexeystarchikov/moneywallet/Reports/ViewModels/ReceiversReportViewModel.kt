@@ -58,12 +58,13 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
-        val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-                "(%s) / (%s)",
-                currencyRateStatement,
-                getCurrencyRateStatementForCurrency(currency.id.toString()))
-        val transactionsQuery = String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions)
-        val transactionsCountQuery = String.format("SELECT COUNT(*) FROM `Transaction` WHERE %s", transactionsConditions)
+        val currencyStatement =
+                if (currency.isMain)
+                    currencyRateStatement
+                else
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery = "SELECT COUNT(*) FROM `Transaction` WHERE $transactionsConditions"
         val items: MutableList<ChartItem> = ArrayList()
         for (i in receivers.indices) {
             val receiver = receivers[i]
@@ -125,7 +126,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
-        val transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions)
+        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)

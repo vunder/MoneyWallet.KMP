@@ -75,25 +75,25 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
             }
             val date = calendar.time
             //Profit
-            var cursor = database.query(String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) %s", currencyStatement, transactionsConditions), arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
+            var cursor = database.query("SELECT total(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions", arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
             var psum = BigDecimal.ZERO
             if (cursor.moveToNext()) {
                 psum = psum.add(BigDecimal.valueOf(cursor.getDouble(0)))
             }
             cursor.close()
-            cursor = database.query(String.format("SELECT TOTAL(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount>0) %s", currencyStatement, splitsConditions), arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
+            cursor = database.query("SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions", arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
             if (cursor.moveToNext()) {
                 psum = psum.add(BigDecimal.valueOf(cursor.getDouble(0)))
             }
             cursor.close()
             //Loss
-            cursor = database.query(String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) %s", currencyStatement, transactionsConditions), arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
+            cursor = database.query("SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions", arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
             var lsum = BigDecimal.ZERO
             if (cursor.moveToNext()) {
                 lsum = lsum.add(BigDecimal.valueOf(cursor.getDouble(0)))
             }
             cursor.close()
-            cursor = database.query(String.format("SELECT TOTAL(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (\"Transaction\".Date<?) AND (Split.Amount<0) %s", currencyStatement, splitsConditions), arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
+            cursor = database.query("SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions", arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
             if (cursor.moveToNext()) {
                 lsum = lsum.add(BigDecimal.valueOf(cursor.getDouble(0)))
             }

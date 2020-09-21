@@ -39,16 +39,14 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         if (hasCategories || hasProjects) {
             transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n")
         }
-        val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-                "(%s) / (%s)",
-                currencyRateStatement,
-                getCurrencyRateStatementForCurrency(currency.id.toString()))
-
+        val currencyStatement =
+                if (currency.isMain)
+                    currencyRateStatement
+                else
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         //Getting initial value
         var sum = database.query(
-                String.format(
-                        "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) %s",
-                        currencyStatement, transactionsConditions),
+                "SELECT total(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
                 arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
             if (cursor.moveToNext())
                 BigDecimal.valueOf(cursor.getDouble(0))
@@ -62,9 +60,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             applyProjectsFilter(splitsConditions, "Split")
             applyConfirmationFilter(splitsConditions)
             sum = sum.add(database.query(
-                    String.format(
-                            "SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) %s",
-                            currencyStatement, splitsConditions),
+                    "SELECT total(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions",
                     arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
@@ -92,9 +88,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             val date = calendar.time
             //Transactions
             sum = sum.add(database.query(
-                    String.format(
-                            "SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
-                            currencyStatement, transactionsConditions),
+                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $transactionsConditions",
                     arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
@@ -104,9 +98,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             //Splits
             if (hasCategories || hasProjects) {
                 sum = sum.add(database.query(
-                        String.format(
-                                "SELECT TOTAL(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) %s",
-                                currencyStatement, splitsConditions),
+                        "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions",
                         arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
