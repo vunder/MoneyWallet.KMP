@@ -14,7 +14,6 @@ import android.widget.CheckBox
 import android.widget.CompoundButton
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
@@ -149,7 +148,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                                 },
                                 StorageStrategy.createLongStorage())
                                 .build()
-                        val ids = viewModel!!.configuration!!.accounts
+                        val ids = viewModel!!.configuration.accounts
                         if (ids != null) {
                             for (id in ids) {
                                 tracker!!.select(id.toLong())

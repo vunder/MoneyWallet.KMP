@@ -190,12 +190,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 val p1 = text.indexOf("<Dest>")
                                 val p2 = text.indexOf("</Dest>")
                                 if (p1 < 0 || p2 < 0) {
-                                    val properties: HashMap<String?, String?> = object : HashMap<String?, String?>() {
-                                        init {
-                                            put("Source", "sendCache")
-                                            put("File", file.name)
-                                        }
-                                    }
+                                    val properties: HashMap<String?, String?> = hashMapOf(
+                                            "Source" to "sendCache",
+                                            "File" to file.name
+                                    )
                                     val xmlContent = ErrorAttachmentLog.attachmentWithText(text, file.absolutePath)
                                     Crashes.trackError(java.lang.Exception("Did not find Dest"), properties, setOf(xmlContent))
                                     return@concatMap Observable.just(file)
@@ -387,11 +385,9 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 }
             }
         } catch (e: java.lang.Exception) {
-            val properties: HashMap<String?, String?> = object : HashMap<String?, String?>() {
-                init {
-                    put("Source", "receiveTransaction")
-                }
-            }
+            val properties: HashMap<String?, String?> = hashMapOf(
+                    "Source" to "receiveTransaction"
+            )
             val attachment = ErrorAttachmentLog.attachmentWithText(String(data, StandardCharsets.UTF_8), "data.xml")
             Crashes.trackError(e, properties, listOf(attachment))
         }
@@ -877,14 +873,12 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                     outputStream.write(bytes)
                     outputStream.close()
                 } catch (e: Exception) {
-                    val properties: HashMap<String?, String?> = object : HashMap<String?, String?>() {
-                        init {
-                            put("Source", "saveToCache")
-                            put("Subscriber", subscriber)
-                            put("OldModel", (oldModel != null).toString())
-                            put("NewModel", (newModel != null).toString())
-                        }
-                    }
+                    val properties: HashMap<String?, String?> = hashMapOf(
+                            "Source" to "saveToCache",
+                            "Subscriber" to subscriber,
+                            "OldModel" to (oldModel != null).toString(),
+                            "NewModel" to (newModel != null).toString()
+                    )
                     Crashes.trackError(e, properties, null)
                 }
             }

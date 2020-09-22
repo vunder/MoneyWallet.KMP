@@ -5,7 +5,6 @@ import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import androidx.fragment.app.FragmentTransaction
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase
@@ -30,7 +29,7 @@ class ReportsActivity : FragmentActivityBase() {
         setContentView(R.layout.activity_reports)
         (application as App).appComponent.inject(this)
         val viewModel: ReportsViewModel = ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel::class.java)
-        viewModel.selectedReport.observe(this, Observer { presenter: ReportPresenter? ->
+        viewModel.selectedReport.observe(this, { presenter: ReportPresenter? ->
             if (presenter != null) {
                 val vm: CustomReportViewModel = ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
                 vm.setPresenter(presenter, this, !recreate)
@@ -72,7 +71,7 @@ class ReportsActivity : FragmentActivityBase() {
                         .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                         .commit()
             } else {
-                viewModel.reports.observe(this, Observer { reports: List<ReportPresenter?> -> viewModel.selectReport(reports[0]) })
+                viewModel.reports.observe(this, { reports: List<ReportPresenter> -> viewModel.selectReport(reports[0]) })
             }
         }
     }

@@ -51,15 +51,13 @@ object XmlGeneratorFactory {
                     return byteArrayOutputStream.toByteArray()
                 }
             } catch (e: Exception) {
-                val properties: HashMap<String?, String?> = object : HashMap<String?, String?>() {
-                    init {
-                        put("Source", "Transform DOM to byte array")
-                        put("Sender", sender)
-                        put("Receiver", receiver)
-                        put("OldModel", (oldModel != null).toString())
-                        put("NewModel", (newModel != null).toString())
-                    }
-                }
+                val properties: HashMap<String?, String?> = hashMapOf(
+                        "Source" to "Transform DOM to byte array",
+                        "Sender" to sender,
+                        "Receiver" to receiver,
+                        "OldModel" to (oldModel != null).toString(),
+                        "NewModel" to (newModel != null).toString()
+                )
                 val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
                 if (oldModel != null) {
                     attachments.add(serialize(oldModel, "old-model.txt"))
@@ -71,15 +69,13 @@ object XmlGeneratorFactory {
                 return null
             }
         } catch (e: Exception) {
-            val properties: HashMap<String?, String?> = object : HashMap<String?, String?>() {
-                init {
-                    put("Source", "Transform DOM")
-                    put("Sender", sender)
-                    put("Receiver", receiver)
-                    put("OldModel", (oldModel != null).toString())
-                    put("NewModel", (newModel != null).toString())
-                }
-            }
+            val properties: HashMap<String?, String?> = hashMapOf(
+                    "Source" to "Transform DOM",
+                    "Sender" to sender,
+                    "Receiver" to receiver,
+                    "OldModel" to (oldModel != null).toString(),
+                    "NewModel" to (newModel != null).toString()
+            )
             val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
             if (oldModel != null) {
                 attachments.add(serialize(oldModel, "old-model.txt"))
@@ -112,7 +108,7 @@ object XmlGeneratorFactory {
                 .append(prefix).append("Number=").append(model.Number).append("\r\n")
                 .append(prefix).append("IsConfirmed=").append(model.IsConfirmed).append("\r\n")
                 .append(prefix).append("Contact=").append(model.Contact)
-        if (model.Splits != null && !model.Splits!!.isEmpty()) {
+        if (model.Splits != null && model.Splits!!.isNotEmpty()) {
             for (splitModel in model.Splits!!) {
                 val index = model.Splits!!.indexOf(splitModel).toString()
                 builder
@@ -133,7 +129,7 @@ object XmlGeneratorFactory {
                     .append(prefix).append("Position.AltitudeAccuracy=").append(model.Position!!.AltitudeAccuracy).append("\r\n")
                     .append(prefix).append("Position.Source=").append(model.Position!!.Source).append("\r\n")
         }
-        if (model.Tags != null && !model.Tags!!.isEmpty()) {
+        if (model.Tags != null && model.Tags!!.isNotEmpty()) {
             builder.append(prefix).append("Tags=").append(TextUtils.join(",", model.Tags!!)).append("\r\n")
         }
     }

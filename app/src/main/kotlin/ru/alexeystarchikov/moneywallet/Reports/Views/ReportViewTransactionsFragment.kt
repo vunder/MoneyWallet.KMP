@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.lifecycle.Observer
 import androidx.paging.PagedList
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -13,7 +12,6 @@ import butterknife.BindView
 import butterknife.ButterKnife
 import butterknife.Unbinder
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
@@ -44,29 +42,27 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.selectedChartItem().observe(viewLifecycleOwner, Observer { chartItem: ChartItem? ->
+        viewModel.selectedChartItem().observe(viewLifecycleOwner, { chartItem: ChartItem ->
             val query = (viewModel as ReportItemTransaction).createTransactionsQuery(chartItem)
-            if (query != null) {
-                transactionsView.visibility = View.VISIBLE
-                if (adapter != null) {
-                    adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
-                }
-                adapter = TransactionAdapter(
-                        activity,
-                        database,
-                        database.transactionDao.getTransactions(query),
-                        OnIdClickListener { id: Long ->
-                            val transactionIntent = newIntent(context, id.toInt())
-                            startActivity(transactionIntent)
-                        },
-                        null
-                )
-                adapter!!.mTransactionsList.observe(viewLifecycleOwner, Observer { pagedList: PagedList<Transaction?> ->
-                    adapter!!.submitList(pagedList)
-                    noTransactionsTextView.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
-                })
-                transactionsView.adapter = adapter
+            transactionsView.visibility = View.VISIBLE
+            if (adapter != null) {
+                adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
             }
+            adapter = TransactionAdapter(
+                    activity,
+                    database,
+                    database.transactionDao.getTransactions(query),
+                    { id: Long ->
+                        val transactionIntent = newIntent(context, id.toInt())
+                        startActivity(transactionIntent)
+                    },
+                    null
+            )
+            adapter!!.mTransactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?> ->
+                adapter!!.submitList(pagedList)
+                noTransactionsTextView.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
+            })
+            transactionsView.adapter = adapter
         })
     }
 

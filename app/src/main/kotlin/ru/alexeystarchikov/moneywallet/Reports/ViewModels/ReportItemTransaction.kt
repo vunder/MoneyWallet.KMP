@@ -1,9 +1,8 @@
-package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
+package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import androidx.sqlite.db.SupportSQLiteQuery;
+import androidx.sqlite.db.SupportSQLiteQuery
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
 
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-
-public interface ReportItemTransaction {
-    SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem);
+interface ReportItemTransaction {
+    fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery
 }
