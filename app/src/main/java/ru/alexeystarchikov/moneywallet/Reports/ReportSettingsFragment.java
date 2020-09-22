@@ -499,7 +499,7 @@ public class ReportSettingsFragment extends Fragment {
                 case SplitProjects:
                     titleTextView.setText(R.string.report_settings_split_projects);
                     valueTextView.setText(
-                            configuration.splitCategories() ?
+                            configuration.splitProjects() ?
                                     R.string.report_settings_split_projects_true :
                                     R.string.report_settings_split_projects_false
                     );
