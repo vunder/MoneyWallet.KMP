@@ -126,7 +126,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
-        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions ORDER BY Date DESC"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
@@ -136,10 +136,8 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
             getAllDateRange(dates)
         }
         return SimpleSQLiteQuery(
-                transactionsQuery, arrayOf<Any>(
-                chartItem.Id,
-                DateTypeConverter.toString(dates[0]),
-                DateTypeConverter.toString(dates[1])
-        ))
+                transactionsQuery,
+                arrayOf<Any>(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
+        )
     }
 }

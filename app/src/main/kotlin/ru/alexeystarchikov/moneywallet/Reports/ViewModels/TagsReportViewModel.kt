@@ -123,7 +123,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : 
         applyCategoriesFilter(transactionsConditions, "Transaction")
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
-        val transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE %s", transactionsConditions)
+        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions ORDER BY Date DESC"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
@@ -133,10 +133,8 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : 
             getAllDateRange(dates)
         }
         return SimpleSQLiteQuery(
-                transactionsQuery, arrayOf<Any>(
-                chartItem.Id,
-                DateTypeConverter.toString(dates[0]),
-                DateTypeConverter.toString(dates[1])
-        ))
+                transactionsQuery,
+                arrayOf<Any>(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
+        )
     }
 }
