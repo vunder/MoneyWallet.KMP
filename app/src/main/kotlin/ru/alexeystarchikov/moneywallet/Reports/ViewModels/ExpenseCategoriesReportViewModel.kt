@@ -15,7 +15,6 @@ class ExpenseCategoriesReportViewModel @Inject constructor(database: MoneyWallet
         )
     }
 
-    override fun getDefaultCategories(): List<Category> {
-        return database.categoryDao.allExpense()
-    }
+    override val defaultCategories: List<Category>?
+        get() = database.categoryDao.allExpense()
 }

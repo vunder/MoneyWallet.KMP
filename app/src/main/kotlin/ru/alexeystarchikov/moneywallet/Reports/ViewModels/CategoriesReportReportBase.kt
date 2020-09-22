@@ -1,322 +1,275 @@
-package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
+package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import android.database.Cursor;
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
+import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import java.math.BigDecimal
+import java.util.*
+import javax.inject.Inject
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import javax.inject.Inject;
-
-import androidx.sqlite.db.SimpleSQLiteQuery;
-import androidx.sqlite.db.SupportSQLiteQuery;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.IntegerUtils;
-import ru.alexeystarchikov.moneywallet.models.Category;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
-import ru.alexeystarchikov.moneywallet.Reports.Models.CategoryChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
-
-public class CategoriesReportReportBase extends CustomReportViewModel implements ReportItemTransaction {
-
-    @Inject
-    public CategoriesReportReportBase(MoneyWalletDatabase database) {
-        super(database);
-    }
-
-    @Override
-    public void updateInternal() {
-        if (getDatabase().getTransactionDao().noTransactions())
-            return;
+open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
+    override fun updateInternal() {
+        if (database.transactionDao.noTransactions()) return
 
         //Categories
-        int[] categoryIds = configuration.getCategories();
-        List<Category> categories;
+        val categoryIds = configuration.categories
+        val categories: MutableList<Category>?
         if (categoryIds == null) {
-            categories = getDefaultCategories();
+            categories = defaultCategories?.toMutableList()
         } else {
-            categories = new ArrayList<>();
-            for (int categoryId : categoryIds) {
-                Category category = getDatabase().getCategoryDao().get(categoryId);
+            categories = ArrayList()
+            for (categoryId in categoryIds) {
+                val category = database.categoryDao[categoryId]
                 if (category != null) {
-                    categories.add(category);
+                    categories.add(category)
                 }
             }
         }
-        boolean splitCategories = configuration.splitCategories();
+        val splitCategories = configuration.splitCategories()
         //Date range
-        Date[] dates = new Date[2];
-        if (!configuration.isAllTheTime(this.getDateRange())) {
-            configuration.getDateRange(dates, this.getDateRange());
+        val dates = arrayOfNulls<Date>(2)
+        if (!configuration.isAllTheTime(dateRange)) {
+            configuration.getDateRange(dates, dateRange)
         } else {
-            getAllDateRange(dates);
+            getAllDateRange(dates)
         }
         //Currency
-        int currencyId = configuration.getCurrencyId();
-        Currency currency = currencyId > -1
-                ? getDatabase().getCurrencyDao().get(currencyId)
-                : getDatabase().getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(getPreserveDecimals());
-
-        StringBuilder transactionsConditions = new StringBuilder("(`Transaction`.CategoryCategoryID=?)");
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(transactionsConditions);
-        applyReceiversFilter(transactionsConditions);
-        applyProjectsFilter(transactionsConditions, "Transaction");
-        applyConfirmationFilter(transactionsConditions);
-        applyTagsFilter(transactionsConditions);
-        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
-
-        StringBuilder splitsConditions = new StringBuilder("(Split.CategoryCategoryID=?)");
-        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(splitsConditions);
-        applyReceiversFilter(splitsConditions);
-        applyProjectsFilter(splitsConditions, "Split");
-        applyConfirmationFilter(splitsConditions);
-
-        String currencyStatement = currency.isMain()
-                ? SQLQueryHelper.getCurrencyRateStatement()
-                : String.format(
-                "(%s) / (%s)",
-                SQLQueryHelper.getCurrencyRateStatement(),
-                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
-
-        String transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
-        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, splitsConditions);
-
-        List<CategoryChartItem> items = new ArrayList<>();
-        for (int i = 0; i < categories.size(); ++i) {
-            Category category = categories.get(i);
-            if (category != null) {
-                //Transactions
-                Cursor cursor = getDatabase().query(
-                        transactionsQuery,
-                        new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
-                BigDecimal sum = BigDecimal.ZERO;
-                if (cursor.moveToNext()) {
-                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-                }
-                cursor.close();
-                //Splits
-                if (!StringUtils.isEmpty(splitsQuery)) {
-                    cursor = getDatabase().query(
-                            splitsQuery,
-                            new Object[]{category.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
-                    if (cursor.moveToNext()) {
-                        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
+        val currencyId = configuration.currencyId
+        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        currency!!.setPreserveDecimals(preserveDecimals)
+        val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID=?)")
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyProjectsFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions = StringBuilder("(Split.CategoryCategoryID=?)")
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyProjectsFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val currencyStatement =
+                if (currency.isMain)
+                    currencyRateStatement
+                else
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val items: MutableList<CategoryChartItem> = ArrayList()
+        for (i in categories!!.indices) {
+            val category = categories[i]
+            //Transactions
+            val transactionsSum = database.query(
+                    transactionsQuery,
+                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
+                    .use { cursor ->
+                        if (cursor.moveToNext())
+                            BigDecimal.valueOf(cursor.getDouble(0))
+                        else
+                            BigDecimal.ZERO
                     }
-                    cursor.close();
-                }
+            //Splits
+            val splitsSum = database.query(
+                    splitsQuery,
+                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
+                    .use { cursor ->
+                        if (cursor.moveToNext())
+                            BigDecimal.valueOf(cursor.getDouble(0))
+                        else
+                            BigDecimal.ZERO
+                    }
 
-                CategoryChartItem item = new CategoryChartItem(category.getId());
-                item.Title = category.getName();
-                item.Value = sum;
-                items.add(item);
-            }
-
-            setProgress((int) ((double) i / categories.size() * 100));
+            val item = CategoryChartItem(category.id)
+            item.Title = category.name
+            item.Value = transactionsSum + splitsSum
+            items.add(item)
+            setProgress((i.toDouble() / categories.size * 100).toInt())
         }
 
         //Summing subcategories
-        for (int i = 0; i < items.size(); ++i) {
-            CategoryChartItem item = items.get(i);
-            item.ValueWithChilds = sumSubcategories(categories.get(i), items, categories, 0);
+        for (i in items.indices) {
+            val item = items[i]
+            item.ValueWithChilds = sumSubcategories(categories[i], items, categories, 0)
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value
-                item.Value = item.ValueWithChilds;
+                item.Value = item.ValueWithChilds
             }
-            item.ValueText = currency.amountToText(item.Value);
+            item.ValueText = currency.amountToText(item.Value)
         }
 
         //Removing items with zero values
-        int i = 0;
-        while (i < items.size()) {
-            CategoryChartItem item = items.get(i);
+        var i = 0
+        while (i < items.size) {
+            val item = items[i]
             if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitCategories || item.ValueWithChilds.compareTo(BigDecimal.ZERO) == 0)) {
-                items.remove(i);
-                categories.remove(i);
+                items.removeAt(i)
+                categories.removeAt(i)
             } else {
-                ++i;
+                ++i
             }
         }
-
-        Set<Integer> rootIds = new HashSet<>();
-        for (Category category : categories) {
-            boolean isChild = false;
-            for (Category item : categories) {
-                if (category != item && !IntegerUtils.valueChanged(category.getParentId(), item.getId())) {
-                    isChild = true;
+        val rootIds: MutableSet<Int> = HashSet()
+        for (category in categories) {
+            var isChild = false
+            for (item in categories) {
+                if (category !== item && !valueChanged(category.parentId, item.id)) {
+                    isChild = true
                 }
             }
-            if (!isChild)
-                rootIds.add(category.getId());
+            if (!isChild) rootIds.add(category.id)
         }
         if (!splitCategories) {
             //Removing subcategories
-            i = 0;
-            while (i < categories.size()) {
-                Category category = categories.get(i);
-                if (!rootIds.contains(category.getId())) {
-                    categories.remove(i);
-                    items.remove(i);
+            i = 0
+            while (i < categories.size) {
+                val (id) = categories[i]
+                if (!rootIds.contains(id)) {
+                    categories.removeAt(i)
+                    items.removeAt(i)
                 } else {
-                    ++i;
+                    ++i
                 }
             }
         }
         //Reordering categories as a tree
-        List<Category> newList = new ArrayList<>();
-        for (Category category : categories) {
-            if (rootIds.contains(category.getId()) || category.getParentId() == null) {
-                newList.add(category);
+        val newList: MutableList<Category> = ArrayList()
+        for (category in categories) {
+            if (rootIds.contains(category.id) || category.parentId == null) {
+                newList.add(category)
             }
         }
-        Collections.sort(newList, (c1, c2) -> c1.getName().compareTo(c2.getName()));
-
-        int[] index = {0};
-        for (Category category : newList) {
-            reorderCategory(category, index, items);
+        newList.sortBy { x -> x.name }
+        val index = intArrayOf(0)
+        for (category in newList) {
+            reorderCategory(category, index, items)
         }
-
-        setResults(items);
+        setResults(items)
 
         //Calculating total value
-        BigDecimal totalValue = BigDecimal.ZERO;
-        for (i = 0; i < items.size(); ++i) {
-            totalValue = totalValue.add(items.get(i).Value);
-        }
-        updateTotalValueText(currency.amountToText(totalValue));
+        val totalValue = items.sumOf { x -> x.Value }
+        updateTotalValueText(currency.amountToText(totalValue))
     }
 
-    @Override
-    public boolean hasListView() {
-        return true;
+    override fun hasListView(): Boolean {
+        return true
     }
 
-    @Override
-    public boolean hasPieView() {
-        return true;
+    override fun hasPieView(): Boolean {
+        return true
     }
 
-    protected List<Category> getDefaultCategories() {
-        return null;
-    }
+    protected open val defaultCategories: List<Category>?
+        get() = null
 
-    private CategoryChartItem findItem(int categoryId, List<CategoryChartItem> items) {
-        for (int i = 0; i < items.size(); ++i) {
-            CategoryChartItem item = items.get(i);
+    private fun findItem(categoryId: Int, items: List<CategoryChartItem>): CategoryChartItem? {
+        for (i in items.indices) {
+            val item = items[i]
             if (item.Id == categoryId) {
-                return item;
+                return item
             }
         }
-        return null;
+        return null
     }
 
-    private BigDecimal sumSubcategories(Category category, List<CategoryChartItem> items, List<Category> categories, int level) {
-        BigDecimal result = BigDecimal.ZERO;
+    private fun sumSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): BigDecimal {
+        var result = BigDecimal.ZERO
         if (category != null && level < MAX_PARENT_LEVEL) {
-            ChartItem item = findItem(category.getId(), items);
+            val item: ChartItem? = findItem(category.id, items)
             if (item != null) {
-                result = item.Value;
-                for (int i = 0; i < items.size(); ++i) {
-                    if (!IntegerUtils.valueChanged(categories.get(i).getParentId(), category.getId())) {
-                        result = result.add(sumSubcategories(categories.get(i), items, categories, level + 1));
+                result = item.Value
+                for (i in items.indices) {
+                    if (!valueChanged(categories!![i].parentId, category.id)) {
+                        result = result.add(sumSubcategories(categories[i], items, categories, level + 1))
                     }
                 }
             }
         }
-        return result;
+        return result
     }
 
-    private void reorderCategory(Category category, int[] index, List<CategoryChartItem> list) {
-        CategoryChartItem item = findItem(category.getId(), list);
+    private fun reorderCategory(category: Category, index: IntArray, list: MutableList<CategoryChartItem>) {
+        val item = findItem(category.id, list)
         if (item != null) {
-            list.remove(item);
-            list.add(index[0]++, item);
-            int level = getDatabase().getCategoryDao().getLevel(category.getId());
-            char[] prefix = new char[5 * level];
-            Arrays.fill(prefix, ' ');
-            item.Title = new String(prefix) + item.Title;
-            List<Category> subCategories = getDatabase().getCategoryDao().getSubcategories(category.getId());
-            for (Category subCategory : subCategories) {
-                reorderCategory(subCategory, index, list);
+            list.remove(item)
+            list.add(index[0]++, item)
+            val level = database.categoryDao.getLevel(category.id)
+            val prefix = CharArray(5 * level)
+            Arrays.fill(prefix, ' ')
+            item.Title = String(prefix) + item.Title
+            val subCategories = database.categoryDao.getSubcategories(category.id)
+            for (subCategory in subCategories) {
+                reorderCategory(subCategory, index, list)
             }
         }
     }
 
-    @Override
-    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
-        int[] categories;
+    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        val categories: IntArray
         if (configuration.splitCategories()) {
-            categories = new int[]{chartItem.Id};
+            categories = intArrayOf(chartItem.Id)
         } else {
-            List<Integer> ids = new ArrayList<>();
-            fillCategories(chartItem.Id, ids);
-            categories = new int[ids.size()];
-            for (int i = 0; i < ids.size(); ++i) {
-                categories[i] = ids.get(i);
+            val ids: MutableList<Int> = ArrayList()
+            fillCategories(chartItem.Id, ids)
+            categories = IntArray(ids.size)
+            for (i in ids.indices) {
+                categories[i] = ids[i]
             }
         }
-        String formatted = Arrays.toString(categories).replace("[", "").replace("]", "");
-
-        StringBuilder transactionsConditions = new StringBuilder(String.format("(`Transaction`.CategoryCategoryID IN (%s))", formatted));
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(transactionsConditions);
-        applyReceiversFilter(transactionsConditions);
-        applyProjectsFilter(transactionsConditions, "Transaction");
-        applyConfirmationFilter(transactionsConditions);
-        applyTagsFilter(transactionsConditions);
-        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
-
-        StringBuilder splitsConditions = new StringBuilder(String.format("(Split.CategoryCategoryID IN (%s))", formatted));
-        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(splitsConditions);
-        applyReceiversFilter(splitsConditions);
-        applyProjectsFilter(splitsConditions, "Split");
-        applyConfirmationFilter(splitsConditions);
-
-        String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
-        String splitsQuery = String.format("SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", splitsConditions);
+        val formatted = categories.joinToString(",")
+        val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID IN (formatted))")
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyProjectsFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions = StringBuilder(String.format("(Split.CategoryCategoryID IN (%s))", formatted))
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyProjectsFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery = "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
 
         //Date range
-        Date[] dates = new Date[2];
-        if (!configuration.isAllTheTime(this.getDateRange())) {
-            configuration.getDateRange(dates, this.getDateRange());
+        val dates = arrayOfNulls<Date>(2)
+        if (!configuration.isAllTheTime(dateRange)) {
+            configuration.getDateRange(dates, dateRange)
         } else {
-            getAllDateRange(dates);
+            getAllDateRange(dates)
         }
-
-        return new SimpleSQLiteQuery(
-                String.format("SELECT * FROM (%s UNION %s) GROUP BY TransactionID ORDER BY Date DESC",
-                        transactionsQuery,
-                        splitsQuery),
-                new Object[]{
+        return SimpleSQLiteQuery(
+                "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
+                arrayOf<Any>(
                         DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1]),
                         DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1])
-                }
-        );
+                )
+        )
     }
 
-    private void fillCategories(int parentId, List<Integer> ids) {
-        ids.add(parentId);
-        List<Category> categories = getDatabase().getCategoryDao().getSubcategories(parentId);
-        for (Category category : categories) {
-            fillCategories(category.getId(), ids);
+    private fun fillCategories(parentId: Int, ids: MutableList<Int>) {
+        ids.add(parentId)
+        val categories = database.categoryDao.getSubcategories(parentId)
+        for ((id) in categories) {
+            fillCategories(id, ids)
         }
     }
 }
