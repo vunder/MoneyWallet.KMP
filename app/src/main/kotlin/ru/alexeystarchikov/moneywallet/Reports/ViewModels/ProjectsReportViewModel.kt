@@ -1,368 +1,277 @@
-package ru.alexeystarchikov.moneywallet.Reports.ViewModels;
+package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import android.database.Cursor;
-import android.util.Log;
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
+import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem
+import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Project
+import java.math.BigDecimal
+import java.util.*
+import javax.inject.Inject
 
-import androidx.sqlite.db.SimpleSQLiteQuery;
-import androidx.sqlite.db.SupportSQLiteQuery;
-
-import com.microsoft.appcenter.analytics.Analytics;
-
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-
-import javax.inject.Inject;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.IntegerUtils;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter;
-import ru.alexeystarchikov.moneywallet.models.Project;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper;
-
-public class ProjectsReportViewModel extends CustomReportViewModel implements ReportItemTransaction {
-
-    protected static final String TAG = ProjectsReportViewModel.class.getSimpleName();
-
-    @Inject
-    public ProjectsReportViewModel(MoneyWalletDatabase database) {
-        super(database);
-    }
-
-    @Override
-    public ReportSettings[] getReportSettings() {
-        return new ReportSettings[]{
+class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
+    override fun getReportSettings(): Array<ReportSettings?>? {
+        return arrayOf(
                 ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
                 ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
                 ReportSettings.Tags
-        };
+        )
     }
 
-    @Override
-    public void updateInternal() {
-        if (getDatabase().getTransactionDao().noTransactions())
-            return;
+    override fun updateInternal() {
+        if (database.transactionDao.noTransactions()) return
 
         //Projects
-        int[] projectIds = configuration.getProjects();
-        List<Project> projects;
+        val projectIds = configuration.projects
+        val projects: MutableList<Project>
         if (projectIds == null) {
-            projects = getDatabase().getProjectDao().all();
+            projects = database.projectDao.all().toMutableList()
         } else {
-            projects = new ArrayList<>();
-            for (int projectId : projectIds) {
-                Project project = getDatabase().getProjectDao().get(projectId);
+            projects = ArrayList()
+            for (projectId in projectIds) {
+                val project = database.projectDao[projectId]
                 if (project != null) {
-                    projects.add(project);
+                    projects.add(project)
                 }
             }
         }
-        boolean splitProjects = configuration.splitProjects();
+        val splitProjects = configuration.splitProjects()
         //Date range
-        Date[] dates = new Date[2];
-        if (!configuration.isAllTheTime(this.getDateRange())) {
-            configuration.getDateRange(dates, this.getDateRange());
+        val dates = arrayOfNulls<Date>(2)
+        if (!configuration.isAllTheTime(dateRange)) {
+            configuration.getDateRange(dates, dateRange)
         } else {
-            getAllDateRange(dates);
+            getAllDateRange(dates)
         }
         //Currency
-        int currencyId = configuration.getCurrencyId();
-        Currency currency = currencyId > -1
-                ? getDatabase().getCurrencyDao().get(currencyId)
-                : getDatabase().getCurrencyDao().getMainCurrency();
-        currency.setPreserveDecimals(getPreserveDecimals());
-
-        StringBuilder transactionsConditions = new StringBuilder("`Transaction`.ProjectProjectID=?");
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(transactionsConditions);
-        applyReceiversFilter(transactionsConditions);
-        applyCategoriesFilter(transactionsConditions, "Transaction");
-        applyConfirmationFilter(transactionsConditions);
-        applyTagsFilter(transactionsConditions);
-        transactionsConditions.append(" AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
-
-        StringBuilder splitsConditions = new StringBuilder("(Split.ProjectProjectID=?)");
-        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(splitsConditions);
-        applyReceiversFilter(splitsConditions);
-        applyCategoriesFilter(splitsConditions, "Split");
-        applyConfirmationFilter(splitsConditions);
-
-        String currencyStatement = currency.isMain()
-                ? SQLQueryHelper.getCurrencyRateStatement()
-                : String.format(
-                "(%s) / (%s)",
-                SQLQueryHelper.getCurrencyRateStatement(),
-                SQLQueryHelper.getCurrencyRateStatementForCurrency(Integer.toString(currency.getId())));
-
-        String transactionsQuery = String.format("SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, transactionsConditions);
-        String splitsQuery = String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", currencyStatement, splitsConditions);
-
-        List<ProjectChartItem> items = new ArrayList<>();
-        for (int i = 0; i < projects.size(); ++i) {
-            Project project = projects.get(i);
-            if (project != null) {
-                //Transactions
-                Cursor cursor;
-                try {
-                    cursor = getDatabase().query(
-                            transactionsQuery,
-                            new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
-                } catch (Exception e) {
-                    Map<String, String> properties = new HashMap<>();
-                    properties.put("Project", project.getFullName());
-                    properties.put("Query", transactionsQuery);
-                    properties.put("dates[0]", Objects.requireNonNull(DateTypeConverter.toString(dates[0])));
-                    properties.put("dates[1]", Objects.requireNonNull(DateTypeConverter.toString(dates[1])));
-                    Analytics.trackEvent("Project item transactions query error", properties);
-
-                    Log.e(TAG, "Project item transactions query error");
-                    Log.e(TAG, "Project: " + project.getFullName());
-                    Log.e(TAG, "Query: " + transactionsQuery);
-                    Log.e(TAG, "Dates: " + DateTypeConverter.toString(dates[0]) + ", " + DateTypeConverter.toString(dates[1]));
-                    throw e;
-                }
-                BigDecimal sum = BigDecimal.ZERO;
-                if (cursor.moveToNext()) {
-                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-                }
-                cursor.close();
-                //Splits
-                if (!StringUtils.isEmpty(splitsQuery)) {
-                    try {
-                        cursor = getDatabase().query(
-                                splitsQuery,
-                                new Object[]{project.getId(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])});
-                    } catch (Exception e) {
-                        Map<String, String> properties = new HashMap<>();
-                        properties.put("Project", project.getFullName());
-                        properties.put("Query", splitsQuery);
-                        properties.put("dates[0]", Objects.requireNonNull(DateTypeConverter.toString(dates[0])));
-                        properties.put("dates[1]", Objects.requireNonNull(DateTypeConverter.toString(dates[1])));
-                        Analytics.trackEvent("Project item splits query error", properties);
-
-                        Log.e(TAG, "Project item splits query error");
-                        Log.e(TAG, "Project: " + project.getFullName());
-                        Log.e(TAG, "Query: " + splitsQuery);
-                        Log.e(TAG, "Dates: " + DateTypeConverter.toString(dates[0]) + ", " + DateTypeConverter.toString(dates[1]));
-                        throw e;
-                    }
-                    if (cursor.moveToNext()) {
-                        sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)));
-                    }
-                    cursor.close();
-                }
-
-                ProjectChartItem item = new ProjectChartItem(project.getId());
-                item.Title = project.getName();
-                item.Value = sum;
-                items.add(item);
+        val currencyId = configuration.currencyId
+        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        currency!!.setPreserveDecimals(preserveDecimals)
+        val transactionsConditions = StringBuilder("`Transaction`.ProjectProjectID=?")
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyCategoriesFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions = StringBuilder("(Split.ProjectProjectID=?)")
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyCategoriesFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val currencyStatement =
+                if (currency.isMain)
+                    currencyRateStatement
+                else
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val items: MutableList<ProjectChartItem> = ArrayList()
+        for (i in projects.indices) {
+            val project = projects[i]
+            //Transactions
+            var sum = database.query(transactionsQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
             }
+            //Splits
+            sum = sum.add(database.query(splitsQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
+            })
 
-            setProgress((int) ((double) i / projects.size() * 100));
+            val item = ProjectChartItem(project.id)
+            item.Title = project.name
+            item.Value = sum
+            items.add(item)
+            setProgress((i.toDouble() / projects.size * 100).toInt())
         }
 
         //Summing subprojects
-        for (int i = 0; i < items.size(); ++i) {
-            ProjectChartItem item = items.get(i);
-            item.ValueWithChildren = sumSubprojects(projects.get(i), items, projects, 0);
+        for (i in items.indices) {
+            val item = items[i]
+            item.ValueWithChildren = sumSubprojects(projects[i], items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
-                item.Value = item.ValueWithChildren;
+                item.Value = item.ValueWithChildren
             }
-            item.ValueText = currency.amountToText(item.Value);
+            item.ValueText = currency.amountToText(item.Value)
         }
 
         //Removing items with zero values
-        int i = 0;
-        while (i < items.size()) {
-            ProjectChartItem item = items.get(i);
+        var i = 0
+        while (i < items.size) {
+            val item = items[i]
             if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitProjects || item.ValueWithChildren.compareTo(BigDecimal.ZERO) == 0)) {
-                items.remove(i);
-                projects.remove(i);
+                items.removeAt(i)
+                projects.removeAt(i)
             } else {
-                ++i;
+                ++i
             }
         }
-
-        Set<Integer> rootIds = new HashSet<>();
-        for (Project project : projects) {
-            boolean isChild = false;
-            for (Project item : projects) {
-                if (project != item && !IntegerUtils.valueChanged(project.getParentId(), item.getId())) {
-                    isChild = true;
+        val rootIds: MutableSet<Int> = HashSet()
+        for (project in projects) {
+            var isChild = false
+            for (item in projects) {
+                if (project !== item && !valueChanged(project.parentId, item.id)) {
+                    isChild = true
                 }
             }
-            if (!isChild)
-                rootIds.add(project.getId());
+            if (!isChild) rootIds.add(project.id)
         }
         if (!splitProjects) {
             //Removing subprojects
-             i = 0;
-             while (i < projects.size()) {
-                 Project project = projects.get(i);
-                 if (!rootIds.contains(project.getId())) {
-                     items.remove(i);
-                     projects.remove(i);
-                 } else {
-                     ++i;
-                 }
-             }
+            i = 0
+            while (i < projects.size) {
+                val (id) = projects[i]
+                if (!rootIds.contains(id)) {
+                    items.removeAt(i)
+                    projects.removeAt(i)
+                } else {
+                    ++i
+                }
+            }
         }
         //Reordering projects as a tree
-        List<Project> newList = new ArrayList<>();
-        for (Project project : projects) {
-            if (rootIds.contains(project.getId()) || project.getParentId() == null) {
-                newList.add(project);
+        val newList: MutableList<Project> = ArrayList()
+        for (project in projects) {
+            if (rootIds.contains(project.id) || project.parentId == null) {
+                newList.add(project)
             }
         }
-        Collections.sort(newList, (c1, c2) -> c1.getName().compareTo(c2.getName()));
-
-        int[] index = {0};
-        for (Project project : newList) {
-            reorderProject(project, index, items);
+        newList.sortBy { x -> x.name }
+        val index = intArrayOf(0)
+        for (project in newList) {
+            reorderProject(project, index, items)
         }
-
-        setResults(items);
+        setResults(items)
 
         //Calculating total value
-        BigDecimal totalValue = BigDecimal.ZERO;
-        for (i = 0; i < items.size(); ++i) {
-            totalValue = totalValue.add(items.get(i).Value);
-        }
-        updateTotalValueText(currency.amountToText(totalValue));
+        val totalValue = items.sumOf { x -> x.Value }
+        updateTotalValueText(currency.amountToText(totalValue))
     }
 
-    @Override
-    public boolean hasListView() {
-        return true;
+    override fun hasListView(): Boolean {
+        return true
     }
 
-    @Override
-    public boolean hasPieView() {
-        return true;
+    override fun hasPieView(): Boolean {
+        return true
     }
 
-    private ProjectChartItem findItem(int categoryId, List<ProjectChartItem> items) {
-        for (int i = 0; i < items.size(); ++i) {
-            ProjectChartItem item = items.get(i);
+    private fun findItem(categoryId: Int, items: List<ProjectChartItem>): ProjectChartItem? {
+        for (i in items.indices) {
+            val item = items[i]
             if (item.Id == categoryId) {
-                return item;
+                return item
             }
         }
-        return null;
+        return null
     }
 
-    private BigDecimal sumSubprojects(Project project, List<ProjectChartItem> items, List<Project> projects, int level) {
-        BigDecimal result = BigDecimal.ZERO;
+    private fun sumSubprojects(project: Project?, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
+        var result = BigDecimal.ZERO
         if (project != null && level < MAX_PARENT_LEVEL) {
-            ProjectChartItem item = findItem(project.getId(), items);
+            val item = findItem(project.id, items)
             if (item != null) {
-                result = item.Value;
-                for (int i = 0; i < items.size(); ++i) {
-                    if (!IntegerUtils.valueChanged(projects.get(i).getParentId(), project.getId())) {
-                        result = result.add(sumSubprojects(projects.get(i), items, projects, level + 1));
+                result = item.Value
+                for (i in items.indices) {
+                    if (!valueChanged(projects[i].parentId, project.id)) {
+                        result = result.add(sumSubprojects(projects[i], items, projects, level + 1))
                     }
                 }
             }
         }
-        return result;
+        return result
     }
 
-    private void reorderProject(Project project, int[] index, List<ProjectChartItem> list) {
-        ProjectChartItem item = findItem(project.getId(), list);
+    private fun reorderProject(project: Project, index: IntArray, list: MutableList<ProjectChartItem>) {
+        val item = findItem(project.id, list)
         if (item != null) {
-            list.remove(item);
-            list.add(index[0]++, item);
-            int level = getDatabase().getProjectDao().getLevel(project.getId());
-            char[] prefix = new char[5 * level];
-            Arrays.fill(prefix, ' ');
-            item.Title = new String(prefix) + item.Title;
-            List<Project> subProjects = getDatabase().getProjectDao().getSubProjects(project.getId());
-            for (Project subProject : subProjects) {
-                reorderProject(subProject, index, list);
+            list.remove(item)
+            list.add(index[0]++, item)
+            val level = database.projectDao.getLevel(project.id)
+            val prefix = CharArray(5 * level)
+            Arrays.fill(prefix, ' ')
+            item.Title = String(prefix) + item.Title
+            val subProjects = database.projectDao.getSubProjects(project.id)
+            for (subProject in subProjects) {
+                reorderProject(subProject, index, list)
             }
         }
     }
 
-    @Override
-    public SupportSQLiteQuery createTransactionsQuery(ChartItem chartItem) {
-        int[] projects;
+    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        val projects: IntArray
         if (configuration.splitProjects()) {
-            projects = new int[]{chartItem.Id};
+            projects = intArrayOf(chartItem.Id)
         } else {
-            List<Integer> ids = new ArrayList<>();
-            fillProjects(chartItem.Id, ids);
-            projects = new int[ids.size()];
-            for (int i = 0; i < ids.size(); ++i) {
-                projects[i] = ids.get(i);
+            val ids: MutableList<Int> = ArrayList()
+            fillProjects(chartItem.Id, ids)
+            projects = IntArray(ids.size)
+            for (i in ids.indices) {
+                projects[i] = ids[i]
             }
         }
-        String formatted = Arrays.toString(projects).replace("[", "").replace("]", "");
 
-        StringBuilder transactionsConditions = new StringBuilder(String.format("(`Transaction`.ProjectProjectID IN (%s))", formatted));
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(transactionsConditions);
-        applyReceiversFilter(transactionsConditions);
-        applyCategoriesFilter(transactionsConditions, "Transaction");
-        applyConfirmationFilter(transactionsConditions);
-        applyTagsFilter(transactionsConditions);
-        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)");
-
-        StringBuilder splitsConditions = new StringBuilder(String.format("(Split.ProjectProjectID IN (%s))", formatted));
-        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)");
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)");
-        applyAccountsFilter(splitsConditions);
-        applyReceiversFilter(splitsConditions);
-        applyCategoriesFilter(splitsConditions, "Split");
-        applyConfirmationFilter(splitsConditions);
-
-        String transactionsQuery = String.format("SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", transactionsConditions);
-        String splitsQuery = String.format("SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE %s", splitsConditions);
+        val formatted = projects.joinToString(",")
+        val transactionsConditions = StringBuilder("(`Transaction`.ProjectProjectID IN ($formatted))")
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyCategoriesFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions = StringBuilder("(Split.ProjectProjectID IN ($formatted))")
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyCategoriesFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery = "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
 
         //Date range
-        Date[] dates = new Date[2];
-        if (!configuration.isAllTheTime(this.getDateRange())) {
-            configuration.getDateRange(dates, this.getDateRange());
+        val dates = arrayOfNulls<Date>(2)
+        if (!configuration.isAllTheTime(dateRange)) {
+            configuration.getDateRange(dates, dateRange)
         } else {
-            getAllDateRange(dates);
+            getAllDateRange(dates)
         }
 
-        return new SimpleSQLiteQuery(
-                String.format("SELECT * FROM (%s UNION %s) GROUP BY TransactionID ORDER BY Date DESC",
-                        transactionsQuery,
-                        splitsQuery),
-                new Object[]{
-                        DateTypeConverter.toString(dates[0]),
+        return SimpleSQLiteQuery(
+                "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
+                arrayOf<Any>(DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1]),
                         DateTypeConverter.toString(dates[0]),
                         DateTypeConverter.toString(dates[1])
-                }
-        );
+                )
+        )
     }
 
-    private void fillProjects(int parentId, List<Integer> ids) {
-        ids.add(parentId);
-        List<Project> projects = getDatabase().getProjectDao().getSubProjects(parentId);
-        for (Project project : projects) {
-            fillProjects(project.getId(), ids);
+    private fun fillProjects(parentId: Int, ids: MutableList<Int>) {
+        ids.add(parentId)
+        val projects = database.projectDao.getSubProjects(parentId)
+        for ((id) in projects) {
+            fillProjects(id, ids)
         }
     }
 }
