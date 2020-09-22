@@ -46,7 +46,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
                     "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         //Getting initial value
         var sum = database.query(
-                "SELECT total(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
+                "SELECT TOTAL(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
                 arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
             if (cursor.moveToNext())
                 BigDecimal.valueOf(cursor.getDouble(0))
@@ -60,7 +60,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             applyProjectsFilter(splitsConditions, "Split")
             applyConfirmationFilter(splitsConditions)
             sum = sum.add(database.query(
-                    "SELECT total(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions",
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions",
                     arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
