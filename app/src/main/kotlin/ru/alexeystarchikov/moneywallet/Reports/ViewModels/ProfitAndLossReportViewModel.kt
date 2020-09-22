@@ -116,10 +116,7 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
         setResults(items)
 
         //Calculating total value
-        var totalValue = BigDecimal.ZERO
-        for (i in items.indices) {
-            totalValue = totalValue.add(items[i].Value)
-        }
+        val totalValue = items.sumOf { x -> x.Value }
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
