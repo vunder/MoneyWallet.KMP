@@ -709,7 +709,7 @@ public class ReportSettingsFragment extends Fragment {
         private void refresh() {
             ReportSettings[] settings = viewModel.getReportSettings();
             for (int i = 0; i < settings.length; ++i) {
-                if (settings[i] == mReportSettings && recyclerView.getAdapter() != null) {
+                if (settings[i] == mReportSettings && recyclerView != null && recyclerView.getAdapter() != null) {
                     recyclerView.getAdapter().notifyItemChanged(i);
                     break;
                 }
