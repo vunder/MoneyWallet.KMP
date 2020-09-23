@@ -228,7 +228,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             }
         }
         val formatted = categories.joinToString(",")
-        val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID IN (formatted))")
+        val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID IN ($formatted))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(transactionsConditions)
@@ -237,7 +237,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
         transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
-        val splitsConditions = StringBuilder(String.format("(Split.CategoryCategoryID IN (%s))", formatted))
+        val splitsConditions = StringBuilder("(Split.CategoryCategoryID IN ($formatted))")
         splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(splitsConditions)
