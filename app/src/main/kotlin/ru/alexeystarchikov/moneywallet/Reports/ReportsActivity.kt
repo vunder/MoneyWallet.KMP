@@ -29,33 +29,31 @@ class ReportsActivity : FragmentActivityBase() {
         setContentView(R.layout.activity_reports)
         (application as App).appComponent.inject(this)
         val viewModel: ReportsViewModel = ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel::class.java)
-        viewModel.selectedReport.observe(this, { presenter: ReportPresenter? ->
-            if (presenter != null) {
-                val vm: CustomReportViewModel = ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
-                vm.setPresenter(presenter, this, !recreate)
-                if (!recreate) {
-                    if (findViewById<View?>(R.id.fragment_container) != null) {
-                        supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                                .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
-                                .commit()
-                    } else {
-                        supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
-                                .commit()
-                        supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
-                                .commit()
-                    }
+        viewModel.selectedReport.observe(this, { presenter: ReportPresenter ->
+            val vm: CustomReportViewModel = ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
+            vm.setPresenter(presenter, this, !recreate)
+            if (!recreate) {
+                if (findViewById<View?>(R.id.fragment_container) != null) {
+                    supportFragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.fragment_container, ReportViewFragment.newInstance())
+                            .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
+                            .commit()
+                } else {
+                    supportFragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
+                            .commit()
+                    supportFragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
+                            .commit()
                 }
-                recreate = false
             }
+            recreate = false
         })
         supportFragmentManager.addOnBackStackChangedListener {
             val fragments = supportFragmentManager.fragments
@@ -71,7 +69,7 @@ class ReportsActivity : FragmentActivityBase() {
                         .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                         .commit()
             } else {
-                viewModel.reports.observe(this, { reports: List<ReportPresenter> -> viewModel.selectReport(reports[0]) })
+                viewModel.reports.observe(this, { reports: List<ReportPresenter> -> viewModel.selectReport(reports.first()) })
             }
         }
     }

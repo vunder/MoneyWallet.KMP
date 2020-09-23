@@ -64,7 +64,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        setHasOptionsMenu(true)
+        setHasOptionsMenu(activity?.findViewById<View?>(R.id.fragment_container) != null)
         val view = inflater.inflate(R.layout.fragment_report_view, container, false)
         unbinder = ButterKnife.bind(this, view)
         if (viewModel == null) {
