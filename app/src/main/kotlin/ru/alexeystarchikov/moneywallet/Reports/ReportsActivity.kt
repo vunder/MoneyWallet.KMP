@@ -57,9 +57,9 @@ class ReportsActivity : FragmentActivityBase() {
         })
         supportFragmentManager.addOnBackStackChangedListener {
             val fragments = supportFragmentManager.fragments
-            if (fragments.isNotEmpty() && fragments.last().javaClass == ReportsListFragment::class.java && supportActionBar != null) {
+            if (fragments.isNotEmpty() && fragments.last().javaClass == ReportsListFragment::class.java) {
                 //Restoring title after custom report
-                supportActionBar!!.setTitle(R.string.title_activity_reports)
+                setTitle(R.string.title_activity_reports)
             }
         }
         if (supportFragmentManager.fragments.isEmpty()) {
@@ -70,11 +70,6 @@ class ReportsActivity : FragmentActivityBase() {
                         .commit()
             } else {
                 viewModel.reports.observe(this, { reports -> viewModel.selectReport(reports.first()) })
-                val id = resources.getIdentifier("action_bar_title", "id", "android")
-                val view = findViewById<View?>(id)
-                view?.setOnClickListener {
-                    
-                }
             }
         }
     }
