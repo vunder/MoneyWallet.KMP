@@ -70,6 +70,11 @@ class ReportsActivity : FragmentActivityBase() {
                         .commit()
             } else {
                 viewModel.reports.observe(this, { reports -> viewModel.selectReport(reports.first()) })
+                val id = resources.getIdentifier("action_bar_title", "id", "android")
+                val view = findViewById<View?>(id)
+                view?.setOnClickListener {
+                    
+                }
             }
         }
     }

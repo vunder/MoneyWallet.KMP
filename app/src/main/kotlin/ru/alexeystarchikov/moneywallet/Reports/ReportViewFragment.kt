@@ -92,22 +92,16 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.reportTitle().observe(viewLifecycleOwner, { title: String? ->
-            if (activity != null) {
-                val actionBar = (activity as ReportsActivity?)!!.supportActionBar
-                if (actionBar != null) {
-                    actionBar.title = title
-                }
-            }
-        })
-        viewModel!!.progress().observe(viewLifecycleOwner, { progress: Int? ->
-            if (progress != null && progress > 0) {
+
+        viewModel!!.reportTitle().observe(viewLifecycleOwner) { title -> activity?.title = title }
+        viewModel!!.progress().observe(viewLifecycleOwner) { progress ->
+            if (progress != null) {
                 progressBar.visibility = View.VISIBLE
                 progressBar.progress = progress
             } else {
                 progressBar.visibility = View.INVISIBLE
             }
-        })
+        }
     }
 
     override fun onDestroy() {
