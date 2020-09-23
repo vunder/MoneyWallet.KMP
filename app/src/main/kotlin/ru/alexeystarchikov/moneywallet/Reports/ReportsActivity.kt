@@ -69,7 +69,7 @@ class ReportsActivity : FragmentActivityBase() {
                         .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                         .commit()
             } else {
-                viewModel.reports.observe(this, { reports: List<ReportPresenter> -> viewModel.selectReport(reports.first()) })
+                viewModel.reports.observe(this, { reports -> viewModel.selectReport(reports.first()) })
             }
         }
     }
