@@ -154,14 +154,14 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
         mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE && fab != null)
                     fab.show();
                 super.onScrollStateChanged(recyclerView, newState);
             }
 
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (dy > 0 || dy < 0 && fab.isShown())
+                if (dy > 0 || dy < 0 && fab != null && fab.isShown())
                     fab.hide();
             }
         });
