@@ -20,6 +20,10 @@ import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.io.IOException
 
+class LoginException(cause: Throwable?) : Throwable(cause)
+class TicketException(cause: Throwable?) : Throwable(cause)
+class DetailsException(cause: Throwable?) : Throwable(cause)
+
 // http://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // http://leftjoin.ru/all/nalog-ru-client/
 // https://github.com/valiotti/get-receipts
@@ -75,15 +79,15 @@ class ReceiptInfoService {
 
     interface FNSApi {
         @POST("/v2/mobile/users/lkfl/auth")
-        @Headers("Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS")
+        @Headers("device-id: Android", "device-os: Android")
         fun login(@Body data: LoginData?): Call<SessionInfo?>
 
         @POST("/v2/ticket")
-        @Headers("Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS")
+        @Headers("device-id: Android", "device-os: Android")
         fun getTicket(@Header("sessionId") sessionId: String?, @Body qr: QRInfo?): Call<ReceiptInfo?>
 
         @GET("/v2/tickets/{ticket}")
-        @Headers("Device-Id: 7C82010F-16CC-446B-8F66-FC4080C66521", "Device-OS: iOS")
+        @Headers("device-id: Android", "device-os: Android")
         fun getReceipt(@Header("sessionId") sessionId: String?, @Path("ticket") ticket: String?): Call<RootObject?>
     }
 
@@ -97,7 +101,7 @@ class ReceiptInfoService {
                 }
 
                 override fun onFailure(call: Call<SessionInfo?>, t: Throwable) {
-                    s.onError(t)
+                    s.onError(LoginException(t))
                 }
             })
         }
@@ -112,7 +116,7 @@ class ReceiptInfoService {
                         }
 
                         override fun onFailure(call: Call<ReceiptInfo?>, t: Throwable) {
-                            s.onError(t)
+                            s.onError(TicketException(t))
                         }
                     })
         }
@@ -155,7 +159,7 @@ class ReceiptInfoService {
                         }
 
                         override fun onFailure(call: Call<RootObject?>, t: Throwable) {
-                            s.onError(t)
+                            s.onError(DetailsException(t))
                         }
                     })
         }
