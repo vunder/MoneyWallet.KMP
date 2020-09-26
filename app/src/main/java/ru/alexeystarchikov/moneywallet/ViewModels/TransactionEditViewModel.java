@@ -124,7 +124,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private boolean mIsScheduledTransaction;
     private boolean mEditAndExecute;
     private boolean mIsDuplicate;
-    private List<Split> mSplits;
+    private List<Split> mSplits = new ArrayList<>();
     private List<Split> mSplitsToAdd = new ArrayList<>();
     private List<Split> mSplitsToEdit = new ArrayList<>();
     private List<Split> mSplitsToDelete = new ArrayList<>();
