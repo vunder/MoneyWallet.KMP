@@ -487,11 +487,16 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
             Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
             mDatabase.getTransactionDao().getReviewSum(mReviewType, searchText, filter).observe(getViewLifecycleOwner(), amount -> {
                 String text = getString(R.string.transactions_filter_total_sum, currency.amountToText(amount));
-                if (snackbar == null)
-                    snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE);
-//                        .setAction(R.string.transactions_filter_hide_total_sum, view -> snackbar.dismiss());
-                else
+                if (snackbar == null) {
+                    snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE)
+                            .setAction(R.string.dialog_cancel, v -> {
+                                mViewModel.setFilter(TransactionFilterModeEnum.None);
+                                MenuItem menuItem = optionsMenu.findItem(R.id.list_transaction_menu_search);
+                                menuItem.collapseActionView();
+                            });
+                } else {
                     snackbar.setText(text);
+                }
                 snackbar.show();
             });
         } else if (snackbar != null) {
