@@ -50,9 +50,9 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
                 else
                     "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val transactionsCountQuery = "SELECT COUNT(*) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val splitsCountQuery = "SELECT COUNT(*) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items: MutableList<ChartItem> = ArrayList()
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -88,7 +88,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
                 else
                     BigDecimal.ZERO
             }
-            val splitsCount = database.query(splitsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+            val splitsCount = database.query(splitsCountQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
             //Creating chart item
@@ -126,9 +126,6 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         )
     }
 
-    override val defaultDateRange: ReportDateRange
-        get() = ReportDateRange.Year
-
     override fun hasLineView(): Boolean {
         return true
     }
@@ -145,7 +142,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
-        transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
         val splitsConditions = StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (Split.Amount<0)")
         applyAccountsFilter(splitsConditions)
         applyReceiversFilter(splitsConditions)

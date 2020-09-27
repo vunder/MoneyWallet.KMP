@@ -50,7 +50,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
         if (hasCategories || hasProjects) {
-            transactionsConditions.append("AND ((SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n")
+            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n")
             applyReceiversFilter(splitsConditions)
             applyCategoriesFilter(splitsConditions, "Split")
             applyProjectsFilter(splitsConditions, "Split")
