@@ -317,16 +317,16 @@ class TransactionFragment : Fragment(), OnBackPressed {
         val password = PreferencesHelper.getFnsPassword(context)
         val svc = ReceiptInfoService()
         svc.login(login, password)
-                .retryWhen(RetryWithDelay(3, 1000))
+                .retryWhen(RetryWithDelay(3))
                 .flatMap { sessionId: String ->
                     if (!sessionId.isBlank()) {
-                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3, 1000)).map { ticket -> Pair(sessionId, ticket) }
+                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3)).map { ticket -> Pair(sessionId, ticket) }
                     }
                     Single.never()
                 }
                 .flatMap { pair: Pair<String, String> ->
                     if (!pair.first.isBlank() && !pair.second.isBlank()) {
-                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(3, 1000))
+                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(3))
                     }
                     if (context != null) {
                         AlertDialog.Builder(requireContext())
