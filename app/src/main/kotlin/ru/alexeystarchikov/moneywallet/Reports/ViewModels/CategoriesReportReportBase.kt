@@ -66,7 +66,9 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                 else
                     "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items: MutableList<CategoryChartItem> = ArrayList()
         for (i in categories!!.indices) {
             val category = categories[i]
@@ -80,6 +82,12 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                         else
                             BigDecimal.ZERO
                     }
+            val transactionsCount = database.query(
+                    transactionsCountQuery,
+                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
+                    .use { cursor ->
+                        if (cursor.moveToNext()) cursor.getInt(0) else 0
+                    }
             //Splits
             val splitsSum = database.query(
                     splitsQuery,
@@ -90,10 +98,17 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                         else
                             BigDecimal.ZERO
                     }
+            val splitsCount = database.query(
+                    splitsCountQuery,
+                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
+                    .use { cursor ->
+                        if (cursor.moveToNext()) cursor.getInt(0) else 0
+                    }
 
             val item = CategoryChartItem(category.id)
             item.Title = category.name
             item.Value = transactionsSum + splitsSum
+            item.count = transactionsCount + splitsCount
             items.add(item)
             setProgress((i.toDouble() / categories.size * 100).toInt())
         }
@@ -101,10 +116,12 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         //Summing subcategories
         for (i in items.indices) {
             val item = items[i]
-            item.ValueWithChilds = sumSubcategories(categories[i], items, categories, 0)
+            item.ValueWithChildren = sumSubcategories(categories[i], items, categories, 0)
+            item.countWithChildren = countSubcategories(categories[i], items, categories, 0)
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value
-                item.Value = item.ValueWithChilds
+                item.Value = item.ValueWithChildren
+                item.count = item.countWithChildren
             }
             item.ValueText = currency.amountToText(item.Value)
         }
@@ -113,7 +130,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         var i = 0
         while (i < items.size) {
             val item = items[i]
-            if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitCategories || item.ValueWithChilds.compareTo(BigDecimal.ZERO) == 0)) {
+            if (item.count == 0 && (!splitCategories || item.countWithChildren == 0)) {
                 items.removeAt(i)
                 categories.removeAt(i)
             } else {
@@ -191,7 +208,23 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                 result = item.Value
                 for (i in items.indices) {
                     if (!valueChanged(categories!![i].parentId, category.id)) {
-                        result = result.add(sumSubcategories(categories[i], items, categories, level + 1))
+                        result += sumSubcategories(categories[i], items, categories, level + 1)
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    private fun countSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): Int {
+        var result = 0
+        if (category != null && level < MAX_PARENT_LEVEL) {
+            val item: ChartItem? = findItem(category.id, items)
+            if (item != null) {
+                result = item.count
+                for (i in items.indices) {
+                    if (!valueChanged(categories!![i].parentId, category.id)) {
+                        result += countSubcategories(categories[i], items, categories, level + 1)
                     }
                 }
             }

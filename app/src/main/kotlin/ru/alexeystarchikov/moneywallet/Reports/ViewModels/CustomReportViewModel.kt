@@ -260,8 +260,8 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         configuration.saveTo(preferences)
     }
 
-    open val defaultDateRange: ReportDateRange?
-        get() = ReportDateRange.Year
+    open val defaultDateRange: ReportDateRange
+        get() = ReportDateRange.Months3
 
     var dateRange: ReportDateRange?
         get() = configuration.getDateRange(defaultDateRange)

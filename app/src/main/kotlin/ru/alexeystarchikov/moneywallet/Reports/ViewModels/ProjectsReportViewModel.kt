@@ -76,7 +76,9 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
                 else
                     "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items: MutableList<ProjectChartItem> = ArrayList()
         for (i in projects.indices) {
             val project = projects[i]
@@ -87,17 +89,24 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
                 else
                     BigDecimal.ZERO
             }
+            val tCount = database.query(transactionsCountQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
+            }
             //Splits
-            sum = sum.add(database.query(splitsQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            sum += database.query(splitsQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
                     BigDecimal.ZERO
-            })
+            }
+            val sCount = database.query(splitsCountQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
+            }
 
             val item = ProjectChartItem(project.id)
             item.Title = project.name
             item.Value = sum
+            item.count = tCount + sCount
             items.add(item)
             setProgress((i.toDouble() / projects.size * 100).toInt())
         }
@@ -106,9 +115,11 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         for (i in items.indices) {
             val item = items[i]
             item.ValueWithChildren = sumSubprojects(projects[i], items, projects, 0)
+            item.countWithChildren = countSubprojects(projects[i], items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
                 item.Value = item.ValueWithChildren
+                item.count = item.countWithChildren
             }
             item.ValueText = currency.amountToText(item.Value)
         }
@@ -117,7 +128,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         var i = 0
         while (i < items.size) {
             val item = items[i]
-            if (item.Value.compareTo(BigDecimal.ZERO) == 0 && (!splitProjects || item.ValueWithChildren.compareTo(BigDecimal.ZERO) == 0)) {
+            if (item.count == 0 && (!splitProjects || item.countWithChildren == 0)) {
                 items.removeAt(i)
                 projects.removeAt(i)
             } else {
@@ -192,7 +203,23 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
                 result = item.Value
                 for (i in items.indices) {
                     if (!valueChanged(projects[i].parentId, project.id)) {
-                        result = result.add(sumSubprojects(projects[i], items, projects, level + 1))
+                        result += sumSubprojects(projects[i], items, projects, level + 1)
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    private fun countSubprojects(project: Project?, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
+        var result = 0
+        if (project != null && level < MAX_PARENT_LEVEL) {
+            val item = findItem(project.id, items)
+            if (item != null) {
+                result = item.count
+                for (i in items.indices) {
+                    if (!valueChanged(projects[i].parentId, project.id)) {
+                        result += countSubprojects(projects[i], items, projects, level + 1)
                     }
                 }
             }
