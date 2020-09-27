@@ -97,14 +97,14 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             })
             //Splits
             if (hasCategories || hasProjects) {
-                sum = sum.add(database.query(
+                sum += database.query(
                         "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions",
                         arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
                     else
                         BigDecimal.ZERO
-                })
+                }
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {

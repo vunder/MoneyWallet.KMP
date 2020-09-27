@@ -7,7 +7,6 @@ import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -51,7 +50,9 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
                 else
                     "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery = "SELECT COUNT(*) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery = "SELECT COUNT(*) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items: MutableList<ChartItem> = ArrayList()
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -71,29 +72,33 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
             }
             val date = calendar.time
             //Transactions
-            var cursor = database.query(
-                    transactionsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
-            var sum = BigDecimal.ZERO
-            if (cursor.moveToNext()) {
-                sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
+            var sum = database.query(transactionsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
             }
-            cursor.close()
+            val transactionsCount = database.query(transactionsCountQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
+            }
             //Splits
-            if (!isEmpty(splitsQuery)) {
-                cursor = database.query(
-                        splitsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
-                if (cursor.moveToNext()) {
-                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
-                }
-                cursor.close()
+            sum += database.query(splitsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
+            }
+            val splitsCount = database.query(splitsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
             //Creating chart item
-            if (sum.compareTo(BigDecimal.ZERO) != 0) {
+            if ((transactionsCount + splitsCount) > 0) {
                 val item = ChartItem()
                 item.Date = dates[0]
                 item.Value = sum.abs()
                 item.Title = sdf.format(item.Date)
                 item.ValueText = currency.amountToText(item.Value)
+                item.count = transactionsCount + splitsCount
                 items.add(item)
                 val index = items.size - 3
                 if (index > 0 && items[index].Value.compareTo(items[index + 1].Value) == 0 && items[index + 1].Value.compareTo(items[index + 2].Value) == 0) {
@@ -108,7 +113,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         setResults(items)
 
         //Calculating total value
-        val totalValue = items.sumOf {x -> x.Value }
+        val totalValue = items.sumOf { x -> x.Value }
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
