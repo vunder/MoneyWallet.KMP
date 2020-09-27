@@ -12,6 +12,7 @@
         android:layout_height="match_parent"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
+        app:layout_dodgeInsetEdges="bottom"
         android:contentDescription="@string/prefs_transactions" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
