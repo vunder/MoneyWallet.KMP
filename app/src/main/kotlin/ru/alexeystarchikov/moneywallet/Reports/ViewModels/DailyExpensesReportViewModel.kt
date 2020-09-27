@@ -134,6 +134,9 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         return true
     }
 
+    override val defaultDateRange: ReportDateRange
+        get() = ReportDateRange.HalfYear
+
     override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
         val transactionsConditions = StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
         applyAccountsFilter(transactionsConditions)
