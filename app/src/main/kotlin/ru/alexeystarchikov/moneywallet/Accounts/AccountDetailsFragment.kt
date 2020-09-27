@@ -156,6 +156,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     @BindView(R.id.clayout)
     lateinit var clayout: View
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
@@ -181,7 +182,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        mUnbinder!!.unbind()
+        mUnbinder?.unbind()
+        snackbar = null
         super.onDestroyView()
     }
 
@@ -251,11 +253,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 //                            else -> imageView.setImageResource(android.R.color.transparent)
                         }
                     }
-                    var searchModeActive = false
-                    if (optionsMenu != null) {
-                        val searchView = optionsMenu!!.findItem(R.id.account_details_menu_search).actionView as SearchView
-                        searchModeActive = !searchView.isIconified
-                    }
+                    val searchView = optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+                    val searchModeActive = searchView?.isIconified == false
                     val display = requireActivity().windowManager.defaultDisplay
                     val size = Point()
                     display.getSize(size)
@@ -286,6 +285,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private var mLastFilterState: String? = null
+
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
         if (!StringUtils.textChanged(mLastFilterState, filterState)) {
@@ -367,11 +367,36 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         if (!searchText.isBlank() || filter != TransactionFilterModeEnum.None) {
             mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
-                if (snackbar == null) snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE) else snackbar!!.setText(text)
-                snackbar!!.show()
+                if (snackbar == null) {
+                    snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE)
+                            .setAction(R.string.transactions_filter_hide_total_sum) {
+                                mViewModel.setFilter(TransactionFilterModeEnum.None)
+                                val menuItem = optionsMenu?.findItem(R.id.account_details_menu_search)
+                                menuItem?.collapseActionView()
+                            }
+                            .addCallback(object : Snackbar.Callback() {
+                                var paddingBottom = 0
+
+                                override fun onShown(sb: Snackbar?) {
+                                    if (::recyclerView.isInitialized) {
+                                        paddingBottom = recyclerView.paddingBottom
+                                        val offset = sb?.view?.height ?: 0
+                                        recyclerView.setPadding(recyclerView.paddingLeft, recyclerView.paddingTop, recyclerView.paddingRight, offset)
+                                    }
+                                }
+
+                                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                                    if (::recyclerView.isInitialized)
+                                        recyclerView.setPadding(recyclerView.paddingLeft, recyclerView.paddingTop, recyclerView.paddingRight, paddingBottom)
+                                }
+                            })
+                } else {
+                    snackbar?.setText(text)
+                }
+                snackbar?.show()
             })
-        } else if (snackbar != null) {
-            snackbar!!.dismiss()
+        } else {
+            snackbar?.dismiss()
         }
     }
 
