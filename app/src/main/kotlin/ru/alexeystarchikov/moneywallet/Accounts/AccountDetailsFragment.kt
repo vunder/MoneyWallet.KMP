@@ -286,6 +286,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private var mLastFilterState: String? = null
+
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
         if (!StringUtils.textChanged(mLastFilterState, filterState)) {
@@ -367,11 +368,20 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         if (!searchText.isBlank() || filter != TransactionFilterModeEnum.None) {
             mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
-                if (snackbar == null) snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE) else snackbar!!.setText(text)
-                snackbar!!.show()
+                if (snackbar == null) {
+                    snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE)
+                    snackbar?.setAction(R.string.transactions_filter_hide_total_sum) {
+                        mViewModel.setFilter(TransactionFilterModeEnum.None)
+                        val menuItem = optionsMenu?.findItem(R.id.list_transaction_menu_search)
+                        menuItem?.collapseActionView()
+                    }
+                } else {
+                    snackbar?.setText(text)
+                }
+                snackbar?.show()
             })
-        } else if (snackbar != null) {
-            snackbar!!.dismiss()
+        } else {
+            snackbar?.dismiss()
         }
     }
 

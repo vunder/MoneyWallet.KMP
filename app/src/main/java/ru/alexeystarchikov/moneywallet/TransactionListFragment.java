@@ -489,7 +489,7 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                 String text = getString(R.string.transactions_filter_total_sum, currency.amountToText(amount));
                 if (snackbar == null) {
                     snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE)
-                            .setAction(R.string.dialog_cancel, v -> {
+                            .setAction(R.string.transactions_filter_hide_total_sum, v -> {
                                 mViewModel.setFilter(TransactionFilterModeEnum.None);
                                 MenuItem menuItem = optionsMenu.findItem(R.id.list_transaction_menu_search);
                                 menuItem.collapseActionView();
