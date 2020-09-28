@@ -493,6 +493,37 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
                                 mViewModel.setFilter(TransactionFilterModeEnum.None);
                                 MenuItem menuItem = optionsMenu.findItem(R.id.list_transaction_menu_search);
                                 menuItem.collapseActionView();
+                            })
+                            .addCallback(new Snackbar.Callback() {
+                                private int paddingBottom = 0;
+
+                                @Override
+                                public void onShown(Snackbar sb) {
+                                    if (mTransactionRecyclerView != null) {
+                                        paddingBottom = mTransactionRecyclerView.getPaddingBottom();
+                                        int offset = sb != null
+                                                ? sb.getView().getHeight()
+                                                : 0;
+                                        mTransactionRecyclerView.setPadding(
+                                                mTransactionRecyclerView.getPaddingLeft(),
+                                                mTransactionRecyclerView.getPaddingTop(),
+                                                mTransactionRecyclerView.getPaddingRight(),
+                                                offset
+                                        );
+                                    }
+                                }
+
+                                @Override
+                                public void onDismissed(Snackbar transientBottomBar, int event) {
+                                    if (mTransactionRecyclerView != null) {
+                                        mTransactionRecyclerView.setPadding(
+                                                mTransactionRecyclerView.getPaddingLeft(),
+                                                mTransactionRecyclerView.getPaddingTop(),
+                                                mTransactionRecyclerView.getPaddingRight(),
+                                                paddingBottom
+                                        );
+                                    }
+                                }
                             });
                 } else {
                     snackbar.setText(text);
