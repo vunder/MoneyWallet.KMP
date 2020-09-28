@@ -364,7 +364,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             }
         })
         adapter!!.setTracker(tracker)
-        if (!searchText.isBlank() || filter != TransactionFilterModeEnum.None) {
+        if (searchText.isNotBlank() || filter.isNotNone) {
             mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
                 if (snackbar == null) {
@@ -377,10 +377,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                             .addCallback(object : Snackbar.Callback() {
                                 var paddingBottom = 0
 
-                                override fun onShown(sb: Snackbar?) {
+                                override fun onShown(sb: Snackbar) {
                                     if (::recyclerView.isInitialized) {
                                         paddingBottom = recyclerView.paddingBottom
-                                        val offset = sb?.view?.height ?: 0
+                                        val offset = sb.view.height
                                         recyclerView.setPadding(recyclerView.paddingLeft, recyclerView.paddingTop, recyclerView.paddingRight, offset)
                                     }
                                 }
