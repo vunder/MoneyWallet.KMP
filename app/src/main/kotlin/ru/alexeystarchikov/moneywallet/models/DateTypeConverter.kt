@@ -1,37 +1,34 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
+import androidx.room.TypeConverter
+import com.microsoft.appcenter.crashes.Crashes
+import java.text.SimpleDateFormat
+import java.util.*
 
-import com.microsoft.appcenter.crashes.Crashes;
+object DateTypeConverter {
+    private val simpleDate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-
-public class DateTypeConverter {
-    private static SimpleDateFormat simpleDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-
+    @JvmStatic
     @TypeConverter
-    public static Date toDate(String value) {
-        try {
-            return value == null ? null : simpleDate.parse(value);
-        } catch (Exception e) {
-            Map<String, String> properties = new HashMap<String, String>() {{
-                put("Source", "DateTypeConverter.toDate");
-                put("value", value);
-                put("simpleDate.toLocalizedPattern", simpleDate.toLocalizedPattern());
-                put("simpleDate.toPattern", simpleDate.toPattern());
-                put("Locale", Locale.getDefault().toString());
-            }};
-            Crashes.trackError(e, properties, null);
-            return null;
+    fun toDate(value: String?): Date {
+        return try {
+            if (value == null) Date() else simpleDate.parse(value)
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                    "Source" to "DateTypeConverter.toDate",
+                    "value" to value,
+                    "simpleDate.toLocalizedPattern" to simpleDate.toLocalizedPattern(),
+                    "simpleDate.toPattern" to simpleDate.toPattern(),
+                    "Locale" to Locale.getDefault().toString()
+            )
+            Crashes.trackError(e, properties, null)
+            Date()
         }
     }
 
+    @JvmStatic
     @TypeConverter
-    public static String toString(Date value) {
-        return value == null ? null : simpleDate.format(value);
+    fun toString(value: Date?): String {
+        return if (value == null) "" else simpleDate.format(value)
     }
 }

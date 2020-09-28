@@ -82,8 +82,7 @@ data class TransactionModel(
             val (id) = db.accountDao.find(model.Account) ?: return null
             val transaction = Transaction()
             transaction.accountId = id
-            val date = DateTypeConverter.toDate(model.Date)
-            if (date != null) transaction.date = date
+            transaction.date = DateTypeConverter.toDate(model.Date)
             if (!model.Receiver.isNullOrBlank()) {
                 var receiver = db.receiverDao.find(model.Receiver)
                 if (receiver == null) {
@@ -101,7 +100,7 @@ data class TransactionModel(
                 for (i in parts.indices) {
                     category = if (parentId != null) db.categoryDao.find(parts[i], parentId) else db.categoryDao.find(parts[i])
                     if (category == null) {
-                        category = Category(parts[i], transaction.amount.compareTo(BigDecimal.ZERO) > 0)
+                        category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         val name = StringBuilder(parts[0])
                         for (j in 1 until i) {

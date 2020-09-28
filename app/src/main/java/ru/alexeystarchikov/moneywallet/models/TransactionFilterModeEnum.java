@@ -6,5 +6,13 @@ public enum TransactionFilterModeEnum {
     ConfirmedOnly,
     ExcludeTransfers,
     Incomes,
-    Expenses
+    Expenses;
+
+    public boolean isNone() {
+        return this == TransactionFilterModeEnum.None;
+    }
+
+    public boolean isNotNone() {
+        return this != TransactionFilterModeEnum.None;
+    }
 }

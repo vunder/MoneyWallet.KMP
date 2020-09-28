@@ -1,547 +1,458 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet
 
-import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.DialogInterface
+import android.os.Bundle
+import android.view.*
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.paging.PagedList
+import androidx.preference.PreferenceManager
+import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.SelectionTracker
+import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
+import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import butterknife.BindView
+import butterknife.ButterKnife
+import butterknife.OnClick
+import butterknife.Unbinder
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.snackbar.Snackbar
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.schedulers.Schedulers
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
+import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView
+import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
+import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.models.*
+import java.math.BigDecimal
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SearchView;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
-
-import android.content.Intent;
-import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
-
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.snackbar.Snackbar;
-
-import java.math.BigDecimal;
-import java.util.concurrent.TimeUnit;
-
-import javax.inject.Inject;
-
-import androidx.preference.PreferenceManager;
-import androidx.recyclerview.selection.ItemDetailsLookup;
-import androidx.recyclerview.selection.SelectionTracker;
-import androidx.recyclerview.selection.StorageStrategy;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.schedulers.Schedulers;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
-import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
-import ru.alexeystarchikov.moneywallet.eventbus.EventQueue;
-import ru.alexeystarchikov.moneywallet.models.Account;
-import ru.alexeystarchikov.moneywallet.models.Category;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.Project;
-import ru.alexeystarchikov.moneywallet.models.Receiver;
-import ru.alexeystarchikov.moneywallet.models.ReviewType;
-import ru.alexeystarchikov.moneywallet.models.Split;
-import ru.alexeystarchikov.moneywallet.models.Transaction;
-import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum;
-import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
-
-import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
-
-public class TransactionListFragment extends Fragment implements OnBackPressed {
-
-    private static final String ARG_REVIEW_TYPE = TransactionListFragment.class.getName() + ".REVIEW_TYPE";
-
-    public static TransactionListFragment newInstance(ReviewType reviewType) {
-        TransactionListFragment fragment = new TransactionListFragment();
-        Bundle args = new Bundle();
-        args.putInt(ARG_REVIEW_TYPE, reviewType.ordinal());
-        fragment.setArguments(args);
-        return fragment;
-    }
+class TransactionListFragment : Fragment(), OnBackPressed {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    MoneyWalletDatabase mDatabase;
+    lateinit var mViewModelFactory: ViewModelProvider.Factory
+
     @Inject
-    ViewModelProvider.Factory mViewModelFactory;
-    @Inject
-    EventBus eventBus;
+    lateinit var eventBus: EventBus
+
     @BindView(R.id.transactions_add_transaction)
-    FloatingActionButton fab;
-    private TransactionsListViewModel mViewModel;
+    lateinit var fab: FloatingActionButton
+
     @BindView(R.id.transaction_recycler_view)
-    RecyclerView mTransactionRecyclerView;
+    lateinit var mTransactionRecyclerView: RecyclerView
+
     @BindView(R.id.no_transactions)
-    TextView noTransactionTextView;
+    lateinit var noTransactionTextView: TextView
 
-    private Unbinder unbinder;
-    private Snackbar snackbar;
+    private var mViewModel: TransactionsListViewModel? = null
+    private var unbinder: Unbinder? = null
+    private var snackbar: Snackbar? = null
+    private var mReviewType: ReviewType? = null
+    private var adapter: TransactionAdapter? = null
+    private val compositeDisposable = CompositeDisposable()
+    private var optionsMenu: Menu? = null
+    private var tracker: SelectionTracker<Long>? = null
+    private var selectionMode = false
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-    private ReviewType mReviewType;
-    private TransactionAdapter adapter;
-    private CompositeDisposable compositeDisposable = new CompositeDisposable();
-    private Menu optionsMenu;
-    private SelectionTracker<Long> tracker;
-    private boolean selectionMode = false;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
-            mViewModel = new ViewModelProvider(getActivity(), mViewModelFactory).get(TransactionsListViewModel.class);
-        }
-
-        if (getArguments() != null) {
-            mReviewType = ReviewType.values()[getArguments().getInt(ARG_REVIEW_TYPE)];
-        } else {
-            mReviewType = ReviewType.MonthExpense;
-        }
-
-        if (getActivity() != null) {
-            ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
-            if (actionBar != null) {
-                actionBar.setTitle(getTitle());
-            }
-        }
+        setHasOptionsMenu(true)
+        (activity?.application as App).appComponent.inject(this)
+        mViewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(TransactionsListViewModel::class.java)
+        mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
+                ?: ReviewType.MonthExpense.ordinal]
+        (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-
-        mLastFilterState = "";
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mLastFilterState = ""
     }
 
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_transaction_list, container, false);
-
-        unbinder = ButterKnife.bind(this, view);
-
-        mTransactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        mTransactionRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE && fab != null)
-                    fab.show();
-                super.onScrollStateChanged(recyclerView, newState);
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        val view = inflater.inflate(R.layout.fragment_transaction_list, container, false)
+        unbinder = ButterKnife.bind(this, view)
+        mTransactionRecyclerView.layoutManager = LinearLayoutManager(context)
+        mTransactionRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE && ::fab.isInitialized) fab.show()
+                super.onScrollStateChanged(recyclerView, newState)
             }
 
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (dy > 0 || dy < 0 && fab != null && fab.isShown())
-                    fab.hide();
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 0 || dy < 0 && ::fab.isInitialized && fab.isShown) fab.hide()
             }
-        });
-
-        return view;
+        })
+        return view
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
-            String query = "";
+        mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
+            var query = ""
             if (optionsMenu != null) {
-                MenuItem item = optionsMenu.findItem(R.id.list_transaction_menu_search);
+                val item = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
                 if (item != null) {
-                    SearchView searchView = (SearchView) item.getActionView();
-                    if (searchView != null) {
-                        query = searchView.getQuery().toString();
-                    }
+                    val searchView = item.actionView as? SearchView
+                    query = searchView?.query?.toString() ?: ""
                 }
             }
-            updateUI(query, filter);
-        });
+            updateUI(query, filter)
+        })
     }
 
-    @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
+    override fun onDestroyView() {
+        unbinder!!.unbind()
+        super.onDestroyView()
     }
 
-    @Override
-    public void onDestroy() {
-        compositeDisposable.dispose();
-        super.onDestroy();
+    override fun onDestroy() {
+        compositeDisposable.dispose()
+        super.onDestroy()
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_filter_none:
-                mViewModel.setFilter(TransactionFilterModeEnum.None);
-                return true;
-            case R.id.menu_filter_not_confirmed:
-                mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly);
-                return true;
-            case R.id.menu_filter_confirmed:
-                mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly);
-                return true;
-            case R.id.menu_filter_no_transfers:
-                mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers);
-                return true;
-            case R.id.menu_filter_incomes:
-                mViewModel.setFilter(TransactionFilterModeEnum.Incomes);
-                return true;
-            case R.id.menu_filter_expenses:
-                mViewModel.setFilter(TransactionFilterModeEnum.Expenses);
-                return true;
-            case R.id.delete_transaction:
-                if (tracker.hasSelection() && getContext() != null) {
-                    new AlertDialog.Builder(getContext())
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.menu_filter_none -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.None)
+                return true
+            }
+            R.id.menu_filter_not_confirmed -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
+                return true
+            }
+            R.id.menu_filter_confirmed -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
+                return true
+            }
+            R.id.menu_filter_no_transfers -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
+                return true
+            }
+            R.id.menu_filter_incomes -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.Incomes)
+                return true
+            }
+            R.id.menu_filter_expenses -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.Expenses)
+                return true
+            }
+            R.id.delete_transaction -> {
+                if (tracker!!.hasSelection() && context != null) {
+                    AlertDialog.Builder(context)
                             .setTitle(R.string.transaction_delete_title)
-                            .setMessage(getString(R.string.transaction_delete_several_message, tracker.getSelection().size()))
+                            .setMessage(getString(R.string.transaction_delete_several_message, tracker!!.selection.size()))
                             .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.budget_delete, (di, w) -> {
-                                for (long id : tracker.getSelection()) {
-                                    Transaction transaction = mDatabase.getTransactionDao().get((int) id);
-                                    if (transaction != null) { //Could be null since deleting transfers delete both transactions
-                                        deleteTransaction(transaction);
-                                    }
+                            .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                                for (id in tracker!!.selection) {
+                                    val transaction = mDatabase.transactionDao[id.toInt()]
+                                    transaction?.let { deleteTransaction(it) }
                                 }
-                                tracker.clearSelection();
-
-                                Activity activity = getActivity();
+                                tracker!!.clearSelection()
+                                val activity: Activity? = activity
                                 if (activity != null) {
-                                    PreferencesHelper.resetReview(activity);
-                                    WidgetHelper.updateAllWidgets(activity);
-                                }
-                            })
-                            .show();
-                }
-                return true;
-            case R.id.confirm_transaction:
-                if (tracker.hasSelection() && getContext() != null) {
-                    new AlertDialog.Builder(getContext())
-                            .setTitle(R.string.transaction_confirm_title)
-                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker.getSelection().size()))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.transaction_confirm, (di, w) -> {
-                                if (adapter.getCurrentList() != null) {
-                                    TransactionDao transactionDao = mDatabase.getTransactionDao();
-                                    for (long id : tracker.getSelection()) {
-                                        Transaction transaction = transactionDao.get((int) id);
-                                        if (transaction != null) {
-                                            confirmTransaction(transaction);
-                                        }
-                                    }
-                                }
-                                tracker.clearSelection();
-                            })
-                            .show();
-                }
-                return true;
-            case R.id.duplicate_transaction:
-                Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext(), tracker.getSelection().iterator().next().intValue(), true);
-                startActivity(transactionIntent);
-                tracker.clearSelection();
-                return true;
-            case R.id.change_receiver:
-                AppCompatActivity activity = (AppCompatActivity) getActivity();
-                if (activity != null) {
-                    ReceiverSelectionDialogFragment fragment = ReceiverSelectionDialogFragment.newInstance(0, true);
-                    fragment.setOnReceiverSelectionDialogListener(receiver ->
-                            new AlertDialog.Builder(activity)
-                                    .setTitle(R.string.transactions_change_receiver_title)
-                                    .setMessage(getString(R.string.transactions_change_receiver_message, receiver.getName(), tracker.getSelection().size()))
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setPositiveButton(R.string.transactions_change_receiver, (di, w) -> {
-                                        TransactionDao transactionDao = mDatabase.getTransactionDao();
-                                        for (long id : tracker.getSelection()) {
-                                            Transaction transaction = transactionDao.get((int) id);
-                                            if (transaction != null) {
-                                                changeReceiverTransaction(transaction, receiver);
-                                            }
-                                        }
-                                        tracker.clearSelection();
-                                    })
-                                    .show()
-                    );
-                    fragment.show(activity.getSupportFragmentManager(), "ChangeReceiver");
-                }
-                return true;
-            case R.id.change_category:
-                activity = (AppCompatActivity) getActivity();
-                if (activity != null) {
-                    CategorySelectionDialogFragment fragment = CategorySelectionDialogFragment.Companion.newInstance(0);
-                    fragment.setOnCategorySelectionDialogListener(
-                            new CategorySelectionDialogFragment.CategorySelectionDialogListener() {
-                                @Override
-                                public void onCategorySelected(Category category) {
-                                    new AlertDialog.Builder(activity)
-                                            .setTitle(R.string.transactions_change_category_title)
-                                            .setMessage(getString(R.string.transactions_change_category_message, category.getFullName(), tracker.getSelection().size()))
-                                            .setNegativeButton(R.string.dialog_cancel, null)
-                                            .setPositiveButton(R.string.transactions_change_category, (di, w) -> {
-                                                TransactionDao transactionDao = mDatabase.getTransactionDao();
-                                                for (long id : tracker.getSelection()) {
-                                                    Transaction transaction = transactionDao.get((int) id);
-                                                    if (transaction != null) {
-                                                        changeCategoryTransaction(transaction, category);
-                                                    }
-                                                }
-                                                tracker.clearSelection();
-                                            })
-                                            .show();
-                                }
-
-                                @Override
-                                public void onAccountSelected(Account account) {
-
+                                    PreferencesHelper.resetReview(activity)
+                                    updateAllWidgets(activity)
                                 }
                             }
-                    );
-                    fragment.show(activity.getSupportFragmentManager(), "ChangeCategory");
+                            .show()
                 }
-                return true;
-            case R.id.change_project:
-                activity = (AppCompatActivity) getActivity();
-                if (activity != null) {
-                    ProjectSelectionDialogFragment fragment = ProjectSelectionDialogFragment.newInstance(0);
-                    fragment.setOnProjectSelectionDialogListener(project ->
-                            new AlertDialog.Builder(activity)
-                                    .setTitle(R.string.transactions_change_project_title)
-                                    .setMessage(getString(R.string.transactions_change_project_message, project.getFullName(), tracker.getSelection().size()))
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setPositiveButton(R.string.transactions_change_project, (di, w) -> {
-                                        TransactionDao transactionDao = mDatabase.getTransactionDao();
-                                        for (long id : tracker.getSelection()) {
-                                            Transaction transaction = transactionDao.get((int) id);
-                                            if (transaction != null) {
-                                                changeProjectTransaction(transaction, project);
-                                            }
-                                        }
-                                        tracker.clearSelection();
-                                    })
-                                    .show()
-                    );
-                    fragment.show(activity.getSupportFragmentManager(), "ChangeProject");
-                }
-                return true;
-            case R.id.remove_location:
-                activity = (AppCompatActivity) getActivity();
-                if (activity != null) {
-                    new AlertDialog.Builder(activity)
-                            .setTitle(R.string.transactions_remove_location_title)
-                            .setMessage(getString(R.string.transactions_remove_location_message, tracker.getSelection().size()))
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transaction_remove_location, (di, w) -> {
-                                for (long id : tracker.getSelection()) {
-                                    removeTransactionLocation((int) id);
+                return true
+            }
+            R.id.confirm_transaction -> {
+                if (tracker!!.hasSelection() && context != null) {
+                    AlertDialog.Builder(context)
+                            .setTitle(R.string.transaction_confirm_title)
+                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker!!.selection.size()))
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
+                                if (adapter!!.currentList != null) {
+                                    val transactionDao = mDatabase.transactionDao
+                                    for (id in tracker!!.selection) {
+                                        val transaction = transactionDao[id.toInt()]
+                                        transaction?.let { confirmTransaction(it) }
+                                    }
                                 }
-                                tracker.clearSelection();
-                            })
-                            .show();
+                                tracker!!.clearSelection()
+                            }
+                            .show()
                 }
-                return true;
+                return true
+            }
+            R.id.duplicate_transaction -> {
+                val transactionIntent = newIntent(context, tracker!!.selection.iterator().next().toInt(), true)
+                startActivity(transactionIntent)
+                tracker!!.clearSelection()
+                return true
+            }
+            R.id.change_receiver -> {
+                val activity = activity as AppCompatActivity?
+                if (activity != null) {
+                    val fragment = ReceiverSelectionDialogFragment.newInstance(0, true)
+                    fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
+                        AlertDialog.Builder(activity)
+                                .setTitle(R.string.transactions_change_receiver_title)
+                                .setMessage(getString(R.string.transactions_change_receiver_message, receiver.name, tracker!!.selection.size()))
+                                .setNegativeButton(R.string.dialog_cancel, null)
+                                .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
+                                    val transactionDao = mDatabase.transactionDao
+                                    for (id in tracker!!.selection) {
+                                        val transaction = transactionDao[id.toInt()]
+                                        transaction?.let { changeReceiverTransaction(it, receiver) }
+                                    }
+                                    tracker!!.clearSelection()
+                                }
+                                .show()
+                    }
+                    fragment.show(activity.supportFragmentManager, "ChangeReceiver")
+                }
+                return true
+            }
+            R.id.change_category -> {
+                if (activity != null) {
+                    val fragment = newInstance(0)
+                    fragment.setOnCategorySelectionDialogListener(
+                            object : CategorySelectionDialogListener {
+                                override fun onCategorySelected(category: Category?) {
+                                    AlertDialog.Builder(requireActivity())
+                                            .setTitle(R.string.transactions_change_category_title)
+                                            .setMessage(getString(R.string.transactions_change_category_message, category!!.fullName, tracker!!.selection.size()))
+                                            .setNegativeButton(R.string.dialog_cancel, null)
+                                            .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
+                                                val transactionDao = mDatabase.transactionDao
+                                                for (id in tracker!!.selection) {
+                                                    val transaction = transactionDao[id.toInt()]
+                                                    transaction?.let { changeCategoryTransaction(it, category) }
+                                                }
+                                                tracker!!.clearSelection()
+                                            }
+                                            .show()
+                                }
+
+                                override fun onAccountSelected(account: Account?) {}
+                            }
+                    )
+                    fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
+                }
+                return true
+            }
+            R.id.change_project -> {
+                if (activity != null) {
+                    val fragment = ProjectSelectionDialogFragment.newInstance(0)
+                    fragment.setOnProjectSelectionDialogListener { project: Project ->
+                        AlertDialog.Builder(requireActivity())
+                                .setTitle(R.string.transactions_change_project_title)
+                                .setMessage(getString(R.string.transactions_change_project_message, project.fullName, tracker!!.selection.size()))
+                                .setNegativeButton(R.string.dialog_cancel, null)
+                                .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
+                                    val transactionDao = mDatabase.transactionDao
+                                    for (id in tracker!!.selection) {
+                                        val transaction = transactionDao[id.toInt()]
+                                        transaction?.let { changeProjectTransaction(it, project) }
+                                    }
+                                    tracker!!.clearSelection()
+                                }
+                                .show()
+                    }
+                    fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
+                }
+                return true
+            }
+            R.id.remove_location -> {
+                if (activity != null) {
+                    AlertDialog.Builder(requireActivity())
+                            .setTitle(R.string.transactions_remove_location_title)
+                            .setMessage(getString(R.string.transactions_remove_location_message, tracker!!.selection.size()))
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                                for (id in tracker!!.selection) {
+                                    removeTransactionLocation(id.toInt())
+                                }
+                                tracker!!.clearSelection()
+                            }
+                            .show()
+                }
+                return true
+            }
         }
-        return super.onOptionsItemSelected(item);
+        return super.onOptionsItemSelected(item)
     }
 
     @OnClick(R.id.transactions_add_transaction)
-    void addTransactionClick() {
-        Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext());
-        startActivity(transactionIntent);
+    fun addTransactionClick() {
+        val transactionIntent = newIntent(context)
+        startActivity(transactionIntent)
     }
 
-    private String mLastFilterState;
-
-    private void updateUI(String searchText, TransactionFilterModeEnum filter) {
-        String filterState = filter.toString() + "_" + searchText;
-        if (!StringUtils.textChanged(mLastFilterState, filterState)) {
-            return;
+    private var mLastFilterState: String? = null
+    private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
+        val filterState = filter.toString() + "_" + searchText
+        if (!textChanged(mLastFilterState, filterState)) {
+            return
         }
-        mLastFilterState = filterState;
+        mLastFilterState = filterState
         //Getting list of transactions and initializing RecyclerView
-        if (adapter != null && adapter.mTransactionsList != null) {
-            adapter.mTransactionsList.removeObservers(getViewLifecycleOwner());
+        if (adapter != null && adapter!!.mTransactionsList != null) {
+            adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
         }
-        adapter = new TransactionAdapter(
-                getActivity(),
+        adapter = TransactionAdapter(
+                activity,
                 mDatabase,
-                mDatabase.getTransactionDao().getReviewTransactions(mReviewType, searchText, filter),
-                id -> {
+                mDatabase.transactionDao.getReviewTransactions(mReviewType!!, searchText, filter),
+                { id: Long ->
                     if (!selectionMode) {
-                        editTransaction((int) id);
-                    }
-                },
-                id -> {
-                    if (!selectionMode) {
-                        selectionMode = true;
-                        tracker.select(id);
+                        editTransaction(id.toInt())
                     }
                 }
-        );
-        adapter.mTransactionsList.observe(getViewLifecycleOwner(), pagedList -> {
-            selectionMode = false;
-            updateSelectionMode();
-            adapter.submitList(pagedList);
-            noTransactionTextView.setVisibility(pagedList.isEmpty()
-                    ? View.VISIBLE
-                    : View.GONE
-            );
-        });
-        mTransactionRecyclerView.setAdapter(adapter);
-
-        tracker = new SelectionTracker.Builder<>(
+        ) { id: Long ->
+            if (!selectionMode) {
+                selectionMode = true
+                tracker!!.select(id)
+            }
+        }
+        adapter!!.mTransactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?> ->
+            selectionMode = false
+            updateSelectionMode()
+            adapter!!.submitList(pagedList)
+            noTransactionTextView.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
+        })
+        mTransactionRecyclerView.adapter = adapter
+        tracker = SelectionTracker.Builder(
                 "mySelection",
                 mTransactionRecyclerView,
-                new MyStableIdKeyProvider(mTransactionRecyclerView),
-                new ItemDetailsLookup<Long>() {
-                    @Nullable
-                    @Override
-                    public ItemDetails<Long> getItemDetails(@NonNull MotionEvent e) {
-                        View view = mTransactionRecyclerView.findChildViewUnder(e.getX(), e.getY());
+                MyStableIdKeyProvider(mTransactionRecyclerView),
+                object : ItemDetailsLookup<Long>() {
+                    override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                        val view = mTransactionRecyclerView.findChildViewUnder(e.x, e.y)
                         if (view != null) {
-                            RecyclerView.ViewHolder vh = mTransactionRecyclerView.getChildViewHolder(view);
+                            val vh = mTransactionRecyclerView.getChildViewHolder(view)
                             if (vh != null) {
-                                return new ItemDetailsLookup.ItemDetails<Long>() {
-                                    @Override
-                                    public int getPosition() {
-                                        return vh.getBindingAdapterPosition();
+                                return object : ItemDetails<Long>() {
+                                    override fun getPosition(): Int {
+                                        return vh.bindingAdapterPosition
                                     }
 
-                                    @Override
-                                    public Long getSelectionKey() {
-                                        return vh.getItemId();
+                                    override fun getSelectionKey(): Long {
+                                        return vh.itemId
                                     }
-
-//                                    @Override
-//                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-//                                        return selectionMode;
-//                                    }
-//
-//                                    @Override
-//                                    public boolean inDragRegion(@NonNull MotionEvent e) {
-//                                        return false;
-//                                    }
-                                };
+                                    //                                    @Override
+                                    //                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                    //                                        return selectionMode;
+                                    //                                    }
+                                    //
+                                    //                                    @Override
+                                    //                                    public boolean inDragRegion(@NonNull MotionEvent e) {
+                                    //                                        return false;
+                                    //                                    }
+                                }
                             }
                         }
-                        return null;
+                        return null
                     }
                 },
                 StorageStrategy.createLongStorage()
-        ).withSelectionPredicate(new SelectionTracker.SelectionPredicate<Long>() {
-            @Override
-            public boolean canSetStateForKey(@NonNull Long key, boolean nextState) {
-                return selectionMode;
+        ).withSelectionPredicate(object : SelectionPredicate<Long>() {
+            override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
+                return selectionMode
             }
 
-            @Override
-            public boolean canSetStateAtPosition(int position, boolean nextState) {
-                return selectionMode;
+            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean {
+                return selectionMode
             }
 
-            @Override
-            public boolean canSelectMultiple() {
-                return true;
+            override fun canSelectMultiple(): Boolean {
+                return true
             }
-        }).build();
-        tracker.addObserver(new SelectionTracker.SelectionObserver<Long>() {
-            @Override
-            public void onItemStateChanged(@NonNull Long key, boolean selected) {
-                if (!tracker.hasSelection()) {
-                    selectionMode = false;
+        }).build()
+        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
+            override fun onItemStateChanged(key: Long, selected: Boolean) {
+                if (!tracker!!.hasSelection()) {
+                    selectionMode = false
                 }
-                updateSelectionMode();
+                updateSelectionMode()
             }
-        });
-        adapter.setTracker(tracker);
-        if (!StringUtils.isEmpty(searchText) || filter != TransactionFilterModeEnum.None) {
-            Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
-            mDatabase.getTransactionDao().getReviewSum(mReviewType, searchText, filter).observe(getViewLifecycleOwner(), amount -> {
-                String text = getString(R.string.transactions_filter_total_sum, currency.amountToText(amount));
+        })
+        adapter!!.setTracker(tracker)
+        if (searchText.isNotBlank() || filter.isNotNone) {
+            val currency = mDatabase.currencyDao.mainCurrency
+            mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
+                val text = getString(R.string.transactions_filter_total_sum, currency!!.amountToText(amount))
                 if (snackbar == null) {
-                    snackbar = Snackbar.make(getView(), text, Snackbar.LENGTH_INDEFINITE)
-                            .setAction(R.string.transactions_filter_hide_total_sum, v -> {
-                                mViewModel.setFilter(TransactionFilterModeEnum.None);
-                                MenuItem menuItem = optionsMenu.findItem(R.id.list_transaction_menu_search);
-                                menuItem.collapseActionView();
-                            })
-                            .addCallback(new Snackbar.Callback() {
-                                private int paddingBottom = 0;
+                    snackbar = Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
+                            .setAction(R.string.transactions_filter_hide_total_sum) {
+                                mViewModel!!.setFilter(TransactionFilterModeEnum.None)
+                                val menuItem = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
+                                menuItem.collapseActionView()
+                            }
+                            .addCallback(object : Snackbar.Callback() {
+                                private var paddingBottom = 0
 
-                                @Override
-                                public void onShown(Snackbar sb) {
-                                    if (mTransactionRecyclerView != null) {
-                                        paddingBottom = mTransactionRecyclerView.getPaddingBottom();
-                                        int offset = sb != null
-                                                ? sb.getView().getHeight()
-                                                : 0;
+                                override fun onShown(sb: Snackbar) {
+                                    if (::mTransactionRecyclerView.isInitialized) {
+                                        paddingBottom = mTransactionRecyclerView.paddingBottom
+                                        val offset = sb.view.height
                                         mTransactionRecyclerView.setPadding(
-                                                mTransactionRecyclerView.getPaddingLeft(),
-                                                mTransactionRecyclerView.getPaddingTop(),
-                                                mTransactionRecyclerView.getPaddingRight(),
+                                                mTransactionRecyclerView.paddingLeft,
+                                                mTransactionRecyclerView.paddingTop,
+                                                mTransactionRecyclerView.paddingRight,
                                                 offset
-                                        );
+                                        )
                                     }
                                 }
 
-                                @Override
-                                public void onDismissed(Snackbar transientBottomBar, int event) {
-                                    if (mTransactionRecyclerView != null) {
+                                override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
+                                    if (::mTransactionRecyclerView.isInitialized) {
                                         mTransactionRecyclerView.setPadding(
-                                                mTransactionRecyclerView.getPaddingLeft(),
-                                                mTransactionRecyclerView.getPaddingTop(),
-                                                mTransactionRecyclerView.getPaddingRight(),
+                                                mTransactionRecyclerView.paddingLeft,
+                                                mTransactionRecyclerView.paddingTop,
+                                                mTransactionRecyclerView.paddingRight,
                                                 paddingBottom
-                                        );
+                                        )
                                     }
                                 }
-                            });
+                            })
                 } else {
-                    snackbar.setText(text);
+                    snackbar?.setText(text)
                 }
-                snackbar.show();
-            });
-        } else if (snackbar != null) {
-            snackbar.dismiss();
+                snackbar?.show()
+            })
+        } else {
+            snackbar?.dismiss()
         }
     }
 
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_list_transaction, menu);
-        optionsMenu = menu;
-
-        MenuItem menuItem = menu.findItem(R.id.list_transaction_menu_search);
-//        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.menu_list_transaction, menu)
+        optionsMenu = menu
+        val menuItem = menu.findItem(R.id.list_transaction_menu_search)
+        //        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
 //            @Override
 //            public boolean onMenuItemActionExpand(MenuItem menuItem) {
 //                return true;
@@ -553,218 +464,210 @@ public class TransactionListFragment extends Fragment implements OnBackPressed {
 //                return true;
 //            }
 //        });
-        SearchView searchView = (SearchView) menuItem.getActionView();
+        val searchView = menuItem.actionView as SearchView
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(text -> {
-                    TransactionFilterModeEnum filterMode = mViewModel.filter().getValue();
-                    updateUI(text, filterMode != null ? filterMode : TransactionFilterModeEnum.None);
-                }));
-        menu.findItem(R.id.menu_filter_incomes).setVisible(mReviewType == ReviewType.Total);
-        menu.findItem(R.id.menu_filter_expenses).setVisible(mReviewType == ReviewType.Total);
-
-        mViewModel.filter().observe(getViewLifecycleOwner(), filter -> {
-            switch (filter) {
-                case None:
-                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp);
-                    optionsMenu.findItem(R.id.menu_filter_none).setChecked(true);
-                    break;
-                case NotConfirmedOnly:
-                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp);
-                    optionsMenu.findItem(R.id.menu_filter_not_confirmed).setChecked(true);
-                    break;
-                case ConfirmedOnly:
-                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp);
-                    optionsMenu.findItem(R.id.menu_filter_confirmed).setChecked(true);
-                    break;
-                case ExcludeTransfers:
-                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp);
-                    optionsMenu.findItem(R.id.menu_filter_no_transfers).setChecked(true);
-                    break;
-                case Incomes:
-                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_income_24dp);
-                    optionsMenu.findItem(R.id.menu_filter_incomes).setChecked(true);
-                    break;
-                case Expenses:
-                    optionsMenu.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_expense_24dp);
-                    optionsMenu.findItem(R.id.menu_filter_expenses).setChecked(true);
-                    break;
+                .subscribe { text: String ->
+                    val filterMode = mViewModel!!.filter().value
+                    updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+                })
+        menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
+        menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
+        mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum? ->
+            when (filter) {
+                TransactionFilterModeEnum.None -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_none_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_none).isChecked = true
+                }
+                TransactionFilterModeEnum.NotConfirmedOnly -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_not_confirmed_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_not_confirmed).isChecked = true
+                }
+                TransactionFilterModeEnum.ConfirmedOnly -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_confirmed_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_confirmed).isChecked = true
+                }
+                TransactionFilterModeEnum.ExcludeTransfers -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_filter_no_transfers_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_no_transfers).isChecked = true
+                }
+                TransactionFilterModeEnum.Incomes -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_income_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_incomes).isChecked = true
+                }
+                TransactionFilterModeEnum.Expenses -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter).setIcon(R.drawable.ic_arrow_expense_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_expenses).isChecked = true
+                }
             }
-        });
+        })
     }
 
-    @Override
-    public boolean onBackPressed() {
+    override fun onBackPressed(): Boolean {
         if (selectionMode) {
-            selectionMode = false;
-            tracker.clearSelection();
-            return false;
+            selectionMode = false
+            tracker!!.clearSelection()
+            return false
         }
-        return true;
+        return true
     }
 
-    private String getTitle() {
-        String title = null;
-        if (mReviewType == ReviewType.DayIncome) {
-            title = getString(R.string.review_title_day_incomes);
-        } else if (mReviewType == ReviewType.DayExpense) {
-            title = getString(R.string.review_title_day_expenses);
-        } else if (mReviewType == ReviewType.WeekIncome) {
-            title = getString(R.string.review_title_week_incomes);
-        } else if (mReviewType == ReviewType.WeekExpense) {
-            title = getString(R.string.review_title_week_expenses);
-        } else if (mReviewType == ReviewType.MonthIncome) {
-            title = getString(R.string.review_title_month_incomes);
-        } else if (mReviewType == ReviewType.MonthExpense) {
-            title = getString(R.string.review_title_month_expenses);
-        } else if (mReviewType == ReviewType.Total) {
-            title = getString(R.string.review_title_all_transactions);
-        }
-        return title;
-    }
-
-    private void editTransaction(int id) {
-        Intent transactionIntent = TransactionActivity.Companion.newIntent(getContext(), id);
-        startActivity(transactionIntent);
-    }
-
-    private void deleteTransaction(Transaction transaction) {
-        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, null));
-        Account account = mDatabase.getAccountDao().get(transaction.getAccountId());
-        if (account.getBalance() == null) {
-            account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
-        }
-        account.setBalance(account.getBalance().subtract(transaction.getAmount()));
-        mDatabase.getAccountDao().update(account);
-        if (transaction.getOtherTransactionId() != null) {
-            Transaction otherTransaction = mDatabase.getTransactionDao().get(transaction.getOtherTransactionId());
-            if (otherTransaction != null) {
-                account = mDatabase.getAccountDao().get(otherTransaction.getAccountId());
-                if (account.getBalance() == null)
-                    account.setBalance(mDatabase.getAccountDao().getBalance(account.getId()));
-                account.setBalance(account.getBalance().subtract(otherTransaction.getAmount()));
-                mDatabase.getAccountDao().update(account);
+    private val title: String?
+        get() {
+            return when {
+                mReviewType === ReviewType.DayIncome -> getString(R.string.review_title_day_incomes)
+                mReviewType === ReviewType.DayExpense -> getString(R.string.review_title_day_expenses)
+                mReviewType === ReviewType.WeekIncome -> getString(R.string.review_title_week_incomes)
+                mReviewType === ReviewType.WeekExpense -> getString(R.string.review_title_week_expenses)
+                mReviewType === ReviewType.MonthIncome -> getString(R.string.review_title_month_incomes)
+                mReviewType === ReviewType.MonthExpense -> getString(R.string.review_title_month_expenses)
+                mReviewType === ReviewType.Total -> getString(R.string.review_title_all_transactions)
+                else -> null
             }
         }
-        mDatabase.getTransactionDao().removeTransaction(transaction);
+
+    private fun editTransaction(id: Int) {
+        val transactionIntent = newIntent(context, id)
+        startActivity(transactionIntent)
     }
 
-    private void confirmTransaction(Transaction transaction) {
-        TransactionDao transactionDao = mDatabase.getTransactionDao();
-        TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        transaction.setConfirmed(true);
-        transactionDao.update(transaction);
-        if (transaction.getOtherTransactionId() != null) {
-            Transaction otherTransaction = transactionDao.get(transaction.getOtherTransactionId());
+    private fun deleteTransaction(transaction: Transaction) {
+        val oldTransactionNotification = toNotification(mDatabase, transaction)
+        eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, null))
+        var account = mDatabase.accountDao[transaction.accountId]
+        if (account!!.balance == null) {
+            account.balance = mDatabase.accountDao.getBalance(account.id)
+        }
+        account.balance = account.balance!!.subtract(transaction.amount)
+        mDatabase.accountDao.update(account)
+        if (transaction.otherTransactionId != null) {
+            val otherTransaction = mDatabase.transactionDao[transaction.otherTransactionId!!]
             if (otherTransaction != null) {
-                otherTransaction.setConfirmed(true);
-                transactionDao.update(otherTransaction);
+                account = mDatabase.accountDao[otherTransaction.accountId]
+                if (account!!.balance == null) account.balance = mDatabase.accountDao.getBalance(account.id)
+                account.balance = account.balance!!.subtract(otherTransaction.amount)
+                mDatabase.accountDao.update(account)
             }
         }
-        TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-        eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+        mDatabase.transactionDao.removeTransaction(transaction)
     }
 
-    private void changeReceiverTransaction(Transaction transaction, Receiver receiver) {
-        if (transaction.getOtherTransactionId() == null) {
-            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            transaction.setReceiverId(receiver.getId());
-            mDatabase.getTransactionDao().update(transaction);
+    private fun confirmTransaction(transaction: Transaction) {
+        val transactionDao = mDatabase.transactionDao
+        val oldTransactionNotification = toNotification(mDatabase, transaction)
+        transaction.isConfirmed = true
+        transactionDao.update(transaction)
+        if (transaction.otherTransactionId != null) {
+            val otherTransaction = transactionDao[transaction.otherTransactionId!!]
+            if (otherTransaction != null) {
+                otherTransaction.isConfirmed = true
+                transactionDao.update(otherTransaction)
+            }
+        }
+        val newTransactionNotification = toNotification(mDatabase, transaction)
+        eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, newTransactionNotification))
+    }
 
-            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+    private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
+        if (transaction.otherTransactionId == null) {
+            val oldTransactionNotification = toNotification(mDatabase, transaction)
+            transaction.receiverId = receiver.id
+            mDatabase.transactionDao.update(transaction)
+            val newTransactionNotification = toNotification(mDatabase, transaction)
+            eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, newTransactionNotification))
         }
     }
 
-    private void changeCategoryTransaction(Transaction transaction, Category category) {
-        if (transaction.getOtherTransactionId() == null) {
-            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-
-            TransactionDao dao = mDatabase.getTransactionDao();
-            if (dao.hasSplits(transaction.getId())) {
+    private fun changeCategoryTransaction(transaction: Transaction, category: Category?) {
+        if (transaction.otherTransactionId == null) {
+            val oldTransactionNotification = toNotification(mDatabase, transaction)
+            val dao = mDatabase.transactionDao
+            if (dao.hasSplits(transaction.id)) {
                 //Updating split's project
-                for (Split split : dao.getSplits(transaction.getId())) {
-                    split.setCategoryId(category.getId());
-                    dao.update(split);
+                for (split in dao.getSplits(transaction.id)) {
+                    split.categoryId = category!!.id
+                    dao.update(split)
                 }
             } else {
-                transaction.setCategoryId(category.getId());
-                dao.update(transaction);
+                transaction.categoryId = category!!.id
+                dao.update(transaction)
             }
-
-            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            val newTransactionNotification = toNotification(mDatabase, transaction)
+            eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, newTransactionNotification))
         }
     }
 
-    private void changeProjectTransaction(Transaction transaction, Project project) {
-        if (transaction.getOtherTransactionId() == null) {
-            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-
-            TransactionDao dao = mDatabase.getTransactionDao();
-            if (dao.hasSplits(transaction.getId())) {
+    private fun changeProjectTransaction(transaction: Transaction, project: Project) {
+        if (transaction.otherTransactionId == null) {
+            val oldTransactionNotification = toNotification(mDatabase, transaction)
+            val dao = mDatabase.transactionDao
+            if (dao.hasSplits(transaction.id)) {
                 //Updating split's project
-                for (Split split : dao.getSplits(transaction.getId())) {
-                    split.setProjectId(project.getId());
-                    dao.update(split);
+                for (split in dao.getSplits(transaction.id)) {
+                    split.projectId = project.id
+                    dao.update(split)
                 }
             } else {
-                transaction.setProjectId(project.getId());
-                dao.update(transaction);
+                transaction.projectId = project.id
+                dao.update(transaction)
             }
-
-            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            val newTransactionNotification = toNotification(mDatabase, transaction)
+            eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, newTransactionNotification))
         }
     }
 
-    private void removeTransactionLocation(int transactionId) {
-        TransactionDao dao = mDatabase.getTransactionDao();
+    private fun removeTransactionLocation(transactionId: Int) {
+        val dao = mDatabase.transactionDao
         if (dao.hasLocation(transactionId)) {
-            Transaction transaction = dao.get(transactionId);
-            TransactionNotification oldTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-
-            dao.removeLocation(transactionId);
-
-            TransactionNotification newTransactionNotification = ModelFactory.toNotification(mDatabase, transaction);
-            eventBus.publish(EventQueue.INSTANCE.getTRANSACTION_NOTIFICATION_EVENT(), new TransactionNotificationPair(oldTransactionNotification, newTransactionNotification));
+            val transaction = dao[transactionId]
+            val oldTransactionNotification = toNotification(mDatabase, transaction)
+            dao.removeLocation(transactionId)
+            val newTransactionNotification = toNotification(mDatabase, transaction)
+            eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(oldTransactionNotification, newTransactionNotification))
         }
     }
 
-    private void updateSelectionMode() {
-        if (getActivity() != null) {
-            ActionBar actionBar = ((SingleFragmentActivity) getActivity()).getSupportActionBar();
+    private fun updateSelectionMode() {
+        if (activity != null) {
+            val actionBar = (activity as SingleFragmentActivity?)!!.supportActionBar
             if (actionBar != null) {
-                actionBar.setTitle(selectionMode
-                        ? Integer.toString(tracker.getSelection().size())
-                        : getTitle());
+                actionBar.title = if (selectionMode) tracker!!.selection.size().toString() else title
                 if (selectionMode) {
-                    Currency currency = mDatabase.getCurrencyDao().getMainCurrency();
-                    boolean preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getActivity()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-                    currency.setPreserveDecimals(preserveDecimals);
-                    BigDecimal selectedAmount = mDatabase.getTransactionDao().sumTransactions(tracker.getSelection());
-                    actionBar.setSubtitle(currency.amountToText(selectedAmount));
+                    val currency = mDatabase.currencyDao.mainCurrency
+                    val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+                    currency!!.setPreserveDecimals(preserveDecimals)
+                    val selectedAmount = mDatabase.transactionDao.sumTransactions(tracker!!.selection)
+                    actionBar.subtitle = currency.amountToText(selectedAmount)
                 } else {
-                    actionBar.setSubtitle(null);
+                    actionBar.subtitle = null
                 }
-                actionBar.setHomeAsUpIndicator(selectionMode ? R.drawable.ic_clear_black_24dp : R.drawable.ic_arrow_back_black_24dp);
+                actionBar.setHomeAsUpIndicator(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
             }
         }
         if (optionsMenu != null) {
-            optionsMenu.findItem(R.id.list_transaction_menu_filter).setVisible(!selectionMode);
-            optionsMenu.findItem(R.id.list_transaction_menu_search).setVisible(!selectionMode);
+            optionsMenu!!.findItem(R.id.list_transaction_menu_filter).isVisible = !selectionMode
+            optionsMenu!!.findItem(R.id.list_transaction_menu_search).isVisible = !selectionMode
+            optionsMenu!!.findItem(R.id.delete_transaction).isVisible = selectionMode
+            optionsMenu!!.findItem(R.id.confirm_transaction).isVisible = selectionMode
+            optionsMenu!!.findItem(R.id.duplicate_transaction).isVisible = tracker != null && tracker!!.selection.size() == 1
+            optionsMenu!!.findItem(R.id.change_receiver).isVisible = selectionMode
+            optionsMenu!!.findItem(R.id.change_category).isVisible = selectionMode
+            optionsMenu!!.findItem(R.id.change_project).isVisible = selectionMode
+            optionsMenu!!.findItem(R.id.remove_location).isVisible = selectionMode
+        }
+    }
 
-            optionsMenu.findItem(R.id.delete_transaction).setVisible(selectionMode);
-            optionsMenu.findItem(R.id.confirm_transaction).setVisible(selectionMode);
-            optionsMenu.findItem(R.id.duplicate_transaction).setVisible(tracker != null && tracker.getSelection().size() == 1);
-            optionsMenu.findItem(R.id.change_receiver).setVisible(selectionMode);
-            optionsMenu.findItem(R.id.change_category).setVisible(selectionMode);
-            optionsMenu.findItem(R.id.change_project).setVisible(selectionMode);
-            optionsMenu.findItem(R.id.remove_location).setVisible(selectionMode);
+    companion object {
+        private val ARG_REVIEW_TYPE = TransactionListFragment::class.java.name + ".REVIEW_TYPE"
+        fun newInstance(reviewType: ReviewType): TransactionListFragment {
+            val fragment = TransactionListFragment()
+            val args = Bundle()
+            args.putInt(ARG_REVIEW_TYPE, reviewType.ordinal)
+            fragment.arguments = args
+            return fragment
         }
     }
 }

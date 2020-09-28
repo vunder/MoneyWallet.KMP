@@ -1,21 +1,17 @@
-package ru.alexeystarchikov.moneywallet.models;
+package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter;
+import androidx.room.TypeConverter
 
-/**
- * Created by alexe on 25.09.2017.
- */
-
-public class LocationSourceEnumTypeConverter {
-
+object LocationSourceEnumTypeConverter {
+    @JvmStatic
     @TypeConverter
-    public static int toInt(LocationSourceEnum value) {
-        return value.ordinal();
+    fun toInt(value: LocationSourceEnum): Int {
+        return value.ordinal
     }
 
+    @JvmStatic
     @TypeConverter
-    public static LocationSourceEnum toEnum(int value) {
-        return LocationSourceEnum.values()[value];
+    fun toEnum(value: Int): LocationSourceEnum {
+        return LocationSourceEnum.values()[value]
     }
-
 }
