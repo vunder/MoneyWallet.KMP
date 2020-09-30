@@ -16,10 +16,11 @@ object DateTypeConverter {
         } catch (e: Exception) {
             val properties = hashMapOf(
                     "Source" to "DateTypeConverter.toDate",
-                    "value" to value,
+                    "value" to "\"$value\"",
                     "simpleDate.toLocalizedPattern" to simpleDate.toLocalizedPattern(),
                     "simpleDate.toPattern" to simpleDate.toPattern(),
-                    "Locale" to Locale.getDefault().toString()
+                    "Locale" to Locale.getDefault().toString(),
+                    "displayName" to Locale.getDefault().displayName
             )
             Crashes.trackError(e, properties, null)
             Date()
