@@ -1,12 +1,12 @@
-package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
+package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 
-class ScheduledTransferItem extends ScheduleItem {
-    ScheduledTransaction OtherTransaction;
+internal class ScheduledTransferItem(transaction: ScheduledTransaction?, otherTransaction: ScheduledTransaction) : ScheduleItem() {
+    var OtherTransaction: ScheduledTransaction
 
-    ScheduledTransferItem(ScheduledTransaction transaction, ScheduledTransaction otherTransaction) {
-        this.Transaction = transaction;
-        this.OtherTransaction = otherTransaction;
+    init {
+        Transaction = transaction
+        OtherTransaction = otherTransaction
     }
 }

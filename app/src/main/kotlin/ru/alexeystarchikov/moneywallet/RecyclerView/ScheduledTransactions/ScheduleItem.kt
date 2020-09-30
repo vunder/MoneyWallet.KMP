@@ -1,8 +1,8 @@
-package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
+package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 
-public class ScheduleItem {
-    public ScheduledTransaction Transaction;
-    boolean IsHeader;
+open class ScheduleItem {
+    var Transaction: ScheduledTransaction? = null
+    var IsHeader = false
 }

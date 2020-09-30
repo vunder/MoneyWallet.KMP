@@ -209,7 +209,7 @@ public class ScheduledTransactionListFragment extends Fragment {
         if (position >= mAdapter.getItemCount())
             return super.onContextItemSelected(item);
 
-        ScheduledTransaction transaction = mAdapter.getItem(position).Transaction;
+        ScheduledTransaction transaction = mAdapter.getItem(position).getTransaction();
         if (transaction == null)
             return false;
         Currency currency = mDatabase.getCurrencyDao().getForAccount(transaction.getAccountId());

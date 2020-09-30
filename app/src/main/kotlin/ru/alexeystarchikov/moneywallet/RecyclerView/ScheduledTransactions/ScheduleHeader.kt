@@ -1,16 +1,10 @@
-package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
+package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
-import com.brandongogetap.stickyheaders.exposed.StickyHeader;
+import com.brandongogetap.stickyheaders.exposed.StickyHeader
+import java.math.BigDecimal
 
-import java.math.BigDecimal;
-
-public class ScheduleHeader extends ScheduleItem implements StickyHeader {
-    String GroupTitle;
-    public BigDecimal Amount;
-
-    ScheduleHeader(String title, BigDecimal amount) {
-        GroupTitle = title;
-        Amount = amount;
-        IsHeader = true;
+class ScheduleHeader internal constructor(var GroupTitle: String, var Amount: BigDecimal) : ScheduleItem(), StickyHeader {
+    init {
+        IsHeader = true
     }
 }

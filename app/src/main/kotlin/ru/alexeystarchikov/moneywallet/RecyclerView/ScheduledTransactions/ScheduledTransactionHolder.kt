@@ -1,150 +1,143 @@
-package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
+package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
-import android.app.Activity;
-import android.content.res.Resources;
-import android.util.TypedValue;
-import android.view.ContextMenu;
-import android.view.LayoutInflater;
-import android.view.MenuInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.app.Activity
+import android.util.TypedValue
+import android.view.ContextMenu
+import android.view.ContextMenu.ContextMenuInfo
+import android.view.LayoutInflater
+import android.view.View
+import android.view.View.OnCreateContextMenuListener
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import java.math.BigDecimal
+import java.text.SimpleDateFormat
+import java.util.*
 
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.RecyclerView;
-
-import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-import java.util.Dictionary;
-import java.util.Locale;
-
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
-
-import static androidx.core.content.ContextCompat.getColor;
-
-public class ScheduledTransactionHolder extends RecyclerView.ViewHolder implements View.OnCreateContextMenuListener {
-    private ScheduledTransaction mTransaction;
-    private TextView mYearTextView;
-    private TextView mDateTextView;
-    private ImageView mIconTextView;
-    private TextView mAmountTextView;
-    private TextView mAccountTextView;
-    private TextView mReceiverTextView;
-    private TextView mCategoryTextView;
-    private TextView mProjectTextView;
-    private TextView mMemoTextView;
-    private SimpleDateFormat dateFormat;
-
-    ScheduledTransactionHolder(LayoutInflater inflater, ViewGroup parent, boolean addMargins,
-                               String dateFormat, @Nullable OnIdClickListener clickListener) {
-        super(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false));
-
-        if (addMargins) {
-            RecyclerView.LayoutParams lp = (RecyclerView.LayoutParams) itemView.getLayoutParams();
-            Resources r = itemView.getContext().getResources();
-            int px = (int) TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP,
-                    8,
-                    r.getDisplayMetrics()
-            );
-            lp.setMarginStart(px);
-            lp.setMarginEnd(px);
+class ScheduledTransactionHolder internal constructor(inflater: LayoutInflater, parent: ViewGroup, addMargins: Boolean,
+                                                      dateFormat: String, clickListener: OnIdClickListener?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false)), OnCreateContextMenuListener {
+    private var mTransaction: ScheduledTransaction? = null
+    private val mYearTextView: TextView
+    private val mDateTextView: TextView
+    private val mIconTextView: ImageView
+    private val mAmountTextView: TextView
+    private val mAccountTextView: TextView
+    private val mReceiverTextView: TextView
+    private val mCategoryTextView: TextView
+    private val mProjectTextView: TextView
+    private val mMemoTextView: TextView
+    private val dateFormat: SimpleDateFormat
+    fun bind(transaction: ScheduledTransaction?,
+             currencies: Dictionary<Int?, Currency>,
+             accounts: Dictionary<Int?, String?>,
+             receivers: Dictionary<Int?, String?>,
+             categories: Dictionary<Int?, String?>,
+             projects: Dictionary<Int?, String?>,
+             hasSplits: Boolean) {
+        mTransaction = transaction
+        val once = mTransaction!!.type === ScheduleType.Once
+        mIconTextView.setImageResource(if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
+        )
+        val year = getYear(mTransaction!!.nextPayDate)
+        if (year != DateTimeHelper.year) {
+            mYearTextView.text = year.toString()
+            mYearTextView.visibility = View.VISIBLE
+        } else {
+            mYearTextView.visibility = View.GONE
         }
+        mDateTextView.text = dateFormat.format(mTransaction!!.nextPayDate)
+        mAmountTextView.text = currencies[mTransaction!!.accountId].amountToText(mTransaction!!.amount)
+        if (mTransaction!!.amount < BigDecimal.ZERO) {
+            mAmountTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.amountNegative))
+        } else {
+            mAmountTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.amountPositive))
+        }
+        mAccountTextView.text = accounts[mTransaction!!.accountId]
+        if (mTransaction!!.receiverId != null) {
+            mReceiverTextView.text = receivers[mTransaction!!.receiverId]
+            mReceiverTextView.visibility = View.VISIBLE
+        } else {
+            mReceiverTextView.visibility = View.GONE
+        }
+        when {
+            mTransaction!!.categoryId != null -> {
+                mCategoryTextView.text = categories[mTransaction!!.categoryId]
+                mCategoryTextView.visibility = View.VISIBLE
+            }
+            hasSplits -> {
+                mCategoryTextView.setText(R.string.has_splits_text)
+                mCategoryTextView.visibility = View.VISIBLE
+            }
+            else -> {
+                mCategoryTextView.visibility = View.GONE
+            }
+        }
+        when {
+            mTransaction!!.projectId != null -> {
+                mProjectTextView.text = projects[mTransaction!!.projectId]
+                mProjectTextView.visibility = View.VISIBLE
+            }
+            hasSplits -> {
+                mProjectTextView.setText(R.string.has_splits_text)
+                mProjectTextView.visibility = View.VISIBLE
+            }
+            else -> {
+                mProjectTextView.visibility = View.GONE
+            }
+        }
+        var memo = if (mTransaction!!.memo != null) mTransaction!!.memo!!.trim { it <= ' ' }.replace("\r", "\r\n").replace("\r\n\n", "\r\n") else ""
+        if (memo.isNotEmpty()) {
+            memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
+                    mTransaction!!.nextPayDate)
+            mMemoTextView.text = memo
+            mMemoTextView.visibility = View.VISIBLE
+        } else {
+            mMemoTextView.visibility = View.GONE
+        }
+    }
 
+    override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
+                                     contextMenuInfo: ContextMenuInfo?) {
+        val inflater = (itemView.context as Activity).menuInflater
+        inflater.inflate(R.menu.context_menu_schedule_item, contextMenu)
+    }
+
+    init {
+        if (addMargins) {
+            val lp = itemView.layoutParams as RecyclerView.LayoutParams
+            val r = itemView.context.resources
+            val px = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 8f,
+                    r.displayMetrics
+            ).toInt()
+            lp.marginStart = px
+            lp.marginEnd = px
+        }
         if (clickListener != null) {
-            itemView.setOnClickListener(v -> clickListener.onClick(mTransaction.getId()));
+            itemView.setOnClickListener { clickListener.onClick(mTransaction!!.id.toLong()) }
         }
-
         if (addMargins) {
-            itemView.setOnCreateContextMenuListener(this);
+            itemView.setOnCreateContextMenuListener(this)
         }
-        mIconTextView = itemView.findViewById(R.id.schedule_icon);
-        mYearTextView = itemView.findViewById(R.id.schedule_date_year);
-        mDateTextView = itemView.findViewById(R.id.schedule_date);
-        mAmountTextView = itemView.findViewById(R.id.schedule_amount);
-        mAccountTextView = itemView.findViewById(R.id.schedule_account);
-        mReceiverTextView = itemView.findViewById(R.id.schedule_receiver);
-        mCategoryTextView = itemView.findViewById(R.id.schedule_category);
-        mProjectTextView = itemView.findViewById(R.id.schedule_project);
-        mMemoTextView = itemView.findViewById(R.id.schedule_memo);
-
-        this.dateFormat = new SimpleDateFormat(dateFormat, Locale.getDefault());
-    }
-
-    public void bind(ScheduledTransaction transaction,
-                     Dictionary<Integer, Currency> currencies,
-                     Dictionary<Integer, String> accounts,
-                     Dictionary<Integer, String> receivers,
-                     Dictionary<Integer, String> categories,
-                     Dictionary<Integer, String> projects,
-                     boolean hasSplits) {
-        mTransaction = transaction;
-        boolean once = mTransaction.getType() == ScheduleType.Once;
-        mIconTextView.setImageResource(once ?
-                R.drawable.ic_insert_invitation_black_24dp :
-                R.drawable.ic_repeat_black_24dp
-        );
-        int year = DateTimeHelper.getYear(mTransaction.getNextPayDate());
-        if (year != DateTimeHelper.getYear()) {
-            mYearTextView.setText(String.valueOf(year));
-            mYearTextView.setVisibility(View.VISIBLE);
-        } else {
-            mYearTextView.setVisibility(View.GONE);
-        }
-        mDateTextView.setText(dateFormat.format(mTransaction.getNextPayDate()));
-        mAmountTextView.setText(currencies.get(mTransaction.getAccountId()).amountToText(mTransaction.getAmount()));
-        if (mTransaction.getAmount().compareTo(BigDecimal.ZERO) < 0) {
-            mAmountTextView.setTextColor(getColor(itemView.getContext(), R.color.amountNegative));
-        } else {
-            mAmountTextView.setTextColor(getColor(itemView.getContext(), R.color.amountPositive));
-        }
-        mAccountTextView.setText(accounts.get(mTransaction.getAccountId()));
-        if (mTransaction.getReceiverId() != null) {
-            mReceiverTextView.setText(receivers.get(mTransaction.getReceiverId()));
-            mReceiverTextView.setVisibility(View.VISIBLE);
-        } else {
-            mReceiverTextView.setVisibility(View.GONE);
-        }
-        if (mTransaction.getCategoryId() != null) {
-            mCategoryTextView.setText(categories.get(mTransaction.getCategoryId()));
-            mCategoryTextView.setVisibility(View.VISIBLE);
-        } else if (hasSplits) {
-            mCategoryTextView.setText(R.string.has_splits_text);
-            mCategoryTextView.setVisibility(View.VISIBLE);
-        } else {
-            mCategoryTextView.setVisibility(View.GONE);
-        }
-        if (mTransaction.getProjectId() != null) {
-            mProjectTextView.setText(projects.get(mTransaction.getProjectId()));
-            mProjectTextView.setVisibility(View.VISIBLE);
-        } else if (hasSplits) {
-            mProjectTextView.setText(R.string.has_splits_text);
-            mProjectTextView.setVisibility(View.VISIBLE);
-        } else {
-            mProjectTextView.setVisibility(View.GONE);
-        }
-        String memo = mTransaction.getMemo() != null ? mTransaction.getMemo().trim().replace("\r", "\r\n").replace("\r\n\n", "\r\n") : "";
-        if (memo.length() > 0) {
-            memo = MemoTemplatesHelper.processTemplates(itemView.getContext(), memo,
-                    mTransaction.getNextPayDate());
-            mMemoTextView.setText(memo);
-            mMemoTextView.setVisibility(View.VISIBLE);
-        } else {
-            mMemoTextView.setVisibility(View.GONE);
-        }
-    }
-
-    @Override
-    public void onCreateContextMenu(ContextMenu contextMenu, View view,
-                                    ContextMenu.ContextMenuInfo contextMenuInfo) {
-        MenuInflater inflater = ((Activity) itemView.getContext()).getMenuInflater();
-        inflater.inflate(R.menu.context_menu_schedule_item, contextMenu);
+        mIconTextView = itemView.findViewById(R.id.schedule_icon)
+        mYearTextView = itemView.findViewById(R.id.schedule_date_year)
+        mDateTextView = itemView.findViewById(R.id.schedule_date)
+        mAmountTextView = itemView.findViewById(R.id.schedule_amount)
+        mAccountTextView = itemView.findViewById(R.id.schedule_account)
+        mReceiverTextView = itemView.findViewById(R.id.schedule_receiver)
+        mCategoryTextView = itemView.findViewById(R.id.schedule_category)
+        mProjectTextView = itemView.findViewById(R.id.schedule_project)
+        mMemoTextView = itemView.findViewById(R.id.schedule_memo)
+        this.dateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     }
 }

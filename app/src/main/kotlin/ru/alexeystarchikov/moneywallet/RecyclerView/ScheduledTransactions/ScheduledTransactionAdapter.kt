@@ -1,277 +1,230 @@
-package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions;
+package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.RecyclerView
+import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import java.lang.ref.WeakReference
+import java.math.BigDecimal
+import java.util.*
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.preference.PreferenceManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler;
-
-import java.lang.ref.WeakReference;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Dictionary;
-import java.util.Hashtable;
-import java.util.List;
-import java.util.Locale;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.CurrencyRate;
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction;
-import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
-public class ScheduledTransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> implements StickyHeaderHandler {
-    private MoneyWalletDatabase mDatabase;
-    private List<ScheduleItem> mItems = new ArrayList<>();
-    private Currency mMainCurrency;
-    private boolean preserveDecimals;
-    private String dateFormat;
-    private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
-    private Dictionary<Integer, String> mAccounts = new Hashtable<>();
-    private Dictionary<Integer, String> mReceivers = new Hashtable<>();
-    private Dictionary<Integer, String> mCategories = new Hashtable<>();
-    private Dictionary<Integer, String> mProjects = new Hashtable<>();
-    private WeakReference<Context> context;
-    private boolean showHeaders = false;
-    private OnIdClickListener clickListener;
-
-    private int mPosition;
-
-    public int getPosition() {
-        return mPosition;
-    }
-
-    public void setPosition(int value) {
-        mPosition = value;
-    }
-
-    private String getTitle(ScheduledTransaction transaction) {
-        Calendar calendar = Calendar.getInstance(Locale.getDefault());
-        DateTimeHelper.resetTime(calendar);
-        Date now = calendar.getTime();
-        int dof = calendar.get(Calendar.DAY_OF_WEEK);
-        int fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK);
-        int shift = 7 + (fdof - dof);
-        shift += 1;//!!! because of weeks numbers
+class ScheduledTransactionAdapter(context: Context, database: MoneyWalletDatabase, clickListener: OnIdClickListener?) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
+    private val mDatabase: MoneyWalletDatabase = database
+    private val mItems: MutableList<ScheduleItem> = ArrayList()
+    private var mMainCurrency: Currency? = null
+    private val preserveDecimals: Boolean
+    private val dateFormat: String
+    private val mCurrencies: Dictionary<Int?, Currency> = Hashtable()
+    private val mAccounts: Dictionary<Int?, String?> = Hashtable()
+    private val mReceivers: Dictionary<Int?, String?> = Hashtable()
+    private val mCategories: Dictionary<Int?, String?> = Hashtable()
+    private val mProjects: Dictionary<Int?, String?> = Hashtable()
+    private val context: WeakReference<Context> = WeakReference(context)
+    private var showHeaders = false
+    private val clickListener: OnIdClickListener?
+    var position = 0
+    private fun getTitle(transaction: ScheduledTransaction): String {
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        resetTime(calendar)
+        val now = calendar.time
+        val dof = calendar[Calendar.DAY_OF_WEEK]
+        val fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
+        var shift = 7 + (fdof - dof)
+        shift += 1 //!!! because of weeks numbers
         while (shift > 7) {
-            shift -= 7;
+            shift -= 7
         }
-        calendar.add(Calendar.DATE, shift);
-        Date week = calendar.getTime();
-        calendar.add(Calendar.DATE, -shift);
-        calendar.add(Calendar.MONTH, 1);
-        Calendar monthCalendar = Calendar.getInstance(Locale.getDefault());
-        DateTimeHelper.resetTime(calendar);
-        monthCalendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR));
-        monthCalendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH));
-        monthCalendar.set(Calendar.DAY_OF_MONTH, 1);
-
-        if (transaction.getNextPayDate().before(now))
-            return context.get().getString(R.string.schedule_group_expired);
-        if (transaction.getNextPayDate().before(week))
-            return context.get().getString(R.string.schedule_group_week);
-        if (transaction.getNextPayDate().before(monthCalendar.getTime()))
-            return context.get().getString(R.string.schedule_group_month);
-        return context.get().getString(R.string.schedule_group_later);
+        calendar.add(Calendar.DATE, shift)
+        val week = calendar.time
+        calendar.add(Calendar.DATE, -shift)
+        calendar.add(Calendar.MONTH, 1)
+        val monthCalendar = Calendar.getInstance(Locale.getDefault())
+        resetTime(calendar)
+        monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
+        monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
+        monthCalendar[Calendar.DAY_OF_MONTH] = 1
+        if (transaction.nextPayDate.before(now)) return context.get()!!.getString(R.string.schedule_group_expired)
+        if (transaction.nextPayDate.before(week)) return context.get()!!.getString(R.string.schedule_group_week)
+        return if (transaction.nextPayDate.before(monthCalendar.time)) context.get()!!.getString(R.string.schedule_group_month) else context.get()!!.getString(R.string.schedule_group_later)
     }
 
-    public ScheduledTransactionAdapter(Context context, MoneyWalletDatabase database, @Nullable OnIdClickListener clickListener) {
-        this.context = new WeakReference<>(context);
-        mDatabase = database;
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences);
-        this.clickListener = clickListener;
+    fun setItems(scheduledTransactions: List<ScheduledTransaction>) {
+        setItems(scheduledTransactions, true)
     }
 
-    public void setItems(List<ScheduledTransaction> scheduledTransactions) {
-        setItems(scheduledTransactions, true);
-    }
-
-    public void setItems(List<ScheduledTransaction> scheduledTransactions, boolean createHeaders) {
-        this.showHeaders = createHeaders;
-        mMainCurrency = mDatabase.getCurrencyDao().getMainCurrency();
-        mMainCurrency.setPreserveDecimals(preserveDecimals);
-        mItems.clear();
-        String title = "";
-        ScheduledTransactionDao scheduleDao = mDatabase.getScheduledTransactionDao();
-        for (ScheduledTransaction transaction : scheduledTransactions) {
+    fun setItems(scheduledTransactions: List<ScheduledTransaction>, createHeaders: Boolean) {
+        showHeaders = createHeaders
+        mMainCurrency = mDatabase.currencyDao.mainCurrency
+        mMainCurrency!!.setPreserveDecimals(preserveDecimals)
+        mItems.clear()
+        var title = ""
+        val scheduleDao = mDatabase.scheduledTransactionDao
+        for (transaction in scheduledTransactions) {
             if (createHeaders) {
-                String newTitle = getTitle(transaction);
-                if (title.isEmpty() || !title.equals(newTitle)) {
-                    title = newTitle;
-                    ScheduleItem item = new ScheduleHeader(newTitle, BigDecimal.valueOf(0));
-                    mItems.add(item);
+                val newTitle = getTitle(transaction)
+                if (title.isEmpty() || title != newTitle) {
+                    title = newTitle
+                    val item: ScheduleItem = ScheduleHeader(newTitle, BigDecimal.valueOf(0))
+                    mItems.add(item)
                 }
             }
-            ScheduleItem item;
-            if (transaction.getOtherTransactionId() == null) {
-                item = new ScheduleItem();
-                item.Transaction = transaction;
+            var item: ScheduleItem
+            if (transaction.otherTransactionId == null) {
+                item = ScheduleItem()
+                item.Transaction = transaction
             } else {
-                item = new ScheduledTransferItem(transaction, scheduleDao.get(transaction.getOtherTransactionId()));
+                item = ScheduledTransferItem(transaction, scheduleDao[transaction.otherTransactionId!!]!!)
             }
-            mItems.add(item);
+            mItems.add(item)
         }
         if (createHeaders) {
-            ScheduleItem header = null;
-            for (ScheduleItem item : mItems) {
+            var header: ScheduleItem? = null
+            for (item in mItems) {
                 if (item.IsHeader) {
-                    header = item;
+                    header = item
                 } else if (header != null) {
-                    Currency currency = mDatabase.getCurrencyDao().getForAccount(item.Transaction.getAccountId());
-                    CurrencyRate rate = mDatabase.getCurrencyDao().getRate(currency.getId());
-                    double r = rate != null && rate.getRate() != null ? rate.getRate() : 1;
-                    ((ScheduleHeader) header).Amount = ((ScheduleHeader) header).Amount.add(item.Transaction.getAmount().multiply(BigDecimal.valueOf(r)));
+                    val (id) = mDatabase.currencyDao.getForAccount(item.Transaction!!.accountId)
+                    val rate = mDatabase.currencyDao.getRate(id)
+                    val r: Double = rate?.rate ?: 1.0
+                    (header as ScheduleHeader).Amount = header.Amount.add(item.Transaction!!.amount.multiply(BigDecimal.valueOf(r)))
                 }
             }
         }
-        notifyDataSetChanged();
+        notifyDataSetChanged()
     }
 
-    public ScheduleItem getItem(int position) {
-        return mItems.get(position);
+    fun getItem(position: Int): ScheduleItem {
+        return mItems[position]
     }
 
-    @Override
-    public int getItemCount() {
-        return mItems.size();
+    override fun getItemCount(): Int {
+        return mItems.size
     }
 
-    @Override
-    public int getItemViewType(int position) {
-        ScheduleItem item = mItems.get(position);
-        if (item.IsHeader)
-            return 0;
-        if (item.getClass() == ScheduledTransferItem.class)
-            return 2;
-        return 1;
+    override fun getItemViewType(position: Int): Int {
+        val item = mItems[position]
+        if (item.IsHeader) return 0
+        return if (item.javaClass == ScheduledTransferItem::class.java) 2 else 1
     }
 
-    private void processCurrencyForAccount(int accountId) {
-        Currency currency = mCurrencies.get(accountId);
+    private fun processCurrencyForAccount(accountId: Int) {
+        var currency = mCurrencies[accountId]
         if (currency == null) {
-            currency = mDatabase.getCurrencyDao().getForAccount(accountId);
-            currency.setPreserveDecimals(preserveDecimals);
-            mCurrencies.put(accountId, currency);
+            currency = mDatabase.currencyDao.getForAccount(accountId)
+            currency.setPreserveDecimals(preserveDecimals)
+            mCurrencies.put(accountId, currency)
         }
     }
 
-    private void processAccount(int accountId) {
-        String account = mAccounts.get(accountId);
+    private fun processAccount(accountId: Int) {
+        var account = mAccounts[accountId]
         if (account == null) {
-            account = mDatabase.getAccountDao().get(accountId).getName();
-            mAccounts.put(accountId, account);
+            account = mDatabase.accountDao[accountId]!!.name
+            mAccounts.put(accountId, account)
         }
     }
 
-    private void processReceiver(int receiverId) {
-        String receiver = mReceivers.get(receiverId);
+    private fun processReceiver(receiverId: Int) {
+        var receiver = mReceivers[receiverId]
         if (receiver == null) {
-            receiver = mDatabase.getReceiverDao().get(receiverId).getName();
-            mReceivers.put(receiverId, receiver);
+            receiver = mDatabase.receiverDao[receiverId]!!.name
+            mReceivers.put(receiverId, receiver)
         }
     }
 
-    private void processCategory(int categoryId) {
-        String category = mCategories.get(categoryId);
+    private fun processCategory(categoryId: Int) {
+        var category = mCategories[categoryId]
         if (category == null) {
-            category = mDatabase.getCategoryDao().get(categoryId).getFullName();
-            mCategories.put(categoryId, category != null ? category : "");
+            category = mDatabase.categoryDao[categoryId]!!.fullName
+            mCategories.put(categoryId, category ?: "")
         }
     }
 
-    private void processProject(int projectId) {
-        String project = mProjects.get(projectId);
+    private fun processProject(projectId: Int) {
+        var project = mProjects[projectId]
         if (project == null) {
-            project = mDatabase.getProjectDao().get(projectId).getFullName();
-            mProjects.put(projectId, project != null ? project : "");
+            project = mDatabase.projectDao[projectId]!!.fullName
+            mProjects.put(projectId, project ?: "")
         }
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        if (mItems.get(position).IsHeader) {
-            ScheduleItem item = mItems.get(position);
-            ((ScheduledTransactionGroupHolder) holder).bind((ScheduleHeader) item, mMainCurrency);
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (mItems[position].IsHeader) {
+            val item = mItems[position]
+            (holder as ScheduledTransactionGroupHolder).bind((item as ScheduleHeader), mMainCurrency!!)
         } else {
-            boolean hasSplits = false;
-            ScheduledTransaction transaction = mItems.get(position).Transaction;
-            processCurrencyForAccount(transaction.getAccountId());
-            processAccount(transaction.getAccountId());
-            ScheduledTransaction otherTransaction = null;
-            if (transaction.getOtherTransactionId() != null) {
-                otherTransaction = ((ScheduledTransferItem) mItems.get(position)).OtherTransaction;
-                processCurrencyForAccount(otherTransaction.getAccountId());
-                processAccount(otherTransaction.getAccountId());
-                if (otherTransaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId());
+            var hasSplits = false
+            val transaction = mItems[position].Transaction
+            processCurrencyForAccount(transaction!!.accountId)
+            processAccount(transaction.accountId)
+            var otherTransaction: ScheduledTransaction? = null
+            if (transaction.otherTransactionId != null) {
+                otherTransaction = (mItems[position] as ScheduledTransferItem).OtherTransaction
+                processCurrencyForAccount(otherTransaction.accountId)
+                processAccount(otherTransaction.accountId)
+                if (otherTransaction.projectId != null) {
+                    processProject(otherTransaction.projectId!!)
                 }
             } else {
-                if (transaction.getReceiverId() != null) {
-                    processReceiver(transaction.getReceiverId());
+                if (transaction.receiverId != null) {
+                    processReceiver(transaction.receiverId!!)
                 }
-                if (transaction.getCategoryId() != null) {
-                    processCategory(transaction.getCategoryId());
+                if (transaction.categoryId != null) {
+                    processCategory(transaction.categoryId!!)
                 } else {
-                    hasSplits = mDatabase.getScheduledTransactionDao().hasSplits(transaction.getId());
+                    hasSplits = mDatabase.scheduledTransactionDao.hasSplits(transaction.id)
                 }
             }
-            if (transaction.getProjectId() != null) {
-                processProject(transaction.getProjectId());
+            if (transaction.projectId != null) {
+                processProject(transaction.projectId!!)
             }
-            if (transaction.getOtherTransactionId() == null) {
-                ((ScheduledTransactionHolder) holder).bind(transaction,
-                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits);
+            if (transaction.otherTransactionId == null) {
+                (holder as ScheduledTransactionHolder).bind(transaction,
+                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits)
             } else {
-                ((ScheduledTransferHolder) holder).bind(transaction, otherTransaction,
-                        mCurrencies, mAccounts, mProjects);
+                (holder as ScheduledTransferHolder).bind(transaction, otherTransaction!!,
+                        mCurrencies, mAccounts, mProjects)
             }
         }
     }
 
-    @NonNull
-    @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater layoutInflater = LayoutInflater.from(context.get());
-        RecyclerView.ViewHolder viewHolder;
-        switch (viewType) {
-            case 0:
-                viewHolder = new ScheduledTransactionGroupHolder(layoutInflater, parent);
-                break;
-            case 2:
-                viewHolder = new ScheduledTransferHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener);
-                break;
-            default:
-                viewHolder = new ScheduledTransactionHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener);
-                break;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val layoutInflater = LayoutInflater.from(context.get())
+        val viewHolder: RecyclerView.ViewHolder
+        viewHolder = when (viewType) {
+            0 -> ScheduledTransactionGroupHolder(layoutInflater, parent)
+            2 -> ScheduledTransferHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener)
+            else -> ScheduledTransactionHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener)
         }
-        viewHolder.itemView.setOnLongClickListener(v -> {
-            setPosition(viewHolder.getBindingAdapterPosition());
-            return false;
-        });
-        return viewHolder;
+        viewHolder.itemView.setOnLongClickListener { v: View? ->
+            position = viewHolder.bindingAdapterPosition
+            false
+        }
+        return viewHolder
     }
 
-    @Override
-    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-        super.onDetachedFromRecyclerView(recyclerView);
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
     }
 
-    @Override
-    public List<?> getAdapterData() {
-        return mItems;
+    override fun getAdapterData(): List<*> {
+        return mItems
+    }
+
+    init {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
+        this.clickListener = clickListener
     }
 }
