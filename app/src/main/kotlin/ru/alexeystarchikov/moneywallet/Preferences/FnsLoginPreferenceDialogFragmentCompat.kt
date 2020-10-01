@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Preferences
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceDialogFragmentCompat
@@ -22,11 +23,13 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         if (context == null) return
         login = PreferencesHelper.getFnsLogin(context)
         password = PreferencesHelper.getFnsPassword(context)
-        view.findViewById<TextInputEditText>(R.id.login).setText(login)
-        view.findViewById<TextInputEditText>(R.id.password).setText(password)
+        val loginEdit = view.findViewById<TextInputEditText>(R.id.login)
+        val passwordEdit = view.findViewById<TextInputEditText>(R.id.password)
+        loginEdit.setText(login)
+        passwordEdit.setText(password)
         Observable.combineLatest(
-                RxTextView.textChanges(view.findViewById(R.id.login)),
-                RxTextView.textChanges(view.findViewById(R.id.password))
+                RxTextView.textChanges(loginEdit).startWith(login),
+                RxTextView.textChanges(passwordEdit).startWith(password)
         ) { a, b -> Pair(a, b) }
                 .doOnNext { x ->
                     login = x.first
@@ -46,6 +49,7 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
             okButton.setOnClickListener {
                 val svc = ReceiptInfoService()
                 svc.login(login, password)
+                        .onErrorReturn { "" }
                         .doOnSuccess { x ->
                             if (!x.isNullOrBlank()) {
                                 this.onDialogClosed(true)
@@ -58,7 +62,6 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
                                         .show()
                             }
                         }
-                        .onErrorReturn { "" }
                         .subscribe()
             }
         }

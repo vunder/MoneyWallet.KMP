@@ -52,6 +52,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
         Crashes.setListener(getCrashesListener());
         AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics.class, Crashes.class);
+        PreferencesHelper.configureAnalytics(this);
 
         mAppComponent = DaggerAppComponent.builder()
                 .appModule(new AppModule(this))

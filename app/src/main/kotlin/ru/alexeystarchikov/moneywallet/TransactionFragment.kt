@@ -29,7 +29,10 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.Services.DetailsException
+import ru.alexeystarchikov.moneywallet.Services.LoginException
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
+import ru.alexeystarchikov.moneywallet.Services.TicketException
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -314,16 +317,16 @@ class TransactionFragment : Fragment(), OnBackPressed {
         val password = PreferencesHelper.getFnsPassword(context)
         val svc = ReceiptInfoService()
         svc.login(login, password)
-                .retryWhen(RetryWithDelay(3, 1000))
+                .retryWhen(RetryWithDelay(3))
                 .flatMap { sessionId: String ->
                     if (!sessionId.isBlank()) {
-                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3, 1000)).map { ticket -> Pair(sessionId, ticket) }
+                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3)).map { ticket -> Pair(sessionId, ticket) }
                     }
                     Single.never()
                 }
                 .flatMap { pair: Pair<String, String> ->
                     if (!pair.first.isBlank() && !pair.second.isBlank()) {
-                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(3, 1000))
+                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(3))
                     }
                     if (context != null) {
                         AlertDialog.Builder(requireContext())
@@ -355,11 +358,17 @@ ${item.name}"""
                                 .show()
                     }
                 }
-                .onErrorReturn {
+                .onErrorReturn {error ->
                     if (context != null) {
+                        val message = when (error) {
+                            is LoginException -> requireContext().getString(R.string.receipt_error_login, error.message)
+                            is TicketException -> requireContext().getString(R.string.receipt_error_ticket, error.message)
+                            is DetailsException -> requireContext().getString(R.string.receipt_error_details, error.message)
+                            else -> requireContext().getString(R.string.receipt_error_message, error.message)
+                        }
                         AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.receipt_error_title)
-                                .setMessage(R.string.receipt_error_message)
+                                .setMessage(message)
                                 .setNeutralButton(R.string.dialog_ok, null)
                                 .show()
                     }

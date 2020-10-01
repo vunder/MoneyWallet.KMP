@@ -68,7 +68,6 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
             ReportFrequency.Day, ReportFrequency.Week -> DateFormat.getDateInstance(DateFormat.SHORT)
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
             ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
-            else -> null
         }
         binding.lineChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? -> dateFormat?.format(value) }
         binding.lineChart.legend.isEnabled = true

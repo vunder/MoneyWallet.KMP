@@ -8,6 +8,7 @@ public class ProjectChartItem extends ChartItem implements ISecondaryValue {
     }
 
     public BigDecimal ValueWithChildren;
+    public int countWithChildren;
 
     @Override
     public BigDecimal getSecondaryValue() {

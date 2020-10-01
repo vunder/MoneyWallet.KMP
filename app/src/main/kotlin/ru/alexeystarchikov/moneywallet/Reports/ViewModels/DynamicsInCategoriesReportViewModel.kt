@@ -105,7 +105,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                             else
                                 BigDecimal.ZERO
                         }
-                sum = sum.add(database.query(
+                sum += database.query(
                         splitsQuery,
                         arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
                         .use { cursor ->
@@ -113,7 +113,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                                 BigDecimal.valueOf(cursor.getDouble(0))
                             else
                                 BigDecimal.ZERO
-                        })
+                        }
                 val item = ChartItem()
                 item.Id = chartItem.months.size + 1
                 item.Date = dates[0]

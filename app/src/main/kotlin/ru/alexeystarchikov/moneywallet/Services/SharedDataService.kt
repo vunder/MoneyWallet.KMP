@@ -540,8 +540,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 ?: return
         val oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction)
         accountToUpdate.add(oldTransaction.accountId)
-        val date = DateTypeConverter.toDate(newModel.Date)
-        if (date != null) oldTransaction.date = date
+        oldTransaction.date = DateTypeConverter.toDate(newModel.Date)
         oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account)?.id ?: 0
         if (!newModel.Receiver.isNullOrBlank()) {
             var receiver = mDatabase.receiverDao.find(newModel.Receiver)

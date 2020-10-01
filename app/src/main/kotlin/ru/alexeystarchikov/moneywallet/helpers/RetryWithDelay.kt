@@ -6,7 +6,7 @@ import org.reactivestreams.Publisher
 import java.util.concurrent.TimeUnit
 import kotlin.math.pow
 
-class RetryWithDelay(private val maxRetries: Int, private val retryDelayMillis: Int) : Function<Flowable<Throwable?>, Publisher<*>> {
+class RetryWithDelay(private val maxRetries: Int, private val retryDelayMillis: Int = 1000) : Function<Flowable<Throwable?>, Publisher<*>> {
     private var retryCount: Int = 0
 
     override fun apply(throwableFlowable: Flowable<Throwable?>): Publisher<*> {

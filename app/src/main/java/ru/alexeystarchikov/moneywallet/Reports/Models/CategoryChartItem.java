@@ -8,10 +8,11 @@ public class CategoryChartItem extends ChartItem implements ISecondaryValue {
         this.Id = id;
     }
 
-    public BigDecimal ValueWithChilds;
+    public BigDecimal ValueWithChildren;
+    public int countWithChildren;
 
     @Override
     public BigDecimal getSecondaryValue() {
-        return ValueWithChilds;
+        return ValueWithChildren;
     }
 }

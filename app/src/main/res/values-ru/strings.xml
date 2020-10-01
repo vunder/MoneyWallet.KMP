@@ -718,7 +718,10 @@
 	<string name="receipt_no_data_title">Данные чека отсутствуют</string>
 	<string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
 	<string name="receipt_error_title">Ошибка получения данных чека</string>
-	<string name="receipt_error_message">Ошибка получения данных чека</string>
+	<string name="receipt_error_message">Ошибка получения данных чека (%s)</string>
+	<string name="receipt_error_login">Ошибка авторизации (%s).\nПроверьте корректность логина и пароля</string>
+	<string name="receipt_error_ticket">Ошибка регистрации чека в системе (%s).\nПопробуйте еще раз</string>
+	<string name="receipt_error_details">Ошибка получения деталей чека (%s).\nПопробуйте еще раз</string>
 
 	<!-- Backup notifications -->
 	<string name="notifications_backup_channel_name">Архивация базы данных</string>
