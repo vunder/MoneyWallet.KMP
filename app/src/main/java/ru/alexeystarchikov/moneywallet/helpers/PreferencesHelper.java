@@ -11,6 +11,7 @@ import android.util.Log;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import org.w3c.dom.Document;
@@ -1052,6 +1053,19 @@ public final class PreferencesHelper {
                     ++i;
                 }
             }
+        }
+    }
+
+    @SuppressLint("VisibleForTests")
+    public static void configureAnalytics(Context context) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        Analytics.setEnabled(preferences.getBoolean("analytics_enabled", true));
+        Crashes.setEnabled(preferences.getBoolean("crash_reports_enabled", true));
+        boolean autoSend = preferences.getBoolean("crash_reports_auto_send", false);
+        if (autoSend) {
+            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND);
+        } else {
+            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply();
         }
     }
 
