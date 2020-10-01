@@ -106,10 +106,9 @@ class ScheduledTransactionHolder internal constructor(inflater: LayoutInflater, 
         }
     }
 
-    override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
-                                     contextMenuInfo: ContextMenuInfo?) {
+    override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
         val inflater = (itemView.context as Activity).menuInflater
-        inflater.inflate(R.menu.context_menu_schedule_item, contextMenu)
+        inflater.inflate(R.menu.context_menu_schedule_item, menu)
     }
 
     init {
