@@ -294,9 +294,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         mLastFilterState = filterState
 
         //Getting list of transactions and initializing RecyclerView
-        if (adapter != null && adapter!!.transactionsList != null) {
-            adapter!!.transactionsList.removeObservers(viewLifecycleOwner)
-        }
+        adapter?.transactionsList?.removeObservers(viewLifecycleOwner)
         adapter = TransactionAdapter(context, mDatabase, searchText, filter,
                 { id: Long ->
                     if (!selectionMode) {
@@ -309,9 +307,9 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         tracker!!.select(id)
                     }
                 },
-                mAccount
+                mAccount!!
         )
-        adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?>? ->
+        adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction> ->
             selectionMode = false
             updateSelectionMode()
             adapter!!.setPagedList(pagedList)

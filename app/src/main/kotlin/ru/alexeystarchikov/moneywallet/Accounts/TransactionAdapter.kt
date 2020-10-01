@@ -1,308 +1,209 @@
-package ru.alexeystarchikov.moneywallet.Accounts;
+package ru.alexeystarchikov.moneywallet.Accounts
 
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.os.Handler;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.content.Context
+import android.os.Handler
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.lifecycle.LiveData
+import androidx.paging.LivePagedListBuilder
+import androidx.paging.PagedList
+import androidx.paging.PagedList.BoundaryCallback
+import androidx.paging.PagedListAdapter
+import androidx.preference.PreferenceManager
+import androidx.recyclerview.selection.SelectionTracker
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
+import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
+import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.lang.ref.WeakReference
+import java.math.BigDecimal
+import java.util.*
+import kotlin.math.max
+import kotlin.math.min
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.LiveData;
-import androidx.paging.LivePagedListBuilder;
-import androidx.paging.PagedList;
-import androidx.paging.PagedListAdapter;
-import androidx.preference.PreferenceManager;
-import androidx.recyclerview.selection.SelectionTracker;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.RecyclerView;
-
-import java.lang.ref.WeakReference;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Dictionary;
-import java.util.Hashtable;
-import java.util.List;
-
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
-import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
-import ru.alexeystarchikov.moneywallet.models.Account;
-import ru.alexeystarchikov.moneywallet.models.AccountType;
-import ru.alexeystarchikov.moneywallet.models.Currency;
-import ru.alexeystarchikov.moneywallet.models.Transaction;
-import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum;
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener;
-import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding;
-import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding;
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
-
-public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerView.ViewHolder> {
-    final LiveData<PagedList<Transaction>> transactionsList;
-    private TransactionDao mTransactionsDao;
-    private boolean preserveDecimals;
-    private String dateFormat;
-    private Dictionary<Integer, Currency> mCurrencies = new Hashtable<>();
-    private Dictionary<Integer, Account> mAccounts = new Hashtable<>();
-    private Dictionary<Integer, String> mReceivers = new Hashtable<>();
-    private Dictionary<Integer, String> mCategories = new Hashtable<>();
-    private Dictionary<Integer, String> mProjects = new Hashtable<>();
-    private List<BalanceItem> mBalanceList = new ArrayList<>();
-    private boolean mNewList = true;
-    private boolean showTime;
-    private SelectionTracker<Long> tracker;
-    private OnIdClickListener clickListener;
-    private OnIdClickListener longClickListener;
-    private MoneyWalletDatabase database;
-    private boolean waitingForData = false;
-    private int firstItemsToUpdate;
-    private boolean hasSearch;
-    private boolean hasFilter;
-    private WeakReference<Context> contextWeakReference;
-    private Account account;
-
-    TransactionAdapter(Context context, MoneyWalletDatabase database, String searchText,
-                       TransactionFilterModeEnum filter, OnIdClickListener clickListener,
-                       OnIdClickListener longClickListener,
-                       Account account) {
-        super(new DiffUtil.ItemCallback<Transaction>() {
-            @Override
-            public boolean areItemsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
-                // User properties may have changed if reloaded from the DB, but ID is fixed
-                return oldUser.getId() == newUser.getId();
-            }
-
-            @Override
-            public boolean areContentsTheSame(@NonNull Transaction oldUser, @NonNull Transaction newUser) {
-                // NOTE: if you use equals, your object must properly override Object#equals()
-                // Incorrectly returning false here will result in too many animations.
-                return oldUser.equals(newUser);
-            }
-        });
-
-        contextWeakReference = new WeakReference<>(context);
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        preserveDecimals = sharedPreferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false);
-        dateFormat = PreferencesHelper.getTransactionDateFormat(sharedPreferences);
-        this.database = database;
-        mTransactionsDao = database.getTransactionDao();
-        PagedList.Config pagedListConfig =
-                (new PagedList.Config.Builder())
-                        .setEnablePlaceholders(true)
-                        .setPrefetchDistance(50)
-                        .setPageSize(50)
-                        .setInitialLoadSizeHint(20)
-                        .build();
-        hasSearch = !StringUtils.isEmpty(searchText);
-        hasFilter = filter != TransactionFilterModeEnum.None;
-        this.account = account;
-        transactionsList = (new LivePagedListBuilder<>(mTransactionsDao.getForAccount(this.account.getId(), searchText, filter), pagedListConfig))
-                .setBoundaryCallback(new PagedList.BoundaryCallback<Transaction>() {
-                    @Override
-                    public void onZeroItemsLoaded() {
-                        mBalanceList.clear();
-                        super.onZeroItemsLoaded();
-                    }
-
-                    @Override
-                    public void onItemAtFrontLoaded(@NonNull Transaction itemAtFront) {
-                        for (int i = 0; i < mBalanceList.size(); ++i) {
-                            if (mBalanceList.get(i).Id == itemAtFront.getId()) {
-                                //Edited existing item
-                                BigDecimal balance = TransactionAdapter.this.account.getBalance();
-                                if (balance == null) {
-                                    balance = database.getAccountDao().getBalance(TransactionAdapter.this.account.getId());
-                                    TransactionAdapter.this.account.setBalance(balance);
-                                }
-                                int position = Math.min(i + 1, mBalanceList.size() - 1);
-                                for (int j = 0; j <= position; ++j) {
-                                    mBalanceList.get(j).Balance = balance;
-                                    balance = balance.subtract(mBalanceList.get(j).Amount);
-                                }
-                                new Handler().postDelayed(
-                                        () -> notifyItemRangeChanged(0, position + 1),
-                                        100);
-                                break;
-                            }
-                        }
-                        super.onItemAtFrontLoaded(itemAtFront);
-                    }
-
-                    @Override
-                    public void onItemAtEndLoaded(@NonNull Transaction itemAtEnd) {
-                        super.onItemAtEndLoaded(itemAtEnd);
-                    }
-                })
-                .build();
-        this.showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false);
-        this.clickListener = clickListener;
-        this.longClickListener = longClickListener;
-        setHasStableIds(true);
+class TransactionAdapter internal constructor(context: Context?, private val database: MoneyWalletDatabase, searchText: String?,
+                                              filter: TransactionFilterModeEnum,
+                                              private val clickListener: OnIdClickListener,
+                                              private val longClickListener: OnIdClickListener,
+                                              private var account: Account) : PagedListAdapter<Transaction, RecyclerView.ViewHolder>(object : DiffUtil.ItemCallback<Transaction>() {
+    override fun areItemsTheSame(oldUser: Transaction, newUser: Transaction): Boolean {
+        // User properties may have changed if reloaded from the DB, but ID is fixed
+        return oldUser.id == newUser.id
     }
 
-    void setTracker(SelectionTracker<Long> tracker) {
-        this.tracker = tracker;
+    override fun areContentsTheSame(oldUser: Transaction, newUser: Transaction): Boolean {
+        // NOTE: if you use equals, your object must properly override Object#equals()
+        // Incorrectly returning false here will result in too many animations.
+        return oldUser == newUser
+    }
+}) {
+    val transactionsList: LiveData<PagedList<Transaction>>
+    private val mTransactionsDao: TransactionDao
+    private val preserveDecimals: Boolean
+    private val dateFormat: String
+    private val mCurrencies: Dictionary<Int?, Currency> = Hashtable()
+    private val mAccounts: Dictionary<Int?, Account> = Hashtable()
+    private val mReceivers: Dictionary<Int?, String?> = Hashtable()
+    private val mCategories: Dictionary<Int?, String?> = Hashtable()
+    private val mProjects: Dictionary<Int?, String?> = Hashtable()
+    private val mBalanceList: MutableList<BalanceItem> = ArrayList()
+    private var mNewList = true
+    private val showTime: Boolean
+    private var tracker: SelectionTracker<Long>? = null
+    private var waitingForData = false
+    private var firstItemsToUpdate = 0
+    private val hasSearch: Boolean
+    private val hasFilter: Boolean
+    private val contextWeakReference: WeakReference<Context?> = WeakReference(context)
+
+    fun setTracker(tracker: SelectionTracker<Long>?) {
+        this.tracker = tracker
     }
 
-    void setPagedList(PagedList<Transaction> pagedList) {
-        boolean refresh = waitingForData && firstItemsToUpdate >= 0;
-        waitingForData = false;
-        this.submitList(pagedList, () -> {
+    fun setPagedList(pagedList: PagedList<Transaction>) {
+        val refresh = waitingForData && firstItemsToUpdate >= 0
+        waitingForData = false
+        this.submitList(pagedList) {
             if (refresh) {
-                notifyItemRangeChanged(0, firstItemsToUpdate);
+                notifyItemRangeChanged(0, firstItemsToUpdate)
             }
-        });
-    }
-
-    void waitForList(int firstItemsToUpdate) {
-        waitingForData = true;
-        this.firstItemsToUpdate = firstItemsToUpdate;
-    }
-
-    void clearBalance() {
-        mBalanceList.clear();
-        notifyDataSetChanged();
-    }
-
-    void setAccount(Account value) {
-        this.account = value;
-    }
-
-    private static class BalanceItem {
-        int Id;
-        BigDecimal Balance;
-        BigDecimal Amount;
-
-        BalanceItem() {
-            this(0, BigDecimal.ZERO, BigDecimal.ZERO);
-        }
-
-        BalanceItem(int id, BigDecimal balance, BigDecimal amount) {
-            this.Id = id;
-            this.Balance = balance;
-            this.Amount = amount;
         }
     }
 
-    private BigDecimal getBalance(MoneyWalletDatabase db, int position, int id) {
+    fun waitForList(firstItemsToUpdate: Int) {
+        waitingForData = true
+        this.firstItemsToUpdate = firstItemsToUpdate
+    }
+
+    fun clearBalance() {
+        mBalanceList.clear()
+        notifyDataSetChanged()
+    }
+
+    fun setAccount(value: Account) {
+        account = value
+    }
+
+    private class BalanceItem @JvmOverloads constructor(var Id: Int = 0, var Balance: BigDecimal? = BigDecimal.ZERO, var Amount: BigDecimal = BigDecimal.ZERO)
+
+    private fun getBalance(db: MoneyWalletDatabase, position: Int, id: Int): BigDecimal? {
         if (hasSearch || hasFilter || waitingForData) {
-            mNewList = false;
-            return null;
+            mNewList = false
+            return null
         }
         if (position == 0) {
-            Transaction transaction = getItem(position);
+            val transaction = getItem(position)
             if (transaction != null) {
-                BigDecimal balance = db.getAccountDao().getBalance(account.getId());
-                if (mBalanceList.size() > 0) {
-                    BalanceItem balanceItem = mBalanceList.get(0);
-                    if (balanceItem.Id != transaction.getId()) {
-                        mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
-                    } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                val balance = db.accountDao.getBalance(account.id)
+                if (mBalanceList.size > 0) {
+                    val balanceItem = mBalanceList[0]
+                    if (balanceItem.Id != transaction.id) {
+                        mBalanceList.add(0, BalanceItem(transaction.id, balance, transaction.amount))
+                    } else if (balanceItem.Amount.compareTo(transaction.amount) != 0) {
                         //Updating balances
-                        updateAmount(position, transaction.getAmount());
+                        updateAmount(position, transaction.amount)
                     }
                 } else {
-                    mBalanceList.add(0, new BalanceItem(transaction.getId(), balance, transaction.getAmount()));
+                    mBalanceList.add(0, BalanceItem(transaction.id, balance, transaction.amount))
                 }
             } else {
-                mBalanceList.add(0, new BalanceItem());
+                mBalanceList.add(0, BalanceItem())
             }
-        } else if (position == (getItemCount() - 1)) {
-            insertToBottom(position);
+        } else if (position == itemCount - 1) {
+            insertToBottom(position)
         } else {
             //In the middle
-            if (position < (getItemCount() - 1)) {
-                if (position == mBalanceList.size() && mNewList) {
-                    insertToBottom(position);
+            if (position < itemCount - 1) {
+                if (position == mBalanceList.size && mNewList) {
+                    insertToBottom(position)
                 } else {
-                    if (position >= mBalanceList.size()) {
+                    if (position >= mBalanceList.size) {
                         if (mBalanceList.isEmpty()) {
                             //Inserting first item with current account balance
-                            Transaction t = getItem(0);
-                            if (t == null) {
-                                return BigDecimal.ZERO;
-                            }
-                            BigDecimal balance = db.getAccountDao().getBalance(account.getId());
-                            mBalanceList.add(0, new BalanceItem(t.getId(), balance, t.getAmount()));
+                            val (id1, _, _, _, amount) = getItem(0) ?: return BigDecimal.ZERO
+                            val balance = db.accountDao.getBalance(account.id)
+                            mBalanceList.add(0, BalanceItem(id1, balance, amount))
                         }
-                        for (int i = mBalanceList.size() - 1; i < position; ++i) {
-                            Transaction t = getItem(i + 1);
-                            if (t == null) {
-                                return BigDecimal.ZERO;
-                            }
-                            BalanceItem b = mBalanceList.get(i);
-                            mBalanceList.add(new BalanceItem(t.getId(), b.Balance.subtract(b.Amount), t.getAmount()));
+                        for (i in mBalanceList.size - 1 until position) {
+                            val (id1, _, _, _, amount) = getItem(i + 1) ?: return BigDecimal.ZERO
+                            val b = mBalanceList[i]
+                            mBalanceList.add(BalanceItem(id1, b.Balance!!.subtract(b.Amount), amount))
                         }
                     } else {
-                        Transaction transaction = getItem(position);
-                        BalanceItem balanceItem = mBalanceList.get(position);
+                        val transaction = getItem(position)
+                        var balanceItem = mBalanceList[position]
                         if (transaction != null) {
-                            if (transaction.getId() != balanceItem.Id) {
-                                for (int i = 0; i < mBalanceList.size(); ++i) {
-                                    BalanceItem bi = mBalanceList.get(i);
+                            if (transaction.id != balanceItem.Id) {
+                                for (i in mBalanceList.indices) {
+                                    val bi = mBalanceList[i]
                                     if (bi.Id == id) {
                                         if (i != position) {
                                             //Exchanging items
-                                            mBalanceList.remove(i);
-                                            mBalanceList.add(position, bi);
+                                            mBalanceList.removeAt(i)
+                                            mBalanceList.add(position, bi)
                                             //Updating balance between items
-                                            int max = Math.min(Math.max(i, position) + 1, mBalanceList.size() - 1);
-                                            int min = Math.min(i, position);
-                                            BigDecimal balance;
+                                            val max = min(max(i, position) + 1, mBalanceList.size - 1)
+                                            val min = min(i, position)
+                                            var balance: BigDecimal?
                                             if (min > 0) {
-                                                balance = mBalanceList.get(min - 1).Balance.subtract(mBalanceList.get(min - 1).Amount);
+                                                balance = mBalanceList[min - 1].Balance!!.subtract(mBalanceList[min - 1].Amount)
                                             } else {
-                                                balance = account.getBalance();
+                                                balance = account.balance
                                                 if (balance == null) {
-                                                    balance = database.getAccountDao().getBalance(account.getId());
-                                                    account.setBalance(balance);
+                                                    balance = database.accountDao.getBalance(account.id)
+                                                    account.balance = balance
                                                 }
                                             }
-                                            for (int j = min; j <= max; ++j) {
-                                                mBalanceList.get(j).Balance = balance;
-                                                balance = balance.subtract(mBalanceList.get(j).Amount);
+                                            for (j in min..max) {
+                                                mBalanceList[j].Balance = balance
+                                                balance = balance!!.subtract(mBalanceList[j].Amount)
                                             }
-                                            new Handler().postDelayed(
-                                                    () -> notifyItemRangeChanged(min, max - min),
-                                                    100);
+                                            Handler().postDelayed(
+                                                    { notifyItemRangeChanged(min, max - min) },
+                                                    100)
                                         }
-                                        return bi.Balance;
+                                        return bi.Balance
                                     }
                                 }
                                 //Adding new item with the value of the next item (values update following)
                                 mBalanceList.add(
                                         position,
-                                        new BalanceItem(
-                                                transaction.getId(),
+                                        BalanceItem(
+                                                transaction.id,
                                                 balanceItem.Balance,
-                                                transaction.getAmount()));
+                                                transaction.amount))
                                 //Updating balance for the rest of items, including just added one
-                                for (int i = position; i >= 0; --i) {
-                                    balanceItem = mBalanceList.get(i);
-                                    balanceItem.Balance = balanceItem.Balance
-                                            .add(transaction.getAmount());
+                                for (i in position downTo 0) {
+                                    balanceItem = mBalanceList[i]
+                                    balanceItem.Balance = balanceItem.Balance!!.add(transaction.amount)
                                 }
-                                new Handler().postDelayed(
-                                        () -> notifyItemRangeChanged(0, position + 1),
-                                        100);
-                            } else if (balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
+                                Handler().postDelayed(
+                                        { notifyItemRangeChanged(0, position + 1) },
+                                        100)
+                            } else if (balanceItem.Amount.compareTo(transaction.amount) != 0) {
                                 //Updating balances
-                                updateAmount(position, transaction.getAmount());
+                                updateAmount(position, transaction.amount)
                             }
                         }
                     }
                 }
             }
         }
-        if (mBalanceList.size() == getItemCount()) {
-            mNewList = false;
+        if (mBalanceList.size == itemCount) {
+            mNewList = false
         }
-        return position < mBalanceList.size()
-                ? mBalanceList.get(position).Balance
-                : BigDecimal.ZERO;
+        return if (position < mBalanceList.size) mBalanceList[position].Balance else BigDecimal.ZERO
     }
 
-    private void insertToBottom(int position) {
-        if (position >= mBalanceList.size()) {
+    private fun insertToBottom(position: Int) {
+        if (position >= mBalanceList.size) {
 //            if (position > mBalanceList.size()) {
 //                for (int i = mBalanceList.size() - 1; i < position; ++i) {
 //                    Transaction transaction = getItem(i + 1);
@@ -316,200 +217,232 @@ public class TransactionAdapter extends PagedListAdapter<Transaction, RecyclerVi
 //                    mBalanceList.add(balanceItem);
 //                }
 //            }
-            Transaction transaction = getItem(position);
-            BalanceItem balanceItemPrev = mBalanceList.get(position - 1);
-            if (transaction != null &&
-                    transaction.getId() != balanceItemPrev.Id &&
-                    position <= mBalanceList.size()) {
+            val transaction = getItem(position)
+            val balanceItemPrev = mBalanceList[position - 1]
+            if (transaction != null && transaction.id != balanceItemPrev.Id && position <= mBalanceList.size) {
                 if (mNewList) {
                     mBalanceList.add(
-                            new BalanceItem(
-                                    transaction.getId(),
-                                    balanceItemPrev.Balance.subtract(balanceItemPrev.Amount),
-                                    transaction.getAmount()));
+                            BalanceItem(
+                                    transaction.id,
+                                    balanceItemPrev.Balance!!.subtract(balanceItemPrev.Amount),
+                                    transaction.amount))
                 } else {
                     //Inserting new item to the bottom and updating all previous balance
                     mBalanceList.add(
-                            new BalanceItem(
-                                    transaction.getId(),
-                                    transaction.getAmount(),
-                                    transaction.getAmount()));
-                    for (int i = position - 1; i >= 0; --i) {
-                        BalanceItem balanceItem = mBalanceList.get(i);
-                        balanceItem.Balance = balanceItem.Balance
-                                .add(transaction.getAmount());
+                            BalanceItem(
+                                    transaction.id,
+                                    transaction.amount,
+                                    transaction.amount))
+                    for (i in position - 1 downTo 0) {
+                        val balanceItem = mBalanceList[i]
+                        balanceItem.Balance = balanceItem.Balance!!.add(transaction.amount)
                     }
-                    new Handler().postDelayed(
-                            () -> notifyItemRangeChanged(0, position + 1),
-                            100);
+                    Handler().postDelayed(
+                            { notifyItemRangeChanged(0, position + 1) },
+                            100)
                 }
             } else {
-                mBalanceList.add(new BalanceItem());
+                mBalanceList.add(BalanceItem())
             }
         } else {
-            Transaction transaction = getItem(position);
+            val transaction = getItem(position)
             if (transaction != null) {
-                BalanceItem balanceItem = mBalanceList.get(position);
-                if (balanceItem.Id == transaction.getId() &&
-                        balanceItem.Amount.compareTo(transaction.getAmount()) != 0) {
-                    updateAmount(position, transaction.getAmount());
+                val balanceItem = mBalanceList[position]
+                if (balanceItem.Id == transaction.id &&
+                        balanceItem.Amount.compareTo(transaction.amount) != 0) {
+                    updateAmount(position, transaction.amount)
                 }
             }
         }
     }
 
-    int itemDeleted(Transaction transaction) {
-        for (int i = 0; i < mBalanceList.size(); ++i) {
-            BalanceItem item = mBalanceList.get(i);
-            if (item.Id == transaction.getId()) {
-                mBalanceList.remove(i);
-                for (int j = i - 1; j >= 0; --j) {
-                    item = mBalanceList.get(j);
-                    item.Balance = item.Balance.subtract(transaction.getAmount());
+    fun itemDeleted(transaction: Transaction): Int {
+        for (i in mBalanceList.indices) {
+            var item = mBalanceList[i]
+            if (item.Id == transaction.id) {
+                mBalanceList.removeAt(i)
+                for (j in i - 1 downTo 0) {
+                    item = mBalanceList[j]
+                    item.Balance = item.Balance!!.subtract(transaction.amount)
                 }
-                return i;
+                return i
             }
         }
-        return -1;
+        return -1
     }
 
-    private void updateAmount(int position, BigDecimal newAmount) {
+    private fun updateAmount(position: Int, newAmount: BigDecimal) {
         //After editing amount updating balance of all transaction above the current
-        BalanceItem balanceItem = mBalanceList.get(position);
-        BigDecimal difference = newAmount.subtract(balanceItem.Amount);
-        balanceItem.Amount = newAmount;
-        for (int i = position; i >= 0; --i) {
-            balanceItem = mBalanceList.get(i);
-            balanceItem.Balance = balanceItem.Balance
-                    .add(difference);
+        var balanceItem = mBalanceList[position]
+        val difference = newAmount.subtract(balanceItem.Amount)
+        balanceItem.Amount = newAmount
+        for (i in position downTo 0) {
+            balanceItem = mBalanceList[i]
+            balanceItem.Balance = balanceItem.Balance!!.add(difference)
         }
         if (position > 0) {
-            new Handler().postDelayed(
-                    () -> notifyItemRangeChanged(0, position),
-                    100);
+            Handler().postDelayed(
+                    { notifyItemRangeChanged(0, position) },
+                    100)
         }
     }
 
-    private void processCurrencyForAccount(int accountId, MoneyWalletDatabase db) {
-        Currency currency = mCurrencies.get(accountId);
+    private fun processCurrencyForAccount(accountId: Int, db: MoneyWalletDatabase) {
+        var currency = mCurrencies[accountId]
         if (currency == null) {
-            currency = db.getCurrencyDao().getForAccount(accountId);
-            currency.setPreserveDecimals(preserveDecimals);
-            mCurrencies.put(accountId, currency);
+            currency = db.currencyDao.getForAccount(accountId)
+            currency.setPreserveDecimals(preserveDecimals)
+            mCurrencies.put(accountId, currency)
         }
     }
 
-    private void processAccount(int accountId, MoneyWalletDatabase db) {
-        Account account = mAccounts.get(accountId);
+    private fun processAccount(accountId: Int, db: MoneyWalletDatabase) {
+        var account = mAccounts[accountId]
         if (account == null) {
-            account = db.getAccountDao().get(accountId);
+            account = db.accountDao[accountId]
             mAccounts.put(
                     accountId,
-                    account != null
-                            ? account
-                            : new Account("[Deleted " + accountId + "]", AccountType.Cash, mCurrencies.get(0))
-            );
+                    account
+                            ?: Account("[Deleted $accountId]", AccountType.Cash, mCurrencies[0])
+            )
         }
     }
 
-    private void processReceiver(int receiverId, MoneyWalletDatabase db) {
-        String receiver = mReceivers.get(receiverId);
+    private fun processReceiver(receiverId: Int, db: MoneyWalletDatabase) {
+        var receiver = mReceivers[receiverId]
         if (receiver == null) {
-            receiver = db.getReceiverDao().get(receiverId).getName();
-            mReceivers.put(receiverId, receiver);
+            receiver = db.receiverDao[receiverId]!!.name
+            mReceivers.put(receiverId, receiver)
         }
     }
 
-    private void processCategory(int categoryId, MoneyWalletDatabase db) {
-        String category = mCategories.get(categoryId);
+    private fun processCategory(categoryId: Int, db: MoneyWalletDatabase) {
+        var category = mCategories[categoryId]
         if (category == null) {
-            category = db.getCategoryDao().get(categoryId).getFullName();
+            category = db.categoryDao[categoryId]!!.fullName
             if (category != null) {
-                mCategories.put(categoryId, category);
+                mCategories.put(categoryId, category)
             }
         }
     }
 
-    private void processProject(int projectId, MoneyWalletDatabase db) {
-        String project = mProjects.get(projectId);
+    private fun processProject(projectId: Int, db: MoneyWalletDatabase) {
+        var project = mProjects[projectId]
         if (project == null) {
-            project = db.getProjectDao().get(projectId).getFullName();
+            project = db.projectDao[projectId]!!.fullName
             if (project != null) {
-                mProjects.put(projectId, project);
+                mProjects.put(projectId, project)
             }
         }
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, final int position) {
-        Transaction transaction = getItem(position);
-        if (transaction == null || contextWeakReference.get() == null)
-            return;
-
-        Transaction otherTransaction = null;
-        boolean hasSplits = false;
-        boolean hasLocation = mTransactionsDao.hasLocation(transaction.getId());
-        boolean hasImages = mTransactionsDao.hasImages(transaction.getId());
-        processCurrencyForAccount(transaction.getAccountId(), database);
-        processAccount(transaction.getAccountId(), database);
-        if (transaction.getOtherTransactionId() != null) {
-            otherTransaction = mTransactionsDao.get(transaction.getOtherTransactionId());
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val transaction = getItem(position)
+        if (transaction == null || contextWeakReference.get() == null) return
+        var otherTransaction: Transaction? = null
+        var hasSplits = false
+        val hasLocation = mTransactionsDao.hasLocation(transaction.id)
+        val hasImages = mTransactionsDao.hasImages(transaction.id)
+        processCurrencyForAccount(transaction.accountId, database)
+        processAccount(transaction.accountId, database)
+        if (transaction.otherTransactionId != null) {
+            otherTransaction = mTransactionsDao[transaction.otherTransactionId!!]
             if (otherTransaction != null) {
-                processCurrencyForAccount(otherTransaction.getAccountId(), database);
-                processAccount(otherTransaction.getAccountId(), database);
-                if (otherTransaction.getProjectId() != null) {
-                    processProject(otherTransaction.getProjectId(), database);
+                processCurrencyForAccount(otherTransaction.accountId, database)
+                processAccount(otherTransaction.accountId, database)
+                if (otherTransaction.projectId != null) {
+                    processProject(otherTransaction.projectId!!, database)
                 }
             }
         } else {
-            if (transaction.getReceiverId() != null) {
-                processReceiver(transaction.getReceiverId(), database);
+            if (transaction.receiverId != null) {
+                processReceiver(transaction.receiverId!!, database)
             }
-            if (transaction.getCategoryId() != null) {
-                processCategory(transaction.getCategoryId(), database);
+            if (transaction.categoryId != null) {
+                processCategory(transaction.categoryId!!, database)
             } else {
-                hasSplits = mTransactionsDao.hasSplits(transaction.getId());
+                hasSplits = mTransactionsDao.hasSplits(transaction.id)
             }
         }
-        if (transaction.getProjectId() != null) {
-            processProject(transaction.getProjectId(), database);
+        if (transaction.projectId != null) {
+            processProject(transaction.projectId!!, database)
         }
-        if (holder instanceof TransactionHolder) {
-            ((TransactionHolder) holder).bind(transaction, getBalance(database, position, transaction.getId()), mCurrencies,
-                    mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages, tracker != null && tracker.isSelected((long) transaction.getId()));
+        if (holder is TransactionHolder) {
+            holder.bind(transaction, getBalance(database, position, transaction.id), mCurrencies,
+                    mReceivers, mCategories, mProjects, hasSplits, hasLocation, hasImages, tracker != null && tracker!!.isSelected(transaction.id.toLong()))
         } else {
-            ((TransferHolder) holder).bind(transaction, otherTransaction, getBalance(database, position, transaction.getId()),
-                    database, mCurrencies, mAccounts, mProjects, hasLocation, hasImages, tracker != null && tracker.isSelected((long) transaction.getId()));
+            (holder as TransferHolder).bind(transaction, otherTransaction, getBalance(database, position, transaction.id),
+                    database, mCurrencies, mAccounts, mProjects, hasLocation, hasImages, tracker != null && tracker!!.isSelected(transaction.id.toLong()))
         }
     }
 
-    @NonNull
-    @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater layoutInflater = LayoutInflater.from(contextWeakReference.get());
-        RecyclerView.ViewHolder viewHolder;
-        if (viewType == 1) {
-            viewHolder = new TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val layoutInflater = LayoutInflater.from(contextWeakReference.get())
+        val viewHolder: RecyclerView.ViewHolder
+        viewHolder = if (viewType == 1) {
+            TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener)
         } else {
-            viewHolder = new TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener);
+            TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener)
         }
-        return viewHolder;
+        return viewHolder
     }
 
-    @Override
-    public int getItemViewType(int position) {
-        Transaction transaction = getItem(position);
-        if (transaction != null && transaction.getOtherTransactionId() != null) {
-            return 1;
-        }
-        return 0;
+    override fun getItemViewType(position: Int): Int {
+        val transaction = getItem(position)
+        return if (transaction?.otherTransactionId != null) 1 else 0
     }
 
-    @Override
-    public long getItemId(int position) {
-        if (position >= this.getItemCount())
-            return -1;
-        Transaction transaction = getItem(position);
-        return transaction != null ? transaction.getId() : -1;
+    override fun getItemId(position: Int): Long {
+        if (position >= this.itemCount) return -1
+        val transaction = getItem(position)
+        return transaction?.id?.toLong() ?: -1
+    }
+
+    init {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        preserveDecimals = sharedPreferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        dateFormat = PreferencesHelper.getTransactionDateFormat(sharedPreferences)
+        mTransactionsDao = database.transactionDao
+        val pagedListConfig = PagedList.Config.Builder()
+                .setEnablePlaceholders(true)
+                .setPrefetchDistance(50)
+                .setPageSize(50)
+                .setInitialLoadSizeHint(20)
+                .build()
+        hasSearch = !isEmpty(searchText)
+        hasFilter = filter != TransactionFilterModeEnum.None
+        transactionsList = LivePagedListBuilder(mTransactionsDao.getForAccount(this.account.id, searchText!!, filter), pagedListConfig)
+                .setBoundaryCallback(object : BoundaryCallback<Transaction>() {
+                    override fun onZeroItemsLoaded() {
+                        mBalanceList.clear()
+                        super.onZeroItemsLoaded()
+                    }
+
+                    override fun onItemAtFrontLoaded(itemAtFront: Transaction) {
+                        for (i in mBalanceList.indices) {
+                            if (mBalanceList[i].Id == itemAtFront.id) {
+                                //Edited existing item
+                                var balance = this@TransactionAdapter.account.balance
+                                if (balance == null) {
+                                    balance = database.accountDao.getBalance(this@TransactionAdapter.account.id)
+                                    this@TransactionAdapter.account.balance = balance
+                                }
+                                val position = min(i + 1, mBalanceList.size - 1)
+                                for (j in 0..position) {
+                                    mBalanceList[j].Balance = balance
+                                    balance = balance!!.subtract(mBalanceList[j].Amount)
+                                }
+                                Handler().postDelayed(
+                                        { notifyItemRangeChanged(0, position + 1) },
+                                        100)
+                                break
+                            }
+                        }
+                        super.onItemAtFrontLoaded(itemAtFront)
+                    }
+                })
+                .build()
+        showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+        setHasStableIds(true)
     }
 }
