@@ -88,6 +88,9 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
     }
 
     private fun updateItem(remoteViews: RemoteViews, position: Int) {
+        if (position < 0 || position >= accounts.size)
+            return
+
         val account = accounts[position]
         if (account != null) {
             val currency = currencies[account.currencyId]
