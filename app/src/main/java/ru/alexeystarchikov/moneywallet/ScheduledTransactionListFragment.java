@@ -164,7 +164,7 @@ public class ScheduledTransactionListFragment extends Fragment {
                 getContext(),
                 mDatabase,
                 id -> contract.launch((int) id));
-        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mAdapter.getAdapterData());
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), mAdapter);
         layoutManager.elevateHeaders(true);
         mScheduledTransactionRecyclerView.setLayoutManager(layoutManager);
         mScheduledTransactionRecyclerView.setAdapter(mAdapter);
