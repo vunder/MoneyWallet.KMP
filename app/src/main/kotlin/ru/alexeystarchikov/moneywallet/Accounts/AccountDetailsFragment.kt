@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
@@ -258,11 +259,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     val display = requireActivity().windowManager.defaultDisplay
                     val size = Point()
                     display.getSize(size)
-                    val px = TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP,
-                            24 * 4 + 8 * 6 + 24 + 8 + 4 + 44.toFloat(),
-                            resources.displayMetrics
-                    ).toInt()
+                    val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
                     accountNameTextView.maxWidth = size.x - px
                     accountNameTextView.text = if (searchModeActive) null else mAccount!!.name
                     if (mAccount!!.balance == null) {

@@ -135,7 +135,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
         mGroupsAdapter = new AccountsGroupsAdapter(mDatabase, null, preserveDecimals);
 
         if (mViewGroups) {
-            StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
+            StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), mGroupsAdapter);
             layoutManager.elevateHeaders(true);
             mRecyclerView.setLayoutManager(layoutManager);
             mRecyclerView.setAdapter(mGroupsAdapter);
@@ -331,7 +331,7 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply();
         }
         //Changing layout and adapter
-        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), () -> mGroupsAdapter.getAdapterData());
+        StickyLayoutManager layoutManager = new StickyLayoutManager(getContext(), mGroupsAdapter);
         layoutManager.elevateHeaders(true);
         mRecyclerView.setLayoutManager(layoutManager);
         mRecyclerView.setAdapter(mGroupsAdapter);
