@@ -566,7 +566,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setAmount(BigDecimal amount) {
-        if (mAmount.compareTo(amount) != 0) {
+        if (mAmount != null && mAmount.compareTo(amount) != 0) {
             mAmount = amount;
             if (mAmount.abs().compareTo(mOtherAmount.abs()) == 0) {
                 mOtherAmount = amount.negate();
