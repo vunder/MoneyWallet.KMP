@@ -145,9 +145,14 @@ public class ScheduledTransactionListFragment extends Fragment {
             return false;
         });
 
-        updateUI();
-
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        updateUI();
     }
 
     private ActivityResultLauncher<Integer> contract = registerForActivityResult(
