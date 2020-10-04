@@ -1,141 +1,95 @@
-package ru.alexeystarchikov.moneywallet.Dagger.Components;
+package ru.alexeystarchikov.moneywallet.Dagger.Components
 
-import javax.inject.Singleton;
+import dagger.Component
+import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.Accounts.*
+import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.Budgets.BudgetDetailsFragment
+import ru.alexeystarchikov.moneywallet.Budgets.BudgetFragment
+import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
+import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule
+import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule
+import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.Dialogs.*
+import ru.alexeystarchikov.moneywallet.Preferences.*
+import ru.alexeystarchikov.moneywallet.Reports.Dialogs.*
+import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment
+import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment
+import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment
+import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase
+import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.Services.SharedDataService
+import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
+import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
+import javax.inject.Singleton
 
-import dagger.Component;
-import ru.alexeystarchikov.moneywallet.Accounts.BankAccountEditFragment;
-import ru.alexeystarchikov.moneywallet.Accounts.CreditCardEditFragment;
-import ru.alexeystarchikov.moneywallet.Accounts.DebitCardEditFragment;
-import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidgetConfigureActivity;
-import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsFragment;
-import ru.alexeystarchikov.moneywallet.Accounts.AccountEditFragment;
-import ru.alexeystarchikov.moneywallet.Accounts.AccountGroupEditFragment;
-import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
-import ru.alexeystarchikov.moneywallet.Budgets.BudgetDetailsFragment;
-import ru.alexeystarchikov.moneywallet.Budgets.BudgetFragment;
-import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
-import ru.alexeystarchikov.moneywallet.CatalogsFragment;
-import ru.alexeystarchikov.moneywallet.CategoriesCatalogFragment;
-import ru.alexeystarchikov.moneywallet.CurrencyFragment;
-import ru.alexeystarchikov.moneywallet.CurrencyListFragment;
-import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
-import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
-import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
-import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.LoanCalculatorChartFragment;
-import ru.alexeystarchikov.moneywallet.LoanCalculatorOptionsFragment;
-import ru.alexeystarchikov.moneywallet.MainActivity;
-import ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreferenceDialogFragmentCompat;
-import ru.alexeystarchikov.moneywallet.Preferences.DatabaseExcelExportPreferenceDialogFragmentCompat;
-import ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreferenceDialogFragmentCompat;
-import ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment;
-import ru.alexeystarchikov.moneywallet.Preferences.SharedDataPreferenceFragment;
-import ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreferenceDialogFragmentCompat;
-import ru.alexeystarchikov.moneywallet.Preferences.ShortcutEditFragment;
-import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsFragment;
-import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity;
-import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment;
-import ru.alexeystarchikov.moneywallet.ReceiversCatalogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.AccountsSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.NewCustomReportDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.TagsSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment;
-import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase;
-import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity;
-import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity;
-import ru.alexeystarchikov.moneywallet.ReviewFragment;
-import ru.alexeystarchikov.moneywallet.ScheduledTransactionListFragment;
-import ru.alexeystarchikov.moneywallet.Services.SharedDataService;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
-import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment;
-import ru.alexeystarchikov.moneywallet.TransactionFragment;
-import ru.alexeystarchikov.moneywallet.TransactionFragmentBase;
-import ru.alexeystarchikov.moneywallet.TransactionImagesFragment;
-import ru.alexeystarchikov.moneywallet.TransactionListFragment;
-import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment;
-import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment;
-
-@Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class })
+@Component(modules = [AppModule::class, DatabaseModule::class, InternalInfrastructureModule::class])
 @Singleton
-public interface AppComponent {
-    void inject(TransactionFragment fragment);
-    void inject(ReviewFragment fragment);
-    void inject(AccountDetailsFragment fragment);
-    void inject(AccountEditFragment fragment);
-    void inject(BudgetFragment fragment);
-    void inject(BudgetListFragment fragment);
-    void inject(CurrencyFragment fragment);
-    void inject(CurrencyListFragment fragment);
-    void inject(MainActivity activity);
-    void inject(SplitEditDialogFragment fragment);
-    void inject(ScheduledTransactionListFragment fragment);
-    void inject(TransactionFragmentBase fragment);
-    void inject(AccountSelectionDialogFragment fragment);
-    void inject(AmountDialogFragment fragment);
-    void inject(BudgetProjectSelectionDialogFragment fragment);
-    void inject(BudgetReceiverSelectionDialogFragment fragment);
-    void inject(CategorySelectionDialogFragment fragment);
-    void inject(ProjectSelectionDialogFragment fragment);
-    void inject(ReceiverSelectionDialogFragment fragment);
-    void inject(AccountListFragment fragment);
-    void inject(DatabasePreferenceFragment fragment);
-    void inject(TransactionsWatcherService service);
-    void inject(SharedDataService service);
-    void inject(SharedDataSubscribersPreferenceDialogFragmentCompat preference);
-    void inject(SharedDataPreferenceFragment fragment);
-    void inject(TransactionListFragment fragment);
-    void inject(BudgetDetailsFragment fragment);
-    void inject(CategoryDialogFragment fragment);
-    void inject(ReceiverDialogFragment fragment);
-    void inject(ProjectDialogFragment fragment);
-    void inject(LoanCalculatorOptionsFragment fragment);
-    void inject(LoanCalculatorChartFragment fragment);
-    void inject(ReportsActivity activity);
-    void inject(ReportsListFragment fragment);
-    void inject(ReportViewFragment fragment);
-    void inject(ReportSettingsFragment fragment);
-    void inject(ReportDateRangeDialogFragment fragment);
-    void inject(CatalogsFragment fragment);
-    void inject(ReceiversCatalogFragment fragment);
-    void inject(CategoriesCatalogFragment fragment);
-    void inject(ProjectsCatalogFragment fragment);
-    void inject(AccountsBalanceWidgetConfigureActivity activity);
-    void inject(ProjectsSelectionDialogFragment fragment);
-    void inject(ReceiversSelectionDialogFragment fragment);
-    void inject(CategoriesSelectionDialogFragment fragment);
-    void inject(CurrencyTransferDialogFragment fragment);
-    void inject(AccountGroupEditFragment fragment);
-    void inject(DatabaseResetPreferenceDialogFragmentCompat preference);
-    void inject(TransactionImagesFragment fragment);
-    void inject(ReportViewFragmentBase fragment);
-    void inject(AccountsSelectionDialogFragment fragment);
-    void inject(NewCustomReportDialogFragment fragment);
-    void inject(SettingsActivity activity);
-    void inject(ShortcutsFragment fragment);
-    void inject(ShortcutEditFragment fragment);
-    void inject(TagsSelectionDialogFragment fragment);
-    void inject(DebitCardEditFragment fragment);
-    void inject(BankAccountEditFragment fragment);
-    void inject(CreditCardEditFragment fragment);
-    void inject(DatabaseCsvExportPreferenceDialogFragmentCompat fragment);
-    void inject(DatabaseExcelExportPreferenceDialogFragmentCompat fragment);
-    void inject(ReportWidgetConfigureActivity activity);
-    void inject(CalendarViewFragment fragment);
-    void inject(TagsCatalogFragment fragment);
+interface AppComponent {
+    fun inject(fragment: TransactionFragment?)
+    fun inject(fragment: ReviewFragment?)
+    fun inject(fragment: AccountDetailsFragment?)
+    fun inject(fragment: AccountEditFragment?)
+    fun inject(fragment: BudgetFragment?)
+    fun inject(fragment: BudgetListFragment?)
+    fun inject(fragment: CurrencyFragment?)
+    fun inject(fragment: CurrencyListFragment?)
+    fun inject(activity: MainActivity?)
+    fun inject(fragment: SplitEditDialogFragment?)
+    fun inject(fragment: ScheduledTransactionListFragment?)
+    fun inject(fragment: TransactionFragmentBase?)
+    fun inject(fragment: AccountSelectionDialogFragment?)
+    fun inject(fragment: AmountDialogFragment?)
+    fun inject(fragment: BudgetProjectSelectionDialogFragment?)
+    fun inject(fragment: BudgetReceiverSelectionDialogFragment?)
+    fun inject(fragment: CategorySelectionDialogFragment?)
+    fun inject(fragment: ProjectSelectionDialogFragment?)
+    fun inject(fragment: ReceiverSelectionDialogFragment?)
+    fun inject(fragment: AccountListFragment?)
+    fun inject(fragment: DatabasePreferenceFragment?)
+    fun inject(service: TransactionsWatcherService?)
+    fun inject(service: SharedDataService?)
+    fun inject(preference: SharedDataSubscribersPreferenceDialogFragmentCompat?)
+    fun inject(fragment: SharedDataPreferenceFragment?)
+    fun inject(fragment: TransactionListFragment?)
+    fun inject(fragment: BudgetDetailsFragment?)
+    fun inject(fragment: CategoryDialogFragment?)
+    fun inject(fragment: ReceiverDialogFragment?)
+    fun inject(fragment: ProjectDialogFragment?)
+    fun inject(fragment: LoanCalculatorOptionsFragment?)
+    fun inject(fragment: LoanCalculatorChartFragment?)
+    fun inject(activity: ReportsActivity?)
+    fun inject(fragment: ReportsListFragment?)
+    fun inject(fragment: ReportViewFragment?)
+    fun inject(fragment: ReportSettingsFragment?)
+    fun inject(fragment: ReportDateRangeDialogFragment?)
+    fun inject(fragment: CatalogsFragment?)
+    fun inject(fragment: ReceiversCatalogFragment?)
+    fun inject(fragment: CategoriesCatalogFragment?)
+    fun inject(fragment: ProjectsCatalogFragment?)
+    fun inject(activity: AccountsBalanceWidgetConfigureActivity?)
+    fun inject(fragment: ProjectsSelectionDialogFragment?)
+    fun inject(fragment: ReceiversSelectionDialogFragment?)
+    fun inject(fragment: CategoriesSelectionDialogFragment?)
+    fun inject(fragment: CurrencyTransferDialogFragment?)
+    fun inject(fragment: AccountGroupEditFragment?)
+    fun inject(preference: DatabaseResetPreferenceDialogFragmentCompat?)
+    fun inject(fragment: TransactionImagesFragment?)
+    fun inject(fragment: ReportViewFragmentBase?)
+    fun inject(fragment: AccountsSelectionDialogFragment?)
+    fun inject(fragment: NewCustomReportDialogFragment?)
+    fun inject(activity: SettingsActivity?)
+    fun inject(fragment: ShortcutsFragment?)
+    fun inject(fragment: ShortcutEditFragment?)
+    fun inject(fragment: TagsSelectionDialogFragment?)
+    fun inject(fragment: DebitCardEditFragment?)
+    fun inject(fragment: BankAccountEditFragment?)
+    fun inject(fragment: CreditCardEditFragment?)
+    fun inject(fragment: DatabaseCsvExportPreferenceDialogFragmentCompat?)
+    fun inject(fragment: DatabaseExcelExportPreferenceDialogFragmentCompat?)
+    fun inject(activity: ReportWidgetConfigureActivity?)
+    fun inject(fragment: CalendarViewFragment?)
+    fun inject(fragment: TagsCatalogFragment?)
 }
