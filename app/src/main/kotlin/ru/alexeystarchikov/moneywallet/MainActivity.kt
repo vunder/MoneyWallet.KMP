@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     @Inject
     lateinit var eventBus: EventBus
+    
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
 
@@ -259,6 +260,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     private var lastPress: Long = 0
     private var backpressToast: Toast? = null
+
     override fun onBackPressed() {
         val appExitConfirmation = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
         if (appExitConfirmation) {
