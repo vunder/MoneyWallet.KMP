@@ -8,10 +8,10 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsBinding
+import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
 import javax.inject.Inject
 
 class CatalogsFragment : Fragment() {
@@ -35,23 +35,23 @@ class CatalogsFragment : Fragment() {
                     0 -> return ReceiversCatalogFragment.newInstance()
                     1 -> return CategoriesCatalogFragment.newInstance()
                     2 -> return ProjectsCatalogFragment.newInstance()
+                    3 -> return TagsCatalogFragment.newInstance()
                 }
                 return ReceiversCatalogFragment.newInstance()
             }
 
             override fun getItemCount(): Int {
-                return 3
+                return 4
             }
         }
-        TabLayoutMediator(binding.tabs, binding.viewpager,
-                TabConfigurationStrategy { tab: TabLayout.Tab, position: Int ->
-                    when (position) {
-                        0 -> tab.setText(R.string.catalogs_receivers)
-                        1 -> tab.setText(R.string.catalogs_categories)
-                        2 -> tab.setText(R.string.catalogs_projects)
-                    }
-                }
-        ).attach()
+        TabLayoutMediator(binding.tabs, binding.viewpager) { tab: TabLayout.Tab, position: Int ->
+            when (position) {
+                0 -> tab.setText(R.string.catalogs_receivers)
+                1 -> tab.setText(R.string.catalogs_categories)
+                2 -> tab.setText(R.string.catalogs_projects)
+                3 -> tab.setText(R.string.transaction_editor_field_tags)
+            }
+        }.attach()
         return binding.root
     }
 
