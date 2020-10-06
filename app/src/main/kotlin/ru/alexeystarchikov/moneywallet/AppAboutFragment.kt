@@ -13,8 +13,10 @@ import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
 import kotlinx.android.synthetic.main.fragment_application_about.*
+import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
+import javax.inject.Inject
 
 class AppAboutFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -83,10 +85,12 @@ class AppAboutFragment : Fragment() {
                     }
                     payComplete(purchased)
                     if (purchased) {
-                        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                        preferences.edit()
-                                .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-                                .apply()
+                        (activity?.application as App).activity.let {
+                            val preferences = PreferenceManager.getDefaultSharedPreferences(it)
+                            preferences.edit()
+                                    .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
+                                    .apply()
+                        }
                     }
                 }
                 .enablePendingPurchases()
