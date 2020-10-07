@@ -1,21 +1,51 @@
 package ru.alexeystarchikov.moneywallet.tags
 
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.brandongogetap.stickyheaders.StickyLayoutManager
 import ru.alexeystarchikov.moneywallet.Dagger.App
-import ru.alexeystarchikov.moneywallet.ProjectsCatalogFragment
+import ru.alexeystarchikov.moneywallet.ViewModels.TagsViewModel
+import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsTagsBinding
 import javax.inject.Inject
 
-class TagsCatalogFragment: Fragment() {
+class TagsCatalogFragment : Fragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
+
+    private lateinit var viewModel: TagsViewModel
+    private var adapter: GroupedTagsAdapter? = null
+    private var binding: FragmentCatalogsTagsBinding? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-//        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ProjectsViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TagsViewModel::class.java)
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
+        adapter = GroupedTagsAdapter()
+        binding!!.recyclerView.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
+        binding!!.recyclerView.adapter = adapter
+        return binding?.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewModel.tags.observe(viewLifecycleOwner) {
+            adapter?.setItems(it)
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding = null
     }
 
     companion object {

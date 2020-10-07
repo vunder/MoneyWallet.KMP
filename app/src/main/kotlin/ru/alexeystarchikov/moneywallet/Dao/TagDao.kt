@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.Tag
 
@@ -22,6 +23,9 @@ interface TagDao {
 
     @Query("SELECT * FROM Tags ORDER BY Name")
     fun all(): List<Tag>
+
+    @Query("SELECT * FROM Tags ORDER BY Name")
+    fun observeAll(): Flow<List<Tag>>
 
     @get:Query("SELECT Name FROM Tags ORDER BY Name")
     val allTags: List<String>
