@@ -17,7 +17,7 @@ class GroupedTagsAdapter : RecyclerView.Adapter<GroupedTagsAdapter.Holder>(), St
         items.clear()
         list.forEach {
             items.add(GroupItem(it.key))
-            it.value.forEach { tag -> items.add(TagItem(tag.name)) }
+            items.addAll(it.value.map { x -> TagItem(x.name) })
         }
         notifyDataSetChanged()
     }
@@ -28,10 +28,10 @@ class GroupedTagsAdapter : RecyclerView.Adapter<GroupedTagsAdapter.Holder>(), St
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == 0)
-            TagHolder(ListItemReceiverBinding.inflate(inflater, parent, false))
-        else
-            HeaderHolder(ListItemReceiverHeaderBinding.inflate(inflater, parent, false))
+        return when (viewType) {
+            1 -> HeaderHolder(ListItemReceiverHeaderBinding.inflate(inflater, parent, false))
+            else -> TagHolder(ListItemReceiverBinding.inflate(inflater, parent, false))
+        }
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(items[position])
