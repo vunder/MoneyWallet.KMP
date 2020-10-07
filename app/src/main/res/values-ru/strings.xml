@@ -677,6 +677,7 @@
 	<string name="catalogs_receivers">Получатели</string>
 	<string name="catalogs_categories">Категории</string>
 	<string name="catalogs_projects">Проекты</string>
+	<string name="catalogs_tags">Тэги</string>
 	<string name="receiver_edit">Изменить</string>
 	<string name="receiver_delete">Удалить</string>
 	<string name="receiver_delete_title">Удаление получателя</string>

@@ -49,7 +49,7 @@ class CatalogsFragment : Fragment() {
                 0 -> tab.setText(R.string.catalogs_receivers)
                 1 -> tab.setText(R.string.catalogs_categories)
                 2 -> tab.setText(R.string.catalogs_projects)
-                3 -> tab.setText(R.string.transaction_editor_field_tags)
+                3 -> tab.setText(R.string.catalogs_tags)
             }
         }.attach()
         return binding.root

@@ -676,6 +676,7 @@ App remains current database</string>
     <string name="catalogs_receivers">Příjemci</string>
     <string name="catalogs_categories">Kategorie</string>
     <string name="catalogs_projects">Projects</string>
+    <string name="catalogs_tags">Tags</string>
     <string name="receiver_edit">Editovat</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>

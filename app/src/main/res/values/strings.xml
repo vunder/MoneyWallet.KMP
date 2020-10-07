@@ -686,6 +686,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="catalogs_receivers">Receivers</string>
     <string name="catalogs_categories">Categories</string>
     <string name="catalogs_projects">Projects</string>
+    <string name="catalogs_tags">Tags</string>
     <string name="receiver_edit">Edit</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
