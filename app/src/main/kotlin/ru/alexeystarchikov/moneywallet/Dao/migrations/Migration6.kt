@@ -18,7 +18,7 @@ object Migration6 {
                 val seq = database.query("select seq from sqlite_sequence where name='ScheduledTransaction'").use { cursor ->
                     if (cursor.moveToNext()) cursor.getInt(0) else 0
                 }
-                val masterInfo = database.getSqlInfo().filter { x -> x.tableName == "ScheduledTransaction" }
+                val masterInfo = database.getSqlInfo()
                 for (info in masterInfo) {
                     database.execSQL("DROP " + info.type + " IF EXISTS `" + info.name + "`")
                 }
