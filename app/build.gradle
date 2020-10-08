@@ -3,6 +3,7 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-android-extensions'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'de.mannodermaus.android-junit5'
+apply plugin: 'com.huawei.agconnect'
 
 def getFullVersion = { ->
     try {
@@ -149,6 +150,7 @@ configurations.all {
 }
 
 dependencies {
+    implementation project(path: ':xmsadapter')
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     androidTestImplementation('androidx.test.espresso:espresso-core:3.3.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
@@ -215,10 +217,17 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     testImplementation 'androidx.arch.core:core-testing:2.1.0'
 
+    //HMS
+    implementation 'com.huawei.hms:location:5.0.0.300'
+    implementation 'com.huawei.hms:maps:5.0.0.300'
     //Google
-    implementation 'com.google.android.material:material:1.3.0-alpha03'
+    implementation 'com.google.android.gms:play-services-base:17.4.0'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'
+    implementation 'com.google.android.gms:play-services-basement:17.4.0'
+    implementation 'com.google.android.gms:play-services-location:17.1.0'
+    implementation 'com.google.android.material:material:1.3.0-alpha03'
     implementation 'com.google.android.play:core:1.8.2'
+
     implementation('com.onedrive.sdk:onedrive-sdk-android:1.3.1') {
         transitive = false
     }
@@ -245,4 +254,6 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:3.3.0'
     implementation 'com.microsoft.appcenter:appcenter-crashes:3.3.0'
+    implementation 'com.huawei.hms:hianalytics:5.0.3.300'
+    implementation 'com.huawei.agconnect:agconnect-crash:1.4.1.300'
 }

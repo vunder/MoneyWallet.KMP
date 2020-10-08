@@ -50,8 +50,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onCreate() {
         super.onCreate();
 
+        org.xms.g.utils.GlobalEnvSetting.init(this, null);
+
+        // AppCenter
         Crashes.setListener(getCrashesListener());
         AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics.class, Crashes.class);
+        // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this);
 
         mAppComponent = DaggerAppComponent.builder()
