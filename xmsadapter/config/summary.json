@@ -11,8 +11,8 @@
     "HOrG"
   ],
   "allFiles": {
-    "README.md": "c6dd0c3f01e15735d0b26b942cdb496ae55065fa69d8ff98f03aca154c5d6352",
-    "build.gradle": "ca24cd6bf492c3c57eec185e05e7e7b548710f757c2d8789a9ad06853c12b373",
+    "README.md": "9719e6e2f9f705cce88beccf1d68bfa3a47a66cff9541f357d27793671c8ed43",
+    "build.gradle": "9768ca0d86adb2da337b0a0e3b089e5a52d4d3d01b4176c71e0f63fd159af002",
     "scripts\\productFlavor.gradle": "",
     "src\\main\\AndroidManifest.xml": "00b2afdad84e6b4656d75ac61a1e055e56a15f06bdf0f54f4cd0c497023a70f7",
     "src\\main\\java\\org\\xms\\f\\ExtensionApiNotAvailableException.java": "72e4846d64b0788c88e458971f51b63cc2567ecdc278052f49ed74aec25376fe",

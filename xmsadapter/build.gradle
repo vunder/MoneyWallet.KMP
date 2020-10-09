@@ -26,7 +26,4 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:17.1.0'
     implementation 'com.google.android.material:material:1.3.0-alpha03'
     implementation 'com.google.android.play:core:1.8.2'
-
-    implementation 'com.huawei.hms:hianalytics:5.0.3.300'
-    implementation 'com.huawei.agconnect:agconnect-crash:1.4.1.300'
 }

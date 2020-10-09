@@ -1,5 +1,6 @@
 # This document provides brief instructions for app developers.
-# To learn more, visit the following link:https://developer.huawei.com/consumer/en/doc/development/Tools-Guides/90419706# Please read the sections marked with asterisks(*) to apply the xmsadapter module.
+# To learn more, visit the following link:https://developer.huawei.com/consumer/en/doc/development/Tools-Guides/90419706
+# Please read the sections marked with asterisks(*) to apply the xmsadapter module.
 
 Content:
 1. Overview
@@ -16,6 +17,10 @@ To ensure the proper use of the module, it is recommended that you do not modify
 2. Dependency
 The following kits are identified in your code:
 Kit Name            Dependencies
+Basement            com.huawei.hms:base:5.0.0.300
+                    com.google.android.gms:play-services-base:17.1.0
+                    com.google.android.gms:play-services-basement:17.1.0
+                    com.google.android.gms:play-services-tasks:17.0.0
 Map                 com.huawei.hms:location:5.0.2.300
                     com.google.android.gms:play-services-base:17.1.0
                     com.huawei.hms:maps:5.0.0.300
@@ -23,6 +28,10 @@ Map                 com.huawei.hms:location:5.0.2.300
                     com.google.android.gms:play-services-basement:17.1.0
                     com.google.android.gms:play-services-location:17.0.0
                     com.google.android.material:material:1.0.0-rc01
+Location            com.google.android.gms:play-services-base:17.1.0
+                    com.huawei.hms:location:5.0.2.300
+                    com.google.android.gms:play-services-basement:17.1.0
+                    com.google.android.gms:play-services-location:17.0.0
 The generated code is written into PROJECT_PATH\xmsadapter\src\main\java and we have added these dependencies to the build.gradle of xmsadapter module (only for compile).
 
 3. AndroidManifest
@@ -38,7 +47,7 @@ Step 2: Add "xmsadapter" to the settings.gradle file.
 (Optional) Step 3: Remove GMS-related dependencies from your original build.gradle file, because they have been added in the "xmsadapter" module.
 Notice:
 If you need more kits and want to generate related code, please refer the following tips:
-Choice 1: Add the dependencies of the new kit to the build.gradle file of xmsadAGConnectCrashapter, and start a new conversion;
+Choice 1: Add the dependencies of the new kit to the build.gradle file of xmsadapter, and start a new conversion;
 Choice 2: Add the dependencies of the new kit to the build.gradle file of your project.
 After rescanning with our plugin(start a new conversion), copy the newly generated dependencies to build.gradle of xmsadapter. Because the newly generated code will depend on the new kit dependencies.
 
