@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
@@ -23,11 +24,12 @@ class LoanCalculatorViewModel @Inject internal constructor(private val database:
     var price = 0.0
         private set
     private val chartData: MutableList<LoanData> = ArrayList()
-    private val paymentLiveData = MutableLiveData<Double>()
-    private val priceLiveData = MutableLiveData<Double>()
+
+    private val paymentLiveData = MutableLiveData<String>()
+    private val priceLiveData = MutableLiveData<String>()
     private val chartLiveData = MutableLiveData<List<LoanData>>()
 
-    val mainCurrency by lazy {
+    private val mainCurrency by lazy {
         val currency = database.currencyDao.mainCurrency
         val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication<App>()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
         currency?.setPreserveDecimals(preserveDecimals)
@@ -49,11 +51,11 @@ class LoanCalculatorViewModel @Inject internal constructor(private val database:
         calculate()
     }
 
-    fun payment(): LiveData<Double> {
+    fun payment(): LiveData<String> {
         return paymentLiveData
     }
 
-    fun price(): LiveData<Double> {
+    fun price(): LiveData<String> {
         return priceLiveData
     }
 
@@ -86,8 +88,8 @@ class LoanCalculatorViewModel @Inject internal constructor(private val database:
                 left = left + percent - payment
             }
         }
-        paymentLiveData.postValue(payment)
-        priceLiveData.postValue(price)
+        paymentLiveData.postValue(mainCurrency?.amountToText(BigDecimal(payment)))
+        priceLiveData.postValue(mainCurrency?.amountToText(BigDecimal(price)))
         chartLiveData.postValue(chartData)
     }
 }

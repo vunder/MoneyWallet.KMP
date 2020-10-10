@@ -11,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
-import java.math.BigDecimal
 import javax.inject.Inject
 
 class LoanCalculatorOptionsFragment : Fragment() {
@@ -59,10 +58,10 @@ class LoanCalculatorOptionsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         viewModel?.payment()?.observe(viewLifecycleOwner, {
-            binding?.loanPayment?.text = viewModel?.mainCurrency?.amountToText(BigDecimal.valueOf(it ?: 0.0))
+            binding?.loanPayment?.text = it
         })
         viewModel?.price()?.observe(viewLifecycleOwner, {
-            binding?.loanPrice?.text = viewModel?.mainCurrency?.amountToText(BigDecimal.valueOf(it ?: 0.0))
+            binding?.loanPrice?.text = it
         })
     }
 
