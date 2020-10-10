@@ -159,6 +159,10 @@ class AppAboutFragment : Fragment() {
                                 }
                             }
                         }
+                    } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                        GlobalEnvSetting.useHms()
+                        createBillingClient()
+                        return
                     }
                     if (purchased) {
                         payComplete(true)

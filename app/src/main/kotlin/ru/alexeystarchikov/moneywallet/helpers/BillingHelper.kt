@@ -132,6 +132,9 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                     } else {
                         querySkuDetails()
                     }
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    GlobalEnvSetting.useHms()
+                    createBillingClient()
                 } else {
                     error("purchase error " + billingResult.debugMessage)
                 }

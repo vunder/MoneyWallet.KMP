@@ -89,6 +89,7 @@ android {
         debug {
             buildConfigField 'String', "CurrenciesApiKey", '"28d3923e4de9c7d37906"'
             signingConfig signingConfigs.release
+            debuggable true
         }
         release {
             minifyEnabled false
