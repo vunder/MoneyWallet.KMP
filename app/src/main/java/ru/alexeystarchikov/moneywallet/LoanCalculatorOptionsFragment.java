@@ -33,6 +33,14 @@ public class LoanCalculatorOptionsFragment extends Fragment {
 
     @Inject ViewModelProvider.Factory viewModelFactory;
     @Inject MoneyWalletDatabase database;
+
+    @BindView(R.id.loan_amount)TextInputEditText amountText;
+    @BindView(R.id.loan_months)TextInputEditText monthsText;
+    @BindView(R.id.loan_percent)TextInputEditText percentText;
+    @BindView(R.id.loan_payment)TextView paymentText;
+    @BindView(R.id.loan_price)TextView priceText;
+
+
     private LoanCalculatorViewModel viewModel;
     private Unbinder unbinder;
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
@@ -46,12 +54,6 @@ public class LoanCalculatorOptionsFragment extends Fragment {
             viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
         }
     }
-
-    @BindView(R.id.loan_amount)TextInputEditText amountText;
-    @BindView(R.id.loan_months)TextInputEditText monthsText;
-    @BindView(R.id.loan_percent)TextInputEditText percentText;
-    @BindView(R.id.loan_payment)TextView paymentText;
-    @BindView(R.id.loan_price)TextView priceText;
 
     @Nullable
     @Override
