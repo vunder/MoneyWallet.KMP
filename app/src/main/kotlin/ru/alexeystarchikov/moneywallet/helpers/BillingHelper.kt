@@ -7,12 +7,14 @@ import com.android.billingclient.api.*
 import java.util.*
 
 class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
+    private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+    private var purchaseListener: OnPurchaseListener? = null
+    private var billingClient: BillingClient? = null
+
     interface OnPurchaseListener {
         fun onPurchase(purchased: Boolean)
     }
 
-    private var purchaseListener: OnPurchaseListener? = null
-    private var billingClient: BillingClient? = null
     fun setOnPurchaseListener(listener: OnPurchaseListener?): BillingHelper {
         purchaseListener = listener
         return this
@@ -83,7 +85,6 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
         })
     }
 
-    private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
     private fun querySkuDetails() {
         val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
         val skuList: MutableList<String> = ArrayList()
@@ -130,6 +131,6 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     private fun raiseListener(purchased: Boolean) {
-        if (purchaseListener != null) purchaseListener!!.onPurchase(purchased)
+        purchaseListener?.onPurchase(purchased)
     }
 }
