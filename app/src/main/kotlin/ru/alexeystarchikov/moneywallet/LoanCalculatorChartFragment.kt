@@ -1,106 +1,76 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet
 
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
+import android.graphics.Color
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel
+import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel.LoanData
+import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBinding
+import java.util.*
+import javax.inject.Inject
 
-import android.graphics.Color;
-import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
-import com.github.mikephil.charting.data.BarEntry;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.inject.Inject;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
-import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel;
-
-public class LoanCalculatorChartFragment extends Fragment {
-
+class LoanCalculatorChartFragment : Fragment() {
     @Inject
-    ViewModelProvider.Factory viewModelFactory;
-    private LoanCalculatorViewModel viewModel;
-    private Unbinder unbinder;
+    lateinit var viewModelFactory: ViewModelProvider.Factory
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    private var viewModel: LoanCalculatorViewModel? = null
+    private var binding: FragmentLoanCalculatorChartBinding? = null
 
-        if (getActivity() != null) {
-            ((App) getActivity().getApplication()).getAppComponent().inject(this);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-            viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(LoanCalculatorViewModel.class);
-        }
+        (activity?.application as App).appComponent.inject(this)
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(LoanCalculatorViewModel::class.java)
     }
 
-    @BindView(R.id.chart)
-    BarChart chart;
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_loan_calculator_chart, container, false);
-        unbinder = ButterKnife.bind(this, view);
-
-        chart.getLegend().setEnabled(false);
-
-        return view;
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        binding = FragmentLoanCalculatorChartBinding.inflate(inflater, container, false)
+        binding?.chart?.legend?.isEnabled = false
+        return binding?.root
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        viewModel.chartData().observe(getViewLifecycleOwner(), list -> {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel!!.chartData().observe(viewLifecycleOwner, { list: List<LoanData>? ->
             if (list != null) {
-                List<BarEntry> entries1 = new ArrayList<>();
-                List<BarEntry> entries2 = new ArrayList<>();
-                for (LoanCalculatorViewModel.LoanData item : list) {
-                    entries1.add(new BarEntry(item.Period, (float) item.AmountLeft));
-                    entries2.add(new BarEntry(item.Period, (float) item.Amount));
+                val entries1: MutableList<BarEntry> = ArrayList()
+                val entries2: MutableList<BarEntry> = ArrayList()
+                for (item in list) {
+                    entries1.add(BarEntry(item.Period.toFloat(), item.AmountLeft.toFloat()))
+                    entries2.add(BarEntry(item.Period.toFloat(), item.Amount.toFloat()))
                 }
-
-                float groupSpace = 0.06f;
-                float barSpace = 0.02f; // x2 dataset
-                float barWidth = 0.45f; // x2 dataset
+                val groupSpace = 0.06f
+                val barSpace = 0.02f // x2 dataset
+                val barWidth = 0.45f // x2 dataset
                 // (0.02 + 0.45) * 2 + 0.06 = 1.00 -> interval per "group"
-                BarDataSet barDataSet1 = new BarDataSet(entries1, "Amount left");
-                barDataSet1.setColor(Color.rgb(107, 212, 224));
-                BarDataSet barDataSet2 = new BarDataSet(entries2, "Total payments");
-                barDataSet2.setColor(Color.rgb(18, 143, 181));
-                BarData barData = new BarData(barDataSet1, barDataSet2);
-                barData.setBarWidth(barWidth); // set the width of each bar
-                chart.setData(barData);
-                if (list.size() > 0) {
-                    if (list.size() > 2)
-                        chart.groupBars(list.get(0).Period, groupSpace, barSpace); // perform the "explicit" grouping
-                    chart.getXAxis().setAxisMinimum(list.get(0).Period);
-                    chart.getXAxis().setAxisMaximum(list.get(list.size() - 1).Period + 1);
+                val barDataSet1 = BarDataSet(entries1, "Amount left")
+                barDataSet1.color = Color.rgb(107, 212, 224)
+                val barDataSet2 = BarDataSet(entries2, "Total payments")
+                barDataSet2.color = Color.rgb(18, 143, 181)
+                val barData = BarData(barDataSet1, barDataSet2)
+                barData.barWidth = barWidth // set the width of each bar
+                binding?.chart?.data = barData
+                if (list.isNotEmpty()) {
+                    if (list.size > 2) binding?.chart?.groupBars(list[0].Period.toFloat(), groupSpace, barSpace) // perform the "explicit" grouping
+                    binding?.chart?.xAxis?.axisMinimum = list[0].Period.toFloat()
+                    binding?.chart?.xAxis?.axisMaximum = list[list.size - 1].Period + 1.toFloat()
                 }
-                chart.invalidate();
+                binding?.chart?.invalidate()
             }
-        });
+        })
     }
 
-    @Override
-    public void onDestroyView() {
-        unbinder.unbind();
-        super.onDestroyView();
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding = null
     }
-
 }
