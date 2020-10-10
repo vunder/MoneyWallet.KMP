@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.app.Activity
+import android.content.Intent
+import android.content.IntentSender
 import android.widget.Toast
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
+import com.google.android.material.snackbar.Snackbar
+import com.huawei.hms.iap.Iap
+import com.huawei.hms.iap.entity.*
+import org.xms.g.utils.GlobalEnvSetting
 import java.util.*
 
 class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
@@ -21,7 +27,61 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     fun purchaseProVersion() {
-        createBillingClient()
+        if (GlobalEnvSetting.isHms()) {
+            Iap.getIapClient(activity).isEnvReady
+                    .addOnSuccessListener {
+                        val req = OwnedPurchasesReq().apply {
+                            priceType = 0
+                        }
+                        Iap.getIapClient(activity).obtainOwnedPurchases(req)
+                                .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                                    var purchased = false
+                                    if (pr.status.isSuccess && !pr.itemList.isNullOrEmpty()) {
+                                        purchased = pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)
+                                    }
+                                    if (purchased) {
+                                        payComplete()
+                                    } else {
+                                        launchBilling()
+                                    }
+                                }
+                                .addOnFailureListener {
+                                    error("Error getting current purchases")
+                                    CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases")
+                                }
+                    }
+                    .addOnFailureListener { e ->
+                        error("Cannot access AppGallery")
+                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady")
+                    }
+
+        } else {
+            createBillingClient()
+        }
+    }
+
+    fun onActivityResult(requestCode: Int, data: Intent?) {
+        if (requestCode == 6666) {
+            if (data == null) {
+                raiseListener(false)
+                return
+            }
+            val purchaseResultInfo = Iap.getIapClient(activity).parsePurchaseResultInfoFromIntent(data)
+            when (purchaseResultInfo.returnCode) {
+//                OrderStatusCode.ORDER_STATE_CANCEL -> {
+//                }
+//                OrderStatusCode.ORDER_STATE_FAILED -> {
+//                }
+                OrderStatusCode.ORDER_PRODUCT_OWNED -> payComplete()
+                OrderStatusCode.ORDER_STATE_SUCCESS -> {
+                    // pay success.
+                    payComplete()
+//                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
+//                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
+                }
+                else -> raiseListener(false)
+            }
+        }
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
@@ -103,10 +163,27 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     private fun launchBilling() {
-        val billingFlowParams = BillingFlowParams.newBuilder()
-                .setSkuDetails(skuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
-                .build()
-        billingClient!!.launchBillingFlow(activity, billingFlowParams)
+        if (GlobalEnvSetting.isHms()) {
+            val req = PurchaseIntentReq().apply {
+                productId = PreferencesHelper.PRO_VERSION_HMS
+                priceType = 0
+            }
+            Iap.getIapClient(activity).createPurchaseIntent(req)
+                    .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
+                        if (purchaseIntentResult.status.hasResolution()) {
+                            try {
+                                // 6666 is an int constant defined by the developer.
+                                purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                            } catch (exp: IntentSender.SendIntentException) {
+                            }
+                        }
+                    }
+        } else {
+            val billingFlowParams = BillingFlowParams.newBuilder()
+                    .setSkuDetails(skuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
+                    .build()
+            billingClient!!.launchBillingFlow(activity, billingFlowParams)
+        }
     }
 
     private fun payComplete() {
@@ -125,9 +202,7 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     private fun destroyBillingClient() {
-        if (billingClient == null) return
-        billingClient!!.endConnection()
-        billingClient = null
+        billingClient?.endConnection()
     }
 
     private fun raiseListener(purchased: Boolean) {

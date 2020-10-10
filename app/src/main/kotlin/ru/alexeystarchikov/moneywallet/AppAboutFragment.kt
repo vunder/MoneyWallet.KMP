@@ -48,6 +48,7 @@ class AppAboutFragment : Fragment() {
 
         if (requestCode == 6666) {
             if (data == null) {
+                setCurrentStatus(false, context)
                 return
             }
             val purchaseResultInfo = Iap.getIapClient(requireContext()).parsePurchaseResultInfoFromIntent(data)
@@ -120,7 +121,7 @@ class AppAboutFragment : Fragment() {
                     }
                     .addOnFailureListener { e ->
                         Snackbar.make(requireView(), "Cannot access AppGallery", Snackbar.LENGTH_LONG).show()
-                        CrashesHelper.logError(e, "getIapClient.obtainProductInfo")
+                        CrashesHelper.logError(e, "getIapClient.isEnvReady")
                     }
         } else {
             billingClient?.endConnection()
