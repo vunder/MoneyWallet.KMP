@@ -35,6 +35,7 @@ class LoanCalculatorChartFragment : Fragment() {
                               savedInstanceState: Bundle?): View? {
         binding = FragmentLoanCalculatorChartBinding.inflate(inflater, container, false)
         binding?.chart?.legend?.isEnabled = false
+        binding?.chart?.description?.isEnabled = false
         return binding?.root
     }
 
