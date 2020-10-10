@@ -481,8 +481,8 @@ public final class PreferencesHelper {
     }
 
     public static boolean isProVersion(Context context) {
-//        if (BuildConfig.DEBUG)
-//            return true;
+        if (BuildConfig.DEBUG)
+            return true;
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         return sharedPreferences.getBoolean(PRO_VERSION_AVAILABILITY, false);
