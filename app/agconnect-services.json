@@ -1,0 +1,30 @@
+{
+	"agcgw":{
+		"backurl":"connect-dre.dbankcloud.cn",
+		"url":"connect-dre.hispace.hicloud.com"
+	},
+	"client":{
+		"cp_id":"5190420000024337632",
+		"product_id":"9105385871708621912",
+		"client_id":"331061219488171072",
+		"client_secret":"6C977DF81F1F25F92BD148E0D57F4E70D855F179B3A66D7CC38F8704E4216BF8",
+		"app_id":"101970299",
+		"package_name":"ru.alexeystarchikov.moneywallet",
+		"api_key":"CV6sBzeY+tgQHf+Nc6y9ZcVmbFsdAo9/5FkX7d2z0oF4YJflLtR7FssStmPQNqoyFTbZr53znuuMoi98eQdP3QvOloPx"
+	},
+	"service":{
+		"analytics":{
+			"collector_url":"datacollector-dre.dt.hicloud.com,datacollector-dre.dt.dbankcloud.cn",
+			"resource_id":"p1",
+			"channel_id":""
+		},
+		"cloudstorage":{
+			"storage_url":"https://ops-dre.agcstorage.link"
+		},
+		"ml":{
+			"mlservice_url":"ml-api-dre.ai.dbankcloud.com,ml-api-dre.ai.dbankcloud.cn"
+		}
+	},
+	"region":"DE",
+	"configuration_version":"1.0"
+}
