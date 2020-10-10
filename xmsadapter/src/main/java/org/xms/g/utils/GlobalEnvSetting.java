@@ -11,7 +11,7 @@ import com.google.android.gms.common.GoogleApiAvailability;
  */
 public class GlobalEnvSetting {
 
-    private static boolean isHms;
+    private static boolean isGoogle;
 
     /**
      * org.xms.g.utils.GlobalEnvSetting.init(Context ctx, XmsLog.XmsLogInterface logImpl) init Xms Adapter<br/>
@@ -29,7 +29,7 @@ public class GlobalEnvSetting {
                 com.huawei.hms.api.ConnectionResult.SERVICE_MISSING,
                 com.huawei.hms.api.ConnectionResult.SERVICE_INVALID).contains(
                 com.huawei.hms.api.HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(ctx));
-        isHms = !hAvailable || gAvailable;
+        isGoogle = !hAvailable || gAvailable;
     }
 
     /**
@@ -38,20 +38,20 @@ public class GlobalEnvSetting {
      * @return true if the environment is hms, otherwise false
      */
     public static boolean isHms() {
-        return isHms;
+        return !isGoogle;
     }
 
     /**
      * org.xms.g.utils.GlobalEnvSetting.useGms() Before calling this method, please make sure whether Google mobile services are supported in the runtime environment of mobile phone<br/>
      */
     public static void useGms() {
-        isHms = false;
+        isGoogle = true;
     }
 
     /**
      * org.xms.g.utils.GlobalEnvSetting.useHms() Before calling this method, please make sure whether Huawei mobile services are supported in the runtime environment of mobile phone<br/>
      */
     public static void useHms() {
-        isHms = true;
+        isGoogle = false;
     }
 }
