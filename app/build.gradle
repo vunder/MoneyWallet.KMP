@@ -66,6 +66,7 @@ android {
                              "room.incremental"   : "true"]
             }
         }
+        resConfigs "en", "ru", "cz"
     }
     signingConfigs {
         release {
@@ -87,6 +88,7 @@ android {
         }
         debug {
             buildConfigField 'String', "CurrenciesApiKey", '"28d3923e4de9c7d37906"'
+            signingConfig signingConfigs.release
         }
         release {
             minifyEnabled false
@@ -220,6 +222,7 @@ dependencies {
     //HMS
     implementation 'com.huawei.hms:location:5.0.0.300'
     implementation 'com.huawei.hms:maps:5.0.0.300'
+    implementation 'com.huawei.hms:iap:4.0.4.301'
     //Google
     implementation 'com.google.android.gms:play-services-base:17.4.0'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'
