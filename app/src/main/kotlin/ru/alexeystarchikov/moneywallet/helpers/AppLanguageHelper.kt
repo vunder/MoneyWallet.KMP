@@ -7,6 +7,7 @@ import java.util.*
 
 object AppLanguageHelper {
     @JvmStatic
+    @Suppress("DEPRECATION")
     fun changeLanguage(context: Context) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         var language = preferences.getString("app_language", "System")
@@ -16,12 +17,16 @@ object AppLanguageHelper {
                 return
             }
             if (language!!.length == 2) {
-                language = if (language == "ru") {
-                    "ru-RU"
-                } else if (language == "en") {
-                    "en-US"
-                } else {
-                    "System"
+                language = when (language) {
+                    "ru" -> {
+                        "ru-RU"
+                    }
+                    "en" -> {
+                        "en-US"
+                    }
+                    else -> {
+                        "System"
+                    }
                 }
                 preferences.edit().putString("app_language", language).apply()
                 return
