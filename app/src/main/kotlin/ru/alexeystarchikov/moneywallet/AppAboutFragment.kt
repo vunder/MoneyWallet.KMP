@@ -104,7 +104,7 @@ class AppAboutFragment : Fragment() {
             Iap.getIapClient(requireActivity()).isEnvReady
                     .addOnSuccessListener {
                         val req = OwnedPurchasesReq().apply {
-                            priceType = 0
+                            priceType = 1
                         }
                         Iap.getIapClient(activity).obtainOwnedPurchases(req)
                                 .addOnSuccessListener { pr: OwnedPurchasesResult ->
@@ -207,7 +207,7 @@ class AppAboutFragment : Fragment() {
         if (GlobalEnvSetting.isHms()) {
             val req = PurchaseIntentReq().apply {
                 productId = PreferencesHelper.PRO_VERSION_HMS
-                priceType = 0
+                priceType = 1
             }
             Iap.getIapClient(requireContext()).createPurchaseIntent(req)
                     .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
