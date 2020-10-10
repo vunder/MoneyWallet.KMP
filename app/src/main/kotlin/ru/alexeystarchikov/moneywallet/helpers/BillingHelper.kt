@@ -6,7 +6,6 @@ import android.content.IntentSender
 import android.widget.Toast
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
-import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.entity.*
 import org.xms.g.utils.GlobalEnvSetting
