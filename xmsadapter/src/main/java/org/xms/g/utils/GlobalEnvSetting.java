@@ -29,7 +29,7 @@ public class GlobalEnvSetting {
                 com.huawei.hms.api.ConnectionResult.SERVICE_MISSING,
                 com.huawei.hms.api.ConnectionResult.SERVICE_INVALID).contains(
                 com.huawei.hms.api.HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(ctx));
-        isHms = !gAvailable || hAvailable;
+        isHms = !hAvailable || gAvailable;
     }
 
     /**
