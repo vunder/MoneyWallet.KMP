@@ -35,8 +35,10 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                         Iap.getIapClient(activity).obtainOwnedPurchases(req)
                                 .addOnSuccessListener { pr: OwnedPurchasesResult ->
                                     var purchased = false
-                                    if (pr.status.isSuccess && !pr.itemList.isNullOrEmpty()) {
-                                        purchased = pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)
+                                    if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
+                                        val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
+                                        val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
+                                        purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
                                     }
                                     if (purchased) {
                                         payComplete()
@@ -134,7 +136,8 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     GlobalEnvSetting.useHms()
-                    createBillingClient()
+                    destroyBillingClient()
+                    purchaseProVersion()
                 } else {
                     error("purchase error " + billingResult.debugMessage)
                 }
