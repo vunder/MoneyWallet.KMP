@@ -28,7 +28,6 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
-import io.reactivex.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
 import ru.alexeystarchikov.moneywallet.models.Category;
@@ -56,7 +55,6 @@ public class CategoriesCatalogFragment extends Fragment {
 
     private CategoriesViewModel viewModel;
     private Unbinder unbinder;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -116,12 +114,6 @@ public class CategoriesCatalogFragment extends Fragment {
     }
 
     @Override
-    public void onDestroy() {
-        mCompositeDisposable.dispose();
-        super.onDestroy();
-    }
-
-    @Override
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
         CategoriesAdapter adapter = (CategoriesAdapter) recyclerView.getAdapter();
@@ -132,8 +124,7 @@ public class CategoriesCatalogFragment extends Fragment {
                     Category category = adapter.mCategories.get(position);
                     switch (item.getItemId()) {
                         case R.id.category_item_menu_edit:
-                            mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), category.getId()).subscribe(o -> {
-                            }));
+                            CategoryDialogFragment.edit(getParentFragmentManager(), category.getId()).subscribe();
                             return true;
                         case R.id.category_item_menu_delete:
                             if (getContext() != null) {
@@ -156,7 +147,7 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @OnClick(R.id.categories_add_category)
     void addCategory() {
-        mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), 0).subscribe());
+        CategoryDialogFragment.edit(getParentFragmentManager(), 0).subscribe();
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder
