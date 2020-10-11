@@ -5,19 +5,22 @@ import android.app.Dialog;
 
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
+
 import android.location.Location;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
 import android.view.LayoutInflater;
 import android.view.View;
 
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.MapView;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.Marker;
-import com.google.android.gms.maps.model.MarkerOptions;
+import org.xms.g.maps.CameraUpdateFactory;
+import org.xms.g.maps.ExtensionMap;
+import org.xms.g.maps.MapView;
+import org.xms.g.maps.model.LatLng;
+import org.xms.g.maps.model.Marker;
+import org.xms.g.maps.model.MarkerOptions;
 
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
@@ -30,7 +33,7 @@ public class LocationSelectionDialogFragment extends DialogFragment {
     private static final int ZOOM_LEVEL = 17;
 
     private LocationSelectionDialogFragment.LocationSelectionDialogListener mLocationSelectionDialogListener;
-    private GoogleMap mMap;
+    private ExtensionMap mMap;
     private Double mLatitude;
     private Double mLongitude;
     private boolean mChanged;
@@ -95,7 +98,10 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         mapView.onResume();
         mapView.getMapAsync(googleMap -> {
             mMap = googleMap;
-            mMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
+            mMap.setMapType(ExtensionMap.getMAP_TYPE_NORMAL());
+            mMap.setMyLocationEnabled(true);
+            if (mMap.getUiSettings() != null)
+                mMap.getUiSettings().setMyLocationButtonEnabled(true);
             mMap.setOnMapClickListener(latLng -> {
                 if (mLocationObserver != null) {
                     mLocationObserver.removeObserver(mLocationObserverOwner);
@@ -107,8 +113,8 @@ public class LocationSelectionDialogFragment extends DialogFragment {
                     mMarker.setPosition(latLng);
                 }
                 mChanged = true;
-                mLatitude = latLng.latitude;
-                mLongitude = latLng.longitude;
+                mLatitude = latLng.getLatitude();
+                mLongitude = latLng.getLongitude();
             });
             // Add a marker and move the camera
             if (mLatitude != null && mLongitude != null) {

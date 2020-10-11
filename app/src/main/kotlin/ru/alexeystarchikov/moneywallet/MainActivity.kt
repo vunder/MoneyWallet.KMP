@@ -123,6 +123,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         viewPager = findViewById(R.id.fragment_container_main)
         viewPager.registerOnPageChangeCallback(object : OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
+                lastPress = 0
+                backpressToast?.cancel()
                 if (::prevMenuItem.isInitialized) prevMenuItem.isChecked = false else navigation.menu.getItem(0).isChecked = false
                 navigation.menu.getItem(position).isChecked = true
                 prevMenuItem = navigation.menu.getItem(position)
@@ -152,6 +154,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        lastPress = 0
+        backpressToast?.cancel()
         return when (item.itemId) {
             R.id.main_top_menu_calendar -> {
                 val calendarIntent = Intent(this, CalendarViewActivity::class.java)

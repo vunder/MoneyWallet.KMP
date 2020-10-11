@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Preferences
 
 import android.content.DialogInterface
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -13,6 +14,8 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper.OnPurchaseListener
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 class SettingsFragment : PreferenceFragmentCompat() {
+    private var billingHelper: BillingHelper? = null
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
@@ -58,9 +61,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
         return super.onPreferenceTreeClick(preference)
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        billingHelper?.onActivityResult(requestCode, data)
+    }
+
     private fun createBillingClient() {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
-        BillingHelper(requireActivity())
+        billingHelper = BillingHelper(requireActivity())
                 .setOnPurchaseListener(object : OnPurchaseListener {
                     override fun onPurchase(purchased: Boolean) {
                         val p = findPreference<Preference>("purchase_pro_version")
@@ -68,8 +77,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
                             p?.isVisible = false
                         else
                             p?.isEnabled = true
+                        billingHelper = null
                     }
                 })
-                .purchaseProVersion()
+        billingHelper?.purchaseProVersion()
     }
 }

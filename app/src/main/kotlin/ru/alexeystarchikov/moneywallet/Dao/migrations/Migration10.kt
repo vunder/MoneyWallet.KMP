@@ -12,7 +12,7 @@ object Migration10 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(9, 10) {
         override fun migrate(database: SupportSQLiteDatabase) {
-            if (!database.hasColumn("ScheduledTransaction", "UserId")) {
+            if (database.hasNotColumn("ScheduledTransaction", "UserId")) {
                 database.execSQL("ALTER TABLE `ScheduledTransaction` ADD COLUMN `UserId` TEXT")
             }
 

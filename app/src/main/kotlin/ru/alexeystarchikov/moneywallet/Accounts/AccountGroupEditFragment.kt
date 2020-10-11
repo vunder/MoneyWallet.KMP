@@ -217,8 +217,8 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
             }
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
-                                         contextMenuInfo: ContextMenuInfo) {
+        override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?,
+                                         contextMenuInfo: ContextMenuInfo?) {
             if (activity != null) {
                 val inflater = activity!!.menuInflater
                 inflater.inflate(R.menu.context_menu_group_edit_account_item, contextMenu)
