@@ -566,6 +566,12 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
     <string name="project_same_subproject_error">Cannot set parent project the same as current</string>
 
+    <!-- Tag editor -->
+    <string name="tag_new_receiver">New tag</string>
+    <string name="tag_edit_receiver">Edit tag</string>
+    <string name="tag_name">Name</string>
+    <string name="tag_name_empty_error">Tag name cannot be empty</string>
+
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Loan calculator</string>
     <string name="loan_calculator_amount">Loan amount</string>

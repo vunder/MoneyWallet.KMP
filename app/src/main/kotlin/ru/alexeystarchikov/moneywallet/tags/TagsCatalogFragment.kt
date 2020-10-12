@@ -30,8 +30,9 @@ class TagsCatalogFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
         adapter = GroupedTagsAdapter()
-        binding!!.recyclerView.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
-        binding!!.recyclerView.adapter = adapter
+        binding?.recyclerView?.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
+        binding?.recyclerView?.adapter = adapter
+        binding?.addTag?.setOnClickListener { TagDialogFragment.edit(parentFragmentManager).subscribe() }
         return binding?.root
     }
 
