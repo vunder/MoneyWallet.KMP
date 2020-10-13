@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.RxExtentions;
 
 import androidx.appcompat.widget.SearchView;
 
-import io.reactivex.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 public class RxSearchView {
     public static Observable<String> queryTextChangeEvents(SearchView searchView) {

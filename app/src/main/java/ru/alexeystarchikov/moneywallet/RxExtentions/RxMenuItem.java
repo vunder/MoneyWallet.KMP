@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.RxExtentions;
 
 import android.view.MenuItem;
 
-import io.reactivex.Observable;
-import io.reactivex.ObservableEmitter;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.core.ObservableEmitter;
 
 public class RxMenuItem {
     public static Observable<MenuItem> menuClickEvents(MenuItem menuItem) {
