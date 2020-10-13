@@ -40,7 +40,7 @@ import java.util.concurrent.ExecutionException;
 
 import javax.inject.Inject;
 
-import io.reactivex.disposables.Disposable;
+import io.reactivex.rxjava3.disposables.Disposable;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;

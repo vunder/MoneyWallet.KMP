@@ -30,21 +30,21 @@ class LoanCalculatorOptionsFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
-        compositeDisposable.add(RxTextView.textChanges(binding?.loanAmount).subscribe { text: String ->
+        compositeDisposable.add(RxTextView.textChanges(binding!!.loanAmount).subscribe { text: String ->
             try {
                 viewModel!!.setLoadAmount(text.toDouble())
             } catch (exception: NumberFormatException) {
                 //do nothing
             }
         })
-        compositeDisposable.add(RxTextView.textChanges(binding?.loanMonths).subscribe { text: String ->
+        compositeDisposable.add(RxTextView.textChanges(binding!!.loanMonths).subscribe { text: String ->
             try {
                 viewModel!!.setMonths(text.toInt())
             } catch (exception: NumberFormatException) {
                 //do nothing
             }
         })
-        compositeDisposable.add(RxTextView.textChanges(binding?.loanPercent).subscribe { text: String ->
+        compositeDisposable.add(RxTextView.textChanges(binding!!.loanPercent).subscribe { text: String ->
             try {
                 viewModel!!.setYearlyPercent(text.toDouble())
             } catch (exception: NumberFormatException) {

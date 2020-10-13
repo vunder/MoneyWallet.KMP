@@ -7,6 +7,7 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.subjects.PublishSubject
 
 object RxTextView {
+    @JvmStatic
     fun textChanges(textView: TextView): Observable<String> {
         val subject = PublishSubject.create<String>()
         val textWatcher: TextWatcher = object : TextWatcher {

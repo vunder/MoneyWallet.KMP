@@ -29,7 +29,7 @@ import java.util.Set;
 
 import javax.inject.Inject;
 
-import io.reactivex.Single;
+import io.reactivex.rxjava3.core.Single;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
@@ -906,7 +906,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
                         .toSingle()
                         .map(x -> x.compareTo(BigDecimal.ZERO) != 0)
                         .doOnSuccess(x -> processSave())
-                        .onErrorResumeNext(Single.just(false));
+                        .onErrorResumeWith(Single.just(false));
             }
         }
 

@@ -35,10 +35,10 @@ import javax.inject.Inject;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
-import io.reactivex.Observable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.schedulers.Schedulers;
-import io.reactivex.subjects.BehaviorSubject;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Receiver;
@@ -169,9 +169,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
                         .distinctUntilChanged()
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
-                        .startWith(""),
+                        .startWithItem(""),
                 locationSubject
-                        .startWith(initialLocation)
+                        .startWithItem(initialLocation)
                         .doOnNext(location -> {
                             boolean hasLocation = !location.getProvider().equals("NULL");
                             latitude = hasLocation ? location.getLatitude() : null;

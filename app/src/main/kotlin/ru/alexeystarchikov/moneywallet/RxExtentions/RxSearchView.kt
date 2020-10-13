@@ -5,8 +5,9 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.ObservableEmitter
 
 object RxSearchView {
-    fun queryTextChangeEvents(searchView: SearchView): Observable<String?> {
-        return Observable.create { o: ObservableEmitter<String?> ->
+    @JvmStatic
+    fun queryTextChangeEvents(searchView: SearchView): Observable<String> {
+        return Observable.create { o: ObservableEmitter<String> ->
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String): Boolean {
                     o.onNext(query)
