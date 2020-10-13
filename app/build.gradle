@@ -260,5 +260,5 @@ dependencies {
     implementation 'com.huawei.agconnect:agconnect-crash:1.4.1.300'
 }
 
-apply plugin: 'com.google.gms.google-services'
+//apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.huawei.agconnect'
