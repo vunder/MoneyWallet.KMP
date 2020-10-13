@@ -8,24 +8,33 @@ import androidx.lifecycle.LiveData;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Bundle;
 import android.os.Looper;
 
-import org.xms.g.location.FusedLocationProviderClient;
-import org.xms.g.location.LocationCallback;
-import org.xms.g.location.LocationRequest;
-import org.xms.g.location.LocationResult;
-import org.xms.g.location.LocationServices;
-import org.xms.g.location.LocationSettingsRequest;
-import org.xms.g.location.SettingsClient;
+import com.huawei.hms.location.FusedLocationProviderClient;
+import com.huawei.hms.location.LocationCallback;
+import com.huawei.hms.location.LocationRequest;
+import com.huawei.hms.location.LocationResult;
+import com.huawei.hms.location.LocationServices;
+import com.huawei.hms.location.LocationSettingsRequest;
+import com.huawei.hms.location.SettingsClient;
+
+import org.xms.g.utils.GlobalEnvSetting;
 
 public class LocationObserver extends LiveData<Location> {
 
-    private Context mContext;
-    private FusedLocationProviderClient fusedLocationProviderClient;
+    private final Context mContext;
+    //Google
+    private final LocationManager mLocationManager;
+    //HMS
+    private final FusedLocationProviderClient fusedLocationProviderClient;
     private LocationRequest mLocationRequest;
+    //Shared
     private Location mLocation;
     private boolean mTemporaryValue;
-    private boolean checkLastKnowLocation;
+    private final boolean checkLastKnowLocation;
 
     public LocationObserver(Context context) {
         this(context, true);
@@ -34,6 +43,7 @@ public class LocationObserver extends LiveData<Location> {
     public LocationObserver(Context context, boolean checkLastKnowLocation) {
         mContext = context;
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context);
+        mLocationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
         this.checkLastKnowLocation = checkLastKnowLocation;
     }
 
@@ -54,22 +64,27 @@ public class LocationObserver extends LiveData<Location> {
         }
         mTemporaryValue = true;
         if (checkLastKnowLocation) {
-            fusedLocationProviderClient
-                    .getLastLocation()
-                    .addOnSuccessListener(location -> checkForBetterPosition(location, false))
-                    .addOnFailureListener(e -> CrashesHelper.logError(e, "fusedLocationProviderClient.getLastLocation"));
+            if (GlobalEnvSetting.isHms()) {
+                fusedLocationProviderClient
+                        .getLastLocation()
+                        .addOnSuccessListener(location -> checkForBetterPosition(location, false))
+                        .addOnFailureListener(e -> CrashesHelper.logError(e, "fusedLocationProviderClient.getLastLocation"));
+            } else {
+                checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER), false);
+                checkForBetterPosition(mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER), false);
+            }
         }
 
-        SettingsClient settingsClient = LocationServices.getSettingsClient(mContext);
-        LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
-        mLocationRequest = new LocationRequest();
-        mLocationRequest.setInterval(1000);
-        mLocationRequest.setPriority(LocationRequest.getPRIORITY_HIGH_ACCURACY());
-        builder.addLocationRequest(mLocationRequest);
-        LocationSettingsRequest locationSettingsRequest = builder.build();
+        if (GlobalEnvSetting.isHms()) {
+            SettingsClient settingsClient = LocationServices.getSettingsClient(mContext);
+            LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
+            mLocationRequest = new LocationRequest();
+            mLocationRequest.setInterval(1000);
+            mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+            builder.addLocationRequest(mLocationRequest);
+            LocationSettingsRequest locationSettingsRequest = builder.build();
 
-        //check Location Settings
-        if (settingsClient != null) {
+            //check Location Settings
             settingsClient.checkLocationSettings(locationSettingsRequest)
                     .addOnSuccessListener(locationSettingsResponse -> {
                         //Have permissions， send requests
@@ -79,22 +94,60 @@ public class LocationObserver extends LiveData<Location> {
                     })
                     .addOnFailureListener(e -> CrashesHelper.logError(e, "settingsClient.checkLocationSettings"));
         } else {
-            fusedLocationProviderClient
-                    .requestLocationUpdates(mLocationRequest, mLocationCallback, Looper.getMainLooper())
-                    .addOnFailureListener(e -> CrashesHelper.logError(e, "fusedLocationProviderClient.requestLocationUpdates"));
+            try {
+                mLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, mLocationListener);
+            } catch (IllegalArgumentException e) {
+                if (e.getMessage() == null || !e.getMessage().contains("provider doesn't exist"))
+                    throw e;
+            }
+            try {
+                mLocationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
+            } catch (IllegalArgumentException e) {
+                if (e.getMessage() == null || !e.getMessage().contains("provider doesn't exist"))
+                    throw e;
+            }
         }
     }
 
     @Override
     protected void onInactive() {
-        fusedLocationProviderClient
-                .removeLocationUpdates(mLocationCallback)
-                .addOnFailureListener(e -> CrashesHelper.logError(e, "fusedLocationProviderClient.removeLocationUpdates"));
+        if (GlobalEnvSetting.isHms()) {
+            fusedLocationProviderClient
+                    .removeLocationUpdates(mLocationCallback)
+                    .addOnFailureListener(e -> CrashesHelper.logError(e, "fusedLocationProviderClient.removeLocationUpdates"));
+        } else {
+            if (mLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ||
+                    mLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                mLocationManager.removeUpdates(mLocationListener);
+            }
+        }
 
         super.onInactive();
     }
 
-    private LocationCallback mLocationCallback = new LocationCallback() {
+    private final LocationListener mLocationListener = new LocationListener() {
+        @Override
+        public void onLocationChanged(Location location) {
+            checkForBetterPosition(location, true);
+        }
+
+        @Override
+        public void onStatusChanged(String s, int i, Bundle bundle) {
+
+        }
+
+        @Override
+        public void onProviderEnabled(String s) {
+
+        }
+
+        @Override
+        public void onProviderDisabled(String s) {
+
+        }
+    };
+
+    private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
         public void onLocationResult(LocationResult locationResult) {
             if (locationResult != null) {
