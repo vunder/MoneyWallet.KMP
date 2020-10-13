@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.data.source.availability.GoogleServicesAv
 import ru.alexeystarchikov.moneywallet.data.source.availability.HuaweiServicesAvailabilityDataSource;
 import ru.alexeystarchikov.moneywallet.data.source.availability.MobileServicesAvailabilityDataSource;
 import ru.alexeystarchikov.moneywallet.domain.repository.MobileServicesRepository;
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType;
 
 @Module
 public class MobileServicesModule {
@@ -40,5 +41,11 @@ public class MobileServicesModule {
     @Singleton
     MobileServicesRepository provideMobileServicesRepository(Set<MobileServicesAvailabilityDataSource> mobileServices) {
         return new MobileServicesRepositoryImpl(mobileServices);
+    }
+
+    @Provides
+    @Singleton
+    SelectMobileServiceType provideSelectMobileServiceType(MobileServicesRepository mobileServicesRepository) {
+        return new SelectMobileServiceType(mobileServicesRepository);
     }
 }

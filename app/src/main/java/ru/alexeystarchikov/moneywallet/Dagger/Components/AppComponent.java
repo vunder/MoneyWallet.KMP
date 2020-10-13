@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.CurrencyListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Dagger.Modules.MobileServicesModule;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment;
@@ -70,7 +71,7 @@ import ru.alexeystarchikov.moneywallet.TransactionImagesFragment;
 import ru.alexeystarchikov.moneywallet.TransactionListFragment;
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment;
 
-@Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class })
+@Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class, MobileServicesModule.class})
 @Singleton
 public interface AppComponent {
     void inject(TransactionFragment fragment);
