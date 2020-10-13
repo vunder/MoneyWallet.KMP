@@ -8,7 +8,6 @@ import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.entity.*
-import org.xms.g.utils.GlobalEnvSetting
 import java.util.*
 
 class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {

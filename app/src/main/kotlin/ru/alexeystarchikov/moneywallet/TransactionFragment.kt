@@ -23,8 +23,8 @@ import butterknife.OnClick
 import butterknife.Unbinder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import io.reactivex.Single
-import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
@@ -319,7 +319,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         svc.login(login, password)
                 .retryWhen(RetryWithDelay(3))
                 .flatMap { sessionId: String ->
-                    if (!sessionId.isBlank()) {
+                    if (sessionId.isNotBlank()) {
                         return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3)).map { ticket -> Pair(sessionId, ticket) }
                     }
                     Single.never()

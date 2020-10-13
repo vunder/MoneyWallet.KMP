@@ -21,7 +21,7 @@ import butterknife.*
 import com.google.android.material.textfield.TextInputEditText
 import com.hootsuite.nachos.NachoTextView
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
-import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import ru.alexeystarchikov.moneywallet.Dialogs.*
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView

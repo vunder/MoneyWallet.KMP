@@ -8,7 +8,7 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.textfield.TextInputEditText
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Observable
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
 import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
