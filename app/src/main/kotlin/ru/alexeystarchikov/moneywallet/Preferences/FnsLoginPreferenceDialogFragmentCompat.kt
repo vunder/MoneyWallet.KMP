@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.Preferences
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceDialogFragmentCompat
@@ -28,8 +27,8 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         loginEdit.setText(login)
         passwordEdit.setText(password)
         Observable.combineLatest(
-                RxTextView.textChanges(loginEdit).startWith(login),
-                RxTextView.textChanges(passwordEdit).startWith(password)
+                RxTextView.textChanges(loginEdit).startWithItem(login),
+                RxTextView.textChanges(passwordEdit).startWithItem(password)
         ) { a, b -> Pair(a, b) }
                 .doOnNext { x ->
                     login = x.first
