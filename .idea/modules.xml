@@ -4,7 +4,6 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/MoneyWallet.Android.iml" filepath="$PROJECT_DIR$/MoneyWallet.Android.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/MoneyWallet.Android.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/MoneyWallet.Android.app.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/xmsadapter/MoneyWallet.Android.xmsadapter.iml" filepath="$PROJECT_DIR$/.idea/modules/xmsadapter/MoneyWallet.Android.xmsadapter.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/xmsadapter/xmsadapter.iml" filepath="$PROJECT_DIR$/.idea/modules/xmsadapter/xmsadapter.iml" group="MoneyWallet.Android/xmsadapter" />
     </modules>
   </component>
