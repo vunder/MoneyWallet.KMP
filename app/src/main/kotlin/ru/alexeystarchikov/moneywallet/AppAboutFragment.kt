@@ -18,7 +18,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.entity.*
 import kotlinx.android.synthetic.main.fragment_application_about.*
-import org.xms.g.utils.GlobalEnvSetting
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
@@ -100,6 +99,7 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun createBillingClient() {
+        /**
         if (GlobalEnvSetting.isHms()) {
             Iap.getIapClient(requireActivity()).isEnvReady
                     .addOnSuccessListener {
@@ -163,7 +163,9 @@ class AppAboutFragment : Fragment() {
                             }
                         }
                     } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                        /**
                         GlobalEnvSetting.useHms()
+                        **/
                         createBillingClient()
                         return
                     }
@@ -179,6 +181,7 @@ class AppAboutFragment : Fragment() {
                 }
             })
         }
+        **/
     }
 
     private fun querySkuDetails() {
@@ -211,6 +214,7 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun launchBilling() {
+        /**
         if (GlobalEnvSetting.isHms()) {
             val req = PurchaseIntentReq().apply {
                 productId = PreferencesHelper.PRO_VERSION_HMS
@@ -234,6 +238,7 @@ class AppAboutFragment : Fragment() {
                 billingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
             }
         }
+        **/
     }
 
     private fun payComplete(completed: Boolean) {
