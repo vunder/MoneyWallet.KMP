@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.map.GeoMapFactory
 import ru.alexeystarchikov.moneywallet.map.MapFragment
 import ru.alexeystarchikov.moneywallet.map.OnGeoMapReadyCallback
-import ru.alexeystarchikov.moneywallet.map.huawei.HuaweiMapFragment
 
 class GoogleMapFragment : Fragment(),
         OnMapReadyCallback {
