@@ -15,15 +15,12 @@ import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
 import android.view.View;
 
-import org.xms.g.maps.CameraUpdateFactory;
-import org.xms.g.maps.ExtensionMap;
-import org.xms.g.maps.MapView;
-import org.xms.g.maps.model.LatLng;
-import org.xms.g.maps.model.Marker;
-import org.xms.g.maps.model.MarkerOptions;
+import javax.inject.Inject;
 
+import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
+import ru.alexeystarchikov.moneywallet.location.LocationObserver;
+import ru.alexeystarchikov.moneywallet.location.LocationRepository;
 
 public class LocationSelectionDialogFragment extends DialogFragment {
 
@@ -32,12 +29,16 @@ public class LocationSelectionDialogFragment extends DialogFragment {
     private static final String FIELD_CHANGED = "CHANGED";
     private static final int ZOOM_LEVEL = 17;
 
+    @Inject
+    LocationRepository locationRepository;
+
+    private LocationObserver locationObserver;
     private LocationSelectionDialogFragment.LocationSelectionDialogListener mLocationSelectionDialogListener;
-    private ExtensionMap mMap;
+    //private ExtensionMap mMap;
     private Double mLatitude;
     private Double mLongitude;
     private boolean mChanged;
-    private Marker mMarker;
+    //private Marker mMarker;
 
     public interface LocationSelectionDialogListener {
         void onLocationSelected(double latitude, double longitude);
@@ -63,6 +64,13 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         }
         fragment.setArguments(args);
         return fragment;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        ((App) getActivity().getApplication()).getAppComponent().inject(this);
     }
 
     @NonNull
@@ -93,38 +101,42 @@ public class LocationSelectionDialogFragment extends DialogFragment {
             mChanged = false;
         }
 
-        MapView mapView = dialogView.findViewById(R.id.mapView);
-        mapView.onCreate(bundle);
-        mapView.onResume();
-        mapView.getMapAsync(googleMap -> {
-            mMap = googleMap;
-            mMap.setMapType(ExtensionMap.getMAP_TYPE_NORMAL());
-            mMap.setMyLocationEnabled(true);
-            if (mMap.getUiSettings() != null)
-                mMap.getUiSettings().setMyLocationButtonEnabled(true);
-            mMap.setOnMapClickListener(latLng -> {
-                if (mLocationObserver != null) {
-                    mLocationObserver.removeObserver(mLocationObserverOwner);
-                    mLocationObserver = null;
-                }
-                if (mMarker == null) {
-                    mMarker = mMap.addMarker(new MarkerOptions().position(latLng));
-                } else {
-                    mMarker.setPosition(latLng);
-                }
-                mChanged = true;
-                mLatitude = latLng.getLatitude();
-                mLongitude = latLng.getLongitude();
-            });
-            // Add a marker and move the camera
-            if (mLatitude != null && mLongitude != null) {
-                mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
-                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(mLatitude, mLongitude), ZOOM_LEVEL));
-            } else if (getContext() != null) {
-                mLocationObserver = new LocationObserver(getContext());
-                mLocationObserver.observe(this, mLocationObserverOwner);
-            }
-        });
+//        MapView mapView = dialogView.findViewById(R.id.mapView);
+//        mapView.onCreate(bundle);
+//        mapView.onResume();
+//        mapView.getMapAsync(googleMap -> {
+//            mMap = googleMap;
+//            mMap.setMapType(ExtensionMap.getMAP_TYPE_NORMAL());
+//            mMap.setMyLocationEnabled(true);
+//            if (mMap.getUiSettings() != null)
+//                mMap.getUiSettings().setMyLocationButtonEnabled(true);
+//            mMap.setOnMapClickListener(latLng -> {
+//                if (locationObserver != null) {
+//                    locationObserver.removeObserver(mLocationObserverOwner);
+//                    locationObserver = null;
+//                }
+//                if (mMarker == null) {
+//                    mMarker = mMap.addMarker(new MarkerOptions().position(latLng));
+//                } else {
+//                    mMarker.setPosition(latLng);
+//                }
+//                mChanged = true;
+//                mLatitude = latLng.getLatitude();
+//                mLongitude = latLng.getLongitude();
+//            });
+//            // Add a marker and move the camera
+//            if (mLatitude != null && mLongitude != null) {
+//                mMarker = mMap.addMarker(new MarkerOptions().position(new LatLng(mLatitude, mLongitude)));
+//                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(mLatitude, mLongitude), ZOOM_LEVEL));
+//            } else if (getContext() != null) {
+//                locationRepository.getAvailableObserver(getContext(), true)
+//                        .doOnSuccess(observer -> {
+//                            locationObserver = observer;
+//                            locationObserver.observe(this, mLocationObserverOwner);
+//                        })
+//                        .subscribe();
+//                    }
+//        });
     }
 
     private LocationObserver mLocationObserver;
@@ -134,14 +146,14 @@ public class LocationSelectionDialogFragment extends DialogFragment {
         public void onChanged(@Nullable Location location) {
             mLocationObserver.removeObserver(this);
             mLocationObserver = null;
-            if (mMarker == null && location != null) {
-                mMap.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(
-                                new LatLng(location.getLatitude(), location.getLongitude()),
-                                ZOOM_LEVEL
-                        )
-                );
-            }
+//            if (mMarker == null && location != null) {
+//                mMap.animateCamera(
+//                        CameraUpdateFactory.newLatLngZoom(
+//                                new LatLng(location.getLatitude(), location.getLongitude()),
+//                                ZOOM_LEVEL
+//                        )
+//                );
+//            }
         }
     };
 
