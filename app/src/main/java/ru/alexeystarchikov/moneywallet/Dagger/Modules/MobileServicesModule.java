@@ -2,13 +2,13 @@ package ru.alexeystarchikov.moneywallet.Dagger.Modules;
 
 import android.app.Application;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import javax.inject.Singleton;
 
 import dagger.Module;
 import dagger.Provides;
-import dagger.multibindings.IntoSet;
 import ru.alexeystarchikov.moneywallet.data.repository.MobileServicesRepositoryImpl;
 import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource;
 import ru.alexeystarchikov.moneywallet.data.source.availability.GoogleServicesAvailabilityDataSource;
@@ -23,25 +23,11 @@ import ru.alexeystarchikov.moneywallet.data.repository.LocationRepositoryImpl;
 public class MobileServicesModule {
     @Provides
     @Singleton
-    EmuiDataSource provideEmuiDataSource() {
-        return new EmuiDataSource();
-    }
-
-    @Provides
-    @IntoSet
-    MobileServicesAvailabilityDataSource provideGoogleServicesAvailabilityDataSource(Application application) {
-        return new GoogleServicesAvailabilityDataSource(application);
-    }
-
-    @Provides
-    @IntoSet
-    MobileServicesAvailabilityDataSource provideHuaweiServicesAvailabilityDataSource(Application application, EmuiDataSource emuiDataSource) {
-        return new HuaweiServicesAvailabilityDataSource(application, emuiDataSource);
-    }
-
-    @Provides
-    @Singleton
-    MobileServicesRepository provideMobileServicesRepository(Set<MobileServicesAvailabilityDataSource> mobileServices) {
+    MobileServicesRepository provideMobileServicesRepository(Application application) {
+        Set<MobileServicesAvailabilityDataSource> mobileServices = new HashSet<MobileServicesAvailabilityDataSource>() {{
+            add(new GoogleServicesAvailabilityDataSource(application));
+            add(new HuaweiServicesAvailabilityDataSource(application, new EmuiDataSource()));
+        }};
         return new MobileServicesRepositoryImpl(mobileServices);
     }
 

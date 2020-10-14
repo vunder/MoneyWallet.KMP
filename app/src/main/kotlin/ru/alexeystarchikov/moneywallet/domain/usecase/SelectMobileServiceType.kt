@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain.usecase
 
 import io.reactivex.rxjava3.core.Maybe
-import ru.alexeystarchikov.moneywallet.data.source.availability.MobileServicesAvailabilityDataSource
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment.GoogleMobileServices
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment.HuaweiMobileServices
@@ -30,8 +29,8 @@ class SelectMobileServiceType @Inject internal constructor(
     private fun selectEnvironment(
             envs: Iterable<MobileServiceEnvironment>
     ): Maybe<MobileServiceEnvironment> = Maybe
-            .fromCallable<MobileServiceEnvironment> {
-                envs.firstOrNull { it is HuaweiMobileServices && (it.emuiApiLevel == null || it.emuiApiLevel >= 21) }
+            .fromCallable {
+                envs.firstOrNull { it is GoogleMobileServices || (it is HuaweiMobileServices && (it.emuiApiLevel == null || it.emuiApiLevel >= 21)) }
                         ?: envs.firstOrNull { it is GoogleMobileServices }
                         ?: envs.firstOrNull { it is HuaweiMobileServices }
             }
