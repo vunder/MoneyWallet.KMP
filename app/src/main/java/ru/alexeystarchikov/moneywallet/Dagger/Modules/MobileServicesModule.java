@@ -16,8 +16,8 @@ import ru.alexeystarchikov.moneywallet.data.source.availability.HuaweiServicesAv
 import ru.alexeystarchikov.moneywallet.data.source.availability.MobileServicesAvailabilityDataSource;
 import ru.alexeystarchikov.moneywallet.domain.repository.MobileServicesRepository;
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType;
-import ru.alexeystarchikov.moneywallet.location.LocationRepository;
-import ru.alexeystarchikov.moneywallet.location.LocationRepositoryImpl;
+import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository;
+import ru.alexeystarchikov.moneywallet.data.repository.LocationRepositoryImpl;
 
 @Module
 public class MobileServicesModule {

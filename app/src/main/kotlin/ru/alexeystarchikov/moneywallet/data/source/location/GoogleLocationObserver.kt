@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.location
+package ru.alexeystarchikov.moneywallet.data.source.location
 
 import android.annotation.SuppressLint
 import android.content.Context

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.data.source.availability
 import android.annotation.SuppressLint
 import android.util.Log
 import io.reactivex.rxjava3.core.Maybe
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class EmuiDataSource {
 
@@ -14,7 +15,10 @@ class EmuiDataSource {
                 val currentApiLevel = get.invoke(clazz, EMUI_API, UNKNOWN_API_LEVEL) as Int
                 currentApiLevel.takeIf { it != UNKNOWN_API_LEVEL }
             }
-            .doOnError { Log.e(LOG_TAG, "Unable to get EMUI api level", it) }
+            .doOnError {
+                CrashesHelper.logError(it, "Unable to get EMUI api level")
+                Log.e(LOG_TAG, "Unable to get EMUI api level", it)
+            }
             .onErrorComplete()
 
     private companion object {

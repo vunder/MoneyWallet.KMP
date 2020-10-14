@@ -19,8 +19,8 @@ import javax.inject.Inject;
 
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.location.LocationObserver;
-import ru.alexeystarchikov.moneywallet.location.LocationRepository;
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver;
+import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository;
 
 public class LocationSelectionDialogFragment extends DialogFragment {
 
