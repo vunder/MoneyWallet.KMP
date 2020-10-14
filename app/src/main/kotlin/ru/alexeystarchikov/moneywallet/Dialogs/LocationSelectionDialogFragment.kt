@@ -5,33 +5,22 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.location.Location
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.Dagger.App
-import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.MapViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
-import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.map.MapFragment
-import ru.alexeystarchikov.moneywallet.map.huawei.HuaweiMapFragment
-import ru.alexeystarchikov.moneywallet.map.NoServicesMapFragment
 import javax.inject.Inject
 
 class LocationSelectionDialogFragment : DialogFragment() {
     @Inject
     lateinit var locationRepository: LocationRepository
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-
     private val locationObserver: LocationObserver? = null
-    private var mLocationSelectionDialogListener: LocationSelectionDialogListener? = null
+    private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? = null
 
     //private ExtensionMap mMap;
     private var mLatitude: Double? = null
@@ -43,8 +32,8 @@ class LocationSelectionDialogFragment : DialogFragment() {
         fun onLocationSelected(latitude: Double, longitude: Double)
     }
 
-    fun setOnLocationSelectionDialogListener(listener: LocationSelectionDialogListener?) {
-        mLocationSelectionDialogListener = listener
+    fun setOnLocationSelectionDialogListener(listener: ((latitude: Double, longitude: Double) -> Unit)?) {
+        locationSelectionDialogListener = listener
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,13 +47,13 @@ class LocationSelectionDialogFragment : DialogFragment() {
         setupDialog(mapFragment.requireView(), savedInstanceState ?: arguments)
         return AlertDialog.Builder(context)
                 .setCancelable(true)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, which: Int ->
-                    if (mLocationSelectionDialogListener != null && mChanged) {
-                        mLocationSelectionDialogListener!!.onLocationSelected(mLatitude!!, mLongitude!!)
+                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                    if (mChanged) {
+                        locationSelectionDialogListener?.invoke(mLatitude!!, mLongitude!!)
                     }
                     dialogInterface.dismiss()
                 }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, which: Int -> dialogInterface.dismiss() }
+                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
                 .setView(mapFragment.view)
                 .create()
     }

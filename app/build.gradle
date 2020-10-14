@@ -6,7 +6,7 @@ apply plugin: 'de.mannodermaus.android-junit5'
 
 def getFullVersion = { ->
     try {
-        def process = "git describe --long".execute()
+        def process = "git describe --tags --long".execute()
         def tagText = process.text.trim()
         println 'version: ' + tagText
         return tagText
