@@ -41,12 +41,13 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.location.LocationObserver;
+import ru.alexeystarchikov.moneywallet.location.LocationRepository;
 import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
-import ru.alexeystarchikov.moneywallet.helpers.LocationObserver;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
 
@@ -58,6 +59,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
 
     @Inject
     MoneyWalletDatabase database;
+    @Inject
+    LocationRepository locationRepository;
+
     @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
     @BindView(R.id.toolbar)
@@ -68,9 +72,9 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
     private ReceiverAdapter adapter;
     private ClosestReceiverAdapter adapterClosest;
     private boolean locateReceiver;
-    private LocationObserver locationObserver;
     private Double latitude;
     private Double longitude;
+    private LocationObserver locationObserver;
 
     public interface ReceiverSelectionDialogListener {
         void onReceiverSelected(Receiver receiver);
@@ -153,8 +157,12 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         recyclerView.setAdapter(new ConcatAdapter(adapterClosest, adapter));
         BehaviorSubject<Location> locationSubject = BehaviorSubject.create();
         if (locateReceiver && getContext() != null) {
-            locationObserver = new LocationObserver(getContext(), latitude == null || longitude == null);
-            locationObserver.observe(this, locationSubject::onNext);
+            locationRepository.getAvailableObserver(getContext(), latitude == null || longitude == null)
+                    .doOnSuccess(observer -> {
+                        locationObserver = observer;
+                        locationObserver.observe(this, locationSubject::onNext);
+                    })
+                    .subscribe();
         }
         SearchView searchView = dialogView.findViewById(R.id.search_view);
         Location initialLocation = new Location("NULL");

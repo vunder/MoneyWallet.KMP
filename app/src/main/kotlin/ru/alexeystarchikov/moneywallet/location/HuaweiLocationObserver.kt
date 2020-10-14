@@ -6,20 +6,19 @@ import com.huawei.hms.location.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class HuaweiLocationObserver(
-        private val context: Context,
-        private val checkLastKnowLocation: Boolean = true
+        context: Context,
+        checkLastKnowLocation: Boolean
 ) : LocationObserver(context, checkLastKnowLocation) {
     private val fusedLocationProviderClient: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
 
-    override fun onActive() {
-        super.onActive()
+    override fun updateFromLastKnowLocation() {
+        fusedLocationProviderClient
+                .lastLocation
+                .addOnSuccessListener { checkForBetterPosition(it, false) }
+                .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation") }
+    }
 
-        if (checkLastKnowLocation) {
-            fusedLocationProviderClient
-                    .lastLocation
-                    .addOnSuccessListener { checkForBetterPosition(it, false) }
-                    .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation") }
-        }
+    override fun startLocationTracking() {
         val settingsClient = LocationServices.getSettingsClient(context)
         val locationRequest = LocationRequest().apply {
             interval = 1000
@@ -40,12 +39,10 @@ class HuaweiLocationObserver(
                 .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.settingsClient.checkLocationSettings") }
     }
 
-    override fun onInactive() {
+    override fun stopLocationTracking() {
         fusedLocationProviderClient
                 .removeLocationUpdates(locationCallback)
                 .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates") }
-
-        super.onInactive()
     }
 
     private val locationCallback: LocationCallback = object : LocationCallback() {

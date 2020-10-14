@@ -8,8 +8,8 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LiveData
 
 abstract class LocationObserver(
-        private val context: Context,
-        private val checkLastKnowLocation: Boolean = true
+        protected val context: Context,
+        private val checkLastKnowLocation: Boolean
 ) : LiveData<Location>() {
     private var location: Location? = null
     private var temporaryValue = false
@@ -30,7 +30,20 @@ abstract class LocationObserver(
             return
         }
         temporaryValue = true
+        if (checkLastKnowLocation)
+            updateFromLastKnowLocation()
+        startLocationTracking()
     }
+
+    override fun onInactive() {
+        super.onInactive()
+
+        stopLocationTracking()
+    }
+
+    abstract fun updateFromLastKnowLocation()
+    abstract fun startLocationTracking()
+    abstract fun stopLocationTracking()
 
     protected fun checkForBetterPosition(newLocation: Location?, isActual: Boolean) {
         if (newLocation != null && isBetterLocation(newLocation, isActual, location)) {
