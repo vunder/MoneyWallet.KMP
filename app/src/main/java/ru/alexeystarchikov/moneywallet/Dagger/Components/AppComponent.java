@@ -138,5 +138,5 @@ public interface AppComponent {
     void inject(DatabaseExcelExportPreferenceDialogFragmentCompat fragment);
     void inject(ReportWidgetConfigureActivity activity);
     void inject(CalendarViewFragment fragment);
-    void inject(LocationSelectionDialogFragment dialogDragment);
+    void inject(LocationSelectionDialogFragment dialogFragment);
 }
