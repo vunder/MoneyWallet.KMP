@@ -7,8 +7,9 @@ import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment.Go
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment.HuaweiMobileServices
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.repository.MobileServicesRepository
+import javax.inject.Inject
 
-class SelectMobileServiceType(
+class SelectMobileServiceType @Inject internal constructor(
         private val mobileServicesRepository: MobileServicesRepository
 ) {
 
@@ -22,7 +23,7 @@ class SelectMobileServiceType(
             case: Case,
             envs: Set<MobileServiceEnvironment>
     ): Iterable<MobileServiceEnvironment> = when (case) {
-        Case.Push, Case.Map -> envs
+        Case.Push, Case.Map, Case.Location -> envs
         Case.Security -> envs.filter { !it.isUpdateRequired }
     }
 
@@ -36,6 +37,6 @@ class SelectMobileServiceType(
             }
 
     enum class Case {
-        Push, Map, Security
+        Push, Map, Location, Security
     }
 }
