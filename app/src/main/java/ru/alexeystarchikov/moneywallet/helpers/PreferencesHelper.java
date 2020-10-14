@@ -21,7 +21,6 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
-import org.xms.g.utils.GlobalEnvSetting;
 
 import java.io.File;
 import java.io.StringReader;
@@ -38,7 +37,6 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import ru.alexeystarchikov.moneywallet.BuildConfig;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.OptionDao;
 import ru.alexeystarchikov.moneywallet.Encryption;
@@ -1076,10 +1074,8 @@ public final class PreferencesHelper {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply();
         }
         // HMS
-        if (GlobalEnvSetting.isHms()) {
-            HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled);
-            AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled);
-        }
+        HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled);
+        AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled);
     }
 
     private static void backupStandardReportSettings(Context context, OptionDao dao) {

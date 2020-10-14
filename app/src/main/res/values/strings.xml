@@ -793,4 +793,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
         <item>December</item>
     </array>
 
+    <!--Mobile services-->
+    <string name="mobile_services_select_error">Error while initializing mobile services (%s)</string>
+
 </resources>

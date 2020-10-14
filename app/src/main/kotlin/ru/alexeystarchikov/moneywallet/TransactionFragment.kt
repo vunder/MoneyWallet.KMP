@@ -23,8 +23,8 @@ import butterknife.OnClick
 import butterknife.Unbinder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Single
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
@@ -36,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.Services.TicketException
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.location.LocationRepository
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.math.BigDecimal
 import java.util.*
@@ -47,6 +49,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var locationRepository: LocationRepository
 
     private var locationObserver: LocationObserver? = null
     private var optionsMenu: Menu? = null
@@ -67,6 +72,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         forceClosure = false
         if (activity != null) {
             (requireActivity().application as App).appComponent.inject(this)
@@ -140,11 +146,23 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return
             }
             if (locationObserver == null) {
-                locationObserver = LocationObserver(activity)
+                locationRepository.getAvailableObserver(requireActivity())
+                        .subscribe({
+                            locationObserver = it
+                            locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
+                        },{
+                            locationObserver = null
+                            CrashesHelper.logError(it, "TransactionFragment.selectMobileServiceType")
+                            AlertDialog.Builder(requireActivity())
+                                    .setTitle(R.string.transaction_set_location)
+                                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.transaction_set_location)))
+                                    .setPositiveButton(R.string.dialog_ok, null)
+                                    .show()
+                        })
             } else {
                 locationObserver?.removeObserver(mLocationObserverOwner)
+                locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
             }
-            locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
         }
     }
 
@@ -358,7 +376,7 @@ ${item.name}"""
                                 .show()
                     }
                 }
-                .onErrorReturn {error ->
+                .onErrorReturn { error ->
                     if (context != null) {
                         val message = when (error) {
                             is LoginException -> requireContext().getString(R.string.receipt_error_login, error.message)

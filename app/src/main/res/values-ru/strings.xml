@@ -784,4 +784,7 @@
 		<item>Декабрь</item>
 	</array>
 
+	<!--Mobile services-->
+	<string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%s)</string>
+
 </resources>
