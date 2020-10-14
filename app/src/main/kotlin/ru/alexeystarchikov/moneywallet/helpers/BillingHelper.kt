@@ -25,6 +25,7 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     fun purchaseProVersion() {
+        /**
         if (GlobalEnvSetting.isHms()) {
             Iap.getIapClient(activity).isEnvReady
                     .addOnSuccessListener {
@@ -58,6 +59,7 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
         } else {
             createBillingClient()
         }
+        **/
     }
 
     fun onActivityResult(requestCode: Int, data: Intent?) {
@@ -134,7 +136,9 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                         querySkuDetails()
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    /**
                     GlobalEnvSetting.useHms()
+                    **/
                     destroyBillingClient()
                     purchaseProVersion()
                 } else {
@@ -167,6 +171,7 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     private fun launchBilling() {
+        /**
         if (GlobalEnvSetting.isHms()) {
             val req = PurchaseIntentReq().apply {
                 productId = PreferencesHelper.PRO_VERSION_HMS
@@ -188,6 +193,7 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                     .build()
             billingClient!!.launchBillingFlow(activity, billingFlowParams)
         }
+        **/
     }
 
     private fun payComplete() {
