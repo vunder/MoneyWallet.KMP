@@ -6,12 +6,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.model.LatLng
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.map.GeoMapFactory
+import ru.alexeystarchikov.moneywallet.map.MapFragment
 import ru.alexeystarchikov.moneywallet.map.OnGeoMapReadyCallback
+import ru.alexeystarchikov.moneywallet.map.huawei.HuaweiMapFragment
 
 class GoogleMapFragment : Fragment(),
         OnMapReadyCallback {
@@ -82,6 +86,11 @@ class GoogleMapFragment : Fragment(),
     //region OnMapReadyCallback
     override fun onMapReady(googleMap: GoogleMap?) {
         if (googleMap != null) {
+            val lat = arguments?.getDouble(MapFragment.ARG_LATITUDE)
+            val lon = arguments?.getDouble(MapFragment.ARG_LONGITUDE)
+            if (lat != null && lon != null) {
+                googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), MapFragment.ZOOM_LEVEL))
+            }
             val geoMap = GeoMapFactory().create(googleMap)
             callback?.onMapReady(geoMap)
         }
@@ -90,7 +99,15 @@ class GoogleMapFragment : Fragment(),
 
     companion object {
 
-        fun newInstance(): GoogleMapFragment =
-                GoogleMapFragment()
+        fun newInstance(latitude: Double? = null, longitude: Double? = null): GoogleMapFragment {
+            val args = Bundle()
+            if (latitude != null && longitude != null) {
+                args.putDouble(MapFragment.ARG_LATITUDE, latitude)
+                args.putDouble(MapFragment.ARG_LONGITUDE, longitude)
+            }
+            return GoogleMapFragment().apply {
+                arguments = args
+            }
+        }
     }
 }

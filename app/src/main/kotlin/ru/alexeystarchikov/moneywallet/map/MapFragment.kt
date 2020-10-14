@@ -24,9 +24,11 @@ class MapFragment : Fragment(), OnGeoMapReadyCallback {
 
         ViewModelProvider(this)[MapViewModel::class.java].apply {
             mobileServiceType.observe(viewLifecycleOwner, { result ->
+                val lat = arguments?.getDouble(MapFragment.ARG_LATITUDE)
+                val lon = arguments?.getDouble(MapFragment.ARG_LONGITUDE)
                 val fragment = when (result.getOrNull()) {
-                    MobileServiceType.Google -> GoogleMapFragment.newInstance()
-                    MobileServiceType.Huawei -> HuaweiMapFragment.newInstance()
+                    MobileServiceType.Google -> GoogleMapFragment.newInstance(lat, lon)
+                    MobileServiceType.Huawei -> HuaweiMapFragment.newInstance(lat, lon)
                     else -> NoServicesMapFragment.newInstance()
                 }
                 replaceFragment(fragment)
@@ -53,6 +55,19 @@ class MapFragment : Fragment(), OnGeoMapReadyCallback {
     }
 
     companion object {
-        fun newInstance(): MapFragment = MapFragment()
+        val ARG_LATITUDE = MapFragment::class.java.name + ".LATITUDE"
+        val ARG_LONGITUDE = MapFragment::class.java.name + ".LONGITUDE"
+        const val ZOOM_LEVEL = 17f
+
+        fun newInstance(latitude: Double? = null, longitude: Double? = null): MapFragment {
+            val args = Bundle()
+            if (latitude != null && longitude != null) {
+                args.putDouble(ARG_LATITUDE, latitude)
+                args.putDouble(ARG_LONGITUDE, longitude)
+            }
+            return MapFragment().apply {
+                arguments = args
+            }
+        }
     }
 }
