@@ -28,6 +28,10 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
 import butterknife.Unbinder;
+<<<<<<< HEAD
+=======
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+>>>>>>> master
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
 import ru.alexeystarchikov.moneywallet.models.Category;

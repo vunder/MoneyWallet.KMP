@@ -23,8 +23,8 @@ import butterknife.OnClick
 import butterknife.Unbinder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import io.reactivex.Single
-import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Single
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
@@ -36,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.Services.TicketException
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.math.BigDecimal
 import java.util.*
@@ -47,6 +49,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var locationRepository: LocationRepository
 
     private var locationObserver: LocationObserver? = null
     private var optionsMenu: Menu? = null
@@ -67,14 +72,13 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         forceClosure = false
-        if (activity != null) {
-            (requireActivity().application as App).appComponent.inject(this)
-            if (viewModelFactory is ViewModelFactory) {
-                (viewModelFactory as ViewModelFactory).clear()
-            }
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
+        (requireActivity().application as App).appComponent.inject(this)
+        if (viewModelFactory is ViewModelFactory) {
+            (viewModelFactory as ViewModelFactory).clear()
         }
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getInt(ARG_TRANSACTION_ID, 0)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
@@ -140,11 +144,23 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return
             }
             if (locationObserver == null) {
-                locationObserver = LocationObserver(activity)
+                locationRepository.getAvailableObserver(requireActivity())
+                        .subscribe({
+                            locationObserver = it
+                            locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
+                        }, {
+                            locationObserver = null
+                            CrashesHelper.logError(it, "TransactionFragment.locationRepository.getAvailableObserver")
+                            AlertDialog.Builder(requireActivity())
+                                    .setTitle(R.string.transaction_set_location)
+                                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.transaction_set_location)))
+                                    .setPositiveButton(R.string.dialog_ok, null)
+                                    .show()
+                        })
             } else {
                 locationObserver?.removeObserver(mLocationObserverOwner)
+                locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
             }
-            locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
         }
     }
 
@@ -174,13 +190,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_transaction_location -> if (activity != null) {
-                val dialog: LocationSelectionDialogFragment
-                val location = viewModel!!.location
-                dialog = if (location != null) {
-                    LocationSelectionDialogFragment.newInstance(location.latitude, location.longitude)
-                } else {
-                    LocationSelectionDialogFragment.newInstance()
-                }
+                val dialog = LocationSelectionDialogFragment.newInstance(viewModel?.location?.latitude, viewModel?.location?.longitude, viewModel?.hasNoFixedLocation()
+                        ?: true)
                 dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double -> viewModel?.setManualLocation(lat, lon) }
                 dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
             }
@@ -319,7 +330,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         svc.login(login, password)
                 .retryWhen(RetryWithDelay(3))
                 .flatMap { sessionId: String ->
-                    if (!sessionId.isBlank()) {
+                    if (sessionId.isNotBlank()) {
                         return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3)).map { ticket -> Pair(sessionId, ticket) }
                     }
                     Single.never()
@@ -358,7 +369,7 @@ ${item.name}"""
                                 .show()
                     }
                 }
-                .onErrorReturn {error ->
+                .onErrorReturn { error ->
                     if (context != null) {
                         val message = when (error) {
                             is LoginException -> requireContext().getString(R.string.receipt_error_login, error.message)

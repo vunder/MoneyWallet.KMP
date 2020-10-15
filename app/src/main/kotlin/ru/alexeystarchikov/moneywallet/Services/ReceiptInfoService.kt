@@ -4,9 +4,9 @@ import android.util.Log
 import com.google.gson.GsonBuilder
 import com.google.gson.annotations.Expose
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.Single
-import io.reactivex.SingleEmitter
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.core.SingleEmitter
+import io.reactivex.rxjava3.schedulers.Schedulers
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okio.Buffer
@@ -14,7 +14,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
-import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
+import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
@@ -92,9 +92,9 @@ class ReceiptInfoService {
     }
 
     private val mApi: FNSApi
-    fun login(login: String, password: String): Single<String?> {
+    fun login(login: String, password: String): Single<String> {
         val data = LoginData(login, password)
-        return Single.create { s: SingleEmitter<String?> ->
+        return Single.create { s: SingleEmitter<String> ->
             mApi.login(data).enqueue(object : Callback<SessionInfo?> {
                 override fun onResponse(call: Call<SessionInfo?>, response: Response<SessionInfo?>) {
                     s.onSuccess(response.body()?.sessionId ?: "")
@@ -107,8 +107,8 @@ class ReceiptInfoService {
         }
     }
 
-    fun getTicket(sessionId: String?, qr: String): Single<String?> {
-        return Single.create { s: SingleEmitter<String?> ->
+    fun getTicket(sessionId: String?, qr: String): Single<String> {
+        return Single.create { s: SingleEmitter<String> ->
             mApi.getTicket(sessionId, QRInfo(qr))
                     .enqueue(object : Callback<ReceiptInfo?> {
                         override fun onResponse(call: Call<ReceiptInfo?>, response: Response<ReceiptInfo?>) {
@@ -196,7 +196,7 @@ class ReceiptInfoService {
                 .baseUrl(BASE_URL)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
-                .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
+                .addCallAdapterFactory(RxJava3CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build()
         mApi = retrofit.create(FNSApi::class.java)
     }

@@ -22,7 +22,7 @@ import com.microsoft.appcenter.crashes.model.ErrorReport;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
-import io.reactivex.plugins.RxJavaPlugins;
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
@@ -49,8 +49,6 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onCreate() {
         super.onCreate();
-
-        org.xms.g.utils.GlobalEnvSetting.init(this, null);
 
         // AppCenter
         Crashes.setListener(getCrashesListener());
