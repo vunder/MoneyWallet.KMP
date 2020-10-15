@@ -2,14 +2,14 @@ package ru.alexeystarchikov.moneywallet
 
 import android.content.Context
 import android.content.Intent
-import android.content.IntentSender.SendIntentException
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
@@ -18,14 +18,26 @@ import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.entity.*
 import kotlinx.android.synthetic.main.fragment_application_about.*
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
-
+import javax.inject.Inject
 
 class AppAboutFragment : Fragment() {
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
+
     private var billingClient: BillingClient? = null
     private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (requireActivity().application as App).appComponent.inject(this)
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_application_about, container, false)
@@ -99,89 +111,104 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun createBillingClient() {
-        /**
-        if (GlobalEnvSetting.isHms()) {
-            Iap.getIapClient(requireActivity()).isEnvReady
-                    .addOnSuccessListener {
-                        val req = OwnedPurchasesReq().apply {
-                            priceType = 1
-                        }
-                        Iap.getIapClient(activity).obtainOwnedPurchases(req)
-                                .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                                    InAppPurchaseData(pr.inAppPurchaseDataList.first()).purchaseState
-                                    var purchased = false
-                                    if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
-                                        val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
-                                        val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                                        purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
-                                    }
-                                    setCurrentStatus(purchased, context)
-                                }
-                                .addOnFailureListener {
-                                    payComplete(false)
-                                    CrashesHelper.logError(it, "getIapClient.obtainOwnedPurchases")
-                                }
-                    }
-                    .addOnFailureListener { e ->
-                        Snackbar.make(requireView(), "Cannot access AppGallery", Snackbar.LENGTH_LONG).show()
-                        CrashesHelper.logError(e, "getIapClient.isEnvReady")
-                    }
-        } else {
-            billingClient?.endConnection()
-            billingClient = BillingClient.newBuilder(requireContext())
-                    .setListener { billingResult: BillingResult, list: List<Purchase>? ->
-                        var purchased = false
-                        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && list != null) {
-                            for (p in list) {
-                                val sku = p.sku
-                                if (sku == PreferencesHelper.PRO_VERSION) {
-                                    purchased = true
-                                    break
-                                } else {
-                                    Toast.makeText(context, "Purchased $sku product", Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        } else if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-                            purchased = true
-                        }
-                        setCurrentStatus(purchased, context)
-                    }
-                    .enablePendingPurchases()
-                    .build()
-            billingClient?.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(billingResult: BillingResult) {
-                    var purchased = false
-                    val purchasesResult = billingClient?.queryPurchases(BillingClient.SkuType.INAPP)
-                    if (purchasesResult?.responseCode == BillingClient.BillingResponseCode.OK) {
-                        purchasesResult.purchasesList?.let {
-                            for (p in it) {
-                                val sku = p.sku
-                                if (sku == PreferencesHelper.PRO_VERSION) {
-                                    purchased = p.isAcknowledged
-                                    break
-                                }
-                            }
-                        }
-                    } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                        /**
-                        GlobalEnvSetting.useHms()
-                        **/
-                        createBillingClient()
-                        return
-                    }
-                    if (purchased) {
-                        payComplete(true)
-                    } else {
-                        querySkuDetails()
-                    }
-                }
+        selectMobileServiceType(SelectMobileServiceType.Case.Store).subscribe({
+            if (it == MobileServiceType.Google)
+                createGoogleBilling()
+            else if (it == MobileServiceType.Huawei)
+                createHuaweiBilling()
+        }, {
+            CrashesHelper.logError(it, "AppAboutFragment.selectMobileServiceType")
+            AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.transaction_set_location)
+                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+        })
+    }
 
-                override fun onBillingServiceDisconnected() {
-//                billingClient.startConnection(this);
+    private fun createGoogleBilling() {
+        billingClient?.endConnection()
+        billingClient = BillingClient.newBuilder(requireContext())
+                .setListener { billingResult: BillingResult, list: List<Purchase>? ->
+                    var purchased = false
+                    if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && list != null) {
+                        for (p in list) {
+                            val sku = p.sku
+                            if (sku == PreferencesHelper.PRO_VERSION) {
+                                purchased = true
+                                break
+                            } else {
+                                Snackbar.make(requireView(), "Purchased $sku product", Snackbar.LENGTH_LONG).show()
+                            }
+                        }
+                    } else if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                        purchased = true
+                    }
+                    setCurrentStatus(purchased, context)
                 }
-            })
-        }
-        **/
+                .enablePendingPurchases()
+                .build()
+        billingClient?.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(billingResult: BillingResult) {
+                var purchased = false
+                val purchasesResult = billingClient?.queryPurchases(BillingClient.SkuType.INAPP)
+                if (purchasesResult?.responseCode == BillingClient.BillingResponseCode.OK) {
+                    purchasesResult.purchasesList?.let {
+                        for (p in it) {
+                            val sku = p.sku
+                            if (sku == PreferencesHelper.PRO_VERSION) {
+                                purchased = p.isAcknowledged
+                                break
+                            }
+                        }
+                    }
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    /**
+                    GlobalEnvSetting.useHms()
+                    createBillingClient()
+                     **/
+                    Snackbar.make(requireView(), "Cannot use Google Play", Snackbar.LENGTH_LONG).show()
+                    return
+                }
+                if (purchased) {
+                    payComplete(true)
+                } else {
+                    querySkuDetails()
+                }
+            }
+
+            override fun onBillingServiceDisconnected() {
+//                billingClient.startConnection(this);
+            }
+        })
+    }
+
+    private fun createHuaweiBilling() {
+        Iap.getIapClient(requireActivity()).isEnvReady
+                .addOnSuccessListener {
+                    val req = OwnedPurchasesReq().apply {
+                        priceType = 1
+                    }
+                    Iap.getIapClient(activity).obtainOwnedPurchases(req)
+                            .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                                InAppPurchaseData(pr.inAppPurchaseDataList.first()).purchaseState
+                                var purchased = false
+                                if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
+                                    val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
+                                    val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
+                                    purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
+                                }
+                                setCurrentStatus(purchased, context)
+                            }
+                            .addOnFailureListener {
+                                payComplete(false)
+                                CrashesHelper.logError(it, "getIapClient.obtainOwnedPurchases")
+                            }
+                }
+                .addOnFailureListener { e ->
+                    Snackbar.make(requireView(), "Cannot access AppGallery", Snackbar.LENGTH_LONG).show()
+                    CrashesHelper.logError(e, "getIapClient.isEnvReady")
+                }
     }
 
     private fun querySkuDetails() {
@@ -213,34 +240,6 @@ class AppAboutFragment : Fragment() {
         }
     }
 
-    private fun launchBilling() {
-        /**
-        if (GlobalEnvSetting.isHms()) {
-            val req = PurchaseIntentReq().apply {
-                productId = PreferencesHelper.PRO_VERSION_HMS
-                priceType = 1
-            }
-            Iap.getIapClient(requireContext()).createPurchaseIntent(req)
-                    .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
-                        if (purchaseIntentResult.status.hasResolution()) {
-                            try {
-                                // 6666 is an int constant defined by the developer.
-                                purchaseIntentResult.status.startResolutionForResult(activity, 6666)
-                            } catch (exp: SendIntentException) {
-                            }
-                        }
-                    }
-        } else {
-            skuDetailsMap[PreferencesHelper.PRO_VERSION]?.let {
-                val billingFlowParams = BillingFlowParams.newBuilder()
-                        .setSkuDetails(it)
-                        .build()
-                billingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
-            }
-        }
-        **/
-    }
-
     private fun payComplete(completed: Boolean) {
         purchase_status?.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
         context?.let {
@@ -252,6 +251,49 @@ class AppAboutFragment : Fragment() {
             )
         }
         if (completed) purchase_status?.setOnClickListener(null) else purchase_status?.setOnClickListener { _ -> launchBilling() }
+    }
+
+    private fun launchBilling() {
+        selectMobileServiceType(SelectMobileServiceType.Case.Store).subscribe({
+            if (it == MobileServiceType.Google)
+                launchGoogleBilling()
+            else if (it == MobileServiceType.Huawei)
+                launchHuaweiBilling()
+        }, {
+            CrashesHelper.logError(it, "AppAboutFragment.selectMobileServiceType")
+            AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.transaction_set_location)
+                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+        })
+    }
+
+    private fun launchGoogleBilling() {
+        skuDetailsMap[PreferencesHelper.PRO_VERSION]?.let {
+            val billingFlowParams = BillingFlowParams.newBuilder()
+                    .setSkuDetails(it)
+                    .build()
+            billingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
+        }
+    }
+
+    private fun launchHuaweiBilling() {
+        val req = PurchaseIntentReq().apply {
+            productId = PreferencesHelper.PRO_VERSION_HMS
+            priceType = 1
+        }
+        Iap.getIapClient(requireContext()).createPurchaseIntent(req)
+                .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
+                    if (purchaseIntentResult.status.hasResolution()) {
+                        try {
+                            // 6666 is an int constant defined by the developer.
+                            purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                        } catch (exp: IntentSender.SendIntentException) {
+                            CrashesHelper.logError(exp, "launchHuaweiBilling.startResolutionForResult")
+                        }
+                    }
+                }
     }
 
     companion object {

@@ -74,13 +74,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
         super.onCreate(savedInstanceState)
 
         forceClosure = false
-        if (activity != null) {
-            (requireActivity().application as App).appComponent.inject(this)
-            if (viewModelFactory is ViewModelFactory) {
-                (viewModelFactory as ViewModelFactory).clear()
-            }
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
+        (requireActivity().application as App).appComponent.inject(this)
+        if (viewModelFactory is ViewModelFactory) {
+            (viewModelFactory as ViewModelFactory).clear()
         }
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getInt(ARG_TRANSACTION_ID, 0)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
@@ -150,7 +148,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         .subscribe({
                             locationObserver = it
                             locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
-                        },{
+                        }, {
                             locationObserver = null
                             CrashesHelper.logError(it, "TransactionFragment.locationRepository.getAvailableObserver")
                             AlertDialog.Builder(requireActivity())
@@ -192,7 +190,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_transaction_location -> if (activity != null) {
-                val dialog = LocationSelectionDialogFragment.newInstance(viewModel?.location?.latitude, viewModel?.location?.longitude, viewModel?.hasNoFixedLocation() ?: true)
+                val dialog = LocationSelectionDialogFragment.newInstance(viewModel?.location?.latitude, viewModel?.location?.longitude, viewModel?.hasNoFixedLocation()
+                        ?: true)
                 dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double -> viewModel?.setManualLocation(lat, lon) }
                 dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
             }

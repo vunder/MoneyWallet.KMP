@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountEditFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountGroupEditFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
+import ru.alexeystarchikov.moneywallet.AppAboutFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetDetailsFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
@@ -141,4 +142,5 @@ public interface AppComponent {
     void inject(CalendarViewFragment fragment);
     void inject(LocationSelectionDialogFragment dialogFragment);
     void inject(MapFragment fragment);
+    void inject(AppAboutFragment fragment);
 }
