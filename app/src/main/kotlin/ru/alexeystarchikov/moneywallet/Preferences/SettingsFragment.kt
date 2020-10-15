@@ -8,13 +8,25 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper.OnPurchaseListener
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import javax.inject.Inject
 
 class SettingsFragment : PreferenceFragmentCompat() {
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
+
     private var billingHelper: BillingHelper? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (requireActivity().application as App).appComponent.inject(this)
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
@@ -61,6 +73,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         return super.onPreferenceTreeClick(preference)
     }
 
+    @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
@@ -69,17 +82,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun createBillingClient() {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
-        billingHelper = BillingHelper(requireActivity())
-                .setOnPurchaseListener(object : OnPurchaseListener {
-                    override fun onPurchase(purchased: Boolean) {
-                        val p = findPreference<Preference>("purchase_pro_version")
-                        if (purchased)
-                            p?.isVisible = false
-                        else
-                            p?.isEnabled = true
-                        billingHelper = null
-                    }
-                })
-        billingHelper?.purchaseProVersion()
+        billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
+            setOnPurchaseListener(object : OnPurchaseListener {
+                override fun onPurchase(purchased: Boolean) {
+                    val p = findPreference<Preference>("purchase_pro_version")
+                    if (purchased)
+                        p?.isVisible = false
+                    else
+                        p?.isEnabled = true
+                    billingHelper = null
+                }
+            })
+            purchaseProVersion()
+        }
     }
 }

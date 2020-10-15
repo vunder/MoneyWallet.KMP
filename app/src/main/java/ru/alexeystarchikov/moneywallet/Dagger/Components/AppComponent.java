@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreferenceDi
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseExcelExportPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment;
+import ru.alexeystarchikov.moneywallet.Preferences.SettingsFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.SharedDataPreferenceFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutEditFragment;
@@ -143,4 +144,5 @@ public interface AppComponent {
     void inject(LocationSelectionDialogFragment dialogFragment);
     void inject(MapFragment fragment);
     void inject(AppAboutFragment fragment);
+    void inject(SettingsFragment fragment);
 }

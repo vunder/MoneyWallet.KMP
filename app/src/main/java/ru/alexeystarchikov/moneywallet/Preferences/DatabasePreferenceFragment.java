@@ -50,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.MainActivity;
 import ru.alexeystarchikov.moneywallet.R;
 import ru.alexeystarchikov.moneywallet.Services.BackupWorker;
 import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker;
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType;
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper;
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
@@ -61,6 +62,8 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
     MoneyWalletDatabase mDatabase;
     @Inject
     OneDriveClientWrapper mWrapper;
+    @Inject
+    SelectMobileServiceType selectMobileServiceType;
 
     private Disposable mBackupDisposable;
     private Disposable mRestoreDisposable;
@@ -180,7 +183,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                     new AlertDialog.Builder(activity)
                             .setTitle(preference.getKey().equals("database_export_csv") ? R.string.prefs_database_export_csv_title : R.string.prefs_database_export_excel_title)
                             .setMessage(preference.getKey().equals("database_export_csv") ? R.string.prefs_database_export_csv_not_available : R.string.prefs_database_export_excel_not_available)
-                            .setPositiveButton(R.string.prefs_purchase, (di, w) -> new BillingHelper(activity)
+                            .setPositiveButton(R.string.prefs_purchase, (di, w) -> new BillingHelper(activity, selectMobileServiceType)
                                     .setOnPurchaseListener(x -> {
                                         if (x)
                                             preference.performClick();
