@@ -9,7 +9,7 @@
 
         <OnSwipe
             app:dragDirection="dragUp"
-            app:touchAnchorId="@id/account_details_transaction_recycler_view"
+            app:touchAnchorId="@id/transaction_recycler_view"
             app:touchAnchorSide="top"/>
 <!--            app:moveWhenScrollAtTop="false"/>-->
 
@@ -20,7 +20,7 @@
 
     <ConstraintSet android:id="@+id/end">
         <Constraint
-            android:id="@id/account_details_toolbar"
+            android:id="@id/toolbar"
             android:layout_height="?attr/actionBarSize"
             android:layout_width="0dp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -28,7 +28,7 @@
         </Constraint>
 
         <Constraint
-            android:id="@id/account_details_image"
+            android:id="@id/image"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginTop="8dp"
@@ -38,7 +38,7 @@
         </Constraint>
 
         <Constraint
-            android:id="@id/account_details_name"
+            android:id="@id/name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
@@ -49,13 +49,13 @@
         </Constraint>
 
         <Constraint
-            android:id="@id/account_details_confirmed_balance_layout"
+            android:id="@id/confirmed_balance_layout"
             app:layout_constraintEnd_toStartOf="parent">
 
         </Constraint>
 
         <Constraint
-            android:id="@id/account_details_memo"
+            android:id="@id/memo"
             app:layout_constraintStart_toEndOf="parent">
 
         </Constraint>
