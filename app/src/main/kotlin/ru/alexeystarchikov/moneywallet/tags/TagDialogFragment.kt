@@ -5,14 +5,11 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import io.reactivex.Maybe
-import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
 
@@ -34,15 +31,15 @@ class TagDialogFragment : DialogFragment() {
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setTitle(if (id > 0) R.string.receiver_edit_receiver else R.string.receiver_new_receiver)
-                .setView(view)
+                .setView(binding.root)
                 .create()
 
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener { v: View? ->
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
 //                raiseReceiver(null)
                 dialogInterface.dismiss()
             }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { v: View? ->
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
 //                val receiver: Receiver = saveReceiver()
 //                if (receiver != null) {
 //                    raiseReceiver(receiver)

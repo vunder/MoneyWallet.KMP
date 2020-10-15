@@ -112,6 +112,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             // Other way - set different action for activityIntent
             // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
             val contentIntent = PendingIntent.getActivity(applicationContext, id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+            @Suppress("DEPRECATION")
             val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_database_check_splits_title))
@@ -163,6 +164,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(applicationContext, transaction.id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+        @Suppress("DEPRECATION")
         val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_database_check_transfer_title))
@@ -207,6 +209,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun notifySuccessCheck() {
+        @Suppress("DEPRECATION")
         val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_database_check_channel_name))

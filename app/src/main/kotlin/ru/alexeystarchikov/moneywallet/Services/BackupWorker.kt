@@ -50,6 +50,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
         }
         //Creating notification
         createNotificationChannel()
+        @Suppress("DEPRECATION")
         builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_backup_title))
