@@ -152,7 +152,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                             locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
                         },{
                             locationObserver = null
-                            CrashesHelper.logError(it, "TransactionFragment.selectMobileServiceType")
+                            CrashesHelper.logError(it, "TransactionFragment.locationRepository.getAvailableObserver")
                             AlertDialog.Builder(requireActivity())
                                     .setTitle(R.string.transaction_set_location)
                                     .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.transaction_set_location)))
