@@ -192,13 +192,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_transaction_location -> if (activity != null) {
-                val dialog: LocationSelectionDialogFragment
-                val location = viewModel!!.location
-                dialog = if (location != null) {
-                    LocationSelectionDialogFragment.newInstance(location.latitude, location.longitude)
-                } else {
-                    LocationSelectionDialogFragment.newInstance()
-                }
+                val dialog = LocationSelectionDialogFragment.newInstance(viewModel?.location?.latitude, viewModel?.location?.longitude, viewModel?.hasNoFixedLocation() ?: true)
                 dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double -> viewModel?.setManualLocation(lat, lon) }
                 dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
             }

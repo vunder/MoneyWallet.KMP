@@ -120,7 +120,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     private TransactionLocation mTransactionLocation;
     private Location mLocation;
-    private Boolean hasFixedLocation = false;// Was location set or not
 
     private boolean mIsScheduledTransaction;
     private boolean mEditAndExecute;
@@ -164,7 +163,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
             if (!isScheduledTransaction) {
                 if (!isDuplicate) {
                     mTransactionLocation = mDatabase.getTransactionDao().getLocation(mTransactionId);
-                    hasFixedLocation = mTransactionLocation != null;
                 }
                 transaction = mDatabase.getTransactionDao().get(mTransactionId);
                 mSplits = mDatabase.getTransactionDao().getSplits(mTransactionId);
@@ -747,7 +745,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void setManualLocation(double latitude, double longitude) {
-        hasFixedLocation = true;
         if (mTransactionLocation == null) {
             mTransactionLocation = new TransactionLocation();
         }
@@ -758,8 +755,8 @@ public class TransactionEditViewModel extends AndroidViewModel {
         raiseChanged();
     }
 
-    public boolean hasFixedLocation() {
-        return hasFixedLocation;
+    public boolean hasNoFixedLocation() {
+        return mTransactionLocation == null;
     }
 
     public Location getLocation() {
@@ -777,7 +774,6 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void removeLocation() {
-        hasFixedLocation = false;
         mTransactionLocation = null;
         hasLocationData.postValue(false);
         raiseChanged();
