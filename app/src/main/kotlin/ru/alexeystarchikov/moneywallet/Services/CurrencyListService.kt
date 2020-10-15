@@ -2,12 +2,12 @@ package ru.alexeystarchikov.moneywallet.Services
 
 import com.google.gson.*
 import com.google.gson.annotations.SerializedName
-import io.reactivex.Single
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.schedulers.Schedulers
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
+import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -155,7 +155,7 @@ class CurrencyListService {
                 .baseUrl(API_BASE_URL)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
-                .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
+                .addCallAdapterFactory(RxJava3CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build()
         service = retrofit.create(CurrencyService::class.java)
         gson = GsonBuilder() //                .setDateFormat(DATE_FORMAT)
@@ -165,7 +165,7 @@ class CurrencyListService {
                 .baseUrl("https://api.exchangeratesapi.io/")
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
-                .addCallAdapterFactory(RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io()))
+                .addCallAdapterFactory(RxJava3CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build()
         freeService = retrofit.create(FreeCurrencyService::class.java)
     }

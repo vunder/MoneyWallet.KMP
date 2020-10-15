@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountEditFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountGroupEditFragment;
 import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment;
+import ru.alexeystarchikov.moneywallet.AppAboutFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetDetailsFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetFragment;
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment;
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.CurrencyListFragment;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.AppModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.DatabaseModule;
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModule;
+import ru.alexeystarchikov.moneywallet.Dagger.Modules.MobileServicesModule;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment;
@@ -28,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFrag
 import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
+import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
@@ -39,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreferenceDi
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseExcelExportPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment;
+import ru.alexeystarchikov.moneywallet.Preferences.SettingsFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.SharedDataPreferenceFragment;
 import ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreferenceDialogFragmentCompat;
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutEditFragment;
@@ -69,8 +73,9 @@ import ru.alexeystarchikov.moneywallet.TransactionFragmentBase;
 import ru.alexeystarchikov.moneywallet.TransactionImagesFragment;
 import ru.alexeystarchikov.moneywallet.TransactionListFragment;
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment;
+import ru.alexeystarchikov.moneywallet.map.MapFragment;
 
-@Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class })
+@Component(modules = { AppModule.class, DatabaseModule.class, InternalInfrastructureModule.class, MobileServicesModule.class})
 @Singleton
 public interface AppComponent {
     void inject(TransactionFragment fragment);
@@ -136,4 +141,8 @@ public interface AppComponent {
     void inject(DatabaseExcelExportPreferenceDialogFragmentCompat fragment);
     void inject(ReportWidgetConfigureActivity activity);
     void inject(CalendarViewFragment fragment);
+    void inject(LocationSelectionDialogFragment dialogFragment);
+    void inject(MapFragment fragment);
+    void inject(AppAboutFragment fragment);
+    void inject(SettingsFragment fragment);
 }

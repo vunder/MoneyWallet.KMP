@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Services
 
 import androidx.preference.PreferenceManager
-import io.reactivex.disposables.Disposable
+import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification

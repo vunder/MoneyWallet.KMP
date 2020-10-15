@@ -783,4 +783,9 @@ App remains current database</string>
         <item>Prosinec</item>
     </array>
 
+    <!--Mobile services-->
+    <string name="no_mobile_services_found">No Mobile Services Found</string>
+    <string name="mobile_services_select_error">Error while initializing mobile services (%s)</string>
+    <string name="mobile_services_store">Store</string>
+
 </resources>
