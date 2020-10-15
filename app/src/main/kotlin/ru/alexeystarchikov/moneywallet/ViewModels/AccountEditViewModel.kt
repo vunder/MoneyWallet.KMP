@@ -48,6 +48,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
     private val descriptionData = MutableLiveData<String?>()
     private val additionalInfoData = MutableLiveData<String?>()
     private val imageData = MutableLiveData<ByteArray?>()
+
     fun init(context: Context?, accountId: Int) {
         this.accountId = accountId
         initialBalance = BigDecimal.ZERO

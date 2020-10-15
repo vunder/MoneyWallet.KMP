@@ -49,7 +49,7 @@ class DebitCardEditFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
             val overdraft = AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
-            overdraftButton.text = viewModel!!.currency.amountToText(overdraft)
+            overdraftButton.text = viewModel?.currency?.amountToText(overdraft)
         })
     }
 
@@ -62,7 +62,7 @@ class DebitCardEditFragment : Fragment() {
     fun overdraftClick() {
         if (activity == null) return
         val overdraft = viewModel!!.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO)
-        val dialog = AmountDialogFragment.newInstance(overdraft, viewModel!!.currency, false)
+        val dialog = AmountDialogFragment.newInstance(overdraft, viewModel!!.currency!!, false)
         dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
             override fun onAmountInput(amount: BigDecimal) {
                 viewModel!!.setAdditionalValue(Account.OVERDRAFT_INFO, amount.abs())
