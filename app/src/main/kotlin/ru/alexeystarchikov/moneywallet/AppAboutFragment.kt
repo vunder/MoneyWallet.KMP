@@ -111,19 +111,21 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun createBillingClient() {
-        selectMobileServiceType(SelectMobileServiceType.Case.Store).subscribe({
-            if (it == MobileServiceType.Google)
-                createGoogleBilling()
-            else if (it == MobileServiceType.Huawei)
-                createHuaweiBilling()
-        }, {
-            CrashesHelper.logError(it, "AppAboutFragment.selectMobileServiceType")
-            AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.transaction_set_location)
-                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-        })
+        selectMobileServiceType(SelectMobileServiceType.Case.Store)
+                .toSingle()
+                .subscribe({
+                    if (it == MobileServiceType.Google)
+                        createGoogleBilling()
+                    else if (it == MobileServiceType.Huawei)
+                        createHuaweiBilling()
+                }, {
+                    CrashesHelper.logError(it, "AppAboutFragment.selectMobileServiceType")
+                    AlertDialog.Builder(requireActivity())
+                            .setTitle(R.string.transaction_set_location)
+                            .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                })
     }
 
     private fun createGoogleBilling() {
