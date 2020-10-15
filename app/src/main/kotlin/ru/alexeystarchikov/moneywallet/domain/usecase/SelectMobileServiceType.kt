@@ -23,7 +23,7 @@ class SelectMobileServiceType @Inject internal constructor(
             envs: Set<MobileServiceEnvironment>
     ): Iterable<MobileServiceEnvironment> = when (case) {
         Case.Push, Case.Map, Case.Location -> envs
-        Case.Security -> envs.filter { !it.isUpdateRequired }
+        Case.Security, Case.Store -> envs.filter { !it.isUpdateRequired }
     }
 
     private fun selectEnvironment(
@@ -36,6 +36,6 @@ class SelectMobileServiceType @Inject internal constructor(
             }
 
     enum class Case {
-        Push, Map, Location, Security
+        Push, Map, Location, Store, Security
     }
 }
