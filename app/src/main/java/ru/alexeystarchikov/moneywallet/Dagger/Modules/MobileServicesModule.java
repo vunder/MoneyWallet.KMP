@@ -25,8 +25,8 @@ public class MobileServicesModule {
     @Singleton
     MobileServicesRepository provideMobileServicesRepository(Application application) {
         Set<MobileServicesAvailabilityDataSource> mobileServices = new HashSet<MobileServicesAvailabilityDataSource>() {{
-            add(new GoogleServicesAvailabilityDataSource(application));
             add(new HuaweiServicesAvailabilityDataSource(application, new EmuiDataSource()));
+            add(new GoogleServicesAvailabilityDataSource(application));
         }};
         return new MobileServicesRepositoryImpl(mobileServices);
     }

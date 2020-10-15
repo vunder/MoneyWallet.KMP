@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.databinding.DialogLocationSelectionBinding
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
-import ru.alexeystarchikov.moneywallet.map.MapFragment
 import javax.inject.Inject
 
 class LocationSelectionDialogFragment : DialogFragment(),
@@ -46,8 +45,8 @@ class LocationSelectionDialogFragment : DialogFragment(),
 
         (requireActivity().application as App).appComponent.inject(this)
 
-        mLatitude = savedInstanceState?.getDouble(MapFragment.ARG_LATITUDE)
-        mLongitude = savedInstanceState?.getDouble(MapFragment.ARG_LONGITUDE)
+        mLatitude = savedInstanceState?.getDouble(ARG_LATITUDE)
+        mLongitude = savedInstanceState?.getDouble(ARG_LONGITUDE)
         mChanged = savedInstanceState?.getBoolean(FIELD_CHANGED, false) ?: false
 
         binding = DialogLocationSelectionBinding.inflate(LayoutInflater.from(context))
@@ -78,13 +77,9 @@ class LocationSelectionDialogFragment : DialogFragment(),
     }
 
     private fun setupDialog(bundle: Bundle?) {
-        if (bundle != null && bundle.containsKey(MapFragment.ARG_LATITUDE) && bundle.containsKey(MapFragment.ARG_LONGITUDE)) {
-            mLatitude = bundle.getDouble(MapFragment.ARG_LATITUDE)
-            mLongitude = bundle.getDouble(MapFragment.ARG_LONGITUDE)
-            mChanged = bundle.containsKey(FIELD_CHANGED) && bundle.getBoolean(FIELD_CHANGED, false)
-        } else {
-            mChanged = false
-        }
+        mLatitude = bundle?.getDouble(ARG_LATITUDE)
+        mLongitude = bundle?.getDouble(ARG_LONGITUDE)
+        mChanged = bundle?.getBoolean(FIELD_CHANGED, false) ?: false
 
         if (binding?.gMap?.visibility == View.VISIBLE) {
             binding?.gMap?.onCreate(bundle)
@@ -107,8 +102,8 @@ class LocationSelectionDialogFragment : DialogFragment(),
 
         if (mLatitude != null && mLongitude != null) {
             val gLatLng = com.google.android.gms.maps.model.LatLng(mLatitude!!, mLongitude!!)
-            map.moveCamera(com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(gLatLng, ZOOM_LEVEL.toFloat()))
-            val alpha = if (arguments?.getBoolean(MapFragment.ARG_TEMP) != false) 0.6f else 1f
+            map.moveCamera(com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(gLatLng, ZOOM_LEVEL))
+            val alpha = if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
             gMarker = map.addMarker(com.google.android.gms.maps.model.MarkerOptions().position(gLatLng).alpha(alpha))
         }
 
@@ -134,8 +129,8 @@ class LocationSelectionDialogFragment : DialogFragment(),
 
         if (mLatitude != null && mLongitude != null) {
             val hLatLng = com.huawei.hms.maps.model.LatLng(mLatitude!!, mLongitude!!)
-            map.moveCamera(com.huawei.hms.maps.CameraUpdateFactory.newLatLngZoom(hLatLng, ZOOM_LEVEL.toFloat()))
-            val alpha = if (arguments?.getBoolean(MapFragment.ARG_TEMP) != false) 0.6f else 1f
+            map.moveCamera(com.huawei.hms.maps.CameraUpdateFactory.newLatLngZoom(hLatLng, ZOOM_LEVEL))
+            val alpha = if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
             hMarker = map.addMarker(com.huawei.hms.maps.model.MarkerOptions().position(hLatLng).alpha(alpha))
         }
 
@@ -181,8 +176,8 @@ class LocationSelectionDialogFragment : DialogFragment(),
         gMapView?.onSaveInstanceState(outState)
         hMapView?.onSaveInstanceState(outState)
         if (mLatitude != null && mLongitude != null) {
-            outState.putDouble(MapFragment.ARG_LATITUDE, mLatitude!!)
-            outState.putDouble(MapFragment.ARG_LONGITUDE, mLongitude!!)
+            outState.putDouble(ARG_LATITUDE, mLatitude!!)
+            outState.putDouble(ARG_LONGITUDE, mLongitude!!)
         }
         outState.putBoolean(FIELD_CHANGED, mChanged)
     }
@@ -200,18 +195,21 @@ class LocationSelectionDialogFragment : DialogFragment(),
     }
 
     companion object {
+        val ARG_LATITUDE = LocationSelectionDialogFragment::class.java.name + ".LATITUDE"
+        val ARG_LONGITUDE = LocationSelectionDialogFragment::class.java.name + ".LONGITUDE"
+        val ARG_TEMP = LocationSelectionDialogFragment::class.java.name + ".TEMP"
         private const val FIELD_CHANGED = "CHANGED"
-        private const val ZOOM_LEVEL = 17
+        private const val ZOOM_LEVEL = 17f
 
         @JvmOverloads
         fun newInstance(latitude: Double? = null, longitude: Double? = null, temp: Boolean = true): LocationSelectionDialogFragment {
             val fragment = LocationSelectionDialogFragment()
             val args = Bundle().apply {
-                putBoolean(MapFragment.ARG_TEMP, temp)
+                putBoolean(ARG_TEMP, temp)
             }
             if (latitude != null && longitude != null) {
-                args.putDouble(MapFragment.ARG_LATITUDE, latitude)
-                args.putDouble(MapFragment.ARG_LONGITUDE, longitude)
+                args.putDouble(ARG_LATITUDE, latitude)
+                args.putDouble(ARG_LONGITUDE, longitude)
             }
             fragment.arguments = args
             return fragment
