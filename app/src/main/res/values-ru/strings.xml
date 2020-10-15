@@ -152,7 +152,7 @@
 	<string name="prefs_security_biometrics_description">Использовать отпечатки пальцев для разблокировки</string>
 	<string name="prefs_security_biometrics_no_associations">Пользователь не указал биометрические данные в настройках устройства</string>
 	<string name="prefs_security_biometrics_prompt_title">Вход по отпечатку пальца</string>
-	<string name="prefs_security_biometrics_prompt_subtitle">Войти в приложеие, используя отпечаток пальца</string>
+	<string name="prefs_security_biometrics_prompt_subtitle">Войти в приложение, используя отпечаток пальца</string>
 	<string name="prefs_security_protect_quick_input">Защитить запуск через ярлыки</string>
 	<string name="prefs_security_password_protection">Защита паролем</string>
 	<string name="prefs_security_lock_in_background">Блокировать в фоне</string>
