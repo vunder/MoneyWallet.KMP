@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.Dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.Tag
 
@@ -10,6 +12,9 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 interface TagDao {
     @Insert
     fun insert(tag: Tag): Long
+
+    @Update
+    fun update(tag: Tag)
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     fun removeTag(transactionId: Int, tag: String)
@@ -22,6 +27,9 @@ interface TagDao {
 
     @Query("SELECT * FROM Tags ORDER BY Name")
     fun all(): List<Tag>
+
+    @Query("SELECT * FROM Tags ORDER BY Name")
+    fun observeAll(): Flow<List<Tag>>
 
     @get:Query("SELECT Name FROM Tags ORDER BY Name")
     val allTags: List<String>

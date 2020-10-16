@@ -90,9 +90,9 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
         }
 
         override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
-            val tempValues = results?.values as? ArrayList<CurrencyModel>
+            val tempValues = results?.values as? ArrayList<*>
             if ((results?.count ?: 0) > 0) {
-                mItems = tempValues!!
+                mItems = tempValues?.map { it as CurrencyModel } ?: emptyList()
                 notifyDataSetChanged()
             } else {
                 clear()

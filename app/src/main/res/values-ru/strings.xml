@@ -559,6 +559,11 @@
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
 	<string name="project_same_subproject_error">Нельзя установить такой же родительский проект</string>
 
+	<string name="tag_new">Новый тэг</string>
+	<string name="tag_edit">Изменить тэг</string>
+	<string name="tag_name">Наименование</string>
+	<string name="tag_name_empty_error">Наименование тэга не можеть быть пустым</string>
+
 	<!-- Loan calculator -->
 	<string name="loan_calculator_title">Кредитный калькулятор</string>
 	<string name="loan_calculator_amount">Сумма кредита</string>
@@ -679,6 +684,7 @@
 	<string name="catalogs_receivers">Получатели</string>
 	<string name="catalogs_categories">Категории</string>
 	<string name="catalogs_projects">Проекты</string>
+	<string name="catalogs_tags">Тэги</string>
 	<string name="receiver_edit">Изменить</string>
 	<string name="receiver_delete">Удалить</string>
 	<string name="receiver_delete_title">Удаление получателя</string>

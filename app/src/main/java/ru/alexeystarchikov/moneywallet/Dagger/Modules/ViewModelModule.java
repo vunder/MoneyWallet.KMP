@@ -150,4 +150,14 @@ public abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.MapViewModel.class)
     abstract ViewModel bindMapViewModel(ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.MapViewModel viewModel);
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.TagsViewModel.class)
+    abstract ViewModel bindTagsViewModel(ru.alexeystarchikov.moneywallet.ViewModels.TagsViewModel viewModel);
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(ru.alexeystarchikov.moneywallet.ViewModels.TagEditViewModel.class)
+    abstract ViewModel bindTagEditViewModel(ru.alexeystarchikov.moneywallet.ViewModels.TagEditViewModel viewModel);
 }

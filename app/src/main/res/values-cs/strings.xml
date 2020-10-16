@@ -558,6 +558,11 @@ App remains current database</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
     <string name="project_same_subproject_error">Cannot set parent project the same as current</string>
 
+    <string name="tag_new">New tag</string>
+    <string name="tag_edit">Edit tag</string>
+    <string name="tag_name">Name</string>
+    <string name="tag_name_empty_error">Tag name cannot be empty</string>
+
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Kalkulátor půjčky</string>
     <string name="loan_calculator_amount">Půjčená částka</string>
@@ -678,6 +683,7 @@ App remains current database</string>
     <string name="catalogs_receivers">Příjemci</string>
     <string name="catalogs_categories">Kategorie</string>
     <string name="catalogs_projects">Projects</string>
+    <string name="catalogs_tags">Tags</string>
     <string name="receiver_edit">Editovat</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>

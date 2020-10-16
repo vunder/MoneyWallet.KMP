@@ -22,15 +22,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
-import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
+import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding;
 import ru.alexeystarchikov.moneywallet.models.Category;
 import ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel;
 
@@ -49,14 +43,9 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @Inject
     ViewModelProvider.Factory viewModelFactory;
-    @BindView(R.id.category_recycler_view)
-    RecyclerView recyclerView;
-    @BindView(R.id.categories_add_category)
-    FloatingActionButton fab;
 
+    private FragmentCatalogsCategoriesBinding binding;
     private CategoriesViewModel viewModel;
-    private Unbinder unbinder;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -72,36 +61,36 @@ public class CategoriesCatalogFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_catalogs_categories, container, false);
+        binding = FragmentCatalogsCategoriesBinding.inflate(inflater, container, false);
 
-        unbinder = ButterKnife.bind(this, view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         CategoriesAdapter adapter = new CategoriesAdapter();
-        recyclerView.setAdapter(adapter);
-        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        binding.recyclerView.setAdapter(adapter);
+        binding.recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE)
-                    fab.show();
+                    binding.addCategory.show();
                 super.onScrollStateChanged(recyclerView, newState);
             }
 
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (dy > 0 || dy < 0 && fab.isShown())
-                    fab.hide();
+                if (dy > 0 || dy < 0 && binding.addCategory.isShown())
+                    binding.addCategory.hide();
             }
         });
 
-        return view;
+        binding.addCategory.setOnClickListener(v -> addCategory());
+
+        return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        CategoriesAdapter adapter = (CategoriesAdapter) recyclerView.getAdapter();
+        CategoriesAdapter adapter = (CategoriesAdapter) binding.recyclerView.getAdapter();
         if (adapter != null) {
             viewModel.categoriesTree().observe(getViewLifecycleOwner(), adapter::setItems);
         }
@@ -109,22 +98,14 @@ public class CategoriesCatalogFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (unbinder != null) {
-            unbinder.unbind();
-        }
         super.onDestroyView();
-    }
-
-    @Override
-    public void onDestroy() {
-        mCompositeDisposable.dispose();
-        super.onDestroy();
+        binding = null;
     }
 
     @Override
     public boolean onContextItemSelected(@NonNull MenuItem item) {
         int position;
-        CategoriesAdapter adapter = (CategoriesAdapter) recyclerView.getAdapter();
+        CategoriesAdapter adapter = (CategoriesAdapter) binding.recyclerView.getAdapter();
         if (adapter != null) {
             try {
                 position = adapter.getPosition();
@@ -132,8 +113,7 @@ public class CategoriesCatalogFragment extends Fragment {
                     Category category = adapter.mCategories.get(position);
                     switch (item.getItemId()) {
                         case R.id.category_item_menu_edit:
-                            mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), category.getId()).subscribe(o -> {
-                            }));
+                            CategoryDialogFragment.edit(getParentFragmentManager(), category.getId()).subscribe();
                             return true;
                         case R.id.category_item_menu_delete:
                             if (getContext() != null) {
@@ -154,9 +134,8 @@ public class CategoriesCatalogFragment extends Fragment {
         return super.onContextItemSelected(item);
     }
 
-    @OnClick(R.id.categories_add_category)
-    void addCategory() {
-        mCompositeDisposable.add(CategoryDialogFragment.edit(getParentFragmentManager(), 0).subscribe());
+    private void addCategory() {
+        CategoryDialogFragment.edit(getParentFragmentManager(), 0).subscribe();
     }
 
     private class CategoryHolder extends RecyclerView.ViewHolder
