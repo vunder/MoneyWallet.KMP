@@ -59,7 +59,7 @@ class CalendarViewFragment : Fragment() {
         binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
-                refreshEvents()
+                Handler().postDelayed({ refreshEvents() }, 150)
             }
         }
         binding.calendarView.setOnForwardPageChangeListener(pageListener)
