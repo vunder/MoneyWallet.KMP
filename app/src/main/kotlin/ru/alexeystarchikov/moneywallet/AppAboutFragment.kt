@@ -288,6 +288,8 @@ class AppAboutFragment : Fragment() {
                     .setSkuDetails(it)
                     .build()
             billingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
+        } ?: run {
+            createGoogleBilling()
         }
     }
 
