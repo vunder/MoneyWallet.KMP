@@ -278,6 +278,8 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>
     <string name="prefs_purchase_unlock_title">Tato možnost není dostupná ve free verzi</string>
+    <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
+    <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Motiv aplikace</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
     <string name="prefs_app_language">Language</string>

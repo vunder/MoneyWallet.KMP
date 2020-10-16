@@ -281,6 +281,8 @@
 	<string name="prefs_purchase_description">Разблокировать все функции</string>
 	<string name="prefs_purchase_unlock_shared_data">Вы можете приобрести полную версию программы, чтобы разблокировать обмен данными</string>
 	<string name="prefs_purchase_unlock_title">Эта функция недоступна в бесплатной версии</string>
+	<string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
+	<string name="prefs_purchase_google_sign_in">Войти</string>
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
     <string name="prefs_app_language">Язык</string>
