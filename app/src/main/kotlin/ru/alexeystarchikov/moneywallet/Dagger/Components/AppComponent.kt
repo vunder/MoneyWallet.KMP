@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.Services.SharedDataService
 import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.map.MapFragment
+import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
 import javax.inject.Singleton
 
@@ -98,4 +99,5 @@ interface AppComponent {
     fun inject(fragment: AppAboutFragment?)
     fun inject(fragment: SettingsFragment?)
     fun inject(fragment: TagsCatalogFragment?)
+    fun inject(fragment: TagDialogFragment?)
 }

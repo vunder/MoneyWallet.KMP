@@ -7,17 +7,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.ViewModelProvider
 import io.reactivex.Maybe
+import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.ViewModels.TagEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
+import javax.inject.Inject
 
 class TagDialogFragment : DialogFragment() {
+    @Inject
+    lateinit var viewModelFactory: ViewModelProvider.Factory
+
     private var tagListener: ((Tag?) -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        (activity?.application as App).appComponent.inject(this)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -26,25 +36,32 @@ class TagDialogFragment : DialogFragment() {
         val id = arguments?.getInt(ARG_TAG_ID, 0) ?: 0
 
         val dialog: AlertDialog = AlertDialog.Builder(context)
-                .setCancelable(false)
-//                .setOnCancelListener { dialogInterface: DialogInterface? -> raiseReceiver(null) }
-                .setPositiveButton(R.string.dialog_save, null)
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setTitle(if (id > 0) R.string.receiver_edit_receiver else R.string.receiver_new_receiver)
-                .setView(binding.root)
-                .create()
+            .setCancelable(false)
+            .setPositiveButton(R.string.dialog_save, null)
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .setTitle(if (id > 0) R.string.tag_edit else R.string.tag_new)
+            .setView(binding.root)
+            .create()
+
+        val viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[TagEditViewModel::class.java].apply {
+            edit(id)
+            tagData.observe(requireActivity()) {
+                binding.name.setText(it?.name)
+            }
+        }
+
+        RxTextView.textChanges(binding.name).doOnNext { viewModel.setTagName(it) }.subscribe()
 
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
+            viewModel.canSave.observe(requireActivity()) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = it
+            }
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
-//                raiseReceiver(null)
                 dialogInterface.dismiss()
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-//                val receiver: Receiver = saveReceiver()
-//                if (receiver != null) {
-//                    raiseReceiver(receiver)
-//                    dialogInterface.dismiss()
-//                }
+                if (viewModel.save())
+                    dialogInterface.dismiss()
             }
         }
         dialog.setCanceledOnTouchOutside(false)

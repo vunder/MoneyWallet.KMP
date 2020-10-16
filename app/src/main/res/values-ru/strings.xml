@@ -559,8 +559,8 @@
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
 	<string name="project_same_subproject_error">Нельзя установить такой же родительский проект</string>
 
-	<string name="tag_new_receiver">Новый тэг</string>
-	<string name="tag_edit_receiver">Изменить тэг</string>
+	<string name="tag_new">Новый тэг</string>
+	<string name="tag_edit">Изменить тэг</string>
 	<string name="tag_name">Наименование</string>
 	<string name="tag_name_empty_error">Наименование тэга не можеть быть пустым</string>
 
