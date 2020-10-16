@@ -30,8 +30,8 @@ class SelectMobileServiceType @Inject internal constructor(
             envs: Iterable<MobileServiceEnvironment>
     ): Maybe<MobileServiceEnvironment> = Maybe
             .fromCallable {
-                // emuiApiLevel >= 21 - EMUI >= 0, need for Push only
-                envs.firstOrNull { it is HuaweiMobileServices && (it.emuiApiLevel != null /**&& it.emuiApiLevel >= 21**/) }
+                // emuiApiLevel >= 21 - EMUI >= 10
+                envs.firstOrNull { it is HuaweiMobileServices && (it.emuiApiLevel != null && it.emuiApiLevel >= 21) }
                         ?: envs.firstOrNull { it is GoogleMobileServices }
                         ?: envs.firstOrNull { it is HuaweiMobileServices }
             }
