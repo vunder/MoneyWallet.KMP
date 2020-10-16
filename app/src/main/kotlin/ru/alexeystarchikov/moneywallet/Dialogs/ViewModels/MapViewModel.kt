@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import javax.inject.Inject
 
-class MapViewModel @Inject internal constructor(private val selectMobileServiceType: SelectMobileServiceType) : ViewModel() {
+class MapViewModel @Inject internal constructor(selectMobileServiceType: SelectMobileServiceType) : ViewModel() {
     private val _mobileServiceType = MutableLiveData<Result<MobileServiceType>>()
 
     val mobileServiceType: LiveData<Result<MobileServiceType>> = _mobileServiceType
