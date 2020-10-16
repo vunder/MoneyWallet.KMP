@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
@@ -166,11 +167,20 @@ class AppAboutFragment : Fragment() {
                         }
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    Snackbar.make(requireView(), R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.prefs_purchase_google_sign_in) {
+                                val appPackageName: String = requireContext().packageName // getPackageName() from Context or Activity object
+                                try {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
+                                } catch (anfe: ActivityNotFoundException) {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")))
+                                }
+                            }
+                            .show()
                     /**
                     GlobalEnvSetting.useHms()
                     createBillingClient()
                      **/
-                    Snackbar.make(requireView(), "Cannot use Google Play", Snackbar.LENGTH_LONG).show()
                     return
                 }
                 if (purchased) {
@@ -278,6 +288,8 @@ class AppAboutFragment : Fragment() {
                     .setSkuDetails(it)
                     .build()
             billingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
+        } ?: run {
+            createGoogleBilling()
         }
     }
 

@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.IntentSender
+import android.net.Uri
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -15,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.util.*
+
 
 class BillingHelper(
         private val activity: Activity,
@@ -41,7 +44,7 @@ class BillingHelper(
                         createGoogleBilling()
                     else if (it == MobileServiceType.Huawei)
                         createHuaweiBilling()
-                },{
+                }, {
                     CrashesHelper.logError(it, "BillingHelper.selectMobileServiceType")
                     AlertDialog.Builder(activity)
                             .setTitle(R.string.transaction_set_location)
@@ -125,19 +128,28 @@ class BillingHelper(
                         querySkuDetails()
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, "Cannot use Google Play", Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.prefs_purchase_google_sign_in) {
+                                val appPackageName: String = activity.packageName // getPackageName() from Context or Activity object
+                                try {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
+                                } catch (anfe: ActivityNotFoundException) {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")))
+                                }
+                            }
+                            .show()
+                    raiseListener(false)
                     destroyGoogleBillingClient()
                     /**
                     GlobalEnvSetting.useHms()
                     purchaseProVersion()
-                    **/
+                     **/
                 } else {
-                    error("purchase error " + billingResult.debugMessage)
+                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                 }
             }
 
             override fun onBillingServiceDisconnected() {
-                Toast.makeText(activity, "billing disconnected", Toast.LENGTH_SHORT).show()
                 destroyGoogleBillingClient()
             }
         })
@@ -226,7 +238,7 @@ class BillingHelper(
     }
 
     private fun error(message: String) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+        Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, message, Snackbar.LENGTH_LONG).show()
         raiseListener(false)
         destroyGoogleBillingClient()
     }

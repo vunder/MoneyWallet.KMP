@@ -8,21 +8,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.ViewModelProvider
-import ru.alexeystarchikov.moneywallet.Dagger.App
-import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.MapViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.databinding.DialogLocationSelectionBinding
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
-import javax.inject.Inject
+import ru.alexeystarchikov.moneywallet.helpers.visible
 
 class LocationSelectionDialogFragment : DialogFragment(),
         com.google.android.gms.maps.OnMapReadyCallback,
         com.huawei.hms.maps.OnMapReadyCallback {
-    @Inject
-    lateinit var viewModelFactory: ViewModelFactory
-
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? = null
 
     private var binding: DialogLocationSelectionBinding? = null
@@ -43,23 +36,31 @@ class LocationSelectionDialogFragment : DialogFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
-
         mLatitude = savedInstanceState?.getDouble(ARG_LATITUDE)
         mLongitude = savedInstanceState?.getDouble(ARG_LONGITUDE)
         mChanged = savedInstanceState?.getBoolean(FIELD_CHANGED, false) ?: false
 
         binding = DialogLocationSelectionBinding.inflate(LayoutInflater.from(context))
-        ViewModelProvider(this, viewModelFactory)[MapViewModel::class.java].apply {
-            mobileServiceType.observe(this@LocationSelectionDialogFragment, { result ->
-                when (result.getOrNull()) {
-                    MobileServiceType.Google -> binding?.gMap?.visibility = View.VISIBLE
-                    MobileServiceType.Huawei -> binding?.hMap?.visibility = View.VISIBLE
-                    else -> binding?.noServices?.visibility = View.VISIBLE
-                }
-                setupDialog(savedInstanceState ?: arguments)
-            })
+        gMapView = null
+        hMapView = null
+        when ((savedInstanceState ?: arguments)?.getInt(ARG_SERVICE)) {
+            MobileServiceType.Google.ordinal -> {
+                binding?.gMap?.visibility = View.VISIBLE
+                gMapView = binding?.gMap
+            }
+            MobileServiceType.Huawei.ordinal -> {
+                binding?.hMap?.visibility = View.VISIBLE
+                hMapView = binding?.hMap
+            }
+            else -> binding?.noServices?.visibility = View.VISIBLE
         }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+
+        setupDialog(savedInstanceState ?: arguments)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -81,13 +82,11 @@ class LocationSelectionDialogFragment : DialogFragment(),
         mLongitude = bundle?.getDouble(ARG_LONGITUDE)
         mChanged = bundle?.getBoolean(FIELD_CHANGED, false) ?: false
 
-        if (binding?.gMap?.visibility == View.VISIBLE) {
+        if (binding?.gMap?.visible() == true) {
             binding?.gMap?.onCreate(bundle)
-            binding?.gMap?.onResume()
             binding?.gMap?.getMapAsync(this)
-        } else if (binding?.hMap?.visibility == View.VISIBLE) {
+        } else if (binding?.hMap?.visible() == true) {
             binding?.hMap?.onCreate(bundle?.getBundle("MapViewBundleKey"))
-            binding?.hMap?.onResume()
             binding?.hMap?.getMapAsync(this)
         }
     }
@@ -108,15 +107,15 @@ class LocationSelectionDialogFragment : DialogFragment(),
         }
 
         map.setOnMapClickListener {
-                if (gMarker == null) {
-                    gMarker = gMap?.addMarker(com.google.android.gms.maps.model.MarkerOptions().position(it))
-                } else {
-                    gMarker?.position = it
-                    gMarker?.alpha = 1f
-                }
-                mChanged = true
-                mLatitude = it.latitude
-                mLongitude = it.longitude
+            if (gMarker == null) {
+                gMarker = gMap?.addMarker(com.google.android.gms.maps.model.MarkerOptions().position(it))
+            } else {
+                gMarker?.position = it
+                gMarker?.alpha = 1f
+            }
+            mChanged = true
+            mLatitude = it.latitude
+            mLongitude = it.longitude
         }
     }
 
@@ -195,6 +194,7 @@ class LocationSelectionDialogFragment : DialogFragment(),
     }
 
     companion object {
+        val ARG_SERVICE = LocationSelectionDialogFragment::class.java.name + ".SERVICE"
         val ARG_LATITUDE = LocationSelectionDialogFragment::class.java.name + ".LATITUDE"
         val ARG_LONGITUDE = LocationSelectionDialogFragment::class.java.name + ".LONGITUDE"
         val ARG_TEMP = LocationSelectionDialogFragment::class.java.name + ".TEMP"
@@ -202,16 +202,17 @@ class LocationSelectionDialogFragment : DialogFragment(),
         private const val ZOOM_LEVEL = 17f
 
         @JvmOverloads
-        fun newInstance(latitude: Double? = null, longitude: Double? = null, temp: Boolean = true): LocationSelectionDialogFragment {
+        fun newInstance(serviceType: MobileServiceType?, latitude: Double? = null, longitude: Double? = null, temp: Boolean = true): LocationSelectionDialogFragment {
             val fragment = LocationSelectionDialogFragment()
-            val args = Bundle().apply {
+            fragment.arguments = Bundle().apply {
                 putBoolean(ARG_TEMP, temp)
+                if (serviceType != null)
+                    putInt(ARG_SERVICE, serviceType.ordinal)
+                if (latitude != null && longitude != null) {
+                    putDouble(ARG_LATITUDE, latitude)
+                    putDouble(ARG_LONGITUDE, longitude)
+                }
             }
-            if (latitude != null && longitude != null) {
-                args.putDouble(ARG_LATITUDE, latitude)
-                args.putDouble(ARG_LONGITUDE, longitude)
-            }
-            fragment.arguments = args
             return fragment
         }
     }
