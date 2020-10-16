@@ -124,9 +124,10 @@ class BillingHelper(
                     } else {
                         querySkuDetails()
                     }
-                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE) {
                     Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, "Cannot use Google Play", Snackbar.LENGTH_LONG).show()
                     destroyGoogleBillingClient()
+                    raiseListener(false)
                     /**
                     GlobalEnvSetting.useHms()
                     purchaseProVersion()
