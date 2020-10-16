@@ -217,7 +217,7 @@ dependencies {
 
     //HMS
     implementation  'com.huawei.hms:location:5.0.0.300'
-    implementation 'com.huawei.hms:maps:5.0.1.300'
+    implementation 'com.huawei.hms:maps:5.0.2.300'
     implementation 'com.huawei.hms:iap:4.0.4.301'
     //Google
     implementation 'com.google.android.gms:play-services-base:17.4.0'
