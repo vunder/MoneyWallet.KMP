@@ -57,8 +57,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = dates[0]!!
-        var sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault())
-        sdf = when (frequency) {
+        val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat("d MMMM", Locale.getDefault())
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
             ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())

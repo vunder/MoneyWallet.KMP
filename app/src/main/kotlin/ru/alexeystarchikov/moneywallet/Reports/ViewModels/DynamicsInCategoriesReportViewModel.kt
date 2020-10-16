@@ -66,8 +66,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         applyProjectsFilter(splitConditions, "Split.ProjectProjectID")
         applyConfirmationFilter(splitConditions)
         val items: MutableList<ChartItem> = ArrayList()
-        var sdf = SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault())
-        sdf = when (frequency) {
+        val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> //                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
                 DateFormat.getDateInstance(DateFormat.SHORT)
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
