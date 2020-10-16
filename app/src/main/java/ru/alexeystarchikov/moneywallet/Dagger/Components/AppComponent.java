@@ -30,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFrag
 import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
-import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment;
@@ -141,7 +140,6 @@ public interface AppComponent {
     void inject(DatabaseExcelExportPreferenceDialogFragmentCompat fragment);
     void inject(ReportWidgetConfigureActivity activity);
     void inject(CalendarViewFragment fragment);
-    void inject(LocationSelectionDialogFragment dialogFragment);
     void inject(MapFragment fragment);
     void inject(AppAboutFragment fragment);
     void inject(SettingsFragment fragment);

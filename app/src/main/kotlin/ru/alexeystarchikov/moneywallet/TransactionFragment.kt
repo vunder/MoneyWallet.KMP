@@ -16,11 +16,6 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import androidx.viewpager2.widget.ViewPager2
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.OnClick
-import butterknife.Unbinder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
@@ -37,7 +32,9 @@ import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.math.BigDecimal
 import java.util.*
@@ -53,12 +50,14 @@ class TransactionFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var locationRepository: LocationRepository
 
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
+
     private var locationObserver: LocationObserver? = null
     private var optionsMenu: Menu? = null
     private var hasChanged = false
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
-    private var unbinder: Unbinder? = null
     private lateinit var scanObserver: ScannerHelper.ScanQRCodeLifecycleObserver
     private val locationPermissionObserver = registerForActivityResult(ActivityResultContracts.RequestPermission())
     { allow ->
@@ -69,6 +68,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
         }
     }
+    private var binding: FragmentTransactionBinding? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,6 +102,36 @@ class TransactionFragment : Fragment(), OnBackPressed {
         lifecycle.addObserver(scanObserver)
     }
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        setHasOptionsMenu(true)
+        binding = FragmentTransactionBinding.inflate(inflater, container, false)
+        binding?.viewpager?.adapter = object : FragmentStateAdapter(requireActivity()) {
+            override fun createFragment(position: Int): Fragment {
+                when (position) {
+                    0 -> return TransactionTransactionFragment.newInstance()
+                    1 -> return TransactionSplitsFragment.newInstance()
+                    2 -> return TransactionRecurringFragment.newInstance()
+                }
+                return TransactionTransactionFragment.newInstance()
+            }
+
+            override fun getItemCount(): Int {
+                return if (viewModel!!.isScheduledMode) 3 else 2
+            }
+        }
+        TabLayoutMediator(binding!!.tabs, binding!!.viewpager) { tab: TabLayout.Tab, position: Int ->
+            when (position) {
+                0 -> tab.setText(R.string.transaction_text)
+                1 -> tab.setText(R.string.splits_text)
+                2 -> tab.setText(R.string.recurring_text)
+            }
+        }.attach()
+
+        binding?.transactionEditSave?.setOnClickListener { saveTransactionClick() }
+
+        return binding?.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (savedInstanceState == null && activity?.intent?.dataString == "SCAN_QR_CODE") {
@@ -122,7 +152,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        unbinder?.unbind()
         locationPermissionObserver.unregister()
 
         super.onDestroyView()
@@ -190,10 +219,21 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_transaction_location -> if (activity != null) {
-                val dialog = LocationSelectionDialogFragment.newInstance(viewModel?.location?.latitude, viewModel?.location?.longitude, viewModel?.hasNoFixedLocation()
-                        ?: true)
-                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double -> viewModel?.setManualLocation(lat, lon) }
-                dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
+                selectMobileServiceType(SelectMobileServiceType.Case.Map)
+                        .toSingle()
+                        .subscribe({
+                            val dialog = LocationSelectionDialogFragment.newInstance(
+                                    it,
+                                    viewModel?.location?.latitude,
+                                    viewModel?.location?.longitude,
+                                    viewModel?.hasNoFixedLocation() ?: true
+                            )
+                            dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double -> viewModel?.setManualLocation(lat, lon) }
+                            dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
+                        }, {
+                            val dialog = LocationSelectionDialogFragment.newInstance(null)
+                            dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
+                        })
             }
             R.id.menu_transaction_remove_location -> if (activity != null) {
                 AlertDialog.Builder(requireActivity())
@@ -233,43 +273,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         return true
     }
 
-    @BindView(R.id.tabs)
-    lateinit var tabLayout: TabLayout
-
-    @BindView(R.id.viewpager)
-    lateinit var mViewPager: ViewPager2
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        setHasOptionsMenu(true)
-        val view = inflater.inflate(R.layout.fragment_transaction, container, false)
-        unbinder = ButterKnife.bind(this, view)
-        if (activity != null) {
-            mViewPager.adapter = object : FragmentStateAdapter(requireActivity()) {
-                override fun createFragment(position: Int): Fragment {
-                    when (position) {
-                        0 -> return TransactionTransactionFragment.newInstance()
-                        1 -> return TransactionSplitsFragment.newInstance()
-                        2 -> return TransactionRecurringFragment.newInstance()
-                    }
-                    return TransactionTransactionFragment.newInstance()
-                }
-
-                override fun getItemCount(): Int {
-                    return if (viewModel!!.isScheduledMode) 3 else 2
-                }
-            }
-            TabLayoutMediator(tabLayout, mViewPager) { tab: TabLayout.Tab, position: Int ->
-                when (position) {
-                    0 -> tab.setText(R.string.transaction_text)
-                    1 -> tab.setText(R.string.splits_text)
-                    2 -> tab.setText(R.string.recurring_text)
-                }
-            }.attach()
-        }
-        return view
-    }
-
-    @OnClick(R.id.transaction_edit_save)
-    fun saveTransactionClick() {
+    private fun saveTransactionClick() {
         if (activity == null) return
         viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess {
             activity?.setResult(Activity.RESULT_OK, Intent().apply { putExtra("Changed", hasChanged) })
