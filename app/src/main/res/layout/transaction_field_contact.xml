@@ -10,7 +10,7 @@
     android:tag="ContactEdit">
 
     <androidx.appcompat.widget.AppCompatAutoCompleteTextView
-        android:id="@+id/transaction_edit_contact"
+        android:id="@+id/contact"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:completionThreshold="1"

@@ -10,7 +10,7 @@
     android:tag="ReceiverSelect">
 
     <TextView
-        android:id="@+id/transaction_edit_receiver_header"
+        android:id="@+id/receiver_header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
@@ -20,24 +20,24 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
-        android:id="@+id/transaction_edit_receiver"
+        android:id="@+id/receiver"
         android:layout_width="0dp"
         android:layout_height="48dp"
         android:text="@string/EmptyText"
         android:textAlignment="textStart"
-        app:layout_constraintEnd_toStartOf="@id/transaction_edit_receiver_clear"
+        app:layout_constraintEnd_toStartOf="@id/receiver_clear"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header" />
+        app:layout_constraintTop_toBottomOf="@+id/receiver_header" />
 
     <ImageButton
-        android:id="@+id/transaction_edit_receiver_clear"
+        android:id="@+id/receiver_clear"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:contentDescription="@string/clear_receiver"
-        app:layout_constraintBottom_toBottomOf="@id/transaction_edit_receiver"
+        app:layout_constraintBottom_toBottomOf="@id/receiver"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/transaction_edit_receiver"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_receiver_header"
+        app:layout_constraintStart_toEndOf="@id/receiver"
+        app:layout_constraintTop_toBottomOf="@+id/receiver_header"
         app:srcCompat="@drawable/ic_clear_black_24dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

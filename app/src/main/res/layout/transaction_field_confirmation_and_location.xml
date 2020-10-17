@@ -9,7 +9,7 @@
     android:tag="ConfirmationAndLocation">
 
     <CheckBox
-        android:id="@+id/transaction_edit_confirmation"
+        android:id="@+id/confirmation"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/IsConfirmedText"
@@ -17,7 +17,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/transaction_edit_use_location"
+        android:id="@+id/use_location"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:checked="true"

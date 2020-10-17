@@ -61,7 +61,7 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
     CheckBox allAccountsCheckBox;
     @BindView(R.id.account_include)
     View accountIncludeView;
-    @BindView(R.id.transaction_edit_account)
+    @BindView(R.id.account)
     Button accountButton;
     @BindView(R.id.start_date)
     TextView startDateTextView;
@@ -190,7 +190,7 @@ public class DatabaseExcelExportPreferenceDialogFragmentCompat extends Preferenc
         accountIncludeView.setVisibility(allAccounts ? View.GONE : View.VISIBLE);
     }
 
-    @OnClick(R.id.transaction_edit_account)
+    @OnClick(R.id.account)
     void accountClick() {
         AccountSelectionDialogFragment.select(getParentFragmentManager(), account)
                 .doOnSuccess(x -> {
