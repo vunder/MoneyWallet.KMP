@@ -53,7 +53,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     lateinit var mWrapper: OneDriveClientWrapper
 
     @Inject
-    var selectMobileServiceType: SelectMobileServiceType? = null
+    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     private var mBackupDisposable: Disposable? = null
     private var mRestoreDisposable: Disposable? = null
