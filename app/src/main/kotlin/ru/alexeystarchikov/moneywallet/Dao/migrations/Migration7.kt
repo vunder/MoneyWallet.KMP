@@ -15,7 +15,7 @@ object Migration7 {
                     "Split", "Tags", "TagTransaction", "Transaction", "TransactionImage",
                     "TransactionLocation"
             )
-                    .filter { tableName -> !database.hasColumn(tableName, "UserId") }
+                    .filter { tableName -> database.hasNotColumn(tableName, "UserId") }
                     .forEach { tableName -> database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT") }
 
             database.updateDb(2, 24, 7)

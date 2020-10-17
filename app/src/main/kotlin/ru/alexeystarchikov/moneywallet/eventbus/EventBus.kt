@@ -16,7 +16,7 @@
 
 package ru.alexeystarchikov.moneywallet.eventbus
 
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Observable
 
 interface EventBus {
     fun <E : BusEvent> publish(queue: Queue<E>, e: E)

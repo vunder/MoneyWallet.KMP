@@ -10,7 +10,7 @@
     android:tag="NumberEdit">
 
     <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/transaction_edit_number"
+        android:id="@+id/number"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:drawableEnd="@drawable/ic_sync_black_24dp"

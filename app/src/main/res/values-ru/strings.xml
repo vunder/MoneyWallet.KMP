@@ -152,7 +152,7 @@
 	<string name="prefs_security_biometrics_description">Использовать отпечатки пальцев для разблокировки</string>
 	<string name="prefs_security_biometrics_no_associations">Пользователь не указал биометрические данные в настройках устройства</string>
 	<string name="prefs_security_biometrics_prompt_title">Вход по отпечатку пальца</string>
-	<string name="prefs_security_biometrics_prompt_subtitle">Войти в приложеие, используя отпечаток пальца</string>
+	<string name="prefs_security_biometrics_prompt_subtitle">Войти в приложение, используя отпечаток пальца</string>
 	<string name="prefs_security_protect_quick_input">Защитить запуск через ярлыки</string>
 	<string name="prefs_security_password_protection">Защита паролем</string>
 	<string name="prefs_security_lock_in_background">Блокировать в фоне</string>
@@ -281,6 +281,8 @@
 	<string name="prefs_purchase_description">Разблокировать все функции</string>
 	<string name="prefs_purchase_unlock_shared_data">Вы можете приобрести полную версию программы, чтобы разблокировать обмен данными</string>
 	<string name="prefs_purchase_unlock_title">Эта функция недоступна в бесплатной версии</string>
+	<string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
+	<string name="prefs_purchase_google_sign_in">Войти</string>
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
     <string name="prefs_app_language">Язык</string>
@@ -557,6 +559,11 @@
     <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
 	<string name="project_same_subproject_error">Нельзя установить такой же родительский проект</string>
 
+	<string name="tag_new">Новый тэг</string>
+	<string name="tag_edit">Изменить тэг</string>
+	<string name="tag_name">Наименование</string>
+	<string name="tag_name_empty_error">Наименование тэга не можеть быть пустым</string>
+
 	<!-- Loan calculator -->
 	<string name="loan_calculator_title">Кредитный калькулятор</string>
 	<string name="loan_calculator_amount">Сумма кредита</string>
@@ -677,6 +684,7 @@
 	<string name="catalogs_receivers">Получатели</string>
 	<string name="catalogs_categories">Категории</string>
 	<string name="catalogs_projects">Проекты</string>
+	<string name="catalogs_tags">Тэги</string>
 	<string name="receiver_edit">Изменить</string>
 	<string name="receiver_delete">Удалить</string>
 	<string name="receiver_delete_title">Удаление получателя</string>
@@ -783,5 +791,10 @@
 		<item>Ноябрь</item>
 		<item>Декабрь</item>
 	</array>
+
+	<!--Mobile services-->
+	<string name="no_mobile_services_found">Мобильные Сервисы не найдены</string>
+	<string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%s)</string>
+	<string name="mobile_services_store">Store</string>
 
 </resources>

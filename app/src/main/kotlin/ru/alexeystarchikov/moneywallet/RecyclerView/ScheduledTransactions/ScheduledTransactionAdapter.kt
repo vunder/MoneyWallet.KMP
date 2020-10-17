@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
 import android.content.Context
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
@@ -206,7 +205,7 @@ class ScheduledTransactionAdapter(context: Context, database: MoneyWalletDatabas
             2 -> ScheduledTransferHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener)
             else -> ScheduledTransactionHolder(layoutInflater, parent, showHeaders, dateFormat, clickListener)
         }
-        viewHolder.itemView.setOnLongClickListener { v: View? ->
+        viewHolder.itemView.setOnLongClickListener {
             position = viewHolder.bindingAdapterPosition
             false
         }

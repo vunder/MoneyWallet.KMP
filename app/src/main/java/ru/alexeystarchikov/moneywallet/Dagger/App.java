@@ -22,7 +22,7 @@ import com.microsoft.appcenter.crashes.model.ErrorReport;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
-import io.reactivex.plugins.RxJavaPlugins;
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent;
 import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent;
@@ -50,8 +50,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onCreate() {
         super.onCreate();
 
+        // AppCenter
         Crashes.setListener(getCrashesListener());
         AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics.class, Crashes.class);
+        // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this);
 
         mAppComponent = DaggerAppComponent.builder()

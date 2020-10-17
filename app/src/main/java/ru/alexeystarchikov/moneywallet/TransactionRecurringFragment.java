@@ -28,7 +28,7 @@ import butterknife.OnCheckedChanged;
 import butterknife.OnItemSelected;
 import butterknife.Unbinder;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
-import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.models.ScheduleType;
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
 

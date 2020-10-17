@@ -57,7 +57,7 @@ fun SupportSQLiteDatabase.getSequences(): List<Sequence> {
 
 fun SupportSQLiteDatabase.getSqlInfo(): List<SqlInfo> {
     val result = ArrayList<SqlInfo>()
-    this.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type='trigger' OR type='index'").use { cursor ->
+    this.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND (type='trigger' OR type='index')").use { cursor ->
         while (cursor.moveToNext()) {
             val s = SqlInfo(
                     type = cursor.getString(0),
@@ -71,14 +71,14 @@ fun SupportSQLiteDatabase.getSqlInfo(): List<SqlInfo> {
     return result
 }
 
-fun SupportSQLiteDatabase.hasColumn(tableName: String, columnName: String): Boolean {
+fun SupportSQLiteDatabase.hasNotColumn(tableName: String, columnName: String): Boolean {
     var hasColumn = false
     this.query("pragma table_info(`${tableName}`)").use { cursor ->
         val index = cursor.getColumnIndex("name")
-        while (cursor.moveToNext())
+        while (!hasColumn && cursor.moveToNext())
             hasColumn = hasColumn || cursor.getString(index) == columnName
     }
-    return hasColumn
+    return !hasColumn
 }
 
 class Sequence(

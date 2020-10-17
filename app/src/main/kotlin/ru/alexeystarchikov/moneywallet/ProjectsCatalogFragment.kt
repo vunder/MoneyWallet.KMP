@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment
 import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel
@@ -118,7 +118,7 @@ class ProjectsCatalogFragment : Fragment() {
             }
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View, contextMenuInfo: ContextMenuInfo) {
+        override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?, contextMenuInfo: ContextMenuInfo?) {
             if (activity != null) {
                 val inflater = activity!!.menuInflater
                 inflater.inflate(R.menu.context_menu_project_item, contextMenu)

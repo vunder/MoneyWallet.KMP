@@ -9,15 +9,12 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Point
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.*
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
-import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.lifecycle.Observer
@@ -30,15 +27,11 @@ import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.OnClick
-import butterknife.Unbinder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.CompositeDisposable
-import io.reactivex.schedulers.Schedulers
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
@@ -53,10 +46,12 @@ import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView
 import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
@@ -77,17 +72,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var eventBus: EventBus
 
-    @BindView(R.id.account_details_transaction_recycler_view)
-    lateinit var recyclerView: RecyclerView
-
-    @BindView(R.id.account_details_toolbar)
-    lateinit var toolbar: Toolbar
-
-    @BindView(R.id.account_details_new_transaction)
-    lateinit var fab: FloatingActionButton
-
-    @BindView(R.id.account_details_no_transactions)
-    lateinit var noTransactionTextView: TextView
+    private var binding: FragmentAccountDetailsBinding? = null
     private var snackbar: Snackbar? = null
     private var adapter: TransactionAdapter? = null
     private var mAccount: Account? = null
@@ -137,37 +122,18 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         mLastFilterState = ""
     }
 
-    private var mUnbinder: Unbinder? = null
-
-    @BindView(R.id.account_details_name)
-    lateinit var accountNameTextView: TextView
-
-    @BindView(R.id.account_details_balance)
-    lateinit var balanceTextView: TextView
-
-    @BindView(R.id.account_details_confirmed_balance_layout)
-    lateinit var confirmedBalanceLayout: LinearLayout
-
-    @BindView(R.id.account_confirmed_balance)
-    lateinit var confirmedBalanceTextView: TextView
-
-    @BindView(R.id.account_details_memo)
-    lateinit var memoTextView: TextView
-
-    @BindView(R.id.clayout)
-    lateinit var clayout: View
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
-        val view = inflater.inflate(R.layout.fragment_account_details, container, false)
-        mUnbinder = ButterKnife.bind(this, view)
-        bindView(view)
-        return view
+        binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
+        binding?.newTransaction?.setOnClickListener { newTransactionClick() }
+        bindView(binding!!.root)
+        return binding?.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         mViewModel.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
             var query = ""
             if (optionsMenu != null) {
@@ -182,7 +148,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        mUnbinder?.unbind()
         snackbar = null
         super.onDestroyView()
     }
@@ -194,36 +159,34 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         super.onDestroy()
     }
 
-    @OnClick(R.id.account_details_new_transaction)
-    fun newTransactionClick() {
+    private fun newTransactionClick() {
         val transactionIntent = TransactionActivity.newIntentForAccount(context, mAccount!!.id)
         startActivity(transactionIntent)
     }
 
     private fun bindView(view: View) {
         //Setting toolbar
-        val activity = activity as AppCompatActivity?
-        activity?.setSupportActionBar(toolbar)
-        recyclerView.layoutManager = LinearLayoutManager(activity)
-        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        (activity as? AppCompatActivity)?.setSupportActionBar(binding?.toolbar)
+        binding?.transactionRecyclerView?.layoutManager = LinearLayoutManager(activity)
+        binding?.transactionRecyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE && ::fab.isInitialized) showFAB(fab)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) showFAB(binding?.newTransaction)
                 super.onScrollStateChanged(recyclerView, newState)
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if ((dy > 0 || dy < 0 && fab.isShown) && ::fab.isInitialized) hideFAB(fab)
+                if (dy > 0 || dy < 0 && binding?.newTransaction?.isShown == true) hideFAB(binding?.newTransaction)
             }
         })
         if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
-            confirmedBalanceLayout.visibility = View.VISIBLE
+            binding?.confirmedBalanceLayout?.visibility = View.VISIBLE
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).removeObservers(viewLifecycleOwner)
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).observe(
                     viewLifecycleOwner,
-                    { confirmedBalance: BigDecimal? -> confirmedBalanceTextView.text = mCurrency!!.amountToText(confirmedBalance) }
+                    { confirmedBalance: BigDecimal? -> binding?.accountConfirmedBalance?.text = mCurrency!!.amountToText(confirmedBalance) }
             )
         } else {
-            confirmedBalanceLayout.visibility = View.GONE
+            binding?.confirmedBalanceLayout?.visibility = View.GONE
         }
         mDatabase.accountDao.getLive(mAccount!!.id).removeObservers(viewLifecycleOwner)
         mDatabase.accountDao.getLive(mAccount!!.id)
@@ -236,7 +199,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
                         mCurrency!!.setPreserveDecimals(preserveDecimals)
                     }
-                    val imageView = view.findViewById<ImageView>(R.id.account_details_image)
+                    val imageView = view.findViewById<ImageView>(R.id.image)
                     if (mAccount!!.hasImage() && mAccount!!.image != null) {
                         val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
                                 mAccount!!.image!!.size)
@@ -258,13 +221,11 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     val display = requireActivity().windowManager.defaultDisplay
                     val size = Point()
                     display.getSize(size)
-                    val px = TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP,
-                            24 * 4 + 8 * 6 + 24 + 8 + 4 + 44.toFloat(),
-                            resources.displayMetrics
-                    ).toInt()
-                    accountNameTextView.maxWidth = size.x - px
-                    accountNameTextView.text = if (searchModeActive) null else mAccount!!.name
+                    val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
+                    binding?.name?.apply {
+                        maxWidth = size.x - px
+                        text = if (searchModeActive) null else mAccount!!.name
+                    }
                     if (mAccount!!.balance == null) {
                         mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
                     }
@@ -274,12 +235,14 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         mDatabase.accountDao.update(mAccount)
                         return@Observer
                     }
-                    balanceTextView.text = if (searchModeActive) null else balanceText
+                    binding?.balance?.text = if (searchModeActive) null else balanceText
                     if (account.description != null && account.description!!.trim { it <= ' ' }.isNotEmpty()) {
-                        memoTextView.visibility = View.VISIBLE
-                        memoTextView.text = account.description!!.trim { it <= ' ' }
+                        binding?.memo?.apply {
+                            visibility = View.VISIBLE
+                            text = account.description!!.trim { it <= ' ' }
+                        }
                     } else {
-                        memoTextView.visibility = View.GONE
+                        binding?.memo?.visibility = View.GONE
                     }
                 })
     }
@@ -294,9 +257,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         mLastFilterState = filterState
 
         //Getting list of transactions and initializing RecyclerView
-        if (adapter != null && adapter!!.transactionsList != null) {
-            adapter!!.transactionsList.removeObservers(viewLifecycleOwner)
-        }
+        adapter?.transactionsList?.removeObservers(viewLifecycleOwner)
         adapter = TransactionAdapter(context, mDatabase, searchText, filter,
                 { id: Long ->
                     if (!selectionMode) {
@@ -309,23 +270,23 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         tracker!!.select(id)
                     }
                 },
-                mAccount
+                mAccount!!
         )
-        adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?>? ->
+        adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction> ->
             selectionMode = false
             updateSelectionMode()
             adapter!!.setPagedList(pagedList)
         })
-        recyclerView.adapter = adapter
+        binding?.transactionRecyclerView?.adapter = adapter
         tracker = SelectionTracker.Builder(
                 "mySelection",
-                recyclerView,
-                MyStableIdKeyProvider(recyclerView),
+                binding!!.transactionRecyclerView,
+                MyStableIdKeyProvider(binding!!.transactionRecyclerView),
                 object : ItemDetailsLookup<Long>() {
                     override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                        val view = recyclerView.findChildViewUnder(e.x, e.y)
+                        val view = binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
                         if (view != null) {
-                            val vh = recyclerView.getChildViewHolder(view)
+                            val vh = binding?.transactionRecyclerView?.getChildViewHolder(view)
                             if (vh != null) {
                                 return object : ItemDetails<Long>() {
                                     override fun getPosition(): Int {
@@ -368,7 +329,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
                 if (snackbar == null) {
-                    snackbar = Snackbar.make(clayout, text, Snackbar.LENGTH_INDEFINITE)
+                    snackbar = Snackbar.make(binding!!.clayout, text, Snackbar.LENGTH_INDEFINITE)
                             .setAction(R.string.transactions_filter_hide_total_sum) {
                                 mViewModel.setFilter(TransactionFilterModeEnum.None)
                                 val menuItem = optionsMenu?.findItem(R.id.account_details_menu_search)
@@ -378,16 +339,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                 var paddingBottom = 0
 
                                 override fun onShown(sb: Snackbar) {
-                                    if (::recyclerView.isInitialized) {
-                                        paddingBottom = recyclerView.paddingBottom
+                                    if (binding?.transactionRecyclerView != null) {
+                                        paddingBottom = binding!!.transactionRecyclerView.paddingBottom
                                         val offset = sb.view.height
-                                        recyclerView.setPadding(recyclerView.paddingLeft, recyclerView.paddingTop, recyclerView.paddingRight, offset)
+                                        binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, offset)
                                     }
                                 }
 
                                 override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                                    if (::recyclerView.isInitialized)
-                                        recyclerView.setPadding(recyclerView.paddingLeft, recyclerView.paddingTop, recyclerView.paddingRight, paddingBottom)
+                                    if (binding?.transactionRecyclerView != null)
+                                        binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, paddingBottom)
                                 }
                             })
                 } else {
@@ -858,9 +819,17 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun updateSelectionMode() {
-        if (searchActive) accountNameTextView.text = null else accountNameTextView.text = if (selectionMode) tracker!!.selection.size().toString() else mAccount!!.name
-        if (searchActive) balanceTextView.text = null else balanceTextView.text = if (selectionMode) mCurrency!!.amountToText(mDatabase.transactionDao.sumTransactionsForAccount(tracker!!.selection)) else balanceText
-        toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
+        binding?.name?.text = when {
+            searchActive -> null
+            selectionMode -> tracker!!.selection.size().toString()
+            else -> mAccount!!.name
+        }
+        binding?.balance?.text = when {
+            searchActive -> null
+            selectionMode -> mCurrency!!.amountToText(mDatabase.transactionDao.sumTransactionsForAccount(tracker!!.selection))
+            else -> balanceText
+        }
+        binding?.toolbar?.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
         if (optionsMenu != null) {
             optionsMenu!!.findItem(R.id.list_transaction_menu_filter).isVisible = !selectionMode
             optionsMenu!!.findItem(R.id.account_details_menu_search).isVisible = !selectionMode
@@ -878,47 +847,49 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun showFAB(fab: FloatingActionButton?) {
-        if (fab!!.tag != null) {
-            fab.animate().cancel() //cancel all animations
-            fab.scaleX = 0f
-            fab.scaleY = 0f
-            fab.alpha = 0f
-            (fab as View?)!!.visibility = View.VISIBLE
-            //values from support lib source code
-            fab.animate().setDuration(200).scaleX(1f).scaleY(1f).alpha(1f)
-                    .setInterpolator(LinearOutSlowInInterpolator())
-                    .setListener(object : Animator.AnimatorListener {
-                        override fun onAnimationStart(animation: Animator) {}
-                        override fun onAnimationEnd(animation: Animator) {
-                            fab.tag = null
-                        }
+        if (fab == null || fab.tag != null)
+            return
 
-                        override fun onAnimationCancel(animation: Animator) {}
-                        override fun onAnimationRepeat(animation: Animator) {}
-                    })
-        }
+        fab.animate().cancel() //cancel all animations
+        fab.scaleX = 0f
+        fab.scaleY = 0f
+        fab.alpha = 0f
+        (fab as View?)!!.visibility = View.VISIBLE
+        //values from support lib source code
+        fab.animate().setDuration(200).scaleX(1f).scaleY(1f).alpha(1f)
+                .setInterpolator(LinearOutSlowInInterpolator())
+                .setListener(object : Animator.AnimatorListener {
+                    override fun onAnimationStart(animation: Animator) {}
+                    override fun onAnimationEnd(animation: Animator) {
+                        fab.tag = null
+                    }
+
+                    override fun onAnimationCancel(animation: Animator) {}
+                    override fun onAnimationRepeat(animation: Animator) {}
+                })
     }
 
     private fun hideFAB(fab: FloatingActionButton?) {
-        if (fab!!.tag == null) {
-            fab.tag = fab
-            fab.animate().cancel() //cancel all animations
-            fab.scaleX = 1f
-            fab.scaleY = 1f
-            fab.alpha = 1f
-            //values from support lib source code
-            fab.animate().setDuration(200).scaleX(0f).scaleY(0f).alpha(0f)
-                    .setInterpolator(LinearOutSlowInInterpolator())
-                    .setListener(object : Animator.AnimatorListener {
-                        override fun onAnimationStart(animation: Animator) {}
-                        override fun onAnimationEnd(animation: Animator) {
-                            (fab as View?)!!.visibility = View.INVISIBLE
-                        }
+        if (fab == null || fab.tag != null)
+            return
 
-                        override fun onAnimationCancel(animation: Animator) {}
-                        override fun onAnimationRepeat(animation: Animator) {}
-                    })
-        }
+        fab.tag = fab
+        fab.animate().cancel() //cancel all animations
+        fab.scaleX = 1f
+        fab.scaleY = 1f
+        fab.alpha = 1f
+        //values from support lib source code
+        fab.animate().setDuration(200).scaleX(0f).scaleY(0f).alpha(0f)
+                .setInterpolator(LinearOutSlowInInterpolator())
+                .setListener(object : Animator.AnimatorListener {
+                    override fun onAnimationStart(animation: Animator) {}
+                    override fun onAnimationEnd(animation: Animator) {
+                        (fab as View?)!!.visibility = View.INVISIBLE
+                    }
+
+                    override fun onAnimationCancel(animation: Animator) {}
+                    override fun onAnimationRepeat(animation: Animator) {}
+                })
     }
 
     private val balanceText: String

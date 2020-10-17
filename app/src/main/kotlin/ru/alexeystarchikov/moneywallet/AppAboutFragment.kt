@@ -1,22 +1,45 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
+import com.google.android.material.snackbar.Snackbar
+import com.huawei.hms.iap.Iap
+import com.huawei.hms.iap.entity.*
 import kotlinx.android.synthetic.main.fragment_application_about.*
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
+import javax.inject.Inject
 
 class AppAboutFragment : Fragment() {
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
+
+    private var billingClient: BillingClient? = null
+    private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (requireActivity().application as App).appComponent.inject(this)
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_application_about, container, false)
     }
@@ -30,6 +53,33 @@ class AppAboutFragment : Fragment() {
         fb_image?.setOnClickListener { fbClick() }
         email.setOnClickListener { sendEmailClick() }
         checkVersionStatus()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == 6666) {
+            if (data == null) {
+                setCurrentStatus(false, context)
+                return
+            }
+            val purchaseResultInfo = Iap.getIapClient(requireContext()).parsePurchaseResultInfoFromIntent(data)
+            when (purchaseResultInfo.returnCode) {
+//                OrderStatusCode.ORDER_STATE_CANCEL -> {
+//                }
+//                OrderStatusCode.ORDER_STATE_FAILED -> {
+//                }
+                OrderStatusCode.ORDER_PRODUCT_OWNED -> setCurrentStatus(true, context)
+                OrderStatusCode.ORDER_STATE_SUCCESS -> {
+                    // pay success.
+                    setCurrentStatus(true, context)
+//                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
+//                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
+                }
+                else -> setCurrentStatus(false, context)
+            }
+        }
     }
 
     private fun vkClick() {
@@ -62,8 +112,25 @@ class AppAboutFragment : Fragment() {
         }
     }
 
-    private var billingClient: BillingClient? = null
     private fun createBillingClient() {
+        selectMobileServiceType(SelectMobileServiceType.Case.Store)
+                .toSingle()
+                .subscribe({
+                    if (it == MobileServiceType.Google)
+                        createGoogleBilling()
+                    else if (it == MobileServiceType.Huawei)
+                        createHuaweiBilling()
+                }, {
+                    CrashesHelper.logError(it, "AppAboutFragment.selectMobileServiceType")
+                    AlertDialog.Builder(requireActivity())
+                            .setTitle(R.string.transaction_set_location)
+                            .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                })
+    }
+
+    private fun createGoogleBilling() {
         billingClient?.endConnection()
         billingClient = BillingClient.newBuilder(requireContext())
                 .setListener { billingResult: BillingResult, list: List<Purchase>? ->
@@ -75,19 +142,13 @@ class AppAboutFragment : Fragment() {
                                 purchased = true
                                 break
                             } else {
-                                Toast.makeText(context, "Purchased $sku product", Toast.LENGTH_LONG).show()
+                                Snackbar.make(requireView(), "Purchased $sku product", Snackbar.LENGTH_LONG).show()
                             }
                         }
                     } else if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
                         purchased = true
                     }
-                    payComplete(purchased)
-                    if (purchased) {
-                        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                        preferences.edit()
-                                .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-                                .apply()
-                    }
+                    setCurrentStatus(purchased, context)
                 }
                 .enablePendingPurchases()
                 .build()
@@ -105,6 +166,22 @@ class AppAboutFragment : Fragment() {
                             }
                         }
                     }
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    Snackbar.make(requireView(), R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.prefs_purchase_google_sign_in) {
+                                val appPackageName: String = requireContext().packageName // getPackageName() from Context or Activity object
+                                try {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
+                                } catch (anfe: ActivityNotFoundException) {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")))
+                                }
+                            }
+                            .show()
+                    /**
+                    GlobalEnvSetting.useHms()
+                    createBillingClient()
+                     **/
+                    return
                 }
                 if (purchased) {
                     payComplete(true)
@@ -119,7 +196,34 @@ class AppAboutFragment : Fragment() {
         })
     }
 
-    private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+    private fun createHuaweiBilling() {
+        Iap.getIapClient(requireActivity()).isEnvReady
+                .addOnSuccessListener {
+                    val req = OwnedPurchasesReq().apply {
+                        priceType = 1
+                    }
+                    Iap.getIapClient(activity).obtainOwnedPurchases(req)
+                            .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                                InAppPurchaseData(pr.inAppPurchaseDataList.first()).purchaseState
+                                var purchased = false
+                                if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
+                                    val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
+                                    val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
+                                    purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
+                                }
+                                setCurrentStatus(purchased, context)
+                            }
+                            .addOnFailureListener {
+                                payComplete(false)
+                                CrashesHelper.logError(it, "getIapClient.obtainOwnedPurchases")
+                            }
+                }
+                .addOnFailureListener { e ->
+                    Snackbar.make(requireView(), "Cannot access AppGallery", Snackbar.LENGTH_LONG).show()
+                    CrashesHelper.logError(e, "getIapClient.isEnvReady")
+                }
+    }
+
     private fun querySkuDetails() {
         val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
         val skuList: MutableList<String> = ArrayList()
@@ -137,12 +241,15 @@ class AppAboutFragment : Fragment() {
         }
     }
 
-    private fun launchBilling() {
-        skuDetailsMap[PreferencesHelper.PRO_VERSION]?.let {
-            val billingFlowParams = BillingFlowParams.newBuilder()
-                    .setSkuDetails(it)
-                    .build()
-            activity?.let { it1 -> billingClient?.launchBillingFlow(it1, billingFlowParams) }
+    private fun setCurrentStatus(purchased: Boolean, context: Context?) {
+        payComplete(purchased)
+        if (purchased) {
+            context.let {
+                val preferences = PreferenceManager.getDefaultSharedPreferences(it)
+                preferences.edit()
+                        .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
+                        .apply()
+            }
         }
     }
 
@@ -157,6 +264,51 @@ class AppAboutFragment : Fragment() {
             )
         }
         if (completed) purchase_status?.setOnClickListener(null) else purchase_status?.setOnClickListener { _ -> launchBilling() }
+    }
+
+    private fun launchBilling() {
+        selectMobileServiceType(SelectMobileServiceType.Case.Store).subscribe({
+            if (it == MobileServiceType.Google)
+                launchGoogleBilling()
+            else if (it == MobileServiceType.Huawei)
+                launchHuaweiBilling()
+        }, {
+            CrashesHelper.logError(it, "AppAboutFragment.selectMobileServiceType")
+            AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.transaction_set_location)
+                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+        })
+    }
+
+    private fun launchGoogleBilling() {
+        skuDetailsMap[PreferencesHelper.PRO_VERSION]?.let {
+            val billingFlowParams = BillingFlowParams.newBuilder()
+                    .setSkuDetails(it)
+                    .build()
+            billingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
+        } ?: run {
+            createGoogleBilling()
+        }
+    }
+
+    private fun launchHuaweiBilling() {
+        val req = PurchaseIntentReq().apply {
+            productId = PreferencesHelper.PRO_VERSION_HMS
+            priceType = 1
+        }
+        Iap.getIapClient(requireContext()).createPurchaseIntent(req)
+                .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
+                    if (purchaseIntentResult.status.hasResolution()) {
+                        try {
+                            // 6666 is an int constant defined by the developer.
+                            purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                        } catch (exp: IntentSender.SendIntentException) {
+                            CrashesHelper.logError(exp, "launchHuaweiBilling.startResolutionForResult")
+                        }
+                    }
+                }
     }
 
     companion object {

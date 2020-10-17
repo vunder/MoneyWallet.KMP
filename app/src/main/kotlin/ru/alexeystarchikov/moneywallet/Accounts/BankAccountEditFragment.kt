@@ -50,7 +50,7 @@ class BankAccountEditFragment : Fragment() {
 
         viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
             val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-            interestRateButton.text = String.format(Locale.getDefault(), "%." + viewModel!!.currency.digits + "f%%", interestRate)
+            interestRateButton.text = String.format(Locale.getDefault(), "%." + viewModel!!.currency!!.digits + "f%%", interestRate)
         })
     }
 
@@ -63,7 +63,7 @@ class BankAccountEditFragment : Fragment() {
     fun interestRateClick() {
         if (activity == null) return
         val interestRate = viewModel!!.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
-        val dialog = AmountDialogFragment.newInstance(BigDecimal.valueOf(interestRate), viewModel!!.currency, false)
+        val dialog = AmountDialogFragment.newInstance(BigDecimal.valueOf(interestRate), viewModel!!.currency!!, false)
         dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
             override fun onAmountInput(amount: BigDecimal) {
                 viewModel!!.setAdditionalValue(Account.INTEREST_RATE_INFO, amount.abs().toDouble())

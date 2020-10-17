@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import io.reactivex.Flowable
-import io.reactivex.functions.Function
+import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.functions.Function
 import org.reactivestreams.Publisher
 import java.util.concurrent.TimeUnit
 import kotlin.math.pow

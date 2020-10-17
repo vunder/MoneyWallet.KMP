@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -114,11 +115,7 @@ class ScheduledTransactionHolder internal constructor(inflater: LayoutInflater, 
     init {
         if (addMargins) {
             val lp = itemView.layoutParams as RecyclerView.LayoutParams
-            val r = itemView.context.resources
-            val px = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, 8f,
-                    r.displayMetrics
-            ).toInt()
+            val px = getPixels(8, itemView.context)
             lp.marginStart = px
             lp.marginEnd = px
         }

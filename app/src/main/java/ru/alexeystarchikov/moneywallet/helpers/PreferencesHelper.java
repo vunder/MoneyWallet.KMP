@@ -11,6 +11,8 @@ import android.util.Log;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import com.huawei.agconnect.crash.AGConnectCrash;
+import com.huawei.hms.analytics.HiAnalytics;
 import com.microsoft.appcenter.analytics.Analytics;
 import com.microsoft.appcenter.crashes.Crashes;
 
@@ -61,6 +63,7 @@ public final class PreferencesHelper {
     private static final String PREFS_VERSION = "prefs_version";
 
     public static final String PRO_VERSION = "pro_version";
+    public static final String PRO_VERSION_HMS = "pro_version_hms";
     public static final String PRO_VERSION_AVAILABILITY = "has_pro_version";
     static final String APP_THEME = "app_theme";
     public static final String VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts";
@@ -1059,14 +1062,20 @@ public final class PreferencesHelper {
     @SuppressLint("VisibleForTests")
     public static void configureAnalytics(Context context) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        Analytics.setEnabled(preferences.getBoolean("analytics_enabled", true));
-        Crashes.setEnabled(preferences.getBoolean("crash_reports_enabled", true));
+        boolean analyticsEnabled = preferences.getBoolean("analytics_enabled", true);
+        boolean crashReportsEnabled = preferences.getBoolean("crash_reports_enabled", true);
         boolean autoSend = preferences.getBoolean("crash_reports_auto_send", false);
+        // AppCenter
+        Analytics.setEnabled(analyticsEnabled);
+        Crashes.setEnabled(crashReportsEnabled);
         if (autoSend) {
             Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND);
         } else {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply();
         }
+        // HMS
+        HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled);
+        AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled);
     }
 
     private static void backupStandardReportSettings(Context context, OptionDao dao) {

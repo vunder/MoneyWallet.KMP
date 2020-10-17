@@ -281,6 +281,8 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>
     <string name="prefs_purchase_unlock_title">This feature is unavailable in free version</string>
+    <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
+    <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Theme</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
     <string name="prefs_app_language">Language</string>
@@ -566,6 +568,12 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="project_name_empty_error">Project name cannot be empty</string>
     <string name="project_same_subproject_error">Cannot set parent project the same as current</string>
 
+    <!-- Tag editor -->
+    <string name="tag_new">New tag</string>
+    <string name="tag_edit">Edit tag</string>
+    <string name="tag_name">Name</string>
+    <string name="tag_name_empty_error">Tag name cannot be empty</string>
+
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Loan calculator</string>
     <string name="loan_calculator_amount">Loan amount</string>
@@ -686,6 +694,7 @@ Inputed value %s is equals to "%s" account balance %s</string>
     <string name="catalogs_receivers">Receivers</string>
     <string name="catalogs_categories">Categories</string>
     <string name="catalogs_projects">Projects</string>
+    <string name="catalogs_tags">Tags</string>
     <string name="receiver_edit">Edit</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
@@ -792,5 +801,10 @@ Inputed value %s is equals to "%s" account balance %s</string>
         <item>November</item>
         <item>December</item>
     </array>
+
+    <!--Mobile services-->
+    <string name="no_mobile_services_found">No Mobile Services Found</string>
+    <string name="mobile_services_select_error">Error while initializing mobile services (%s)</string>
+    <string name="mobile_services_store">Store</string>
 
 </resources>

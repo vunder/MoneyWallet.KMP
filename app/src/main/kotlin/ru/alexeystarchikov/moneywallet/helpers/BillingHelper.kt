@@ -1,25 +1,81 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.IntentSender
+import android.net.Uri
+import android.view.View
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
+import com.google.android.material.snackbar.Snackbar
+import com.huawei.hms.iap.Iap
+import com.huawei.hms.iap.entity.*
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.util.*
 
-class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
+
+class BillingHelper(
+        private val activity: Activity,
+        private val selectMobileServiceType: SelectMobileServiceType
+) : PurchasesUpdatedListener {
+    private var purchaseListener: OnPurchaseListener? = null
+    private var googleBillingClient: BillingClient? = null
+    private val googleSkuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+
     interface OnPurchaseListener {
         fun onPurchase(purchased: Boolean)
     }
 
-    private var purchaseListener: OnPurchaseListener? = null
-    private var billingClient: BillingClient? = null
     fun setOnPurchaseListener(listener: OnPurchaseListener?): BillingHelper {
         purchaseListener = listener
         return this
     }
 
     fun purchaseProVersion() {
-        createBillingClient()
+        selectMobileServiceType(SelectMobileServiceType.Case.Store)
+                .toSingle()
+                .subscribe({
+                    if (it == MobileServiceType.Google)
+                        createGoogleBilling()
+                    else if (it == MobileServiceType.Huawei)
+                        createHuaweiBilling()
+                }, {
+                    CrashesHelper.logError(it, "BillingHelper.selectMobileServiceType")
+                    AlertDialog.Builder(activity)
+                            .setTitle(R.string.transaction_set_location)
+                            .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                })
+    }
+
+    fun onActivityResult(requestCode: Int, data: Intent?) {
+        if (requestCode == 6666) {
+            if (data == null) {
+                raiseListener(false)
+                return
+            }
+            val purchaseResultInfo = Iap.getIapClient(activity).parsePurchaseResultInfoFromIntent(data)
+            when (purchaseResultInfo.returnCode) {
+//                OrderStatusCode.ORDER_STATE_CANCEL -> {
+//                }
+//                OrderStatusCode.ORDER_STATE_FAILED -> {
+//                }
+                OrderStatusCode.ORDER_PRODUCT_OWNED -> payComplete()
+                OrderStatusCode.ORDER_STATE_SUCCESS -> {
+                    // pay success.
+                    payComplete()
+//                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
+//                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
+                }
+                else -> raiseListener(false)
+            }
+        }
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
@@ -41,21 +97,21 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
             payComplete()
         } else {
             raiseListener(false)
-            destroyBillingClient()
+            destroyGoogleBillingClient()
         }
     }
 
-    private fun createBillingClient() {
-        destroyBillingClient()
-        billingClient = BillingClient.newBuilder(activity)
+    private fun createGoogleBilling() {
+        destroyGoogleBillingClient()
+        googleBillingClient = BillingClient.newBuilder(activity)
                 .setListener(this)
                 .enablePendingPurchases()
                 .build()
-        billingClient?.startConnection(object : BillingClientStateListener {
+        googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var purchased = false
-                    val purchasesResult = billingClient!!.queryPurchases(BillingClient.SkuType.INAPP)
+                    val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.INAPP)
                     if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
                         val purchases = purchasesResult.purchasesList
                         for (p in purchases!!) {
@@ -71,41 +127,105 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                     } else {
                         querySkuDetails()
                     }
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.prefs_purchase_google_sign_in) {
+                                val appPackageName: String = activity.packageName // getPackageName() from Context or Activity object
+                                try {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
+                                } catch (anfe: ActivityNotFoundException) {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")))
+                                }
+                            }
+                            .show()
+                    raiseListener(false)
+                    destroyGoogleBillingClient()
+                    /**
+                    GlobalEnvSetting.useHms()
+                    purchaseProVersion()
+                     **/
                 } else {
-                    error("purchase error " + billingResult.debugMessage)
+                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                 }
             }
 
             override fun onBillingServiceDisconnected() {
-                Toast.makeText(activity, "billing disconnected", Toast.LENGTH_SHORT).show()
-                destroyBillingClient()
+                destroyGoogleBillingClient()
             }
         })
     }
 
-    private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
     private fun querySkuDetails() {
         val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
         val skuList: MutableList<String> = ArrayList()
         skuList.add(PreferencesHelper.PRO_VERSION)
         skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.INAPP)
-        billingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
+        googleBillingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 for (skuDetails in list!!) {
-                    skuDetailsMap[skuDetails.sku] = skuDetails
+                    googleSkuDetailsMap[skuDetails.sku] = skuDetails
                 }
-                launchBilling()
+                launchGoogleBilling()
             } else {
                 error("Error while getting sku details " + billingResult.debugMessage)
             }
         }
     }
 
-    private fun launchBilling() {
+    private fun launchGoogleBilling() {
         val billingFlowParams = BillingFlowParams.newBuilder()
-                .setSkuDetails(skuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
+                .setSkuDetails(googleSkuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
                 .build()
-        billingClient!!.launchBillingFlow(activity, billingFlowParams)
+        googleBillingClient!!.launchBillingFlow(activity, billingFlowParams)
+    }
+
+    private fun createHuaweiBilling() {
+        Iap.getIapClient(activity).isEnvReady
+                .addOnSuccessListener {
+                    val req = OwnedPurchasesReq().apply {
+                        priceType = 1
+                    }
+                    Iap.getIapClient(activity).obtainOwnedPurchases(req)
+                            .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                                var purchased = false
+                                if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
+                                    val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
+                                    val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
+                                    purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
+                                }
+                                if (purchased) {
+                                    payComplete()
+                                } else {
+                                    launchHuaweiBilling()
+                                }
+                            }
+                            .addOnFailureListener {
+                                error("Error getting current purchases")
+                                CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases")
+                            }
+                }
+                .addOnFailureListener { e ->
+                    error("Cannot access AppGallery")
+                    CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady")
+                }
+    }
+
+    private fun launchHuaweiBilling() {
+        val req = PurchaseIntentReq().apply {
+            productId = PreferencesHelper.PRO_VERSION_HMS
+            priceType = 1
+        }
+        Iap.getIapClient(activity).createPurchaseIntent(req)
+                .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
+                    if (purchaseIntentResult.status.hasResolution()) {
+                        try {
+                            // 6666 is an int constant defined by the developer.
+                            purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                        } catch (exp: IntentSender.SendIntentException) {
+                            CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult")
+                        }
+                    }
+                }
     }
 
     private fun payComplete() {
@@ -114,22 +234,20 @@ class BillingHelper(private val activity: Activity) : PurchasesUpdatedListener {
                 .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
                 .apply()
         raiseListener(true)
-        destroyBillingClient()
+        destroyGoogleBillingClient()
     }
 
     private fun error(message: String) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+        Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, message, Snackbar.LENGTH_LONG).show()
         raiseListener(false)
-        destroyBillingClient()
+        destroyGoogleBillingClient()
     }
 
-    private fun destroyBillingClient() {
-        if (billingClient == null) return
-        billingClient!!.endConnection()
-        billingClient = null
+    private fun destroyGoogleBillingClient() {
+        googleBillingClient?.endConnection()
     }
 
     private fun raiseListener(purchased: Boolean) {
-        if (purchaseListener != null) purchaseListener!!.onPurchase(purchased)
+        purchaseListener?.onPurchase(purchased)
     }
 }
