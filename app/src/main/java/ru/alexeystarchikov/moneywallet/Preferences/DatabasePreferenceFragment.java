@@ -366,7 +366,7 @@ public class DatabasePreferenceFragment extends PreferenceFragmentCompat {
                 }
             }
             if (restored) {
-                if (DatabaseHelper.checkDatabase(getActivity(), "temp.sqlite")) {
+                if (DatabaseHelper.checkDatabase(getActivity(), "temp.sqlite").hasNoError()) {
                     mDatabase.close();
                     SQLiteDatabase.deleteDatabase(getActivity().getDatabasePath("moneywallet.sqlite"));
                     //noinspection ResultOfMethodCallIgnored

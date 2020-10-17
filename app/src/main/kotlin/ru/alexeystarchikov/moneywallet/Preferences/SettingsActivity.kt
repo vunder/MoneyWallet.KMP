@@ -38,7 +38,6 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
                 classLoader,
                 pref.fragment)
         fragment.arguments = args
-        @Suppress("DEPRECATION")
         fragment.setTargetFragment(caller, 0)
         // Replace the existing Fragment with the new Fragment
         supportFragmentManager.beginTransaction()
