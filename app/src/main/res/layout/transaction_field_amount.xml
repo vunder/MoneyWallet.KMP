@@ -10,7 +10,7 @@
     android:tag="AmountTextBox">
 
     <TextView
-        android:id="@+id/transaction_edit_amount_header"
+        android:id="@+id/amount_header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
@@ -20,7 +20,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
-        android:id="@+id/transaction_edit_amount"
+        android:id="@+id/amount"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:textAlignment="textStart"

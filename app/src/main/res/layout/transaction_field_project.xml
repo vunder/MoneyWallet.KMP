@@ -10,7 +10,7 @@
     android:tag="ProjectSelect">
 
     <TextView
-        android:id="@+id/transaction_edit_project_header"
+        android:id="@+id/project_header"
         style="@style/HeaderTextStyle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -21,24 +21,24 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
-        android:id="@+id/transaction_edit_project"
+        android:id="@+id/project"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="@string/EmptyText"
         android:textAlignment="textStart"
-        app:layout_constraintEnd_toStartOf="@id/transaction_edit_project_clear"
+        app:layout_constraintEnd_toStartOf="@id/project_clear"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header" />
+        app:layout_constraintTop_toBottomOf="@+id/project_header" />
 
     <ImageButton
-        android:id="@+id/transaction_edit_project_clear"
+        android:id="@+id/project_clear"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:contentDescription="@string/clear_project"
-        app:layout_constraintBottom_toBottomOf="@id/transaction_edit_project"
+        app:layout_constraintBottom_toBottomOf="@id/project"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/transaction_edit_project"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_project_header"
+        app:layout_constraintStart_toEndOf="@id/project"
+        app:layout_constraintTop_toBottomOf="@+id/project_header"
         app:srcCompat="@drawable/ic_clear_black_24dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

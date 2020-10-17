@@ -10,7 +10,7 @@
     android:tag="DatePicker">
 
     <TextView
-        android:id="@+id/transaction_edit_date"
+        android:id="@+id/date"
         style="@style/Widget.AppCompat.EditText"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -23,7 +23,7 @@
         android:focusable="true" />
 
     <TextView
-        android:id="@+id/transaction_edit_time"
+        android:id="@+id/time"
         style="@style/Widget.AppCompat.EditText"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"

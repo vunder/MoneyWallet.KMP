@@ -87,25 +87,25 @@ public class ShortcutEditFragment extends Fragment {
     TextInputLayout longTitleLayout;
     @BindView(R.id.long_title)
     TextInputEditText longTitleEditText;
-    @BindView(R.id.transaction_edit_amount)
+    @BindView(R.id.amount)
     Button mAmountButton;
-    @BindView(R.id.transaction_edit_account)
+    @BindView(R.id.account)
     Button mAccountButton;
-    @BindView(R.id.transaction_edit_account_header_balance)
+    @BindView(R.id.account_header_balance)
     TextView mAccountBalanceTextView;
-    @BindView(R.id.transaction_edit_use_location)
+    @BindView(R.id.use_location)
     SwitchCompat locationSwitch;
-    @BindView(R.id.transaction_edit_memo)
+    @BindView(R.id.memo)
     TextInputEditText mMemoEditText;
-    @BindView(R.id.transaction_edit_project)
+    @BindView(R.id.project)
     Button mProjectButton;
-    @BindView(R.id.transaction_edit_category)
+    @BindView(R.id.category)
     Button mCategoryButton;
-    @BindView(R.id.transaction_edit_receiver)
+    @BindView(R.id.receiver)
     Button mReceiverButton;
-    @BindView(R.id.transaction_edit_confirmation)
+    @BindView(R.id.confirmation)
     CheckBox mConfirmedCheckBox;
-    @BindView(R.id.transaction_edit_contact)
+    @BindView(R.id.contact)
     AppCompatAutoCompleteTextView contactTextView;
     @BindView(R.id.tags_text_view)
     NachoTextView tagsTextView;
@@ -249,7 +249,7 @@ public class ShortcutEditFragment extends Fragment {
         super.onDestroyView();
     }
 
-    @OnClick(R.id.transaction_edit_amount)
+    @OnClick(R.id.amount)
     void amountClick() {
         if (getActivity() == null)
             return;
@@ -267,7 +267,7 @@ public class ShortcutEditFragment extends Fragment {
         dialog.show(getActivity().getSupportFragmentManager(), "AmountEditDialog");
     }
 
-    @OnClick(R.id.transaction_edit_receiver)
+    @OnClick(R.id.receiver)
     void receiverClick() {
         if (getActivity() == null)
             return;
@@ -278,19 +278,19 @@ public class ShortcutEditFragment extends Fragment {
         fragment.show(getActivity().getSupportFragmentManager(), "Receiver");
     }
 
-    @OnClick(R.id.transaction_edit_receiver_clear)
+    @OnClick(R.id.receiver_clear)
     void clearReceiverClick() {
         viewModel.clearReceiver();
     }
 
-    @OnClick(R.id.transaction_edit_account)
+    @OnClick(R.id.account)
     void accountClick() {
         AccountSelectionDialogFragment.select(getParentFragmentManager(), viewModel.getAccount())
                 .doOnSuccess(viewModel::setAccount)
                 .subscribe();
     }
 
-    @OnClick(R.id.transaction_edit_category)
+    @OnClick(R.id.category)
     void categoryClick() {
         if (viewModel.hasSplits()) {
             if (getContext() != null) {
@@ -305,7 +305,7 @@ public class ShortcutEditFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.transaction_edit_category_clear)
+    @OnClick(R.id.category_clear)
     void clearCategoryClick() {
         if (viewModel.hasSplits()) {
             if (getContext() != null) {
@@ -320,7 +320,7 @@ public class ShortcutEditFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.transaction_edit_project)
+    @OnClick(R.id.project)
     void projectClick() {
         if (viewModel.hasSplits()) {
             if (getContext() != null) {
@@ -335,7 +335,7 @@ public class ShortcutEditFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.transaction_edit_project_clear)
+    @OnClick(R.id.project_clear)
     void clearProjectClick() {
         if (viewModel.hasSplits()) {
             if (getContext() != null) {
@@ -350,7 +350,7 @@ public class ShortcutEditFragment extends Fragment {
         }
     }
 
-    @OnCheckedChanged(R.id.transaction_edit_confirmation)
+    @OnCheckedChanged(R.id.confirmation)
     void confirmationChange(boolean state) {
         viewModel.setConfirmed(state);
     }

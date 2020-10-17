@@ -103,12 +103,12 @@ class TransactionFieldsReorderDialogFragment : DialogFragment() {
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onBindViewHolder(holder: LayoutHolder, position: Int) {
-            val dateView = holder.itemView.findViewById<TextView>(R.id.transaction_edit_date)
+            val dateView = holder.itemView.findViewById<TextView>(R.id.date)
             if (dateView != null) {
                 val dateFormat = DateFormat.getDateFormat(context)
                 dateView.text = dateFormat.format(Calendar.getInstance(Locale.getDefault()).time)
             }
-            val timeView = holder.itemView.findViewById<TextView>(R.id.transaction_edit_time)
+            val timeView = holder.itemView.findViewById<TextView>(R.id.time)
             if (timeView != null) {
                 val dateFormat = DateFormat.getTimeFormat(context)
                 timeView.text = dateFormat.format(Calendar.getInstance(Locale.getDefault()).time)
