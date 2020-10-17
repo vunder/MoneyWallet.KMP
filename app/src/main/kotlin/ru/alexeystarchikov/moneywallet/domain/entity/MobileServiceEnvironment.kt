@@ -17,6 +17,7 @@ sealed class MobileServiceEnvironment(
 
     data class HuaweiMobileServices(
             override val isUpdateRequired: Boolean,
-            val emuiApiLevel: Int?
+            val emuiApiLevel: Int?,
+            val installedFromAppGallery: Boolean?
     ) : MobileServiceEnvironment(MobileServiceType.Huawei)
 }
