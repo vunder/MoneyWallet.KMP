@@ -43,10 +43,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         viewModel.editMode().removeObservers(viewLifecycleOwner)
         if (context != null) {
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocation.useLocation.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocation.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
+                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
             } else {
-                binding.confirmationAndLocation.useLocation.visibility = View.GONE
+                binding.confirmationAndLocationField.useLocation.visibility = View.GONE
             }
         }
     }
@@ -58,47 +58,51 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             android.R.layout.simple_dropdown_item_1line,
             contactList
         )
-        binding.contact.contact.setAdapter(contactAdapter)
+        binding.contactField.contact.setAdapter(contactAdapter)
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
+        binding = FragmentTransactionTransactionBinding.inflate(inflater, container, false)
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        binding = FragmentTransactionTransactionBinding.inflate(inflater, container, false)
-        binding.dateTime.date.setOnClickListener { dateClick() }
-        binding.dateTime.time.setOnClickListener { timeClick() }
-        binding.dateTime.date.setOnTouchListener { v, e -> dateTimeTouch(v as TextView, e) }
-        binding.dateTime.time.setOnTouchListener { v, e -> dateTimeTouch(v as TextView, e) }
-        binding.amount.amount.setOnClickListener { amountClick() }
-        binding.receiver.receiver.setOnClickListener { receiverClick() }
-        binding.receiver.receiverClear.setOnClickListener { viewModel.clearReceiver() }
-        binding.account.account.setOnClickListener { accountClick() }
-        binding.category.category.setOnClickListener { categoryClick() }
-        binding.category.categoryClear.setOnClickListener { clearCategoryClick() }
-        binding.confirmationAndLocation.useLocation.setOnCheckedChangeListener { _, isChecked -> viewModel.setTransactionLocation(isChecked) }
-        binding.confirmationAndLocation.confirmation.setOnCheckedChangeListener { _, isChecked -> viewModel.setConfirmed(isChecked) }
-        binding.project.project.setOnClickListener { projectClick() }
-        binding.project.projectClear.setOnClickListener { clearProjectClick() }
-        binding.number.number.setOnTouchListener { v, e -> generateNumberTouch(v as TextView, e) }
-        binding.tags.layoutTags.visibility = if (viewModel.isScheduledMode) View.GONE else View.VISIBLE
-        with(binding.tags.tagsTextView) {
+        binding.dateTimeField.date.setOnClickListener { dateClick() }
+        binding.dateTimeField.time.setOnClickListener { timeClick() }
+        binding.dateTimeField.date.setOnTouchListener { v, e -> dateTimeTouch(v as TextView, e) }
+        binding.dateTimeField.time.setOnTouchListener { v, e -> dateTimeTouch(v as TextView, e) }
+        binding.amountField.amount.setOnClickListener { amountClick() }
+        binding.receiverField.receiver.setOnClickListener { receiverClick() }
+        binding.receiverField.receiverClear.setOnClickListener { viewModel.clearReceiver() }
+        binding.accountField.account.setOnClickListener { accountClick() }
+        binding.categoryField.category.setOnClickListener { categoryClick() }
+        binding.categoryField.categoryClear.setOnClickListener { clearCategoryClick() }
+        binding.confirmationAndLocationField.useLocation.setOnCheckedChangeListener { _, isChecked -> viewModel.setTransactionLocation(isChecked) }
+        binding.confirmationAndLocationField.confirmation.setOnCheckedChangeListener { _, isChecked -> viewModel.setConfirmed(isChecked) }
+        binding.projectField.project.setOnClickListener { projectClick() }
+        binding.projectField.projectClear.setOnClickListener { clearProjectClick() }
+        binding.numberField.number.setOnTouchListener { v, e -> generateNumberTouch(v as TextView, e) }
+        binding.tagsField.layoutTags.visibility = if (viewModel.isScheduledMode) View.GONE else View.VISIBLE
+        with(binding.tagsField.tagsTextView) {
             addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             enableEditChipOnTouch(false, true)
+            setOnFocusChangeListener { _, f ->
+                if (!f)
+                    binding.tagsField.tagsTextView.chipifyAllUnterminatedTokens()
+            }
         }
-        RxTextView.textChanges(binding.tags.tagsTextView)
+        RxTextView.textChanges(binding.tagsField.tagsTextView)
             .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
             .observeOn(AndroidSchedulers.mainThread())
             .filter { this@TransactionTransactionFragment::binding.isInitialized }
             .doOnNext {
-                for (tag in binding.tags.tagsTextView.chipValues) {
+                for (tag in binding.tagsField.tagsTextView.chipValues) {
                     if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
                 }
-                viewModel.tags = binding.tags.tagsTextView.chipValues
+                viewModel.tags = binding.tagsField.tagsTextView.chipValues
             }
             .subscribe()
         if (context != null) {
@@ -107,7 +111,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                 android.R.layout.simple_dropdown_item_1line,
                 database.tagDao.allTags
             )
-            binding.tags.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
+            binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
             //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
 //                    getContext(),
 //                    new ChipSpanChipCreator() {
@@ -136,15 +140,15 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 //            });
         }
         if (context != null && activity != null) {
-            RxTextView.textChanges(binding.memo.memo).distinctUntilChanged().doOnNext { memo: String? -> viewModel.setMemo(memo) }.subscribe()
-            RxTextView.textChanges(binding.number.number).distinctUntilChanged().doOnNext { numberText: String? -> viewModel.setNumber(numberText) }.subscribe()
-            RxTextView.textChanges(binding.contact.contact)
+            RxTextView.textChanges(binding.memoField.memo).distinctUntilChanged().doOnNext { memo: String? -> viewModel.setMemo(memo) }.subscribe()
+            RxTextView.textChanges(binding.numberField.number).distinctUntilChanged().doOnNext { numberText: String? -> viewModel.setNumber(numberText) }.subscribe()
+            RxTextView.textChanges(binding.contactField.contact)
                 .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
                 .filter { this@TransactionTransactionFragment::binding.isInitialized }
                 .doOnNext { text: String? ->
-                    if (binding.contact.contact.adapter == null) {
+                    if (binding.contactField.contact.adapter == null) {
                         val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
                             == PackageManager.PERMISSION_GRANTED)
                         if (!hasContactsPermission) {
@@ -173,42 +177,42 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.date().observe(viewLifecycleOwner, { date: Date -> updateDateTime(date) })
-        viewModel.accountText().observe(viewLifecycleOwner, { text: String? -> binding.account.account.text = text })
-        viewModel.amountText().observe(viewLifecycleOwner, { text: String? -> binding.amount.amount.text = text })
-        viewModel.accountBalanceText().observe(viewLifecycleOwner, { text: String? -> binding.account.accountHeaderBalance.text = text })
-        viewModel.categoryText().observe(viewLifecycleOwner, { text: String? -> binding.category.category.text = text })
-        viewModel.receiverText().observe(viewLifecycleOwner, { text: String? -> binding.receiver.receiver.text = text })
-        viewModel.projectText().observe(viewLifecycleOwner, { text: String? -> binding.project.project.text = text })
+        viewModel.accountText().observe(viewLifecycleOwner, { text: String? -> binding.accountField.account.text = text })
+        viewModel.amountText().observe(viewLifecycleOwner, { text: String? -> binding.amountField.amount.text = text })
+        viewModel.accountBalanceText().observe(viewLifecycleOwner, { text: String? -> binding.accountField.accountHeaderBalance.text = text })
+        viewModel.categoryText().observe(viewLifecycleOwner, { text: String? -> binding.categoryField.category.text = text })
+        viewModel.receiverText().observe(viewLifecycleOwner, { text: String? -> binding.receiverField.receiver.text = text })
+        viewModel.projectText().observe(viewLifecycleOwner, { text: String? -> binding.projectField.project.text = text })
         if (context != null) {
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocation.useLocation.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocation.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
+                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
             } else {
-                binding.confirmationAndLocation.useLocation.visibility = View.GONE
+                binding.confirmationAndLocationField.useLocation.visibility = View.GONE
             }
         }
         viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
-            val oldText = binding.memo.memo.text?.toString()
+            val oldText = binding.memoField.memo.text?.toString()
             if (StringUtils.textChanged(text, oldText)) {
-                binding.memo.memo.setText(text)
+                binding.memoField.memo.setText(text)
             }
         })
         viewModel.number().observe(viewLifecycleOwner, { text: String? ->
-            val oldText = binding.number.number.text?.toString()
+            val oldText = binding.numberField.number.text?.toString()
             if (StringUtils.textChanged(text, oldText)) {
-                binding.number.number.setText(text)
+                binding.numberField.number.setText(text)
             }
         })
-        viewModel.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocation.confirmation.isChecked = checked!! })
+        viewModel.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.confirmation.isChecked = checked!! })
         viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
-            val oldText = binding.contact.contact.text?.toString()
+            val oldText = binding.contactField.contact.text?.toString()
             if (StringUtils.textChanged(text, oldText)) {
-                binding.contact.contact.setText(text)
+                binding.contactField.contact.setText(text)
             }
         })
         viewModel.tags().observe(viewLifecycleOwner, { tags: List<String?> ->
-            if (!binding.tags.tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
-                binding.tags.tagsTextView.setText(tags)
+            if (!binding.tagsField.tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
+                binding.tagsField.tagsTextView.setText(tags)
             }
         })
     }
@@ -447,9 +451,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     private fun updateDateTime(date: Date) {
         val dateFormat = DateFormat.getDateFormat(activity)
-        binding.dateTime.date.text = dateFormat.format(date)
+        binding.dateTimeField.date.text = dateFormat.format(date)
         val timeFormat = DateFormat.getTimeFormat(activity)
-        binding.dateTime.time.text = timeFormat.format(date)
+        binding.dateTimeField.time.text = timeFormat.format(date)
     }
 
     private fun reorderFields() {

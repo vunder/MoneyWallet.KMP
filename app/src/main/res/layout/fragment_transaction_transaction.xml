@@ -13,17 +13,17 @@
         android:focusableInTouchMode="true"
         android:orientation="vertical">
 
-        <include layout="@layout/transaction_field_date_time" android:id="@+id/dateTime" />
-        <include layout="@layout/transaction_field_amount" android:id="@+id/amount" />
-        <include layout="@layout/transaction_field_category" android:id="@+id/category" />
-        <include layout="@layout/transaction_field_receiver" android:id="@+id/receiver" />
-        <include layout="@layout/transaction_field_account" android:id="@+id/account" />
-        <include layout="@layout/transaction_field_confirmation_and_location" android:id="@+id/confirmationAndLocation" />
-        <include layout="@layout/transaction_field_memo" android:id="@+id/memo" />
-        <include layout="@layout/transaction_field_project" android:id="@+id/project" />
-        <include layout="@layout/transaction_field_number" android:id="@+id/number" />
-        <include layout="@layout/transaction_field_contact" android:id="@+id/contact" />
-        <include layout="@layout/transaction_field_tags" android:id="@+id/tags" />
+        <include layout="@layout/transaction_field_date_time" android:id="@+id/dateTimeField" />
+        <include layout="@layout/transaction_field_amount" android:id="@+id/amountField" />
+        <include layout="@layout/transaction_field_category" android:id="@+id/categoryField" />
+        <include layout="@layout/transaction_field_receiver" android:id="@+id/receiverField" />
+        <include layout="@layout/transaction_field_account" android:id="@+id/accountField" />
+        <include layout="@layout/transaction_field_confirmation_and_location" android:id="@+id/confirmationAndLocationField" />
+        <include layout="@layout/transaction_field_memo" android:id="@+id/memoField" />
+        <include layout="@layout/transaction_field_project" android:id="@+id/projectField" />
+        <include layout="@layout/transaction_field_number" android:id="@+id/numberField" />
+        <include layout="@layout/transaction_field_contact" android:id="@+id/contactField" />
+        <include layout="@layout/transaction_field_tags" android:id="@+id/tagsField" />
 
         <Space
             android:layout_width="1dp"
