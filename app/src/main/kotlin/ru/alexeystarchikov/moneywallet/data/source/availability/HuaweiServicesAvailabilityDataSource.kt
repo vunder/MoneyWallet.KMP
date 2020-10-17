@@ -9,8 +9,6 @@ import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.Single
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceEnvironment.HuaweiMobileServices
-import java.util.*
-import kotlin.collections.ArrayList
 
 class HuaweiServicesAvailabilityDataSource(
     private val app: Application,
