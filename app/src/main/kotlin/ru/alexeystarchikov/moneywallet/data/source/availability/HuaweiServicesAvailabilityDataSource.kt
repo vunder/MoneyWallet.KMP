@@ -34,22 +34,15 @@ class HuaweiServicesAvailabilityDataSource(
         isUpdateRequired: Boolean
     ): Single<HuaweiMobileServices> = emuiDataSource
             .getEmuiApiLevel()
-            .map { HuaweiMobileServices(isUpdateRequired, it, detectAppGallery(app.applicationContext)) }
-            .defaultIfEmpty(HuaweiMobileServices(isUpdateRequired, null, null))
+            .map { HuaweiMobileServices(isUpdateRequired, it, isInstalledFromAppGallery(app.applicationContext)) }
+            .defaultIfEmpty(HuaweiMobileServices(isUpdateRequired, null, isInstalledFromAppGallery(app.applicationContext)))
 
-    private fun detectAppGallery(context: Context): Boolean {
+    private fun isInstalledFromAppGallery(context: Context): Boolean {
         // A list with valid installers package name
-
-        // A list with valid installers package name
-//        val validInstallers: List<String> = ArrayList(Arrays.asList("com.android.vending", "com.google.android.feedback"))
-//        val validInstallers: List<String> = ArrayList(Arrays.asList("com.android.vending", "com.huawei.appmarket"))
+//        val validInstallers: List<String> = listOf("com.android.vending", "com.huawei.appmarket")
 
         // The package name of the app that has installed your app
-
-        // The package name of the app that has installed your app
-        val installer = context.packageManager.getInstallerPackageName(context.getPackageName())
-
-        // true if your app has been downloaded from Play Store
+        val installer = context.packageManager.getInstallerPackageName(context.packageName)
 
         // true if your app has been downloaded from Play Store
         return installer == "com.huawei.appmarket"// != null && validInstallers.contains(installer)

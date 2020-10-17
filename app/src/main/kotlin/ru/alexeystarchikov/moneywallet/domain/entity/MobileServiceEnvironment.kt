@@ -12,7 +12,8 @@ sealed class MobileServiceEnvironment(
     abstract val isUpdateRequired: Boolean
 
     data class GoogleMobileServices(
-            override val isUpdateRequired: Boolean
+            override val isUpdateRequired: Boolean,
+            val installedFromGooglePlay: Boolean?
     ) : MobileServiceEnvironment(MobileServiceType.Google)
 
     data class HuaweiMobileServices(
