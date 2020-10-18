@@ -471,7 +471,7 @@ Are you sure to restore this backup?</string>
     <string name="account_details_match_balance_description">Pro porovnání zůstatků na účtech musíš zadat požadovanou hodnotu zůstatku (nastavená hodnota je rovna současnému zůstatku).\nPoté aplikace vytvoří novou transakci s účtem rovnajícím se rozdílu mezi aktuální a zadanou hodnotou. </string>
     <string name="account_details_matching_balance">Porovnání  zůstatku účtu</string>
     <string name="account_details_matching_balance_create_transaction">Chcete vytvořit transakci s částkou %s pro dorovnání "%s" zůstatku účtu na hodnotu %s?</string>
-    <string name="account_details_matching_balance_nothing_to_match">Nic  ke srovnání :\nVložená hodnota %s se rovná  "%s"  zůstatku účtu %s.</string>
+    <string name="account_details_matching_balance_nothing_to_match">Nic ke srovnání :\nVložená hodnota %s se rovná "%s" zůstatku účtu %s.</string>
 
     <string name="recurring_text">návrat</string>
     <string name="recurring_create_new">Schedule</string>
