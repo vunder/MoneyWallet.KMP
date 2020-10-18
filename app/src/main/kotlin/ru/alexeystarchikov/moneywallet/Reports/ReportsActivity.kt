@@ -35,22 +35,27 @@ class ReportsActivity : FragmentActivityBase() {
             if (!recreate) {
                 if (findViewById<View?>(R.id.fragment_container) != null) {
                     supportFragmentManager
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                            .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                            .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
-                            .commit()
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.fragment_container, ReportViewFragment.newInstance())
+                        .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
+                        .commit()
                 } else {
                     supportFragmentManager
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                            .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
-                            .commit()
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_title_layout, ReportSimpleListFragment.newInstance())
+                        .commit()
                     supportFragmentManager
-                            .beginTransaction()
-                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                            .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
-                            .commit()
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
+                        .commit()
+                    supportFragmentManager
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
+                        .commit()
                 }
             }
             recreate = false
@@ -65,9 +70,9 @@ class ReportsActivity : FragmentActivityBase() {
         if (supportFragmentManager.fragments.isEmpty()) {
             if (findViewById<View?>(R.id.fragment_container) != null) {
                 supportFragmentManager
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, ReportsListFragment.newInstance())
-                        .commit()
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, ReportsListFragment.newInstance())
+                    .commit()
             } else {
                 viewModel.reports.observe(this, { reports -> viewModel.selectReport(reports.first()) })
             }
@@ -77,11 +82,11 @@ class ReportsActivity : FragmentActivityBase() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_report_settings) {
             supportFragmentManager
-                    .beginTransaction()
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
-                    .addToBackStack("reportSettings")
-                    .commit()
+                .beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
+                .addToBackStack("reportSettings")
+                .commit()
             return true
         }
         return super.onOptionsItemSelected(item)

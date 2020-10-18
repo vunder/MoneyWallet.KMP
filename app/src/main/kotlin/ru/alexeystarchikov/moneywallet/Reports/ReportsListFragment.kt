@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
+import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
@@ -19,8 +21,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportListReportsBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.util.*
@@ -32,6 +32,7 @@ class ReportsListFragment : Fragment() {
 
     private var mViewModel: ReportsViewModel? = null
     private lateinit var binding: FragmentReportListReportsBinding
+    private var adapter: ReportAdapter? = null
     private var firstTime = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,24 +53,25 @@ class ReportsListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val adapter = binding.reportsRecyclerView.adapter as ReportAdapter?
-        if (adapter != null) {
-            mViewModel!!.reports.observe(viewLifecycleOwner, { reports: List<ReportPresenter> -> adapter.setItems(reports) })
+        mViewModel!!.reports.observe(viewLifecycleOwner) {
+            adapter?.setItems(it, requireContext(), firstTime)
+            firstTime = false
         }
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
-        val adapter = binding.reportsRecyclerView.adapter as ReportAdapter?
-            ?: return super.onContextItemSelected(item)
+        if (adapter == null)
+            return super.onContextItemSelected(item)
+
         val position: Int
         position = try {
-            adapter.position
+            adapter!!.position
         } catch (e: Exception) {
             logError(e, "ReportsListFragment.onContextItemSelected")
             return super.onContextItemSelected(item)
         }
         if (item.itemId == R.id.report_item_menu_delete && context != null) {
-            val reportItem = adapter.adapterData[position] as ReportItem
+            val reportItem = adapter!!.adapterData[position] as ReportItem
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.report_delete_title)
                 .setMessage(String.format(getString(R.string.report_delete_message), reportItem.Presenter.Name))
@@ -82,10 +84,12 @@ class ReportsListFragment : Fragment() {
     }
 
     private fun updateUI() {
-        val adapter = ReportAdapter(mViewModel!!.reports.value)
-        val layoutManager = StickyLayoutManager(context, adapter)
-        layoutManager.elevateHeaders(true)
-        binding.reportsRecyclerView.layoutManager = layoutManager
+        adapter = ReportAdapter(mViewModel!!, requireActivity(), firstTime)
+        if (mViewModel!!.reports.value != null)
+            firstTime = false
+        binding.reportsRecyclerView.layoutManager = StickyLayoutManager(context, adapter).apply {
+            elevateHeaders(true)
+        }
         binding.reportsRecyclerView.adapter = adapter
     }
 
@@ -101,8 +105,11 @@ class ReportsListFragment : Fragment() {
 
     private class ReportItem(val Presenter: ReportPresenter) : CustomReportItem()
 
-    private inner class ReportItemHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report, parent, false)), View.OnClickListener, OnCreateContextMenuListener {
-        private var mPresenter: ReportPresenter? = null
+    private class ReportItemHolder(
+        inflater: LayoutInflater, parent: ViewGroup, private val click: ((selected: ReportPresenter) -> Unit), private val activity: Activity
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report, parent, false)), View.OnClickListener, OnCreateContextMenuListener {
+
+        private lateinit var mPresenter: ReportPresenter
         private val mName: TextView = itemView.findViewById(R.id.report_name)
         private val mDescription: TextView = itemView.findViewById(R.id.report_description)
 
@@ -113,13 +120,13 @@ class ReportsListFragment : Fragment() {
         }
 
         override fun onClick(view: View) {
-            mViewModel!!.selectReport(mPresenter!!)
+            click.invoke(mPresenter)
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
-                                         contextMenuInfo: ContextMenuInfo) {
-            if (!isEmpty(mPresenter!!.ConfigName) && activity != null) {
-                val inflater = activity!!.menuInflater
+        override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?,
+                                         contextMenuInfo: ContextMenuInfo?) {
+            if (!mPresenter.ConfigName.isNullOrBlank()) {
+                val inflater = activity.menuInflater
                 inflater.inflate(R.menu.context_menu_report_item, contextMenu)
             }
         }
@@ -130,64 +137,52 @@ class ReportsListFragment : Fragment() {
         }
     }
 
-    private inner class ReportGroupHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_group, parent, false)) {
+    private class ReportGroupHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_group, parent, false)) {
         private val mTitle: TextView = itemView.findViewById(R.id.report_group_title)
 
         fun bind(isCustomReport: Boolean) {
-            mTitle.text = getString(
-                if (isCustomReport) R.string.reports_group_custom else R.string.reports_group_standard)
+            mTitle.setText(if (isCustomReport) R.string.reports_group_custom else R.string.reports_group_standard)
         }
     }
 
-    inner class ReportAdapter(reports: List<ReportPresenter>?) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
-        private val mItems: MutableList<CustomReportItem> = ArrayList()
+    class ReportAdapter(private val viewModel: ReportsViewModel, private val activity: Activity, firstTime: Boolean) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
         var position = 0
-        fun setItems(reports: List<ReportPresenter>) {
+        private val mItems: MutableList<CustomReportItem> = ArrayList()
+        private val widgetId = activity.intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
+
+        fun setItems(reports: List<ReportPresenter>, context: Context, firstTime: Boolean, addHeaders: Boolean = true) {
             mItems.clear()
             //Adding custom reports
-            for (presenter in reports) {
-                if (!isEmpty(presenter.ConfigName)) {
-                    mItems.add(ReportItem(presenter))
-                }
-            }
+            mItems.addAll(reports.filter { !it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
             //Inserting custom header
-            if (mItems.size > 0) {
+            if (addHeaders && mItems.isNotEmpty()) {
                 mItems.add(0, ReportGroup(true))
             }
             //Adding header for standard reports
-            mItems.add(ReportGroup(false))
+            if (addHeaders)
+                mItems.add(ReportGroup(false))
             //Adding standard reports
-            for (presenter in reports) {
-                if (isEmpty(presenter.ConfigName)) {
-                    mItems.add(ReportItem(presenter))
-                }
-            }
+            mItems.addAll(reports.filter { it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
             notifyDataSetChanged()
-            if (firstTime) {
-                firstTime = false
-                val id = activity?.intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID) ?: 0
-                if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                    val presenter = ReportWidgetConfigureActivity.load(activity, id)
-                    if (presenter != null) {
-                        for (p in reports) {
-                            if (p.ReportType == presenter.ReportType && !textChanged(p.ConfigName, presenter.ConfigName)) {
-                                mViewModel!!.selectReport(p)
-                                break
-                            }
+            if (firstTime && widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                val presenter = ReportWidgetConfigureActivity.load(context, widgetId)
+                if (presenter != null) {
+                    for (p in reports) {
+                        if (p.ReportType == presenter.ReportType && p.ConfigName != presenter.ConfigName) {
+                            viewModel.selectReport(p)
+                            break
                         }
                     }
                 }
             }
         }
 
-        override fun getItemCount(): Int {
-            return mItems.size
-        }
+        override fun getItemCount(): Int = mItems.size
 
-        override fun getItemViewType(position: Int): Int {
-            val item = mItems[position]
-            return if (item.isHeader) 0 else 1
-        }
+        override fun getItemViewType(position: Int): Int =
+            if (mItems[position].isHeader) 0
+            else 1
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val item = mItems[position]
@@ -199,8 +194,8 @@ class ReportsListFragment : Fragment() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            val viewHolder: RecyclerView.ViewHolder = if (viewType == 0) ReportGroupHolder(layoutInflater, parent) else ReportItemHolder(layoutInflater, parent)
+            val layoutInflater = LayoutInflater.from(parent.context)
+            val viewHolder: RecyclerView.ViewHolder = if (viewType == 0) ReportGroupHolder(layoutInflater, parent) else ReportItemHolder(layoutInflater, parent, viewModel::selectReport, activity)
             viewHolder.itemView.setOnLongClickListener {
                 position = viewHolder.bindingAdapterPosition
                 false
@@ -208,12 +203,10 @@ class ReportsListFragment : Fragment() {
             return viewHolder
         }
 
-        override fun getAdapterData(): List<*> {
-            return mItems
-        }
+        override fun getAdapterData(): List<*> = mItems
 
         init {
-            reports?.let { setItems(it) }
+            viewModel.reports.value?.let { setItems(it, activity, firstTime) }
         }
     }
 
