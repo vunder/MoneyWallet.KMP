@@ -25,7 +25,7 @@ import javax.inject.Inject
 
 class ReceiversCatalogFragment : Fragment() {
     @Inject
-    var viewModelFactory: ViewModelProvider.Factory? = null
+    lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: ReceiversViewModel? = null
     private lateinit var binding: FragmentCatalogsReceiversBinding
@@ -34,7 +34,7 @@ class ReceiversCatalogFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory!!).get(ReceiversViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReceiversViewModel::class.java)
 
     }
 
