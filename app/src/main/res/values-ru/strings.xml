@@ -73,12 +73,12 @@
 	<string name="budget_categories_empty_title">Не выбрано категорий</string>
 	<string name="budget_categories_empty_message">Необходимо выбрать хотя бы одну категорию</string>
 	<string name="budget_delete_title">Удаление группы</string>
-	<string name="budget_delete_message">Удаление бюджета \"%s\" не повлияет на платежи в нем</string>
+	<string name="budget_delete_message">Удаление бюджета \"%1$s\" не повлияет на платежи в нем</string>
 	<string name="budget_delete_button_yes">Удалить бюджет</string>
 
 	<!-- Budget details -->
-	<string name="budget_details_title">Бюджет \"%s\"</string>
-	<string name="budget_details_period">С %s По %s</string>
+	<string name="budget_details_title">Бюджет \"%1$s\"</string>
+	<string name="budget_details_period">С %1$s По %2$s</string>
 	<string name="budget_details_spend">Потрачено</string>
 	<string name="budget_details_earned">Заработано</string>
 	<string name="budget_details_left">Осталось</string>
@@ -106,15 +106,15 @@
 	<string name="currency_iso_code">ISO-код</string>
 	<string name="currency_create_title">Создать валюту</string>
 	<string name="currency_edit_title">Изменить валюту</string>
-	<string name="currency_delete_title">Удалить валюту \"%s, %s\"</string>
+	<string name="currency_delete_title">Удалить валюту \"%1$s, %2$s\"</string>
 	<string name="currency_delete_cannot_delete_main">Вы не можете удалить валюту, являющуюся основной</string>
-    <string name="currency_delete_cannot_delete_because_accounts">Невозможно удалить валюту, т.к. она используется в счетах (%s)</string>
+    <string name="currency_delete_cannot_delete_because_accounts">Невозможно удалить валюту, т.к. она используется в счетах (%1$s)</string>
     <string name="currency_save_error_empty_name">Наименование валюты не может быть пусты</string>
     <string name="currency_save_error_empty_iso_code">Код ISO валюты не может быть пустым</string>
     <string name="currency_save_error_empty_suffix">Суффикс валюты не может быть пустым</string>
-    <string name="currency_save_error_parse_rate">Невозможно распознать значение курса %s</string>
+    <string name="currency_save_error_parse_rate">Невозможно распознать значение курса %1$s</string>
 	<string name="currency_set_as_current">Сделать основной валютой</string>
-	<string name="currency_set_as_current_message">Установить "%s" в качестве основной валюты (курсы всех валют будут пересчитаны)?</string>
+	<string name="currency_set_as_current_message">Установить "%1$s" в качестве основной валюты (курсы всех валют будут пересчитаны)?</string>
     <string name="currency_transfer">Валютный перевод</string>
     <string name="currency_transfer_source">Из валюты</string>
     <string name="currency_transfer_dest">В валюту</string>
@@ -141,7 +141,7 @@
 	<string name="prefs_shortcuts_edit_long_title">Полное наименование</string>
 	<string name="prefs_shortcuts_edit_long_title_error">Полное наименование не может быть пустым</string>
 	<string name="prefs_shortcuts_remove_title">Удалить ярлык</string>
-	<string name="prefs_shortcuts_remove_message">Удалить ярлык \"%s\"</string>
+	<string name="prefs_shortcuts_remove_message">Удалить ярлык \"%1$s\"</string>
 	<string name="prefs_database_description">Операции с базой данных</string>
 	<string name="prefs_shared_data">Обмен данными</string>
     <string name="prefs_shared_data_description">Обмен данными через облако</string>
@@ -193,11 +193,11 @@
 	<string name="schedule_group_week">Эта неделя</string>
 	<string name="schedule_group_month">Этот месяц</string>
 	<string name="schedule_group_later">Позже</string>
-	<string name="schedule_transfer_source">из [%s]</string>
-	<string name="schedule_transfer_dest">в [%s]</string>
+	<string name="schedule_transfer_source">из [%1$s]</string>
+	<string name="schedule_transfer_dest">в [%1$s]</string>
 
-	<string name="transfer_source">из [%s]</string>
-	<string name="transfer_dest">в [%s]</string>
+	<string name="transfer_source">из [%1$s]</string>
+	<string name="transfer_dest">в [%1$s]</string>
 
 	<string name="template_day">ДЕНЬ</string>
 	<string name="template_month">МЕСЯЦ</string>
@@ -284,9 +284,9 @@
 	<string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
 	<string name="prefs_purchase_google_sign_in">Войти</string>
     <string name="prefs_app_theme">Тема</string>
-    <string name="prefs_app_theme_description">Цветовая тема приложения (%s)</string>
+    <string name="prefs_app_theme_description">Цветовая тема приложения (%1$s)</string>
     <string name="prefs_app_language">Язык</string>
-    <string name="prefs_app_language_description">Язык интерфейса (%s)</string>
+    <string name="prefs_app_language_description">Язык интерфейса (%1$s)</string>
 	<string name="prefs_app_app_version">Версия приложения</string>
 	<string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
 	<string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
@@ -326,7 +326,7 @@
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
-	<string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных (%s).
+	<string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных (%1$s).
 Приложение останется с текущей базой данных</string>
     <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения
 Вы уверены, что хотите восстановить этот архив базы данных?</string>
@@ -341,7 +341,7 @@
 	<string name="prefs_database_export_excel_summary">Экспортировать данные платежей в Excel файл</string>
 	<string name="prefs_database_export_excel_not_available">Экспорт в Excel недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
 	<string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
-    <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%s</string>
+    <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
 	<string name="prefs_database_export_csv_title">CSV экспорт</string>
 	<string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
 	<string name="prefs_database_export_csv_not_available">Экспорт в CSV недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
@@ -350,7 +350,7 @@
 	<string name="prefs_database_export_csv_end_date">По</string>
 	<string name="prefs_database_export_csv_select_target_title">Отправить csv файл в…</string>
 	<string name="prefs_database_export_csv_fields_order">Порядок полей</string>
-    <string name="prefs_database_export_csv_error">Ошибка экспорта в CSV. Обратитесь в поддержку для уточнения проблемы\n%s</string>
+    <string name="prefs_database_export_csv_error">Ошибка экспорта в CSV. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
 	<string name="prefs_database_export_csv_data_format">Формат данных</string>
 	<string name="prefs_database_export_csv_data_format_result">Результат</string>
 	<string name="prefs_database_export_csv_data_format_date">Формат даты</string>
@@ -394,7 +394,7 @@
 	<string name="search">Поиск</string>
 	<string name="category_type_income_short">Дох</string>
 	<string name="category_type_expense_short">Расх</string>
-	<string name="category_transfer">Из/В [%s]</string>
+	<string name="category_transfer">Из/В [%1$s]</string>
 	<string name="transaction_set_location">Местоположение</string>
 	<string name="transaction_remove_location">Удалить координаты</string>
 	<string name="transaction_remove_location_message">Удалени координат платежа не повлияет на другие поля</string>
@@ -405,23 +405,23 @@
 	<string name="transaction_duplicate">Дублировать</string>
 	<string name="transaction_schedule">Запланировать</string>
 	<string name="transaction_delete_title">Подтверждение удаления платежа</string>
-	<string name="transaction_delete_message">Удалить платеж с суммой %s, выполненный %s</string>
+	<string name="transaction_delete_message">Удалить платеж с суммой %1$s, выполненный %2$s</string>
 	<string name="transaction_delete_several_message">Удалить %d выбранных платежей?</string>
 	<string name="transaction_create_title">Создать платеж</string>
 	<string name="transaction_edit_title">Изменить платеж</string>
     <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
 	<string name="transactions_change_receiver">Изменить получателя</string>
 	<string name="transactions_change_receiver_title">Изменение получателя</string>
-	<string name="transactions_change_receiver_message">Изменить получателя на \"%s\" у %d платежей</string>
+	<string name="transactions_change_receiver_message">Изменить получателя на \"%1$s\" у %d платежей</string>
 	<string name="transactions_change_category">Изменить категорию</string>
 	<string name="transactions_change_category_title">Изменение категории</string>
-	<string name="transactions_change_category_message">Изменить категорию на \"%s\" у %d платежей\nВ случае если у платежа есть сплиты, эта категория будет установлена для каждого сплита</string>
+	<string name="transactions_change_category_message">Изменить категорию на \"%1$s\" у %d платежей\nВ случае если у платежа есть сплиты, эта категория будет установлена для каждого сплита</string>
 	<string name="transactions_change_project">Изменить проект</string>
 	<string name="transactions_change_project_title">Изменение проекта</string>
-	<string name="transactions_change_project_message">Изменить проект на \"%s\" у %d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
+	<string name="transactions_change_project_message">Изменить проект на \"%1$s\" у %d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
 	<string name="transactions_remove_location_title">Удаление координат</string>
 	<string name="transactions_remove_location_message">Удалить координаты у %d выбранных платежей</string>
-	<string name="transactions_filter_total_sum">По фильтру: %s</string>
+	<string name="transactions_filter_total_sum">По фильтру: %1$s</string>
 	<string name="transactions_filter_hide_total_sum">Скрыть</string>
 
 	<string name="account_list_show_all">Отображать все счета</string>
@@ -446,7 +446,7 @@
 	<string name="account_edit_clear_image">Сбросить картинку</string>
 
 	<string name="account_delete_title">Удаление счета</string>
-	<string name="account_delete_message">Вместе со счетом \"%s\" будут удалены все платежи, принадлежащие данному счету.</string>
+	<string name="account_delete_message">Вместе со счетом \"%1$s\" будут удалены все платежи, принадлежащие данному счету.</string>
 	<string name="account_delete_button_yes">Удалить</string>
 
 	<!-- Group of accounts -->
@@ -463,16 +463,16 @@
 	<string name="account_group_edit_delete_account">Удалить</string>
 
 	<string name="account_group_delete_title">Удаление группы</string>
-	<string name="account_group_delete_message">Удаление группы \"%s\" не повлияет на счета, находящиеся в ней</string>
+	<string name="account_group_delete_message">Удаление группы \"%1$s\" не повлияет на счета, находящиеся в ней</string>
 	<string name="account_group_delete_button_yes">Удалить группу</string>
 
 	<!-- Account details -->
 	<string name="account_details_match_balance">Сверить баланс</string>
 	<string name="account_details_match_balance_description">Для сверки баланса счета необходимо будет ввести требуемое значение баланса счета (по-умолчанию значение равно текущему балансу счета). После этого приложение создаст новый платеж с суммой равной разнице между текущим балансом счета и введенным значением.</string>
 	<string name="account_details_matching_balance">Сверка баланса счета</string>
-	<string name="account_details_matching_balance_create_transaction">Вы хотите создать платеж с суммой %s, чтобы привести значение баланса счета "%s" к значению %s?</string>
+	<string name="account_details_matching_balance_create_transaction">Вы хотите создать платеж с суммой %1$s, чтобы привести значение баланса счета "%2$s" к значению %3$s?</string>
 	<string name="account_details_matching_balance_nothing_to_match">Нечего сверять!
-Введенное значение %s равно текущему балансу счета "%s" %s.</string>
+Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
 
 	<string name="recurring_text">повторение</string>
 	<string name="recurring_create_new">Запланировать</string>
@@ -510,11 +510,11 @@
 
 	<string name="schedule_execute">Выполнить</string>
 	<string name="schedule_execute_title">Выполнить запланированный платеж</string>
-	<string name="schedule_execute_message">Платеж от %s на сумму %s</string>
+	<string name="schedule_execute_message">Платеж от %1$s на сумму %2$s</string>
 	<string name="schedule_edit_and_execute">Изменить и выполнить</string>
 	<string name="schedule_skip">Пропустить</string>
     <string name="schedule_skip_title">Пропустить запланированный платеж</string>
-    <string name="schedule_skip_message">Платеж от %s на сумму %s</string>
+    <string name="schedule_skip_message">Платеж от %1$s на сумму %2$s</string>
 	<string name="schedule_postpone">Отложить</string>
 	<string name="schedule_postpone_title">Отложить запланированный платеж</string>
 	<string name="schedule_postpone_1day">1 день</string>
@@ -524,7 +524,7 @@
 	<string name="schedule_postpone_wrong_date_title">Неправильная дата</string>
 	<string name="schedule_postpone_wrong_date_message">Новое значение даты выполнения запланированного платежа не может быть меньше или равно текущему значению</string>
 	<string name="schedule_delete_title">Удалить запланированный платеж</string>
-	<string name="schedule_delete_message">Платеж от %s на сумму %s</string>
+	<string name="schedule_delete_message">Платеж от %1$s на сумму %2$s</string>
 
 	<!-- Review -->
 	<string name="review_incomes">Доходы</string>
@@ -605,7 +605,7 @@
 	<string name="report_tags">Отчет по Тэгам</string>
 	<string name="report_tags_description">Общие суммы по тэгам</string>
 	<string name="report_delete_title">Удалить отчет</string>
-	<string name="report_delete_message">Удалить пользовательский отчет "%s"</string>
+	<string name="report_delete_message">Удалить пользовательский отчет "%1$s"</string>
 	<!-- Report settings -->
 	<string name="report_settings_save_new_report">Сохранить новый отчет</string>
 	<string name="report_settings_replace_existing_report">Заменить существующий отчет</string>
@@ -695,17 +695,17 @@
 	<string name="receiver_edit">Изменить</string>
 	<string name="receiver_delete">Удалить</string>
 	<string name="receiver_delete_title">Удаление получателя</string>
-	<string name="receiver_delete_message">Удаление пролучателя \"%s\" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
+	<string name="receiver_delete_message">Удаление пролучателя \"%1$s\" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
 	<string name="receiver_delete_button_yes">Удалить</string>
 	<string name="category_edit">Изменить</string>
 	<string name="category_delete">Удалить</string>
 	<string name="category_delete_title">Удаление категории</string>
-	<string name="category_delete_message">Удаление категории \"%s\" сбросит категории проекта у всех платежей и сплитов, которые ссылаются на данную категорию.</string>
+	<string name="category_delete_message">Удаление категории \"%1$s\" сбросит категории проекта у всех платежей и сплитов, которые ссылаются на данную категорию.</string>
 	<string name="category_delete_button_yes">Удалить</string>
 	<string name="project_edit">Изменить</string>
 	<string name="project_delete">Удалить</string>
 	<string name="project_delete_title">Удаление проекта</string>
-	<string name="project_delete_message">Удаление проекта \"%s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
+	<string name="project_delete_message">Удаление проекта \"%1$s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
 	<string name="project_delete_button_yes">Удалить</string>
 
 	<!-- Accounts widget -->
@@ -723,9 +723,9 @@
 	<string name="qrcode_scan">Сканировать</string>
 	<string name="qrcode_error">Ошибка обработки QR-кода</string>
 	<string name="qrcode_error_wrong_data">Сканированный код не содержит информации для проверки чека</string>
-	<string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%s)</string>
-	<string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%s)</string>
-	<string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%s)</string>
+	<string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%1$s)</string>
+	<string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%1$s)</string>
+	<string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%1$s)</string>
 
 	<!-- Receipt info -->
 	<string name="receipt_not_found_title">Чек не найден</string>
@@ -733,10 +733,10 @@
 	<string name="receipt_no_data_title">Данные чека отсутствуют</string>
 	<string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
 	<string name="receipt_error_title">Ошибка получения данных чека</string>
-	<string name="receipt_error_message">Ошибка получения данных чека (%s)</string>
-	<string name="receipt_error_login">Ошибка авторизации (%s).\nПроверьте корректность логина и пароля</string>
-	<string name="receipt_error_ticket">Ошибка регистрации чека в системе (%s).\nПопробуйте еще раз</string>
-	<string name="receipt_error_details">Ошибка получения деталей чека (%s).\nПопробуйте еще раз</string>
+	<string name="receipt_error_message">Ошибка получения данных чека (%1$s)</string>
+	<string name="receipt_error_login">Ошибка авторизации (%1$s).\nПроверьте корректность логина и пароля</string>
+	<string name="receipt_error_ticket">Ошибка регистрации чека в системе (%1$s).\nПопробуйте еще раз</string>
+	<string name="receipt_error_details">Ошибка получения деталей чека (%1$s).\nПопробуйте еще раз</string>
 
 	<!-- Backup notifications -->
 	<string name="notifications_backup_channel_name">Архивация базы данных</string>
@@ -758,7 +758,7 @@
 	<string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
 	<string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
 	<string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
-	<string name="notifications_schedule_execution_message">Выполнен платеж с суммой %s</string>
+	<string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
 	<string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
 	<string name="notifications_schedule_reminder_expired_count">%d просрочено</string>
 	<string name="notifications_schedule_reminder_today_count">%d сегодня</string>
@@ -772,7 +772,7 @@
 	<string name="notifications_database_check_splits_message_details">Сумма сплитов %.2f. Сумма платежа %.2f. Эти значения должны совпадать</string>
 	<string name="notifications_database_check_transfer_title">Ошибка в переводе</string>
 	<string name="notifications_database_check_transfer_message">Перевод несогласован: парный платеж не существует</string>
-	<string name="notifications_database_check_transfer_message_details">Перевод от %s с суммой %s указыват на несуществующую транзакцию</string>
+	<string name="notifications_database_check_transfer_message_details">Перевод от %1$s с суммой %2$s указыват на несуществующую транзакцию</string>
 	<string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
 
 	<!-- Calendar view -->
@@ -801,7 +801,7 @@
 
 	<!--Mobile services-->
 	<string name="no_mobile_services_found">Мобильные Сервисы не найдены</string>
-	<string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%s)</string>
+	<string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%1$s)</string>
 	<string name="mobile_services_store">Store</string>
 
 </resources>
