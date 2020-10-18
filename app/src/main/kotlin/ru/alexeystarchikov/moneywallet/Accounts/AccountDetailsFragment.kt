@@ -494,7 +494,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                             AlertDialog.Builder(context)
                                                     .setTitle(R.string.account_details_matching_balance)
                                                     .setMessage(String.format(getString(R.string.account_details_matching_balance_nothing_to_match), mCurrency!!.amountToText(amount), mAccount!!.name, mCurrency!!.amountToText(mAccount!!.balance)))
-                                                    .setNeutralButton(R.string.dialog_no, null)
+                                                    .setNeutralButton(R.string.dialog_ok, null)
                                                     .setCancelable(false)
                                                     .show()
                                         }

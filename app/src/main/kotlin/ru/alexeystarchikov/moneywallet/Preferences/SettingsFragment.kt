@@ -12,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
-import ru.alexeystarchikov.moneywallet.helpers.BillingHelper.OnPurchaseListener
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import javax.inject.Inject
 
@@ -61,11 +60,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
             if (context != null) {
                 if (!PreferencesHelper.isProVersion(context)) {
                     AlertDialog.Builder(requireContext())
-                            .setMessage(R.string.prefs_purchase_unlock_shared_data)
-                            .setTitle(R.string.prefs_purchase_unlock_title)
-                            .setPositiveButton(R.string.dialog_purchase) { _: DialogInterface?, _: Int -> createBillingClient() }
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .show()
+                        .setMessage(R.string.prefs_purchase_unlock_shared_data)
+                        .setTitle(R.string.prefs_purchase_unlock_title)
+                        .setPositiveButton(R.string.dialog_purchase) { _: DialogInterface?, _: Int -> createBillingClient() }
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show()
                     return true
                 }
             }
@@ -83,16 +82,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun createBillingClient() {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
         billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
-            setOnPurchaseListener(object : OnPurchaseListener {
-                override fun onPurchase(purchased: Boolean) {
-                    val p = findPreference<Preference>("purchase_pro_version")
-                    if (purchased)
-                        p?.isVisible = false
-                    else
-                        p?.isEnabled = true
-                    billingHelper = null
-                }
-            })
+            setOnPurchaseListener { purchased: Boolean ->
+                val p = findPreference<Preference>("purchase_pro_version")
+                if (purchased)
+                    p?.isVisible = false
+                else
+                    p?.isEnabled = true
+                billingHelper = null
+            }
             purchaseProVersion()
         }
     }

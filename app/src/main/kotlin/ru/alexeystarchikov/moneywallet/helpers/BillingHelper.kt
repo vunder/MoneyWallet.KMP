@@ -23,15 +23,11 @@ class BillingHelper(
         private val activity: Activity,
         private val selectMobileServiceType: SelectMobileServiceType
 ) : PurchasesUpdatedListener {
-    private var purchaseListener: OnPurchaseListener? = null
+    private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
     private var googleBillingClient: BillingClient? = null
     private val googleSkuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
 
-    interface OnPurchaseListener {
-        fun onPurchase(purchased: Boolean)
-    }
-
-    fun setOnPurchaseListener(listener: OnPurchaseListener?): BillingHelper {
+    fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
         purchaseListener = listener
         return this
     }
@@ -248,6 +244,6 @@ class BillingHelper(
     }
 
     private fun raiseListener(purchased: Boolean) {
-        purchaseListener?.onPurchase(purchased)
+        purchaseListener?.invoke(purchased)
     }
 }

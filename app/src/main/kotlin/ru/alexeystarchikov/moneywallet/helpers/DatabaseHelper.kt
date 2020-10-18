@@ -10,69 +10,78 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.migrations.*
 
 object DatabaseHelper {
+    enum class Error {
+        NoError,
+        IncompatibleVersion,
+        RunMigration,
+        DatabaseCreate,
+        DatabaseHelper,
+        DatabaseQuery;
+
+        fun hasNoError() = this == NoError
+    }
+
     @JvmStatic
-    fun checkDatabase(context: Context, databaseName: String): Boolean {
-        var result: Boolean
+    fun checkDatabase(context: Context, databaseName: String): Error {
+        var error = Error.NoError
         val helper = DbHelper(context, databaseName, null, 10)
         val database = helper.writableDatabase
-        var isAndroidDb: Boolean
         // Is there Android migration info
-        database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { cursor -> isAndroidDb = cursor.moveToNext() }
-        if (!isAndroidDb) {
-            database.execSQL("pragma user_version=0")
-            var version = 0
-            // Is there such column
-            var hasAndroidVersionColumn = false
-            database.rawQuery("pragma table_info('Version')", null).use { cursor ->
-                while (cursor.moveToNext())
-                    hasAndroidVersionColumn = hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
+        val isAndroidDb = database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { it.moveToNext() }
+        // Is there such column
+        var hasAndroidVersionColumn = false
+        database.rawQuery("pragma table_info('Version')", null).use { cursor ->
+            while (cursor.moveToNext())
+                hasAndroidVersionColumn = hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
+        }
+        val version = if (hasAndroidVersionColumn)
+            database.rawQuery("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1", null).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
-            if (hasAndroidVersionColumn)
-                database.rawQuery("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1", null).use { cursor ->
-                    version = if (cursor.moveToNext()) cursor.getInt(0) else 0
-                }
+        else 0
+        if (version > 10)
+            error = Error.IncompatibleVersion
+        if (error.hasNoError() && !isAndroidDb) {
+            database.execSQL("pragma user_version=0")
             val wrapper = SupportSQLiteDatabaseWrapper(database)
-            var tmpResult: Boolean? = null
             val migrations = arrayOf(
-                    Migration2.MIGRATION,
-                    Migration3.MIGRATION,
-                    Migration4.MIGRATION,
-                    Migration5.MIGRATION,
-                    Migration6.MIGRATION,
-                    Migration7.MIGRATION,
-                    Migration8.MIGRATION,
-                    Migration9.MIGRATION,
-                    Migration10.MIGRATION
+                Migration2.MIGRATION,
+                Migration3.MIGRATION,
+                Migration4.MIGRATION,
+                Migration5.MIGRATION,
+                Migration6.MIGRATION,
+                Migration7.MIGRATION,
+                Migration8.MIGRATION,
+                Migration9.MIGRATION,
+                Migration10.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
-            migrations.forEach { migration ->
-                if ((version == 0 || migration.startVersion >= version) && tmpResult != false) {
+            for (migration in migrations) {
+                if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {
                     val stepResult = runMigration(migration, wrapper)
-                    if (tmpResult == null) {
-                        if (stepResult)
-                            tmpResult = stepResult
-                    } else {
-                        tmpResult = tmpResult!! && stepResult
+                    if (!stepResult) {
+                        error = Error.RunMigration
+                        break
                     }
                 }
             }
-            result = migrations.isEmpty() || (tmpResult ?: false)
-        } else {
-            result = true
         }
         database.close()
         helper.close()
-        if (result) {
+        if (error.hasNoError()) {
             try {
+                error = Error.DatabaseCreate
                 val db = MoneyWalletDatabase.createInstance(context, databaseName)
+                error = Error.DatabaseHelper
                 val d = db.openHelper.writableDatabase
-                d.query("SELECT * FROM Account").use { cursor -> cursor.moveToNext() }
+                error = Error.DatabaseQuery
+                d.query("SELECT * FROM Account").use { it.moveToNext() }
                 db.close()
+                error = Error.NoError
             } catch (exception: Exception) {
                 CrashesHelper.logError(exception, "DatabaseHelper.checkDatabase")
-                result = false
             }
         }
-        return result
+        return error
     }
 
     private fun runMigration(migration: Migration, database: SupportSQLiteDatabase): Boolean {

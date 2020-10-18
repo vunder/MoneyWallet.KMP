@@ -26,7 +26,7 @@
         android:textAlignment="textStart"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/transaction_edit_amount_header"
+        app:layout_constraintTop_toBottomOf="@+id/amount_header"
         tools:text="$100.43" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
