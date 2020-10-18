@@ -52,7 +52,7 @@ class SplitEditDialogFragment : DialogFragment() {
 //        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_split_edit, null, false);
         binding = DialogSplitEditBinding.inflate(LayoutInflater.from(context))
         val isNewSplit = arguments?.containsKey(ARG_NEW_SPLIT) == true &&
-                arguments?.getBoolean(ARG_NEW_SPLIT) == true
+            arguments?.getBoolean(ARG_NEW_SPLIT) == true
         var bundle = savedInstanceState
         if (bundle == null) {
             bundle = arguments
@@ -62,17 +62,17 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         setupDialog(bundle, savedInstanceState == null)
         return AlertDialog.Builder(context)
-                .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
-                .setCancelable(true)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                    if (mDialogListener != null && mHasChanged) {
-                        mDialogListener!!.onSplitEdit(mSplit)
-                    }
-                    dialogInterface.dismiss()
+            .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
+            .setCancelable(true)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                if (mDialogListener != null && mHasChanged) {
+                    mDialogListener!!.onSplitEdit(mSplit)
                 }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-                .setView(binding!!.root)
-                .create()
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
+            .setView(binding!!.root)
+            .create()
     }
 
     override fun onDestroyView() {
@@ -140,7 +140,7 @@ class SplitEditDialogFragment : DialogFragment() {
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
                     if (context != null && PreferenceManager.getDefaultSharedPreferences(context)
-                                    .getBoolean("auto_correct_amount", true)) {
+                            .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome) {
                             mSplit!!.amount = mSplit!!.amount.abs()
                         } else {
@@ -188,13 +188,11 @@ class SplitEditDialogFragment : DialogFragment() {
                 mSplit!!.amount < BigDecimal.ZERO
             }
             val dialog = AmountDialogFragment.newInstance(mSplit!!.amount, mCurrency!!, negative)
-            dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
-                override fun onAmountInput(amount: BigDecimal) {
-                    mSplit!!.amount = amount
-                    updateAmount()
-                    mHasChanged = true
-                }
-            })
+            dialog.setAmountDialogListener {
+                mSplit!!.amount = it
+                updateAmount()
+                mHasChanged = true
+            }
             if (activity != null) {
                 dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
             }

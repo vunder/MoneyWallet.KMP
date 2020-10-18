@@ -29,7 +29,7 @@ import javax.inject.Inject
 
 class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     private var mCurrency: Currency? = null
-    private var mAmountDialogListener: AmountDialogListener? = null
+    private var mAmountDialogListener: ((amount: BigDecimal) -> Unit)? = null
     private var mIsNegative = false
     private var mSignUsage: NegativeSignUsage? = null
     private var mInitialized = false
@@ -43,11 +43,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
-    interface AmountDialogListener {
-        fun onAmountInput(amount: BigDecimal)
-    }
-
-    fun setAmountDialogListener(listener: AmountDialogListener?) {
+    fun setAmountDialogListener(listener: ((amount: BigDecimal) -> Unit)?) {
         mAmountDialogListener = listener
     }
 
@@ -76,7 +72,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                 .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                     mViewModel!!.equals()
                     if (mAmountDialogListener != null) {
-                        mAmountDialogListener!!.onAmountInput(mViewModel!!.currentNumber)
+                        mAmountDialogListener!!.invoke(mViewModel!!.currentNumber)
                     }
                     dialogInterface.dismiss()
                 }
@@ -125,7 +121,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                 this.equals()
                 mViewModel!!.equals()
                 if (mAmountDialogListener != null) {
-                    mAmountDialogListener!!.onAmountInput(mViewModel!!.currentNumber)
+                    mAmountDialogListener!!.invoke(mViewModel!!.currentNumber)
                 }
                 dialog.dismiss()
             }

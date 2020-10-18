@@ -248,7 +248,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_shortcuts_edit_long_title">Long title</string>
     <string name="prefs_shortcuts_edit_long_title_error">Long title cannot be empty</string>
     <string name="prefs_shortcuts_remove_title">Remove shortcut</string>
-    <string name="prefs_shortcuts_remove_message">Remove shortcut \"%1$s\"</string>
+    <string name="prefs_shortcuts_remove_message">Remove shortcut \"%1$s\"?</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
     <string name="prefs_database_reset">Reset database</string>

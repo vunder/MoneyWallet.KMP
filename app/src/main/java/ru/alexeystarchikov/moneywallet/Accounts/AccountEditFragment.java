@@ -60,6 +60,7 @@ import butterknife.OnClick;
 import butterknife.OnItemSelected;
 import butterknife.Unbinder;
 import io.reactivex.disposables.CompositeDisposable;
+import kotlin.Unit;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
@@ -138,18 +139,18 @@ public class AccountEditFragment extends Fragment {
             ((App) getActivity().getApplication()).getAppComponent().inject(this);
             viewModel = new ViewModelProvider(getActivity(), viewModelFactory).get(AccountEditViewModel.class);
             permissionsObserver = registerForActivityResult(
-                    new ActivityResultContracts.RequestMultiplePermissions(),
-                    map -> {
-                        if (map.containsValue(true))
-                            pictureObserver.launch(null);
-                    }
+                new ActivityResultContracts.RequestMultiplePermissions(),
+                map -> {
+                    if (map.containsValue(true))
+                        pictureObserver.launch(null);
+                }
             );
             pictureObserver = registerForActivityResult(
-                    new PictureContract(),
-                    data -> {
-                        if (data != null)
-                            processPictureIntent(data);
-                    }
+                new PictureContract(),
+                data -> {
+                    if (data != null)
+                        processPictureIntent(data);
+                }
             );
         }
 
@@ -173,14 +174,14 @@ public class AccountEditFragment extends Fragment {
 
         if (getContext() != null) {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[]{
-                    getString(R.string.account_type_cash),
-                    getString(R.string.account_type_bankaccount),
-                    getString(R.string.account_type_debitcard),
-                    getString(R.string.account_type_creditcard),
-                    getString(R.string.account_type_credit),
-                    getString(R.string.account_type_investments),
-                    getString(R.string.account_type_loan),
-                    getString(R.string.account_type_other)
+                getString(R.string.account_type_cash),
+                getString(R.string.account_type_bankaccount),
+                getString(R.string.account_type_debitcard),
+                getString(R.string.account_type_creditcard),
+                getString(R.string.account_type_credit),
+                getString(R.string.account_type_investments),
+                getString(R.string.account_type_loan),
+                getString(R.string.account_type_other)
             });
             accountTypeSpinner.setAdapter(adapter);
         }
@@ -189,8 +190,8 @@ public class AccountEditFragment extends Fragment {
         RxTextView.textChanges(descriptionEditText).distinctUntilChanged().doOnNext(viewModel::setDescription).subscribe();
 
         currencies = database
-                .getCurrencyDao()
-                .getAll();
+            .getCurrencyDao()
+            .getAll();
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1);
         for (int i = 0; i < currencies.size(); ++i) {
             adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
@@ -233,8 +234,8 @@ public class AccountEditFragment extends Fragment {
         viewModel.opened().observe(getViewLifecycleOwner(), flag -> {
             openedSwitch.setChecked(flag);
             openedTextView.setText(flag
-                    ? R.string.account_edit_state_open
-                    : R.string.account_edit_state_closed
+                ? R.string.account_edit_state_open
+                : R.string.account_edit_state_closed
             );
             openedTitleTextView.setVisibility(View.GONE);
         });
@@ -284,11 +285,11 @@ public class AccountEditFragment extends Fragment {
         if (!hasCamera && !hasStorage) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
                 new AlertDialog.Builder(activity)
-                        .setTitle(R.string.dialog_permissions_image_select_request_title)
-                        .setMessage(R.string.dialog_permissions_image_select_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestPicturePermissions())
-                        .setNegativeButton(R.string.dialog_permissions_deny, null)
-                        .show();
+                    .setTitle(R.string.dialog_permissions_image_select_request_title)
+                    .setMessage(R.string.dialog_permissions_image_select_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_request, (di, w) -> requestPicturePermissions())
+                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                    .show();
             } else {
                 requestPicturePermissions();
             }
@@ -318,7 +319,10 @@ public class AccountEditFragment extends Fragment {
             return;
 
         AmountDialogFragment dialog = AmountDialogFragment.Companion.newInstance(viewModel.getInitialBalance(), viewModel.getCurrency(), false);
-        dialog.setAmountDialogListener(viewModel::setInitialBalance);
+        dialog.setAmountDialogListener(x -> {
+            viewModel.setInitialBalance(x);
+            return Unit.INSTANCE;
+        });
         dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
     }
 
@@ -417,7 +421,7 @@ public class AccountEditFragment extends Fragment {
 
         // "RECREATE" THE NEW BITMAP
         return Bitmap.createBitmap(
-                bm, 0, 0, width, height, matrix, false);
+            bm, 0, 0, width, height, matrix, false);
     }
 
     private final static int IMAGE_MAX_SIZE = 400;
@@ -521,7 +525,7 @@ public class AccountEditFragment extends Fragment {
             List<Intent> intentList = new ArrayList<>();
 
             Intent pickIntent = new Intent(Intent.ACTION_PICK,
-                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             Intent takePhotoIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
 
             if (hasStorage && hasCamera) {
@@ -529,12 +533,12 @@ public class AccountEditFragment extends Fragment {
                 addIntentsToList(context, intentList, takePhotoIntent);
 
                 Intent chooserIntent = Intent.createChooser(
-                        takePhotoIntent,
-                        context.getString(R.string.account_edit_pick_image));
+                    takePhotoIntent,
+                    context.getString(R.string.account_edit_pick_image));
 
                 chooserIntent.putExtra(
-                        Intent.EXTRA_INITIAL_INTENTS,
-                        intentList.toArray(new Parcelable[]{}));
+                    Intent.EXTRA_INITIAL_INTENTS,
+                    intentList.toArray(new Parcelable[]{}));
 
                 return chooserIntent;
             } else if (hasStorage) {
