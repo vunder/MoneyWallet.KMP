@@ -217,6 +217,7 @@ class CurrencyFragment : Fragment() {
     companion object {
         private const val ARG_CURRENCY_ID = "CURRENCY_ID"
         private const val FIELD_RATE_CHANGED = "RATE_CHANGED"
+
         fun newInstance(currencyId: Int): CurrencyFragment =
             CurrencyFragment().apply {
                 arguments = Bundle().apply {
