@@ -27,15 +27,15 @@
     <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currency_create_title">Create currency</string>
     <string name="currency_edit_title">Editace měny</string>
-    <string name="currency_delete_title">Delete currency \"%s, %s\"</string>
+    <string name="currency_delete_title">Delete currency \"%1$s, %2$s\"</string>
     <string name="currency_delete_cannot_delete_main">Nelze smazat aktuální měnu !</string>
-    <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%s)</string>
+    <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%1$s)</string>
     <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
-    <string name="currency_save_error_parse_rate">Cannot parse rate value %s</string>
+    <string name="currency_save_error_parse_rate">Cannot parse rate value %1$s</string>
     <string name="currency_set_as_current">Nastavit jako hlavní měnu</string>
-    <string name="currency_set_as_current_message">Opravdu chcete nastavit  "%s" jako aktuální měnu (sazby všech měn budou přepočteny)</string>
+    <string name="currency_set_as_current_message">Opravdu chcete nastavit  "%1$s" jako aktuální měnu (sazby všech měn budou přepočteny)</string>
     <string name="currency_transfer">Převod měny</string>
     <string name="currency_transfer_source">vyloučit převody</string>
     <string name="currency_transfer_dest">Na měnu</string>
@@ -87,12 +87,12 @@
     <string name="budget_categories_empty_title">No selected categories</string>
     <string name="budget_categories_empty_message">You should select at least on category for budget</string>
     <string name="budget_delete_title">Deleting budget</string>
-    <string name="budget_delete_message">Deleting budget \"%s\" will not affect any transaction within it</string>
+    <string name="budget_delete_message">Deleting budget \"%1$s\" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
 
     <!-- Budget details -->
-    <string name="budget_details_title">Rozpočet \"%s\"</string>
-    <string name="budget_details_period">From %s To %s</string>
+    <string name="budget_details_title">Rozpočet \"%1$s\"</string>
+    <string name="budget_details_period">From %1$s To %2$s</string>
     <string name="budget_details_spend">Vyčerpáno</string>
     <string name="budget_details_earned">Vyděláno</string>
     <string name="budget_details_left">Zbývá</string>
@@ -126,11 +126,11 @@
     <string name="schedule_group_week">Tento týden</string>
     <string name="schedule_group_month">Tento měsíc</string>
     <string name="schedule_group_later">Později</string>
-    <string name="schedule_transfer_source">from [%s]</string>
-    <string name="schedule_transfer_dest">to [%s]</string>
+    <string name="schedule_transfer_source">from [%1$s]</string>
+    <string name="schedule_transfer_dest">to [%1$s]</string>
 
-    <string name="transfer_source">from [%s]</string>
-    <string name="transfer_dest">to [%s]</string>
+    <string name="transfer_source">from [%1$s]</string>
+    <string name="transfer_dest">to [%1$s]</string>
 
     <string name="template_day">DEN</string>
     <string name="template_month">MĚSÍC</string>
@@ -248,7 +248,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_shortcuts_edit_long_title">Long title</string>
     <string name="prefs_shortcuts_edit_long_title_error">Long title cannot be empty</string>
     <string name="prefs_shortcuts_remove_title">Remove shortcut</string>
-    <string name="prefs_shortcuts_remove_message">Remove shortcut \"%s\"</string>
+    <string name="prefs_shortcuts_remove_message">Remove shortcut \"%1$s\"</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application\'s database settings</string>
     <string name="prefs_database_reset">Reset database</string>
@@ -281,9 +281,9 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
     <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Motiv aplikace</string>
-    <string name="prefs_app_theme_description">Choose applications color theme (%s)</string>
+    <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
-    <string name="prefs_app_language_description">Application\'s language (%s)</string>
+    <string name="prefs_app_language_description">Application\'s language (%1$s)</string>
     <string name="prefs_app_app_version">Application\'s version</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
@@ -323,7 +323,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
     <string name="prefs_restore_restore_success">Obnova hotova</string>
-    <string name="prefs_restore_restore_error">Error while restoring database backup (%s).
+    <string name="prefs_restore_restore_error">Error while restoring database backup (%1$s).
 App remains current database</string>
     <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version
 Are you sure to restore this backup?</string>
@@ -338,7 +338,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_excel_summary">Export transactions data to Excel file</string>
     <string name="prefs_database_export_excel_not_available">Excel export is not available\nYou need to purchase PRO-version to unlock this feature</string>
     <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
-    <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%s</string>
+    <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%1$s</string>
     <string name="prefs_database_export_csv_title">CSV export</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
     <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
@@ -347,7 +347,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_end_date">Do</string>
     <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
     <string name="prefs_database_export_csv_fields_order">Pořadí polí</string>
-    <string name="prefs_database_export_csv_error">Error while exporting data to CSV. Please contact support\n%s</string>
+    <string name="prefs_database_export_csv_error">Error while exporting data to CSV. Please contact support\n%1$s</string>
     <string name="prefs_database_export_csv_data_format">Data format</string>
     <string name="prefs_database_export_csv_data_format_result">Result</string>
     <string name="prefs_database_export_csv_data_format_date">Date format</string>
@@ -394,7 +394,7 @@ Are you sure to restore this backup?</string>
     <string name="search">Search</string>
     <string name="category_type_income_short">Příjem</string>
     <string name="category_type_expense_short">Výdaje</string>
-    <string name="category_transfer">vyloučit převody [%s]</string>
+    <string name="category_transfer">vyloučit převody [%1$s]</string>
     <string name="transaction_set_location">Location</string>
     <string name="transaction_remove_location">Remove location</string>
     <string name="transaction_remove_location_message">Transaction location removal would not affect any other fields</string>
@@ -405,23 +405,23 @@ Are you sure to restore this backup?</string>
     <string name="transaction_duplicate">Duplikovat</string>
     <string name="transaction_schedule">Schedule</string>
     <string name="transaction_delete_title">Confirm transaction removal</string>
-    <string name="transaction_delete_message">Remove transaction with amount %s made on %s</string>
+    <string name="transaction_delete_message">Remove transaction with amount %1$s made on %2$s</string>
     <string name="transaction_delete_several_message">Delete selected %d transaction(s)</string>
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
     <string name="transaction_cannot_create_without_accounts">Cannot create transaction when there are no accounts</string>
     <string name="transactions_change_receiver">Change receiver</string>
     <string name="transactions_change_receiver_title">Changing receiver</string>
-    <string name="transactions_change_receiver_message">Change receiver to \"%s\" for %d transaction(s)</string>
+    <string name="transactions_change_receiver_message">Change receiver to \"%1$s\" for %d transaction(s)</string>
     <string name="transactions_change_category">Change category</string>
     <string name="transactions_change_category_title">Changing category</string>
-    <string name="transactions_change_category_message">Change category to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this category</string>
+    <string name="transactions_change_category_message">Change category to \"%1$s\" for %d transaction(s)\nIn case transaction has splits all splits would get this category</string>
     <string name="transactions_change_project">Change project</string>
     <string name="transactions_change_project_title">Changing project</string>
-    <string name="transactions_change_project_message">Change project to \"%s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>
+    <string name="transactions_change_project_message">Change project to \"%1$s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %d selected transaction(s)</string>
-    <string name="transactions_filter_total_sum">Filtered: %s</string>
+    <string name="transactions_filter_total_sum">Filtered: %1$s</string>
     <string name="transactions_filter_hide_total_sum">Hide</string>
 
     <string name="account_list_show_all">Zobrazit všechny účty</string>
@@ -446,7 +446,7 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_clear_image">Jasný obraz</string>
 
     <string name="account_delete_title">Smazání účtu</string>
-    <string name="account_delete_message">Upozornění! Smazání \"%s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
+    <string name="account_delete_message">Upozornění! Smazání \"%1$s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
     <string name="account_delete_button_yes">Smazat</string>
 
     <!-- Group of accounts -->
@@ -463,15 +463,15 @@ Are you sure to restore this backup?</string>
     <string name="account_group_edit_delete_account">Delete</string>
 
     <string name="account_group_delete_title">Deleting group</string>
-    <string name="account_group_delete_message">Deleting group \"%s\" will not affect any account within it</string>
+    <string name="account_group_delete_message">Deleting group \"%1$s\" will not affect any account within it</string>
     <string name="account_group_delete_button_yes">Delete group</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>
     <string name="account_details_match_balance_description">Pro porovnání zůstatků na účtech musíš zadat požadovanou hodnotu zůstatku (nastavená hodnota je rovna současnému zůstatku).\nPoté aplikace vytvoří novou transakci s účtem rovnajícím se rozdílu mezi aktuální a zadanou hodnotou. </string>
     <string name="account_details_matching_balance">Porovnání  zůstatku účtu</string>
-    <string name="account_details_matching_balance_create_transaction">Chcete vytvořit transakci s částkou %s pro dorovnání "%s" zůstatku účtu na hodnotu %s?</string>
-    <string name="account_details_matching_balance_nothing_to_match">Nic ke srovnání :\nVložená hodnota %s se rovná "%s" zůstatku účtu %s.</string>
+    <string name="account_details_matching_balance_create_transaction">Chcete vytvořit transakci s částkou %1$s pro dorovnání "%2$s" zůstatku účtu na hodnotu %3$s?</string>
+    <string name="account_details_matching_balance_nothing_to_match">Nic ke srovnání :\nVložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
 
     <string name="recurring_text">návrat</string>
     <string name="recurring_create_new">Schedule</string>
@@ -509,11 +509,11 @@ Are you sure to restore this backup?</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
-    <string name="schedule_execute_message">Scheduled transaction from %s with amount %s</string>
+    <string name="schedule_execute_message">Scheduled transaction from %1$s with amount %2$s</string>
     <string name="schedule_edit_and_execute">Editovat a provést</string>
     <string name="schedule_skip">Přeskočit</string>
     <string name="schedule_skip_title">Skip scheduled transaction</string>
-    <string name="schedule_skip_message">Opravdu chcete vynechat plánovanou transakci z %s s částkou %s ?</string>
+    <string name="schedule_skip_message">Opravdu chcete vynechat plánovanou transakci z %1$s s částkou %2$s ?</string>
     <string name="schedule_postpone">Postpone</string>
     <string name="schedule_postpone_title">Postpone scheduled transaction</string>
     <string name="schedule_postpone_1day">1 day</string>
@@ -523,7 +523,7 @@ Are you sure to restore this backup?</string>
     <string name="schedule_postpone_wrong_date_title">Chybné datum</string>
     <string name="schedule_postpone_wrong_date_message">New value of schedule execution date could not be less or equals to current value</string>
     <string name="schedule_delete_title">Delete scheduled transaction</string>
-    <string name="schedule_delete_message">Scheduled transaction from %s with amount %s</string>
+    <string name="schedule_delete_message">Scheduled transaction from %1$s with amount %2$s</string>
 
     <!-- Review -->
     <string name="review_incomes">Příjmy</string>
@@ -604,7 +604,7 @@ Are you sure to restore this backup?</string>
     <string name="report_tags">Tags Report</string>
     <string name="report_tags_description">Net amount by tags</string>
     <string name="report_delete_title">Delete report</string>
-    <string name="report_delete_message">Delete custom report "%s"</string>
+    <string name="report_delete_message">Delete custom report "%1$s"</string>
     <!-- Report settings -->
     <string name="report_settings_save_new_report">Ulož nové hlášení</string>
     <string name="report_settings_replace_existing_report">Nahraď stávající hlášení</string>
@@ -694,17 +694,17 @@ Are you sure to restore this backup?</string>
     <string name="receiver_edit">Editovat</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
-    <string name="receiver_delete_message">Deleting receiver \"%s\" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_message">Deleting receiver \"%1$s\" would reset this receiver at all transactions that contains it.</string>
     <string name="receiver_delete_button_yes">Delete</string>
     <string name="category_edit">Editovat</string>
     <string name="category_delete">Delete</string>
     <string name="category_delete_title">Deleting category</string>
-    <string name="category_delete_message">Deleting category \"%s\" would reset this category at all transactions and splits that contains it.</string>
+    <string name="category_delete_message">Deleting category \"%1$s\" would reset this category at all transactions and splits that contains it.</string>
     <string name="category_delete_button_yes">Delete</string>
     <string name="project_edit">Editovat</string>
     <string name="project_delete">Delete</string>
     <string name="project_delete_title">Deleting project</string>
-    <string name="project_delete_message">Deleting project \"%s\" would reset this receiver at all transactions and splits that contains it.</string>
+    <string name="project_delete_message">Deleting project \"%1$s\" would reset this receiver at all transactions and splits that contains it.</string>
     <string name="project_delete_button_yes">Delete</string>
 
     <!-- Accounts widget -->
@@ -722,9 +722,9 @@ Are you sure to restore this backup?</string>
     <string name="qrcode_scan">Prohlídnout příjem</string>
     <string name="qrcode_error">Error processing qr-code</string>
     <string name="qrcode_error_wrong_data">Scanned code does not contain necessary information</string>
-    <string name="qrcode_error_wrong_amount">Error while processing amount value (%s)</string>
-    <string name="qrcode_error_no_date">Date value was not found in receipt info (%s)</string>
-    <string name="qrcode_error_no_fn">FN value was not found in receipt info (%s)</string>
+    <string name="qrcode_error_wrong_amount">Error while processing amount value (%1$s)</string>
+    <string name="qrcode_error_no_date">Date value was not found in receipt info (%1$s)</string>
+    <string name="qrcode_error_no_fn">FN value was not found in receipt info (%1$s)</string>
 
     <!-- Receipt info -->
     <string name="receipt_not_found_title">Receipt not found</string>
@@ -732,10 +732,10 @@ Are you sure to restore this backup?</string>
     <string name="receipt_no_data_title">No receipt data</string>
     <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
     <string name="receipt_error_title">Error getting receipt details</string>
-    <string name="receipt_error_message">Error getting receipt details (%s)</string>
-    <string name="receipt_error_login">Error logging into service (%s).\nCheck your credentials</string>
-    <string name="receipt_error_ticket">Error while registering receipt (%s).\nPlease try again</string>
-    <string name="receipt_error_details">Error while getting receipt details (%s).\nPlease try again</string>
+    <string name="receipt_error_message">Error getting receipt details (%1$s)</string>
+    <string name="receipt_error_login">Error logging into service (%1$s).\nCheck your credentials</string>
+    <string name="receipt_error_ticket">Error while registering receipt (%1$s).\nPlease try again</string>
+    <string name="receipt_error_details">Error while getting receipt details (%1$s).\nPlease try again</string>
 
     <!-- Backup notifications -->
     <string name="notifications_backup_channel_name">Database backup</string>
@@ -757,7 +757,7 @@ Are you sure to restore this backup?</string>
     <string name="notifications_schedule_execution_channel_name">Schedule execution</string>
     <string name="notifications_schedule_execution_channel_description">Scheduled transactions automatic execution</string>
     <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
-    <string name="notifications_schedule_execution_message">Executed transaction with amount %s</string>
+    <string name="notifications_schedule_execution_message">Executed transaction with amount %1$s</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
     <string name="notifications_schedule_reminder_expired_count">%d prošlé</string>
     <string name="notifications_schedule_reminder_today_count">%d dnes</string>
@@ -771,7 +771,7 @@ Are you sure to restore this backup?</string>
     <string name="notifications_database_check_splits_message_details">Splits sum is %.2f. Transaction amount is %.2f. You need to match those values</string>
     <string name="notifications_database_check_transfer_title">Error in transfer</string>
     <string name="notifications_database_check_transfer_message">Transfer is inconsistent: paired transaction does not exists</string>
-    <string name="notifications_database_check_transfer_message_details">Transfer from %s with amount %s is pointing to transaction that does not exists</string>
+    <string name="notifications_database_check_transfer_message_details">Transfer from %1$s with amount %2$s is pointing to transaction that does not exists</string>
 	<string name="notifications_database_check_no_error">No error found</string>
 
     <!-- Calendar view -->
@@ -800,7 +800,7 @@ Are you sure to restore this backup?</string>
 
     <!--Mobile services-->
     <string name="no_mobile_services_found">No Mobile Services Found</string>
-    <string name="mobile_services_select_error">Error while initializing mobile services (%s)</string>
+    <string name="mobile_services_select_error">Error while initializing mobile services (%1$s)</string>
     <string name="mobile_services_store">Store</string>
 
 </resources>
