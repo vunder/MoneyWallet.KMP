@@ -17,10 +17,7 @@ import java.util.*
 
 class CurrencyAdapter internal constructor(context: Context, private val mResourceId: Int,
                                            private var mItems: List<CurrencyModel>,
-                                           private val mToStringOperation: ToStringOperation) : ArrayAdapter<CurrencyModel?>(context, mResourceId, mItems) {
-    interface ToStringOperation {
-        fun toString(currency: CurrencyModel): String
-    }
+                                           private val mToStringOperation: ((currency: CurrencyModel) -> String)) : ArrayAdapter<CurrencyModel?>(context, mResourceId, mItems) {
 
     private val mTempItems: List<CurrencyModel> = ArrayList(mItems)
     private val mSuggestions: MutableList<CurrencyModel> = ArrayList()
@@ -67,7 +64,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
 
     private val mFilter: Filter = object : Filter() {
         override fun convertResultToString(resultValue: Any): CharSequence {
-            return mToStringOperation.toString(resultValue as CurrencyModel)
+            return mToStringOperation.invoke(resultValue as CurrencyModel)
         }
 
         override fun performFiltering(constraint: CharSequence): FilterResults {
