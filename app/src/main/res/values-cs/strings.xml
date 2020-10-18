@@ -153,8 +153,8 @@
     <string name="clear_category">Clear category</string>
     <string name="ReceiverText">Receiver</string>
     <string name="clear_receiver">Clear receiver</string>
-    <string name="receiver_distance_meters">%dm</string>
-    <string name="receiver_distance_kilometers">%.1fkm</string>
+    <string name="receiver_distance_meters">%1$dm</string>
+    <string name="receiver_distance_kilometers">%1$.1fkm</string>
     <string name="ProjectText">Project</string>
     <string name="clear_project">Clear project</string>
     <string name="AccountText">Účet</string>
@@ -182,13 +182,13 @@
     <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
     <string name="transaction_editor_images">Images</string>
     <string name="transaction_editor_images_need_to_resize_title">Current image is too big</string>
-    <string name="transaction_editor_images_need_to_resize_message">Current image is %.2fMb. It is more that recommended limit %.0Kb (maximum limit is %.0fMb)</string>
+    <string name="transaction_editor_images_need_to_resize_message">Current image is %1$.2fMb. It is more that recommended limit %2$.0fKb (maximum limit is %3$.0fMb)</string>
     <string name="transaction_editor_images_need_to_resize_resize_max">Resize to %.0fMb</string>
     <string name="transaction_editor_images_need_to_resize_resize_rec">Resize to %.0fKb</string>
     <string name="transaction_editor_images_need_to_resize_reject">Do not add</string>
-    <string name="transaction_editor_images_need_to_resize_resized">Image was resized to %.2fMb</string>
+    <string name="transaction_editor_images_need_to_resize_resized">Image was resized to %1$.2fMb</string>
     <string name="transaction_editor_images_delete_title">Delete images</string>
-    <string name="transaction_editor_images_delete_message">Delete selected %d image(s)</string>
+    <string name="transaction_editor_images_delete_message">Delete selected %1$d image(s)</string>
     <string name="transaction_editor_reorder_fields">Přerovnat pole</string>
     <string name="transaction_editor_reordering_fields">Reordering fields</string>
 
@@ -358,8 +358,8 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Empty separator</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
-    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %.2fKb</string>
-    <string name="prefs_database_shrink_complete">File size reduced by %.2fKb</string>
+    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
+    <string name="prefs_database_shrink_complete">File size reduced by %1$.2fKb</string>
     <string name="prefs_shared_data_cloud_provider">Cloud provider</string>
     <string name="prefs_shared_data_settings">Shared data settings</string>
     <string name="prefs_shared_data_configure">Configure shared data</string>
@@ -401,26 +401,26 @@ Are you sure to restore this backup?</string>
 
     <string name="transaction_confirm">Potvrdit</string>
     <string name="transaction_confirm_title">Confirm transaction</string>
-    <string name="transaction_confirm_several_message">Confirm %d selected transaction(s)</string>
+    <string name="transaction_confirm_several_message">Confirm %1$d selected transaction(s)</string>
     <string name="transaction_duplicate">Duplikovat</string>
     <string name="transaction_schedule">Schedule</string>
     <string name="transaction_delete_title">Confirm transaction removal</string>
     <string name="transaction_delete_message">Remove transaction with amount %1$s made on %2$s</string>
-    <string name="transaction_delete_several_message">Delete selected %d transaction(s)</string>
+    <string name="transaction_delete_several_message">Delete selected %1$d transaction(s)</string>
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
     <string name="transaction_cannot_create_without_accounts">Cannot create transaction when there are no accounts</string>
     <string name="transactions_change_receiver">Change receiver</string>
     <string name="transactions_change_receiver_title">Changing receiver</string>
-    <string name="transactions_change_receiver_message">Change receiver to \"%1$s\" for %d transaction(s)</string>
+    <string name="transactions_change_receiver_message">Change receiver to \"%1$s\" for %2$d transaction(s)</string>
     <string name="transactions_change_category">Change category</string>
     <string name="transactions_change_category_title">Changing category</string>
-    <string name="transactions_change_category_message">Change category to \"%1$s\" for %d transaction(s)\nIn case transaction has splits all splits would get this category</string>
+    <string name="transactions_change_category_message">Change category to \"%1$s\" for %2$d transaction(s)\nIn case transaction has splits all splits would get this category</string>
     <string name="transactions_change_project">Change project</string>
     <string name="transactions_change_project_title">Changing project</string>
-    <string name="transactions_change_project_message">Change project to \"%1$s\" for %d transaction(s)\nIn case transaction has splits all splits would get this project</string>
+    <string name="transactions_change_project_message">Change project to \"%1$s\" for %2$d transaction(s)\nIn case transaction has splits all splits would get this project</string>
     <string name="transactions_remove_location_title">Removing location</string>
-    <string name="transactions_remove_location_message">Remove location from %d selected transaction(s)</string>
+    <string name="transactions_remove_location_message">Remove location from %1$d selected transaction(s)</string>
     <string name="transactions_filter_total_sum">Filtered: %1$s</string>
     <string name="transactions_filter_hide_total_sum">Hide</string>
 
@@ -529,7 +529,7 @@ Are you sure to restore this backup?</string>
     <string name="review_incomes">Příjmy</string>
     <string name="review_expenses">Výdaje</string>
     <string name="review_total_balance">Celkový zůstatek</string>
-    <string name="review_week_text">Week %d</string>
+    <string name="review_week_text">Week %1$d</string>
     <string name="review_title_day_incomes">This day incomes</string>
     <string name="review_title_day_expenses">This day expenses</string>
     <string name="review_title_week_incomes">This week incomes</string>
@@ -759,8 +759,8 @@ Are you sure to restore this backup?</string>
     <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
     <string name="notifications_schedule_execution_message">Executed transaction with amount %1$s</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
-    <string name="notifications_schedule_reminder_expired_count">%d prošlé</string>
-    <string name="notifications_schedule_reminder_today_count">%d dnes</string>
+    <string name="notifications_schedule_reminder_expired_count">%1$d prošlé</string>
+    <string name="notifications_schedule_reminder_today_count">%1$d dnes</string>
     <string name="notifications_schedule_reminder_yesterday">Včera</string>
 
     <!-- Database check notifications -->
@@ -768,7 +768,7 @@ Are you sure to restore this backup?</string>
     <string name="notifications_database_check_channel_description">Database integrity notifications</string>
     <string name="notifications_database_check_splits_title">Splits sum error</string>
     <string name="notifications_database_check_splits_message">Splits sum do not match transaction amount</string>
-    <string name="notifications_database_check_splits_message_details">Splits sum is %.2f. Transaction amount is %.2f. You need to match those values</string>
+    <string name="notifications_database_check_splits_message_details">Splits sum is %1$.2f. Transaction amount is %2$.2f. You need to match those values</string>
     <string name="notifications_database_check_transfer_title">Error in transfer</string>
     <string name="notifications_database_check_transfer_message">Transfer is inconsistent: paired transaction does not exists</string>
     <string name="notifications_database_check_transfer_message_details">Transfer from %1$s with amount %2$s is pointing to transaction that does not exists</string>

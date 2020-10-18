@@ -178,8 +178,8 @@
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
 	<string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
 	<string name="prefs_database_shrink">Сжать данные</string>
-	<string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных\nТекущий размер базы данных %.2fКб</string>
-	<string name="prefs_database_shrink_complete">Размер файла уменьшен на %.2fKb</string>
+	<string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных\nТекущий размер базы данных %1$.2fКб</string>
+	<string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$.2fKb</string>
 	<string name="prefs_database_reset">Сбросить данные</string>
 	<string name="prefs_database_reset_description">Удалить данные и создать новую базу</string>
 	<string name="prefs_database_reset_all_data">Удалить все данные</string>
@@ -220,8 +220,8 @@
 	<string name="clear_category">Очистить категорию</string>
 	<string name="ReceiverText">Получатель</string>
 	<string name="clear_receiver">Очистить получателя</string>
-	<string name="receiver_distance_meters">%dм</string>
-	<string name="receiver_distance_kilometers">%.1fкм</string>
+	<string name="receiver_distance_meters">%1$dм</string>
+	<string name="receiver_distance_kilometers">%1$.1fкм</string>
 	<string name="ProjectText">Проект</string>
 	<string name="clear_project">Сбросить проект</string>
 	<string name="AccountText">Счет</string>
@@ -249,13 +249,13 @@
 	<string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
 	<string name="transaction_editor_images">Картинки</string>
     <string name="transaction_editor_images_need_to_resize_title">Изображение слишком большое</string>
-    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %.2fМб. Это превышает рекомендуемый размер в %.0fКб (максимально допустимый размер - %.0fМб)</string>
+    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %1$.2fМб. Это превышает рекомендуемый размер в %2$.0fКб (максимально допустимый размер - %3$.0fМб)</string>
     <string name="transaction_editor_images_need_to_resize_resize_max">Уменьшить до %.0fМб</string>
     <string name="transaction_editor_images_need_to_resize_resize_rec">Уменьшить до %.0fКб</string>
     <string name="transaction_editor_images_need_to_resize_reject">Не добавлять</string>
-    <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %.2fМб</string>
+    <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %1$.2fМб</string>
 	<string name="transaction_editor_images_delete_title">Удалить изображения</string>
-	<string name="transaction_editor_images_delete_message">Удалить %d выбранных изображений?</string>
+	<string name="transaction_editor_images_delete_message">Удалить %1$d выбранных изображений?</string>
 	<string name="transaction_editor_reorder_fields">Изменить порядок полей</string>
 	<string name="transaction_editor_reordering_fields">Изменение порядка полей</string>
 
@@ -401,26 +401,26 @@
 
 	<string name="transaction_confirm">Согласовать</string>
 	<string name="transaction_confirm_title">Согласовать платеж</string>
-	<string name="transaction_confirm_several_message">Согласовать %d выбранных платежей?</string>
+	<string name="transaction_confirm_several_message">Согласовать %1$d выбранных платежей?</string>
 	<string name="transaction_duplicate">Дублировать</string>
 	<string name="transaction_schedule">Запланировать</string>
 	<string name="transaction_delete_title">Подтверждение удаления платежа</string>
 	<string name="transaction_delete_message">Удалить платеж с суммой %1$s, выполненный %2$s</string>
-	<string name="transaction_delete_several_message">Удалить %d выбранных платежей?</string>
+	<string name="transaction_delete_several_message">Удалить %1$d выбранных платежей?</string>
 	<string name="transaction_create_title">Создать платеж</string>
 	<string name="transaction_edit_title">Изменить платеж</string>
     <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
 	<string name="transactions_change_receiver">Изменить получателя</string>
 	<string name="transactions_change_receiver_title">Изменение получателя</string>
-	<string name="transactions_change_receiver_message">Изменить получателя на \"%1$s\" у %d платежей</string>
+	<string name="transactions_change_receiver_message">Изменить получателя на \"%1$s\" у %2$d платежей</string>
 	<string name="transactions_change_category">Изменить категорию</string>
 	<string name="transactions_change_category_title">Изменение категории</string>
-	<string name="transactions_change_category_message">Изменить категорию на \"%1$s\" у %d платежей\nВ случае если у платежа есть сплиты, эта категория будет установлена для каждого сплита</string>
+	<string name="transactions_change_category_message">Изменить категорию на \"%1$s\" у %2$d платежей\nВ случае если у платежа есть сплиты, эта категория будет установлена для каждого сплита</string>
 	<string name="transactions_change_project">Изменить проект</string>
 	<string name="transactions_change_project_title">Изменение проекта</string>
-	<string name="transactions_change_project_message">Изменить проект на \"%1$s\" у %d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
+	<string name="transactions_change_project_message">Изменить проект на \"%1$s\" у %2$d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
 	<string name="transactions_remove_location_title">Удаление координат</string>
-	<string name="transactions_remove_location_message">Удалить координаты у %d выбранных платежей</string>
+	<string name="transactions_remove_location_message">Удалить координаты у %1$d выбранных платежей</string>
 	<string name="transactions_filter_total_sum">По фильтру: %1$s</string>
 	<string name="transactions_filter_hide_total_sum">Скрыть</string>
 
@@ -530,7 +530,7 @@
 	<string name="review_incomes">Доходы</string>
 	<string name="review_expenses">Расходы</string>
 	<string name="review_total_balance">Общий баланс</string>
-	<string name="review_week_text">%d неделя</string>
+	<string name="review_week_text">%1$d неделя</string>
 	<string name="review_title_day_incomes">Доходы за день</string>
 	<string name="review_title_day_expenses">Расходы за день</string>
 	<string name="review_title_week_incomes">Доходны за неделю</string>
@@ -760,8 +760,8 @@
 	<string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
 	<string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
 	<string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
-	<string name="notifications_schedule_reminder_expired_count">%d просрочено</string>
-	<string name="notifications_schedule_reminder_today_count">%d сегодня</string>
+	<string name="notifications_schedule_reminder_expired_count">%1$d просрочено</string>
+	<string name="notifications_schedule_reminder_today_count">%1$d сегодня</string>
     <string name="notifications_schedule_reminder_yesterday">Вчера</string>
 
 	<!-- Database check notifications -->
@@ -769,7 +769,7 @@
 	<string name="notifications_database_check_channel_description">Уведомления о проверке целостности базы данных</string>
 	<string name="notifications_database_check_splits_title">Ошибка суммы сплитов</string>
 	<string name="notifications_database_check_splits_message">Сумма сплитов не совпадает с суммой платежа</string>
-	<string name="notifications_database_check_splits_message_details">Сумма сплитов %.2f. Сумма платежа %.2f. Эти значения должны совпадать</string>
+	<string name="notifications_database_check_splits_message_details">Сумма сплитов %1$.2f. Сумма платежа %2$.2f. Эти значения должны совпадать</string>
 	<string name="notifications_database_check_transfer_title">Ошибка в переводе</string>
 	<string name="notifications_database_check_transfer_message">Перевод несогласован: парный платеж не существует</string>
 	<string name="notifications_database_check_transfer_message_details">Перевод от %1$s с суммой %2$s указыват на несуществующую транзакцию</string>
