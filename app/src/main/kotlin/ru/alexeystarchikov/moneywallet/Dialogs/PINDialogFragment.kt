@@ -197,8 +197,8 @@ class PINDialogFragment : DialogFragment(), PinViewEventListener {
             }
         }
 
-        fun askPin(pin: String?, canDismiss: Boolean?, biometrics: Boolean, fragmentManager: FragmentManager): Single<Boolean?> {
-            return Single.create { s: SingleEmitter<Boolean?> ->
+        fun askPin(pin: String?, canDismiss: Boolean?, biometrics: Boolean, fragmentManager: FragmentManager): Single<Boolean> {
+            return Single.create { s: SingleEmitter<Boolean> ->
                 val fragment = PINDialogFragment()
                 fragment.pinResultListener = { success: Boolean ->
                     fragment.skipDismissLogic = true
