@@ -107,32 +107,28 @@ class ReportsListFragment : Fragment() {
 
     private class ReportItemHolder(
         inflater: LayoutInflater, parent: ViewGroup, private val click: ((selected: ReportPresenter) -> Unit), private val activity: Activity
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report, parent, false)), View.OnClickListener, OnCreateContextMenuListener {
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report, parent, false)), OnCreateContextMenuListener {
 
-        private lateinit var mPresenter: ReportPresenter
+        private lateinit var presenter: ReportPresenter
         private val mName: TextView = itemView.findViewById(R.id.report_name)
         private val mDescription: TextView = itemView.findViewById(R.id.report_description)
 
         fun bind(presenter: ReportPresenter) {
-            mPresenter = presenter
+            this.presenter = presenter
             mName.text = presenter.Name
             mDescription.text = presenter.Description
         }
 
-        override fun onClick(view: View) {
-            click.invoke(mPresenter)
-        }
-
         override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?,
                                          contextMenuInfo: ContextMenuInfo?) {
-            if (!mPresenter.ConfigName.isNullOrBlank()) {
+            if (!presenter.ConfigName.isNullOrBlank()) {
                 val inflater = activity.menuInflater
                 inflater.inflate(R.menu.context_menu_report_item, contextMenu)
             }
         }
 
         init {
-            itemView.setOnClickListener(this)
+            itemView.setOnClickListener { click(presenter) }
             itemView.setOnCreateContextMenuListener(this)
         }
     }
