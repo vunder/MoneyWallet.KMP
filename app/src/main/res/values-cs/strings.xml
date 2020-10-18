@@ -323,8 +323,15 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
     <string name="prefs_restore_restore_success">Obnova hotova</string>
-    <string name="prefs_restore_restore_error">Error while restoring database backup.
+    <string name="prefs_restore_restore_error">Error while restoring database backup (%s).
 App remains current database</string>
+    <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version
+Are you sure to restore this backup?</string>
+    <string name="prefs_restore_incompatible">Restore anyway</string>
+    <string name="prefs_restore_restore_error_run_migration">Database migration error</string>
+    <string name="prefs_restore_restore_error_database_create">Database create error</string>
+    <string name="prefs_restore_restore_error_database_helper">Database helper error</string>
+    <string name="prefs_restore_restore_error_database_query">Database query error</string>
     <string name="prefs_database_export">Export</string>
     <string name="prefs_database_export_not_available_without_accounts">Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Excel export</string>

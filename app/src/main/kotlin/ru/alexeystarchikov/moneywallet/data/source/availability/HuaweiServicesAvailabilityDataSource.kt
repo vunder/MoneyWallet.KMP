@@ -19,32 +19,31 @@ class HuaweiServicesAvailabilityDataSource(
      * [HuaweiApiAvailability doc](https://developer.huawei.com/consumer/en/doc/development/HMS-References/huaweiapiavailability)
      */
     override fun getState(): Maybe<MobileServiceEnvironment> = Maybe
-            .fromCallable<Boolean> {
-                @Suppress("MoveVariableDeclarationIntoWhen")
-                val connectionResult = HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(app.applicationContext)
-                when (connectionResult) {
-                    SUCCESS -> false
-                    SERVICE_VERSION_UPDATE_REQUIRED -> true
-                    else -> null
-                }
+        .fromCallable<Boolean> {
+            @Suppress("MoveVariableDeclarationIntoWhen")
+            val connectionResult = HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(app.applicationContext)
+            when (connectionResult) {
+                SUCCESS -> false
+                SERVICE_VERSION_UPDATE_REQUIRED -> true
+                else -> null
             }
-            .flatMapSingle { appendEmuiApiLevel(it) }
+        }
+        .flatMapSingle { appendEmuiApiLevel(it) }
 
     private fun appendEmuiApiLevel(
         isUpdateRequired: Boolean
     ): Single<HuaweiMobileServices> = emuiDataSource
-            .getEmuiApiLevel()
-            .map { HuaweiMobileServices(isUpdateRequired, it, isInstalledFromAppGallery(app.applicationContext)) }
-            .defaultIfEmpty(HuaweiMobileServices(isUpdateRequired, null, isInstalledFromAppGallery(app.applicationContext)))
+        .getEmuiApiLevel()
+        .map { HuaweiMobileServices(isUpdateRequired, it, isInstalledFromAppGallery(app.applicationContext)) }
+        .defaultIfEmpty(HuaweiMobileServices(isUpdateRequired, null, isInstalledFromAppGallery(app.applicationContext)))
 
-    private fun isInstalledFromAppGallery(context: Context): Boolean {
-        // A list with valid installers package name
-//        val validInstallers: List<String> = listOf("com.android.vending", "com.huawei.appmarket")
-
+    private fun isInstalledFromAppGallery(context: Context): Boolean =
         // The package name of the app that has installed your app
-        val installer = context.packageManager.getInstallerPackageName(context.packageName)
-
-        // true if your app has been downloaded from Play Store
-        return installer == "com.huawei.appmarket"// != null && validInstallers.contains(installer)
-    }
+        when (context.packageManager.getInstallerPackageName(context.packageName)) {
+            // Installed from AppGallegy
+            "com.huawei.appmarket" -> true
+            // Pre-installed on Huawei device
+            "com.android.vending" -> android.os.Build.MANUFACTURER == "HUAWEI"
+            else -> false
+        }
 }
