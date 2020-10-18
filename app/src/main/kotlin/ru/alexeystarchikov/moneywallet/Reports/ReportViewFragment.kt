@@ -3,14 +3,9 @@ package ru.alexeystarchikov.moneywallet.Reports
 import android.content.Context
 import android.os.Bundle
 import android.view.*
-import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.ViewModelProvider
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.Unbinder
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
@@ -18,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.Views.*
+import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import javax.inject.Inject
 
 class ReportViewFragment : Fragment(), OnBackPressed {
@@ -28,16 +24,11 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     lateinit var database: MoneyWalletDatabase
 
     private var viewModel: CustomReportViewModel? = null
-    private var unbinder: Unbinder? = null
-
-    @BindView(R.id.progressBar)
-    lateinit var progressBar: ProgressBar
-
-    @BindView(R.id.report_selection)
-    lateinit var navigationBar: BottomNavigationView
+    private lateinit var binding: FragmentReportViewBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         (requireActivity().application as App).appComponent.inject(this)
         val reportsViewModel: ReportsViewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value
@@ -57,7 +48,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
                         .replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
                         .addToBackStack("transactions")
                         .commit()
-                navigationBar.visibility = View.GONE
+                binding.reportSelection.visibility = View.GONE
                 setHasOptionsMenu(false)
             }
         })
@@ -65,13 +56,12 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(activity?.findViewById<View?>(R.id.fragment_container) != null)
-        val view = inflater.inflate(R.layout.fragment_report_view, container, false)
-        unbinder = ButterKnife.bind(this, view)
+        binding = FragmentReportViewBinding.inflate(inflater, container, false)
         if (viewModel == null) {
-            return view
+            return binding.root
         }
         refreshNavigationBar()
-        val menu = navigationBar.menu
+        val menu = binding.reportSelection.menu
         menu.findItem(R.id.report_view_line).isVisible = viewModel!!.hasLineView()
         menu.findItem(R.id.report_view_bar).isVisible = viewModel!!.hasBarView()
         menu.findItem(R.id.report_view_pie).isVisible = viewModel!!.hasPieView()
@@ -87,7 +77,8 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             }
         }
         viewModel!!.refreshIfChanged()
-        return view
+
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -96,16 +87,15 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         viewModel!!.reportTitle().observe(viewLifecycleOwner) { title -> activity?.title = title }
         viewModel!!.progress().observe(viewLifecycleOwner) { progress ->
             if (progress != null) {
-                progressBar.visibility = View.VISIBLE
-                progressBar.progress = progress
+                binding.progressBar.visibility = View.VISIBLE
+                binding.progressBar.progress = progress
             } else {
-                progressBar.visibility = View.INVISIBLE
+                binding.progressBar.visibility = View.INVISIBLE
             }
         }
     }
 
     override fun onDestroy() {
-        unbinder?.unbind()
         viewModel?.selectedChartItem()?.removeObservers(this)
 
         super.onDestroy()
@@ -117,16 +107,16 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     private fun refreshNavigationBar() {
         val hasNavigation = (viewModel!!.hasLineView() || viewModel!!.hasBarView()
-                || viewModel!!.hasPieView() || viewModel!!.hasListView()) && ::navigationBar.isInitialized
+                || viewModel!!.hasPieView() || viewModel!!.hasListView()) && ::binding.isInitialized
         if (hasNavigation) {
-            navigationBar.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
+            binding.reportSelection.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)
                 true
             }
-            navigationBar.visibility = View.VISIBLE
+            binding.reportSelection.visibility = View.VISIBLE
         } else {
-            navigationBar.setOnNavigationItemSelectedListener(null)
-            navigationBar.visibility = View.GONE
+            binding.reportSelection.setOnNavigationItemSelectedListener(null)
+            binding.reportSelection.visibility = View.GONE
         }
     }
 
