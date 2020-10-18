@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.io.*
@@ -281,80 +282,98 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
 
     private fun restoreDatabaseFromUri(uri: Uri?) {
         // Get the Uri of the selected file
-        if (uri != null && activity != null) {
-            var `is`: InputStream? = null
-            var os: OutputStream? = null
-            var restored = false
-            try {
-                mDatabase.close()
-                `is` = requireActivity().contentResolver.openInputStream(uri)
-                if (`is` != null) {
-                    os = FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
-                    val header = ByteArray(15)
-                    var read = `is`.read(header, 0, header.size)
-                    if (`is`.markSupported()) {
-                        `is`.reset()
+        if (uri == null || activity == null)
+            return
+
+        var `is`: InputStream? = null
+        var os: OutputStream? = null
+        var restored = false
+        try {
+            mDatabase.close()
+            `is` = requireActivity().contentResolver.openInputStream(uri)
+            if (`is` != null) {
+                os = FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
+                val header = ByteArray(15)
+                var read = `is`.read(header, 0, header.size)
+                if (`is`.markSupported()) {
+                    `is`.reset()
+                } else {
+                    `is`.close()
+                    `is` = requireActivity().contentResolver.openInputStream(uri)
+                }
+                if (`is` != null && read > 0) {
+                    if (String(header) != "SQLite format 3") {
+                        //No SQLite header - decrypting
+                        decrypt(`is`, os)
                     } else {
-                        `is`.close()
-                        `is` = requireActivity().contentResolver.openInputStream(uri)
-                    }
-                    if (`is` != null && read > 0) {
-                        if (String(header) != "SQLite format 3") {
-                            //No SQLite header - decrypting
-                            decrypt(`is`, os)
-                        } else {
-                            //SQLite header - coping file "as is"
-                            os.write(header, 0, header.size)
-                            val buffer = ByteArray(4 * 1024) // or other buffer size
-                            while (`is`.read(buffer).also { read = it } != -1) {
-                                os.write(buffer, 0, read)
-                            }
-                            os.flush()
+                        //SQLite header - coping file "as is"
+                        os.write(header, 0, header.size)
+                        val buffer = ByteArray(4 * 1024) // or other buffer size
+                        while (`is`.read(buffer).also { read = it } != -1) {
+                            os.write(buffer, 0, read)
                         }
+                        os.flush()
                     }
-                }
-            } catch (e: Exception) {
-                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
-            } finally {
-                try {
-                    `is`?.close()
-                } catch (e: IOException) {
-                    logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.is-close")
-                }
-                try {
-                    os?.close()
-                    restored = true
-                } catch (e: IOException) {
-                    logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.os-close")
                 }
             }
-            if (restored) {
-                val error = checkDatabase(requireActivity(), "temp.sqlite")
-                if (error.hasNoError()) {
-                    mDatabase.close()
-                    SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("moneywallet.sqlite"))
-                    requireActivity().getDatabasePath("temp.sqlite").renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))
-                    PreferencesHelper.readyToRestore(activity)
-                    Toast.makeText(activity,
-                        R.string.prefs_restore_restore_success,
-                        Toast.LENGTH_LONG
-                    ).show()
-                    triggerRebirth(requireActivity(), MainActivity::class.java)
-                } else {
-                    AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.prefs_database_section_restoring)
-                        .setMessage(R.string.prefs_restore_restore_error)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .create()
-                        .show()
-                    // Toast.makeText(getActivity(),
-                    //         R.string.prefs_restore_restore_error,
-                    //         Toast.LENGTH_LONG
-                    // ).show();
-                }
-                SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite"))
+        } catch (e: Exception) {
+            logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
+        } finally {
+            try {
+                `is`?.close()
+            } catch (e: IOException) {
+                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.is-close")
+            }
+            try {
+                os?.close()
+                restored = true
+            } catch (e: IOException) {
+                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.os-close")
             }
         }
+        if (restored) {
+            when (val error = checkDatabase(requireActivity(), "temp.sqlite")) {
+                DatabaseHelper.Error.NoError ->
+                    doDatabaseRestore()
+                DatabaseHelper.Error.IncompatibleVersion ->
+                    AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.prefs_database_section_restoring)
+                        .setMessage(R.string.prefs_restore_restore_error_incompatible)
+                        .setPositiveButton(R.string.prefs_restore_incompatible) { _, _ -> doDatabaseRestore() }
+                        .setNegativeButton(R.string.dialog_cancel) { _, _ -> SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite")) }
+                        .create()
+                        .show()
+                else -> {
+                    val errorDetails = when (error) {
+                        DatabaseHelper.Error.RunMigration -> getString(R.string.prefs_restore_restore_error_run_migration)
+                        DatabaseHelper.Error.DatabaseCreate -> getString(R.string.prefs_restore_restore_error_database_create)
+                        DatabaseHelper.Error.DatabaseHelper -> getString(R.string.prefs_restore_restore_error_database_helper)
+                        DatabaseHelper.Error.DatabaseQuery -> getString(R.string.prefs_restore_restore_error_database_query)
+                        else -> "<Unknown> ($error)"
+                    }
+                    AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.prefs_database_section_restoring)
+                        .setMessage(getString(R.string.prefs_restore_restore_error, errorDetails))
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .setOnDismissListener { SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite")) }
+                        .create()
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun doDatabaseRestore() {
+        mDatabase.close()
+        SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("moneywallet.sqlite"))
+        requireActivity().getDatabasePath("temp.sqlite").renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))
+        PreferencesHelper.readyToRestore(activity)
+        Toast.makeText(activity,
+            R.string.prefs_restore_restore_success,
+            Toast.LENGTH_LONG
+        ).show()
+        triggerRebirth(requireActivity(), MainActivity::class.java)
+        SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite"))
     }
 
     private fun refreshShrink() {

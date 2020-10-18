@@ -326,8 +326,15 @@
 	<string name="prefs_restore">Восстановить</string>
 	<string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
 	<string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
-	<string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных.
+	<string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных (%s).
 Приложение останется с текущей базой данных</string>
+    <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения
+Вы уверены, что хотите восстановить этот архив базы данных?</string>
+    <string name="prefs_restore_incompatible">Восстановить</string>
+    <string name="prefs_restore_restore_error_run_migration">Ошибка выполнения миграции</string>
+    <string name="prefs_restore_restore_error_database_create">Ошибка создания базы</string>
+    <string name="prefs_restore_restore_error_database_helper">Ошибка базы</string>
+    <string name="prefs_restore_restore_error_database_query">Ошибка выполнения запроса к базе</string>
 	<string name="prefs_database_export">Экспортировать</string>
 	<string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
 	<string name="prefs_database_export_excel_title">Excel экспорт</string>
