@@ -1,0 +1,227 @@
+package ru.alexeystarchikov.moneywallet
+
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputFilter.AllCaps
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.*
+import androidx.fragment.app.Fragment
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.Services.CurrencyListService
+import ru.alexeystarchikov.moneywallet.Services.CurrencyListService.CurrencyModel
+import ru.alexeystarchikov.moneywallet.Services.CurrencyListService.RateInfo
+import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import java.util.*
+import javax.inject.Inject
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.pow
+
+class CurrencyFragment : Fragment() {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    private var mCurrency: Currency? = null
+    private val compositeDisposable = CompositeDisposable()
+    private var rateChanged = false
+    private lateinit var binding: FragmentCurrencyBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (requireActivity().application as App).appComponent.inject(this)
+        val currencyId = arguments?.getInt(ARG_CURRENCY_ID) ?: 0
+        mCurrency = if (currencyId > 0) mDatabase.currencyDao[currencyId] else Currency()
+        requireActivity().setTitle(if (mCurrency!!.id > 0) R.string.currency_edit_title else R.string.currency_create_title)
+
+//        new CurrencyListService().currenciesList().subscribe(x -> {
+//            Log.d("CurrencyFragment", "res=" + x.size());
+//        });
+//        new CurrencyListService().getRate("USD", "RUB").subscribe(x -> {
+//            Log.d("CurrencyFragment", "rate=" + x);
+//        });
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(FIELD_RATE_CHANGED, rateChanged)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        setHasOptionsMenu(true)
+        // Inflate the layout for this fragment
+        binding = FragmentCurrencyBinding.inflate(inflater, container, false)
+
+        RxTextView.textChanges(binding.currencyName).subscribe { mCurrency?.name = it }
+        RxTextView.textChanges(binding.currencyIsoCode).subscribe { mCurrency?.iSOCode = it }
+        RxTextView.textChanges(binding.currencySuffix).subscribe { mCurrency?.suffix = it }
+        binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked -> suffixOrPrefixChanged(isChecked) }
+        binding.currencyDigits.setOnItemClickListener { _, _, position, _ -> digitsChanged(position) }
+        RxTextView.textChanges(binding.currencyExchangeRate).subscribe { rateChanged(it) }
+        binding.floatingActionButton.setOnClickListener { saveCurrency() }
+        binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }
+
+        binding.currencyName.setText(mCurrency!!.name)
+        binding.currencyName.setOnItemClickListener { parent: AdapterView<*>, _: View?, position: Int, _: Long ->
+            val itemObject = parent.getItemAtPosition(position)
+            if (itemObject is CurrencyModel) {
+                binding.currencyName.setText(itemObject.name)
+                binding.currencyIsoCode.setText(itemObject.code)
+                binding.currencySuffix.setText(itemObject.suffix)
+            }
+        }
+        binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
+        binding.currencyIsoCode.setText(mCurrency!!.iSOCode)
+        binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
+        compositeDisposable.add(
+            CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe({ list: List<CurrencyModel> ->
+                binding.currencyName.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_name, list) { c: CurrencyModel -> c.name!! })
+                binding.currencyIsoCode.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_iso_code, list) { c: CurrencyModel -> c.code!! })
+            }
+            ) { Toast.makeText(context, "Error while getting list of currencies", Toast.LENGTH_LONG).show() }
+        )
+        binding.currencySuffix.setText(mCurrency!!.suffix)
+        binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
+        binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix
+        if (context != null) {
+            val adapter = ArrayAdapter.createFromResource(requireContext(),
+                R.array.currency_digits_values, android.R.layout.simple_spinner_item)
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.currencyDigits.adapter = adapter
+            binding.currencyDigits.setSelection(max(0, mCurrency!!.digits - 1))
+        }
+        val currentRate: Double
+        val model = mDatabase.currencyDao.getRate(mCurrency!!.id)
+        currentRate = model?.rate ?: 1.0
+        val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2.toDouble())
+        binding.currencyExchangeRate.setText((Math.round(currentRate * multiplier) / multiplier).toString())
+        //Resetting initial state
+        rateChanged = savedInstanceState?.getBoolean(FIELD_RATE_CHANGED, false) ?: false
+
+//        new CurrencyListService().currenciesList().subscribe(table -> {
+//                Log.d("currencies", "" + table.currencyModelList.size());
+//        },
+//                error -> {
+//            error.printStackTrace();
+//                });
+        return binding.root
+    }
+
+    override fun onDestroy() {
+        compositeDisposable.dispose()
+        super.onDestroy()
+    }
+
+    private fun rateTouch(v: View, motionEvent: MotionEvent): Boolean {
+//                final int DRAWABLE_LEFT = 0;
+//                final int DRAWABLE_TOP = 1;
+        val DRAWABLE_RIGHT = 2
+        //                final int DRAWABLE_BOTTOM = 3;
+        val drawables = binding.currencyExchangeRate.compoundDrawables
+        return if (!mCurrency?.iSOCode.isNullOrBlank() && !mCurrency!!.isMain && drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
+            if (motionEvent.x >= binding.currencyExchangeRate.width - drawables[DRAWABLE_RIGHT].bounds.width()) {
+                val main = mDatabase.currencyDao.mainCurrency
+                compositeDisposable.add(
+                    CurrencyListService()
+                        .getRate(mCurrency!!.iSOCode, main!!.iSOCode)
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(
+                            { rateInfo: RateInfo? ->
+                                val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2.toDouble())
+                                if (rateInfo != null) {
+                                    binding.currencyExchangeRate.setText((Math.round(rateInfo.rate * multiplier) / multiplier).toString())
+                                } else {
+                                    Toast.makeText(context, "Rate for " + mCurrency!!.iSOCode + " not found", Toast.LENGTH_LONG).show()
+                                }
+                            },
+                            { Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show() }
+                        ))
+                true
+            } else {
+                v.performClick()
+            }
+        } else false
+    }
+
+    private fun suffixOrPrefixChanged(checked: Boolean) {
+        binding.currencySuffixOrPrefix.setText(if (checked) R.string.currency_use_prefix else R.string.currency_use_suffix)
+        mCurrency?.isPrefix = checked
+    }
+
+    private fun digitsChanged(position: Int) {
+        mCurrency?.digits = when (position) {
+            0 -> 0
+            1 -> 2
+            2 -> 3
+            else -> 0
+        }
+    }
+
+    private fun rateChanged(text: String) {
+        val error = String.format(getString(R.string.currency_save_error_parse_rate), text)
+        try {
+            rateChanged = true
+            binding.currencyExchangeRate.error = if (text.toDouble() > 0) null else error
+        } catch (nfe: NumberFormatException) {
+            rateChanged = false
+            binding.currencyExchangeRate.error = error
+        }
+    }
+
+    private fun saveCurrency() {
+        binding.currencyName.error = if (mCurrency?.name.isNullOrBlank()) getString(R.string.currency_save_error_empty_name) else null
+        binding.currencyIsoCode.error = if (mCurrency?.iSOCode.isNullOrBlank()) getString(R.string.currency_save_error_empty_iso_code) else null
+        binding.currencySuffix.error = if (mCurrency?.suffix.isNullOrBlank()) getString(R.string.currency_save_error_empty_suffix) else null
+        if (!mCurrency!!.isValid) return
+        val rateText = binding.currencyExchangeRate.text?.toString() ?: ""
+        var rate: Double
+        try {
+            rate = abs(rateText.toDouble())
+            binding.currencyExchangeRate.error = null
+        } catch (nfe: NumberFormatException) {
+            binding.currencyExchangeRate.error = String.format(getString(R.string.currency_save_error_parse_rate), rateText)
+            return
+        }
+        if (rate == 0.0) {
+            rate = 1.0
+        }
+        if (mCurrency!!.id <= 0) {
+            //Creating new mCurrency
+            mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!).toInt()
+            mDatabase.currencyDao.add(
+                CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
+            )
+        } else {
+            if (rateChanged) {
+                mDatabase.currencyDao.add(
+                    CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
+                )
+            }
+            mDatabase.currencyDao.update(mCurrency!!)
+        }
+        activity?.onBackPressed()
+    }
+
+    companion object {
+        private const val ARG_CURRENCY_ID = "CURRENCY_ID"
+        private const val FIELD_RATE_CHANGED = "RATE_CHANGED"
+        fun newInstance(currencyId: Int): CurrencyFragment =
+            CurrencyFragment().apply {
+                arguments = Bundle().apply {
+                    putInt(ARG_CURRENCY_ID, currencyId)
+                }
+            }
+    }
+}

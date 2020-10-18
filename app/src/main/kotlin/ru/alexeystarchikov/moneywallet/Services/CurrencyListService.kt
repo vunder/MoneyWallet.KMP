@@ -107,8 +107,8 @@ class CurrencyListService {
 
     private val service: CurrencyService
     private val freeService: FreeCurrencyService
-    fun currenciesList(): Single<List<CurrencyModel>?> {
-        return service.currenciesList().doOnError { }.map { x: CurrenciesList -> x.list }
+    fun currenciesList(): Single<List<CurrencyModel>> {
+        return service.currenciesList().map { x: CurrenciesList -> x.list }
     }
 
     fun getRate(code: String?, mainCode: String?): Single<RateInfo?> {
