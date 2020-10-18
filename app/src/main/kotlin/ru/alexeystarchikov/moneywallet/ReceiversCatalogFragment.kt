@@ -80,7 +80,7 @@ class ReceiversCatalogFragment : Fragment() {
             try {
                 position = adapter.position
                 if (position >= 0) {
-                    val receiverItem = adapter.items[position] as ReceiverItem
+                    val receiverItem = adapter.getItem(position) as ReceiverItem
                     when (item.itemId) {
                         R.id.receiver_item_menu_edit -> {
                             ReceiverDialogFragment.edit(parentFragmentManager, receiverItem.receiver.id).subscribe()
@@ -141,25 +141,25 @@ class ReceiversCatalogFragment : Fragment() {
 
     private open class CustomItem {
         var title: String? = null
-        var IsHeader = false
+        var isHeader = false
     }
 
     private class ReceiverItem(var receiver: Receiver) : CustomItem() {
         init {
             title = receiver.name
-            IsHeader = false
+            isHeader = false
         }
     }
 
     private class ReceiverHeaderItem(title: String?) : CustomItem(), StickyHeader {
         init {
             this.title = title
-            IsHeader = true
+            isHeader = true
         }
     }
 
     private inner class ReceiversAdapter : RecyclerView.Adapter<Holder>(), StickyHeaderHandler {
-        var items: MutableList<CustomItem> = ArrayList()
+        private var items: MutableList<CustomItem> = ArrayList<CustomItem>()
 
         var position = 0
 
@@ -170,7 +170,7 @@ class ReceiversCatalogFragment : Fragment() {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val item = items[position]
             holder.bind(item)
-            if (item.IsHeader) {
+            if (item.isHeader) {
                 holder.itemView.setOnLongClickListener(null)
             } else {
                 holder.itemView.setOnLongClickListener {
@@ -187,7 +187,7 @@ class ReceiversCatalogFragment : Fragment() {
 
         override fun getItemViewType(position: Int): Int {
             val item = items[position]
-            return if (item.IsHeader) 1 else 0
+            return if (item.isHeader) 1 else 0
         }
 
         fun setItems(receivers: List<Receiver>) {
@@ -208,8 +208,10 @@ class ReceiversCatalogFragment : Fragment() {
 
         override fun getAdapterData(): List<*> = items
 
+        fun getItem(position: Int): CustomItem = items[position]
+
         private fun getTitle(name: String): String {
-            val letter = name.trim { it <= ' ' }.substring(0, 1).toUpperCase()[0]
+            val letter = name.trim { it <= ' ' }.substring(0, 1).toUpperCase(Locale.ROOT)[0]
             return if (Character.isLetter(letter)) letter.toString() else "#"
         }
 
@@ -231,7 +233,7 @@ class ReceiversCatalogFragment : Fragment() {
             override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
                 val oldItem = oldItems!![oldItemPosition]
                 val newItem = newItems!![newItemPosition]
-                return oldItem.IsHeader == newItem.IsHeader && !textChanged(oldItem.title, newItem.title)
+                return oldItem.isHeader == newItem.isHeader && !textChanged(oldItem.title, newItem.title)
             }
         }
     }
