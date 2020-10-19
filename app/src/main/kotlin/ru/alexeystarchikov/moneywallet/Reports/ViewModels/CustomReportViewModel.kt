@@ -31,6 +31,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     private val selectedChartItemData = MutableLiveData<ChartItem>()
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
+
     fun setPresenter(presenter: ReportPresenter, context: Context) {
         setPresenter(presenter, context, false)
     }

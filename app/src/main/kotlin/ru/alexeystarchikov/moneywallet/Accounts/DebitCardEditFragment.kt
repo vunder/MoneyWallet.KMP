@@ -63,11 +63,7 @@ class DebitCardEditFragment : Fragment() {
         if (activity == null) return
         val overdraft = viewModel!!.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO)
         val dialog = AmountDialogFragment.newInstance(overdraft, viewModel!!.currency!!, false)
-        dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
-            override fun onAmountInput(amount: BigDecimal) {
-                viewModel!!.setAdditionalValue(Account.OVERDRAFT_INFO, amount.abs())
-            }
-        })
+        dialog.setAmountDialogListener { viewModel!!.setAdditionalValue(Account.OVERDRAFT_INFO, it.abs()) }
         dialog.show(requireActivity().supportFragmentManager, "OverdraftValueEditDialog")
     }
 }

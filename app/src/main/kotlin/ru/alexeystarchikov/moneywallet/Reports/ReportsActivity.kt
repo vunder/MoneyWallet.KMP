@@ -29,49 +29,53 @@ class ReportsActivity : FragmentActivityBase() {
         setContentView(R.layout.activity_reports)
         (application as App).appComponent.inject(this)
         val viewModel: ReportsViewModel = ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel::class.java)
-        viewModel.selectedReport.observe(this, { presenter: ReportPresenter? ->
-            if (presenter != null) {
-                val vm: CustomReportViewModel = ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
-                vm.setPresenter(presenter, this, !recreate)
-                if (!recreate) {
-                    if (findViewById<View?>(R.id.fragment_container) != null) {
-                        supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                                .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
-                                .commit()
-                    } else {
-                        supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
-                                .commit()
-                        supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
-                                .commit()
-                    }
+        viewModel.selectedReport.observe(this, { presenter: ReportPresenter ->
+            val vm: CustomReportViewModel = ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
+            vm.setPresenter(presenter, this, !recreate)
+            if (!recreate) {
+                if (findViewById<View?>(R.id.fragment_container) != null) {
+                    vm.reportTitle().observe(this) { title = it }
+                    supportFragmentManager
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.fragment_container, ReportViewFragment.newInstance())
+                        .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
+                        .commit()
+                } else {
+                    supportFragmentManager
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_title_layout, ReportsSimpleListFragment.newInstance())
+                        .commit()
+                    supportFragmentManager
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
+                        .commit()
+                    supportFragmentManager
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
+                        .commit()
                 }
-                recreate = false
             }
+            recreate = false
         })
         supportFragmentManager.addOnBackStackChangedListener {
             val fragments = supportFragmentManager.fragments
-            if (fragments.isNotEmpty() && fragments.last().javaClass == ReportsListFragment::class.java && supportActionBar != null) {
+            if (fragments.isNotEmpty() && fragments.last().javaClass == ReportsListFragment::class.java) {
                 //Restoring title after custom report
-                supportActionBar!!.setTitle(R.string.title_activity_reports)
+                setTitle(R.string.title_activity_reports)
             }
         }
         if (supportFragmentManager.fragments.isEmpty()) {
             if (findViewById<View?>(R.id.fragment_container) != null) {
                 supportFragmentManager
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, ReportsListFragment.newInstance())
-                        .commit()
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, ReportsListFragment.newInstance())
+                    .commit()
             } else {
-                viewModel.reports.observe(this, { reports: List<ReportPresenter> -> viewModel.selectReport(reports[0]) })
+                viewModel.reports.observe(this, { reports -> viewModel.selectReport(reports.first()) })
             }
         }
     }
@@ -79,17 +83,17 @@ class ReportsActivity : FragmentActivityBase() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_report_settings) {
             supportFragmentManager
-                    .beginTransaction()
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
-                    .addToBackStack("reportSettings")
-                    .commit()
+                .beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
+                .addToBackStack("reportSettings")
+                .commit()
             return true
         }
         return super.onOptionsItemSelected(item)
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (!canGoBack()) {
                 return true

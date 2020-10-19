@@ -64,11 +64,7 @@ class BankAccountEditFragment : Fragment() {
         if (activity == null) return
         val interestRate = viewModel!!.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
         val dialog = AmountDialogFragment.newInstance(BigDecimal.valueOf(interestRate), viewModel!!.currency!!, false)
-        dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
-            override fun onAmountInput(amount: BigDecimal) {
-                viewModel!!.setAdditionalValue(Account.INTEREST_RATE_INFO, amount.abs().toDouble())
-            }
-        })
+        dialog.setAmountDialogListener { viewModel!!.setAdditionalValue(Account.INTEREST_RATE_INFO, it.abs().toDouble()) }
         dialog.show(requireActivity().supportFragmentManager, "InterestRateValueEditDialog")
     }
 }

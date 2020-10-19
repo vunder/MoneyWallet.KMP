@@ -88,10 +88,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             enableEditChipOnTouch(false, true)
-            setOnFocusChangeListener { _, f ->
-                if (!f)
-                    binding.tagsField.tagsTextView.chipifyAllUnterminatedTokens()
-            }
+            setOnFocusChangeListener { _, focus -> if (!focus) binding.tagsField.tagsTextView.chipifyAllUnterminatedTokens() }
         }
         RxTextView.textChanges(binding.tagsField.tagsTextView)
             .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
@@ -299,11 +296,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             amount < BigDecimal.ZERO
         }
         val dialog = AmountDialogFragment.newInstance(amount, viewModel.currency, negative)
-        dialog.setAmountDialogListener(object : AmountDialogFragment.AmountDialogListener {
-            override fun onAmountInput(amount: BigDecimal) {
-                viewModel.amount = amount
-            }
-        })
+        dialog.setAmountDialogListener { viewModel.amount = it }
         dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
     }
 

@@ -13,11 +13,8 @@ import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModu
 import ru.alexeystarchikov.moneywallet.Dagger.Modules.MobileServicesModule
 import ru.alexeystarchikov.moneywallet.Dialogs.*
 import ru.alexeystarchikov.moneywallet.Preferences.*
+import ru.alexeystarchikov.moneywallet.Reports.*
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.*
-import ru.alexeystarchikov.moneywallet.Reports.ReportSettingsFragment
-import ru.alexeystarchikov.moneywallet.Reports.ReportViewFragment
-import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.Reports.ReportsListFragment
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.Services.SharedDataService
@@ -65,6 +62,7 @@ interface AppComponent {
     fun inject(fragment: LoanCalculatorChartFragment?)
     fun inject(activity: ReportsActivity?)
     fun inject(fragment: ReportsListFragment?)
+    fun inject(fragment: ReportsSimpleListFragment?)
     fun inject(fragment: ReportViewFragment?)
     fun inject(fragment: ReportSettingsFragment?)
     fun inject(fragment: ReportDateRangeDialogFragment?)
