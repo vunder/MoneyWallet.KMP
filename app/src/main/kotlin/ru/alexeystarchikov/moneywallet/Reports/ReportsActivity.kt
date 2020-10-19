@@ -34,6 +34,7 @@ class ReportsActivity : FragmentActivityBase() {
             vm.setPresenter(presenter, this, !recreate)
             if (!recreate) {
                 if (findViewById<View?>(R.id.fragment_container) != null) {
+                    vm.reportTitle().observe(this) { title = it }
                     supportFragmentManager
                         .beginTransaction()
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)

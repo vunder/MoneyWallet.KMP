@@ -43,11 +43,11 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             if (activity != null) {
                 val fragmentManager = requireActivity().supportFragmentManager
                 fragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
-                        .addToBackStack("transactions")
-                        .commit()
+                    .beginTransaction()
+                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                    .replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
+                    .addToBackStack("transactions")
+                    .commit()
                 binding.reportSelection.visibility = View.GONE
                 setHasOptionsMenu(false)
             }
@@ -84,7 +84,6 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel!!.reportTitle().observe(viewLifecycleOwner) { title -> activity?.title = title }
         viewModel!!.progress().observe(viewLifecycleOwner) { progress ->
             if (progress != null) {
                 binding.progressBar.visibility = View.VISIBLE
@@ -107,7 +106,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     private fun refreshNavigationBar() {
         val hasNavigation = (viewModel!!.hasLineView() || viewModel!!.hasBarView()
-                || viewModel!!.hasPieView() || viewModel!!.hasListView()) && ::binding.isInitialized
+            || viewModel!!.hasPieView() || viewModel!!.hasListView()) && ::binding.isInitialized
         if (hasNavigation) {
             binding.reportSelection.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)
@@ -163,10 +162,10 @@ class ReportViewFragment : Fragment(), OnBackPressed {
                 fragmentManager.popBackStack()
             }
             fragmentManager
-                    .beginTransaction()
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .replace(R.id.report_view_container, fragment, "reportView")
-                    .commit()
+                .beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                .replace(R.id.report_view_container, fragment, "reportView")
+                .commit()
         }
     }
 
@@ -175,9 +174,9 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             val fragmentManager = requireActivity().supportFragmentManager
             val fragment = fragmentManager.findFragmentByTag("reportView")
             return id == R.id.report_view_list && fragment is ReportViewListFragment ||
-                    id == R.id.report_view_line && fragment is ReportLineView ||
-                    id == R.id.report_view_bar && fragment is ReportBarView ||
-                    id == R.id.report_view_pie && fragment is ReportViewPieFragment
+                id == R.id.report_view_line && fragment is ReportLineView ||
+                id == R.id.report_view_bar && fragment is ReportBarView ||
+                id == R.id.report_view_pie && fragment is ReportViewPieFragment
         }
         return true
     }
