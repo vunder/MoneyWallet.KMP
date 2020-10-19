@@ -32,6 +32,24 @@ class BillingHelper(
         return this
     }
 
+    fun checkPurchase() {
+        selectMobileServiceType(SelectMobileServiceType.Case.Store)
+            .toSingle()
+            .subscribe({
+                if (it == MobileServiceType.Google)
+                    createGoogleBilling(false)
+                else if (it == MobileServiceType.Huawei)
+                    createHuaweiBilling(false)
+            }, {
+                CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
+                AlertDialog.Builder(activity)
+                    .setTitle(R.string.transaction_set_location)
+                    .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+            })
+    }
+
     fun purchaseProVersion() {
         selectMobileServiceType(SelectMobileServiceType.Case.Store)
                 .toSingle()
@@ -41,7 +59,7 @@ class BillingHelper(
                     else if (it == MobileServiceType.Huawei)
                         createHuaweiBilling()
                 }, {
-                    CrashesHelper.logError(it, "BillingHelper.selectMobileServiceType")
+                    CrashesHelper.logError(it, "BillingHelper.purchaseProVersion.selectMobileServiceType")
                     AlertDialog.Builder(activity)
                             .setTitle(R.string.transaction_set_location)
                             .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
@@ -97,7 +115,7 @@ class BillingHelper(
         }
     }
 
-    private fun createGoogleBilling() {
+    private fun createGoogleBilling(startPurchase: Boolean = true) {
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
                 .setListener(this)
@@ -120,7 +138,7 @@ class BillingHelper(
                     }
                     if (purchased) {
                         payComplete()
-                    } else {
+                    } else if (startPurchase) {
                         querySkuDetails()
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
@@ -175,7 +193,7 @@ class BillingHelper(
         googleBillingClient!!.launchBillingFlow(activity, billingFlowParams)
     }
 
-    private fun createHuaweiBilling() {
+    private fun createHuaweiBilling(startPurchase: Boolean = true) {
         Iap.getIapClient(activity).isEnvReady
                 .addOnSuccessListener {
                     val req = OwnedPurchasesReq().apply {
@@ -191,7 +209,7 @@ class BillingHelper(
                                 }
                                 if (purchased) {
                                     payComplete()
-                                } else {
+                                } else if (startPurchase) {
                                     launchHuaweiBilling()
                                 }
                             }

@@ -103,12 +103,15 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun checkVersionStatus() {
-        if (PreferencesHelper.isProVersion(context)) {
+        val purchased = PreferencesHelper.proVersionStatus(context)
+        if (purchased == PreferencesHelper.PurchaseStatus.Unknown)
+            createBillingClient()
+
+        if (purchased == PreferencesHelper.PurchaseStatus.Purchased) {
             payComplete(true)
             purchase_status?.setText(R.string.prefs_about_purchase_status_true)
         } else {
             payComplete(false)
-            createBillingClient()
         }
     }
 
