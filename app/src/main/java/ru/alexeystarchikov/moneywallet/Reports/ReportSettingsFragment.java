@@ -153,6 +153,9 @@ public class ReportSettingsFragment extends Fragment {
     }
 
     private void updateMenu() {
+        if (viewModel == null)
+            return;
+
         optionsMenu.findItem(R.id.save_new_report).setEnabled(viewModel.getConfiguration().changed());
         optionsMenu.findItem(R.id.replace_existing_report).setEnabled(viewModel.getConfiguration().changed());
     }

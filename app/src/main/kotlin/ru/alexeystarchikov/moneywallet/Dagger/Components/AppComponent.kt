@@ -62,7 +62,7 @@ interface AppComponent {
     fun inject(fragment: LoanCalculatorChartFragment?)
     fun inject(activity: ReportsActivity?)
     fun inject(fragment: ReportsListFragment?)
-    fun inject(fragment: ReportSimpleListFragment?)
+    fun inject(fragment: ReportsSimpleListFragment?)
     fun inject(fragment: ReportViewFragment?)
     fun inject(fragment: ReportSettingsFragment?)
     fun inject(fragment: ReportDateRangeDialogFragment?)

@@ -44,7 +44,7 @@ class ReportsActivity : FragmentActivityBase() {
                     supportFragmentManager
                         .beginTransaction()
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.report_title_layout, ReportSimpleListFragment.newInstance())
+                        .replace(R.id.report_title_layout, ReportsSimpleListFragment.newInstance())
                         .commit()
                     supportFragmentManager
                         .beginTransaction()
