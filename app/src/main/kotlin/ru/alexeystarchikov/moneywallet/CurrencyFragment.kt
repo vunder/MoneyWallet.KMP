@@ -26,6 +26,7 @@ import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 class CurrencyFragment : Fragment() {
     @Inject
@@ -68,7 +69,13 @@ class CurrencyFragment : Fragment() {
         RxTextView.textChanges(binding.currencyIsoCode).subscribe { mCurrency?.iSOCode = it }
         RxTextView.textChanges(binding.currencySuffix).subscribe { mCurrency?.suffix = it }
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked -> suffixOrPrefixChanged(isChecked) }
-        binding.currencyDigits.setOnItemClickListener { _, _, position, _ -> digitsChanged(position) }
+        binding.currencyDigits.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) =
+                digitsChanged(position)
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
         RxTextView.textChanges(binding.currencyExchangeRate).subscribe { rateChanged(it) }
         binding.floatingActionButton.setOnClickListener { saveCurrency() }
         binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }
@@ -105,8 +112,8 @@ class CurrencyFragment : Fragment() {
         val currentRate: Double
         val model = mDatabase.currencyDao.getRate(mCurrency!!.id)
         currentRate = model?.rate ?: 1.0
-        val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2.toDouble())
-        binding.currencyExchangeRate.setText((Math.round(currentRate * multiplier) / multiplier).toString())
+        val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
+        binding.currencyExchangeRate.setText(((currentRate * multiplier).roundToInt() / multiplier).toString())
         //Resetting initial state
         rateChanged = savedInstanceState?.getBoolean(FIELD_RATE_CHANGED, false) ?: false
 
@@ -139,9 +146,9 @@ class CurrencyFragment : Fragment() {
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
                             { rateInfo: RateInfo? ->
-                                val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2.toDouble())
+                                val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
                                 if (rateInfo != null) {
-                                    binding.currencyExchangeRate.setText((Math.round(rateInfo.rate * multiplier) / multiplier).toString())
+                                    binding.currencyExchangeRate.setText(((rateInfo.rate * multiplier).roundToInt() / multiplier).toString())
                                 } else {
                                     Toast.makeText(context, "Rate for " + mCurrency!!.iSOCode + " not found", Toast.LENGTH_LONG).show()
                                 }
