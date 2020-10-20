@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     @Inject
     lateinit var eventBus: EventBus
-    
+
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
 
@@ -382,6 +382,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     }
 
     private fun checkForUpdate(activity: Activity) {
+        if (BuildConfig.DEBUG)
+            return
+
         val appUpdateManager = AppUpdateManagerFactory.create(activity)
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo: AppUpdateInfo ->
