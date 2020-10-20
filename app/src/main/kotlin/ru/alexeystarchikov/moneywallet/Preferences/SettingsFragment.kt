@@ -21,13 +21,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private var billingHelper: BillingHelper? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (requireActivity().application as App).appComponent.inject(this)
-    }
-
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        (requireActivity().application as App).appComponent.inject(this)
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
             findPreference<Preference>("shortcuts_key")?.isVisible = false
