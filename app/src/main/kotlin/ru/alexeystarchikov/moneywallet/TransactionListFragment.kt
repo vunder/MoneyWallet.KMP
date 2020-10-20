@@ -5,7 +5,6 @@ import android.app.AlertDialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
@@ -18,11 +17,6 @@ import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.OnClick
-import butterknife.Unbinder
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
@@ -41,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.Transaction
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -60,17 +55,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var eventBus: EventBus
 
-    @BindView(R.id.transactions_add_transaction)
-    lateinit var fab: FloatingActionButton
-
-    @BindView(R.id.transaction_recycler_view)
-    lateinit var mTransactionRecyclerView: RecyclerView
-
-    @BindView(R.id.no_transactions)
-    lateinit var noTransactionTextView: TextView
-
     private var mViewModel: TransactionsListViewModel? = null
-    private var unbinder: Unbinder? = null
+    private var binding: FragmentTransactionListBinding? = null
     private var snackbar: Snackbar? = null
     private var mReviewType: ReviewType? = null
     private var adapter: TransactionAdapter? = null
@@ -85,7 +71,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         (activity?.application as App).appComponent.inject(this)
         mViewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(TransactionsListViewModel::class.java)
         mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
-                ?: ReviewType.MonthExpense.ordinal]
+            ?: ReviewType.MonthExpense.ordinal]
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
     }
 
@@ -96,20 +82,25 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        val view = inflater.inflate(R.layout.fragment_transaction_list, container, false)
-        unbinder = ButterKnife.bind(this, view)
-        mTransactionRecyclerView.layoutManager = LinearLayoutManager(context)
-        mTransactionRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        binding = FragmentTransactionListBinding.inflate(inflater, container, false)
+
+        binding?.recyclerView?.layoutManager = LinearLayoutManager(context)
+        binding?.recyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE && ::fab.isInitialized) fab.show()
-                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding?.addTransaction?.show()
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && ::fab.isInitialized && fab.isShown) fab.hide()
+                if (dy > 0 || dy < 0 && binding?.addTransaction?.isShown == true) binding?.addTransaction?.hide()
             }
         })
-        return view
+
+        binding?.addTransaction?.setOnClickListener {
+            val transactionIntent = newIntent(context)
+            startActivity(transactionIntent)
+        }
+
+        return binding?.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -126,11 +117,6 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             updateUI(query, filter)
         })
-    }
-
-    override fun onDestroyView() {
-        unbinder!!.unbind()
-        super.onDestroyView()
     }
 
     override fun onDestroy() {
@@ -167,42 +153,42 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             R.id.delete_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
                     AlertDialog.Builder(context)
-                            .setTitle(R.string.transaction_delete_title)
-                            .setMessage(getString(R.string.transaction_delete_several_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                                for (id in tracker!!.selection) {
-                                    val transaction = mDatabase.transactionDao[id.toInt()]
-                                    transaction?.let { deleteTransaction(it) }
-                                }
-                                tracker!!.clearSelection()
-                                val activity: Activity? = activity
-                                if (activity != null) {
-                                    PreferencesHelper.resetReview(activity)
-                                    updateAllWidgets(activity)
-                                }
+                        .setTitle(R.string.transaction_delete_title)
+                        .setMessage(getString(R.string.transaction_delete_several_message, tracker!!.selection.size()))
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                            for (id in tracker!!.selection) {
+                                val transaction = mDatabase.transactionDao[id.toInt()]
+                                transaction?.let { deleteTransaction(it) }
                             }
-                            .show()
+                            tracker!!.clearSelection()
+                            val activity: Activity? = activity
+                            if (activity != null) {
+                                PreferencesHelper.resetReview(activity)
+                                updateAllWidgets(activity)
+                            }
+                        }
+                        .show()
                 }
                 return true
             }
             R.id.confirm_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
                     AlertDialog.Builder(context)
-                            .setTitle(R.string.transaction_confirm_title)
-                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
-                                if (adapter!!.currentList != null) {
-                                    val transactionDao = mDatabase.transactionDao
-                                    for (id in tracker!!.selection) {
-                                        val transaction = transactionDao[id.toInt()]
-                                        transaction?.let { confirmTransaction(it) }
-                                    }
+                        .setTitle(R.string.transaction_confirm_title)
+                        .setMessage(getString(R.string.transaction_confirm_several_message, tracker!!.selection.size()))
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
+                            if (adapter!!.currentList != null) {
+                                val transactionDao = mDatabase.transactionDao
+                                for (id in tracker!!.selection) {
+                                    val transaction = transactionDao[id.toInt()]
+                                    transaction?.let { confirmTransaction(it) }
                                 }
-                                tracker!!.clearSelection()
                             }
-                            .show()
+                            tracker!!.clearSelection()
+                        }
+                        .show()
                 }
                 return true
             }
@@ -218,18 +204,18 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                     val fragment = ReceiverSelectionDialogFragment.newInstance(0, true)
                     fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
                         AlertDialog.Builder(activity)
-                                .setTitle(R.string.transactions_change_receiver_title)
-                                .setMessage(getString(R.string.transactions_change_receiver_message, receiver.name, tracker!!.selection.size()))
-                                .setNegativeButton(R.string.dialog_cancel, null)
-                                .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
-                                    val transactionDao = mDatabase.transactionDao
-                                    for (id in tracker!!.selection) {
-                                        val transaction = transactionDao[id.toInt()]
-                                        transaction?.let { changeReceiverTransaction(it, receiver) }
-                                    }
-                                    tracker!!.clearSelection()
+                            .setTitle(R.string.transactions_change_receiver_title)
+                            .setMessage(getString(R.string.transactions_change_receiver_message, receiver.name, tracker!!.selection.size()))
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
+                                val transactionDao = mDatabase.transactionDao
+                                for (id in tracker!!.selection) {
+                                    val transaction = transactionDao[id.toInt()]
+                                    transaction?.let { changeReceiverTransaction(it, receiver) }
                                 }
-                                .show()
+                                tracker!!.clearSelection()
+                            }
+                            .show()
                     }
                     fragment.show(activity.supportFragmentManager, "ChangeReceiver")
                 }
@@ -239,25 +225,25 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 if (activity != null) {
                     val fragment = newInstance(0)
                     fragment.setOnCategorySelectionDialogListener(
-                            object : CategorySelectionDialogListener {
-                                override fun onCategorySelected(category: Category?) {
-                                    AlertDialog.Builder(requireActivity())
-                                            .setTitle(R.string.transactions_change_category_title)
-                                            .setMessage(getString(R.string.transactions_change_category_message, category!!.fullName, tracker!!.selection.size()))
-                                            .setNegativeButton(R.string.dialog_cancel, null)
-                                            .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
-                                                val transactionDao = mDatabase.transactionDao
-                                                for (id in tracker!!.selection) {
-                                                    val transaction = transactionDao[id.toInt()]
-                                                    transaction?.let { changeCategoryTransaction(it, category) }
-                                                }
-                                                tracker!!.clearSelection()
-                                            }
-                                            .show()
-                                }
-
-                                override fun onAccountSelected(account: Account?) {}
+                        object : CategorySelectionDialogListener {
+                            override fun onCategorySelected(category: Category?) {
+                                AlertDialog.Builder(requireActivity())
+                                    .setTitle(R.string.transactions_change_category_title)
+                                    .setMessage(getString(R.string.transactions_change_category_message, category!!.fullName, tracker!!.selection.size()))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
+                                        val transactionDao = mDatabase.transactionDao
+                                        for (id in tracker!!.selection) {
+                                            val transaction = transactionDao[id.toInt()]
+                                            transaction?.let { changeCategoryTransaction(it, category) }
+                                        }
+                                        tracker!!.clearSelection()
+                                    }
+                                    .show()
                             }
+
+                            override fun onAccountSelected(account: Account?) {}
+                        }
                     )
                     fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
                 }
@@ -268,18 +254,18 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                     val fragment = ProjectSelectionDialogFragment.newInstance(0)
                     fragment.setOnProjectSelectionDialogListener { project: Project ->
                         AlertDialog.Builder(requireActivity())
-                                .setTitle(R.string.transactions_change_project_title)
-                                .setMessage(getString(R.string.transactions_change_project_message, project.fullName, tracker!!.selection.size()))
-                                .setNegativeButton(R.string.dialog_cancel, null)
-                                .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
-                                    val transactionDao = mDatabase.transactionDao
-                                    for (id in tracker!!.selection) {
-                                        val transaction = transactionDao[id.toInt()]
-                                        transaction?.let { changeProjectTransaction(it, project) }
-                                    }
-                                    tracker!!.clearSelection()
+                            .setTitle(R.string.transactions_change_project_title)
+                            .setMessage(getString(R.string.transactions_change_project_message, project.fullName, tracker!!.selection.size()))
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
+                                val transactionDao = mDatabase.transactionDao
+                                for (id in tracker!!.selection) {
+                                    val transaction = transactionDao[id.toInt()]
+                                    transaction?.let { changeProjectTransaction(it, project) }
                                 }
-                                .show()
+                                tracker!!.clearSelection()
+                            }
+                            .show()
                     }
                     fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
                 }
@@ -288,27 +274,21 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             R.id.remove_location -> {
                 if (activity != null) {
                     AlertDialog.Builder(requireActivity())
-                            .setTitle(R.string.transactions_remove_location_title)
-                            .setMessage(getString(R.string.transactions_remove_location_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
-                                for (id in tracker!!.selection) {
-                                    removeTransactionLocation(id.toInt())
-                                }
-                                tracker!!.clearSelection()
+                        .setTitle(R.string.transactions_remove_location_title)
+                        .setMessage(getString(R.string.transactions_remove_location_message, tracker!!.selection.size()))
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                            for (id in tracker!!.selection) {
+                                removeTransactionLocation(id.toInt())
                             }
-                            .show()
+                            tracker!!.clearSelection()
+                        }
+                        .show()
                 }
                 return true
             }
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    @OnClick(R.id.transactions_add_transaction)
-    fun addTransactionClick() {
-        val transactionIntent = newIntent(context)
-        startActivity(transactionIntent)
     }
 
     private var mLastFilterState: String? = null
@@ -323,14 +303,14 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
         }
         adapter = TransactionAdapter(
-                activity,
-                mDatabase,
-                mDatabase.transactionDao.getReviewTransactions(mReviewType!!, searchText, filter),
-                { id: Long ->
-                    if (!selectionMode) {
-                        editTransaction(id.toInt())
-                    }
+            activity,
+            mDatabase,
+            mDatabase.transactionDao.getReviewTransactions(mReviewType!!, searchText, filter),
+            { id: Long ->
+                if (!selectionMode) {
+                    editTransaction(id.toInt())
                 }
+            }
         ) { id: Long ->
             if (!selectionMode) {
                 selectionMode = true
@@ -341,43 +321,43 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             selectionMode = false
             updateSelectionMode()
             adapter!!.submitList(pagedList)
-            noTransactionTextView.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
+            binding?.noTransactions?.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
         })
-        mTransactionRecyclerView.adapter = adapter
+        binding?.recyclerView?.adapter = adapter
         tracker = SelectionTracker.Builder(
-                "mySelection",
-                mTransactionRecyclerView,
-                MyStableIdKeyProvider(mTransactionRecyclerView),
-                object : ItemDetailsLookup<Long>() {
-                    override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                        val view = mTransactionRecyclerView.findChildViewUnder(e.x, e.y)
-                        if (view != null) {
-                            val vh = mTransactionRecyclerView.getChildViewHolder(view)
-                            if (vh != null) {
-                                return object : ItemDetails<Long>() {
-                                    override fun getPosition(): Int {
-                                        return vh.bindingAdapterPosition
-                                    }
-
-                                    override fun getSelectionKey(): Long {
-                                        return vh.itemId
-                                    }
-                                    //                                    @Override
-                                    //                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                                    //                                        return selectionMode;
-                                    //                                    }
-                                    //
-                                    //                                    @Override
-                                    //                                    public boolean inDragRegion(@NonNull MotionEvent e) {
-                                    //                                        return false;
-                                    //                                    }
+            "mySelection",
+            binding?.recyclerView!!,
+            MyStableIdKeyProvider(binding?.recyclerView!!),
+            object : ItemDetailsLookup<Long>() {
+                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                    val view = binding?.recyclerView?.findChildViewUnder(e.x, e.y)
+                    if (view != null) {
+                        val vh = binding?.recyclerView?.getChildViewHolder(view)
+                        if (vh != null) {
+                            return object : ItemDetails<Long>() {
+                                override fun getPosition(): Int {
+                                    return vh.bindingAdapterPosition
                                 }
+
+                                override fun getSelectionKey(): Long {
+                                    return vh.itemId
+                                }
+                                //                                    @Override
+                                //                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                //                                        return selectionMode;
+                                //                                    }
+                                //
+                                //                                    @Override
+                                //                                    public boolean inDragRegion(@NonNull MotionEvent e) {
+                                //                                        return false;
+                                //                                    }
                             }
                         }
-                        return null
                     }
-                },
-                StorageStrategy.createLongStorage()
+                    return null
+                }
+            },
+            StorageStrategy.createLongStorage()
         ).withSelectionPredicate(object : SelectionPredicate<Long>() {
             override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
                 return selectionMode
@@ -406,38 +386,38 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 val text = getString(R.string.transactions_filter_total_sum, currency!!.amountToText(amount))
                 if (snackbar == null) {
                     snackbar = Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
-                            .setAction(R.string.transactions_filter_hide_total_sum) {
-                                mViewModel!!.setFilter(TransactionFilterModeEnum.None)
-                                val menuItem = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
-                                menuItem.collapseActionView()
+                        .setAction(R.string.transactions_filter_hide_total_sum) {
+                            mViewModel!!.setFilter(TransactionFilterModeEnum.None)
+                            val menuItem = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
+                            menuItem.collapseActionView()
+                        }
+                        .addCallback(object : Snackbar.Callback() {
+                            private var paddingBottom = 0
+
+                            override fun onShown(sb: Snackbar) {
+                                if (binding != null) {
+                                    paddingBottom = binding!!.recyclerView.paddingBottom
+                                    val offset = sb.view.height
+                                    binding?.recyclerView?.setPadding(
+                                        binding!!.recyclerView.paddingLeft,
+                                        binding!!.recyclerView.paddingTop,
+                                        binding!!.recyclerView.paddingRight,
+                                        offset
+                                    )
+                                }
                             }
-                            .addCallback(object : Snackbar.Callback() {
-                                private var paddingBottom = 0
 
-                                override fun onShown(sb: Snackbar) {
-                                    if (::mTransactionRecyclerView.isInitialized) {
-                                        paddingBottom = mTransactionRecyclerView.paddingBottom
-                                        val offset = sb.view.height
-                                        mTransactionRecyclerView.setPadding(
-                                                mTransactionRecyclerView.paddingLeft,
-                                                mTransactionRecyclerView.paddingTop,
-                                                mTransactionRecyclerView.paddingRight,
-                                                offset
-                                        )
-                                    }
+                            override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
+                                if (binding != null) {
+                                    binding!!.recyclerView.setPadding(
+                                        binding!!.recyclerView.paddingLeft,
+                                        binding!!.recyclerView.paddingTop,
+                                        binding!!.recyclerView.paddingRight,
+                                        paddingBottom
+                                    )
                                 }
-
-                                override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
-                                    if (::mTransactionRecyclerView.isInitialized) {
-                                        mTransactionRecyclerView.setPadding(
-                                                mTransactionRecyclerView.paddingLeft,
-                                                mTransactionRecyclerView.paddingTop,
-                                                mTransactionRecyclerView.paddingRight,
-                                                paddingBottom
-                                        )
-                                    }
-                                }
-                            })
+                            }
+                        })
                 } else {
                     snackbar?.setText(text)
                 }
@@ -466,14 +446,14 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 //        });
         val searchView = menuItem.actionView as SearchView
         compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe { text: String ->
-                    val filterMode = mViewModel!!.filter().value
-                    updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
-                })
+            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+            .distinctUntilChanged()
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe { text: String ->
+                val filterMode = mViewModel!!.filter().value
+                updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+            })
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
         mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum? ->

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Accounts
 
-import android.animation.Animator
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -16,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
-import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.paging.PagedList
@@ -27,7 +25,6 @@ import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
@@ -169,12 +166,11 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         binding?.transactionRecyclerView?.layoutManager = LinearLayoutManager(activity)
         binding?.transactionRecyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) showFAB(binding?.newTransaction)
-                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding?.newTransaction?.show()
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding?.newTransaction?.isShown == true) hideFAB(binding?.newTransaction)
+                if (dy > 0 || dy < 0 && binding?.newTransaction?.isShown == true) binding?.newTransaction?.hide()
             }
         })
         if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
@@ -842,52 +838,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             optionsMenu!!.findItem(R.id.change_project).isVisible = selectionMode
             optionsMenu!!.findItem(R.id.remove_location).isVisible = selectionMode
         }
-    }
-
-    private fun showFAB(fab: FloatingActionButton?) {
-        if (fab == null || fab.tag != null)
-            return
-
-        fab.animate().cancel() //cancel all animations
-        fab.scaleX = 0f
-        fab.scaleY = 0f
-        fab.alpha = 0f
-        (fab as View?)!!.visibility = View.VISIBLE
-        //values from support lib source code
-        fab.animate().setDuration(200).scaleX(1f).scaleY(1f).alpha(1f)
-            .setInterpolator(LinearOutSlowInInterpolator())
-            .setListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator) {}
-                override fun onAnimationEnd(animation: Animator) {
-                    fab.tag = null
-                }
-
-                override fun onAnimationCancel(animation: Animator) {}
-                override fun onAnimationRepeat(animation: Animator) {}
-            })
-    }
-
-    private fun hideFAB(fab: FloatingActionButton?) {
-        if (fab == null || fab.tag != null)
-            return
-
-        fab.tag = fab
-        fab.animate().cancel() //cancel all animations
-        fab.scaleX = 1f
-        fab.scaleY = 1f
-        fab.alpha = 1f
-        //values from support lib source code
-        fab.animate().setDuration(200).scaleX(0f).scaleY(0f).alpha(0f)
-            .setInterpolator(LinearOutSlowInInterpolator())
-            .setListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator) {}
-                override fun onAnimationEnd(animation: Animator) {
-                    (fab as View?)!!.visibility = View.INVISIBLE
-                }
-
-                override fun onAnimationCancel(animation: Animator) {}
-                override fun onAnimationRepeat(animation: Animator) {}
-            })
     }
 
     private val balanceText: String
