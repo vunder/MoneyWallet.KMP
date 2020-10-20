@@ -64,6 +64,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     private var optionsMenu: Menu? = null
     private var tracker: SelectionTracker<Long>? = null
     private var selectionMode = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
