@@ -45,7 +45,6 @@ class TagEditViewModel @Inject internal constructor(private val database: MoneyW
     }
 
     private fun raiseCanSave() {
-        _canSave.postValue(tag.name.isNotBlank())
+        _canSave.postValue(tag.id == 0 && tag.name.isNotBlank() || tag.id > 0 && !database.tagDao.hasTag(tag.name))
     }
 }
-

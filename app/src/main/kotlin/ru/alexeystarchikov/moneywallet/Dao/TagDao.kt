@@ -45,4 +45,10 @@ interface TagDao {
 
     @Query("SELECT COUNT(*) <= 0 FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND Tags.Name=:tag")
     fun isTagNotUsing(tag: String): Boolean
+
+    @Query("SELECT COUNT(*) > 0 FROM Tags WHERE Name=:tag")
+    fun hasTag(tag: String): Boolean
+
+    @Query("SELECT COUNT(*) FROM Tags WHERE Id=:tagId")
+    fun tagUsage(tagId: Int): Int
 }
