@@ -95,6 +95,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         mCompositeDisposable.clear()
         disposeSend()
         disposeReceive()
+        mCalendarForReceive = null
+        mCalendarForSend = null
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
                 .observeOn(Schedulers.io())
                 .delay(1, TimeUnit.MILLISECONDS)
