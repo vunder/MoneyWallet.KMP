@@ -1086,15 +1086,15 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private void processTransactionTags(int transactionId) {
         Set<String> tagsToSave = new HashSet<>(tags);
         List<String> currentTags = mDatabase.getTagDao().getTags(transactionId);
-        //Removing tags
-        for (String tag : currentTags) {
-            if (!tagsToSave.contains(tag)) {
-                mDatabase.getTagDao().removeTag(transactionId, tag);
-                if (mDatabase.getTagDao().isTagNotUsing(tag)) {
-                    mDatabase.getTagDao().removeTag(tag);
-                }
-            }
-        }
+        //Removing unused tags
+//        for (String tag : currentTags) {
+//            if (!tagsToSave.contains(tag)) {
+//                mDatabase.getTagDao().removeTag(transactionId, tag);
+//                if (mDatabase.getTagDao().isTagNotUsing(tag)) {
+//                    mDatabase.getTagDao().removeTag(tag);
+//                }
+//            }
+//        }
         //Adding new tags
         List<String> allTags = mDatabase.getTagDao().getAllTags();
         for (String tag : tagsToSave) {

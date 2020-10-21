@@ -35,13 +35,13 @@ class CatalogsFragment : Fragment() {
                     0 -> return ReceiversCatalogFragment.newInstance()
                     1 -> return CategoriesCatalogFragment.newInstance()
                     2 -> return ProjectsCatalogFragment.newInstance()
-//                    3 -> return TagsCatalogFragment.newInstance()
+                    3 -> return TagsCatalogFragment.newInstance()
                 }
                 return ReceiversCatalogFragment.newInstance()
             }
 
             override fun getItemCount(): Int {
-                return 3
+                return 4
             }
         }
         TabLayoutMediator(binding.tabs, binding.viewpager) { tab: TabLayout.Tab, position: Int ->
@@ -49,7 +49,7 @@ class CatalogsFragment : Fragment() {
                 0 -> tab.setText(R.string.catalogs_receivers)
                 1 -> tab.setText(R.string.catalogs_categories)
                 2 -> tab.setText(R.string.catalogs_projects)
-//                3 -> tab.setText(R.string.catalogs_tags)
+                3 -> tab.setText(R.string.catalogs_tags)
             }
         }.attach()
         return binding.root
