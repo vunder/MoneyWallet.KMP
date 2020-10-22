@@ -58,14 +58,12 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
 
     private var mBackupDisposable: Disposable? = null
     private var mRestoreDisposable: Disposable? = null
-    private var contentObserver: ActivityResultLauncher<String>? = null
+    private var contentObserver: ActivityResultLauncher<String> = registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        contentObserver = registerForActivityResult(
-            GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
         if (!mDatabase.accountDao.hasItems()) {
             disableAccountSensitive("database_export_excel")
             disableAccountSensitive("database_export_csv")
@@ -82,7 +80,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             mRestoreDisposable!!.dispose()
             mRestoreDisposable = null
         }
-        contentObserver!!.unregister()
+        contentObserver.unregister()
         super.onDestroy()
     }
 
@@ -133,7 +131,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                 return true
             }
             "button_database_restore" -> {
-                contentObserver!!.launch("*/*")
+                contentObserver.launch("*/*")
                 return true
             }
             "button_database_shrink" -> {
