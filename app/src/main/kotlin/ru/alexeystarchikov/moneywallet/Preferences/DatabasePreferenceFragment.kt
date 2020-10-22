@@ -416,10 +416,9 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun disableAccountSensitive(preferenceKey: String) {
-        val preference = findPreference<Preference>(preferenceKey)
-        if (preference != null) {
-            preference.isEnabled = false
-            preference.setSummary(R.string.prefs_database_export_not_available_without_accounts)
+        findPreference<Preference>(preferenceKey)?.apply {
+            isEnabled = false
+            setSummary(R.string.prefs_database_export_not_available_without_accounts)
         }
     }
 }
