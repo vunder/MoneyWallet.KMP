@@ -17,6 +17,7 @@ import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
+import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
 import kotlinx.android.synthetic.main.fragment_application_about.*
 import ru.alexeystarchikov.moneywallet.Dagger.App
@@ -203,7 +204,7 @@ class AppAboutFragment : Fragment() {
         Iap.getIapClient(requireActivity()).isEnvReady
                 .addOnSuccessListener {
                     val req = OwnedPurchasesReq().apply {
-                        priceType = 1
+                        priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
                     }
                     Iap.getIapClient(activity).obtainOwnedPurchases(req)
                             .addOnSuccessListener { pr: OwnedPurchasesResult ->
@@ -299,7 +300,7 @@ class AppAboutFragment : Fragment() {
     private fun launchHuaweiBilling() {
         val req = PurchaseIntentReq().apply {
             productId = PreferencesHelper.PRO_VERSION_HMS
-            priceType = 1
+            priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
         }
         Iap.getIapClient(requireContext()).createPurchaseIntent(req)
                 .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
