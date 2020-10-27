@@ -22,15 +22,9 @@ import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.Spinner;
-import android.widget.TextView;
 
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 import com.microsoft.appcenter.crashes.Crashes;
 
 import java.io.ByteArrayOutputStream;
@@ -46,25 +40,18 @@ import javax.inject.Inject;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.exifinterface.media.ExifInterface;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnCheckedChanged;
-import butterknife.OnClick;
-import butterknife.OnItemSelected;
-import butterknife.Unbinder;
-import io.reactivex.disposables.CompositeDisposable;
 import kotlin.Unit;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment;
+import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding;
 import ru.alexeystarchikov.moneywallet.models.AccountType;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
@@ -73,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxView;
 
 public class AccountEditFragment extends Fragment {
     private static final String ARG_ACCOUNT_ID = "ACCOUNT_ID";
@@ -90,37 +78,7 @@ public class AccountEditFragment extends Fragment {
     @Inject
     ViewModelProvider.Factory viewModelFactory;
 
-    @BindView(R.id.account_edit_name_layout)
-    TextInputLayout nameInputLayout;
-    @BindView(R.id.account_edit_name)
-    TextInputEditText nameInputEditText;
-    @BindView(R.id.account_edit_type_title)
-    TextView accountTypeTitleTextView;
-    @BindView(R.id.account_edit_type)
-    Spinner accountTypeSpinner;
-    @BindView(R.id.account_edit_initial_balance_title)
-    TextView amountTitleTextView;
-    @BindView(R.id.account_edit_initial_balance)
-    Button mAmountButton;
-    @BindView(R.id.account_edit_description)
-    TextInputEditText descriptionEditText;
-    @BindView(R.id.image)
-    ImageView mImageView;
-    @BindView(R.id.clear_image_button)
-    ImageButton mClearImageButton;
-    @BindView(R.id.account_edit_status_title)
-    TextView openedTitleTextView;
-    @BindView(R.id.account_edit_status_value)
-    TextView openedTextView;
-    @BindView(R.id.account_edit_status)
-    SwitchCompat openedSwitch;
-    @BindView(R.id.account_edit_consider)
-    SwitchCompat considerSwitch;
-    @BindView(R.id.account_edit_currency)
-    Spinner currencySpinner;
-
-    private Unbinder unbinder;
-    private CompositeDisposable mDisposable = new CompositeDisposable();
+    private FragmentAccountEditBinding binding;
     private AccountEditViewModel viewModel;
     private List<Currency> currencies;
     private ActivityResultLauncher<String[]> permissionsObserver;
@@ -169,8 +127,7 @@ public class AccountEditFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_account_edit, container, false);
-        unbinder = ButterKnife.bind(this, view);
+        binding = FragmentAccountEditBinding.inflate(inflater, container, false);
 
         if (getContext() != null) {
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, new String[]{
@@ -183,11 +140,39 @@ public class AccountEditFragment extends Fragment {
                 getString(R.string.account_type_loan),
                 getString(R.string.account_type_other)
             });
-            accountTypeSpinner.setAdapter(adapter);
+            binding.type.setAdapter(adapter);
         }
 
-        RxTextView.textChanges(nameInputEditText).distinctUntilChanged().doOnNext(viewModel::setName).subscribe();
-        RxTextView.textChanges(descriptionEditText).distinctUntilChanged().doOnNext(viewModel::setDescription).subscribe();
+        RxTextView.textChanges(binding.name).distinctUntilChanged().doOnNext(viewModel::setName).subscribe();
+        RxTextView.textChanges(binding.description).distinctUntilChanged().doOnNext(viewModel::setDescription).subscribe();
+        RxView.clickEvents(binding.image).doOnNext(x -> selectImage()).subscribe();
+        RxView.clickEvents(binding.clearImageButton).doOnNext(x -> viewModel.setImage(null)).subscribe();
+        binding.status.setOnCheckedChangeListener((v, x) -> viewModel.setOpened(x));
+        binding.consider.setOnCheckedChangeListener((v, x) -> viewModel.setConsidered(x));
+        RxView.clickEvents(binding.initialBalance).doOnNext(x -> initialBalanceClick()).subscribe();
+        binding.type.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                viewModel.setType(position < 7 ? AccountType.fromInt(position) : AccountType.Other);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+
+            }
+        });
+        binding.currency.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                viewModel.setCurrency(currencies.get(position));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+
+            }
+        });
+        RxView.clickEvents(binding.save).doOnNext(x -> saveClick()).subscribe();
 
         currencies = database
             .getCurrencyDao()
@@ -196,9 +181,9 @@ public class AccountEditFragment extends Fragment {
         for (int i = 0; i < currencies.size(); ++i) {
             adapter.add(String.format("%s, %s", currencies.get(i).getISOCode(), currencies.get(i).getSuffix()));
         }
-        currencySpinner.setAdapter(adapter);
+        binding.currency.setAdapter(adapter);
 
-        return view;
+        return binding.getRoot();
     }
 
     @Override
@@ -206,51 +191,51 @@ public class AccountEditFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         viewModel.editMode().observe(getViewLifecycleOwner(), editMode -> {
-            mAmountButton.setVisibility(editMode ? View.GONE : View.VISIBLE);
-            amountTitleTextView.setVisibility(editMode ? View.GONE : View.VISIBLE);
-            accountTypeSpinner.setVisibility(editMode ? View.GONE : View.VISIBLE);
-            accountTypeTitleTextView.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            binding.initialBalance.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            binding.initialBalanceTitle.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            binding.type.setVisibility(editMode ? View.GONE : View.VISIBLE);
+            binding.typeTitle.setVisibility(editMode ? View.GONE : View.VISIBLE);
             if (!editMode) {
-                openedTitleTextView.setVisibility(View.GONE);
-                openedSwitch.setVisibility(View.GONE);
-                openedTextView.setVisibility(View.GONE);
+                binding.statusTitle.setVisibility(View.GONE);
+                binding.status.setVisibility(View.GONE);
+                binding.statusValue.setVisibility(View.GONE);
             }
         });
         viewModel.name().observe(getViewLifecycleOwner(), text -> {
-            String oldText = nameInputEditText.getText() != null ? nameInputEditText.getText().toString() : null;
+            String oldText = binding.name.getText() != null ? binding.name.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
-                nameInputEditText.setText(text);
+                binding.name.setText(text);
                 if (!StringUtils.isEmpty(text)) {
-                    nameInputLayout.setError(null);
+                    binding.nameLayout.setError(null);
                 }
             }
         });
         viewModel.type().observe(getViewLifecycleOwner(), type -> {
-            accountTypeSpinner.setSelection(type.ordinal());
+            binding.type.setSelection(type.ordinal());
             updateAccountTypeView();
             updateAccountImage();
         });
-        viewModel.initialBalanceText().observe(getViewLifecycleOwner(), mAmountButton::setText);
+        viewModel.initialBalanceText().observe(getViewLifecycleOwner(), binding.initialBalance::setText);
         viewModel.opened().observe(getViewLifecycleOwner(), flag -> {
-            openedSwitch.setChecked(flag);
-            openedTextView.setText(flag
+            binding.status.setChecked(flag);
+            binding.statusValue.setText(flag
                 ? R.string.account_edit_state_open
                 : R.string.account_edit_state_closed
             );
-            openedTitleTextView.setVisibility(View.GONE);
+            binding.statusTitle.setVisibility(View.GONE);
         });
-        viewModel.considered().observe(getViewLifecycleOwner(), considerSwitch::setChecked);
+        viewModel.considered().observe(getViewLifecycleOwner(), binding.consider::setChecked);
         viewModel.description().observe(getViewLifecycleOwner(), text -> {
-            String oldText = descriptionEditText.getText() != null ? descriptionEditText.getText().toString() : null;
+            String oldText = binding.description.getText() != null ? binding.description.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
-                descriptionEditText.setText(text);
+                binding.description.setText(text);
             }
         });
         viewModel.image().observe(getViewLifecycleOwner(), x -> updateAccountImage());
         viewModel.currency().observe(getViewLifecycleOwner(), currency -> {
             for (int i = 0; i < currencies.size(); ++i) {
                 if (currencies.get(i) != null && currency.getId() == currencies.get(i).getId()) {
-                    currencySpinner.setSelection(i);
+                    binding.currency.setSelection(i);
                     break;
                 }
             }
@@ -259,22 +244,20 @@ public class AccountEditFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        unbinder.unbind();
-
         super.onDestroyView();
+
+        binding = null;
     }
 
     @Override
     public void onDestroy() {
+        super.onDestroy();
+
         permissionsObserver.unregister();
         pictureObserver.unregister();
-        mDisposable.dispose();
-
-        super.onDestroy();
     }
 
-    @OnClick(R.id.image)
-    void selectImage() {
+    private void selectImage() {
         Activity activity = getActivity();
         if (activity == null) {
             return;
@@ -298,23 +281,7 @@ public class AccountEditFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.clear_image_button)
-    void clearImage() {
-        viewModel.setImage(null);
-    }
-
-    @OnCheckedChanged(R.id.account_edit_status)
-    void accountOpenedCheckedChanged(boolean flag) {
-        viewModel.setOpened(flag);
-    }
-
-    @OnCheckedChanged(R.id.account_edit_consider)
-    void accountConsideredCheckedChanged(boolean flag) {
-        viewModel.setConsidered(flag);
-    }
-
-    @OnClick(R.id.account_edit_initial_balance)
-    void initialBalanceClick() {
+    private void initialBalanceClick() {
         if (getActivity() == null)
             return;
 
@@ -326,23 +293,12 @@ public class AccountEditFragment extends Fragment {
         dialog.show(getActivity().getSupportFragmentManager(), "InitialBalanceEditDialog");
     }
 
-    @OnItemSelected(R.id.account_edit_type)
-    void accountTypeSelected(int position) {
-        viewModel.setType(position < 7 ? AccountType.fromInt(position) : AccountType.Other);
-    }
-
-    @OnItemSelected(R.id.account_edit_currency)
-    void currencyItemSelected(int position) {
-        viewModel.setCurrency(currencies.get(position));
-    }
-
-    @OnClick(R.id.account_edit_save)
-    void saveClick() {
+    private void saveClick() {
         if (StringUtils.isEmpty(viewModel.getName())) {
-            nameInputLayout.setError(getString(R.string.account_edit_name_empty_error));
+            binding.nameLayout.setError(getString(R.string.account_edit_name_empty_error));
             return;
         } else {
-            nameInputLayout.setError(null);
+            binding.nameLayout.setError(null);
         }
 
         viewModel.save(getContext());
@@ -453,37 +409,37 @@ public class AccountEditFragment extends Fragment {
     private void updateAccountImage() {
         if (viewModel.getImage() != null) {
             Bitmap bitmap = BitmapFactory.decodeByteArray(viewModel.getImage(), 0, viewModel.getImage().length);
-            mImageView.setImageBitmap(bitmap);
-            mClearImageButton.setVisibility(View.VISIBLE);
+            binding.image.setImageBitmap(bitmap);
+            binding.clearImageButton.setVisibility(View.VISIBLE);
             return;
         }
-        mClearImageButton.setVisibility(View.GONE);
+        binding.clearImageButton.setVisibility(View.GONE);
 
         switch (viewModel.getType()) {
             case BankAccount:
-                mImageView.setImageResource(R.drawable.account_type_bankaccount);
+                binding.image.setImageResource(R.drawable.account_type_bankaccount);
                 break;
             case Cash:
-                mImageView.setImageResource(R.drawable.account_type_cash);
+                binding.image.setImageResource(R.drawable.account_type_cash);
                 break;
             case Credit:
-                mImageView.setImageResource(R.drawable.account_type_bankloan);
+                binding.image.setImageResource(R.drawable.account_type_bankloan);
                 break;
             case CreditCard:
             case DebitCard:
-                mImageView.setImageResource(R.drawable.account_type_card);
+                binding.image.setImageResource(R.drawable.account_type_card);
                 break;
             case Investments:
-                mImageView.setImageResource(R.drawable.account_type_investments);
+                binding.image.setImageResource(R.drawable.account_type_investments);
                 break;
             case Loan:
-                mImageView.setImageResource(R.drawable.account_type_loan);
+                binding.image.setImageResource(R.drawable.account_type_loan);
                 break;
             case Other:
-                mImageView.setImageResource(R.drawable.account_type_other);
+                binding.image.setImageResource(R.drawable.account_type_other);
                 break;
             default:
-                mImageView.setImageResource(android.R.color.transparent);
+                binding.image.setImageResource(android.R.color.transparent);
                 break;
         }
     }
