@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.RxExtentions
+package ru.alexeystarchikov.moneywallet.rxExtensions
 
 import android.view.MenuItem
 import io.reactivex.rxjava3.core.Observable

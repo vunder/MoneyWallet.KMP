@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.RxExtentions
+package ru.alexeystarchikov.moneywallet.rxExtensions
 
 import androidx.appcompat.widget.SearchView
 import io.reactivex.rxjava3.core.Observable

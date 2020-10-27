@@ -38,7 +38,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 
 import static androidx.core.content.ContextCompat.getColor;

@@ -46,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository;
 import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;

@@ -31,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView;
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 

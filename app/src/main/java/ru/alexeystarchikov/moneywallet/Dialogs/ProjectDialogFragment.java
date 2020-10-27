@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Project;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper;

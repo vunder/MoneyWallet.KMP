@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView.textChanges
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel

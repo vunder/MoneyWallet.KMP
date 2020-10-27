@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputLayout
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

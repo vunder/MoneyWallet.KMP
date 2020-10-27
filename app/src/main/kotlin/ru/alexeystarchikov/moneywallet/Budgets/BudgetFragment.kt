@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.BudgetDateRangeDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.RxExtentions
+package ru.alexeystarchikov.moneywallet.rxExtensions
 
 import android.text.Editable
 import android.text.TextWatcher

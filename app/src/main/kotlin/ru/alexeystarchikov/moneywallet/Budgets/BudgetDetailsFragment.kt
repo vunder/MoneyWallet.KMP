@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel.PeriodInfo
