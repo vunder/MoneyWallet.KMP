@@ -12,7 +12,7 @@ import androidx.work.*
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Services.BackupWorker
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.concurrent.TimeUnit

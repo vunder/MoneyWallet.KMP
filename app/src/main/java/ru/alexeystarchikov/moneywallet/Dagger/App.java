@@ -32,11 +32,11 @@ import ru.alexeystarchikov.moneywallet.Dagger.Modules.InternalInfrastructureModu
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment;
 import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Services.SharedDataService;
-import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
+import ru.alexeystarchikov.moneywallet.services.SharedDataService;
+import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
 

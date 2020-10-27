@@ -54,10 +54,8 @@ import ru.alexeystarchikov.moneywallet.models.Transaction;
 import ru.alexeystarchikov.moneywallet.models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Services.notifications.ModelFactory;
-import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper;
@@ -65,6 +63,8 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair;
 
 
 public class TransactionEditViewModel extends AndroidViewModel {

@@ -17,8 +17,8 @@ import ru.alexeystarchikov.moneywallet.Reports.*
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
-import ru.alexeystarchikov.moneywallet.Services.SharedDataService
-import ru.alexeystarchikov.moneywallet.Services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.services.SharedDataService
+import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.map.MapFragment
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment

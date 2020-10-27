@@ -30,8 +30,8 @@ import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView
-import ru.alexeystarchikov.moneywallet.Services.notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel

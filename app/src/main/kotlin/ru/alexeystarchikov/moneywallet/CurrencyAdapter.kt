@@ -12,7 +12,7 @@ import android.widget.ArrayAdapter
 import android.widget.Filter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import ru.alexeystarchikov.moneywallet.Services.CurrencyListService.CurrencyModel
+import ru.alexeystarchikov.moneywallet.services.CurrencyListService.CurrencyModel
 import java.util.*
 
 class CurrencyAdapter internal constructor(context: Context, private val mResourceId: Int,

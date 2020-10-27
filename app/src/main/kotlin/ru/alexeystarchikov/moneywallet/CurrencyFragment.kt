@@ -15,9 +15,9 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
-import ru.alexeystarchikov.moneywallet.Services.CurrencyListService
-import ru.alexeystarchikov.moneywallet.Services.CurrencyListService.CurrencyModel
-import ru.alexeystarchikov.moneywallet.Services.CurrencyListService.RateInfo
+import ru.alexeystarchikov.moneywallet.services.CurrencyListService
+import ru.alexeystarchikov.moneywallet.services.CurrencyListService.CurrencyModel
+import ru.alexeystarchikov.moneywallet.services.CurrencyListService.RateInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate

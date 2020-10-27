@@ -37,9 +37,9 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.Services.notifications.SharedDataReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue

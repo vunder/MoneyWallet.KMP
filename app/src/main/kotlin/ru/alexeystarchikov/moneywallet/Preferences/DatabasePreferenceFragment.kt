@@ -31,8 +31,8 @@ import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Services.BackupWorker
-import ru.alexeystarchikov.moneywallet.Services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper

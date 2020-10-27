@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate;
-import ru.alexeystarchikov.moneywallet.Services.CurrencyListService;
+import ru.alexeystarchikov.moneywallet.services.CurrencyListService;
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 

@@ -24,10 +24,10 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.LocationSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsHelper
-import ru.alexeystarchikov.moneywallet.Services.DetailsException
-import ru.alexeystarchikov.moneywallet.Services.LoginException
-import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
-import ru.alexeystarchikov.moneywallet.Services.TicketException
+import ru.alexeystarchikov.moneywallet.services.DetailsException
+import ru.alexeystarchikov.moneywallet.services.LoginException
+import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
+import ru.alexeystarchikov.moneywallet.services.TicketException
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*

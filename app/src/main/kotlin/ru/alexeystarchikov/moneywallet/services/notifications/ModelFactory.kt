@@ -1,0 +1,76 @@
+package ru.alexeystarchikov.moneywallet.services.notifications
+
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SplitNotificationModel
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
+import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Transaction
+
+object ModelFactory {
+    @JvmStatic
+    fun toNotification(db: MoneyWalletDatabase?, transaction: Transaction?): TransactionNotification? {
+        if (transaction == null) return null
+        val notification = TransactionNotification()
+        if (db != null) {
+            notification.Transaction = toNotificationModel(transaction, db)
+            if (transaction.otherTransactionId != null) {
+                notification.OtherTransaction = toNotificationModel(
+                        db.transactionDao[transaction.otherTransactionId!!],
+                        db
+                )
+            }
+        }
+        return notification
+    }
+
+    private fun toNotificationModel(transaction: Transaction?, db: MoneyWalletDatabase): TransactionNotificationModel? {
+        if (transaction == null) {
+            return null
+        }
+        val model = TransactionNotificationModel()
+        model.Id = transaction.id
+        if (transaction.receiverId != null) {
+            model.Receiver = db.receiverDao[transaction.receiverId!!]
+        }
+        model.Date = transaction.date
+        model.Account = db.accountDao[transaction.accountId]
+        model.Amount = transaction.amount
+        if (transaction.categoryId != null) {
+            model.Category = db.categoryDao[transaction.categoryId!!]
+        }
+        if (transaction.projectId != null) {
+            model.Project = db.projectDao[transaction.projectId!!]
+        }
+        model.Confirmed = transaction.isConfirmed
+        model.Number = transaction.number
+        model.Memo = transaction.memo
+        model.Contact = transaction.contact
+        model.Location = db.transactionDao.getLocation(transaction.id)
+        val splits = db.transactionDao.getSplits(transaction.id)
+        if (splits.isNotEmpty()) {
+            model.Splits = mutableListOf()
+            for (split in splits) {
+                model.Splits!!.add(toNotificationModel(split, db))
+            }
+        }
+        //        model.Images = db.getTransactionDao().getImages(transaction.getId());
+        model.Tags = db.tagDao.getTags(transaction.id)
+        if (model.Tags?.isEmpty() == true) model.Tags = null
+        return model
+    }
+
+    private fun toNotificationModel(split: Split, db: MoneyWalletDatabase): SplitNotificationModel {
+        val model = SplitNotificationModel()
+        model.Id = split.id
+        model.Amount = split.amount
+        if (split.categoryId != null) {
+            model.Category = db.categoryDao[split.categoryId!!]
+        }
+        if (split.projectId != null) {
+            model.Project = db.projectDao[split.projectId!!]
+        }
+        model.Memo = split.memo
+        return model
+    }
+}

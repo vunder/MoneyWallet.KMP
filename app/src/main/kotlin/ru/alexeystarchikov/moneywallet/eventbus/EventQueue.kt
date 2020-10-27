@@ -16,9 +16,9 @@
 
 package ru.alexeystarchikov.moneywallet.eventbus
 
-import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.Services.notifications.SharedDataReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 
 /**
  * Queues of events based on subjects. Keep in mind that they all are hot and if you need just
