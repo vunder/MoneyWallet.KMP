@@ -1,9 +1,9 @@
-package ru.alexeystarchikov.moneywallet.Services.Notifications
+package ru.alexeystarchikov.moneywallet.Services.notifications
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.SplitNotificationModel
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotification
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Transaction
 

@@ -4,8 +4,8 @@ import android.os.Parcelable
 import android.text.TextUtils
 import kotlinx.android.parcel.Parcelize
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotification
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*

@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.Services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus

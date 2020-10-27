@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Services.Notifications.Models
+package ru.alexeystarchikov.moneywallet.Services.notifications.models
 
 class UploadSession {
     var uploadUrl: String = ""

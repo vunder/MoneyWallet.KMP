@@ -4,7 +4,7 @@ import android.os.Parcelable
 import android.text.TextUtils
 import kotlinx.android.parcel.Parcelize
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.SplitNotificationModel
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.SplitNotificationModel
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Split

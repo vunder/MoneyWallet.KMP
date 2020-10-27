@@ -26,10 +26,10 @@ import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils
-import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataReceivingNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.Services.notifications.ModelFactory
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.Services.notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.Services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper

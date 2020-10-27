@@ -4,9 +4,9 @@ import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.Dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationModel
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotification
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationModel
+import ru.alexeystarchikov.moneywallet.Services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
