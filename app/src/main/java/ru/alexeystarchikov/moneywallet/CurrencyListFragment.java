@@ -111,15 +111,15 @@ public class CurrencyListFragment extends Fragment {
                             }
                             return false;
                         })
-                        .map(Currency::getISOCode)
-                        .flatMap(x -> new CurrencyListService().getRate(x, main.getISOCode()).toObservable().doOnError(e -> {
+                        .map(Currency::getIsoCode)
+                        .flatMap(x -> new CurrencyListService().getRate(x, main.getIsoCode()).toObservable().doOnError(e -> {
                         }))
                         .filter(x -> x != null)
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
                                 rateInfo -> {
                                     for (Currency currency : list) {
-                                        if (currency.getISOCode().equals(rateInfo.getCode())) {
+                                        if (currency.getIsoCode().equals(rateInfo.getCode())) {
                                             mDatabase.getCurrencyRateDao().add(new CurrencyRate(
                                                     rateInfo.getUpdateTime(),
                                                     rateInfo.getRate(),
@@ -183,14 +183,14 @@ public class CurrencyListFragment extends Fragment {
                             }
                             String accountNames = TextUtils.join(", ", names);
                             new AlertDialog.Builder(getContext())
-                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getIsoCode()))
                                     .setMessage(String.format(getString(R.string.currency_delete_cannot_delete_because_accounts), accountNames))
                                     .setPositiveButton(R.string.dialog_ok, null)
                                     .show();
                         } else {
                             new AlertDialog.Builder(getContext())
-                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
-                                    .setMessage(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                    .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getIsoCode()))
+                                    .setMessage(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getIsoCode()))
                                     .setNegativeButton(R.string.dialog_no, null)
                                     .setPositiveButton(R.string.currency_delete, (dialogInterface, what) -> {
                                         mDatabase.getCurrencyDao().removeRates(currency.getId());
@@ -202,7 +202,7 @@ public class CurrencyListFragment extends Fragment {
                         }
                     } else {
                         new AlertDialog.Builder(getContext())
-                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getISOCode()))
+                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.getName(), currency.getIsoCode()))
                                 .setMessage(R.string.currency_delete_cannot_delete_main)
                                 .setPositiveButton(R.string.dialog_ok, null)
                                 .show();
@@ -268,7 +268,7 @@ public class CurrencyListFragment extends Fragment {
                     if (calendar.compareTo(today) < 0) {
                         Currency main = mDatabase.getCurrencyDao().getMainCurrency();
                         mCompositeDisposable.add(new CurrencyListService()
-                                .getRate(currency.getISOCode(), main.getISOCode())
+                                .getRate(currency.getIsoCode(), main.getIsoCode())
                                 .observeOn(AndroidSchedulers.mainThread())
                                 .subscribe(
                                         rateInfo -> {
@@ -278,11 +278,11 @@ public class CurrencyListFragment extends Fragment {
                                                 mAdapter.notifyItemChanged(position);
                                                 PreferencesHelper.resetReview(this);
                                             } else {
-                                                Toast.makeText(getContext(), "Rate for " + currency.getISOCode() + " not found", Toast.LENGTH_LONG).show();
+                                                Toast.makeText(getContext(), "Rate for " + currency.getIsoCode() + " not found", Toast.LENGTH_LONG).show();
                                             }
                                         },
                                         error -> {
-                                            Log.e(this.getClass().getSimpleName(), "Update currency rate (main=" + main.getISOCode() + ", currency=" + currency.getISOCode() + ")", error);
+                                            Log.e(this.getClass().getSimpleName(), "Update currency rate (main=" + main.getIsoCode() + ", currency=" + currency.getIsoCode() + ")", error);
                                             Toast.makeText(getContext(), "Error while getting currency rate", Toast.LENGTH_LONG).show();
                                         }));
                     }
@@ -328,7 +328,7 @@ public class CurrencyListFragment extends Fragment {
         public void bind(Currency currency, CurrencyRate currencyRate) {
             this.currency = currency;
             nameTextView.setText(this.currency.getName());
-            isoCodeTextView.setText(this.currency.getISOCode());
+            isoCodeTextView.setText(this.currency.getIsoCode());
             isMainCurrencyTextView.setVisibility(this.currency.isMain() ? View.VISIBLE : View.GONE);
             if (!currency.isMain() && currencyRate != null) {
                 String format = "%." + Math.max(currency.getDigits(), 1) * 2 + "f";

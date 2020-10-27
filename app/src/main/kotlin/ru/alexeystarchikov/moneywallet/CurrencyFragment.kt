@@ -66,7 +66,7 @@ class CurrencyFragment : Fragment() {
         binding = FragmentCurrencyBinding.inflate(inflater, container, false)
 
         RxTextView.textChanges(binding.currencyName).subscribe { mCurrency?.name = it }
-        RxTextView.textChanges(binding.currencyIsoCode).subscribe { mCurrency?.iSOCode = it }
+        RxTextView.textChanges(binding.currencyIsoCode).subscribe { mCurrency?.isoCode = it }
         RxTextView.textChanges(binding.currencySuffix).subscribe { mCurrency?.suffix = it }
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked -> suffixOrPrefixChanged(isChecked) }
         binding.currencyDigits.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -90,7 +90,7 @@ class CurrencyFragment : Fragment() {
             }
         }
         binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
-        binding.currencyIsoCode.setText(mCurrency!!.iSOCode)
+        binding.currencyIsoCode.setText(mCurrency!!.isoCode)
         binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
         compositeDisposable.add(
             CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe({ list: List<CurrencyModel> ->
@@ -137,12 +137,12 @@ class CurrencyFragment : Fragment() {
         val DRAWABLE_RIGHT = 2
         //                final int DRAWABLE_BOTTOM = 3;
         val drawables = binding.currencyExchangeRate.compoundDrawables
-        return if (!mCurrency?.iSOCode.isNullOrBlank() && !mCurrency!!.isMain && drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
+        return if (!mCurrency?.isoCode.isNullOrBlank() && !mCurrency!!.isMain && drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
             if (motionEvent.x >= binding.currencyExchangeRate.width - drawables[DRAWABLE_RIGHT].bounds.width()) {
                 val main = mDatabase.currencyDao.mainCurrency
                 compositeDisposable.add(
                     CurrencyListService()
-                        .getRate(mCurrency!!.iSOCode, main!!.iSOCode)
+                        .getRate(mCurrency!!.isoCode, main!!.isoCode)
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
                             { rateInfo: RateInfo? ->
@@ -150,7 +150,7 @@ class CurrencyFragment : Fragment() {
                                 if (rateInfo != null) {
                                     binding.currencyExchangeRate.setText(((rateInfo.rate * multiplier).roundToInt() / multiplier).toString())
                                 } else {
-                                    Toast.makeText(context, "Rate for " + mCurrency!!.iSOCode + " not found", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "Rate for " + mCurrency!!.isoCode + " not found", Toast.LENGTH_LONG).show()
                                 }
                             },
                             { Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show() }
@@ -189,7 +189,7 @@ class CurrencyFragment : Fragment() {
 
     private fun saveCurrency() {
         binding.currencyName.error = if (mCurrency?.name.isNullOrBlank()) getString(R.string.currency_save_error_empty_name) else null
-        binding.currencyIsoCode.error = if (mCurrency?.iSOCode.isNullOrBlank()) getString(R.string.currency_save_error_empty_iso_code) else null
+        binding.currencyIsoCode.error = if (mCurrency?.isoCode.isNullOrBlank()) getString(R.string.currency_save_error_empty_iso_code) else null
         binding.currencySuffix.error = if (mCurrency?.suffix.isNullOrBlank()) getString(R.string.currency_save_error_empty_suffix) else null
         if (!mCurrency!!.isValid) return
         val rateText = binding.currencyExchangeRate.text?.toString() ?: ""

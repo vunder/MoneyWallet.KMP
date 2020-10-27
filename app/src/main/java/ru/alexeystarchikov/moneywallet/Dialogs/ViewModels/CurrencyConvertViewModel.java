@@ -31,21 +31,21 @@ public class CurrencyConvertViewModel extends ViewModel {
         mSourceCurrencyTitle.postValue(sourceCurrency.getName() + ", " + sourceCurrency.getSuffix());
         mDestCurrencyTitle.postValue(mDestCurrency.getName() + ", " + mDestCurrency.getSuffix());
         mSourceAmountText.postValue(mSourceAmount.abs().toString());
-        mSourceCode.postValue(sourceCurrency.getISOCode());
-        mDestCode.postValue(mDestCurrency.getISOCode());
+        mSourceCode.postValue(sourceCurrency.getIsoCode());
+        mDestCode.postValue(mDestCurrency.getIsoCode());
         Double rate1 = dao.getRate(sourceCurrencyId).getRate();
         double r1 = rate1 != null ? rate1 : 1;
         Double rate2 = dao.getRate(destCurrencyId).getRate();
         double r2 = rate2 != null ? rate2 : 1;
         int digits = 2 * (!sourceCurrency.isMain() ? sourceCurrency.getDigits() : mDestCurrency.getDigits());
         if (sourceCurrency.isMain() || mDestCurrency.isMain()) {
-            mCurrencyCode.postValue(!sourceCurrency.isMain() ? sourceCurrency.getISOCode() : mDestCurrency.getISOCode());
-            mExchangeCode.postValue(!sourceCurrency.isMain() ? mDestCurrency.getISOCode() : sourceCurrency.getISOCode());
+            mCurrencyCode.postValue(!sourceCurrency.isMain() ? sourceCurrency.getIsoCode() : mDestCurrency.getIsoCode());
+            mExchangeCode.postValue(!sourceCurrency.isMain() ? mDestCurrency.getIsoCode() : sourceCurrency.getIsoCode());
             mExchangeRate = BigDecimal.valueOf(!sourceCurrency.isMain() ? r1 : r2);
             mRevertRate = sourceCurrency.isMain();
         } else {
-            mCurrencyCode.postValue(sourceCurrency.getISOCode());
-            mExchangeCode.postValue(mDestCurrency.getISOCode());
+            mCurrencyCode.postValue(sourceCurrency.getIsoCode());
+            mExchangeCode.postValue(mDestCurrency.getIsoCode());
             mExchangeRate = BigDecimal.valueOf(r1 / r2);
             mRevertRate = false;
         }

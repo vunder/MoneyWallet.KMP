@@ -11,26 +11,26 @@ import java.text.NumberFormat
 
 @Entity(tableName = "Currency")
 data class Currency(
-        @PrimaryKey(autoGenerate = true)
+    @PrimaryKey(autoGenerate = true)
         @ColumnInfo(name = "CurrencyID")
         var id: Int = 0,
 
-        @ColumnInfo(name = "Name")
+    @ColumnInfo(name = "Name")
         var name: String = "",
 
-        @ColumnInfo(name = "ISOCode")
-        var iSOCode: String = "",
+    @ColumnInfo(name = "ISOCode")
+        var isoCode: String = "",
 
-        @ColumnInfo(name = "Suffix")
+    @ColumnInfo(name = "Suffix")
         var suffix: String? = null,
 
-        @ColumnInfo(name = "IsPrefix")
+    @ColumnInfo(name = "IsPrefix")
         var isPrefix: Boolean = false,
 
-        @ColumnInfo(name = "Digits")
+    @ColumnInfo(name = "Digits")
         var digits: Int = 2,
 
-        @ColumnInfo(name = "IsMain")
+    @ColumnInfo(name = "IsMain")
         var isMain: Boolean = false
 ) : SyncModel() {
     @Ignore
@@ -40,7 +40,7 @@ data class Currency(
             name = name,
             suffix = suffix,
             digits = digits,
-            iSOCode = isoCode,
+            isoCode = isoCode,
             isPrefix = prefix,
             isMain = main
     )
@@ -75,7 +75,7 @@ data class Currency(
     val isValid: Boolean
         get() = !(
                 name.isBlank() ||
-                        iSOCode.isBlank() ||
+                        isoCode.isBlank() ||
                         suffix.isNullOrBlank()
                 )
 }
