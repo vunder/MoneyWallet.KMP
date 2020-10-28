@@ -8,7 +8,7 @@ import javax.inject.Inject;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
 

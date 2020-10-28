@@ -16,7 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment.Companion.newInstance

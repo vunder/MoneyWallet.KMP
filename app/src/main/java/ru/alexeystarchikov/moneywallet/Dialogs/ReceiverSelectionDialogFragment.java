@@ -39,7 +39,7 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver;
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository;

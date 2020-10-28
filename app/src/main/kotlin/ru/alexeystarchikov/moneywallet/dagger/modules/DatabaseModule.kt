@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dagger.modules
+package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import android.app.Application
 import dagger.Module

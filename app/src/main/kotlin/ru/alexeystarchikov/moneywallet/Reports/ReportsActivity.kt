@@ -6,7 +6,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.ViewModelProvider
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R

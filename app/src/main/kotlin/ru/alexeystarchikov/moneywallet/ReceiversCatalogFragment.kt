@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel

@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel.LoanData
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBinding

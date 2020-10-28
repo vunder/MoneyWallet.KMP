@@ -1,11 +1,11 @@
-package ru.alexeystarchikov.moneywallet.Dagger.modules
+package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import dagger.Binds
 import dagger.Module
 import dagger.multibindings.IntoMap
-import ru.alexeystarchikov.moneywallet.Dagger.ViewModelKey
+import ru.alexeystarchikov.moneywallet.dagger.ViewModelKey
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.MapViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*

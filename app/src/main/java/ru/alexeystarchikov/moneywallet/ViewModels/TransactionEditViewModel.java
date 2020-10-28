@@ -30,7 +30,7 @@ import java.util.Set;
 import javax.inject.Inject;
 
 import io.reactivex.rxjava3.core.Single;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;

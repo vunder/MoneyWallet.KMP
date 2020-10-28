@@ -1,10 +1,10 @@
-package ru.alexeystarchikov.moneywallet.Dagger.modules
+package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import android.app.Application
 import dagger.Module
 import dagger.Provides
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.eventbus.DefaultEventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus

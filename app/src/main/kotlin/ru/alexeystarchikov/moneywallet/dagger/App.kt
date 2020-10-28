@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dagger
+package ru.alexeystarchikov.moneywallet.dagger
 
 import android.app.Activity
 import android.app.Application
@@ -16,11 +16,11 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Dagger.components.AppComponent
-import ru.alexeystarchikov.moneywallet.Dagger.components.DaggerAppComponent
-import ru.alexeystarchikov.moneywallet.Dagger.modules.AppModule
-import ru.alexeystarchikov.moneywallet.Dagger.modules.DatabaseModule
-import ru.alexeystarchikov.moneywallet.Dagger.modules.InternalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
+import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
+import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt

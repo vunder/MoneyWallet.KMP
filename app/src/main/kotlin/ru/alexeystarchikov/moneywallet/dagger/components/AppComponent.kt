@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dagger.components
+package ru.alexeystarchikov.moneywallet.dagger.components
 
 import dagger.Component
 import ru.alexeystarchikov.moneywallet.*
@@ -7,10 +7,10 @@ import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidgetConfi
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetDetailsFragment
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetFragment
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
-import ru.alexeystarchikov.moneywallet.Dagger.modules.AppModule
-import ru.alexeystarchikov.moneywallet.Dagger.modules.DatabaseModule
-import ru.alexeystarchikov.moneywallet.Dagger.modules.InternalInfrastructureModule
-import ru.alexeystarchikov.moneywallet.Dagger.modules.MobileServicesModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
 import ru.alexeystarchikov.moneywallet.Dialogs.*
 import ru.alexeystarchikov.moneywallet.Preferences.*
 import ru.alexeystarchikov.moneywallet.Reports.*

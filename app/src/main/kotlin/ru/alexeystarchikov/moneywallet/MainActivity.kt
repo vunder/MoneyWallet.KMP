@@ -33,7 +33,7 @@ import hotchemi.android.rate.AppRate
 import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity

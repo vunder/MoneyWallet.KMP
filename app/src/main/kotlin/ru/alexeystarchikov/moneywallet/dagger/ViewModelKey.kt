@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dagger
+package ru.alexeystarchikov.moneywallet.dagger
 
 import androidx.lifecycle.ViewModel
 import dagger.MapKey
