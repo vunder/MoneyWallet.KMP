@@ -16,8 +16,8 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Dagger.Components.AppComponent
-import ru.alexeystarchikov.moneywallet.Dagger.Components.DaggerAppComponent
+import ru.alexeystarchikov.moneywallet.Dagger.components.AppComponent
+import ru.alexeystarchikov.moneywallet.Dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.Dagger.modules.AppModule
 import ru.alexeystarchikov.moneywallet.Dagger.modules.DatabaseModule
 import ru.alexeystarchikov.moneywallet.Dagger.modules.InternalInfrastructureModule
@@ -59,17 +59,17 @@ class App : Application(), ActivityLifecycleCallbacks {
     }
 
     override fun onTerminate() {
-        sharedDataService!!.destroy()
-        mTransactionsWatcherService!!.destroy()
+        sharedDataService?.destroy()
+        mTransactionsWatcherService?.destroy()
         unregisterActivityLifecycleCallbacks(this)
         super.onTerminate()
     }
 
     val activity: Activity?
-        get() = if (mActivity != null) mActivity!!.get() else null
+        get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        restart = mActivity != null && mActivity!!.get() == null
+        restart =mActivity?.get() == null
         mActivity = WeakReference(activity)
     }
 
@@ -109,7 +109,7 @@ class App : Application(), ActivityLifecycleCallbacks {
         if (sharedDataService == null) {
             sharedDataService = SharedDataService(this)
         } else if (restart) {
-            sharedDataService!!.restart()
+            sharedDataService?.restart()
         }
         restart = false
     }

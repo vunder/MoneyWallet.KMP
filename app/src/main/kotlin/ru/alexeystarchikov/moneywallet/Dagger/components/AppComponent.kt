@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dagger.Components
+package ru.alexeystarchikov.moneywallet.Dagger.components
 
 import dagger.Component
 import ru.alexeystarchikov.moneywallet.*
