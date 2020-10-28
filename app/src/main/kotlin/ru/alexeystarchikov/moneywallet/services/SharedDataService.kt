@@ -69,16 +69,16 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     init {
         mApp.appComponent.inject(this)
         PreferenceManager.getDefaultSharedPreferences(mApp)
-                .registerOnSharedPreferenceChangeListener(this)
+            .registerOnSharedPreferenceChangeListener(this)
         notification = eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT).doOnNext(::onTransactionNotification).subscribe()
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                .observeOn(Schedulers.io())
-                .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { _: Any? -> querySend() })
+            .observeOn(Schedulers.io())
+            .delay(1, TimeUnit.MILLISECONDS)
+            .subscribe { _: Any? -> querySend() })
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                .observeOn(Schedulers.io())
-                .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { _: Any? -> queryReceive() })
+            .observeOn(Schedulers.io())
+            .delay(1, TimeUnit.MILLISECONDS)
+            .subscribe { _: Any? -> queryReceive() })
         mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
     }
 
@@ -95,23 +95,21 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         mCompositeDisposable.clear()
         disposeSend()
         disposeReceive()
-        mCalendarForReceive = null
-        mCalendarForSend = null
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                .observeOn(Schedulers.io())
-                .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { _: Any? -> querySend() })
+            .observeOn(Schedulers.io())
+            .delay(1, TimeUnit.MILLISECONDS)
+            .subscribe { _: Any? -> querySend() })
         mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                .observeOn(Schedulers.io())
-                .delay(1, TimeUnit.MILLISECONDS)
-                .subscribe { _: Any? -> queryReceive() })
+            .observeOn(Schedulers.io())
+            .delay(1, TimeUnit.MILLISECONDS)
+            .subscribe { _: Any? -> queryReceive() })
         mCompositeDisposable.add(mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
     }
 
     private fun onTransactionNotification(pair: TransactionNotificationPair) {
         if (!OneDriveClientWrapper.isSyncEnabled(mApp)
-                || (pair.first?.FromSync == true)
-                || (pair.second?.FromSync == true))
+            || (pair.first?.FromSync == true)
+            || (pair.second?.FromSync == true))
             return
 
         val oldTransaction = if (pair.first != null) TransactionModel.toTransactionModel(pair.first) else null
@@ -121,11 +119,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun disposeSend() {
+        mCalendarForSend = null
         if (sendDisposable?.isDisposed == false) sendDisposable?.dispose()
         sendDisposable = null
     }
 
     private fun disposeReceive() {
+        mCalendarForReceive = null
         if (receiveDisposable?.isDisposed == false) receiveDisposable?.dispose()
         receiveDisposable = null
     }
@@ -141,10 +141,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 sendCache()
             } else {
                 Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                        .observeOn(Schedulers.io())
-                        .delay(30000, TimeUnit.MILLISECONDS)
-                        .doOnSuccess { querySend() }
-                        .subscribe()
+                    .observeOn(Schedulers.io())
+                    .delay(30000, TimeUnit.MILLISECONDS)
+                    .doOnSuccess { querySend() }
+                    .subscribe()
             }
         }
     }
@@ -160,10 +160,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 receiveCache()
             } else {
                 Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                        .observeOn(Schedulers.io())
-                        .delay(30000, TimeUnit.MILLISECONDS)
-                        .doOnSuccess { queryReceive() }
-                        .subscribe()
+                    .observeOn(Schedulers.io())
+                    .delay(30000, TimeUnit.MILLISECONDS)
+                    .doOnSuccess { queryReceive() }
+                    .subscribe()
             }
         }
     }
@@ -173,68 +173,67 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             val folder = File(mApp.filesDir.path + "/SyncSend")
             if (folder.exists() && !mSending) {
                 mSending = true
-                val files = folder.listFiles()
-                if (files != null) {
+                folder.listFiles()?.let { files ->
                     disposeSend()
                     sendDisposable = Observable.fromArray(*files)
-                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(true)) }
-                            .concatMap { file: File ->
-                                val total = StringBuilder()
-                                FileReader(file).use { fr ->
-                                    BufferedReader(fr).use { br ->
-                                        var line: String?
-                                        while (br.readLine().also { line = it } != null) {
-                                            total.append(line).append('\n')
-                                        }
+                        .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(true)) }
+                        .concatMap { file: File ->
+                            val total = StringBuilder()
+                            FileReader(file).use { fr ->
+                                BufferedReader(fr).use { br ->
+                                    var line: String?
+                                    while (br.readLine().also { line = it } != null) {
+                                        total.append(line).append('\n')
                                     }
-                                }
-                                val text = total.toString()
-                                val p1 = text.indexOf("<Dest>")
-                                val p2 = text.indexOf("</Dest>")
-                                if (p1 < 0 || p2 < 0) {
-                                    val properties: HashMap<String?, String?> = hashMapOf(
-                                            "Source" to "sendCache",
-                                            "File" to file.name
-                                    )
-                                    val xmlContent = ErrorAttachmentLog.attachmentWithText(text, file.absolutePath)
-                                    Crashes.trackError(java.lang.Exception("Did not find Dest"), properties, setOf(xmlContent))
-                                    return@concatMap Observable.just(file)
-                                }
-                                val subscriber = text.substring(p1 + 6, p2)
-                                Observable.create { o: ObservableEmitter<File> ->
-                                    mWrapper.sendTransaction(
-                                            subscriber,
-                                            file.name,
-                                            text.toByteArray()
-                                    )
-                                            .doOnEvent {
-                                                o.onNext(file)
-                                                o.onComplete()
-                                            }
-                                            .doOnError { error: Throwable? -> o.onError(error!!) }
-                                            .subscribe()
                                 }
                             }
-                            .subscribe(
-                                    { file: File ->
-                                        if (!file.delete()) {
-                                            mSending = false
-                                            throw IOException("Cannot delete file " + file.name)
-                                        }
-                                    },
-                                    { error: Throwable? ->
-                                        CrashesHelper.logError(error, "Send transaction")
-                                        mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
-                                        mSending = false
-                                        querySend()
+                            val text = total.toString()
+                            val p1 = text.indexOf("<Dest>")
+                            val p2 = text.indexOf("</Dest>")
+                            if (p1 < 0 || p2 < 0) {
+                                val properties: HashMap<String?, String?> = hashMapOf(
+                                    "Source" to "sendCache",
+                                    "File" to file.name
+                                )
+                                val xmlContent = ErrorAttachmentLog.attachmentWithText(text, file.absolutePath)
+                                Crashes.trackError(java.lang.Exception("Did not find Dest"), properties, setOf(xmlContent))
+                                return@concatMap Observable.just(file)
+                            }
+                            val subscriber = text.substring(p1 + 6, p2)
+                            Observable.create { o: ObservableEmitter<File> ->
+                                mWrapper.sendTransaction(
+                                    subscriber,
+                                    file.name,
+                                    text.toByteArray()
+                                )
+                                    .doOnEvent {
+                                        o.onNext(file)
+                                        o.onComplete()
                                     }
-                            ) {
+                                    .doOnError { error: Throwable? -> o.onError(error!!) }
+                                    .subscribe()
+                            }
+                        }
+                        .subscribe(
+                            { file: File ->
+                                if (!file.delete()) {
+                                    mSending = false
+                                    throw IOException("Cannot delete file " + file.name)
+                                }
+                            },
+                            { error: Throwable? ->
+                                CrashesHelper.logError(error, "Send transaction")
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
                                 eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
                                 mSending = false
                                 querySend()
                             }
+                        ) {
+                            mCalendarForSend = Calendar.getInstance(Locale.getDefault())
+                            eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
+                            mSending = false
+                            querySend()
+                        }
                 }
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
@@ -251,65 +250,65 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             mReceiving = true
             Log.d(OneDriveClientWrapper::class.java.simpleName, "Thread " + Thread.currentThread().name + ": receiveCache")
             mWrapper.init()
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(Schedulers.io())
-                    .doOnSuccess { initialized: Boolean ->
-                        val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
-                        if (!deviceName.isNullOrBlank() && initialized) {
-                            val folder = File(mApp.filesDir.path + "/SyncReceive")
-                            if (!folder.exists()) {
-                                if (!folder.mkdir()) {
-                                    mReceiving = false
-                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                    queryReceive()
-                                    return@doOnSuccess
-                                }
+                .subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.io())
+                .doOnSuccess { initialized: Boolean ->
+                    val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp).getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+                    if (!deviceName.isNullOrBlank() && initialized) {
+                        val folder = File(mApp.filesDir.path + "/SyncReceive")
+                        if (!folder.exists()) {
+                            if (!folder.mkdir()) {
+                                mReceiving = false
+                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                queryReceive()
+                                return@doOnSuccess
                             }
-                            disposeReceive()
-                            receiveDisposable = mWrapper.getTransactions(deviceName)
-                                    .subscribeOn(Schedulers.io())
-                                    .observeOn(Schedulers.io())
-                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(true)) }
-                                    .subscribe(
-                                            { bytes: ByteArray ->
-                                                receiveTransaction(bytes, object : SharedDataInterface {
-                                                    override fun onAddTransaction(model: TransactionModel) {
-                                                        addSyncTransaction(model)
-                                                    }
-
-                                                    override fun onEditTransaction(oldModel: TransactionModel, newModel: TransactionModel) {
-                                                        editSyncTransaction(oldModel, newModel)
-                                                    }
-
-                                                    override fun onRemoveTransaction(model: TransactionModel) {
-                                                        removeSyncTransaction(model)
-                                                    }
-                                                })
-                                            },
-                                            {
-                                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
-                                                mReceiving = false
-                                                queryReceive()
-                                            }
-                                    ) {
-                                        mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
-                                        mReceiving = false
-                                        queryReceive()
-                                    }
-                        } else {
-                            mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                            mReceiving = false
-                            queryReceive()
                         }
-                    }
-                    .doOnError {
+                        disposeReceive()
+                        receiveDisposable = mWrapper.getTransactions(deviceName)
+                            .subscribeOn(Schedulers.io())
+                            .observeOn(Schedulers.io())
+                            .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(true)) }
+                            .subscribe(
+                                { bytes: ByteArray ->
+                                    receiveTransaction(bytes, object : SharedDataInterface {
+                                        override fun onAddTransaction(model: TransactionModel) {
+                                            addSyncTransaction(model)
+                                        }
+
+                                        override fun onEditTransaction(oldModel: TransactionModel, newModel: TransactionModel) {
+                                            editSyncTransaction(oldModel, newModel)
+                                        }
+
+                                        override fun onRemoveTransaction(model: TransactionModel) {
+                                            removeSyncTransaction(model)
+                                        }
+                                    })
+                                },
+                                {
+                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                    eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
+                                    mReceiving = false
+                                    queryReceive()
+                                }
+                            ) {
+                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
+                                mReceiving = false
+                                queryReceive()
+                            }
+                    } else {
                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
                         mReceiving = false
                         queryReceive()
                     }
-                    .subscribe()
+                }
+                .doOnError {
+                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                    mReceiving = false
+                    queryReceive()
+                }
+                .subscribe()
         } else {
             mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
             queryReceive()
@@ -388,7 +387,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             }
         } catch (e: java.lang.Exception) {
             val properties: HashMap<String?, String?> = hashMapOf(
-                    "Source" to "receiveTransaction"
+                "Source" to "receiveTransaction"
             )
             val attachment = ErrorAttachmentLog.attachmentWithText(String(data, StandardCharsets.UTF_8), "data.xml")
             Crashes.trackError(e, properties, listOf(attachment))
@@ -467,11 +466,11 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
     private fun findTransaction(db: MoneyWalletDatabase, model: TransactionModel?): Transaction? {
         return db.transactionDao.find(
-                model!!.Date, model.Amount!!.toDouble(),
-                model.Account,
-                model.Receiver,
-                model.Category,
-                model.Project
+            model!!.Date, model.Amount!!.toDouble(),
+            model.Account,
+            model.Receiver,
+            model.Category,
+            model.Project
         )
     }
 
@@ -533,13 +532,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         if (mDatabase.accountDao.find(oldModel.Account) == null || mDatabase.accountDao.find(newModel.Account) == null) return
         val accountToUpdate: MutableList<Int> = ArrayList()
         val oldTransaction = mDatabase.transactionDao.find(
-                oldModel.Date, oldModel.Amount!!.toDouble(),
-                oldModel.Account,
-                oldModel.Receiver,
-                oldModel.Category,
-                oldModel.Project
+            oldModel.Date, oldModel.Amount!!.toDouble(),
+            oldModel.Account,
+            oldModel.Receiver,
+            oldModel.Category,
+            oldModel.Project
         )
-                ?: return
+            ?: return
         val oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction)
         accountToUpdate.add(oldTransaction.accountId)
         oldTransaction.date = DateTypeConverter.toDate(newModel.Date)
@@ -661,9 +660,9 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 for (syncSplit in oldSplits) {
                     for (dbSplit in presentSplits) {
                         if (syncSplit.amount.compareTo(dbSplit.amount) == 0 &&
-                                !IntegerUtils.valueChanged(syncSplit.categoryId, dbSplit.categoryId) &&
-                                !IntegerUtils.valueChanged(syncSplit.projectId, dbSplit.projectId) &&
-                                syncSplit.memo == dbSplit.memo) {
+                            !IntegerUtils.valueChanged(syncSplit.categoryId, dbSplit.categoryId) &&
+                            !IntegerUtils.valueChanged(syncSplit.projectId, dbSplit.projectId) &&
+                            syncSplit.memo == dbSplit.memo) {
                             resolvedSplits.add(syncSplit)
                             break
                         }
@@ -708,9 +707,9 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                     for (j in presentSplits.indices) {
                         val ps = presentSplits[j]
                         if (ps.amount.compareTo(oldSplits[i].amount) == 0 &&
-                                !IntegerUtils.valueChanged(ps.categoryId, oldSplits[i].categoryId) &&
-                                !IntegerUtils.valueChanged(ps.projectId, oldSplits[i].projectId) &&
-                                ps.memo == oldSplits[i].memo) {
+                            !IntegerUtils.valueChanged(ps.categoryId, oldSplits[i].categoryId) &&
+                            !IntegerUtils.valueChanged(ps.projectId, oldSplits[i].projectId) &&
+                            ps.memo == oldSplits[i].memo) {
                             currentSplit = ps
                             break
                         }
@@ -823,25 +822,25 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     fun removeSyncTransaction(model: TransactionModel) {
         if (mDatabase.accountDao.find(model.Account) == null) return
         if (model.OtherTransaction != null &&
-                mDatabase.accountDao.find(model.OtherTransaction!!.Account) == null) return
+            mDatabase.accountDao.find(model.OtherTransaction!!.Account) == null) return
         var transaction: Transaction? = mDatabase.transactionDao.find(
-                model.Date, model.Amount!!.toDouble(),
-                model.Account,
-                model.Receiver,
-                model.Category,
-                model.Project
+            model.Date, model.Amount!!.toDouble(),
+            model.Account,
+            model.Receiver,
+            model.Category,
+            model.Project
         )
-                ?: return
+            ?: return
         val accountToUpdate: MutableList<Int> = ArrayList()
         val transactionNotification = ModelFactory.toNotification(mDatabase, transaction)
         accountToUpdate.add(transaction!!.accountId)
         if (model.OtherTransaction != null) {
             transaction = mDatabase.transactionDao.find(
-                    model.OtherTransaction!!.Date, model.OtherTransaction!!.Amount!!.toDouble(),
-                    model.OtherTransaction!!.Account,
-                    model.OtherTransaction!!.Receiver,
-                    model.OtherTransaction!!.Category,
-                    model.OtherTransaction!!.Project
+                model.OtherTransaction!!.Date, model.OtherTransaction!!.Amount!!.toDouble(),
+                model.OtherTransaction!!.Account,
+                model.OtherTransaction!!.Receiver,
+                model.OtherTransaction!!.Category,
+                model.OtherTransaction!!.Project
             )
             if (transaction != null) {
                 accountToUpdate.add(transaction.accountId)
@@ -860,10 +859,9 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
             for (subscriber in getSubscribers(preferences)) {
-                if (subscriber.isBlank()) continue
                 try {
                     val bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber)
-                            ?: continue
+                        ?: continue
                     val filename = Calendar.getInstance(TimeZone.getTimeZone("UTC")).time.time.toString() + "_" + sender + "_" + subscriber + ".xml"
                     val folder = File(context.filesDir.path + "/SyncSend")
                     if (!folder.exists()) {
@@ -875,10 +873,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                     outputStream.close()
                 } catch (e: Exception) {
                     val properties: HashMap<String?, String?> = hashMapOf(
-                            "Source" to "saveToCache",
-                            "Subscriber" to subscriber,
-                            "OldModel" to (oldModel != null).toString(),
-                            "NewModel" to (newModel != null).toString()
+                        "Source" to "saveToCache",
+                        "Subscriber" to subscriber,
+                        "OldModel" to (oldModel != null).toString(),
+                        "NewModel" to (newModel != null).toString()
                     )
                     Crashes.trackError(e, properties, null)
                 }
@@ -887,12 +885,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
         private fun getSubscribers(sharedPreferences: SharedPreferences): List<String> {
             val value = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
-            val list = value!!.split(",")
-            var i = 0
-            while (i < list.size) {
-                if (list[i].isBlank()) list.drop(i) else ++i
-            }
-            return list
+            val list = value?.split(",") ?: emptyList()
+            return list.filter { it.isNotBlank() }
         }
 
         private fun parseLocationModel(elementNode: Node): LocationModel? {
