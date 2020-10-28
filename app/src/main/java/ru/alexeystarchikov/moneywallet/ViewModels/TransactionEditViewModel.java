@@ -1147,25 +1147,27 @@ public class TransactionEditViewModel extends AndroidViewModel {
             otherScheduledTransaction = mTransactionId > 0 && !mEditAndExecute
                     ? mDatabase.getScheduledTransactionDao().getOther(mTransactionId)
                     : new ScheduledTransaction();
-            otherScheduledTransaction.setType(ScheduleType.None);
+            if (otherScheduledTransaction != null) {
+                otherScheduledTransaction.setType(ScheduleType.None);
 //            otherScheduledTransaction.setReceiverId(null);
-            otherScheduledTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
-            otherScheduledTransaction.setDate(mDate);
-            otherScheduledTransaction.setAccountId(mOtherAccount.getId());
-            Account otherAccount = mDatabase.getAccountDao().get(mOtherAccount.getId());
-            if (otherAccount != null) {
-                if (otherAccount.getCurrencyId() != mCurrency.getId()) {
-                    mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
-                    otherScheduledTransaction.setAmount(mOtherAmount);
-                } else {
-                    otherScheduledTransaction.setAmount(mAmount.negate());
+                otherScheduledTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
+                otherScheduledTransaction.setDate(mDate);
+                otherScheduledTransaction.setAccountId(mOtherAccount.getId());
+                Account otherAccount = mDatabase.getAccountDao().get(mOtherAccount.getId());
+                if (otherAccount != null) {
+                    if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                        mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
+                        otherScheduledTransaction.setAmount(mOtherAmount);
+                    } else {
+                        otherScheduledTransaction.setAmount(mAmount.negate());
+                    }
                 }
+                otherScheduledTransaction.setCategoryId(null);
+                otherScheduledTransaction.setProjectId(mProject != null ? mProject.getId() : null);
+                otherScheduledTransaction.setConfirmed(mConfirmed);
+                otherScheduledTransaction.setMemo(mMemo);
+                otherScheduledTransaction.setContact(mContact);
             }
-            otherScheduledTransaction.setCategoryId(null);
-            otherScheduledTransaction.setProjectId(mProject != null ? mProject.getId() : null);
-            otherScheduledTransaction.setConfirmed(mConfirmed);
-            otherScheduledTransaction.setMemo(mMemo);
-            otherScheduledTransaction.setContact(mContact);
         }
         //Saving transaction
         if (scheduledTransaction.getId() > 0) {
