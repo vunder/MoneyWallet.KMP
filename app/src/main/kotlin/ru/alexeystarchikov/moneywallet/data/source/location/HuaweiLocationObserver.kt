@@ -1,15 +1,16 @@
 package ru.alexeystarchikov.moneywallet.data.source.location
 
-import android.content.Context
+import android.app.Activity
 import android.os.Looper
 import com.huawei.hms.common.ApiException
+import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class HuaweiLocationObserver(
-    context: Context,
+    private val activity: Activity,
     checkLastKnowLocation: Boolean
-) : LocationObserver(context, checkLastKnowLocation) {
+) : LocationObserver(activity, checkLastKnowLocation) {
     private val fusedLocationProviderClient: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
 
     override fun updateFromLastKnowLocation() {
@@ -37,7 +38,12 @@ class HuaweiLocationObserver(
                     .requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
                     .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.requestLocationUpdates") }
             }
-            .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.settingsClient.checkLocationSettings") }
+            .addOnFailureListener {
+                when (it) {
+                    is ResolvableApiException -> it.startResolutionForResult(activity, 444)
+                    else -> CrashesHelper.logError(it, "HuaweiLocationObserver.settingsClient.checkLocationSettings")
+                }
+            }
     }
 
     override fun stopLocationTracking() {

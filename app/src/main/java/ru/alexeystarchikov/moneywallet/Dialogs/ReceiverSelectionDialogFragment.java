@@ -156,8 +156,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         adapterClosest = new ClosestReceiverAdapter();
         recyclerView.setAdapter(new ConcatAdapter(adapterClosest, adapter));
         BehaviorSubject<Location> locationSubject = BehaviorSubject.create();
-        if (locateReceiver && getContext() != null) {
-            locationRepository.getAvailableObserver(getContext(), latitude == null || longitude == null)
+        if (locateReceiver && getActivity() != null) {
+            locationRepository.getAvailableObserver(getActivity(), latitude == null || longitude == null)
                     .doOnSuccess(observer -> {
                         locationObserver = observer;
                         locationObserver.observe(this, locationSubject::onNext);
