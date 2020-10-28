@@ -9,8 +9,10 @@ import dagger.Module;
 import dagger.Provides;
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper;
 import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl;
 import ru.alexeystarchikov.moneywallet.eventbus.DefaultEventBus;
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository;
 
 @Module
 public class InternalInfrastructureModule {
@@ -29,4 +31,10 @@ public class InternalInfrastructureModule {
         return new DefaultEventBus();
     }
 
+    @Provides
+    @NonNull
+    @Singleton
+    public CurrencyInfoRepository provideCurrencyInfoRepository() {
+        return new CurrencyInfoRepositoryImpl();
+    }
 }
