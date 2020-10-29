@@ -31,7 +31,7 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
                 code = rateJsonObject["fr"].asString,
                 mainCode = rateJsonObject["to"].asString,
                 rate = rateJsonObject["rate"].asDouble,
-                updateTime = Calendar.getInstance(Locale.getDefault()).time
+                updateTime = Calendar.getInstance(Locale.getDefault()).time.time
             )
         }
     }

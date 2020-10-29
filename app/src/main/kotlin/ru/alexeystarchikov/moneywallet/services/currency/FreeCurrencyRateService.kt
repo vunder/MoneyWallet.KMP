@@ -29,7 +29,7 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
                 code = jsonObject.entrySet().iterator().next().key,
                 mainCode = json.asJsonObject["base"].asString,
                 rate = 1 / jsonObject.entrySet().iterator().next().value.asDouble,
-                updateTime = Calendar.getInstance(Locale.getDefault()).time
+                updateTime = Calendar.getInstance(Locale.getDefault()).time.time
             )
         }
     }
