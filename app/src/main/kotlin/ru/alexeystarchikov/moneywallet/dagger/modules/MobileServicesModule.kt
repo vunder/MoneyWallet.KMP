@@ -29,7 +29,7 @@ class MobileServicesModule {
     @Provides
     @Singleton
     fun provideSelectMobileServiceType(mobileServicesRepository: MobileServicesRepository): SelectMobileServiceType {
-        return SelectMobileServiceType(mobileServicesRepository!!)
+        return SelectMobileServiceType(mobileServicesRepository)
     }
 
     @Provides

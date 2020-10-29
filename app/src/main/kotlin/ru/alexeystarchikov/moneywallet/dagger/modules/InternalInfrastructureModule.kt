@@ -27,7 +27,7 @@ class InternalInfrastructureModule {
 
     @Provides
     @Singleton
-    fun provideCurrencyInfoRepository(): CurrencyInfoRepository {
-        return CurrencyInfoRepositoryImpl()
+    fun provideCurrencyInfoRepository(application: Application): CurrencyInfoRepository {
+        return CurrencyInfoRepositoryImpl(application.applicationContext)
     }
 }
