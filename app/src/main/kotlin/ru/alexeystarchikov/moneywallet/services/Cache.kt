@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.services
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import java.util.*
 
 interface Cache<Key, Value> {
@@ -38,9 +39,9 @@ interface Cache<Key, Value> {
             override fun getAsync(key: Key): Deferred<Value?> {
                 return map[key] ?: this@Cache.getAsync(key).apply {
                     map[key] = this
-                    @Suppress("DeferredResultUnused")
-                    GlobalScope.async {
+                    GlobalScope.launch {
                         join()
+                        @Suppress("DeferredResultUnused")
                         map.remove(key)
                     }
                 }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import java.util.*
 
 class StoreCache(private val context: Context, storeName: String) : Cache<String, String> {
@@ -17,7 +18,7 @@ class StoreCache(private val context: Context, storeName: String) : Cache<String
 
     override fun getAsync(key: String): Deferred<String?> {
         val channel = Channel<String?>()
-        GlobalScope.async {
+        GlobalScope.launch {
             dataStore.data
                 .collect {
                     val dateKey = "$key date"
