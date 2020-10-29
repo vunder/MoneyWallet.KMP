@@ -2,17 +2,14 @@ package ru.alexeystarchikov.moneywallet.data.repository
 
 import android.content.Context
 import kotlinx.coroutines.flow.*
-import ru.alexeystarchikov.moneywallet.services.Cache
-import ru.alexeystarchikov.moneywallet.services.MapCache
-import ru.alexeystarchikov.moneywallet.services.StoreCache
+import ru.alexeystarchikov.moneywallet.services.*
 import ru.alexeystarchikov.moneywallet.services.currency.*
-import ru.alexeystarchikov.moneywallet.services.jsonSerializer
 
 class CurrencyInfoRepositoryImpl internal constructor(private val context: Context) : CurrencyInfoRepository {
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
-            .compose(StoreCache(context, "CurrencyList").jsonSerializer())
-            .compose(ExchangeCurrencyListService())
+            .compose(StoreCache(context, "CurrencyList").jsonSerializer(), expirationDays(7))
+            .compose(ExchangeCurrencyListService(), expirationDays(7))
     }
     private var mainCode: String = ""
     private lateinit var _rateCache: Cache<String, CurrencyRateInfo>
@@ -53,7 +50,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
 
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
         MapCache<CurrencyRateInfo>()
-            .compose(StoreCache(context, "CurrencyRate").jsonSerializer())
-            .compose(FreeCurrencyRateService(code))
+            .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer(), expirationDays(2))
+            .compose(FreeCurrencyRateService(code), expirationDays(2))
             .compose(ExchangeRateService(code))
 }

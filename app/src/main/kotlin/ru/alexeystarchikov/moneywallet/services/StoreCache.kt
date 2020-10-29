@@ -3,12 +3,9 @@ package ru.alexeystarchikov.moneywallet.services
 import android.content.Context
 import androidx.datastore.DataStore
 import androidx.datastore.preferences.*
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import java.util.*
 
 class StoreCache(private val context: Context, storeName: String) : Cache<String, String> {
@@ -22,17 +19,18 @@ class StoreCache(private val context: Context, storeName: String) : Cache<String
             dataStore.data
                 .collect {
                     val dateKey = "$key date"
-                    if (!it.contains(preferencesKey<Long>(dateKey)) || it[preferencesKey<Long>(dateKey)]!! <= Calendar.getInstance().time.time)
+                    if (!it.contains(preferencesKey<Long>(dateKey)) || it[preferencesKey<Long>(dateKey)]!! >= Calendar.getInstance(Locale.getDefault()).time.time)
                         channel.send(it[preferencesKey<String>(key)])
                     else
                         channel.send(null)
+                    this.cancel()
                 }
         }
         return GlobalScope.async {
             try {
                 return@async channel.receive()
             } finally {
-                //channel.close()
+                channel.close()
             }
         }
     }

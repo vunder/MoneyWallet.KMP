@@ -10,13 +10,16 @@ interface Cache<Key, Value> {
     fun getAsync(key: Key): Deferred<Value?>
     fun setAsync(key: Key, value: Value, expirationDate: Date? = null): Deferred<Unit>
 
-    fun compose(b: Cache<Key, Value>): Cache<Key, Value> =
+    /**
+     * dateFunc defines expiration date for current cache when there is cache-missing and getting values from the internal cache
+     */
+    fun compose(b: Cache<Key, Value>, dateFunc: (() -> Date)? = null): Cache<Key, Value> =
         object : Cache<Key, Value> {
             override fun getAsync(key: Key): Deferred<Value?> {
                 return GlobalScope.async {
                     this@Cache.getAsync(key).await() ?: let {
                         b.getAsync(key).await()?.apply {
-                            this@Cache.setAsync(key, this).await()
+                            this@Cache.setAsync(key, this, dateFunc?.invoke()).await()
                         }
                     }
                 }
@@ -29,8 +32,6 @@ interface Cache<Key, Value> {
                 }
             }
         }
-
-    operator fun plus(b: Cache<Key, Value>) = compose(b)
 
     fun reuseInflight(): Cache<Key, Value> =
         object : Cache<Key, Value> {
