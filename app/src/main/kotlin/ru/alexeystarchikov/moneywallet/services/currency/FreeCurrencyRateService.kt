@@ -13,12 +13,12 @@ import java.lang.reflect.Type
 import java.util.*
 
 class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
-    internal interface CurrencyService {
+    private interface CurrencyService {
         @GET("latest")
         fun getCurrencyRateAsync(@Query("symbols") codes: String?, @Query("base") base: String?): Deferred<CurrencyRateInfo?>
     }
 
-    internal class CurrencyRateInfoDeserializer : JsonDeserializer<CurrencyRateInfo?> {
+    private class CurrencyRateInfoDeserializer : JsonDeserializer<CurrencyRateInfo?> {
         @Throws(JsonParseException::class)
         override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): CurrencyRateInfo? {
             val jsonObject = json.asJsonObject.getAsJsonObject("rates")
