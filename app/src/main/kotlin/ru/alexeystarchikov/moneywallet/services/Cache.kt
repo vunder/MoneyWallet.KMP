@@ -38,6 +38,7 @@ interface Cache<Key, Value> {
             override fun getAsync(key: Key): Deferred<Value?> {
                 return map[key] ?: this@Cache.getAsync(key).apply {
                     map[key] = this
+                    @Suppress("DeferredResultUnused")
                     GlobalScope.async {
                         join()
                         map.remove(key)
