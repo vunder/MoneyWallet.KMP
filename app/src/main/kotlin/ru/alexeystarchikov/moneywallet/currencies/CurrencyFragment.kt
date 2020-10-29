@@ -12,16 +12,23 @@ import android.widget.*
 import androidx.fragment.app.Fragment
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService.CurrencyModel
-import ru.alexeystarchikov.moneywallet.services.CurrencyListService.RateInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.abs
@@ -32,6 +39,9 @@ import kotlin.math.roundToInt
 class CurrencyFragment : Fragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var currencyInfoRepository: CurrencyInfoRepository
 
     private var mCurrency: Currency? = null
     private val compositeDisposable = CompositeDisposable()
@@ -128,21 +138,25 @@ class CurrencyFragment : Fragment() {
         return if (!mCurrency?.isoCode.isNullOrBlank() && !mCurrency!!.isMain && drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
             if (motionEvent.x >= binding.currencyExchangeRate.width - drawables[DRAWABLE_RIGHT].bounds.width()) {
                 val main = mDatabase.currencyDao.mainCurrency
-                compositeDisposable.add(
-                    CurrencyListService()
-                        .getRate(mCurrency!!.isoCode, main!!.isoCode)
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(
-                            { rateInfo: RateInfo? ->
-                                val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
-                                if (rateInfo != null) {
-                                    binding.currencyExchangeRate.setText(((rateInfo.rate * multiplier).roundToInt() / multiplier).toString())
+                GlobalScope.launch {
+                    currencyInfoRepository.getCurrencyRate(mCurrency!!.isoCode, main!!.isoCode)
+                        .catch {
+                            CrashesHelper.logError(it, "CurrencyFragment.rateTouch")
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        .collect {
+                            val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
+                            withContext(Dispatchers.Main) {
+                                if (it != null) {
+                                    binding.currencyExchangeRate.setText(((it.rate * multiplier).roundToInt() / multiplier).toString())
                                 } else {
-                                    Toast.makeText(context, "Rate for " + mCurrency!!.isoCode + " not found", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "Rate for ${mCurrency!!.isoCode} not found", Toast.LENGTH_LONG).show()
                                 }
-                            },
-                            { Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show() }
-                        ))
+                            }
+                        }
+                }
                 true
             } else {
                 v.performClick()
