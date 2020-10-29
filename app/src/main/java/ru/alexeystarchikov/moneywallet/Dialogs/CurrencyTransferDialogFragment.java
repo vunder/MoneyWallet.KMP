@@ -1,12 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Dialogs;
 
-import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -21,17 +18,14 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
-import butterknife.Unbinder;
 import io.reactivex.rxjava3.core.Maybe;
-import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel;
 import ru.alexeystarchikov.moneywallet.R;
+import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding;
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxView;
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
@@ -83,9 +77,9 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
     MoneyWalletDatabase mDatabase;
     @Inject
     ViewModelProvider.Factory mViewModelFactory;
+
     private CurrencyConvertViewModel mViewModel;
-    private Unbinder mUnbinder;
-    private CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private DialogCurrencyTransferBinding binding;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -99,9 +93,9 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
         if (savedInstanceState == null && getArguments() != null) {
             Bundle arguments = getArguments();
             mViewModel.init(
-                    (BigDecimal) arguments.getSerializable(ARG_AMOUNT),
-                    arguments.getInt(ARG_SOURCE_CURRENCY),
-                    arguments.getInt(ARG_DEST_CURRENCY));
+                (BigDecimal) arguments.getSerializable(ARG_AMOUNT),
+                arguments.getInt(ARG_SOURCE_CURRENCY),
+                arguments.getInt(ARG_DEST_CURRENCY));
         }
     }
 
@@ -112,19 +106,17 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
-    @SuppressLint("InflateParams")
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_currency_transfer, null, false);
-        mUnbinder = ButterKnife.bind(this, view);
+        binding = DialogCurrencyTransferBinding.inflate(LayoutInflater.from(getContext()), null, false);
         setupView();
 
         AlertDialog dialog = new AlertDialog.Builder(getContext())
-                .setTitle(R.string.currency_transfer)
-                .setView(view)
-                .setPositiveButton(R.string.dialog_ok, (di, w) -> raiseAmount(mViewModel.destAmount().getValue()))
-                .setNegativeButton(R.string.dialog_cancel, (di, w) -> raiseAmount(null))
-                .setCancelable(true)
-                .create();
+            .setTitle(R.string.currency_transfer)
+            .setView(binding.getRoot())
+            .setPositiveButton(R.string.dialog_ok, (di, w) -> raiseAmount(mViewModel.destAmount().getValue()))
+            .setNegativeButton(R.string.dialog_cancel, (di, w) -> raiseAmount(null))
+            .setCancelable(true)
+            .create();
         dialog.setCanceledOnTouchOutside(false);
 
         return dialog;
@@ -138,81 +130,53 @@ public class CurrencyTransferDialogFragment extends DialogFragment {
         if (activity == null)
             return;
 
-        mViewModel.sourceCurrencyTitle().observe(activity, x -> mFromTextView.setText(x));
-        mViewModel.destCurrencyTitle().observe(activity, x -> mToTextView.setText(x));
+        mViewModel.sourceCurrencyTitle().observe(activity, x -> binding.currencyFrom.setText(x));
+        mViewModel.destCurrencyTitle().observe(activity, x -> binding.currencyDest.setText(x));
 
-        mViewModel.currencyCode().observe(activity, x -> mOneTextView.setText(x));
+        mViewModel.currencyCode().observe(activity, x -> binding.destCurrencyOne.setText(x));
         mViewModel.rateText().observe(activity, text -> {
-            String oldText = mRateTextView.getText() != null ? mRateTextView.getText().toString() : null;
+            String oldText = binding.destAmountSourceCurrency.getText() != null ? binding.destAmountSourceCurrency.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
-                mRateTextView.setText(text);
+                binding.destAmountSourceCurrency.setText(text);
             }
         });
-        mViewModel.rateCode().observe(activity, x -> mRateCodeTextView.setText(x));
+        mViewModel.rateCode().observe(activity, x -> binding.sourceCurrencyMany.setText(x));
 
-        mViewModel.sourceAmountText().observe(activity, x -> mSecondValueTextView.setText(x));
-        mViewModel.sourceCode().observe(activity, x -> mSecondCodeTextView.setText(x));
+        mViewModel.sourceAmountText().observe(activity, x -> binding.sourceAmountSourceCurrency.setText(x));
+        mViewModel.sourceCode().observe(activity, x -> binding.sourceCurrencyOne.setText(x));
         mViewModel.destAmountText().observe(activity, text -> {
-            String oldText = mSecondDestValueTextView.getText() != null ? mSecondDestValueTextView.getText().toString() : null;
+            String oldText = binding.destAmountDestCurrency.getText() != null ? binding.destAmountDestCurrency.getText().toString() : null;
             if (StringUtils.textChanged(text, oldText)) {
-                mSecondDestValueTextView.setText(text);
+                binding.destAmountDestCurrency.setText(text);
             }
         });
-        mViewModel.destCode().observe(activity, x -> mSecondDestCodeTextView.setText(x));
+        mViewModel.destCode().observe(activity, x -> binding.destCurrencyMany.setText(x));
     }
 
-    @Override
-    public void onDestroyView() {
-        mUnbinder.unbind();
-
-        super.onDestroyView();
-    }
-
-    @Override
-    public void onDestroy() {
-        mCompositeDisposable.dispose();
-        super.onDestroy();
-    }
-
-    @BindView(R.id.currency_from)
-    TextView mFromTextView;
-    @BindView(R.id.currency_dest)
-    TextView mToTextView;
-    @BindView(R.id.dest_currency_one)
-    TextView mOneTextView;
-    @BindView(R.id.dest_amount_source_currency)
-    TextView mRateTextView;
-    @BindView(R.id.source_currency_many)
-    TextView mRateCodeTextView;
-    @BindView(R.id.source_amount_source_currency)
-    TextView mSecondValueTextView;
-    @BindView(R.id.source_currency_one)
-    TextView mSecondCodeTextView;
-    @BindView(R.id.dest_amount_dest_currency)
-    TextView mSecondDestValueTextView;
-    @BindView(R.id.dest_currency_many)
-    TextView mSecondDestCodeTextView;
-
-    @OnClick(R.id.refresh_button)
-    void refreshRate() {
-        mCompositeDisposable.add(new CurrencyListService().getRate(mViewModel.sourceCode().getValue(), mViewModel.destCode().getValue())
-                .subscribe(rateInfo -> {
-                        if (rateInfo != null) {
-                            mViewModel.updateRate(rateInfo);
-                        } else {
-                            Toast.makeText(getContext(), "Rate for " + mViewModel.sourceCode().getValue() + " not found", Toast.LENGTH_LONG).show();
-                        }
-                    }));
+    private void refreshRate() {
+        new CurrencyListService().getRate(mViewModel.sourceCode().getValue(), mViewModel.destCode().getValue())
+            .doOnSuccess(rateInfo -> {
+                if (rateInfo != null) {
+                    mViewModel.updateRate(rateInfo);
+                } else {
+                    Toast.makeText(getContext(), "Rate for " + mViewModel.sourceCode().getValue() + " not found", Toast.LENGTH_LONG).show();
+                }
+            })
+            .subscribe();
     }
 
     private void setupView() {
-        mCompositeDisposable.add(RxTextView.textChanges(mRateTextView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .subscribe(x -> mViewModel.updateRate(x)));
-        mCompositeDisposable.add(RxTextView.textChanges(mSecondDestValueTextView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .subscribe(x -> mViewModel.updateAmount(x)));
+        RxTextView.textChanges(binding.destAmountSourceCurrency)
+            .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+            .distinctUntilChanged()
+            .doOnNext(mViewModel::updateRate)
+            .subscribe();
+        RxTextView.textChanges(binding.destAmountDestCurrency)
+            .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+            .distinctUntilChanged()
+            .doOnNext(mViewModel::updateAmount)
+            .subscribe();
+
+        RxView.clickEvents(binding.refreshButton).doOnNext(x -> refreshRate()).subscribe();
     }
 }
