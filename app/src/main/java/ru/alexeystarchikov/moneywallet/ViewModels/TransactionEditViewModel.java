@@ -905,7 +905,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mOtherAccount != null) {
             Currency otherCurrency = mDatabase.getCurrencyDao().get(mOtherAccount.getCurrencyId());
             if (mCurrency.getId() != otherCurrency.getId()) {
-                return CurrencyTransferDialogFragment.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mCurrency.getId(), otherCurrency.getId())
+                return CurrencyTransferDialogFragment.Companion.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mCurrency.getId(), otherCurrency.getId())
                         .doOnSuccess(this::setOtherAmount)
                         .toSingle()
                         .map(x -> x.compareTo(BigDecimal.ZERO) != 0)
