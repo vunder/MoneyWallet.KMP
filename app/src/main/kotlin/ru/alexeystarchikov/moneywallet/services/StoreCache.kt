@@ -29,9 +29,11 @@ class StoreCache(private val context: Context, storeName: String) : Cache<String
                 }
         }
         return GlobalScope.async {
-            return@async channel.receive()
-        }.also {
-            channel.close()
+            try {
+                return@async channel.receive()
+            } finally {
+                //channel.close()
+            }
         }
     }
 
@@ -42,7 +44,8 @@ class StoreCache(private val context: Context, storeName: String) : Cache<String
                 expirationDate?.time?.let { time ->
                     it[preferencesKey<Long>("$key date")] = time
                 } ?: run {
-                    it.remove(preferencesKey<Long>("$key date"))
+                    if (it.contains(preferencesKey<Long>("$key date")))
+                        it.remove(preferencesKey<Long>("$key date"))
                 }
             }
         }
