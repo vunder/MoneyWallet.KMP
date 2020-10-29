@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.currencies
 
 import android.content.DialogInterface
 import android.os.Bundle
@@ -15,8 +15,9 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import ru.alexeystarchikov.moneywallet.CurrencyActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
@@ -291,18 +292,12 @@ class CurrencyListFragment : Fragment() {
             }
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View, contextMenuInfo: ContextMenuInfo) {
+        override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?, contextMenuInfo: ContextMenuInfo?) {
             if (activity != null) {
                 val inflater = activity!!.menuInflater
                 inflater.inflate(R.menu.context_menu_currency_item, contextMenu)
-                var menuItem = contextMenu.findItem(R.id.currency_item_menu_set_as_current)
-                if (menuItem != null) {
-                    menuItem.isVisible = !currency!!.isMain
-                }
-                menuItem = contextMenu.findItem(R.id.currency_item_menu_refresh_rate)
-                if (menuItem != null) {
-                    menuItem.isVisible = !currency!!.isMain
-                }
+                contextMenu?.findItem(R.id.currency_item_menu_set_as_current)?.isVisible = !currency!!.isMain
+                contextMenu?.findItem(R.id.currency_item_menu_refresh_rate)?.isVisible = !currency!!.isMain
             }
         }
 

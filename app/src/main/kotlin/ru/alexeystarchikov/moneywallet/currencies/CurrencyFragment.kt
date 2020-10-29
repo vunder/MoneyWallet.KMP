@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.currencies
 
 import android.annotation.SuppressLint
 import android.os.Bundle
@@ -14,6 +14,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService.CurrencyModel

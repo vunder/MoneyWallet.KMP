@@ -48,8 +48,8 @@
                 android:resource="@xml/shortcuts" />
         </activity>
         <activity android:name=".TransactionListActivity" />
-        <activity android:name=".CurrencyListActivity" />
-        <activity android:name=".CurrencyActivity" />
+        <activity android:name=".currencies.CurrencyListActivity" />
+        <activity android:name=".currencies.CurrencyActivity" />
         <activity
             android:name=".Accounts.AccountDetailsActivity"
             android:theme="@style/AppTheme.NoActionBar" />
