@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.data.repository
 
 import android.content.Context
 import kotlinx.coroutines.flow.*
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.services.Cache
 import ru.alexeystarchikov.moneywallet.services.MapCache
 import ru.alexeystarchikov.moneywallet.services.StoreCache
@@ -24,7 +23,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
             return _rateCache
         }
 
-    fun setMainCurrency(code: String) {
+    private fun setMainCurrency(code: String) {
         if (mainCode != code) {
             mainCode = code
             if (::_rateCache.isInitialized)
@@ -40,11 +39,14 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
         }
     }
 
-    override fun getCurrencyRate(code: String): Flow<CurrencyRateInfo> {
+    override fun getCurrencyRate(code: String, mainCode: String): Flow<CurrencyRateInfo?> {
+        check(code.isNotBlank())
         check(mainCode.isNotBlank())
+        setMainCurrency(mainCode)
+        check(this.mainCode.isNotBlank())
+
         return flow {
             val rate = rateCache.getAsync(code).await()
-            check(rate != null)
             emit(rate)
         }
     }
