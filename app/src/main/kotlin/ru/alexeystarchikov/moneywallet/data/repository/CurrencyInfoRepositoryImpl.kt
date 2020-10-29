@@ -9,7 +9,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
             .compose(StoreCache(context, "CurrencyList").jsonSerializer(), expirationDays(7))
-            .compose(ExchangeCurrencyListService(), expirationDays(7))
+            .compose(ExchangeCurrencyListService().reuseInflight(), expirationDays(7))
     }
     private var mainCode: String = ""
     private lateinit var _rateCache: Cache<String, CurrencyRateInfo>
@@ -51,6 +51,6 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
         MapCache<CurrencyRateInfo>()
             .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer(), expirationDays(2))
-            .compose(FreeCurrencyRateService(code), expirationDays(2))
-            .compose(ExchangeRateService(code))
+            .compose(FreeCurrencyRateService(code).reuseInflight(), expirationDays(2))
+            .compose(ExchangeRateService(code).reuseInflight())
 }

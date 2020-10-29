@@ -15,6 +15,9 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -26,6 +29,8 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService
 import ru.alexeystarchikov.moneywallet.services.CurrencyListService.RateInfo
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyRateInfo
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -34,6 +39,9 @@ import kotlin.math.max
 class CurrencyListFragment : Fragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var currencyInfoRepository: CurrencyInfoRepository
 
     private var mAdapter: CurrencyAdapter? = null
     private val mCompositeDisposable = CompositeDisposable()
@@ -85,18 +93,29 @@ class CurrencyListFragment : Fragment() {
                         false
                     }
                     .map(Currency::isoCode)
-                    .flatMap { x: String? -> CurrencyListService().getRate(x, main!!.isoCode).toObservable() }
-                    .filter { x: RateInfo? -> x != null }
+                    .flatMap { x: String? ->
+                        return@flatMap Observable.create<CurrencyRateInfo?> { o ->
+                            GlobalScope.launch {
+                                currencyInfoRepository.getCurrencyRate(x!!, main!!.isoCode).collect {
+                                    o.onNext(it)
+                                    o.onComplete()
+                                }
+                            }
+                        }
+                    }
+                    .filter { x: CurrencyRateInfo? -> x != null }
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(
-                        { rateInfo: RateInfo? ->
+                        { rateInfo: CurrencyRateInfo? ->
                             for (currency in list) {
                                 if (currency.isoCode == rateInfo!!.code) {
-                                    mDatabase.currencyRateDao.add(CurrencyRate(
-                                        rateInfo.updateTime,
-                                        rateInfo.rate,
-                                        currency
-                                    ))
+                                    val calendar = Calendar.getInstance().apply { timeInMillis = rateInfo.updateTime }
+                                    Log.d("CURRENCY", calendar.time.toString())
+//                                    mDatabase.currencyRateDao.add(CurrencyRate(
+//                                        calendar.time,
+//                                        rateInfo.rate,
+//                                        currency
+//                                    ))
                                     break
                                 }
                             }
