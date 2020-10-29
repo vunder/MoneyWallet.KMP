@@ -50,12 +50,12 @@ public class CurrencyConvertViewModel extends ViewModel {
             mRevertRate = false;
         }
         mExchangeRate = round(mExchangeRate, digits);
-        mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() * 2 +"f", mExchangeRate.floatValue()));
+        mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() * 2 + "f", mExchangeRate.floatValue()));
         mDestAmount = mRevertRate
-                ? (mExchangeRate.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128) : mSourceAmount)
-                : mSourceAmount.multiply(mExchangeRate);
+            ? (mExchangeRate.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128) : mSourceAmount)
+            : mSourceAmount.multiply(mExchangeRate);
         mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
-        mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() +"f", mDestAmount.abs().floatValue()));
+        mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() + "f", mDestAmount.abs().floatValue()));
         mDestAmountLiveData.postValue(mDestAmount);
     }
 
@@ -64,7 +64,7 @@ public class CurrencyConvertViewModel extends ViewModel {
     private BigDecimal mDestAmount;
     private BigDecimal mExchangeRate;
     private boolean mRevertRate;
-//    private int mSourceId;
+    //    private int mSourceId;
 //    private int mDestId;
 //    private Currency mSourceCurrency;
     private Currency mDestCurrency;
@@ -111,7 +111,11 @@ public class CurrencyConvertViewModel extends ViewModel {
     }
 
     public void updateRate(CurrencyListService.RateInfo rateInfo) {
-        updateRate(mRevertRate ? 1d / rateInfo.getRate() : rateInfo.getRate(),true);
+        updateRate(mRevertRate ? 1d / rateInfo.getRate() : rateInfo.getRate(), true);
+    }
+
+    public void updateRate(double rate) {
+        updateRate(mRevertRate ? 1d / rate : rate, true);
     }
 
     private void updateRate(double rate, boolean raiseRate) {
@@ -122,10 +126,10 @@ public class CurrencyConvertViewModel extends ViewModel {
                 mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() * 2 + "f", mExchangeRate.floatValue()));
             }
             mDestAmount = mRevertRate
-                    ? (mExchangeRate.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128) : mSourceAmount)
-                    : mSourceAmount.multiply(mExchangeRate);
+                ? (mExchangeRate.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mExchangeRate, MathContext.DECIMAL128) : mSourceAmount)
+                : mSourceAmount.multiply(mExchangeRate);
             mDestAmount = round(mDestAmount, mDestCurrency.getDigits());
-            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() +"f", mDestAmount.abs().floatValue()));
+            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() + "f", mDestAmount.abs().floatValue()));
             mDestAmountLiveData.postValue(mDestAmount);
         }
     }
@@ -157,10 +161,10 @@ public class CurrencyConvertViewModel extends ViewModel {
             mDestAmountLiveData.postValue(mDestAmount);
 
             mExchangeRate = mRevertRate
-                    ? (mDestAmount.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mDestAmount, MathContext.DECIMAL128) : mSourceAmount)
-                    : mDestAmount.divide(mSourceAmount, MathContext.DECIMAL128).abs();
+                ? (mDestAmount.compareTo(BigDecimal.ZERO) != 0 ? mSourceAmount.divide(mDestAmount, MathContext.DECIMAL128) : mSourceAmount)
+                : mDestAmount.divide(mSourceAmount, MathContext.DECIMAL128).abs();
             mExchangeRate = round(mExchangeRate, mDestCurrency.getDigits() * 2);
-            mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() * 2 +"f", mExchangeRate.floatValue()));
+            mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() * 2 + "f", mExchangeRate.floatValue()));
         }
     }
 
