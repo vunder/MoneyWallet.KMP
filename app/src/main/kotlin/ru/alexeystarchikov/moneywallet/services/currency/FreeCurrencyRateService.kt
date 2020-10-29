@@ -12,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.services.Cache
 import java.lang.reflect.Type
 import java.util.*
 
-class FreeCurrencyRateCache(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
+class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
     internal interface CurrencyService {
         @GET("latest")
         fun getCurrencyRateAsync(@Query("symbols") codes: String?, @Query("base") base: String?): Deferred<CurrencyRateInfo?>
@@ -36,8 +36,8 @@ class FreeCurrencyRateCache(private val mainCurrencyCode: String) : Cache<String
 
     private var service: CurrencyService
 
-    override fun getAsync(currencyCode: String): Deferred<CurrencyRateInfo?> =
-        service.getCurrencyRateAsync(currencyCode, mainCurrencyCode)
+    override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
+        service.getCurrencyRateAsync(key, mainCurrencyCode)
 
     override fun setAsync(key: String, value: CurrencyRateInfo, expirationDate: Date?): Deferred<Unit> =
         CompletableDeferred()
