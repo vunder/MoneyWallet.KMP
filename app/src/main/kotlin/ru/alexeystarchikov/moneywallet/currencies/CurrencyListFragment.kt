@@ -15,20 +15,22 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
-import ru.alexeystarchikov.moneywallet.services.CurrencyListService
-import ru.alexeystarchikov.moneywallet.services.CurrencyListService.RateInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyRateInfo
 import java.text.SimpleDateFormat
@@ -252,24 +254,29 @@ class CurrencyListFragment : Fragment() {
                 calendar.time = currencyRate.date!!
                 if (calendar < today) {
                     val main = mDatabase.currencyDao.mainCurrency
-                    mCompositeDisposable.add(CurrencyListService()
-                        .getRate(currency.isoCode, main!!.isoCode)
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(
-                            { rateInfo: RateInfo? ->
-                                if (rateInfo != null) {
-                                    val rate = CurrencyRate(rateInfo.updateTime, rateInfo.rate, currency)
+
+                    GlobalScope.launch {
+                        currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
+                            .catch {
+                                CrashesHelper.logError(it, "CurrencyListFragment.currency_item_menu_refresh_rate")
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                            .collect {
+                                if (it != null) {
+                                    val c = Calendar.getInstance().apply { timeInMillis = it.updateTime }
+                                    val rate = CurrencyRate(c.time, it.rate, currency)
                                     mDatabase.currencyDao.add(rate)
                                     mAdapter!!.notifyItemChanged(position)
-                                    PreferencesHelper.resetReview(this)
+                                    PreferencesHelper.resetReview(this@CurrencyListFragment)
                                 } else {
-                                    Toast.makeText(context, "Rate for " + currency.isoCode + " not found", Toast.LENGTH_LONG).show()
+                                    withContext(Dispatchers.Main) {
+                                        Toast.makeText(context, "Rate for ${currency.isoCode} not found", Toast.LENGTH_LONG).show()
+                                    }
                                 }
-                            },
-                            { error: Throwable? ->
-                                Log.e(this.javaClass.simpleName, "Update currency rate (main=" + main.isoCode + ", currency=" + currency.isoCode + ")", error)
-                                Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show()
-                            }))
+                            }
+                    }
                 }
                 return true
             }
