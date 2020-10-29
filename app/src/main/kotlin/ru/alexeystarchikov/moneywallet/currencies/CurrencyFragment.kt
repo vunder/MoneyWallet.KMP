@@ -45,13 +45,6 @@ class CurrencyFragment : Fragment() {
         val currencyId = arguments?.getInt(ARG_CURRENCY_ID) ?: 0
         mCurrency = if (currencyId > 0) mDatabase.currencyDao[currencyId] else Currency()
         requireActivity().setTitle(if (mCurrency!!.id > 0) R.string.currency_edit_title else R.string.currency_create_title)
-
-//        new CurrencyListService().currenciesList().subscribe(x -> {
-//            Log.d("CurrencyFragment", "res=" + x.size());
-//        });
-//        new CurrencyListService().getRate("USD", "RUB").subscribe(x -> {
-//            Log.d("CurrencyFragment", "rate=" + x);
-//        });
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -118,12 +111,6 @@ class CurrencyFragment : Fragment() {
         //Resetting initial state
         rateChanged = savedInstanceState?.getBoolean(FIELD_RATE_CHANGED, false) ?: false
 
-//        new CurrencyListService().currenciesList().subscribe(table -> {
-//                Log.d("currencies", "" + table.currencyModelList.size());
-//        },
-//                error -> {
-//            error.printStackTrace();
-//                });
         return binding.root
     }
 
