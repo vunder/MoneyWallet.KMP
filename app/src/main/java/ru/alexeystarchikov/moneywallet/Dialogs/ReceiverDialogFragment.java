@@ -21,11 +21,11 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.disposables.Disposable;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 public class ReceiverDialogFragment extends DialogFragment {

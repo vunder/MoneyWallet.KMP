@@ -37,7 +37,7 @@ import androidx.preference.PreferenceManager;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Currency;

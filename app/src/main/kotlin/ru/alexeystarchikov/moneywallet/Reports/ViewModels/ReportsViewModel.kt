@@ -6,7 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.microsoft.appcenter.crashes.Crashes
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

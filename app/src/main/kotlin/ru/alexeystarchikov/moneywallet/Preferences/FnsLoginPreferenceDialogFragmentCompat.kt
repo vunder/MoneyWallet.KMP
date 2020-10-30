@@ -9,8 +9,8 @@ import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.textfield.TextInputEditText
 import io.reactivex.rxjava3.core.Observable
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
-import ru.alexeystarchikov.moneywallet.Services.ReceiptInfoService
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {

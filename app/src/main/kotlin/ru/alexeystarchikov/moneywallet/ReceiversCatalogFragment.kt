@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverDialogFragment
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel
@@ -118,7 +118,7 @@ class ReceiversCatalogFragment : Fragment() {
             nameTextView.text = item.title
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View, contextMenuInfo: ContextMenuInfo) {
+        override fun onCreateContextMenu(contextMenu: ContextMenu?, view: View?, contextMenuInfo: ContextMenuInfo?) {
             if (activity != null) {
                 val inflater = activity!!.menuInflater
                 inflater.inflate(R.menu.context_menu_receiver_item, contextMenu)

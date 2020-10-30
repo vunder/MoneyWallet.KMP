@@ -23,12 +23,12 @@ import butterknife.OnClick
 import butterknife.Unbinder
 import com.google.android.material.textfield.TextInputEditText
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel

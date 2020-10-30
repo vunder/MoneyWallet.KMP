@@ -17,14 +17,14 @@ import io.apptik.widget.multiselectspinner.BaseMultiSelectSpinner
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetDateRangeDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

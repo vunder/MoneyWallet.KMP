@@ -1,0 +1,365 @@
+package ru.alexeystarchikov.moneywallet.services
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationManagerCompat
+import androidx.work.Data
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import com.google.gson.GsonBuilder
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import okhttp3.*
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
+import ru.alexeystarchikov.moneywallet.Encryption.encrypt
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.services.notifications.models.Token
+import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadSession
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import java.io.FileInputStream
+import java.io.IOException
+import java.io.InputStream
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.text.SimpleDateFormat
+import java.util.*
+import java.util.concurrent.ExecutionException
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.min
+
+class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
+    private var builder: Notification.Builder? = null
+    private var notificationManager: NotificationManagerCompat? = null
+
+    override fun doWork(): Result {
+        notifyStatus(progress = true, success = true)
+        try {
+            setProgressAsync(resultData).get()
+        } catch (e: ExecutionException) {
+            CrashesHelper.logError(e, "BackupWorker.doWork.setProgressAsync.get")
+        } catch (e: InterruptedException) {
+            CrashesHelper.logError(e, "BackupWorker.doWork.setProgressAsync.get")
+        }
+        //Creating notification
+        createNotificationChannel()
+        @Suppress("DEPRECATION")
+        builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_backup_title))
+                .setProgress(0, 0, true)
+        notificationManager = NotificationManagerCompat.from(applicationContext)
+        updateNotification(R.string.notifications_backup_preparing)
+
+        //Getting refresh token
+        val livePreferences = applicationContext.getSharedPreferences("com.microsoft.live", Context.MODE_PRIVATE)
+        val refreshToken = livePreferences.getString("refresh_token", "")
+        if (refreshToken!!.isEmpty()) {
+            //No refresh token
+            errorNotification(R.string.notifications_backup_error_need_to_sign_in)
+            notifyStatus(progress = false, success = false)
+            return Result.success(resultData)
+        }
+        val client = OkHttpClient.Builder()
+                .build()
+        val gson = GsonBuilder().create()
+
+        //Refreshing token
+        val tokenBody: RequestBody = FormBody.Builder()
+                .add("client_id", "000000004C0CA55A")
+                .add("client_secret", "A1XEAyjRx3MqfuJUSIehurW93XL7QX2j")
+                .add("redirect_uri", "https://login.live.com/oauth20_desktop.srf")
+                .add("refresh_token", refreshToken)
+                .add("grant_type", "refresh_token")
+                .build()
+        val tokenRequest = Request.Builder()
+                .url("https://login.live.com/oauth20_token.srf")
+                .post(tokenBody)
+                .build()
+        val token: Token
+        try {
+            val tokenResponse = client.newCall(tokenRequest).execute()
+            if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
+                errorNotification(R.string.notifications_backup_error_sign_in_error)
+                CrashesHelper.logError(tokenResponse, "Getting token error")
+                notifyStatus(progress = false, success = false)
+                return Result.retry()
+            }
+            token = gson.fromJson(tokenResponse.body()!!.charStream(), Token::class.java)
+            livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
+        } catch (e: IOException) {
+            errorNotification(R.string.notifications_backup_error_sign_in_request_error)
+            notifyStatus(progress = false, success = false)
+            return Result.retry()
+        }
+
+        //Uploading file
+        updateNotification(R.string.notifications_backup_sending_file)
+        val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
+        val filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).time))
+        //Creating upload session
+        val sessionRequest = Request.Builder()
+                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/$filename:/createUploadSession")
+                .addHeader("Authorization", "bearer " + token.accessToken)
+                .post(RequestBody.create(MediaType.get("application/json"), "{\"item\": {\"name\": \"$filename\", \"@microsoft.graph.conflictBehavior\": \"rename\"}}"))
+                .build()
+        val sessionResponse: Response
+        try {
+            sessionResponse = client.newCall(sessionRequest).execute()
+            if (!sessionResponse.isSuccessful) {
+                if (sessionResponse.body() != null) {
+                    Log.e(TAG, """
+     Session create error:
+     ${sessionResponse.body()!!.string()}
+     """.trimIndent())
+                }
+                errorNotification(R.string.notifications_backup_error_session_response_error)
+                CrashesHelper.logError(sessionResponse, "Create session error")
+                notifyStatus(progress = false, success = false)
+                return Result.retry()
+            }
+        } catch (e: IOException) {
+            errorNotification(R.string.notifications_backup_error_session_request_error)
+            if (e !is UnknownHostException && e !is SocketTimeoutException) {
+                CrashesHelper.logError(e, "Create session exception")
+            }
+            notifyStatus(progress = false, success = false)
+            return Result.retry()
+        }
+        if (sessionResponse.body() == null) {
+            errorNotification(R.string.notifications_backup_error_session_response_error)
+            CrashesHelper.logError(sessionResponse, "Create session body null")
+            notifyStatus(progress = false, success = false)
+            return Result.retry()
+        }
+        val uploadSession = gson.fromJson(sessionResponse.body()!!.charStream(), UploadSession::class.java)
+        val bytes = prepareDatabaseBackup()
+        //Uploading data by SESSION_PART_SIZE
+        var position = 0
+        var sendErrorCount = 0
+        val partsRequests = StringBuilder()
+        while (position < bytes!!.size) {
+            val endPosition = min(position + SESSION_PART_SIZE, bytes.size)
+            val part = Arrays.copyOfRange(bytes, position, endPosition)
+            val rangeHeader = "bytes " + position + "-" + (endPosition - 1) + "/" + bytes.size
+            partsRequests
+                    .append("Content-Length=").append(part.size)
+                    .append(";")
+                    .append("Content-Range=").append(rangeHeader)
+                    .append("\r\n")
+            val partRequest = Request.Builder()
+                    .url(uploadSession.uploadUrl)
+                    .addHeader("Authorization", "bearer " + token.accessToken)
+                    .addHeader("Content-Length", part.size.toString())
+                    .addHeader("Content-Range", rangeHeader)
+                    .put(RequestBody.create(MediaType.get("application/x-binary"), part))
+                    .build()
+            var partResponse: Response
+            try {
+                partResponse = client.newCall(partRequest).execute()
+            } catch (e: SocketTimeoutException) {
+                ++sendErrorCount
+                return if (sendErrorCount >= 4) {
+                    errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                    val properties: MutableMap<String, String> = HashMap()
+                    properties["Source"] = "Send part timeout exception"
+                    properties["bytesTransferred"] = e.bytesTransferred.toString()
+                    Crashes.trackError(e, properties, null)
+                    notifyStatus(progress = false, success = false)
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken)
+                    Result.retry()
+                } else {
+                    continue
+                }
+            } catch (e: IOException) {
+                ++sendErrorCount
+                return if (sendErrorCount >= 4) {
+                    errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken)
+                    if (e !is UnknownHostException && e !is ConnectException) {
+                        val properties: MutableMap<String, String> = HashMap()
+                        properties["Source"] = "Send part io exception"
+                        Crashes.trackError(e, properties, null)
+                    }
+                    notifyStatus(progress = false, success = false)
+                    removeSession(client, uploadSession.uploadUrl, token.accessToken)
+                    Result.retry()
+                } else {
+                    continue
+                }
+            }
+            position += SESSION_PART_SIZE
+            progressNotification(position, bytes.size)
+            if (!partResponse.isSuccessful) {
+                ++sendErrorCount
+                if (partResponse.code() == 507) {
+                    errorNotification(R.string.notifications_backup_error_no_free_space)
+                } else {
+                    if (sendErrorCount < 4) {
+                        position = if (position < bytes.size) {
+                            max(0, position - SESSION_PART_SIZE)
+                        } else {
+                            ceil(bytes.size / SESSION_PART_SIZE.toDouble()).toInt() * SESSION_PART_SIZE
+                        }
+                        continue
+                    }
+                    errorNotification(R.string.notifications_backup_error_send_part_response_error)
+                    CrashesHelper.logError(partResponse, "Send part error error", ErrorAttachmentLog.attachmentWithText(partsRequests.toString(), "Parts requests.txt"))
+                }
+                removeSession(client, uploadSession.uploadUrl, token.accessToken)
+                notifyStatus(progress = false, success = false)
+                return Result.retry()
+            } else {
+                sendErrorCount = 0
+            }
+        }
+
+
+//        Request uploadRequest = new Request.Builder()
+//                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/content")
+//                .addHeader("Authorization", "bearer " + token.accessToken)
+//                .put(RequestBody.create(MediaType.get("application/x-binary"), prepareDatabaseBackup()))
+//                .build();
+//        try {
+//            Response uploadResponse = client.newCall(uploadRequest).execute();
+//            if (uploadResponse.code() != 201 || uploadResponse.body() == null) {
+//                builder
+//                        .setContentText("Error while uploading file")
+//                        .setProgress(0, 0, false);
+//                notificationManager.notify(1, builder.build());
+//        notifyStatus(false, false);
+//                return Result.retry();
+//            }
+//        } catch (IOException e) {
+//            CrashesHelper.logError(e, "BackupWorker.doWork");
+//            builder
+//                    .setContentText("Error sending uploading request")
+//                    .setProgress(0, 0, false);
+//            notificationManager.notify(1, builder.build());
+//        notifyStatus(false, false);
+//            return Result.retry();
+//        }
+        finishNotification()
+        notifyStatus(progress = false, success = true)
+        return Result.success(resultData)
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = getString(R.string.notifications_backup_channel_name)
+            val descriptionText = getString(R.string.notifications_backup_channel_description)
+            val importance = NotificationManager.IMPORTANCE_DEFAULT
+            val channel = NotificationChannel(CHANNEL_ID, name, importance)
+            channel.setShowBadge(false)
+            channel.description = descriptionText
+            // Register the channel with the system
+            val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun prepareDatabaseBackup(): ByteArray? {
+        val database = createInstance(applicationContext)
+        PreferencesHelper.backupValues(applicationContext, database.optionDao)
+        database.openHelper.writableDatabase.execSQL("VACUUM;")
+        database.close()
+        val `is`: InputStream
+        var data: ByteArray? = null
+        try {
+            `is` = FileInputStream(applicationContext.getDatabasePath("moneywallet.sqlite"))
+            data = encrypt(`is`)
+            `is`.close()
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup")
+        }
+        return data
+    }
+
+    private fun updateNotification(messageId: Int) {
+        builder!!
+                .setContentText(getString(messageId))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+        notificationManager!!.notify(1, builder!!.build())
+    }
+
+    private fun progressNotification(progress: Int, max: Int) {
+        builder!!
+                .setProgress(max, progress, false)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+        notificationManager!!.notify(1, builder!!.build())
+    }
+
+    private fun finishNotification() {
+        builder!!
+                .setContentText(getString(R.string.notifications_backup_done))
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(true)
+        notificationManager!!.notify(1, builder!!.build())
+    }
+
+    private fun errorNotification(messageId: Int) {
+        builder!!
+                .setContentText(getString(messageId))
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(true)
+        notificationManager!!.notify(1, builder!!.build())
+    }
+
+    private fun removeSession(client: OkHttpClient, url: String, accessToken: String) {
+        val request = Request.Builder()
+                .url(url)
+                .addHeader("Authorization", "bearer $accessToken")
+                .delete()
+                .build()
+        try {
+            client.newCall(request).execute()
+        } catch (e: IOException) {
+            Log.e(TAG, "removeSession error", e)
+        }
+    }
+
+    private fun getString(stringId: Int): String {
+        return applicationContext.getString(stringId)
+    }
+
+    private val resultData: Data
+        get() = Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+                .build()
+
+    private fun notifyStatus(progress: Boolean, success: Boolean) {
+        val preferences = applicationContext.getSharedPreferences(this.javaClass.simpleName, Context.MODE_PRIVATE)
+        preferences.edit()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+                .putBoolean(IS_PROGRESS, progress)
+                .putBoolean(IS_SUCCESS, success)
+                .apply()
+    }
+
+    companion object {
+        const val JOB_UNIQUE_NAME = "autoBackup"
+        private const val CHANNEL_ID = "database_backup_channel"
+        private const val SESSION_PART_SIZE = 327680
+        private val TAG = BackupWorker::class.java.simpleName
+        const val LAST_EXECUTED_TIME = "last_executed_time"
+        const val IS_PROGRESS = "is_progress"
+        const val IS_SUCCESS = "is_success"
+    }
+
+    init {
+        AppLanguageHelper.changeLanguage(context)
+    }
+}

@@ -19,7 +19,7 @@ import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import ru.alexeystarchikov.moneywallet.Dialogs.*
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account

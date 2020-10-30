@@ -39,14 +39,14 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.BehaviorSubject;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver;
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository;
 import ru.alexeystarchikov.moneywallet.models.Receiver;
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxSearchView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 
 import static ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY;
@@ -156,8 +156,8 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         adapterClosest = new ClosestReceiverAdapter();
         recyclerView.setAdapter(new ConcatAdapter(adapterClosest, adapter));
         BehaviorSubject<Location> locationSubject = BehaviorSubject.create();
-        if (locateReceiver && getContext() != null) {
-            locationRepository.getAvailableObserver(getContext(), latitude == null || longitude == null)
+        if (locateReceiver && getActivity() != null) {
+            locationRepository.getAvailableObserver(getActivity(), latitude == null || longitude == null)
                     .doOnSuccess(observer -> {
                         locationObserver = observer;
                         locationObserver.observe(this, locationSubject::onNext);

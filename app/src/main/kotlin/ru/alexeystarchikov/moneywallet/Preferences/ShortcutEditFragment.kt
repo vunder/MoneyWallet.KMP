@@ -16,7 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment.Companion.newInstance
@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView.textChanges
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel

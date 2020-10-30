@@ -30,7 +30,7 @@ import java.util.Set;
 import javax.inject.Inject;
 
 import io.reactivex.rxjava3.core.Single;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
@@ -54,10 +54,8 @@ import ru.alexeystarchikov.moneywallet.models.Transaction;
 import ru.alexeystarchikov.moneywallet.models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.ModelFactory;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotification;
-import ru.alexeystarchikov.moneywallet.Services.Notifications.Models.TransactionNotificationPair;
-import ru.alexeystarchikov.moneywallet.Services.ScheduledTransactionFactory;
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory;
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionFactory;
 import ru.alexeystarchikov.moneywallet.StringUtils;
 import ru.alexeystarchikov.moneywallet.TransactionFragment;
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper;
@@ -65,6 +63,8 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper;
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper;
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification;
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair;
 
 
 public class TransactionEditViewModel extends AndroidViewModel {
@@ -905,7 +905,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (mOtherAccount != null) {
             Currency otherCurrency = mDatabase.getCurrencyDao().get(mOtherAccount.getCurrencyId());
             if (mCurrency.getId() != otherCurrency.getId()) {
-                return CurrencyTransferDialogFragment.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mCurrency.getId(), otherCurrency.getId())
+                return CurrencyTransferDialogFragment.Companion.transfer(((FragmentActivity) ((App) getApplication()).getActivity()).getSupportFragmentManager(), mAmount, mCurrency.getId(), otherCurrency.getId())
                         .doOnSuccess(this::setOtherAmount)
                         .toSingle()
                         .map(x -> x.compareTo(BigDecimal.ZERO) != 0)
@@ -1147,25 +1147,27 @@ public class TransactionEditViewModel extends AndroidViewModel {
             otherScheduledTransaction = mTransactionId > 0 && !mEditAndExecute
                     ? mDatabase.getScheduledTransactionDao().getOther(mTransactionId)
                     : new ScheduledTransaction();
-            otherScheduledTransaction.setType(ScheduleType.None);
+            if (otherScheduledTransaction != null) {
+                otherScheduledTransaction.setType(ScheduleType.None);
 //            otherScheduledTransaction.setReceiverId(null);
-            otherScheduledTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
-            otherScheduledTransaction.setDate(mDate);
-            otherScheduledTransaction.setAccountId(mOtherAccount.getId());
-            Account otherAccount = mDatabase.getAccountDao().get(mOtherAccount.getId());
-            if (otherAccount != null) {
-                if (otherAccount.getCurrencyId() != mCurrency.getId()) {
-                    mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
-                    otherScheduledTransaction.setAmount(mOtherAmount);
-                } else {
-                    otherScheduledTransaction.setAmount(mAmount.negate());
+                otherScheduledTransaction.setReceiverId(mReceiver != null ? mReceiver.getId() : null);
+                otherScheduledTransaction.setDate(mDate);
+                otherScheduledTransaction.setAccountId(mOtherAccount.getId());
+                Account otherAccount = mDatabase.getAccountDao().get(mOtherAccount.getId());
+                if (otherAccount != null) {
+                    if (otherAccount.getCurrencyId() != mCurrency.getId()) {
+                        mOtherAmount = mOtherAmount.abs().multiply(BigDecimal.valueOf(mAmount.negate().signum()));
+                        otherScheduledTransaction.setAmount(mOtherAmount);
+                    } else {
+                        otherScheduledTransaction.setAmount(mAmount.negate());
+                    }
                 }
+                otherScheduledTransaction.setCategoryId(null);
+                otherScheduledTransaction.setProjectId(mProject != null ? mProject.getId() : null);
+                otherScheduledTransaction.setConfirmed(mConfirmed);
+                otherScheduledTransaction.setMemo(mMemo);
+                otherScheduledTransaction.setContact(mContact);
             }
-            otherScheduledTransaction.setCategoryId(null);
-            otherScheduledTransaction.setProjectId(mProject != null ? mProject.getId() : null);
-            otherScheduledTransaction.setConfirmed(mConfirmed);
-            otherScheduledTransaction.setMemo(mMemo);
-            otherScheduledTransaction.setContact(mContact);
         }
         //Saving transaction
         if (scheduledTransaction.getId() > 0) {

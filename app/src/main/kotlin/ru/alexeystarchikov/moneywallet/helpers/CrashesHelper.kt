@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
+import retrofit2.HttpException
 import java.util.*
 
 object CrashesHelper {
@@ -42,8 +43,11 @@ object CrashesHelper {
 
     @JvmStatic
     fun logError(throwable: Throwable?, source: String) {
-        val properties: MutableMap<String, String> = HashMap()
-        properties["Source"] = source
-        Crashes.trackError(throwable, properties, null)
+        if (throwable is HttpException) {
+            logError(throwable.response()!!.raw(), source)
+        } else {
+            val properties: MutableMap<String, String> = hashMapOf("Source" to source)
+            Crashes.trackError(throwable, properties, null)
+        }
     }
 }

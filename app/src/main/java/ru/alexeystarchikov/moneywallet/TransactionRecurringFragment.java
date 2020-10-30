@@ -30,7 +30,7 @@ import butterknife.Unbinder;
 import io.apptik.widget.multiselectspinner.MultiSelectSpinner;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import ru.alexeystarchikov.moneywallet.models.ScheduleType;
-import ru.alexeystarchikov.moneywallet.RxExtentions.RxTextView;
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView;
 
 
 public class TransactionRecurringFragment extends TransactionFragmentBase {

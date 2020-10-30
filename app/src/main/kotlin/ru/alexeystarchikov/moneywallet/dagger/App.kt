@@ -1,0 +1,215 @@
+package ru.alexeystarchikov.moneywallet.dagger
+
+import android.app.Activity
+import android.app.Application
+import android.app.Application.ActivityLifecycleCallbacks
+import android.content.DialogInterface
+import android.os.Bundle
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.FragmentActivity
+import androidx.preference.PreferenceManager
+import com.microsoft.appcenter.AppCenter
+import com.microsoft.appcenter.analytics.Analytics
+import com.microsoft.appcenter.crashes.AbstractCrashesListener
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.model.ErrorReport
+import io.reactivex.rxjava3.plugins.RxJavaPlugins
+import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
+import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
+import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment
+import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.askPin
+import ru.alexeystarchikov.moneywallet.Encryption.decrypt
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.SharedDataService
+import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import java.lang.ref.WeakReference
+
+class App : Application(), ActivityLifecycleCallbacks {
+    lateinit var appComponent: AppComponent
+
+    private var mActivity: WeakReference<Activity?>? = null
+    private var mTransactionsWatcherService: TransactionsWatcherService? = null
+    private var sharedDataService: SharedDataService? = null
+    private var restart = false
+    private var activitiesRunning = 0
+
+    override fun onCreate() {
+        super.onCreate()
+
+        // AppCenter
+        Crashes.setListener(crashesListener)
+        AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics::class.java, Crashes::class.java)
+        // Configuring crashes and analytics
+        PreferencesHelper.configureAnalytics(this)
+        appComponent = DaggerAppComponent.builder()
+            .appModule(AppModule(this))
+            .databaseModule(DatabaseModule())
+            .internalInfrastructureModule(InternalInfrastructureModule())
+            .build()
+        registerActivityLifecycleCallbacks(this)
+        RxJavaPlugins.setErrorHandler { exception: Throwable? -> logError(exception, "setErrorHandler") }
+    }
+
+    override fun onTerminate() {
+        sharedDataService?.destroy()
+        mTransactionsWatcherService?.destroy()
+        unregisterActivityLifecycleCallbacks(this)
+        super.onTerminate()
+    }
+
+    val activity: Activity?
+        get() = mActivity?.get()
+
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+        restart =mActivity?.get() == null
+        mActivity = WeakReference(activity)
+    }
+
+    override fun onActivityStarted(activity: Activity) {
+        if (activitiesRunning == 0) {
+            // app went from background
+            val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
+            if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
+                val pin = decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
+                if (isEmpty(pin)) {
+                    preferences.edit()
+                        .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+                        .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                        .apply()
+                } else if (activity is FragmentActivity) {
+                    val fragmentManager = activity.supportFragmentManager
+                    val fragments = fragmentManager.fragments
+                    val appPreferences = getSharedPreferences("APP_OBJECT_PREFS", MODE_PRIVATE)
+                    val prevOrientation = appPreferences.getInt("ORIENTATION", resources.configuration.orientation)
+                    var hasPinDialog = false
+                    for (fragment in fragments) {
+                        hasPinDialog = hasPinDialog || fragment is PINDialogFragment
+                    }
+                    val orientationChanged = resources.configuration.orientation != prevOrientation
+                    appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation).apply()
+                    if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true) && !orientationChanged) {
+                        askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
+                            .subscribe()
+                    }
+                }
+            }
+        }
+        ++activitiesRunning
+        if (mTransactionsWatcherService == null) {
+            mTransactionsWatcherService = TransactionsWatcherService(this)
+        }
+        if (sharedDataService == null) {
+            sharedDataService = SharedDataService(this)
+        } else if (restart) {
+            sharedDataService?.restart()
+        }
+        restart = false
+    }
+
+    override fun onActivityResumed(activity: Activity) {
+        mActivity = WeakReference(activity)
+    }
+
+    override fun onActivityPaused(activity: Activity) {}
+    override fun onActivityStopped(activity: Activity) {
+        --activitiesRunning
+        //        if (activitiesRunning == 0) {
+//            // app went to background
+//        }
+        if (mActivity?.get() === activity) {
+            mActivity?.clear()
+        }
+    }
+
+    override fun onActivitySaveInstanceState(activity: Activity, bundle: Bundle) {}
+    override fun onActivityDestroyed(activity: Activity) {
+        if (activity.isTaskRoot) {
+            mActivity?.clear()
+        }
+    }
+
+    //            @Override
+    //            public Iterable<ErrorAttachmentLog> getErrorAttachments(ErrorReport report) {
+    //
+    ////                /* Attach some text. */
+    //                ErrorAttachmentLog textLog = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", "text.txt");
+    ////
+    ////                /* Attach app icon to test binary. */
+    //                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+    //                ByteArrayOutputStream stream = new ByteArrayOutputStream();
+    //                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
+    //                byte[] bitMapData = stream.toByteArray();
+    //                ErrorAttachmentLog binaryLog = ErrorAttachmentLog.attachmentWithBinary(bitMapData, "icon.jpeg", "image/jpeg");
+    //
+    //                /* Return attachments as list. */
+    //                return Arrays.asList(textLog, binaryLog);
+    //            }
+
+    private val crashesListener: AbstractCrashesListener
+        get() = object : AbstractCrashesListener() {
+            override fun shouldAwaitUserConfirmation(): Boolean {
+                if (activity == null) return true
+                val builder = AlertDialog.Builder(activity!!)
+                builder
+                    .setTitle(R.string.crash_confirmation_dialog_title)
+                    .setMessage(R.string.crash_confirmation_dialog_message)
+                    .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
+                        PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
+                        Crashes.notifyUserConfirmation(Crashes.SEND)
+                    }
+                    .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
+                        PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
+                        Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
+                    }
+                    .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
+                        PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", true).apply()
+                        Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                    }
+                builder.create().show()
+                return true
+            }
+
+            //            @Override
+            //            public Iterable<ErrorAttachmentLog> getErrorAttachments(ErrorReport report) {
+            //
+            ////                /* Attach some text. */
+            //                ErrorAttachmentLog textLog = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", "text.txt");
+            ////
+            ////                /* Attach app icon to test binary. */
+            //                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+            //                ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            //                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
+            //                byte[] bitMapData = stream.toByteArray();
+            //                ErrorAttachmentLog binaryLog = ErrorAttachmentLog.attachmentWithBinary(bitMapData, "icon.jpeg", "image/jpeg");
+            //
+            //                /* Return attachments as list. */
+            //                return Arrays.asList(textLog, binaryLog);
+            //            }
+            override fun onBeforeSending(report: ErrorReport) {
+                if (activity != null) {
+                    Toast.makeText(activity, R.string.crash_before_sending, Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onSendingFailed(report: ErrorReport, e: Exception) {
+                if (activity != null) {
+                    Toast.makeText(activity, R.string.crash_sent_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onSendingSucceeded(report: ErrorReport) {
+                if (activity != null) {
+                    val message = String.format("%s\r\nCrash ID: %s\r\n%s", getString(R.string.crash_sent_succeeded), report.id, report.stackTrace)
+                    Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+}

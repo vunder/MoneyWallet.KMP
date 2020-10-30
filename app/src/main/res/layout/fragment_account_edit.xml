@@ -48,7 +48,7 @@
                 android:layout_height="10dp" />
 
             <TextView
-                android:id="@+id/account_edit_type_title"
+                android:id="@+id/type_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/account_edit_type"
@@ -58,25 +58,25 @@
                 />
 
             <Spinner
-                android:id="@+id/account_edit_type"
+                android:id="@+id/type"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_type_title"/>
+                app:layout_constraintTop_toBottomOf="@id/type_title"/>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/account_edit_name_layout"
+                android:id="@+id/name_layout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 app:errorEnabled="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_type">
+                app:layout_constraintTop_toBottomOf="@id/type">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/account_edit_name"
+                    android:id="@+id/name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/account_edit_name"
@@ -92,10 +92,10 @@
                 android:text="@string/account_edit_currency"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_name_layout"/>
+                app:layout_constraintTop_toBottomOf="@id/name_layout"/>
 
             <Spinner
-                android:id="@+id/account_edit_currency"
+                android:id="@+id/currency"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -103,71 +103,71 @@
                 app:layout_constraintTop_toBottomOf="@id/textView"/>
 
             <TextView
-                android:id="@+id/account_edit_initial_balance_title"
+                android:id="@+id/initial_balance_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/account_edit_initial_balance"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_currency"/>
+                app:layout_constraintTop_toBottomOf="@id/currency"/>
 
             <Button
-                android:id="@+id/account_edit_initial_balance"
+                android:id="@+id/initial_balance"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 tools:text="$152.43"
                 android:textAlignment="textStart"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_initial_balance_title"/>
+                app:layout_constraintTop_toBottomOf="@id/initial_balance_title"/>
 
             <TextView
-                android:id="@+id/account_edit_status_title"
+                android:id="@+id/status_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/account_edit_state"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_initial_balance"/>
+                app:layout_constraintTop_toBottomOf="@id/initial_balance"/>
 
             <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/account_edit_status"
+                android:id="@+id/status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_status_title"/>
+                app:layout_constraintTop_toBottomOf="@id/status_title"/>
 
             <TextView
-                android:id="@+id/account_edit_status_value"
+                android:id="@+id/status_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/account_edit_state_open"
                 android:textColor="?android:attr/textColorPrimary"
-                app:layout_constraintBottom_toBottomOf="@id/account_edit_status"
-                app:layout_constraintStart_toEndOf="@id/account_edit_status"
-                app:layout_constraintTop_toTopOf="@id/account_edit_status"/>
+                app:layout_constraintBottom_toBottomOf="@id/status"
+                app:layout_constraintStart_toEndOf="@id/status"
+                app:layout_constraintTop_toTopOf="@id/status"/>
 
             <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/account_edit_consider"
+                android:id="@+id/consider"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/account_edit_status"/>
+                app:layout_constraintTop_toBottomOf="@id/status"/>
 
             <TextView
-                android:id="@+id/account_edit_consider_value"
+                android:id="@+id/consider_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/account_edit_consider"
                 android:textColor="?android:attr/textColorPrimary"
-                app:layout_constraintBottom_toBottomOf="@id/account_edit_consider"
-                app:layout_constraintStart_toEndOf="@id/account_edit_consider"
-                app:layout_constraintTop_toTopOf="@id/account_edit_consider"/>
+                app:layout_constraintBottom_toBottomOf="@id/consider"
+                app:layout_constraintStart_toEndOf="@id/consider"
+                app:layout_constraintTop_toTopOf="@id/consider"/>
 
             <LinearLayout
                 android:id="@+id/account_additional"
@@ -175,12 +175,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:layout_constraintTop_toBottomOf="@+id/account_edit_consider"
+                app:layout_constraintTop_toBottomOf="@+id/consider"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/account_edit_description_layout"
+                android:id="@+id/description_layout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -189,7 +189,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/account_additional">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/account_edit_description"
+                    android:id="@+id/description"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/account_edit_description"
@@ -201,7 +201,7 @@
     </ScrollView>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/account_edit_save"
+        android:id="@+id/save"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"

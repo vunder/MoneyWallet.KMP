@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import ru.alexeystarchikov.moneywallet.Dagger.App
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment
 import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding

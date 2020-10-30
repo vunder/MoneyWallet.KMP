@@ -37,7 +37,7 @@ import butterknife.OnClick;
 import butterknife.OnTouch;
 import butterknife.Unbinder;
 import ru.alexeystarchikov.moneywallet.BuildConfig;
-import ru.alexeystarchikov.moneywallet.Dagger.App;
+import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.DataExport.CsvDataExporter;
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment;
