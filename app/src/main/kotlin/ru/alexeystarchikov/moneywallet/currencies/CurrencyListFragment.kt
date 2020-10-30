@@ -267,8 +267,10 @@ class CurrencyListFragment : Fragment() {
                                     val c = Calendar.getInstance().apply { timeInMillis = it.updateTime }
                                     val rate = CurrencyRate(c.time, it.rate, currency)
                                     mDatabase.currencyDao.add(rate)
-                                    mAdapter!!.notifyItemChanged(position)
-                                    PreferencesHelper.resetReview(this@CurrencyListFragment)
+                                    withContext(Dispatchers.Main) {
+                                        mAdapter!!.notifyItemChanged(position)
+                                        PreferencesHelper.resetReview(this@CurrencyListFragment)
+                                    }
                                 } else {
                                     withContext(Dispatchers.Main) {
                                         Toast.makeText(context, "Rate for ${currency.isoCode} not found", Toast.LENGTH_LONG).show()
