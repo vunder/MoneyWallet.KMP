@@ -62,11 +62,11 @@ class TransferHolder internal constructor(private val binding: ListItemTransacti
             binding.transferAccountNameOrBalance.visibility = View.GONE
         }
         if (accounts[transaction.accountId].type == AccountType.Loan) {
-            if (transaction.amount > BigDecimal.ZERO) {
-                binding.transferSource.text = itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
-            } else {
-                binding.transferSource.text = itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
-            }
+            binding.transferSource.text =
+                    if (transaction.amount > BigDecimal.ZERO)
+                        itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
+                    else
+                        itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
             if (otherTransaction != null) {
                 binding.transferDest.text = String.format(
                         "[%s]",
@@ -76,11 +76,11 @@ class TransferHolder internal constructor(private val binding: ListItemTransacti
         } else if (otherTransaction != null) {
             if (db.transactionDao.getTransactionAccountType(otherTransaction.accountId)
                     == AccountType.Loan) {
-                if (transaction.amount > BigDecimal.ZERO) {
-                    binding.transferSource.text = itemView.context.getString(R.string.transfer_from_account_to_debt_positive)
-                } else {
-                    binding.transferSource.text = itemView.context.getString(R.string.transfer_from_account_to_debt_negative)
-                }
+                binding.transferSource.text =
+                        if (transaction.amount > BigDecimal.ZERO)
+                            itemView.context.getString(R.string.transfer_from_account_to_debt_positive)
+                        else
+                            itemView.context.getString(R.string.transfer_from_account_to_debt_negative)
                 binding.transferDest.text = String.format(
                         "[%s]",
                         accounts[otherTransaction.accountId].name
