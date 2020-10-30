@@ -4,6 +4,8 @@ import com.google.gson.*
 import com.jakewharton.retrofit2.adapter.kotlin.coroutines.CoroutineCallAdapterFactory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
@@ -14,24 +16,29 @@ import java.lang.reflect.Type
 import java.util.*
 
 class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
+    internal data class ApiResult(
+        val code: String = "",
+        val mainCode: String = "",
+        val rate: Double = 0.0
+    )
+
     private interface CurrencyService {
         @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
-        fun getCurrencyRateAsync(@Query("q") codes: String?): Deferred<CurrencyRateInfo?>
+        fun getCurrencyRateAsync(@Query("q") codes: String?): Deferred<ApiResult?>
     }
 
-    private class CurrencyRateInfoDeserializer : JsonDeserializer<CurrencyRateInfo?> {
+    private class ApiResultDeserializer : JsonDeserializer<ApiResult?> {
         @Throws(JsonParseException::class)
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): CurrencyRateInfo? {
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): ApiResult? {
             val jsonObject = json.asJsonObject.getAsJsonObject("results")
             if (jsonObject.entrySet().isNullOrEmpty())
-                return null
+                return ApiResult()
 
             val rateJsonObject = jsonObject.entrySet().iterator().next().value.asJsonObject
-            return CurrencyRateInfo(
+            return ApiResult(
                 code = rateJsonObject["fr"].asString,
                 mainCode = rateJsonObject["to"].asString,
-                rate = rateJsonObject["rate"].asDouble,
-                updateTime = Calendar.getInstance(Locale.getDefault()).time.time
+                rate = rateJsonObject["val"].asDouble
             )
         }
     }
@@ -39,14 +46,26 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
     private var service: CurrencyService
 
     override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
-        service.getCurrencyRateAsync("${key}_${mainCurrencyCode}")
+        GlobalScope.async {
+            val apiResult = service.getCurrencyRateAsync("${key}_${mainCurrencyCode}").await()
+
+            if (apiResult == null || apiResult.code.isEmpty())
+                return@async null
+
+            return@async CurrencyRateInfo(
+                code = apiResult.code,
+                mainCode = apiResult.mainCode,
+                rate = 1 / apiResult.rate,
+                updateTime = Calendar.getInstance(Locale.getDefault()).time.time
+            )
+        }
 
     override fun setAsync(key: String, value: CurrencyRateInfo, expirationDate: Date?): Deferred<Unit> =
         CompletableDeferred()
 
     init {
         val gson = GsonBuilder()
-            .registerTypeAdapter(CurrencyRateInfo::class.java, CurrencyRateInfoDeserializer())
+            .registerTypeAdapter(ApiResult::class.java, ApiResultDeserializer())
             .create()
         val retrofit = Retrofit.Builder()
             .baseUrl(API_BASE_URL)
