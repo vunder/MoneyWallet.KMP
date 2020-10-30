@@ -109,6 +109,9 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             currencyInfoRepository.getCurrencyRate(mViewModel!!.sourceCode().value!!, mViewModel!!.destCode().value!!)
                 .catch {
                     CrashesHelper.logError(it, "CurrencyTransferDialogFragment.refreshRate")
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Error while getting rate for ${mViewModel!!.sourceCode().value}", Toast.LENGTH_LONG).show()
+                    }
                 }
                 .collect {
                     if (it != null)
