@@ -109,10 +109,11 @@ class CurrencyListFragment : Fragment() {
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(
                         { rateInfo: CurrencyRateInfo? ->
+                            Log.d("CURRENCY", "rateInfo ${rateInfo!!.code}")
                             for (currency in list) {
                                 if (currency.isoCode == rateInfo!!.code) {
                                     val calendar = Calendar.getInstance().apply { timeInMillis = rateInfo.updateTime }
-                                    Log.d("CURRENCY", calendar.time.toString())
+                                    Log.d("CURRENCY", "${rateInfo!!.code} ${calendar.time.toString()}")
 //                                    mDatabase.currencyRateDao.add(CurrencyRate(
 //                                        calendar.time,
 //                                        rateInfo.rate,

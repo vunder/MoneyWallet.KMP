@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.data.repository
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.services.*
 import ru.alexeystarchikov.moneywallet.services.currency.*
@@ -12,19 +13,16 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
             .compose(ExchangeCurrencyListService().reuseInflight(), expirationDays(7))
     }
     private var mainCode: String = ""
-    private lateinit var _rateCache: Cache<String, CurrencyRateInfo>
-    private val rateCache: Cache<String, CurrencyRateInfo>
-        get() {
-            if (!::_rateCache.isInitialized)
-                _rateCache = createRateCache(mainCode)
-            return _rateCache
-        }
+    private val locker = Any()
+    private lateinit var rateCache: Cache<String, CurrencyRateInfo>
 
     private fun setMainCurrency(code: String) {
-        if (mainCode != code) {
-            mainCode = code
-            if (::_rateCache.isInitialized)
-                _rateCache = createRateCache(mainCode)
+        synchronized(locker) {
+            if (mainCode != code) {
+                mainCode = code
+                if (::rateCache.isInitialized)
+                    rateCache = createRateCache(mainCode)
+            }
         }
     }
 
@@ -37,6 +35,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     }
 
     override fun getCurrencyRate(code: String, mainCode: String): Flow<CurrencyRateInfo?> {
+        Log.d("CURRENCY", "getCurrencyRate ${this.hashCode()}")
         check(code.isNotBlank())
         check(mainCode.isNotBlank())
         setMainCurrency(mainCode)
