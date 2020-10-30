@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -22,12 +21,11 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
-import ru.alexeystarchikov.moneywallet.services.CurrencyListService
-import ru.alexeystarchikov.moneywallet.services.CurrencyListService.CurrencyModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.util.*
 import javax.inject.Inject
@@ -87,7 +85,7 @@ class CurrencyFragment : Fragment() {
         binding.currencyName.setText(mCurrency!!.name)
         binding.currencyName.setOnItemClickListener { parent: AdapterView<*>, _: View?, position: Int, _: Long ->
             val itemObject = parent.getItemAtPosition(position)
-            if (itemObject is CurrencyModel) {
+            if (itemObject is CurrencyInfo) {
                 binding.currencyName.setText(itemObject.name)
                 binding.currencyIsoCode.setText(itemObject.code)
                 binding.currencySuffix.setText(itemObject.suffix)
@@ -96,13 +94,21 @@ class CurrencyFragment : Fragment() {
         binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
         binding.currencyIsoCode.setText(mCurrency!!.isoCode)
         binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
-        compositeDisposable.add(
-            CurrencyListService().currenciesList().observeOn(AndroidSchedulers.mainThread()).subscribe({ list: List<CurrencyModel> ->
-                binding.currencyName.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_name, list) { c: CurrencyModel -> c.name!! })
-                binding.currencyIsoCode.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_iso_code, list) { c: CurrencyModel -> c.code!! })
-            }
-            ) { Toast.makeText(context, "Error while getting list of currencies", Toast.LENGTH_LONG).show() }
-        )
+        GlobalScope.launch {
+            currencyInfoRepository.getCurrencyList()
+                .catch {
+                    CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Error while getting list of currencies", Toast.LENGTH_LONG).show()
+                    }
+                }
+                .collect {
+                    withContext(Dispatchers.Main) {
+                        binding.currencyName.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_name, it) { c: CurrencyInfo -> c.name })
+                        binding.currencyIsoCode.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_iso_code, it) { c: CurrencyInfo -> c.code })
+                    }
+                }
+        }
         binding.currencySuffix.setText(mCurrency!!.suffix)
         binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
         binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix

@@ -13,15 +13,16 @@ import android.widget.Filter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.services.CurrencyListService.CurrencyModel
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import java.util.*
+import kotlin.math.min
 
 class CurrencyAdapter internal constructor(context: Context, private val mResourceId: Int,
-                                           private var mItems: List<CurrencyModel>,
-                                           private val mToStringOperation: ((currency: CurrencyModel) -> String)) : ArrayAdapter<CurrencyModel?>(context, mResourceId, mItems) {
+                                           private var mItems: List<CurrencyInfo>,
+                                           private val mToStringOperation: ((currency: CurrencyInfo) -> String)) : ArrayAdapter<CurrencyInfo?>(context, mResourceId, mItems) {
 
-    private val mTempItems: List<CurrencyModel> = ArrayList(mItems)
-    private val mSuggestions: MutableList<CurrencyModel> = ArrayList()
+    private val mTempItems: List<CurrencyInfo> = ArrayList(mItems)
+    private val mSuggestions: MutableList<CurrencyInfo> = ArrayList()
     private var mTemplate = ""
     private val mColorSpan: Int = ContextCompat.getColor(context, R.color.colorAccent)
 
@@ -47,7 +48,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
         return view!!
     }
 
-    override fun getItem(position: Int): CurrencyModel? {
+    override fun getItem(position: Int): CurrencyInfo? {
         return mItems[position]
     }
 
@@ -65,7 +66,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
 
     private val mFilter: Filter = object : Filter() {
         override fun convertResultToString(resultValue: Any): CharSequence {
-            return mToStringOperation.invoke(resultValue as CurrencyModel)
+            return mToStringOperation.invoke(resultValue as CurrencyInfo)
         }
 
         override fun performFiltering(constraint: CharSequence): FilterResults {
@@ -74,7 +75,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
                 val pattern = constraint.toString().toLowerCase(Locale.getDefault())
                 mSuggestions.clear()
                 for (currency in mTempItems) {
-                    if (currency.name!!.toLowerCase(Locale.getDefault()).contains(pattern) || currency.code!!.toLowerCase(Locale.getDefault()).contains(pattern)) {
+                    if (currency.name.toLowerCase(Locale.getDefault()).contains(pattern) || currency.code.toLowerCase(Locale.getDefault()).contains(pattern)) {
                         mSuggestions.add(currency)
                     }
                 }
@@ -90,7 +91,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
         override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
             val tempValues = results?.values as? ArrayList<*>
             if ((results?.count ?: 0) > 0) {
-                mItems = tempValues?.map { it as CurrencyModel } ?: emptyList()
+                mItems = tempValues?.map { it as CurrencyInfo } ?: emptyList()
                 notifyDataSetChanged()
             } else {
                 clear()
@@ -108,7 +109,7 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
             do {
                 start = normalizedText.indexOf(normalizedTemplate, fromIndex)
                 if (start >= 0) {
-                    span.setSpan(ForegroundColorSpan(color), start, Math.min(start + normalizedTemplate.length, normalizedText.length), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    span.setSpan(ForegroundColorSpan(color), start, min(start + normalizedTemplate.length, normalizedText.length), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     fromIndex = start + normalizedTemplate.length + 1
                 }
             } while (start >= 0 && fromIndex > 0 && fromIndex < normalizedText.length)
