@@ -52,6 +52,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType;
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountType;
@@ -79,6 +80,10 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
 
     @Inject
     MoneyWalletDatabase mDatabase;
+
+    @Inject
+    SelectMobileServiceType selectMobileServiceType;
+
     private RecyclerView mRecyclerView;
     private AccountAdapter mAdapter;
     private AccountsGroupsAdapter mGroupsAdapter;
@@ -101,7 +106,8 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false);
             observer = new ScannerHelper.ScanQRCodeLifecycleObserver(
                     activity.getActivityResultRegistry(),
-                    result -> ScannerHelper.processScanResult(activity, result.getResultCode(), result.getData())
+                    result -> ScannerHelper.processScanResult(activity, result.getResultCode(), result.getData()),
+                    selectMobileServiceType
             );
             getLifecycle().addObserver(observer);
         }
