@@ -15,6 +15,8 @@ import androidx.lifecycle.LifecycleOwner
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -125,7 +127,8 @@ object ScannerHelper {
 
     class ScanQRCodeLifecycleObserver(
             private val registry: ActivityResultRegistry,
-            private val scanCodeCallback: ActivityResultCallback<ActivityResult>
+            private val scanCodeCallback: ActivityResultCallback<ActivityResult>,
+            private val selectMobileService: SelectMobileServiceType
     ) : DefaultLifecycleObserver {
         private lateinit var scanLauncher: ActivityResultLauncher<Intent>
 
@@ -140,9 +143,17 @@ object ScannerHelper {
             try {
                 scanLauncher.launch(intent)
             } catch (e: Exception) {
-                val marketUri = Uri.parse("market://details?id=com.google.zxing.client.android")
-                val marketIntent = Intent(Intent.ACTION_VIEW, marketUri)
-                scanLauncher.launch(marketIntent)
+                selectMobileService(SelectMobileServiceType.Case.Store)
+                        .toSingle()
+                        .subscribe(
+                                {
+                                    val prefix = if (it == MobileServiceType.Google) "market" else "appmarket"
+                                    val marketUri = Uri.parse("$prefix://details?id=com.google.zxing.client.android")
+                                    //appmarket://details?id=
+                                    val marketIntent = Intent(Intent.ACTION_VIEW, marketUri)
+                                    scanLauncher.launch(marketIntent)
+                                },
+                                {})
             }
         }
     }
