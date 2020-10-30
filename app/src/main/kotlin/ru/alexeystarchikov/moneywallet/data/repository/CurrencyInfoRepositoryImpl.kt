@@ -19,8 +19,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
         synchronized(locker) {
             if (mainCode != code) {
                 mainCode = code
-                if (::rateCache.isInitialized)
-                    rateCache = createRateCache(mainCode)
+                rateCache = createRateCache(mainCode)
             }
         }
     }
