@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
 import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
@@ -25,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.TransactionListActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -43,6 +43,9 @@ import javax.inject.Inject
 class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     private var mCurrency: Currency? = null
     private var mDayIncome = BigDecimal.ZERO
@@ -69,7 +72,8 @@ class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
         (requireActivity().application as App).appComponent.inject(this)
         observer = ScanQRCodeLifecycleObserver(
                 requireActivity().activityResultRegistry,
-                ActivityResultCallback { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) }
+                { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) },
+                selectMobileServiceType
         )
         lifecycle.addObserver(observer!!)
         updateValues()

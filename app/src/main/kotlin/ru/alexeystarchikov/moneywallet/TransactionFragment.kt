@@ -96,9 +96,10 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
             }
         }
-        scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(requireActivity().activityResultRegistry) { result ->
-            processQRCodeScanResult(result.resultCode, result.data)
-        }
+        scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
+                requireActivity().activityResultRegistry,
+                { result -> processQRCodeScanResult(result.resultCode, result.data) },
+                selectMobileServiceType)
         lifecycle.addObserver(scanObserver)
     }
 

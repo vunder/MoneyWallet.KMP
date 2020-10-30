@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduleExecuteIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -46,6 +47,9 @@ class ScheduledTransactionListFragment : Fragment() {
     @Inject
     lateinit var eventBus: EventBus
 
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
+
     private var binding: FragmentScheduledTransactionsBinding? = null
     private var mAdapter: ScheduledTransactionAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
@@ -55,8 +59,9 @@ class ScheduledTransactionListFragment : Fragment() {
 
         (activity?.application as App).appComponent.inject(this)
         observer = ScanQRCodeLifecycleObserver(
-                requireActivity().activityResultRegistry
-        ) { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) }
+                requireActivity().activityResultRegistry,
+                { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) },
+                selectMobileServiceType)
         lifecycle.addObserver(observer!!)
     }
 
