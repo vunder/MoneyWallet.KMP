@@ -68,7 +68,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
             spendData.postValue(currency.amountToText(budget.balance!!.abs()))
             leftData.postValue(currency.amountToText(amount.abs()))
             progressData.postValue(
-                    if (budget.limit != BigDecimal.ZERO) budget.balance!!
+                    if (budget.limit.compareTo(BigDecimal.ZERO) != 0) budget.balance!!
                             .divide(budget.limit, MathContext.DECIMAL128)
                             .multiply(BigDecimal.valueOf(100))
                             .abs()
@@ -322,7 +322,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
             total = total.add(diffValue)
             periods.add(pi)
         }
-        if (total != BigDecimal.ZERO) {
+        if (total.compareTo(BigDecimal.ZERO) != 0) {
             val pi = PeriodInfo()
             pi.Period = getApplication<Application>().getString(R.string.total)
             if (total > BigDecimal.ZERO) {
@@ -331,7 +331,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
                 pi.AmountDiff = currency!!.amountToText(total)
             }
             periods.add(pi)
-            if (budget!!.limit != BigDecimal.ZERO) {
+            if (budget!!.limit.compareTo(BigDecimal.ZERO) != 0) {
                 var amount = if (budget!!.limit < BigDecimal.ZERO) budget!!.limit.subtract(budget!!.balance) else budget!!.limit.add(budget!!.balance)
                 amount = amount.subtract(total)
                 val amountText = if (budget!!.limit < BigDecimal.ZERO) {
