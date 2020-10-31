@@ -30,6 +30,8 @@ import javax.inject.Inject
 
 class CurrencyTransferDialogFragment : DialogFragment() {
     private var mListener: ((BigDecimal?) -> Unit)? = null
+    private val job = Job()
+    private val scope = GlobalScope + job
 
     private fun setOnCurrencyTransferDialogListener(listener: (amount: BigDecimal?) -> Unit) {
         mListener = listener
@@ -104,8 +106,13 @@ class CurrencyTransferDialogFragment : DialogFragment() {
         mViewModel!!.destCode().observe(requireActivity()) { x: String? -> binding!!.destCurrencyMany.text = x }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        scope.cancel()
+    }
+
     private fun refreshRate() {
-        GlobalScope.launch {
+        scope.launch {
             currencyInfoRepository.getCurrencyRate(mViewModel!!.sourceCode().value!!, mViewModel!!.destCode().value!!)
                 .catch {
                     CrashesHelper.logError(it, "CurrencyTransferDialogFragment.refreshRate")

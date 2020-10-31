@@ -11,12 +11,9 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -45,6 +42,8 @@ class CurrencyFragment : Fragment() {
     private val compositeDisposable = CompositeDisposable()
     private var rateChanged = false
     private lateinit var binding: FragmentCurrencyBinding
+    private val job = Job()
+    private val scope = GlobalScope + job
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,7 +72,7 @@ class CurrencyFragment : Fragment() {
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked -> suffixOrPrefixChanged(isChecked) }
         binding.currencyDigits.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) =
-                digitsChanged(position)
+                    digitsChanged(position)
 
             override fun onNothingSelected(parent: AdapterView<*>?) {
             }
@@ -94,27 +93,27 @@ class CurrencyFragment : Fragment() {
         binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
         binding.currencyIsoCode.setText(mCurrency!!.isoCode)
         binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
-        GlobalScope.launch {
+        scope.launch {
             currencyInfoRepository.getCurrencyList()
-                .catch {
-                    CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Error while getting list of currencies", Toast.LENGTH_LONG).show()
+                    .catch {
+                        CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, "Error while getting list of currencies", Toast.LENGTH_LONG).show()
+                        }
                     }
-                }
-                .collect {
-                    withContext(Dispatchers.Main) {
-                        binding.currencyName.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_name, it) { c: CurrencyInfo -> c.name })
-                        binding.currencyIsoCode.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_iso_code, it) { c: CurrencyInfo -> c.code })
+                    .collect {
+                        withContext(Dispatchers.Main) {
+                            binding.currencyName.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_name, it) { c: CurrencyInfo -> c.name })
+                            binding.currencyIsoCode.setAdapter(CurrencyAdapter(requireActivity(), R.layout.list_item_currency_adapter_iso_code, it) { c: CurrencyInfo -> c.code })
+                        }
                     }
-                }
         }
         binding.currencySuffix.setText(mCurrency!!.suffix)
         binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
         binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix
         if (context != null) {
             val adapter = ArrayAdapter.createFromResource(requireContext(),
-                R.array.currency_digits_values, android.R.layout.simple_spinner_item)
+                    R.array.currency_digits_values, android.R.layout.simple_spinner_item)
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             binding.currencyDigits.adapter = adapter
             binding.currencyDigits.setSelection(max(0, mCurrency!!.digits - 1))
@@ -131,8 +130,9 @@ class CurrencyFragment : Fragment() {
     }
 
     override fun onDestroy() {
-        compositeDisposable.dispose()
         super.onDestroy()
+        compositeDisposable.dispose()
+        scope.cancel()
     }
 
     private fun rateTouch(v: View, motionEvent: MotionEvent): Boolean {
@@ -144,24 +144,24 @@ class CurrencyFragment : Fragment() {
         return if (!mCurrency?.isoCode.isNullOrBlank() && !mCurrency!!.isMain && drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
             if (motionEvent.x >= binding.currencyExchangeRate.width - drawables[DRAWABLE_RIGHT].bounds.width()) {
                 val main = mDatabase.currencyDao.mainCurrency
-                GlobalScope.launch {
+                scope.launch {
                     currencyInfoRepository.getCurrencyRate(mCurrency!!.isoCode, main!!.isoCode)
-                        .catch {
-                            CrashesHelper.logError(it, "CurrencyFragment.rateTouch")
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                        .collect {
-                            val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
-                            withContext(Dispatchers.Main) {
-                                if (it != null) {
-                                    binding.currencyExchangeRate.setText(((it.rate * multiplier).roundToInt() / multiplier).toString())
-                                } else {
-                                    Toast.makeText(context, "Rate for ${mCurrency!!.isoCode} not found", Toast.LENGTH_LONG).show()
+                            .catch {
+                                CrashesHelper.logError(it, "CurrencyFragment.rateTouch")
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(context, "Error while getting currency rate", Toast.LENGTH_LONG).show()
                                 }
                             }
-                        }
+                            .collect {
+                                val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
+                                withContext(Dispatchers.Main) {
+                                    if (it != null) {
+                                        binding.currencyExchangeRate.setText(((it.rate * multiplier).roundToInt() / multiplier).toString())
+                                    } else {
+                                        Toast.makeText(context, "Rate for ${mCurrency!!.isoCode} not found", Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            }
                 }
                 true
             } else {
@@ -216,12 +216,12 @@ class CurrencyFragment : Fragment() {
             //Creating new mCurrency
             mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!).toInt()
             mDatabase.currencyDao.add(
-                CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
+                    CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
             )
         } else {
             if (rateChanged) {
                 mDatabase.currencyDao.add(
-                    CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
+                        CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
                 )
             }
             mDatabase.currencyDao.update(mCurrency!!)
@@ -234,10 +234,10 @@ class CurrencyFragment : Fragment() {
         private const val FIELD_RATE_CHANGED = "RATE_CHANGED"
 
         fun newInstance(currencyId: Int): CurrencyFragment =
-            CurrencyFragment().apply {
-                arguments = Bundle().apply {
-                    putInt(ARG_CURRENCY_ID, currencyId)
+                CurrencyFragment().apply {
+                    arguments = Bundle().apply {
+                        putInt(ARG_CURRENCY_ID, currencyId)
+                    }
                 }
-            }
     }
 }

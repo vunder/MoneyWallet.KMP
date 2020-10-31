@@ -15,12 +15,9 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -47,6 +44,8 @@ class CurrencyListFragment : Fragment() {
 
     private var mAdapter: CurrencyAdapter? = null
     private val mCompositeDisposable = CompositeDisposable()
+    private val job = Job()
+    private val scope = GlobalScope + job
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,8 +66,9 @@ class CurrencyListFragment : Fragment() {
     }
 
     override fun onDestroy() {
-        mCompositeDisposable.dispose()
         super.onDestroy()
+        mCompositeDisposable.dispose()
+        scope.cancel()
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -97,7 +97,7 @@ class CurrencyListFragment : Fragment() {
                         .map(Currency::isoCode)
                         .flatMap { x: String? ->
                             return@flatMap Observable.create<CurrencyRateInfo?> { o ->
-                                GlobalScope.launch {
+                                scope.launch {
                                     currencyInfoRepository.getCurrencyRate(x!!, main!!.isoCode).collect {
                                         o.onNext(it)
                                         o.onComplete()
@@ -255,7 +255,7 @@ class CurrencyListFragment : Fragment() {
 //                    return true
 
                 val main = mDatabase.currencyDao.mainCurrency
-                GlobalScope.launch {
+                scope.launch {
                     currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
                             .catch {
                                 CrashesHelper.logError(it, "CurrencyListFragment.currency_item_menu_refresh_rate")
