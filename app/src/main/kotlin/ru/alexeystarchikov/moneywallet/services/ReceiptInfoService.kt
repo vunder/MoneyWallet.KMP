@@ -145,7 +145,7 @@ class ReceiptInfoService {
                                     val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
                                     if (response.errorBody() != null) {
                                         try {
-                                            attachments.add(ErrorAttachmentLog.attachmentWithText(response.errorBody()!!.string(), "errorBody.txt"))
+                                            attachments.add(ErrorAttachmentLog.attachmentWithText(response.errorBody()!!.toString(), "errorBody.txt"))
                                         } catch (ignored: IOException) {
                                         }
                                     }
@@ -186,7 +186,7 @@ class ReceiptInfoService {
                         val requestJson = buffer.readUtf8()
                         val respCopy = response.newBuilder().build()
                         buffer.clear()
-                        val responseJson = respCopy.body()?.string()
+                        val responseJson = respCopy.body()?.toString()
                         logError(response, "ReceiptInfoService -> Interceptor", ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"), ErrorAttachmentLog.attachmentWithText(responseJson, "response.json"))
                     }
                     response

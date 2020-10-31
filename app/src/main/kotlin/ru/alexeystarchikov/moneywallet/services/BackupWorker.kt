@@ -117,7 +117,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
                 if (sessionResponse.body() != null) {
                     Log.e(TAG, """
      Session create error:
-     ${sessionResponse.body()!!.string()}
+     ${sessionResponse.body()!!.toString()}
      """.trimIndent())
                 }
                 errorNotification(R.string.notifications_backup_error_session_response_error)
