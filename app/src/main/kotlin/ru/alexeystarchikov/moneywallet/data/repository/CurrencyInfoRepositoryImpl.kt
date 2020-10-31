@@ -8,8 +8,8 @@ import ru.alexeystarchikov.moneywallet.services.currency.*
 class CurrencyInfoRepositoryImpl internal constructor(private val context: Context) : CurrencyInfoRepository {
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
-            .compose(StoreCache(context, "CurrencyList").jsonSerializer(), expirationDays(7))
-            .compose(ExchangeCurrencyListService().reuseInflight(), expirationDays(7))
+                .compose(StoreCache(context, "CurrencyList").jsonSerializer(), expirationDays(7))
+                .compose(ExchangeCurrencyListService().reuseInflight(), expirationDays(7))
     }
     private var mainCode: String = ""
     private val locker = Any()
@@ -45,8 +45,8 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     }
 
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
-        MapCache<CurrencyRateInfo>()
-            .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer(), expirationDays(2))
-            .compose(FreeCurrencyRateService(code).reuseInflight(), expirationDays(2))
-            .compose(ExchangeRateService(code).reuseInflight())
+            MapCache<CurrencyRateInfo>()
+                    .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer(), expirationDays(2))
+                    .compose(FreeCurrencyRateService(code).reuseInflight(), expirationDays(2))
+                    .compose(ExchangeRateService(code).reuseInflight())
 }
