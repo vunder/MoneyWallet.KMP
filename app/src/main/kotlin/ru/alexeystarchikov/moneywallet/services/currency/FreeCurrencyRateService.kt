@@ -32,7 +32,7 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
 
     override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
         GlobalScope.async {
-            val apiResult = service.getCurrencyRateAsync(key, mainCurrencyCode).await()
+            val apiResult = service.getCurrencyRateAsync(mainCurrencyCode, key).await()
 
             if (apiResult == null || apiResult.rates.isEmpty())
                 return@async null
@@ -40,7 +40,7 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
             return@async CurrencyRateInfo(
                 code = apiResult.rates.toList().first().first,
                 mainCode = apiResult.base,
-                rate = 1 / apiResult.rates.toList().first().second,
+                rate = apiResult.rates.toList().first().second,
                 updateTime = Calendar.getInstance(Locale.getDefault()).time.time
             )
         }
