@@ -32,6 +32,7 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
 
     override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
         GlobalScope.async {
+            // Changing base and convert currency to avoid additional division: 1/rate
             val apiResult = service.getCurrencyRateAsync(mainCurrencyCode, key).await()
 
             if (apiResult == null || apiResult.rates.isEmpty())
