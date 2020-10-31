@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
@@ -14,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -96,7 +96,8 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
             val currency = currencies[account.currencyId]
             val bytes = account.image
             if (bytes != null) {
-                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+//                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val bmp = decodeSampledBitmapFromResource(bytes, 100, 100)
                 remoteViews.setImageViewBitmap(R.id.account_image, bmp)
             } else {
                 when (account.type) {

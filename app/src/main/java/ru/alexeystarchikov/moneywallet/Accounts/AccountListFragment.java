@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Animatable2;
@@ -53,6 +54,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType;
+import ru.alexeystarchikov.moneywallet.helpers.ImageUtilsKt;
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.AccountType;
@@ -500,8 +502,9 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             mAccount = account;
             mCurrency = currency;
             if (mAccount.hasImage() && mAccount.getImage() != null) {
-                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
-                        mAccount.getImage().length);
+//                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
+//                        mAccount.getImage().length);
+                Bitmap bmp = ImageUtilsKt.decodeSampledBitmapFromResource(mAccount.getImage(), 100, 100);
                 mImageView.setImageBitmap(bmp);
             } else {
                 switch (mAccount.getType()) {

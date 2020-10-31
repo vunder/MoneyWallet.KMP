@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Accounts
 
 import android.annotation.SuppressLint
 import android.content.DialogInterface
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.*
 import android.view.ContextMenu.ContextMenuInfo
@@ -23,19 +22,20 @@ import butterknife.OnClick
 import butterknife.Unbinder
 import com.google.android.material.textfield.TextInputEditText
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import java.math.BigDecimal
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -178,8 +178,9 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 //        var mBalanceTextView: TextView
         open fun bind(account: Account, currency: Currency?) {
             if (account.hasImage() && account.image != null) {
-                val bmp = BitmapFactory.decodeByteArray(account.image, 0,
-                        account.image?.size ?: 0)
+//                val bmp = BitmapFactory.decodeByteArray(account.image, 0,
+//                        account.image?.size ?: 0)
+                val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
                 mImageView.setImageBitmap(bmp)
             } else {
                 when (account.type) {

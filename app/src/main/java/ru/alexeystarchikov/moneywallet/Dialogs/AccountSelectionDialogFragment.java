@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Dialogs;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -35,6 +36,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.helpers.ImageUtilsKt;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
@@ -246,6 +248,7 @@ public class AccountSelectionDialogFragment extends DialogFragment {
             //            if (mAccount.hasImage()) {
 //                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
 //                        mAccount.getImage().length);
+//            Bitmap bmp = ImageUtilsKt.decodeSampledBitmapFromResource(mAccount.getImage(), 100, 100);
 //                mImageView.setImageBitmap(bmp);
 //            } else {
 //                switch (mAccount.getType()) {

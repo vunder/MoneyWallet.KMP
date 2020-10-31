@@ -39,6 +39,7 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.helpers.ImageUtilsKt;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.R;
@@ -162,7 +163,8 @@ public class AccountsBalanceWidgetConfigureActivity extends AppCompatActivity
 
             Account account = list.get(position).Account;
             if (account.getImage() != null) {
-                Bitmap bmp = BitmapFactory.decodeByteArray(list.get(position).Account.getImage(), 0, account.getImage().length);
+//                Bitmap bmp = BitmapFactory.decodeByteArray(list.get(position).Account.getImage(), 0, account.getImage().length);
+                Bitmap bmp = ImageUtilsKt.decodeSampledBitmapFromResource(account.getImage(), 100, 100);
                 viewHolder.icon.setImageBitmap(bmp);
             } else {
                 switch (list.get(position).Account.getType()) {

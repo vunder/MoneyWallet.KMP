@@ -5,7 +5,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.graphics.Point
 import android.os.Bundle
 import android.view.*
@@ -30,7 +29,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment
@@ -38,18 +36,20 @@ import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -177,8 +177,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             binding?.confirmedBalanceLayout?.visibility = View.VISIBLE
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).removeObservers(viewLifecycleOwner)
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).observe(
-                viewLifecycleOwner,
-                { confirmedBalance: BigDecimal? -> binding?.accountConfirmedBalance?.text = mCurrency!!.amountToText(confirmedBalance) }
+                    viewLifecycleOwner,
+                    { confirmedBalance: BigDecimal? -> binding?.accountConfirmedBalance?.text = mCurrency!!.amountToText(confirmedBalance) }
             )
         } else {
             binding?.confirmedBalanceLayout?.visibility = View.GONE
@@ -196,8 +196,9 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
                 val imageView = view.findViewById<ImageView>(R.id.image)
                 if (mAccount!!.hasImage() && mAccount!!.image != null) {
-                    val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
-                        mAccount!!.image!!.size)
+//                    val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
+//                            mAccount!!.image!!.size)
+                    val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
                     imageView.setImageBitmap(bmp)
                 } else {
                     when (mAccount!!.type) {
@@ -254,18 +255,18 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         //Getting list of transactions and initializing RecyclerView
         adapter?.transactionsList?.removeObservers(viewLifecycleOwner)
         adapter = TransactionAdapter(context, mDatabase, searchText, filter,
-            { id: Long ->
-                if (!selectionMode) {
-                    transactionEditObserver.launch(id.toInt())
-                }
-            },
-            { id: Long ->
-                if (!selectionMode) {
-                    selectionMode = true
-                    tracker!!.select(id)
-                }
-            },
-            mAccount!!
+                { id: Long ->
+                    if (!selectionMode) {
+                        transactionEditObserver.launch(id.toInt())
+                    }
+                },
+                { id: Long ->
+                    if (!selectionMode) {
+                        selectionMode = true
+                        tracker!!.select(id)
+                    }
+                },
+                mAccount!!
         )
         adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction> ->
             selectionMode = false
@@ -274,30 +275,30 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         })
         binding?.transactionRecyclerView?.adapter = adapter
         tracker = SelectionTracker.Builder(
-            "mySelection",
-            binding!!.transactionRecyclerView,
-            MyStableIdKeyProvider(binding!!.transactionRecyclerView),
-            object : ItemDetailsLookup<Long>() {
-                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                    val view = binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
-                    if (view != null) {
-                        val vh = binding?.transactionRecyclerView?.getChildViewHolder(view)
-                        if (vh != null) {
-                            return object : ItemDetails<Long>() {
-                                override fun getPosition(): Int {
-                                    return vh.bindingAdapterPosition
-                                }
+                "mySelection",
+                binding!!.transactionRecyclerView,
+                MyStableIdKeyProvider(binding!!.transactionRecyclerView),
+                object : ItemDetailsLookup<Long>() {
+                    override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                        val view = binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
+                        if (view != null) {
+                            val vh = binding?.transactionRecyclerView?.getChildViewHolder(view)
+                            if (vh != null) {
+                                return object : ItemDetails<Long>() {
+                                    override fun getPosition(): Int {
+                                        return vh.bindingAdapterPosition
+                                    }
 
-                                override fun getSelectionKey(): Long {
-                                    return vh.itemId
+                                    override fun getSelectionKey(): Long {
+                                        return vh.itemId
+                                    }
                                 }
                             }
                         }
+                        return null
                     }
-                    return null
-                }
-            },
-            StorageStrategy.createLongStorage()
+                },
+                StorageStrategy.createLongStorage()
         ).withSelectionPredicate(object : SelectionPredicate<Long>() {
             override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
                 return selectionMode
@@ -325,27 +326,27 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
                 if (snackbar == null) {
                     snackbar = Snackbar.make(binding!!.clayout, text, Snackbar.LENGTH_INDEFINITE)
-                        .setAction(R.string.transactions_filter_hide_total_sum) {
-                            mViewModel.setFilter(TransactionFilterModeEnum.None)
-                            val menuItem = optionsMenu?.findItem(R.id.account_details_menu_search)
-                            menuItem?.collapseActionView()
-                        }
-                        .addCallback(object : Snackbar.Callback() {
-                            var paddingBottom = 0
+                            .setAction(R.string.transactions_filter_hide_total_sum) {
+                                mViewModel.setFilter(TransactionFilterModeEnum.None)
+                                val menuItem = optionsMenu?.findItem(R.id.account_details_menu_search)
+                                menuItem?.collapseActionView()
+                            }
+                            .addCallback(object : Snackbar.Callback() {
+                                var paddingBottom = 0
 
-                            override fun onShown(sb: Snackbar) {
-                                if (binding?.transactionRecyclerView != null) {
-                                    paddingBottom = binding!!.transactionRecyclerView.paddingBottom
-                                    val offset = sb.view.height
-                                    binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, offset)
+                                override fun onShown(sb: Snackbar) {
+                                    if (binding?.transactionRecyclerView != null) {
+                                        paddingBottom = binding!!.transactionRecyclerView.paddingBottom
+                                        val offset = sb.view.height
+                                        binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, offset)
+                                    }
                                 }
-                            }
 
-                            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                                if (binding?.transactionRecyclerView != null)
-                                    binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, paddingBottom)
-                            }
-                        })
+                                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                                    if (binding?.transactionRecyclerView != null)
+                                        binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, paddingBottom)
+                                }
+                            })
                 } else {
                     snackbar?.setText(text)
                 }
@@ -375,20 +376,20 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             }
         })
         compositeDisposable!!.add(RxSearchView.queryTextChangeEvents(searchView)
-            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-            .distinctUntilChanged()
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(
-                { searchText: String ->
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        { searchText: String ->
+                            val filterMode = mViewModel.filter().value
+                            updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                        },
+                        { }
+                ) {
                     val filterMode = mViewModel.filter().value
-                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
-                },
-                { }
-            ) {
-                val filterMode = mViewModel.filter().value
-                updateUI("", filterMode ?: TransactionFilterModeEnum.None)
-            })
+                    updateUI("", filterMode ?: TransactionFilterModeEnum.None)
+                })
         mViewModel.filter().removeObservers(this)
         mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum? ->
             when (filter) {
@@ -445,59 +446,59 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             when (item.itemId) {
                 R.id.account_details_match_balance -> {
                     AlertDialog.Builder(context)
-                        .setTitle(R.string.account_details_match_balance)
-                        .setMessage(R.string.account_details_match_balance_description)
-                        .setCancelable(false)
-                        .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
-                            //Ask for amount
-                            var amount = mDatabase.accountDao.getBalance(mAccount!!.id)
-                            amount = amount
-                                .scaleByPowerOfTen(mCurrency!!.digits)
-                            amount = amount
-                                .round(MathContext(amount.abs().toInt().toString().length, RoundingMode.HALF_EVEN))
-                                .scaleByPowerOfTen(-mCurrency!!.digits)
-                            val amountDialog = AmountDialogFragment.newInstance(amount, mCurrency!!, amount < BigDecimal.ZERO)
-                            amountDialog.setAmountDialogListener {
-                                val accountBalance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                                val difference = it.subtract(accountBalance)
-                                val diff = difference
-                                    .scaleByPowerOfTen(mCurrency!!.digits)
-                                    .abs()
-                                if (diff > BigDecimal.ONE) {
-                                    AlertDialog.Builder(context)
-                                        .setTitle(R.string.account_details_matching_balance)
-                                        .setMessage(String.format(getString(R.string.account_details_matching_balance_create_transaction), mCurrency!!.amountToText(difference), mAccount!!.name, mCurrency!!.amountToText(it)))
-                                        .setNegativeButton(R.string.dialog_no, null)
-                                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
-                                            mAccount!!.balance = accountBalance.add(difference)
-                                            mDatabase.accountDao.update(mAccount)
-                                            val transaction = Transaction()
-                                            transaction.amount = difference
-                                            transaction.accountId = mAccount!!.id
-                                            transaction.isConfirmed = true
-                                            transaction.date = Calendar.getInstance(Locale.getDefault()).time
-                                            transaction.memo = getString(R.string.account_details_matching_balance)
-                                            mDatabase.transactionDao.add(transaction)
-                                            updateAllWidgets(activity)
-                                            val newTransactionNotification = toNotification(mDatabase, transaction)
-                                            eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
-                                        }
-                                        .setCancelable(false)
-                                        .show()
-                                } else {
-                                    AlertDialog.Builder(context)
-                                        .setTitle(R.string.account_details_matching_balance)
-                                        .setMessage(String.format(getString(R.string.account_details_matching_balance_nothing_to_match), mCurrency!!.amountToText(amount), mAccount!!.name, mCurrency!!.amountToText(mAccount!!.balance)))
-                                        .setNeutralButton(R.string.dialog_ok, null)
-                                        .setCancelable(false)
-                                        .show()
+                            .setTitle(R.string.account_details_match_balance)
+                            .setMessage(R.string.account_details_match_balance_description)
+                            .setCancelable(false)
+                            .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
+                                //Ask for amount
+                                var amount = mDatabase.accountDao.getBalance(mAccount!!.id)
+                                amount = amount
+                                        .scaleByPowerOfTen(mCurrency!!.digits)
+                                amount = amount
+                                        .round(MathContext(amount.abs().toInt().toString().length, RoundingMode.HALF_EVEN))
+                                        .scaleByPowerOfTen(-mCurrency!!.digits)
+                                val amountDialog = AmountDialogFragment.newInstance(amount, mCurrency!!, amount < BigDecimal.ZERO)
+                                amountDialog.setAmountDialogListener {
+                                    val accountBalance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                                    val difference = it.subtract(accountBalance)
+                                    val diff = difference
+                                            .scaleByPowerOfTen(mCurrency!!.digits)
+                                            .abs()
+                                    if (diff > BigDecimal.ONE) {
+                                        AlertDialog.Builder(context)
+                                                .setTitle(R.string.account_details_matching_balance)
+                                                .setMessage(String.format(getString(R.string.account_details_matching_balance_create_transaction), mCurrency!!.amountToText(difference), mAccount!!.name, mCurrency!!.amountToText(it)))
+                                                .setNegativeButton(R.string.dialog_no, null)
+                                                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
+                                                    mAccount!!.balance = accountBalance.add(difference)
+                                                    mDatabase.accountDao.update(mAccount)
+                                                    val transaction = Transaction()
+                                                    transaction.amount = difference
+                                                    transaction.accountId = mAccount!!.id
+                                                    transaction.isConfirmed = true
+                                                    transaction.date = Calendar.getInstance(Locale.getDefault()).time
+                                                    transaction.memo = getString(R.string.account_details_matching_balance)
+                                                    mDatabase.transactionDao.add(transaction)
+                                                    updateAllWidgets(activity)
+                                                    val newTransactionNotification = toNotification(mDatabase, transaction)
+                                                    eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
+                                                }
+                                                .setCancelable(false)
+                                                .show()
+                                    } else {
+                                        AlertDialog.Builder(context)
+                                                .setTitle(R.string.account_details_matching_balance)
+                                                .setMessage(String.format(getString(R.string.account_details_matching_balance_nothing_to_match), mCurrency!!.amountToText(amount), mAccount!!.name, mCurrency!!.amountToText(mAccount!!.balance)))
+                                                .setNeutralButton(R.string.dialog_ok, null)
+                                                .setCancelable(false)
+                                                .show()
+                                    }
                                 }
-                            }
 
-                            amountDialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
-                        }
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show()
+                                amountDialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
+                            }
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .show()
                     return true
                 }
                 R.id.account_details_menu_edit -> {
@@ -507,27 +508,27 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
                 R.id.account_details_menu_delete -> {
                     AlertDialog.Builder(context)
-                        .setTitle(R.string.account_delete_title)
-                        .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
-                            val ids = mDatabase.accountDao.getRelatedAccounts(mAccount!!.id)
-                            mDatabase.accountDao.remove(mAccount)
-                            var i = 0
-                            while (i < ids.size) {
-                                val otherAccount = mDatabase.accountDao[ids[i]]
-                                if (otherAccount != null) {
-                                    otherAccount.balance = mDatabase.accountDao.getBalance(otherAccount.id)
-                                    mDatabase.accountDao.update(otherAccount)
+                            .setTitle(R.string.account_delete_title)
+                            .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
+                                val ids = mDatabase.accountDao.getRelatedAccounts(mAccount!!.id)
+                                mDatabase.accountDao.remove(mAccount)
+                                var i = 0
+                                while (i < ids.size) {
+                                    val otherAccount = mDatabase.accountDao[ids[i]]
+                                    if (otherAccount != null) {
+                                        otherAccount.balance = mDatabase.accountDao.getBalance(otherAccount.id)
+                                        mDatabase.accountDao.update(otherAccount)
+                                    }
+                                    ++i
                                 }
-                                ++i
+                                //Clearing "Review" data
+                                PreferencesHelper.resetReview(activity)
+                                activity?.onBackPressed()
                             }
-                            //Clearing "Review" data
-                            PreferencesHelper.resetReview(activity)
-                            activity?.onBackPressed()
-                        }
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setCancelable(true)
-                        .setMessage(String.format(getString(R.string.account_delete_message), mAccount!!.name))
-                        .show()
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setCancelable(true)
+                            .setMessage(String.format(getString(R.string.account_delete_message), mAccount!!.name))
+                            .show()
                     return true
                 }
                 R.id.menu_filter_none -> {
@@ -557,44 +558,44 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 R.id.delete_transaction -> {
                     if (tracker!!.hasSelection() && context != null) {
                         AlertDialog.Builder(context)
-                            .setTitle(R.string.transaction_delete_title)
-                            .setMessage(getString(R.string.transaction_delete_several_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                                var maxPosition = -1
-                                for (id in tracker!!.selection) {
-                                    val transaction = mDatabase.transactionDao[id.toInt()]
-                                    if (transaction != null) { //Could be null since deleting transfers delete both transactions
-                                        maxPosition = max(maxPosition, deleteTransaction(transaction))
+                                .setTitle(R.string.transaction_delete_title)
+                                .setMessage(getString(R.string.transaction_delete_several_message, tracker!!.selection.size()))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                                    var maxPosition = -1
+                                    for (id in tracker!!.selection) {
+                                        val transaction = mDatabase.transactionDao[id.toInt()]
+                                        if (transaction != null) { //Could be null since deleting transfers delete both transactions
+                                            maxPosition = max(maxPosition, deleteTransaction(transaction))
+                                        }
+                                    }
+                                    adapter!!.waitForList(maxPosition - tracker!!.selection.size() + 1)
+                                    tracker!!.clearSelection()
+                                    val activity: Activity? = activity
+                                    if (activity != null) {
+                                        PreferencesHelper.resetReview(activity)
+                                        updateAllWidgets(activity)
                                     }
                                 }
-                                adapter!!.waitForList(maxPosition - tracker!!.selection.size() + 1)
-                                tracker!!.clearSelection()
-                                val activity: Activity? = activity
-                                if (activity != null) {
-                                    PreferencesHelper.resetReview(activity)
-                                    updateAllWidgets(activity)
-                                }
-                            }
-                            .show()
+                                .show()
                     }
                     return true
                 }
                 R.id.confirm_transaction -> {
                     if (tracker!!.hasSelection() && context != null) {
                         AlertDialog.Builder(context)
-                            .setTitle(R.string.transaction_confirm_title)
-                            .setMessage(getString(R.string.transaction_confirm_several_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
-                                val transactionDao = mDatabase.transactionDao
-                                for (id in tracker!!.selection) {
-                                    val transaction = transactionDao[id.toInt()]
-                                    transaction?.let { confirmTransaction(it) }
+                                .setTitle(R.string.transaction_confirm_title)
+                                .setMessage(getString(R.string.transaction_confirm_several_message, tracker!!.selection.size()))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
+                                    val transactionDao = mDatabase.transactionDao
+                                    for (id in tracker!!.selection) {
+                                        val transaction = transactionDao[id.toInt()]
+                                        transaction?.let { confirmTransaction(it) }
+                                    }
+                                    tracker!!.clearSelection()
                                 }
-                                tracker!!.clearSelection()
-                            }
-                            .show()
+                                .show()
                     }
                     return true
                 }
@@ -612,18 +613,18 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         val fragment = ReceiverSelectionDialogFragment.newInstance(0, true)
                         fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
                             AlertDialog.Builder(activity)
-                                .setTitle(R.string.transactions_change_receiver_title)
-                                .setMessage(getString(R.string.transactions_change_receiver_message, receiver.name, tracker!!.selection.size()))
-                                .setNegativeButton(R.string.dialog_cancel, null)
-                                .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
-                                    val transactionDao = mDatabase.transactionDao
-                                    for (id in tracker!!.selection) {
-                                        val transaction = transactionDao[id.toInt()]
-                                        transaction?.let { changeReceiverTransaction(it, receiver) }
+                                    .setTitle(R.string.transactions_change_receiver_title)
+                                    .setMessage(getString(R.string.transactions_change_receiver_message, receiver.name, tracker!!.selection.size()))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
+                                        val transactionDao = mDatabase.transactionDao
+                                        for (id in tracker!!.selection) {
+                                            val transaction = transactionDao[id.toInt()]
+                                            transaction?.let { changeReceiverTransaction(it, receiver) }
+                                        }
+                                        tracker!!.clearSelection()
                                     }
-                                    tracker!!.clearSelection()
-                                }
-                                .show()
+                                    .show()
                         }
                         fragment.show(activity.supportFragmentManager, "ChangeReceiver")
                     }
@@ -633,25 +634,25 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     if (activity != null) {
                         val fragment = CategorySelectionDialogFragment.newInstance(0)
                         fragment.setOnCategorySelectionDialogListener(
-                            object : CategorySelectionDialogListener {
-                                override fun onCategorySelected(category: Category?) {
-                                    AlertDialog.Builder(activity)
-                                        .setTitle(R.string.transactions_change_category_title)
-                                        .setMessage(getString(R.string.transactions_change_category_message, category!!.fullName, tracker!!.selection.size()))
-                                        .setNegativeButton(R.string.dialog_cancel, null)
-                                        .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
-                                            val transactionDao = mDatabase.transactionDao
-                                            for (id in tracker!!.selection) {
-                                                val transaction = transactionDao[id.toInt()]
-                                                transaction?.let { changeCategoryTransaction(it, category) }
-                                            }
-                                            tracker!!.clearSelection()
-                                        }
-                                        .show()
-                                }
+                                object : CategorySelectionDialogListener {
+                                    override fun onCategorySelected(category: Category?) {
+                                        AlertDialog.Builder(activity)
+                                                .setTitle(R.string.transactions_change_category_title)
+                                                .setMessage(getString(R.string.transactions_change_category_message, category!!.fullName, tracker!!.selection.size()))
+                                                .setNegativeButton(R.string.dialog_cancel, null)
+                                                .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
+                                                    val transactionDao = mDatabase.transactionDao
+                                                    for (id in tracker!!.selection) {
+                                                        val transaction = transactionDao[id.toInt()]
+                                                        transaction?.let { changeCategoryTransaction(it, category) }
+                                                    }
+                                                    tracker!!.clearSelection()
+                                                }
+                                                .show()
+                                    }
 
-                                override fun onAccountSelected(account: Account?) {}
-                            }
+                                    override fun onAccountSelected(account: Account?) {}
+                                }
                         )
                         fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
                     }
@@ -662,18 +663,18 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         val fragment = ProjectSelectionDialogFragment.newInstance(0)
                         fragment.setOnProjectSelectionDialogListener { project: Project ->
                             AlertDialog.Builder(activity)
-                                .setTitle(R.string.transactions_change_project_title)
-                                .setMessage(getString(R.string.transactions_change_project_message, project.fullName, tracker!!.selection.size()))
-                                .setNegativeButton(R.string.dialog_cancel, null)
-                                .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
-                                    val transactionDao = mDatabase.transactionDao
-                                    for (id in tracker!!.selection) {
-                                        val transaction = transactionDao[id.toInt()]
-                                        transaction?.let { changeProjectTransaction(it, project) }
+                                    .setTitle(R.string.transactions_change_project_title)
+                                    .setMessage(getString(R.string.transactions_change_project_message, project.fullName, tracker!!.selection.size()))
+                                    .setNegativeButton(R.string.dialog_cancel, null)
+                                    .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
+                                        val transactionDao = mDatabase.transactionDao
+                                        for (id in tracker!!.selection) {
+                                            val transaction = transactionDao[id.toInt()]
+                                            transaction?.let { changeProjectTransaction(it, project) }
+                                        }
+                                        tracker!!.clearSelection()
                                     }
-                                    tracker!!.clearSelection()
-                                }
-                                .show()
+                                    .show()
                         }
                         fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
                     }
@@ -682,16 +683,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 R.id.remove_location -> {
                     if (activity != null) {
                         AlertDialog.Builder(activity)
-                            .setTitle(R.string.transactions_remove_location_title)
-                            .setMessage(getString(R.string.transactions_remove_location_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
-                                for (id in tracker!!.selection) {
-                                    removeTransactionLocation(id.toInt())
+                                .setTitle(R.string.transactions_remove_location_title)
+                                .setMessage(getString(R.string.transactions_remove_location_message, tracker!!.selection.size()))
+                                .setNegativeButton(R.string.dialog_cancel, null)
+                                .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                                    for (id in tracker!!.selection) {
+                                        removeTransactionLocation(id.toInt())
+                                    }
+                                    tracker!!.clearSelection()
                                 }
-                                tracker!!.clearSelection()
-                            }
-                            .show()
+                                .show()
                     }
                     return true
                 }

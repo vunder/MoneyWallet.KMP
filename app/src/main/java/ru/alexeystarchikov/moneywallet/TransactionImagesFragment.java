@@ -71,6 +71,7 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import io.reactivex.Maybe;
 import ru.alexeystarchikov.moneywallet.dagger.App;
+import ru.alexeystarchikov.moneywallet.helpers.ImageUtilsKt;
 import ru.alexeystarchikov.moneywallet.models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider;
 import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
@@ -504,7 +505,8 @@ public class TransactionImagesFragment extends Fragment implements OnBackPressed
 
         void bind(@NonNull TransactionImage image, boolean active) {
             if (image.getImage() != null) {
-                Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
+//                Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
+                Bitmap bitmap = ImageUtilsKt.decodeSampledBitmapFromResource(image.getImage(), 100, 100);
                 iv.setImageBitmap(bitmap);
                 tv.setText(String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.getWidth(), bitmap.getHeight()));
             }

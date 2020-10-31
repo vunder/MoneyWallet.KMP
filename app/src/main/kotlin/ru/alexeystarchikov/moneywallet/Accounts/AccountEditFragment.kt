@@ -29,15 +29,16 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
@@ -60,11 +61,11 @@ class AccountEditFragment private constructor() : Fragment() {
     private var currencies: List<Currency?>? = null
 
     private var permissionsObserver: ActivityResultLauncher<Array<String>> = registerForActivityResult(
-        RequestMultiplePermissions()
+            RequestMultiplePermissions()
     ) { map: Map<String?, Boolean?> -> if (map.containsValue(true)) pictureObserver.launch(null) }
 
     private var pictureObserver: ActivityResultLauncher<Void?> = registerForActivityResult(
-        PictureContract()
+            PictureContract()
     ) { data: Intent? -> data?.let { processPictureIntent(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,14 +84,14 @@ class AccountEditFragment private constructor() : Fragment() {
         binding = FragmentAccountEditBinding.inflate(inflater, container, false)
 
         val accountTypeAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
-            getString(R.string.account_type_cash),
-            getString(R.string.account_type_bankaccount),
-            getString(R.string.account_type_debitcard),
-            getString(R.string.account_type_creditcard),
-            getString(R.string.account_type_credit),
-            getString(R.string.account_type_investments),
-            getString(R.string.account_type_loan),
-            getString(R.string.account_type_other)
+                getString(R.string.account_type_cash),
+                getString(R.string.account_type_bankaccount),
+                getString(R.string.account_type_debitcard),
+                getString(R.string.account_type_creditcard),
+                getString(R.string.account_type_credit),
+                getString(R.string.account_type_investments),
+                getString(R.string.account_type_loan),
+                getString(R.string.account_type_other)
         ))
         binding!!.type.adapter = accountTypeAdapter
         textChanges(binding!!.name).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setName(value!!) }.subscribe()
@@ -293,7 +294,7 @@ class AccountEditFragment private constructor() : Fragment() {
 
         // "RECREATE" THE NEW BITMAP
         return Bitmap.createBitmap(
-            bm, 0, 0, width, height, matrix, false)
+                bm, 0, 0, width, height, matrix, false)
     }
 
     private fun setAccountBitmap(bitmap: Bitmap, rotation: Int) {
@@ -324,7 +325,8 @@ class AccountEditFragment private constructor() : Fragment() {
 
     private fun updateAccountImage() {
         if (viewModel!!.image != null) {
-            val bitmap = BitmapFactory.decodeByteArray(viewModel!!.image, 0, viewModel!!.image!!.size)
+//            val bitmap = BitmapFactory.decodeByteArray(viewModel!!.image, 0, viewModel!!.image!!.size)
+            val bitmap = decodeSampledBitmapFromResource(viewModel!!.image!!, 100, 100)
             binding!!.image.setImageBitmap(bitmap)
             binding!!.clearImageButton.visibility = View.VISIBLE
             return
@@ -359,16 +361,16 @@ class AccountEditFragment private constructor() : Fragment() {
                 fragmentManager.beginTransaction().replace(R.id.account_additional, (klass.newInstance() as Fragment)).commit()
             } catch (e: IllegalAccessException) {
                 val properties = hashMapOf(
-                    "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel!!.type!!.name,
-                    "class" to klass.name
+                        "Source" to "AccountEditFragment.updateAccountTypeView",
+                        "ViewType" to viewModel!!.type!!.name,
+                        "class" to klass.name
                 )
                 Crashes.trackError(e, properties, null)
             } catch (e: java.lang.InstantiationException) {
                 val properties: MutableMap<String, String> = hashMapOf(
-                    "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel!!.type!!.name,
-                    "class" to klass.name
+                        "Source" to "AccountEditFragment.updateAccountTypeView",
+                        "ViewType" to viewModel!!.type!!.name,
+                        "class" to klass.name
                 )
                 Crashes.trackError(e, properties, null)
             }
@@ -381,7 +383,7 @@ class AccountEditFragment private constructor() : Fragment() {
             val hasStorage = ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
             val intentList: MutableList<Intent> = ArrayList()
             val pickIntent = Intent(Intent.ACTION_PICK,
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
             val takePhotoIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
             return if (hasStorage && hasCamera) {
                 addIntentsToList(context, intentList, pickIntent)

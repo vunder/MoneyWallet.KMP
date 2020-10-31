@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountsGroupHeaderBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -158,8 +159,9 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             mAccount = accountItem.Account
             val currency = accountItem.Currency
             if (mAccount!!.hasImage() && mAccount!!.image != null) {
-                val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
-                    mAccount!!.image!!.size)
+//                val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
+//                        mAccount!!.image!!.size)
+                val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
                 binding.accountImage.setImageBitmap(bmp)
             } else {
                 when (mAccount!!.type) {
@@ -176,16 +178,16 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             binding.accountClosed.visibility = if (mAccount!!.isOpen) View.GONE else View.VISIBLE
             binding.accountName.text = mAccount!!.name
             binding.accountType.setText(
-                when (mAccount!!.type) {
-                    AccountType.BankAccount -> R.string.account_type_bankaccount
-                    AccountType.Cash -> R.string.account_type_cash
-                    AccountType.Credit -> R.string.account_type_credit
-                    AccountType.CreditCard -> R.string.account_type_creditcard
-                    AccountType.DebitCard -> R.string.account_type_debitcard
-                    AccountType.Investments -> R.string.account_type_investments
-                    AccountType.Loan -> R.string.account_type_loan
-                    AccountType.Other -> R.string.account_type_other
-                }
+                    when (mAccount!!.type) {
+                        AccountType.BankAccount -> R.string.account_type_bankaccount
+                        AccountType.Cash -> R.string.account_type_cash
+                        AccountType.Credit -> R.string.account_type_credit
+                        AccountType.CreditCard -> R.string.account_type_creditcard
+                        AccountType.DebitCard -> R.string.account_type_debitcard
+                        AccountType.Investments -> R.string.account_type_investments
+                        AccountType.Loan -> R.string.account_type_loan
+                        AccountType.Other -> R.string.account_type_other
+                    }
             )
             if (mAccount!!.balance == null) {
                 mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
@@ -193,11 +195,11 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             }
             binding.accountBalance.text = currency!!.amountToText(mAccount!!.balance)
             binding.accountBalance.setTextColor(ContextCompat.getColor(
-                itemView.context,
-                if (mAccount!!.balance!! < BigDecimal.ZERO)
-                    R.color.accountNegativeBalance
-                else
-                    R.color.accountPositiveBalance
+                    itemView.context,
+                    if (mAccount!!.balance!! < BigDecimal.ZERO)
+                        R.color.accountNegativeBalance
+                    else
+                        R.color.accountPositiveBalance
             ))
         }
 
