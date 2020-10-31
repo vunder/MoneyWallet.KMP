@@ -55,7 +55,7 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
             return@async CurrencyRateInfo(
                 code = apiResult.code,
                 mainCode = apiResult.mainCode,
-                rate = 1 / apiResult.rate,
+                rate = apiResult.rate,
                 updateTime = Calendar.getInstance(Locale.getDefault()).time.time
             )
         }
