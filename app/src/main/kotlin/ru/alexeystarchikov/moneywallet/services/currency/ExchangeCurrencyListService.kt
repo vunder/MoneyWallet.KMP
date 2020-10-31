@@ -6,6 +6,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
@@ -29,13 +31,13 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
         override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): CurrenciesList {
             val result = CurrenciesList()
             result.list = ArrayList()
-            val jsonObject = json.asJsonObject.getAsJsonObject("results")
-            for ((key, value) in jsonObject.entrySet()) {
+            val jsonObject: JsonObject? = json.asJsonObject.getAsJsonObject("results")
+            for ((key, value) in jsonObject?.entrySet() ?: emptySet()) {
                 val obj = value.asJsonObject
                 val model = CurrencyInfo(
-                    code = key,
-                    name = obj["currencyName"].asString,
-                    suffix = obj["currencySymbol"]?.asString ?: ""
+                        code = key,
+                        name = obj["currencyName"].asString,
+                        suffix = obj["currencySymbol"]?.asString ?: ""
                 )
                 result.list.add(model)
             }
@@ -46,22 +48,39 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
     private var service: CurrencyService
 
     override fun getAsync(key: String): Deferred<List<CurrencyInfo>?> =
-        GlobalScope.async {
-            return@async service.getCurrencyListAsync().await().list
-        }
+            GlobalScope.async {
+                return@async service.getCurrencyListAsync().await().list
+            }
 
     override fun setAsync(key: String, value: List<CurrencyInfo>, expirationDate: Date?): Deferred<Unit> =
-        CompletableDeferred()
+            CompletableDeferred()
 
     init {
+        val okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain: Interceptor.Chain ->
+                    val request = chain.request()
+                    val response = chain.proceed(request)
+                    if (response.code() == 400) {
+                        return@addInterceptor okhttp3.Response.Builder()
+                                .code(200)
+                                .request(request)
+                                .protocol(response.protocol())
+                                .message(response.message())
+                                .body(response.body())
+                                .build()
+                    }
+                    response
+                }
+                .build()
         val gson = GsonBuilder()
-            .registerTypeAdapter(CurrenciesList::class.java, ListDeserializer())
-            .create()
+                .registerTypeAdapter(CurrenciesList::class.java, ListDeserializer())
+                .create()
         val retrofit = Retrofit.Builder()
-            .baseUrl(API_BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .addCallAdapterFactory(CoroutineCallAdapterFactory())
-            .build()
+                .baseUrl(API_BASE_URL)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addCallAdapterFactory(CoroutineCallAdapterFactory())
+                .build()
         service = retrofit.create(CurrencyService::class.java)
     }
 
