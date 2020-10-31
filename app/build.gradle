@@ -265,6 +265,7 @@ dependencies {
     implementation 'com.microsoft.appcenter:appcenter-crashes:3.3.0'
     implementation 'com.huawei.hms:hianalytics:5.0.3.300'
     implementation 'com.huawei.agconnect:agconnect-crash:1.4.1.300'
+    implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.302' //APM SDK (app launch performance data and app screen rendering performance data)
 }
 
 //apply plugin: 'com.google.gms.google-services'
