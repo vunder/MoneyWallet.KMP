@@ -84,58 +84,58 @@ class CurrencyListFragment : Fragment() {
                 val today = Calendar.getInstance(Locale.getDefault())
                 resetTime(today)
                 mCompositeDisposable.add(Observable.fromArray(*list.toTypedArray())
-                    .filter { !it.isMain }
-                    .filter {
-                        val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(it.id)
-                        if (currencyRate!!.date != null) {
-                            val calendar = Calendar.getInstance(Locale.getDefault())
-                            calendar.time = currencyRate.date!!
-                            return@filter calendar < today
-                        }
-                        false
-                    }
-                    .map(Currency::isoCode)
-                    .flatMap { x: String? ->
-                        return@flatMap Observable.create<CurrencyRateInfo?> { o ->
-                            GlobalScope.launch {
-                                currencyInfoRepository.getCurrencyRate(x!!, main!!.isoCode).collect {
-                                    o.onNext(it)
-                                    o.onComplete()
+                        .filter { !it.isMain }
+//                    .filter {
+//                        val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(it.id)
+//                        if (currencyRate!!.date != null) {
+//                            val calendar = Calendar.getInstance(Locale.getDefault())
+//                            calendar.time = currencyRate.date!!
+//                            return@filter calendar < today
+//                        }
+//                        false
+//                    }
+                        .map(Currency::isoCode)
+                        .flatMap { x: String? ->
+                            return@flatMap Observable.create<CurrencyRateInfo?> { o ->
+                                GlobalScope.launch {
+                                    currencyInfoRepository.getCurrencyRate(x!!, main!!.isoCode).collect {
+                                        o.onNext(it)
+                                        o.onComplete()
+                                    }
                                 }
                             }
                         }
-                    }
-                    .filter { x: CurrencyRateInfo? -> x != null }
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(
-                        { rateInfo: CurrencyRateInfo? ->
-                            for (currency in list) {
-                                if (currency.isoCode == rateInfo!!.code) {
-                                    val calendar = Calendar.getInstance().apply { timeInMillis = rateInfo.updateTime }
-                                    mDatabase.currencyRateDao.add(CurrencyRate(
-                                        calendar.time,
-                                        rateInfo.rate,
-                                        currency
-                                    ))
-                                    break
+                        .filter { x: CurrencyRateInfo? -> x != null }
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(
+                                { rateInfo: CurrencyRateInfo? ->
+                                    for (currency in list) {
+                                        if (currency.isoCode == rateInfo!!.code) {
+                                            val calendar = Calendar.getInstance().apply { timeInMillis = rateInfo.updateTime }
+                                            mDatabase.currencyRateDao.add(CurrencyRate(
+                                                    calendar.time,
+                                                    rateInfo.rate,
+                                                    currency
+                                            ))
+                                            break
+                                        }
+                                    }
+                                },
+                                { error: Throwable? ->
+                                    Log.e(TAG, "Update all currencies", error)
+                                    Toast.makeText(context, "Error while updating currencies rates", Toast.LENGTH_LONG).show()
                                 }
-                            }
-                        },
-                        { error: Throwable? ->
-                            Log.e(TAG, "Update all currencies", error)
-                            Toast.makeText(context, "Error while updating currencies rates", Toast.LENGTH_LONG).show()
-                        }
-                    ) {
-                        mCompositeDisposable.add(Observable.just(1)
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(
-                                { },
-                                { }
-                            ) {
-                                mAdapter!!.notifyDataSetChanged()
-                                PreferencesHelper.resetReview(this)
-                            })
-                    })
+                        ) {
+                            mCompositeDisposable.add(Observable.just(1)
+                                    .observeOn(AndroidSchedulers.mainThread())
+                                    .subscribe(
+                                            { },
+                                            { }
+                                    ) {
+                                        mAdapter!!.notifyDataSetChanged()
+                                        PreferencesHelper.resetReview(this)
+                                    })
+                        })
             })
             return true
         }
@@ -171,29 +171,29 @@ class CurrencyListFragment : Fragment() {
                         }
                         val accountNames = TextUtils.join(", ", names)
                         AlertDialog.Builder(requireContext())
-                            .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
-                            .setMessage(String.format(getString(R.string.currency_delete_cannot_delete_because_accounts), accountNames))
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
+                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
+                                .setMessage(String.format(getString(R.string.currency_delete_cannot_delete_because_accounts), accountNames))
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show()
                     } else {
                         AlertDialog.Builder(requireContext())
-                            .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
-                            .setMessage(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.currency_delete) { _: DialogInterface?, _: Int ->
-                                mDatabase.currencyDao.removeRates(currency.id)
-                                mDatabase.currencyDao.remove(currency)
-                                //Clearing "Review" data
-                                PreferencesHelper.resetReview(this)
-                            }
-                            .show()
+                                .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
+                                .setMessage(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
+                                .setNegativeButton(R.string.dialog_no, null)
+                                .setPositiveButton(R.string.currency_delete) { _: DialogInterface?, _: Int ->
+                                    mDatabase.currencyDao.removeRates(currency.id)
+                                    mDatabase.currencyDao.remove(currency)
+                                    //Clearing "Review" data
+                                    PreferencesHelper.resetReview(this)
+                                }
+                                .show()
                     }
                 } else {
                     AlertDialog.Builder(requireContext())
-                        .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
-                        .setMessage(R.string.currency_delete_cannot_delete_main)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .show()
+                            .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
+                            .setMessage(R.string.currency_delete_cannot_delete_main)
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
                 }
                 return true
             }
@@ -202,46 +202,46 @@ class CurrencyListFragment : Fragment() {
                     return true
                 }
                 AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.title_activity_currencies)
-                    .setMessage(String.format(getString(R.string.currency_set_as_current_message), currency.name))
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                        val mainCurrency = mDatabase.currencyDao.mainCurrency
-                        //New rate for old currency
-                        val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
-                        var rate = CurrencyRate(
-                            Calendar.getInstance(Locale.getDefault()).time,
-                            1.0 / currencyRate,
-                            mainCurrency)
-                        mDatabase.currencyRateDao.delete(mDatabase.currencyRateDao.getForCurrency(mainCurrency!!.id))
-                        mDatabase.currencyRateDao.add(rate)
-                        //Adding new rates for all other currencies
-                        for (c in mDatabase.currencyDao.all) {
-                            if (c.id != mainCurrency.id && c.id != currency.id) {
-                                rate = CurrencyRate(
+                        .setTitle(R.string.title_activity_currencies)
+                        .setMessage(String.format(getString(R.string.currency_set_as_current_message), currency.name))
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                            val mainCurrency = mDatabase.currencyDao.mainCurrency
+                            //New rate for old currency
+                            val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
+                            var rate = CurrencyRate(
                                     Calendar.getInstance(Locale.getDefault()).time,
-                                    mDatabase.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
-                                    c)
-                                mDatabase.currencyRateDao.delete(mDatabase.currencyRateDao.getForCurrency(c.id))
-                                mDatabase.currencyRateDao.add(rate)
+                                    1.0 / currencyRate,
+                                    mainCurrency)
+                            mDatabase.currencyRateDao.delete(mDatabase.currencyRateDao.getForCurrency(mainCurrency!!.id))
+                            mDatabase.currencyRateDao.add(rate)
+                            //Adding new rates for all other currencies
+                            for (c in mDatabase.currencyDao.all) {
+                                if (c.id != mainCurrency.id && c.id != currency.id) {
+                                    rate = CurrencyRate(
+                                            Calendar.getInstance(Locale.getDefault()).time,
+                                            mDatabase.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
+                                            c)
+                                    mDatabase.currencyRateDao.delete(mDatabase.currencyRateDao.getForCurrency(c.id))
+                                    mDatabase.currencyRateDao.add(rate)
+                                }
                             }
+                            //New rate for new main currency
+                            rate = CurrencyRate(
+                                    Calendar.getInstance(Locale.getDefault()).time,
+                                    1.0,
+                                    currency
+                            )
+                            mDatabase.currencyRateDao.delete(mDatabase.currencyRateDao.getForCurrency(currency.id))
+                            mDatabase.currencyRateDao.add(rate)
+                            mainCurrency.isMain = false
+                            mDatabase.currencyDao.update(mainCurrency)
+                            currency.isMain = true
+                            mDatabase.currencyDao.update(currency)
+                            //Clearing "Review" data
+                            PreferencesHelper.resetReview(this)
                         }
-                        //New rate for new main currency
-                        rate = CurrencyRate(
-                            Calendar.getInstance(Locale.getDefault()).time,
-                            1.0,
-                            currency
-                        )
-                        mDatabase.currencyRateDao.delete(mDatabase.currencyRateDao.getForCurrency(currency.id))
-                        mDatabase.currencyRateDao.add(rate)
-                        mainCurrency.isMain = false
-                        mDatabase.currencyDao.update(mainCurrency)
-                        currency.isMain = true
-                        mDatabase.currencyDao.update(currency)
-                        //Clearing "Review" data
-                        PreferencesHelper.resetReview(this)
-                    }
-                    .show()
+                        .show()
                 return true
             }
             R.id.currency_item_menu_refresh_rate -> {
@@ -251,11 +251,12 @@ class CurrencyListFragment : Fragment() {
                 val calendar = Calendar.getInstance(Locale.getDefault())
                 if (currencyRate!!.date == null) return super.onContextItemSelected(item)
                 calendar.time = currencyRate.date!!
-                if (calendar < today) {
-                    val main = mDatabase.currencyDao.mainCurrency
+//                if (calendar >= today)
+//                    return true
 
-                    GlobalScope.launch {
-                        currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
+                val main = mDatabase.currencyDao.mainCurrency
+                GlobalScope.launch {
+                    currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
                             .catch {
                                 CrashesHelper.logError(it, "CurrencyListFragment.currency_item_menu_refresh_rate")
                                 withContext(Dispatchers.Main) {
@@ -277,7 +278,6 @@ class CurrencyListFragment : Fragment() {
                                     }
                                 }
                             }
-                    }
                 }
                 return true
             }
@@ -308,9 +308,9 @@ class CurrencyListFragment : Fragment() {
             if (!currency.isMain && currencyRate != null) {
                 val format = "%.${max(currency.digits, 1) * 2}f"
                 binding.currencyRate.text = String.format(
-                    Locale.getDefault(),
-                    format,
-                    currencyRate.rate
+                        Locale.getDefault(),
+                        format,
+                        currencyRate.rate
                 )
                 if (currencyRate.date != null) binding.currencyUpdateDate.text = SimpleDateFormat.getDateInstance().format(currencyRate.date!!)
             } else {
