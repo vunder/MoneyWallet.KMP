@@ -16,49 +16,50 @@ internal class DatabasePopulator {
     }
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
-        val cursor = db.query("SELECT COUNT(*) FROM Currency") ?: return
-        if (cursor.moveToNext() && cursor.getInt(0) <= 0) {
-            val date: Date
+        val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->
+            return@use cursor.moveToNext() && cursor.getInt(0) <= 0
+        }
+        if (noCurrency) {
             when (Locale.getDefault().country.toLowerCase(Locale.getDefault())) {
                 "us" -> {
                     val mainId = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = true)
                     val c1 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 1.196, c1)
-                    insertCurrencyRate(db, date, 1.358, c2)
+                    insertCurrencyRate(db, date, 1.17, c1)
+                    insertCurrencyRate(db, date, 1.298, c2)
                 }
                 "ru" -> {
                     val mainId = insertCurrency(db, "Российский рубль", "₽", "RUB", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 22).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 57.65, c1)
-                    insertCurrencyRate(db, date, 68.96, c2)
-                    insertCurrencyRate(db, date, 78.16, c3)
+                    insertCurrencyRate(db, date, 79.33, c1)
+                    insertCurrencyRate(db, date, 92.8, c2)
+                    insertCurrencyRate(db, date, 103.0, c3)
                 }
                 "gb" -> {
                     val mainId = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 0.7362, c1)
-                    insertCurrencyRate(db, date, 0.8808, c2)
+                    insertCurrencyRate(db, date, 0.7702, c1)
+                    insertCurrencyRate(db, date, 0.901, c2)
                 }
                 "ua" -> {
                     val mainId = insertCurrency(db, "Українська гривня", "₴", "UAH", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 22).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 26.22, c1)
-                    insertCurrencyRate(db, date, 31.36, c2)
-                    insertCurrencyRate(db, date, 35.55, c3)
+                    insertCurrencyRate(db, date, 29.13, c1)
+                    insertCurrencyRate(db, date, 34.07, c2)
+                    insertCurrencyRate(db, date, 37.82, c3)
                 }
                 "by" -> {
                     val mainId = insertCurrency(db, "Беларускі рубе́ль", "Br", "BYR", prefix = false, main = true)
@@ -66,12 +67,12 @@ internal class DatabasePopulator {
                     val c2 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c4 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 0.03407, c1)
-                    insertCurrencyRate(db, date, 1.96, c2)
-                    insertCurrencyRate(db, date, 2.345, c3)
-                    insertCurrencyRate(db, date, 2.662, c4)
+                    insertCurrencyRate(db, date, 0.03304, c1)
+                    insertCurrencyRate(db, date, 2.622, c2)
+                    insertCurrencyRate(db, date, 3.067, c3)
+                    insertCurrencyRate(db, date, 3.404, c4)
                 }
                 "kg" -> {
                     val mainId = insertCurrency(db, "Киргизский сом", "сом", "KGS", prefix = false, main = true)
@@ -79,12 +80,12 @@ internal class DatabasePopulator {
                     val c2 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
                     val c4 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 1.19, c1)
-                    insertCurrencyRate(db, date, 68.48, c2)
-                    insertCurrencyRate(db, date, 81.93, c3)
-                    insertCurrencyRate(db, date, 93.02, c4)
+                    insertCurrencyRate(db, date, 1.033, c1)
+                    insertCurrencyRate(db, date, 81.92, c2)
+                    insertCurrencyRate(db, date, 95.83, c3)
+                    insertCurrencyRate(db, date, 106.4, c4)
                 }
                 "uz" -> {
                     val mainId = insertCurrency(db, "Узбекский сум", "сўм", "UZS", prefix = false, main = true)
@@ -92,146 +93,158 @@ internal class DatabasePopulator {
                     val c2 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c4 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 22).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 139.0, c1)
-                    insertCurrencyRate(db, date, 8012.0, c2)
-                    insertCurrencyRate(db, date, 9583.0, c3)
-                    insertCurrencyRate(db, date, 10860.0, c4)
+                    insertCurrencyRate(db, date, 130.4, c1)
+                    insertCurrencyRate(db, date, 10350.0, c2)
+                    insertCurrencyRate(db, date, 12110.0, c3)
+                    insertCurrencyRate(db, date, 13440.0, c4)
                 }
                 "br" -> {
                     val mainId = insertCurrency(db, "Brazilian real", "сўм", "BRL", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 21).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 3.128, c1)
-                    insertCurrencyRate(db, date, 3.723, c2)
-                    insertCurrencyRate(db, date, 4.216, c3)
+                    insertCurrencyRate(db, date, 5.771, c1)
+                    insertCurrencyRate(db, date, 6.751, c2)
+                    insertCurrencyRate(db, date, 7.493, c3)
                 }
                 "za" -> {
                     val mainId = insertCurrency(db, "South African Rand", "R", "ZAR", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 21).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 13.14, c1)
-                    insertCurrencyRate(db, date, 15.72, c2)
-                    insertCurrencyRate(db, date, 17.85, c3)
+                    insertCurrencyRate(db, date, 16.26, c1)
+                    insertCurrencyRate(db, date, 19.02, c2)
+                    insertCurrencyRate(db, date, 21.11, c3)
                 }
                 "ro" -> {
                     val mainId = insertCurrency(db, "Romanian leu", "lei", "RON", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 4.06, c1)
-                    insertCurrencyRate(db, date, 4.857, c2)
-                    insertCurrencyRate(db, date, 5.515, c3)
+                    insertCurrencyRate(db, date, 4.369, c1)
+                    insertCurrencyRate(db, date, 5.111, c2)
+                    insertCurrencyRate(db, date, 5.673, c3)
                 }
                 "md" -> {
                     val mainId = insertCurrency(db, "Leu moldovenesc", "L", "MDL", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 18.03, c1)
-                    insertCurrencyRate(db, date, 21.56, c2)
-                    insertCurrencyRate(db, date, 24.44, c3)
+                    insertCurrencyRate(db, date, 17.1, c1)
+                    insertCurrencyRate(db, date, 20.0, c2)
+                    insertCurrencyRate(db, date, 22.2, c3)
                 }
                 "bg" -> {
                     val mainId = insertCurrency(db, "Bulgarian lev", "лв", "BGN", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 20).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 1.629, c1)
+                    insertCurrencyRate(db, date, 1.672, c1)
                     insertCurrencyRate(db, date, 1.956, c2)
-                    insertCurrencyRate(db, date, 2.204, c3)
+                    insertCurrencyRate(db, date, 2.171, c3)
                 }
                 "ca" -> {
                     val mainId = insertCurrency(db, "Canadian dollar", "лв", "CAD", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 20).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 1.223, c1)
-                    insertCurrencyRate(db, date, 1.468, c2)
-                    insertCurrencyRate(db, date, 1.655, c3)
+                    insertCurrencyRate(db, date, 1.332, c1)
+                    insertCurrencyRate(db, date, 1.558, c2)
+                    insertCurrencyRate(db, date, 1.729, c3)
                 }
                 "th" -> {
                     val mainId = insertCurrency(db, "บาท", "лв", "THB", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 33.07, c1)
-                    insertCurrencyRate(db, date, 39.56, c2)
-                    insertCurrencyRate(db, date, 44.91, c3)
+                    insertCurrencyRate(db, date, 31.19, c1)
+                    insertCurrencyRate(db, date, 36.48, c2)
+                    insertCurrencyRate(db, date, 40.49, c3)
                 }
                 "pl" -> {
                     val mainId = insertCurrency(db, "Polish złoty", "zł", "PLN", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 3.586, c1)
-                    insertCurrencyRate(db, date, 4.29, c2)
-                    insertCurrencyRate(db, date, 4.871, c3)
+                    insertCurrencyRate(db, date, 3.956, c1)
+                    insertCurrencyRate(db, date, 4.628, c2)
+                    insertCurrencyRate(db, date, 5.137, c3)
                 }
                 "in" -> {
                     val mainId = insertCurrency(db, "Indian rupee", "₹", "INR", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 64.08, c1)
-                    insertCurrencyRate(db, date, 76.66, c2)
-                    insertCurrencyRate(db, date, 87.03, c3)
+                    insertCurrencyRate(db, date, 78.65, c1)
+                    insertCurrencyRate(db, date, 92.0, c2)
+                    insertCurrencyRate(db, date, 102.1, c3)
                 }
                 "cz" -> {
                     val mainId = insertCurrency(db, "Koruna Česká", "Kč", "CZK", prefix = false, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 21.79, c1)
-                    insertCurrencyRate(db, date, 26.07, c2)
-                    insertCurrencyRate(db, date, 29.6, c3)
+                    insertCurrencyRate(db, date, 23.3, c1)
+                    insertCurrencyRate(db, date, 27.25, c2)
+                    insertCurrencyRate(db, date, 30.25, c3)
                 }
                 "tr" -> {
                     val mainId = insertCurrency(db, "Türk lirası", "₺", "TRY", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
                     val c3 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 15).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 3.553, c1)
-                    insertCurrencyRate(db, date, 4.25, c2)
-                    insertCurrencyRate(db, date, 4.825, c3)
+                    insertCurrencyRate(db, date, 8.367, c1)
+                    insertCurrencyRate(db, date, 9.787, c2)
+                    insertCurrencyRate(db, date, 10.86, c3)
+                }
+                "kz" -> {
+                    val mainId = insertCurrency(db, "Казахстанский тенге", "₸", "KZT", prefix = false, main = true)
+                    val c1 = insertCurrency(db, "Российский рубль", "₽", "RUB", prefix = false, main = true)
+                    val c2 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
+                    val c3 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
+                    val c4 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    insertCurrencyRate(db, date, 1.0, mainId)
+                    insertCurrencyRate(db, date, 5.507, c1)
+                    insertCurrencyRate(db, date, 436.9, c2)
+                    insertCurrencyRate(db, date, 511.1, c3)
+                    insertCurrencyRate(db, date, 567.3, c4)
                 }
                 else -> {
                     val mainId = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = true)
                     val c1 = insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = false)
-                    date = GregorianCalendar(2017, Calendar.SEPTEMBER, 22).time
+                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
                     insertCurrencyRate(db, date, 1.0, mainId)
-                    insertCurrencyRate(db, date, 0.8361, c1)
-                    insertCurrencyRate(db, date, 1.133, c2)
+                    insertCurrencyRate(db, date, 0.8548, c1)
+                    insertCurrencyRate(db, date, 1.11, c2)
                 }
             }
         }
-        cursor.close()
         //Recreate main currency if needed
         getMainCurrency(db)
     }
@@ -277,7 +290,7 @@ internal class DatabasePopulator {
 
     private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): Int {
         db.execSQL(
-                "INSERT INTO Category (Name, FullName, IsIncome, SyncId) VALUES (?,?,?,?)", arrayOf(name, name, income,UUID.randomUUID().toString()))
+                "INSERT INTO Category (Name, FullName, IsIncome, SyncId) VALUES (?,?,?,?)", arrayOf(name, name, income, UUID.randomUUID().toString()))
         db.query("SELECT CategoryID FROM Category ORDER BY CategoryID DESC LIMIT 1").use { cursor -> return if (cursor.moveToNext()) cursor.getInt(0) else -1 }
     }
 
