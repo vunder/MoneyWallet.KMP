@@ -32,8 +32,8 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
     private class ApiResultDeserializer : JsonDeserializer<ApiResult?> {
         @Throws(JsonParseException::class)
         override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): ApiResult? {
-            val jsonObject = json.asJsonObject.getAsJsonObject("results")
-            if (jsonObject.entrySet().isNullOrEmpty())
+            val jsonObject: JsonObject? = json.asJsonObject.getAsJsonObject("results")
+            if (jsonObject == null || jsonObject.entrySet().isNullOrEmpty())
                 return ApiResult()
 
             val rateJsonObject = jsonObject.entrySet().iterator().next().value.asJsonObject
