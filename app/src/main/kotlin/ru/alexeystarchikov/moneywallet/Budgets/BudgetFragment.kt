@@ -145,25 +145,25 @@ class BudgetFragment : Fragment() {
         unbinder = ButterKnife.bind(this, view)
         nameInput.setText(mBudget!!.name)
         mDisposable = RxTextView.textChanges(nameInput)
-            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-            .distinctUntilChanged()
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { text: String? ->
-                mBudget!!.name = text!!
-                nameInput.error = null
-            }
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe { text: String? ->
+                    mBudget!!.name = text!!
+                    nameInput.error = null
+                }
         val typeSpinner = view.findViewById<Spinner>(R.id.budget_type)
         if (context != null) {
             val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
-                getString(R.string.budget_type_weekly),
-                getString(R.string.budget_type_monthly),
-                getString(R.string.budget_type_yearly)
+                    getString(R.string.budget_type_weekly),
+                    getString(R.string.budget_type_monthly),
+                    getString(R.string.budget_type_yearly)
             ))
             typeSpinner.adapter = adapter
         }
         typeSpinner.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
         typeSpinner.onItemSelectedListener = object : OnItemSelectedListener {
-            override fun onItemSelected(adapterView: AdapterView<*>?, view: View, position: Int, id: Long) {
+            override fun onItemSelected(adapterView: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val type = BudgetTypeTypeConverter.toEnum(position)
                 if (mBudget!!.type !== type) {
                     mBudget!!.type = BudgetTypeTypeConverter.toEnum(position)
@@ -171,7 +171,8 @@ class BudgetFragment : Fragment() {
                 }
             }
 
-            override fun onNothingSelected(adapterView: AdapterView<*>?) {}
+            override fun onNothingSelected(adapterView: AdapterView<*>?) {
+            }
         }
         val limitButton = view.findViewById<Button>(R.id.budget_limit)
         updateLimitText()
@@ -188,8 +189,8 @@ class BudgetFragment : Fragment() {
         if (context != null) {
             //Categories
             val categoriesAdapter = ArrayAdapter<String>(
-                requireContext(),
-                android.R.layout.simple_list_item_multiple_choice
+                    requireContext(),
+                    android.R.layout.simple_list_item_multiple_choice
             )
             val categoryList = mDatabase.categoryDao.all()
             for ((_, _, _, _, fullName) in categoryList) {
@@ -229,8 +230,8 @@ class BudgetFragment : Fragment() {
             }
             //Accounts
             val accountsAdapter = ArrayAdapter<String>(
-                requireContext(),
-                android.R.layout.simple_list_item_multiple_choice
+                    requireContext(),
+                    android.R.layout.simple_list_item_multiple_choice
             )
             val accountList = mDatabase.accountDao.all()
             for ((_, name) in accountList) {
@@ -273,7 +274,7 @@ class BudgetFragment : Fragment() {
         val dateRangeButton = view.findViewById<Button>(R.id.budget_date_range)
         dateRangeButton.setOnClickListener {
             val fragment = BudgetDateRangeDialogFragment.newInstance(mBudget!!.type,
-                mBudget!!.startDate, mBudget!!.endDate)
+                    mBudget!!.startDate, mBudget!!.endDate)
             fragment.setOnSelectListener { dateStart: Int, dateEnd: Int ->
                 mBudget!!.startDate = dateStart
                 mBudget!!.endDate = dateEnd
@@ -396,10 +397,10 @@ class BudgetFragment : Fragment() {
                 dateStart = min(max(1, dateStart), 7)
                 dateEnd = min(max(1, dateEnd), 7)
                 dateRangeButton.text = String.format(
-                    Locale.getDefault(),
-                    "%s - %s",
-                    dfs.weekdays[(dateStart + 1) % 7],
-                    dfs.weekdays[(dateEnd + 1) % 7])
+                        Locale.getDefault(),
+                        "%s - %s",
+                        dfs.weekdays[(dateStart + 1) % 7],
+                        dfs.weekdays[(dateEnd + 1) % 7])
             }
             mBudget!!.type === BudgetType.Monthly -> {
                 dateStart = min(max(1, dateStart), 31)
@@ -410,10 +411,10 @@ class BudgetFragment : Fragment() {
                 dateStart = min(max(1, dateStart), 12)
                 dateEnd = min(max(1, dateEnd), 12)
                 dateRangeButton.text = String.format(
-                    Locale.getDefault(),
-                    "%s - %s",
-                    dfs.months[dateStart - 1],
-                    dfs.months[dateEnd - 1])
+                        Locale.getDefault(),
+                        "%s - %s",
+                        dfs.months[dateStart - 1],
+                        dfs.months[dateEnd - 1])
             }
         }
     }
