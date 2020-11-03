@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
@@ -39,9 +38,9 @@ class CurrencyFragment : Fragment() {
     lateinit var currencyInfoRepository: CurrencyInfoRepository
 
     private var mCurrency: Currency? = null
-    private val compositeDisposable = CompositeDisposable()
     private var rateChanged = false
-    private lateinit var binding: FragmentCurrencyBinding
+    private var _binding: FragmentCurrencyBinding? = null
+    private val binding get() = _binding!!
     private val job = Job()
     private val scope = GlobalScope + job
 
@@ -64,7 +63,7 @@ class CurrencyFragment : Fragment() {
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        binding = FragmentCurrencyBinding.inflate(inflater, container, false)
+        _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
 
         RxTextView.textChanges(binding.currencyName).subscribe { mCurrency?.name = it }
         RxTextView.textChanges(binding.currencyIsoCode).subscribe { mCurrency?.isoCode = it }
@@ -129,9 +128,13 @@ class CurrencyFragment : Fragment() {
         return binding.root
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        compositeDisposable.dispose()
         scope.cancel()
     }
 

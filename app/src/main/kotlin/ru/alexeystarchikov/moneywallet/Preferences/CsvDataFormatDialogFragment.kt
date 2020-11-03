@@ -29,11 +29,12 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 
 class CsvDataFormatDialogFragment : DialogFragment() {
-    private lateinit var binding: DialogCsvDataFormatBinding
+    private var _binding: DialogCsvDataFormatBinding? = null
+    private val binding get() = _binding!!
     private lateinit var adapter: DateAdapter
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
         val format = PreferencesHelper.getExportDateFormat(context)
         adapter = DateAdapter(format) { x -> updateDateResult(x) }
         val helper = TouchHelper(adapter)
@@ -67,6 +68,11 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         checkNumberFormat(null)
 
         return alertDialog
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun updateDateResult(format: String) {

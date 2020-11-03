@@ -21,7 +21,8 @@ class ReportsSimpleListFragment : Fragment() {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
-    private lateinit var binding: FragmentReportListReportsSimpleBinding
+    private var _binding: FragmentReportListReportsSimpleBinding? = null
+    private val binding get() = _binding!!
     private var viewModel: ReportsViewModel? = null
     private var reportList: List<ReportPresenter>? = null
 
@@ -33,7 +34,7 @@ class ReportsSimpleListFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportListReportsSimpleBinding.inflate(inflater, container, false)
+        _binding = FragmentReportListReportsSimpleBinding.inflate(inflater, container, false)
 
         return binding.root
     }
@@ -64,6 +65,11 @@ class ReportsSimpleListFragment : Fragment() {
             if (index >= 0)
                 binding.reportSpinner.setSelection(index)
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private class ReportAdapter(

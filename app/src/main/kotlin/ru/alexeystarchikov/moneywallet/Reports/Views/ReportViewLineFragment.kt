@@ -21,10 +21,11 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
-    private lateinit var binding: FragmentReportViewLineBinding
+    private var _binding: FragmentReportViewLineBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportViewLineBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewLineBinding.inflate(inflater, container, false)
         setupLineChart()
         return binding.root
     }
@@ -51,6 +52,11 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
                 binding.lineChart.invalidate()
             }
         })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun setupLineChart() {

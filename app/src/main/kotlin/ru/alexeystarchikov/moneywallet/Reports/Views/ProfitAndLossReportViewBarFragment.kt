@@ -24,11 +24,12 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
-    private lateinit var binding: FragmentReportViewBarProfitAndLossBinding
+    private var _binding: FragmentReportViewBarProfitAndLossBinding? = null
+    private val binding get() = _binding!!
     private lateinit var reportList: List<ChartItem>
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportViewBarProfitAndLossBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewBarProfitAndLossBinding.inflate(inflater, container, false)
         setupChart()
         return binding.root
     }
@@ -77,6 +78,11 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
                 binding.chart.invalidate()
             }
         })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun setupChart() {

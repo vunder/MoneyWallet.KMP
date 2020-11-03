@@ -28,7 +28,8 @@ class ReceiversCatalogFragment : Fragment() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: ReceiversViewModel? = null
-    private lateinit var binding: FragmentCatalogsReceiversBinding
+    private var _binding: FragmentCatalogsReceiversBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,7 +42,7 @@ class ReceiversCatalogFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         // Inflate the layout for this fragment
-        binding = FragmentCatalogsReceiversBinding.inflate(inflater, container, false)
+        _binding = FragmentCatalogsReceiversBinding.inflate(inflater, container, false)
         val receiversAdapter = ReceiversAdapter()
         val stickyLayoutManager = StickyLayoutManager(context, receiversAdapter).apply {
             elevateHeaders(true)
@@ -104,6 +105,11 @@ class ReceiversCatalogFragment : Fragment() {
             }
         }
         return super.onContextItemSelected(item)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private open class Holder(itemView: View) : RecyclerView.ViewHolder(itemView) {

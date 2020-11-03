@@ -15,10 +15,11 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListProfitL
 import java.math.BigDecimal
 
 class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
-    private lateinit var binding: FragmentReportViewListProfitLossBinding
+    private var _binding: FragmentReportViewListProfitLossBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportViewListProfitLossBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewListProfitLossBinding.inflate(inflater, container, false)
         setupListView()
         return binding.root
     }
@@ -100,6 +101,11 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
             binding.table.addView(sumRow, row)
             binding.table.invalidate()
         })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun setupListView() {

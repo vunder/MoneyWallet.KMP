@@ -24,10 +24,11 @@ import java.util.*
 
 class ReportViewPieFragment : ReportViewFragmentBase() {
     private var showPercent = false
-    private lateinit var binding: FragmentReportViewPieBinding
+    private var _binding: FragmentReportViewPieBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportViewPieBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewPieBinding.inflate(inflater, container, false)
         setupPieChart()
         binding.showPercent.setOnCheckedChangeListener { _, x -> showPercentChecked(x) }
         return binding.root
@@ -73,6 +74,11 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
                 binding.pieChart.invalidate()
             }
         })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun showPercentChecked(flag: Boolean) {

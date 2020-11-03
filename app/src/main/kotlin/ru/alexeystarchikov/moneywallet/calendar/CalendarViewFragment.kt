@@ -41,7 +41,8 @@ class CalendarViewFragment : Fragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
-    private lateinit var binding: FragmentCalendarViewBinding
+    private var _binding: FragmentCalendarViewBinding? = null
+    private val binding get() = _binding!!
     private var transactionAdapter: TransactionAdapter? = null
     private var scheduledTransactionAdapter: ScheduledTransactionAdapter? = null
     private val addScheduledTransactionObserver = registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
@@ -55,7 +56,7 @@ class CalendarViewFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
+        _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
                 Handler().postDelayed({ refreshEvents() }, 150)
@@ -155,6 +156,11 @@ class CalendarViewFragment : Fragment() {
         val calendar = Calendar.getInstance()
         calendar.time = date
         return EventDay(calendar, drawable)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun getDot(row: Int, col: Int, color: Int): VectorDrawableCreator.PathData {

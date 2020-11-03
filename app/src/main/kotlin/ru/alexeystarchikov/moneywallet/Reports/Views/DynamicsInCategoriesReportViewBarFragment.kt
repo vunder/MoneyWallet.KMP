@@ -20,11 +20,12 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarDynamics
 import java.util.*
 
 class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
-    private lateinit var binding: FragmentReportViewBarDynamicsInCategoriesBinding
+    private var _binding: FragmentReportViewBarDynamicsInCategoriesBinding? = null
+    private val binding get() = _binding!!
     private lateinit var reportList: List<ChartItem>
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
         setupChart()
         return binding.root
     }
@@ -73,6 +74,11 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
                 binding.chart.invalidate() // refresh
             }
         })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun setupChart() {

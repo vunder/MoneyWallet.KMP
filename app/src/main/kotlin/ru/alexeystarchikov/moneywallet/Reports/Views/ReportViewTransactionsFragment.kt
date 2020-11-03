@@ -4,14 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.paging.PagedList
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.Unbinder
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
@@ -20,22 +14,14 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 
 class ReportViewTransactionsFragment : ReportViewFragmentBase() {
-    private var unbinder: Unbinder? = null
+    private var _binding: FragmentReportViewTransactionsBinding? = null
+    private val binding get() = _binding!!
     private var adapter: TransactionAdapter? = null
 
-    @BindView(R.id.list_transactions)
-    lateinit var transactionsView: RecyclerView
-
-    @BindView(R.id.no_transactions)
-    lateinit var noTransactionsTextView: TextView
-
-    lateinit var binding: FragmentReportViewTransactionsBinding
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportViewTransactionsBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewTransactionsBinding.inflate(inflater, container, false)
 
-        unbinder = ButterKnife.bind(this, binding.root)
-        transactionsView.layoutManager = LinearLayoutManager(context)
+        binding.listTransactions.layoutManager = LinearLayoutManager(context)
         return binding.root
     }
 
@@ -44,7 +30,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
 
         viewModel.selectedChartItem().observe(viewLifecycleOwner, { chartItem: ChartItem ->
             val query = (viewModel as ReportItemTransaction).createTransactionsQuery(chartItem)
-            transactionsView.visibility = View.VISIBLE
+            binding.listTransactions.visibility = View.VISIBLE
             if (adapter != null) {
                 adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
             }
@@ -60,14 +46,14 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
             )
             adapter!!.mTransactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?> ->
                 adapter!!.submitList(pagedList)
-                noTransactionsTextView.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
+                binding.noTransactions.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
             })
-            transactionsView.adapter = adapter
+            binding.listTransactions.adapter = adapter
         })
     }
 
     override fun onDestroyView() {
-        unbinder!!.unbind()
         super.onDestroyView()
+        _binding = null
     }
 }

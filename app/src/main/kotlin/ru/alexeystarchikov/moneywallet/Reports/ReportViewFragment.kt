@@ -24,7 +24,8 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     lateinit var database: MoneyWalletDatabase
 
     private var viewModel: CustomReportViewModel? = null
-    private lateinit var binding: FragmentReportViewBinding
+    private var _binding: FragmentReportViewBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,7 +57,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(activity?.findViewById<View?>(R.id.fragment_container) != null)
-        binding = FragmentReportViewBinding.inflate(inflater, container, false)
+        _binding = FragmentReportViewBinding.inflate(inflater, container, false)
         if (viewModel == null) {
             return binding.root
         }
@@ -94,10 +95,14 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         }
     }
 
-    override fun onDestroy() {
-        viewModel?.selectedChartItem()?.removeObservers(this)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 
+    override fun onDestroy() {
         super.onDestroy()
+        viewModel?.selectedChartItem()?.removeObservers(this)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -106,7 +111,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     private fun refreshNavigationBar() {
         val hasNavigation = (viewModel!!.hasLineView() || viewModel!!.hasBarView()
-            || viewModel!!.hasPieView() || viewModel!!.hasListView()) && ::binding.isInitialized
+            || viewModel!!.hasPieView() || viewModel!!.hasListView()) && _binding != null
         if (hasNavigation) {
             binding.reportSelection.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)

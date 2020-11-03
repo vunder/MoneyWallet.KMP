@@ -48,7 +48,8 @@ class ShortcutEditFragment : Fragment() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: TransactionEditViewModel? = null
-    private lateinit var binding: FragmentShortcutEditBinding
+    private var _binding: FragmentShortcutEditBinding? = null
+    private val binding get() = _binding!!
     private var id: String? = null
     private var tagsAdapter: ArrayAdapter<String>? = null
 
@@ -72,7 +73,7 @@ class ShortcutEditFragment : Fragment() {
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentShortcutEditBinding.inflate(inflater, container, false)
+        _binding = FragmentShortcutEditBinding.inflate(inflater, container, false)
         requireActivity().intent?.extras?.let {
             binding.shortTitle.setText(ShortcutsHelper.getShortTitle(it))
             binding.longTitle.setText(ShortcutsHelper.getLongTitle(it))
@@ -101,7 +102,7 @@ class ShortcutEditFragment : Fragment() {
             .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
             .observeOn(AndroidSchedulers.mainThread())
-            .filter { this@ShortcutEditFragment::binding.isInitialized }
+            .filter { _binding != null }
             .doOnNext {
                 for (tag in binding.tagsField.tagsTextView.chipValues) {
                     if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
@@ -155,6 +156,11 @@ class ShortcutEditFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         ShortcutsHelper.setId(outState, id)
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun amountClick() {

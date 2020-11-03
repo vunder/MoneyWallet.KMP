@@ -31,7 +31,8 @@ class ReportsListFragment : Fragment() {
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
     private var mViewModel: ReportsViewModel? = null
-    private lateinit var binding: FragmentReportListReportsBinding
+    private var _binding: FragmentReportListReportsBinding? = null
+    private val binding get() = _binding!!
     private var adapter: ReportAdapter? = null
     private var firstTime = false
 
@@ -44,7 +45,7 @@ class ReportsListFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentReportListReportsBinding.inflate(inflater, container, false)
+        _binding = FragmentReportListReportsBinding.inflate(inflater, container, false)
         updateUI()
 
         return binding.root
@@ -81,6 +82,11 @@ class ReportsListFragment : Fragment() {
             return true
         }
         return super.onContextItemSelected(item)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun updateUI() {

@@ -31,7 +31,8 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 
 class TransactionTransactionFragment : TransactionFragmentBase() {
-    private lateinit var binding: FragmentTransactionTransactionBinding
+    private var _binding: FragmentTransactionTransactionBinding? = null
+    private val binding get() = _binding!!
     private var tagsAdapter: ArrayAdapter<String>? = null
     private val contactsPermissionObserver = registerForActivityResult(RequestPermission()) { allow ->
         if (allow) createContactsAdapter()
@@ -64,7 +65,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        binding = FragmentTransactionTransactionBinding.inflate(inflater, container, false)
+        _binding = FragmentTransactionTransactionBinding.inflate(inflater, container, false)
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         binding.dateTimeField.date.setOnClickListener { dateClick() }
@@ -94,7 +95,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
             .observeOn(AndroidSchedulers.mainThread())
-            .filter { this@TransactionTransactionFragment::binding.isInitialized }
+            .filter { _binding != null }
             .doOnNext {
                 for (tag in binding.tagsField.tagsTextView.chipValues) {
                     if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
@@ -143,7 +144,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                 .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
-                .filter { this@TransactionTransactionFragment::binding.isInitialized }
+                .filter { _binding != null }
                 .doOnNext { text: String? ->
                     if (binding.contactField.contact.adapter == null) {
                         val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
@@ -227,10 +228,14 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         return super.onOptionsItemSelected(item)
     }
 
-    override fun onDestroy() {
-        contactsPermissionObserver.unregister()
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 
+    override fun onDestroy() {
         super.onDestroy()
+        contactsPermissionObserver.unregister()
     }
 
     private fun dateClick() {

@@ -23,14 +23,18 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogPinBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 class PINDialogFragment : DialogFragment(), PinViewEventListener {
-    private lateinit var binding: DialogPinBinding
+    private var _binding: DialogPinBinding? = null
+    private val binding get() = _binding!!
     private var pinListener: ((String?) -> Unit)? = null
     private var pinResultListener: ((Boolean) -> Unit)? = null
     private var skipDismissLogic = false
+    private var newPin: String? = null
+    private var pinVerified = false
+    private var biometricPrompt: BiometricPrompt? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         isCancelable = arguments?.getBoolean(CAN_DISMISS) ?: false
-        binding = DialogPinBinding.inflate(inflater, container, false)
+        _binding = DialogPinBinding.inflate(inflater, container, false)
         binding.pinEntryView.setPinViewEventListener(this)
         val isAskPin = arguments?.getBoolean(ASK_PIN) == true
         val isChangePin = arguments?.getBoolean(CHANGE_PIN) == true
@@ -143,9 +147,11 @@ class PINDialogFragment : DialogFragment(), PinViewEventListener {
         pinview.clearValue()
     }
 
-    private var newPin: String? = null
-    private var pinVerified = false
-    private var biometricPrompt: BiometricPrompt? = null
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     private fun showBiometrics() {
         if (activity == null) return
         binding.image.visibility = View.GONE
