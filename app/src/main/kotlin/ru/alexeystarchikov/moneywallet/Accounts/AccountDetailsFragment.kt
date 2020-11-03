@@ -68,7 +68,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var eventBus: EventBus
 
-    private var binding: FragmentAccountDetailsBinding? = null
+    private var _binding: FragmentAccountDetailsBinding? = null
+    private val binding get() = _binding!!
     private var snackbar: Snackbar? = null
     private var adapter: TransactionAdapter? = null
     private var mAccount: Account? = null
@@ -121,10 +122,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
-        binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
-        binding?.newTransaction?.setOnClickListener { newTransactionClick() }
-        bindView(binding!!.root)
-        return binding?.root
+        _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
+        binding.newTransaction.setOnClickListener { newTransactionClick() }
+        bindView(binding.root)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -144,15 +145,15 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        snackbar = null
         super.onDestroyView()
+        snackbar = null
+        _binding = null
     }
 
     override fun onDestroy() {
+        super.onDestroy()
         compositeDisposable?.dispose()
         transactionEditObserver.unregister()
-
-        super.onDestroy()
     }
 
     private fun newTransactionClick() {
@@ -162,26 +163,26 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     private fun bindView(view: View) {
         //Setting toolbar
-        (activity as? AppCompatActivity)?.setSupportActionBar(binding?.toolbar)
-        binding?.transactionRecyclerView?.layoutManager = LinearLayoutManager(activity)
-        binding?.transactionRecyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
+        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(activity)
+        binding.transactionRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding?.newTransaction?.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding?.newTransaction?.isShown == true) binding?.newTransaction?.hide()
+                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
             }
         })
         if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
-            binding?.confirmedBalanceLayout?.visibility = View.VISIBLE
+            binding.confirmedBalanceLayout.visibility = View.VISIBLE
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).removeObservers(viewLifecycleOwner)
             mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).observe(
                     viewLifecycleOwner,
-                    { confirmedBalance: BigDecimal? -> binding?.accountConfirmedBalance?.text = mCurrency!!.amountToText(confirmedBalance) }
+                    { confirmedBalance: BigDecimal? -> binding.accountConfirmedBalance.text = mCurrency!!.amountToText(confirmedBalance) }
             )
         } else {
-            binding?.confirmedBalanceLayout?.visibility = View.GONE
+            binding.confirmedBalanceLayout.visibility = View.GONE
         }
         mDatabase.accountDao.getLive(mAccount!!.id).removeObservers(viewLifecycleOwner)
         mDatabase.accountDao.getLive(mAccount!!.id)
@@ -218,7 +219,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 val size = Point()
                 display.getSize(size)
                 val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
-                binding?.name?.apply {
+                binding.name.apply {
                     maxWidth = size.x - px
                     text = if (searchModeActive) null else mAccount!!.name
                 }
@@ -231,14 +232,14 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     mDatabase.accountDao.update(mAccount)
                     return@Observer
                 }
-                binding?.balance?.text = if (searchModeActive) null else balanceText
+                binding.balance.text = if (searchModeActive) null else balanceText
                 if (account.description != null && account.description!!.trim { it <= ' ' }.isNotEmpty()) {
-                    binding?.memo?.apply {
+                    binding.memo.apply {
                         visibility = View.VISIBLE
                         text = account.description!!.trim { it <= ' ' }
                     }
                 } else {
-                    binding?.memo?.visibility = View.GONE
+                    binding.memo.visibility = View.GONE
                 }
             })
     }
@@ -273,16 +274,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             updateSelectionMode()
             adapter!!.setPagedList(pagedList)
         })
-        binding?.transactionRecyclerView?.adapter = adapter
+        binding.transactionRecyclerView.adapter = adapter
         tracker = SelectionTracker.Builder(
                 "mySelection",
-                binding!!.transactionRecyclerView,
-                MyStableIdKeyProvider(binding!!.transactionRecyclerView),
+                binding.transactionRecyclerView,
+                MyStableIdKeyProvider(binding.transactionRecyclerView),
                 object : ItemDetailsLookup<Long>() {
                     override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                        val view = binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
+                        val view = binding.transactionRecyclerView.findChildViewUnder(e.x, e.y)
                         if (view != null) {
-                            val vh = binding?.transactionRecyclerView?.getChildViewHolder(view)
+                            val vh = binding.transactionRecyclerView.getChildViewHolder(view)
                             if (vh != null) {
                                 return object : ItemDetails<Long>() {
                                     override fun getPosition(): Int {
@@ -325,7 +326,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter).observe(viewLifecycleOwner, { amount: BigDecimal? ->
                 val text = getString(R.string.transactions_filter_total_sum, mCurrency!!.amountToText(amount))
                 if (snackbar == null) {
-                    snackbar = Snackbar.make(binding!!.clayout, text, Snackbar.LENGTH_INDEFINITE)
+                    snackbar = Snackbar.make(binding.clayout, text, Snackbar.LENGTH_INDEFINITE)
                             .setAction(R.string.transactions_filter_hide_total_sum) {
                                 mViewModel.setFilter(TransactionFilterModeEnum.None)
                                 val menuItem = optionsMenu?.findItem(R.id.account_details_menu_search)
@@ -335,16 +336,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                 var paddingBottom = 0
 
                                 override fun onShown(sb: Snackbar) {
-                                    if (binding?.transactionRecyclerView != null) {
-                                        paddingBottom = binding!!.transactionRecyclerView.paddingBottom
+                                    if (_binding?.transactionRecyclerView != null) {
+                                        paddingBottom = binding.transactionRecyclerView.paddingBottom
                                         val offset = sb.view.height
-                                        binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, offset)
+                                        binding.transactionRecyclerView.setPadding(binding.transactionRecyclerView.paddingLeft, binding.transactionRecyclerView.paddingTop, binding.transactionRecyclerView.paddingRight, offset)
                                     }
                                 }
 
                                 override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                                    if (binding?.transactionRecyclerView != null)
-                                        binding?.transactionRecyclerView?.setPadding(binding!!.transactionRecyclerView.paddingLeft, binding!!.transactionRecyclerView.paddingTop, binding!!.transactionRecyclerView.paddingRight, paddingBottom)
+                                    if (_binding?.transactionRecyclerView != null)
+                                        binding.transactionRecyclerView.setPadding(binding.transactionRecyclerView.paddingLeft, binding.transactionRecyclerView.paddingTop, binding.transactionRecyclerView.paddingRight, paddingBottom)
                                 }
                             })
                 } else {
@@ -814,17 +815,17 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun updateSelectionMode() {
-        binding?.name?.text = when {
+        binding.name.text = when {
             searchActive -> null
             selectionMode -> tracker!!.selection.size().toString()
             else -> mAccount!!.name
         }
-        binding?.balance?.text = when {
+        binding.balance.text = when {
             searchActive -> null
             selectionMode -> mCurrency!!.amountToText(mDatabase.transactionDao.sumTransactionsForAccount(tracker!!.selection))
             else -> balanceText
         }
-        binding?.toolbar?.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
+        binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
         if (optionsMenu != null) {
             optionsMenu!!.findItem(R.id.list_transaction_menu_filter).isVisible = !selectionMode
             optionsMenu!!.findItem(R.id.account_details_menu_search).isVisible = !selectionMode

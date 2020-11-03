@@ -68,7 +68,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
         }
     }
-    private var binding: FragmentTransactionBinding? = null
+    private var _binding: FragmentTransactionBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,8 +106,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
-        binding = FragmentTransactionBinding.inflate(inflater, container, false)
-        binding?.viewpager?.adapter = object : FragmentStateAdapter(requireActivity()) {
+        _binding = FragmentTransactionBinding.inflate(inflater, container, false)
+        binding.viewpager.adapter = object : FragmentStateAdapter(requireActivity()) {
             override fun createFragment(position: Int): Fragment {
                 when (position) {
                     0 -> return TransactionTransactionFragment.newInstance()
@@ -120,7 +121,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return if (viewModel!!.isScheduledMode) 3 else 2
             }
         }
-        TabLayoutMediator(binding!!.tabs, binding!!.viewpager) { tab: TabLayout.Tab, position: Int ->
+        TabLayoutMediator(binding.tabs, binding.viewpager) { tab: TabLayout.Tab, position: Int ->
             when (position) {
                 0 -> tab.setText(R.string.transaction_text)
                 1 -> tab.setText(R.string.splits_text)
@@ -128,9 +129,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
         }.attach()
 
-        binding?.transactionEditSave?.setOnClickListener { saveTransactionClick() }
+        binding.transactionEditSave.setOnClickListener { saveTransactionClick() }
 
-        return binding?.root
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -153,9 +154,13 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        locationPermissionObserver.unregister()
-
         super.onDestroyView()
+        _binding = null
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        locationPermissionObserver.unregister()
     }
 
     private fun lookupForLocation() {

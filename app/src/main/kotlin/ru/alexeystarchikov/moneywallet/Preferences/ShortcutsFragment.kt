@@ -27,8 +27,9 @@ class ShortcutsFragment : Fragment() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    private var binding: FragmentShortcutsBinding? = null
-    private var adapter: ShortcutsAdapter? = null
+    private var _binding: FragmentShortcutsBinding? = null
+    private val binding get() = _binding!!
+    private var shortcutsAdapter: ShortcutsAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,14 +44,21 @@ class ShortcutsFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentShortcutsBinding.inflate(inflater, container, false)
-        binding?.recyclerView?.layoutManager = LinearLayoutManager(activity)
-        adapter = ShortcutsAdapter()
-        binding?.recyclerView?.adapter = adapter
+        _binding = FragmentShortcutsBinding.inflate(inflater, container, false)
+        shortcutsAdapter = ShortcutsAdapter()
+        binding.recyclerView.apply {
+            layoutManager = LinearLayoutManager(activity)
+            adapter = shortcutsAdapter
+        }
 
-        binding?.addShortcut?.setOnClickListener { addShortcutClick() }
+        binding.addShortcut.setOnClickListener { addShortcutClick() }
 
-        return binding?.root
+        return binding.root
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun addShortcutClick() {
@@ -86,7 +94,7 @@ class ShortcutsFragment : Fragment() {
                 }
             }
         }
-        adapter!!.setItems(list)
+        shortcutsAdapter!!.setItems(list)
     }
 
     @SuppressLint("RestrictedApi")
@@ -98,11 +106,11 @@ class ShortcutsFragment : Fragment() {
                 for (si in shortcutManager.manifestShortcuts) {
                     if (si.isEnabled) ++staticCount
                 }
-                binding?.addShortcut?.visibility = if (shortcutManager.maxShortcutCountPerActivity - staticCount > shortcutManager.dynamicShortcuts.size) View.VISIBLE else View.GONE
+                binding.addShortcut.visibility = if (shortcutManager.maxShortcutCountPerActivity - staticCount > shortcutManager.dynamicShortcuts.size) View.VISIBLE else View.GONE
                 return
             }
         }
-        binding?.addShortcut?.visibility = View.VISIBLE
+        binding.addShortcut.visibility = View.VISIBLE
     }
 
     internal inner class ShortcutViewHolder(private val binding: ListItemShortcutBinding) : RecyclerView.ViewHolder(binding.root), View.OnClickListener {

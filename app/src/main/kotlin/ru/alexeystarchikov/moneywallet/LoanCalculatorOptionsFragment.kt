@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.ViewModels.LoanCalculatorViewModel
@@ -18,8 +17,8 @@ class LoanCalculatorOptionsFragment : Fragment() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: LoanCalculatorViewModel? = null
-    private var binding: FragmentLoanCalculatorOptionsBinding? = null
-    private val compositeDisposable = CompositeDisposable()
+    private var _binding: FragmentLoanCalculatorOptionsBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,49 +28,50 @@ class LoanCalculatorOptionsFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
-        compositeDisposable.add(RxTextView.textChanges(binding!!.loanAmount).subscribe { text: String ->
-            try {
-                viewModel!!.setLoadAmount(text.toDouble())
-            } catch (exception: NumberFormatException) {
-                //do nothing
-            }
-        })
-        compositeDisposable.add(RxTextView.textChanges(binding!!.loanMonths).subscribe { text: String ->
-            try {
-                viewModel!!.setMonths(text.toInt())
-            } catch (exception: NumberFormatException) {
-                //do nothing
-            }
-        })
-        compositeDisposable.add(RxTextView.textChanges(binding!!.loanPercent).subscribe { text: String ->
-            try {
-                viewModel!!.setYearlyPercent(text.toDouble())
-            } catch (exception: NumberFormatException) {
-                //do nothing
-            }
-        })
-        return binding?.root
+        _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
+        RxTextView.textChanges(binding.loanAmount)
+                .doOnNext { text: String ->
+                    try {
+                        viewModel!!.setLoadAmount(text.toDouble())
+                    } catch (exception: NumberFormatException) {
+                        //do nothing
+                    }
+                }
+                .subscribe()
+        RxTextView.textChanges(binding.loanMonths)
+                .doOnNext { text: String ->
+                    try {
+                        viewModel!!.setMonths(text.toInt())
+                    } catch (exception: NumberFormatException) {
+                        //do nothing
+                    }
+                }
+                .subscribe()
+        RxTextView.textChanges(binding.loanPercent)
+                .doOnNext { text: String ->
+                    try {
+                        viewModel!!.setYearlyPercent(text.toDouble())
+                    } catch (exception: NumberFormatException) {
+                        //do nothing
+                    }
+                }
+                .subscribe()
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         viewModel?.payment()?.observe(viewLifecycleOwner, {
-            binding?.loanPayment?.text = it
+            binding.loanPayment.text = it
         })
         viewModel?.price()?.observe(viewLifecycleOwner, {
-            binding?.loanPrice?.text = it
+            binding.loanPrice.text = it
         })
     }
 
     override fun onDestroyView() {
-        binding = null
         super.onDestroyView()
-    }
-
-    override fun onDestroy() {
-        compositeDisposable.dispose()
-        super.onDestroy()
+        _binding = null
     }
 }

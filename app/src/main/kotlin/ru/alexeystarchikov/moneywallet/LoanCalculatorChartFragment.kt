@@ -22,7 +22,8 @@ class LoanCalculatorChartFragment : Fragment() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: LoanCalculatorViewModel? = null
-    private var binding: FragmentLoanCalculatorChartBinding? = null
+    private var _binding: FragmentLoanCalculatorChartBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,10 +34,10 @@ class LoanCalculatorChartFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        binding = FragmentLoanCalculatorChartBinding.inflate(inflater, container, false)
-        binding?.chart?.legend?.isEnabled = false
-        binding?.chart?.description?.isEnabled = false
-        return binding?.root
+        _binding = FragmentLoanCalculatorChartBinding.inflate(inflater, container, false)
+        binding.chart.legend.isEnabled = false
+        binding.chart.description.isEnabled = false
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -59,19 +60,19 @@ class LoanCalculatorChartFragment : Fragment() {
                 barDataSet2.color = Color.rgb(18, 143, 181)
                 val barData = BarData(barDataSet1, barDataSet2)
                 barData.barWidth = barWidth // set the width of each bar
-                binding?.chart?.data = barData
+                binding.chart.data = barData
                 if (list.isNotEmpty()) {
-                    if (list.size > 2) binding?.chart?.groupBars(list[0].Period.toFloat(), groupSpace, barSpace) // perform the "explicit" grouping
-                    binding?.chart?.xAxis?.axisMinimum = list[0].Period.toFloat()
-                    binding?.chart?.xAxis?.axisMaximum = list[list.size - 1].Period + 1.toFloat()
+                    if (list.size > 2) binding.chart.groupBars(list[0].Period.toFloat(), groupSpace, barSpace) // perform the "explicit" grouping
+                    binding.chart.xAxis.axisMinimum = list[0].Period.toFloat()
+                    binding.chart.xAxis.axisMaximum = list[list.size - 1].Period + 1.toFloat()
                 }
-                binding?.chart?.invalidate()
+                binding.chart.invalidate()
             }
         })
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        binding = null
+        _binding = null
     }
 }

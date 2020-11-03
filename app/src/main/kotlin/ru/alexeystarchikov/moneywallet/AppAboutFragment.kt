@@ -22,6 +22,7 @@ import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
 import kotlinx.android.synthetic.main.fragment_application_about.*
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -35,6 +36,8 @@ class AppAboutFragment : Fragment() {
 
     private var billingClient: BillingClient? = null
     private val skuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+    private var _binding: FragmentApplicationAboutBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,17 +46,18 @@ class AppAboutFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        return inflater.inflate(R.layout.fragment_application_about, container, false)
+        _binding = FragmentApplicationAboutBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (Locale.getDefault().language != "ru") {
-            vk_image.visibility = View.GONE
+            binding.vkImage.visibility = View.GONE
         }
-        vk_image.setOnClickListener { vkClick() }
-        fb_image?.setOnClickListener { fbClick() }
-        email.setOnClickListener { sendEmailClick() }
+        binding.vkImage.setOnClickListener { vkClick() }
+        binding.fbImage.setOnClickListener { fbClick() }
+        binding.email.setOnClickListener { sendEmailClick() }
         checkVersionStatus()
     }
 
@@ -82,6 +86,11 @@ class AppAboutFragment : Fragment() {
                 else -> setCurrentStatus(false, context)
             }
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun vkClick() {

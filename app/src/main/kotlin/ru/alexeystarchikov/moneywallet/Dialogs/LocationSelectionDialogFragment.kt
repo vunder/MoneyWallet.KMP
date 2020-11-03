@@ -18,7 +18,8 @@ class LocationSelectionDialogFragment : DialogFragment(),
         com.huawei.hms.maps.OnMapReadyCallback {
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? = null
 
-    private var binding: DialogLocationSelectionBinding? = null
+    private var _binding: DialogLocationSelectionBinding? = null
+    private val binding get() = _binding!!
     private var mLatitude: Double? = null
     private var mLongitude: Double? = null
     private var mChanged = false
@@ -40,19 +41,19 @@ class LocationSelectionDialogFragment : DialogFragment(),
         mLongitude = savedInstanceState?.getDouble(ARG_LONGITUDE)
         mChanged = savedInstanceState?.getBoolean(FIELD_CHANGED, false) ?: false
 
-        binding = DialogLocationSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogLocationSelectionBinding.inflate(LayoutInflater.from(context))
         gMapView = null
         hMapView = null
         when ((savedInstanceState ?: arguments)?.getInt(ARG_SERVICE)) {
             MobileServiceType.Google.ordinal -> {
-                binding?.gMap?.visibility = View.VISIBLE
-                gMapView = binding?.gMap
+                binding.gMap.visibility = View.VISIBLE
+                gMapView = binding.gMap
             }
             MobileServiceType.Huawei.ordinal -> {
-                binding?.hMap?.visibility = View.VISIBLE
-                hMapView = binding?.hMap
+                binding.hMap.visibility = View.VISIBLE
+                hMapView = binding.hMap
             }
-            else -> binding?.noServices?.visibility = View.VISIBLE
+            else -> binding.noServices.visibility = View.VISIBLE
         }
     }
 
@@ -73,7 +74,7 @@ class LocationSelectionDialogFragment : DialogFragment(),
                     dialogInterface.dismiss()
                 }
                 .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-                .setView(binding?.root)
+                .setView(binding.root)
                 .create()
     }
 
@@ -82,12 +83,12 @@ class LocationSelectionDialogFragment : DialogFragment(),
         mLongitude = bundle?.getDouble(ARG_LONGITUDE)
         mChanged = bundle?.getBoolean(FIELD_CHANGED, false) ?: false
 
-        if (binding?.gMap?.visible() == true) {
-            binding?.gMap?.onCreate(bundle)
-            binding?.gMap?.getMapAsync(this)
-        } else if (binding?.hMap?.visible() == true) {
-            binding?.hMap?.onCreate(bundle?.getBundle("MapViewBundleKey"))
-            binding?.hMap?.getMapAsync(this)
+        if (binding.gMap.visible()) {
+            binding.gMap.onCreate(bundle)
+            binding.gMap.getMapAsync(this)
+        } else if (binding.hMap.visible()) {
+            binding.hMap.onCreate(bundle?.getBundle("MapViewBundleKey"))
+            binding.hMap.getMapAsync(this)
         }
     }
 
@@ -185,6 +186,11 @@ class LocationSelectionDialogFragment : DialogFragment(),
         super.onStop()
         gMapView?.onStop()
         hMapView?.onStop()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     override fun onDestroy() {

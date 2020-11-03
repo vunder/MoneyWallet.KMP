@@ -25,20 +25,21 @@ import java.util.*
 import javax.inject.Inject
 
 class SplitEditDialogFragment : DialogFragment() {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    private var _binding: DialogSplitEditBinding? = null
+    private val binding get() = _binding!!
     private var mHasChanged = false
     private var mSplit: Split? = null
     private var mCurrency: Currency? = null
     private val mDisposable = CompositeDisposable()
-
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-    private var binding: DialogSplitEditBinding? = null
+    private var mDialogListener: SplitEditDialogListener? = null
 
     interface SplitEditDialogListener {
         fun onSplitEdit(split: Split?)
     }
 
-    private var mDialogListener: SplitEditDialogListener? = null
     fun setDialogListener(listener: SplitEditDialogListener?) {
         mDialogListener = listener
     }
@@ -49,18 +50,10 @@ class SplitEditDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-//        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_split_edit, null, false);
-        binding = DialogSplitEditBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogSplitEditBinding.inflate(LayoutInflater.from(context))
         val isNewSplit = arguments?.containsKey(ARG_NEW_SPLIT) == true &&
             arguments?.getBoolean(ARG_NEW_SPLIT) == true
-        var bundle = savedInstanceState
-        if (bundle == null) {
-            bundle = arguments
-        }
-        if (bundle == null) {
-            bundle = Bundle()
-        }
-        setupDialog(bundle, savedInstanceState == null)
+        setupDialog(savedInstanceState ?: arguments ?: Bundle(), savedInstanceState == null)
         return AlertDialog.Builder(context)
             .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
             .setCancelable(true)
@@ -71,13 +64,8 @@ class SplitEditDialogFragment : DialogFragment() {
                 dialogInterface.dismiss()
             }
             .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-            .setView(binding!!.root)
+            .setView(binding.root)
             .create()
-    }
-
-    override fun onDestroyView() {
-        binding = null
-        super.onDestroyView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -99,6 +87,11 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         outState.putBoolean(FIELD_HAS_CHANGED, mHasChanged)
         outState.putInt(ARG_CURRENCY_ID, mCurrency!!.id)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     override fun onDestroy() {
@@ -128,15 +121,15 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || initial && bundle.containsKey(ARG_AMOUNT)
         if (mSplit!!.categoryId != null) {
-            binding!!.splitEditCategory.text = mDatabase.categoryDao[mSplit!!.categoryId!!]!!.fullName
+            binding.splitEditCategory.text = mDatabase.categoryDao[mSplit!!.categoryId!!]!!.fullName
         } else {
-            binding!!.splitEditCategory.setText(R.string.EmptyText)
+            binding.splitEditCategory.setText(R.string.EmptyText)
         }
-        binding!!.splitEditCategory.setOnClickListener {
+        binding.splitEditCategory.setOnClickListener {
             val fragment = newInstance(mSplit!!.categoryId)
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    binding!!.splitEditCategory.text = category!!.fullName
+                    binding.splitEditCategory.text = category!!.fullName
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
                     if (context != null && PreferenceManager.getDefaultSharedPreferences(context)
@@ -154,32 +147,32 @@ class SplitEditDialogFragment : DialogFragment() {
             })
             fragment.show(parentFragmentManager, "Category")
         }
-        binding!!.splitEditCategoryClear.setOnClickListener {
-            binding!!.splitEditCategory.setText(R.string.EmptyText)
+        binding.splitEditCategoryClear.setOnClickListener {
+            binding.splitEditCategory.setText(R.string.EmptyText)
             mSplit!!.categoryId = null
             mHasChanged = true
         }
         if (mSplit!!.projectId != null) {
-            binding!!.splitEditProject.text = mDatabase.projectDao[mSplit!!.projectId!!]!!.fullName
+            binding.splitEditProject.text = mDatabase.projectDao[mSplit!!.projectId!!]!!.fullName
         } else {
-            binding!!.splitEditProject.setText(R.string.EmptyText)
+            binding.splitEditProject.setText(R.string.EmptyText)
         }
-        binding!!.splitEditProject.setOnClickListener {
+        binding.splitEditProject.setOnClickListener {
             val fragment = ProjectSelectionDialogFragment.newInstance(mSplit!!.projectId)
             fragment.setOnProjectSelectionDialogListener { (id, _, fullName) ->
-                binding!!.splitEditProject.text = fullName
+                binding.splitEditProject.text = fullName
                 mSplit!!.projectId = id
                 mHasChanged = true
             }
             fragment.show(parentFragmentManager, "Project")
         }
-        binding!!.splitEditProjectClear.setOnClickListener {
-            binding!!.splitEditProject.setText(R.string.EmptyText)
+        binding.splitEditProjectClear.setOnClickListener {
+            binding.splitEditProject.setText(R.string.EmptyText)
             mSplit!!.projectId = null
             mHasChanged = true
         }
         updateAmount()
-        binding!!.splitEditAmount.setOnClickListener {
+        binding.splitEditAmount.setOnClickListener {
             val category = if (mSplit!!.categoryId != null) mDatabase.categoryDao[mSplit!!.categoryId!!] else null
             val negative: Boolean
             negative = if (mSplit!!.amount.compareTo(BigDecimal.ZERO) == 0) {
@@ -197,9 +190,9 @@ class SplitEditDialogFragment : DialogFragment() {
                 dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
             }
         }
-        binding!!.splitEditMemo.setText(mSplit!!.memo)
-        mDisposable.add(RxTextView.textChanges(binding!!.splitEditMemo).distinctUntilChanged().subscribe { text: String? ->
-            if (StringUtils.textChanged(binding!!.splitEditMemo.text, text)) {
+        binding.splitEditMemo.setText(mSplit!!.memo)
+        mDisposable.add(RxTextView.textChanges(binding.splitEditMemo).distinctUntilChanged().subscribe { text: String? ->
+            if (StringUtils.textChanged(binding.splitEditMemo.text, text)) {
                 mSplit!!.memo = text
                 mHasChanged = true
             }
@@ -207,7 +200,7 @@ class SplitEditDialogFragment : DialogFragment() {
     }
 
     private fun updateAmount() {
-        binding!!.splitEditAmount.text = mCurrency!!.amountToText(mSplit!!.amount)
+        binding.splitEditAmount.text = mCurrency!!.amountToText(mSplit!!.amount)
     }
 
     companion object {

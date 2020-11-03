@@ -51,7 +51,8 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     lateinit var currencyInfoRepository: CurrencyInfoRepository
 
     private var mViewModel: CurrencyConvertViewModel? = null
-    private var binding: DialogCurrencyTransferBinding? = null
+    private var _binding: DialogCurrencyTransferBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,12 +68,12 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        binding = DialogCurrencyTransferBinding.inflate(LayoutInflater.from(context), null, false)
+        _binding = DialogCurrencyTransferBinding.inflate(LayoutInflater.from(context), null, false)
         setupView()
 
         return AlertDialog.Builder(context)
             .setTitle(R.string.currency_transfer)
-            .setView(binding!!.root)
+            .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> raiseAmount(mViewModel!!.destAmount().value) }
             .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> raiseAmount(null) }
             .setCancelable(true)
@@ -85,25 +86,25 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        mViewModel!!.sourceCurrencyTitle().observe(requireActivity()) { x: String? -> binding!!.currencyFrom.text = x }
-        mViewModel!!.destCurrencyTitle().observe(requireActivity()) { x: String? -> binding!!.currencyDest.text = x }
-        mViewModel!!.currencyCode().observe(requireActivity()) { x: String? -> binding!!.destCurrencyOne.text = x }
+        mViewModel!!.sourceCurrencyTitle().observe(requireActivity()) { x: String? -> binding.currencyFrom.text = x }
+        mViewModel!!.destCurrencyTitle().observe(requireActivity()) { x: String? -> binding.currencyDest.text = x }
+        mViewModel!!.currencyCode().observe(requireActivity()) { x: String? -> binding.destCurrencyOne.text = x }
         mViewModel!!.rateText().observe(requireActivity()) { text: String? ->
-            val oldText = binding?.destAmountSourceCurrency?.text?.toString()
+            val oldText = binding.destAmountSourceCurrency.text?.toString()
             if (text != oldText) {
-                binding!!.destAmountSourceCurrency.setText(text)
+                binding.destAmountSourceCurrency.setText(text)
             }
         }
-        mViewModel!!.rateCode().observe(requireActivity()) { x: String? -> binding!!.sourceCurrencyMany.text = x }
-        mViewModel!!.sourceAmountText().observe(requireActivity()) { x: String? -> binding!!.sourceAmountSourceCurrency.setText(x) }
-        mViewModel!!.sourceCode().observe(requireActivity()) { x: String? -> binding!!.sourceCurrencyOne.text = x }
+        mViewModel!!.rateCode().observe(requireActivity()) { x: String? -> binding.sourceCurrencyMany.text = x }
+        mViewModel!!.sourceAmountText().observe(requireActivity()) { x: String? -> binding.sourceAmountSourceCurrency.setText(x) }
+        mViewModel!!.sourceCode().observe(requireActivity()) { x: String? -> binding.sourceCurrencyOne.text = x }
         mViewModel!!.destAmountText().observe(requireActivity()) { text: String? ->
-            val oldText = binding?.destAmountDestCurrency?.text?.toString()
+            val oldText = binding.destAmountDestCurrency.text?.toString()
             if (text != oldText) {
-                binding!!.destAmountDestCurrency.setText(text)
+                binding.destAmountDestCurrency.setText(text)
             }
         }
-        mViewModel!!.destCode().observe(requireActivity()) { x: String? -> binding!!.destCurrencyMany.text = x }
+        mViewModel!!.destCode().observe(requireActivity()) { x: String? -> binding.destCurrencyMany.text = x }
     }
 
     override fun onDestroy() {
@@ -132,17 +133,17 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     }
 
     private fun setupView() {
-        RxTextView.textChanges(binding!!.destAmountSourceCurrency)
+        RxTextView.textChanges(binding.destAmountSourceCurrency)
             .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
             .doOnNext { value: String? -> mViewModel!!.updateRate(value) }
             .subscribe()
-        RxTextView.textChanges(binding!!.destAmountDestCurrency)
+        RxTextView.textChanges(binding.destAmountDestCurrency)
             .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
             .doOnNext { value: String? -> mViewModel!!.updateAmount(value) }
             .subscribe()
-        RxView.clickEvents(binding!!.refreshButton).doOnNext { refreshRate() }.subscribe()
+        RxView.clickEvents(binding.refreshButton).doOnNext { refreshRate() }.subscribe()
     }
 
     companion object {

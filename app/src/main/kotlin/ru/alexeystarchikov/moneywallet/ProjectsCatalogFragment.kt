@@ -11,7 +11,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectDialogFragment
 import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel
@@ -25,8 +24,8 @@ class ProjectsCatalogFragment : Fragment() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: ProjectsViewModel? = null
-    private var binding: FragmentCatalogsProjectsBinding? = null
-    private val mCompositeDisposable = CompositeDisposable()
+    private var _binding: FragmentCatalogsProjectsBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,48 +37,44 @@ class ProjectsCatalogFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         // Inflate the layout for this fragment
-        binding = FragmentCatalogsProjectsBinding.inflate(inflater, container, false)
-        binding?.projectRecyclerView?.layoutManager = LinearLayoutManager(context)
-        val adapter = ProjectsAdapter()
-        binding?.projectRecyclerView?.adapter = adapter
-        binding?.projectRecyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE)
-                    binding?.projectsAddProject?.show()
-                super.onScrollStateChanged(recyclerView, newState)
-            }
+        _binding = FragmentCatalogsProjectsBinding.inflate(inflater, container, false)
+        binding.projectRecyclerView.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = ProjectsAdapter()
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                        binding.projectsAddProject.show()
+                    super.onScrollStateChanged(recyclerView, newState)
+                }
 
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding?.projectsAddProject?.isShown == true)
-                    binding?.projectsAddProject?.hide()
-            }
-        })
-        binding?.projectsAddProject?.setOnClickListener {
-            mCompositeDisposable.add(ProjectDialogFragment.edit(parentFragmentManager, 0).subscribe())
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (dy > 0 || dy < 0 && _binding?.projectsAddProject?.isShown == true)
+                        binding.projectsAddProject.hide()
+                }
+            })
         }
-        return binding?.root
+        binding.projectsAddProject.setOnClickListener {
+            ProjectDialogFragment.edit(parentFragmentManager, 0).subscribe()
+        }
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val adapter = binding?.projectRecyclerView?.adapter as? ProjectsAdapter
+        val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
         if (adapter != null) {
             viewModel!!.projectsTree().observe(viewLifecycleOwner, { projects: List<Project>? -> adapter.setItems(projects) })
         }
     }
 
     override fun onDestroyView() {
-        binding = null
         super.onDestroyView()
-    }
-
-    override fun onDestroy() {
-        mCompositeDisposable.dispose()
-        super.onDestroy()
+        _binding = null
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
-        val adapter = binding?.projectRecyclerView?.adapter as? ProjectsAdapter
+        val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
                 ?: return super.onContextItemSelected(item)
         try {
             val position = adapter.position
@@ -87,7 +82,7 @@ class ProjectsCatalogFragment : Fragment() {
                 val project = adapter.mProjects[position]
                 when (item.itemId) {
                     R.id.project_item_menu_edit -> {
-                        mCompositeDisposable.add(ProjectDialogFragment.edit(parentFragmentManager, project.id).subscribe())
+                        ProjectDialogFragment.edit(parentFragmentManager, project.id).subscribe()
                         return true
                     }
                     R.id.project_item_menu_delete -> {

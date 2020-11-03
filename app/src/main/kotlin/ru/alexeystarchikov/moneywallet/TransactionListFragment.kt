@@ -56,7 +56,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     lateinit var eventBus: EventBus
 
     private var mViewModel: TransactionsListViewModel? = null
-    private var binding: FragmentTransactionListBinding? = null
+    private var _binding: FragmentTransactionListBinding? = null
+    private val binding get() = _binding!!
     private var snackbar: Snackbar? = null
     private var mReviewType: ReviewType? = null
     private var adapter: TransactionAdapter? = null
@@ -83,25 +84,25 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        binding = FragmentTransactionListBinding.inflate(inflater, container, false)
+        _binding = FragmentTransactionListBinding.inflate(inflater, container, false)
 
-        binding?.recyclerView?.layoutManager = LinearLayoutManager(context)
-        binding?.recyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding?.addTransaction?.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.addTransaction.show()
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding?.addTransaction?.isShown == true) binding?.addTransaction?.hide()
+                if (dy > 0 || dy < 0 && _binding?.addTransaction?.isShown == true) binding.addTransaction.hide()
             }
         })
 
-        binding?.addTransaction?.setOnClickListener {
+        binding.addTransaction.setOnClickListener {
             val transactionIntent = newIntent(context)
             startActivity(transactionIntent)
         }
 
-        return binding?.root
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -118,11 +119,6 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             updateUI(query, filter)
         })
-    }
-
-    override fun onDestroy() {
-        compositeDisposable.dispose()
-        super.onDestroy()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -292,6 +288,16 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         return super.onOptionsItemSelected(item)
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    override fun onDestroy() {
+        compositeDisposable.dispose()
+        super.onDestroy()
+    }
+
     private var mLastFilterState: String? = null
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
@@ -322,18 +328,18 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             selectionMode = false
             updateSelectionMode()
             adapter!!.submitList(pagedList)
-            binding?.noTransactions?.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
+            binding.noTransactions.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
         })
-        binding?.recyclerView?.adapter = adapter
+        binding.recyclerView.adapter = adapter
         tracker = SelectionTracker.Builder(
             "mySelection",
-            binding?.recyclerView!!,
-            MyStableIdKeyProvider(binding?.recyclerView!!),
+            binding.recyclerView,
+            MyStableIdKeyProvider(binding.recyclerView),
             object : ItemDetailsLookup<Long>() {
                 override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                    val view = binding?.recyclerView?.findChildViewUnder(e.x, e.y)
+                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
                     if (view != null) {
-                        val vh = binding?.recyclerView?.getChildViewHolder(view)
+                        val vh = binding.recyclerView.getChildViewHolder(view)
                         if (vh != null) {
                             return object : ItemDetails<Long>() {
                                 override fun getPosition(): Int {
@@ -396,24 +402,24 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                             private var paddingBottom = 0
 
                             override fun onShown(sb: Snackbar) {
-                                if (binding != null) {
-                                    paddingBottom = binding!!.recyclerView.paddingBottom
+                                if (_binding != null) {
+                                    paddingBottom = binding.recyclerView.paddingBottom
                                     val offset = sb.view.height
-                                    binding?.recyclerView?.setPadding(
-                                        binding!!.recyclerView.paddingLeft,
-                                        binding!!.recyclerView.paddingTop,
-                                        binding!!.recyclerView.paddingRight,
+                                    binding.recyclerView.setPadding(
+                                        binding.recyclerView.paddingLeft,
+                                        binding.recyclerView.paddingTop,
+                                        binding.recyclerView.paddingRight,
                                         offset
                                     )
                                 }
                             }
 
                             override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
-                                if (binding != null) {
-                                    binding!!.recyclerView.setPadding(
-                                        binding!!.recyclerView.paddingLeft,
-                                        binding!!.recyclerView.paddingTop,
-                                        binding!!.recyclerView.paddingRight,
+                                if (_binding != null) {
+                                    binding.recyclerView.setPadding(
+                                        binding.recyclerView.paddingLeft,
+                                        binding.recyclerView.paddingTop,
+                                        binding.recyclerView.paddingRight,
                                         paddingBottom
                                     )
                                 }

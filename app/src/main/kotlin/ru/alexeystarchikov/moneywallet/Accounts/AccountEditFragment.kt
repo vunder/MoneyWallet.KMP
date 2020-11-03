@@ -56,7 +56,8 @@ class AccountEditFragment private constructor() : Fragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
-    private var binding: FragmentAccountEditBinding? = null
+    private var _binding: FragmentAccountEditBinding? = null
+    private val binding get() = _binding!!
     private var viewModel: AccountEditViewModel? = null
     private var currencies: List<Currency?>? = null
 
@@ -81,7 +82,7 @@ class AccountEditFragment private constructor() : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        binding = FragmentAccountEditBinding.inflate(inflater, container, false)
+        _binding = FragmentAccountEditBinding.inflate(inflater, container, false)
 
         val accountTypeAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
                 getString(R.string.account_type_cash),
@@ -93,29 +94,29 @@ class AccountEditFragment private constructor() : Fragment() {
                 getString(R.string.account_type_loan),
                 getString(R.string.account_type_other)
         ))
-        binding!!.type.adapter = accountTypeAdapter
-        textChanges(binding!!.name).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setName(value!!) }.subscribe()
-        textChanges(binding!!.description).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setDescription(value) }.subscribe()
-        clickEvents(binding!!.image).doOnNext { selectImage() }.subscribe()
-        clickEvents(binding!!.clearImageButton).doOnNext { viewModel!!.setImage(null) }.subscribe()
-        binding!!.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setOpened(x) }
-        binding!!.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setConsidered(x) }
-        clickEvents(binding!!.initialBalance).doOnNext { initialBalanceClick() }.subscribe()
-        binding!!.type.onItemSelectedListener = object : OnItemSelectedListener {
+        binding.type.adapter = accountTypeAdapter
+        textChanges(binding.name).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setName(value!!) }.subscribe()
+        textChanges(binding.description).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setDescription(value) }.subscribe()
+        clickEvents(binding.image).doOnNext { selectImage() }.subscribe()
+        clickEvents(binding.clearImageButton).doOnNext { viewModel!!.setImage(null) }.subscribe()
+        binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setOpened(x) }
+        binding.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setConsidered(x) }
+        clickEvents(binding.initialBalance).doOnNext { initialBalanceClick() }.subscribe()
+        binding.type.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
                 viewModel!!.setType(if (position < 7) AccountType.fromInt(position) else AccountType.Other)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        binding!!.currency.onItemSelectedListener = object : OnItemSelectedListener {
+        binding.currency.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
                 viewModel!!.setCurrency(currencies!![position]!!)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        clickEvents(binding!!.save).doOnNext { saveClick() }.subscribe()
+        clickEvents(binding.save).doOnNext { saveClick() }.subscribe()
         currencies = database
             .currencyDao
             .all
@@ -123,56 +124,56 @@ class AccountEditFragment private constructor() : Fragment() {
         for (currency in database.currencyDao.all) {
             adapter.add("${currency.isoCode}, ${currency.suffix}")
         }
-        binding!!.currency.adapter = adapter
-        return binding!!.root
+        binding.currency.adapter = adapter
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel!!.editMode().observe(viewLifecycleOwner, { editMode: Boolean ->
-            binding!!.initialBalance.visibility = if (editMode) View.GONE else View.VISIBLE
-            binding!!.initialBalanceTitle.visibility = if (editMode) View.GONE else View.VISIBLE
-            binding!!.type.visibility = if (editMode) View.GONE else View.VISIBLE
-            binding!!.typeTitle.visibility = if (editMode) View.GONE else View.VISIBLE
+            binding.initialBalance.visibility = if (editMode) View.GONE else View.VISIBLE
+            binding.initialBalanceTitle.visibility = if (editMode) View.GONE else View.VISIBLE
+            binding.type.visibility = if (editMode) View.GONE else View.VISIBLE
+            binding.typeTitle.visibility = if (editMode) View.GONE else View.VISIBLE
             if (!editMode) {
-                binding!!.statusTitle.visibility = View.GONE
-                binding!!.status.visibility = View.GONE
-                binding!!.statusValue.visibility = View.GONE
+                binding.statusTitle.visibility = View.GONE
+                binding.status.visibility = View.GONE
+                binding.statusValue.visibility = View.GONE
             }
         })
         viewModel!!.name().observe(viewLifecycleOwner, { text: String? ->
-            val oldText = if (binding!!.name.text != null) binding!!.name.text.toString() else null
+            val oldText = if (binding.name.text != null) binding.name.text.toString() else null
             if (text != oldText) {
-                binding!!.name.setText(text)
+                binding.name.setText(text)
                 if (!isEmpty(text)) {
-                    binding!!.nameLayout.error = null
+                    binding.nameLayout.error = null
                 }
             }
         })
         viewModel!!.type().observe(viewLifecycleOwner, { type: AccountType ->
-            binding!!.type.setSelection(type.ordinal)
+            binding.type.setSelection(type.ordinal)
             updateAccountTypeView()
             updateAccountImage()
         })
-        viewModel!!.initialBalanceText().observe(viewLifecycleOwner, { text: String? -> binding!!.initialBalance.text = text })
+        viewModel!!.initialBalanceText().observe(viewLifecycleOwner, { text: String? -> binding.initialBalance.text = text })
         viewModel!!.opened().observe(viewLifecycleOwner, { flag: Boolean ->
-            binding!!.status.isChecked = flag
-            binding!!.statusValue.setText(if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
+            binding.status.isChecked = flag
+            binding.statusValue.setText(if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
             )
-            binding!!.statusTitle.visibility = View.GONE
+            binding.statusTitle.visibility = View.GONE
         })
-        viewModel!!.considered().observe(viewLifecycleOwner, { checked: Boolean? -> binding!!.consider.isChecked = checked!! })
+        viewModel!!.considered().observe(viewLifecycleOwner, { checked: Boolean? -> binding.consider.isChecked = checked!! })
         viewModel!!.description().observe(viewLifecycleOwner, { text: String? ->
-            val oldText = if (binding!!.description.text != null) binding!!.description.text.toString() else null
+            val oldText = binding.description.text.toString()
             if (text != oldText) {
-                binding!!.description.setText(text)
+                binding.description.setText(text)
             }
         })
         viewModel!!.image().observe(viewLifecycleOwner) { updateAccountImage() }
         viewModel!!.currency().observe(viewLifecycleOwner, { currency: Currency? ->
             for (i in currencies!!.indices) {
                 if (currencies!![i] != null && currency!!.id == currencies!![i]!!.id) {
-                    binding!!.currency.setSelection(i)
+                    binding.currency.setSelection(i)
                     break
                 }
             }
@@ -181,7 +182,7 @@ class AccountEditFragment private constructor() : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        binding = null
+        _binding = null
     }
 
     override fun onDestroy() {
@@ -221,10 +222,10 @@ class AccountEditFragment private constructor() : Fragment() {
 
     private fun saveClick() {
         if (isEmpty(viewModel!!.name)) {
-            binding!!.nameLayout.error = getString(R.string.account_edit_name_empty_error)
+            binding.nameLayout.error = getString(R.string.account_edit_name_empty_error)
             return
         } else {
-            binding!!.nameLayout.error = null
+            binding.nameLayout.error = null
         }
         viewModel!!.save(requireContext())
         if (viewModel!!.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
@@ -327,20 +328,20 @@ class AccountEditFragment private constructor() : Fragment() {
         if (viewModel!!.image != null) {
 //            val bitmap = BitmapFactory.decodeByteArray(viewModel!!.image, 0, viewModel!!.image!!.size)
             val bitmap = decodeSampledBitmapFromResource(viewModel!!.image!!, 100, 100)
-            binding!!.image.setImageBitmap(bitmap)
-            binding!!.clearImageButton.visibility = View.VISIBLE
+            binding.image.setImageBitmap(bitmap)
+            binding.clearImageButton.visibility = View.VISIBLE
             return
         }
-        binding!!.clearImageButton.visibility = View.GONE
+        binding.clearImageButton.visibility = View.GONE
         when (viewModel!!.type) {
-            AccountType.BankAccount -> binding!!.image.setImageResource(R.drawable.account_type_bankaccount)
-            AccountType.Cash -> binding!!.image.setImageResource(R.drawable.account_type_cash)
-            AccountType.Credit -> binding!!.image.setImageResource(R.drawable.account_type_bankloan)
-            AccountType.CreditCard, AccountType.DebitCard -> binding!!.image.setImageResource(R.drawable.account_type_card)
-            AccountType.Investments -> binding!!.image.setImageResource(R.drawable.account_type_investments)
-            AccountType.Loan -> binding!!.image.setImageResource(R.drawable.account_type_loan)
-            AccountType.Other -> binding!!.image.setImageResource(R.drawable.account_type_other)
-            else -> binding!!.image.setImageResource(android.R.color.transparent)
+            AccountType.BankAccount -> binding.image.setImageResource(R.drawable.account_type_bankaccount)
+            AccountType.Cash -> binding.image.setImageResource(R.drawable.account_type_cash)
+            AccountType.Credit -> binding.image.setImageResource(R.drawable.account_type_bankloan)
+            AccountType.CreditCard, AccountType.DebitCard -> binding.image.setImageResource(R.drawable.account_type_card)
+            AccountType.Investments -> binding.image.setImageResource(R.drawable.account_type_investments)
+            AccountType.Loan -> binding.image.setImageResource(R.drawable.account_type_loan)
+            AccountType.Other -> binding.image.setImageResource(R.drawable.account_type_other)
+            else -> binding.image.setImageResource(android.R.color.transparent)
         }
     }
 

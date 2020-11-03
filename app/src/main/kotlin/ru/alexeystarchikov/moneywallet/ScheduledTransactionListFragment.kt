@@ -50,7 +50,8 @@ class ScheduledTransactionListFragment : Fragment() {
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
 
-    private var binding: FragmentScheduledTransactionsBinding? = null
+    private var _binding: FragmentScheduledTransactionsBinding? = null
+    private val binding get() = _binding!!
     private var mAdapter: ScheduledTransactionAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
 
@@ -67,21 +68,21 @@ class ScheduledTransactionListFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        binding = FragmentScheduledTransactionsBinding.inflate(inflater, container, false)
+        _binding = FragmentScheduledTransactionsBinding.inflate(inflater, container, false)
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        binding?.scheduledTransactionRecyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        binding.scheduledTransactionRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding?.buttonAdd?.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonAdd.show()
                 super.onScrollStateChanged(recyclerView, newState)
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding?.buttonAdd?.isShown == true) binding?.buttonAdd?.hide()
+                if (dy > 0 || dy < 0 && _binding?.buttonAdd?.isShown == true) _binding?.buttonAdd?.hide()
             }
         })
-        binding?.buttonAdd?.inflate(R.menu.menu_scheduled_transaction_add_action)
-        binding?.buttonAdd?.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+        binding.buttonAdd.inflate(R.menu.menu_scheduled_transaction_add_action)
+        binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems()) {
                 if (context != null) {
                     AlertDialog.Builder(requireContext())
@@ -105,12 +106,17 @@ class ScheduledTransactionListFragment : Fragment() {
             }
             false
         }
-        return binding?.root
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         updateUI()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private val contract = registerForActivityResult<Int, String>(
@@ -123,10 +129,10 @@ class ScheduledTransactionListFragment : Fragment() {
                 requireContext(),
                 mDatabase
         ) { id: Long -> contract.launch(id.toInt()) }
-        val layoutManager = StickyLayoutManager(context, mAdapter)
-        layoutManager.elevateHeaders(true)
-        binding?.scheduledTransactionRecyclerView?.layoutManager = layoutManager
-        binding?.scheduledTransactionRecyclerView?.adapter = mAdapter
+        binding.scheduledTransactionRecyclerView.apply {
+            layoutManager = StickyLayoutManager(context, mAdapter).apply { elevateHeaders(true) }
+            adapter = mAdapter
+        }
         mDatabase.scheduledTransactionDao
                 .liveSchedule
                 .observe(viewLifecycleOwner, { scheduledTransactions: List<ScheduledTransaction> ->

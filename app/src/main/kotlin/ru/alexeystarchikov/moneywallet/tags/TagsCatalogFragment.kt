@@ -18,7 +18,8 @@ class TagsCatalogFragment : Fragment() {
 
     private lateinit var viewModel: TagsViewModel
     private var adapter: GroupedTagsAdapter? = null
-    private var binding: FragmentCatalogsTagsBinding? = null
+    private var _binding: FragmentCatalogsTagsBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,12 +29,12 @@ class TagsCatalogFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
+        _binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
         adapter = GroupedTagsAdapter { tag -> TagDialogFragment.edit(parentFragmentManager, tag.id).subscribe() }
-        binding?.recyclerView?.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
-        binding?.recyclerView?.adapter = adapter
-        binding?.addTag?.setOnClickListener { TagDialogFragment.edit(parentFragmentManager).subscribe() }
-        return binding?.root
+        binding.recyclerView.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
+        binding.recyclerView.adapter = adapter
+        binding.addTag.setOnClickListener { TagDialogFragment.edit(parentFragmentManager).subscribe() }
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -46,7 +47,7 @@ class TagsCatalogFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        binding = null
+        _binding = null
     }
 
     companion object {
