@@ -107,6 +107,11 @@ class CurrencyTransferDialogFragment : DialogFragment() {
         mViewModel!!.destCode().observe(requireActivity()) { x: String? -> binding.destCurrencyMany.text = x }
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
