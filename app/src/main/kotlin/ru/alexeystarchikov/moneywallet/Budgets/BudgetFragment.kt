@@ -9,12 +9,7 @@ import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.Unbinder
-import com.google.android.material.textfield.TextInputEditText
 import io.apptik.widget.multiselectspinner.BaseMultiSelectSpinner
-import io.apptik.widget.multiselectspinner.MultiSelectSpinner
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -26,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFrag
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
@@ -40,15 +36,18 @@ import kotlin.math.max
 import kotlin.math.min
 
 class BudgetFragment : Fragment() {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
     private var mBudget: Budget? = null
     private var mCurrency: Currency? = null
     private var mBudgetCategories: MutableList<Category> = ArrayList()
     private var mBudgetProjects: MutableList<Project?> = ArrayList()
     private var mBudgetAccounts: MutableList<Account> = ArrayList()
     private var mBudgetReceivers: MutableList<Receiver?> = ArrayList()
-
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
+    private var mDisposable: Disposable? = null
+    private var _binding: FragmentBudgetBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,49 +133,44 @@ class BudgetFragment : Fragment() {
         }
     }
 
-    private var mDisposable: Disposable? = null
-    private var unbinder: Unbinder? = null
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        val view = inflater.inflate(R.layout.fragment_budget, container, false)
-        unbinder = ButterKnife.bind(this, view)
-        nameInput.setText(mBudget!!.name)
-        mDisposable = RxTextView.textChanges(nameInput)
+        _binding = FragmentBudgetBinding.inflate(inflater, container, false)
+        binding.budgetName.setText(mBudget!!.name)
+        mDisposable = RxTextView.textChanges(binding.budgetName)
                 .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe { text: String? ->
+                .doOnNext { text: String? ->
                     mBudget!!.name = text!!
-                    nameInput.error = null
+                    binding.budgetName.error = null
                 }
-        val typeSpinner = view.findViewById<Spinner>(R.id.budget_type)
+                .subscribe()
         if (context != null) {
             val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
                     getString(R.string.budget_type_weekly),
                     getString(R.string.budget_type_monthly),
                     getString(R.string.budget_type_yearly)
             ))
-            typeSpinner.adapter = adapter
+            binding.budgetType.adapter = adapter
         }
-        typeSpinner.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
-        typeSpinner.onItemSelectedListener = object : OnItemSelectedListener {
+        binding.budgetType.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
+        binding.budgetType.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(adapterView: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val type = BudgetTypeTypeConverter.toEnum(position)
                 if (mBudget!!.type !== type) {
                     mBudget!!.type = BudgetTypeTypeConverter.toEnum(position)
-                    updateDateRange(getView())
+                    updateDateRange()
                 }
             }
 
             override fun onNothingSelected(adapterView: AdapterView<*>?) {
             }
         }
-        val limitButton = view.findViewById<Button>(R.id.budget_limit)
         updateLimitText()
-        limitButton.setOnClickListener {
+        binding.budgetLimit.setOnClickListener {
             val dialog = AmountDialogFragment.newInstance(mBudget!!.limit, mCurrency!!, true)
             dialog.setAmountDialogListener {
                 mBudget!!.limit = it
@@ -196,14 +190,13 @@ class BudgetFragment : Fragment() {
             for ((_, _, _, _, fullName) in categoryList) {
                 categoriesAdapter.add(fullName)
             }
-            val categoriesSpinner: MultiSelectSpinner = view.findViewById(R.id.budget_categories)
-            categoriesSpinner.listAdapter = categoriesAdapter
+            binding.budgetCategories.listAdapter = categoriesAdapter
             for (i in categoryList.indices) {
                 if (mBudgetCategories.contains(categoryList[i])) {
-                    categoriesSpinner.selectItem<BaseMultiSelectSpinner>(i, true)
+                    binding.budgetCategories.selectItem<BaseMultiSelectSpinner>(i, true)
                 }
             }
-            categoriesSpinner.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
+            binding.budgetCategories.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
                 if (selected != null) {
                     val categories = mDatabase.categoryDao.all()
                     mBudgetCategories.clear()
@@ -215,16 +208,15 @@ class BudgetFragment : Fragment() {
                 }
             }
             //Projects
-            val projectsButton = view.findViewById<Button>(R.id.budget_projects)
-            updateProjects(view)
-            projectsButton.setOnClickListener {
+            updateProjects()
+            binding.budgetProjects.setOnClickListener {
                 val fragment = BudgetProjectSelectionDialogFragment.newInstance(mBudgetProjects)
                 fragment.setOnBudgetProjectSelectionDialogListener { projects: List<Project?>? ->
                     if (projects != null) {
                         mBudgetProjects.clear()
                         mBudgetProjects.addAll(projects)
                     }
-                    updateProjects(getView())
+                    updateProjects()
                 }
                 fragment.show(requireActivity().supportFragmentManager, "BudgetProjectsSelectionDialog")
             }
@@ -237,14 +229,13 @@ class BudgetFragment : Fragment() {
             for ((_, name) in accountList) {
                 accountsAdapter.add(name)
             }
-            val accountsSpinner: MultiSelectSpinner = view.findViewById(R.id.budget_accounts)
-            accountsSpinner.listAdapter = accountsAdapter
+            binding.budgetAccounts.listAdapter = accountsAdapter
             for (i in accountList.indices) {
                 if (mBudgetAccounts.contains(accountList[i])) {
-                    accountsSpinner.selectItem<BaseMultiSelectSpinner>(i, true)
+                    binding.budgetAccounts.selectItem<BaseMultiSelectSpinner>(i, true)
                 }
             }
-            accountsSpinner.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
+            binding.budgetAccounts.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
                 if (selected != null) {
                     val accounts = mDatabase.accountDao.all()
                     mBudgetAccounts.clear()
@@ -256,40 +247,38 @@ class BudgetFragment : Fragment() {
                 }
             }
             //Receivers
-            val receiversButton = view.findViewById<Button>(R.id.budget_receivers)
-            updateReceivers(view)
-            receiversButton.setOnClickListener {
+            updateReceivers()
+            binding.budgetReceivers.setOnClickListener {
                 val fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers)
                 fragment.setOnBudgetReceiverSelectionDialogListener { receivers: List<Receiver?>? ->
                     if (receivers != null) {
                         mBudgetReceivers.clear()
                         mBudgetReceivers.addAll(receivers)
                     }
-                    updateReceivers(getView())
+                    updateReceivers()
                 }
                 fragment.show(requireActivity().supportFragmentManager, "BudgetReceiversSelectionDialog")
             }
         }
         //Date range
-        val dateRangeButton = view.findViewById<Button>(R.id.budget_date_range)
-        dateRangeButton.setOnClickListener {
+        binding.budgetDateRange.setOnClickListener {
             val fragment = BudgetDateRangeDialogFragment.newInstance(mBudget!!.type,
                     mBudget!!.startDate, mBudget!!.endDate)
             fragment.setOnSelectListener { dateStart: Int, dateEnd: Int ->
                 mBudget!!.startDate = dateStart
                 mBudget!!.endDate = dateEnd
-                updateDateRange(getView())
+                updateDateRange()
             }
             fragment.show(requireActivity().supportFragmentManager, "BudgetDateRangeSelectionDialog")
         }
-        updateDateRange(view)
-        view.findViewById<View>(R.id.budget_save).setOnClickListener { saveBudget() }
-        return view
+        updateDateRange()
+        binding.budgetSave.setOnClickListener { saveBudget() }
+        return binding.root
     }
 
     override fun onDestroyView() {
-        unbinder?.unbind()
         super.onDestroyView()
+        _binding = null
     }
 
     override fun onDestroy() {
@@ -328,31 +317,15 @@ class BudgetFragment : Fragment() {
         outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids))
     }
 
-    @BindView(R.id.budget_limit)
-    lateinit var budgetLimitButton: Button
-
-    @BindView(R.id.budget_projects)
-    lateinit var projectsButton: Button
-
-    @BindView(R.id.budget_receivers)
-    lateinit var receiversButton: Button
-
-    @BindView(R.id.budget_date_range)
-    lateinit var dateRangeButton: Button
-
-    @BindView(R.id.budget_name)
-    lateinit var nameInput: TextInputEditText
-
     private fun updateLimitText() {
         if (mCurrency != null) {
-            budgetLimitButton.text = mCurrency!!.amountToText(mBudget!!.limit)
+            binding.budgetLimit.text = mCurrency?.amountToText(mBudget!!.limit)
         }
     }
 
-    private fun updateProjects(view: View?) {
-        if (view == null) return
+    private fun updateProjects() {
         if (mBudgetProjects.isEmpty()) {
-            projectsButton.setText(R.string.budget_projects_any)
+            binding.budgetProjects.setText(R.string.budget_projects_any)
         } else {
             val projectNames = arrayOfNulls<String>(mBudgetProjects.size)
             var index = 0
@@ -364,14 +337,13 @@ class BudgetFragment : Fragment() {
                     projectNames[index++] = project.name
                 }
             }
-            projectsButton.text = TextUtils.join(", ", projectNames)
+            binding.budgetProjects.text = TextUtils.join(", ", projectNames)
         }
     }
 
-    private fun updateReceivers(view: View?) {
-        if (view == null) return
+    private fun updateReceivers() {
         if (mBudgetReceivers.isEmpty()) {
-            receiversButton.setText(R.string.budget_receivers_any)
+            binding.budgetReceivers.setText(R.string.budget_receivers_any)
         } else {
             val receiverNames = arrayOfNulls<String>(mBudgetReceivers.size)
             var index = 0
@@ -383,12 +355,11 @@ class BudgetFragment : Fragment() {
                     receiverNames[index++] = receiver.name
                 }
             }
-            receiversButton.text = TextUtils.join(", ", receiverNames)
+            binding.budgetReceivers.text = TextUtils.join(", ", receiverNames)
         }
     }
 
-    private fun updateDateRange(view: View?) {
-        if (view == null) return
+    private fun updateDateRange() {
         val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
         var dateStart = if (mBudget!!.startDate != null) mBudget!!.startDate!! else 1
         var dateEnd = if (mBudget!!.endDate != null) mBudget!!.endDate!! else 31
@@ -396,7 +367,7 @@ class BudgetFragment : Fragment() {
             mBudget!!.type === BudgetType.Weekly -> {
                 dateStart = min(max(1, dateStart), 7)
                 dateEnd = min(max(1, dateEnd), 7)
-                dateRangeButton.text = String.format(
+                binding.budgetDateRange.text = String.format(
                         Locale.getDefault(),
                         "%s - %s",
                         dfs.weekdays[(dateStart + 1) % 7],
@@ -405,12 +376,12 @@ class BudgetFragment : Fragment() {
             mBudget!!.type === BudgetType.Monthly -> {
                 dateStart = min(max(1, dateStart), 31)
                 dateEnd = min(max(1, dateEnd), 31)
-                dateRangeButton.text = String.format("%s - %s", dateStart.toString(), dateEnd.toString())
+                binding.budgetDateRange.text = String.format("%s - %s", dateStart.toString(), dateEnd.toString())
             }
             else -> { //if (mBudget.getType() == BudgetType.Yearly) {
                 dateStart = min(max(1, dateStart), 12)
                 dateEnd = min(max(1, dateEnd), 12)
-                dateRangeButton.text = String.format(
+                binding.budgetDateRange.text = String.format(
                         Locale.getDefault(),
                         "%s - %s",
                         dfs.months[dateStart - 1],
@@ -420,14 +391,11 @@ class BudgetFragment : Fragment() {
     }
 
     private fun saveBudget() {
-        if (view == null) {
-            return
-        }
         if (mBudget!!.name.isBlank()) {
-            nameInput.error = getString(R.string.budget_name_empty)
+            binding.budgetName.error = getString(R.string.budget_name_empty)
             return
         } else {
-            nameInput.error = null
+            binding.budgetName.error = null
         }
         if (mBudgetCategories.isEmpty()) {
             Toast.makeText(context, R.string.budget_categories_empty_message, Toast.LENGTH_SHORT).show()
