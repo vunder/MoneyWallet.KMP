@@ -6,7 +6,7 @@ import io.reactivex.rxjava3.core.ObservableEmitter
 
 object RxView {
     @JvmStatic
-    fun clickEvents(view: View): Observable<Any?> {
-        return Observable.create { s: ObservableEmitter<Any?> -> view.setOnClickListener { s.onNext(Any()) } }.doOnDispose { view.setOnClickListener(null) }
+    fun clickEvents(view: View): Observable<View> {
+        return Observable.create { s: ObservableEmitter<View> -> view.setOnClickListener { s.onNext(it) } }.doOnDispose { view.setOnClickListener(null) }
     }
 }

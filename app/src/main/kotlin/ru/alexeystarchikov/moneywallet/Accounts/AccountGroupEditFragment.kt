@@ -16,11 +16,6 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.OnClick
-import butterknife.Unbinder
-import com.google.android.material.textfield.TextInputEditText
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
@@ -30,12 +25,14 @@ import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.math.BigDecimal
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -48,17 +45,12 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
-    @BindView(R.id.account_group_accounts)
-    lateinit var mRecyclerView: RecyclerView
-
-    @BindView(R.id.account_group_name)
-    lateinit var mGroupName: TextInputEditText
-
     private var mAdapter: AccountAdapter? = null
     private var mGroupId = 0
     private var mViewModel: AccountGroupEditViewModel? = null
-    private var mUnbinder: Unbinder? = null
     private val mDisposable = CompositeDisposable()
+    private var _binding: FragmentAccountGroupEditBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,11 +63,10 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        val view = inflater.inflate(R.layout.fragment_account_group_edit, container, false)
-        mUnbinder = ButterKnife.bind(this, view)
+        _binding = FragmentAccountGroupEditBinding.inflate(inflater, container, false)
         bindView()
         setHasOptionsMenu(true)
-        return view
+        return binding.root
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
@@ -93,9 +84,9 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
-        mDisposable.dispose()
-        mUnbinder?.unbind()
         super.onDestroyView()
+        _binding = null
+        mDisposable.dispose()
     }
 
     override fun onBackPressed(): Boolean {
@@ -115,8 +106,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         return true
     }
 
-    @OnClick(R.id.account_group_add_account)
-    fun addAccount() {
+    private fun addAccount() {
         val ids: MutableList<Int> = ArrayList()
         val accounts = mViewModel!!.accounts().value
         if (accounts != null) {
@@ -130,36 +120,40 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         )
     }
 
-    @OnClick(R.id.account_group_save)
-    fun saveGroup() {
+    private fun saveGroup() {
         if (isEmpty(mViewModel!!.name().value)) {
-            mGroupName.error = getString(R.string.account_group_edit_name_empty_error)
+            binding.accountGroupName.error = getString(R.string.account_group_edit_name_empty_error)
             return
         } else {
-            mGroupName.error = null
+            binding.accountGroupName.error = null
         }
         mViewModel!!.save()
         activity?.onBackPressed()
     }
 
     private fun bindView() {
-        mDisposable.add(
-                RxTextView.textChanges(mGroupName)
-                        .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                        .distinctUntilChanged()
-                        .subscribe { text: String? -> mViewModel!!.raiseName(text) }
-        )
+        RxTextView.textChanges(binding.accountGroupName)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .doOnNext { text: String? -> mViewModel!!.raiseName(text) }
+                .subscribe()
         mAdapter = AccountAdapter()
-        mRecyclerView.layoutManager = LinearLayoutManager(context)
-        mRecyclerView.adapter = mAdapter
+        binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
+        binding.accountGroupAccounts.adapter = mAdapter
+        RxView.clickEvents(binding.accountGroupAddAccount)
+                .doOnNext { addAccount() }
+                .subscribe()
+        RxView.clickEvents(binding.accountGroupSave)
+                .doOnNext { saveGroup() }
+                .subscribe()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         mViewModel!!.name().observe(viewLifecycleOwner, { text: String? ->
-            val name = mGroupName.text?.toString() ?: ""
+            val name = binding.accountGroupName.text?.toString() ?: ""
             if (text != name)
-                mGroupName.setText(text)
+                binding.accountGroupName.setText(text)
         })
         mViewModel!!.accounts().observe(viewLifecycleOwner, { list: List<Account> -> mAdapter!!.setItems(list) })
     }

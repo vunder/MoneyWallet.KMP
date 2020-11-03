@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.Dialogs
 
-import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
@@ -20,19 +19,18 @@ import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import butterknife.BindView
-import butterknife.ButterKnife
-import butterknife.OnClick
-import butterknife.Unbinder
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.rxjava3.core.Observable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.util.*
 import javax.inject.Inject
 
@@ -50,15 +48,13 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     private var mNoneSelected: NoneSelected? = null
     private var mOkListener: View.OnClickListener? = null
     private var mCancelListener: View.OnClickListener? = null
-
     private var viewModel: CustomReportViewModel? = null
     private var tracker: SelectionTracker<Long>? = null
     private var items: List<Account>? = null
     private val compositeDisposable = CompositeDisposable()
-    private var unbinder: Unbinder? = null
+    private var _binding: DialogReportAccountSelectionBinding? = null
+    private val binding get() = _binding!!
 
-    @BindView(R.id.recycler_view)
-    lateinit var recyclerView: RecyclerView
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App?)?.appComponent?.inject(this)
@@ -71,9 +67,8 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        @SuppressLint("InflateParams") val view = LayoutInflater.from(context).inflate(R.layout.dialog_report_account_selection, null, false)
-        unbinder = ButterKnife.bind(this, view)
-        setupDialog(view)
+        _binding = DialogReportAccountSelectionBinding.inflate(LayoutInflater.from(context))
+        setupDialog()
         val builder = AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setView(view)
@@ -86,13 +81,12 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onDestroyView() {
-        unbinder!!.unbind()
-        compositeDisposable.dispose()
         super.onDestroyView()
+        _binding = null
+        compositeDisposable.dispose()
     }
 
-    @OnClick(R.id.checkAll, R.id.uncheckAll)
-    fun checkUncheckAll(button: Button) {
+    private fun checkUncheckAll(button: Button) {
         if (tracker != null) {
             if (button.id == R.id.uncheckAll) {
                 tracker!!.clearSelection()
@@ -111,11 +105,10 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         mNoneSelected?.noneSelected(!(tracker?.hasSelection() ?: false))
     }
 
-    private fun setupDialog(view: View) {
-        recyclerView = view.findViewById(R.id.recycler_view)
-        recyclerView.layoutManager = LinearLayoutManager(context)
+    private fun setupDialog() {
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = AccountAdapter()
-        recyclerView.adapter = adapter
+        binding.recyclerView.adapter = adapter
         database.accountDao
                 .all
                 .observe(this, { list: List<Account>? ->
@@ -124,13 +117,13 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                         adapter.setItems(list)
                         tracker = SelectionTracker.Builder(
                                 "mySelection",
-                                recyclerView,
-                                MyStableIdKeyProvider(recyclerView),
+                                binding.recyclerView,
+                                MyStableIdKeyProvider(binding.recyclerView),
                                 object : ItemDetailsLookup<Long>() {
                                     override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                                        val itemView = recyclerView.findChildViewUnder(e.x, e.y)
+                                        val itemView = binding.recyclerView.findChildViewUnder(e.x, e.y)
                                         if (itemView != null) {
-                                            val vh = recyclerView.getChildViewHolder(itemView)
+                                            val vh = binding.recyclerView.getChildViewHolder(itemView)
                                             if (vh != null) {
                                                 return object : ItemDetails<Long>() {
                                                     override fun getPosition(): Int {
@@ -167,6 +160,12 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                         raiseNoneSelected()
                     }
                 })
+        Observable.merge(
+                RxView.clickEvents(binding.checkAll),
+                RxView.clickEvents(binding.uncheckAll)
+        )
+                .doOnNext { checkUncheckAll(it as Button) }
+                .subscribe()
     }
 
     private fun saveState() {
@@ -186,7 +185,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class AccountHolder internal constructor(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_receiver, parent, false)), CompoundButton.OnCheckedChangeListener {
+    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_receiver, parent, false)), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var account: Account? = null
         fun bind(account: Account, isActivated: Boolean) {
@@ -206,7 +205,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class AccountAdapter internal constructor() : RecyclerView.Adapter<AccountHolder>() {
+    private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
         private val accounts: MutableList<Account> = ArrayList()
         private var tracker: SelectionTracker<Long>? = null
         fun setTracker(tracker: SelectionTracker<Long>?) {
@@ -242,7 +241,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
 
         init {
-             setHasStableIds(true)
+            setHasStableIds(true)
         }
     }
 
