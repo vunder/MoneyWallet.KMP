@@ -22,12 +22,10 @@ import android.util.Log
 import android.view.View
 import android.widget.DatePicker
 import androidx.appcompat.app.AlertDialog
-import io.reactivex.rxjava3.core.Observable
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.io.File
 import java.io.FileOutputStream
 import java.lang.Exception
@@ -63,24 +61,16 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     override fun onBindDialogView(dialogView: View?) {
         super.onBindDialogView(dialogView)
         _binding = DialogPrefExportExcelBinding.bind(dialogView!!)
-        binding.allAccounts.isChecked = allAccounts
         binding.allAccounts.setOnCheckedChangeListener { _, isChecked -> allAccountsChanged(isChecked) }
+        binding.allAccounts.isChecked = allAccounts
         binding.accountInclude.account.text = account?.name
-        RxView.clickEvents(binding.accountInclude.account)
-                .doOnNext { accountClick() }
-                .subscribe()
+        binding.accountInclude.account.setOnClickListener { accountClick() }
         val dateFormat = DateFormat.getDateFormat(activity)
         binding.startDate.text = dateFormat.format(startDate!!)
         binding.endDate.text = dateFormat.format(endDate!!)
-        RxView.clickEvents(binding.fieldsOrder)
-                .doOnNext { fieldsOrderClick() }
-                .subscribe()
-        Observable.merge(
-                RxView.clickEvents(binding.startDate),
-                RxView.clickEvents(binding.endDate)
-        )
-                .doOnNext { dateClick(it) }
-                .subscribe()
+        binding.fieldsOrder.setOnClickListener { fieldsOrderClick() }
+        binding.startDate.setOnClickListener { v -> dateClick(v) }
+        binding.endDate.setOnClickListener { v -> dateClick(v) }
         binding.startDate.setOnTouchListener { v, event -> dateTimeTouch(v as TextView, event) }
         binding.endDate.setOnTouchListener { v, event -> dateTimeTouch(v as TextView, event) }
     }
