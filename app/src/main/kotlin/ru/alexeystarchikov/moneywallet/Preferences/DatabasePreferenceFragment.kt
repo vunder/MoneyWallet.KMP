@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
@@ -17,6 +18,7 @@ import androidx.core.content.FileProvider
 import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
@@ -71,6 +73,23 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
+    private val sharedPreferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
+        if (key == PreferencesHelper.DATABASE_AUTO_BACKUP) {
+            findPreference<SwitchPreference>(PreferencesHelper.DATABASE_AUTO_BACKUP)?.isChecked = sharedPreferences?.getBoolean(key, false)
+                    ?: false
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        PreferenceManager.getDefaultSharedPreferences(requireActivity()).registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        PreferenceManager.getDefaultSharedPreferences(requireActivity()).unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener)
+    }
+
     override fun onDestroy() {
         if (mBackupDisposable != null && !mBackupDisposable!!.isDisposed) {
             mBackupDisposable!!.dispose()
@@ -103,7 +122,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             // The dialog was created (it was one of our custom Preferences), show the dialog for it
             dialogFragment.setTargetFragment(this, 0)
             dialogFragment.show(parentFragmentManager, "android.support.v7.preference" +
-                ".PreferenceFragment.DIALOG")
+                    ".PreferenceFragment.DIALOG")
         } else {
             // Dialog creation could not be handled here. Try with the super method.
             super.onDisplayPreferenceDialog(preference)
@@ -117,17 +136,17 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         when (preference.key) {
             "button_database_backup" -> {
                 AlertDialog.Builder(activity)
-                    .setTitle(R.string.prefs_database_backup_select_target_title)
-                    .setSingleChoiceItems(R.array.prefs_database_backup_target, -1) { dialogInterface: DialogInterface, what: Int ->
-                        if (what == 0) {
-                            backupToOneDrive()
-                        } else {
-                            backupToOtherApp()
+                        .setTitle(R.string.prefs_database_backup_select_target_title)
+                        .setSingleChoiceItems(R.array.prefs_database_backup_target, -1) { dialogInterface: DialogInterface, what: Int ->
+                            if (what == 0) {
+                                backupToOneDrive()
+                            } else {
+                                backupToOtherApp()
+                            }
+                            dialogInterface.dismiss()
                         }
-                        dialogInterface.dismiss()
-                    }
-                    .create()
-                    .show()
+                        .create()
+                        .show()
                 return true
             }
             "button_database_restore" -> {
@@ -140,37 +159,37 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                 val newLength = activity.getDatabasePath("moneywallet.sqlite").length()
                 refreshShrink()
                 Toast
-                    .makeText(
-                        activity,
-                        activity.getString(R.string.prefs_database_shrink_complete, (oldLength - newLength) / 1024.0),
-                        Toast.LENGTH_LONG)
-                    .show()
+                        .makeText(
+                                activity,
+                                activity.getString(R.string.prefs_database_shrink_complete, (oldLength - newLength) / 1024.0),
+                                Toast.LENGTH_LONG)
+                        .show()
                 return true
             }
             "database_export_excel", "database_export_csv" -> {
                 if (!PreferencesHelper.isProVersion(activity)) {
                     AlertDialog.Builder(activity)
-                        .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
-                        .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
-                        .setPositiveButton(R.string.prefs_purchase) { _: DialogInterface?, _: Int ->
-                            BillingHelper(activity, selectMobileServiceType)
-                                .setOnPurchaseListener { x: Boolean ->
-                                    if (x) preference.performClick()
-                                }
-                                .purchaseProVersion()
-                        }
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .show()
+                            .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
+                            .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
+                            .setPositiveButton(R.string.prefs_purchase) { _: DialogInterface?, _: Int ->
+                                BillingHelper(activity, selectMobileServiceType)
+                                        .setOnPurchaseListener { x: Boolean ->
+                                            if (x) preference.performClick()
+                                        }
+                                        .purchaseProVersion()
+                            }
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .show()
                 }
                 return true
             }
             "run_database_check" -> {
                 val inputData = Data.Builder()
-                    .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
-                    .build()
+                        .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
+                        .build()
                 val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
-                    .setInputData(inputData)
-                    .build()
+                        .setInputData(inputData)
+                        .build()
                 WorkManager.getInstance(activity).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request)
                 return true
             }
@@ -212,31 +231,31 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         }
         val toast = Toast.makeText(activity, "Upload progress: 0%%", Toast.LENGTH_SHORT)
         mBackupDisposable = mWrapper
-            .sendBackup(data, SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite")
-            .subscribe(
-                { o: Int ->
-                    toast.setText("Upload progress: $o%")
-                    toast.show()
-                },
-                { error: Throwable ->
-                    toast.cancel()
-                    Toast.makeText(activity,
-                        """
+                .sendBackup(data, SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite")
+                .subscribe(
+                        { o: Int ->
+                            toast.setText("Upload progress: $o%")
+                            toast.show()
+                        },
+                        { error: Throwable ->
+                            toast.cancel()
+                            Toast.makeText(activity,
+                                    """
                 Upload error
                 ${error.message}
                 """.trimIndent(),
-                        Toast.LENGTH_SHORT
+                                    Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                ) {
+                    toast.cancel()
+                    mBackupDisposable!!.dispose()
+                    mBackupDisposable = null
+                    Toast.makeText(activity,
+                            R.string.prefs_backup_backup_success,
+                            Toast.LENGTH_SHORT
                     ).show()
                 }
-            ) {
-                toast.cancel()
-                mBackupDisposable!!.dispose()
-                mBackupDisposable = null
-                Toast.makeText(activity,
-                    R.string.prefs_backup_backup_success,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
     }
 
     private fun backupToOtherApp() {
@@ -335,12 +354,12 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                     doDatabaseRestore()
                 DatabaseHelper.Error.IncompatibleVersion ->
                     AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.prefs_database_section_restoring)
-                        .setMessage(R.string.prefs_restore_restore_error_incompatible)
-                        .setPositiveButton(R.string.prefs_restore_incompatible) { _, _ -> doDatabaseRestore() }
-                        .setNegativeButton(R.string.dialog_cancel) { _, _ -> SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite")) }
-                        .create()
-                        .show()
+                            .setTitle(R.string.prefs_database_section_restoring)
+                            .setMessage(R.string.prefs_restore_restore_error_incompatible)
+                            .setPositiveButton(R.string.prefs_restore_incompatible) { _, _ -> doDatabaseRestore() }
+                            .setNegativeButton(R.string.dialog_cancel) { _, _ -> SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite")) }
+                            .create()
+                            .show()
                 else -> {
                     val errorDetails = when (error) {
                         DatabaseHelper.Error.RunMigration -> getString(R.string.prefs_restore_restore_error_run_migration)
@@ -350,12 +369,12 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                         else -> "<Unknown> ($error)"
                     }
                     AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.prefs_database_section_restoring)
-                        .setMessage(getString(R.string.prefs_restore_restore_error, errorDetails))
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .setOnDismissListener { SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite")) }
-                        .create()
-                        .show()
+                            .setTitle(R.string.prefs_database_section_restoring)
+                            .setMessage(getString(R.string.prefs_restore_restore_error, errorDetails))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .setOnDismissListener { SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite")) }
+                            .create()
+                            .show()
                 }
             }
         }
@@ -367,8 +386,8 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         requireActivity().getDatabasePath("temp.sqlite").renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))
         PreferencesHelper.readyToRestore(activity)
         Toast.makeText(activity,
-            R.string.prefs_restore_restore_success,
-            Toast.LENGTH_LONG
+                R.string.prefs_restore_restore_success,
+                Toast.LENGTH_LONG
         ).show()
         triggerRebirth(requireActivity(), MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite"))
@@ -381,7 +400,8 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
 
     private fun refreshLastAutoBackup() {
         if (context == null) return
-        val preference = findPreference<SwitchPreference>("auto_backup") ?: return
+        val preference = findPreference<SwitchPreference>(PreferencesHelper.DATABASE_AUTO_BACKUP)
+                ?: return
         if (!preference.isChecked) {
             preference.summary = null
             return

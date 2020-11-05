@@ -66,12 +66,9 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
         return true
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         if (key == PreferencesHelper.DATABASE_AUTO_BACKUP || key == PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD) {
-            configureAutoBackup(
-                    sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false),
-                    sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
-            )
+            configureAutoBackup(sharedPreferences!!)
         }
     }
 
@@ -85,18 +82,24 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
         PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this)
     }
 
-    private fun configureAutoBackup(enabled: Boolean, period: String?) {
+    private fun configureAutoBackup(sharedPreferences: SharedPreferences) {
+        val enabled = sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
+        val period = sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
         if (enabled) {
-            oneDriveWrapper.init().filter { x: Boolean? -> x!! }.doOnSuccess {
-                val constraints = Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
-                val backupWorkRequest: PeriodicWorkRequest = PeriodicWorkRequest.Builder(BackupWorker::class.java, getDays(period), TimeUnit.DAYS)
-                        .setConstraints(constraints)
-                        .setInitialDelay(PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
-                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
-                        .build()
-                WorkManager.getInstance(this).enqueueUniquePeriodicWork(BackupWorker.JOB_UNIQUE_NAME, ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest)
+            oneDriveWrapper.init().doOnSuccess {
+                if (it) {
+                    val constraints = Constraints.Builder()
+                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                            .build()
+                    val backupWorkRequest: PeriodicWorkRequest = PeriodicWorkRequest.Builder(BackupWorker::class.java, getDays(period), TimeUnit.DAYS)
+                            .setConstraints(constraints)
+                            .setInitialDelay(PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                            .build()
+                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(BackupWorker.JOB_UNIQUE_NAME, ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest)
+                } else {
+                    sharedPreferences.edit().putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
+                }
             }.subscribe()
         } else {
             WorkManager.getInstance(this).cancelUniqueWork(BackupWorker.JOB_UNIQUE_NAME)
