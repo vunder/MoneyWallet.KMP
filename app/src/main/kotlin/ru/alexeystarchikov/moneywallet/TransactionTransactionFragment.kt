@@ -89,7 +89,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             enableEditChipOnTouch(false, true)
-            setOnFocusChangeListener { _, focus -> if (!focus) binding.tagsField.tagsTextView.chipifyAllUnterminatedTokens() }
+            setOnFocusChangeListener { _, focus -> if (_binding != null && !focus) binding.tagsField.tagsTextView.chipifyAllUnterminatedTokens() }
         }
         RxTextView.textChanges(binding.tagsField.tagsTextView)
             .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
