@@ -45,7 +45,7 @@ class SplitModel(
                 var parentId: Int? = null
                 var category: Category?
                 for (i in parts.indices) {
-                    category = if (parentId != null) db.categoryDao.find(parts[i], parentId) else db.categoryDao.find(parts[i])
+                    category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])
                     if (category == null) {
                         category = Category(parts[i], split.amount > BigDecimal.ZERO)
                         category.parentId = parentId
@@ -74,7 +74,7 @@ class SplitModel(
                     } else {
                         var parentId: Int? = null
                         for (i in parts.indices) {
-                            project = if (parentId != null) db.projectDao.find(parts[i], parentId) else db.projectDao.find(parts[i])
+                            project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
                             if (project == null) {
                                 project = Project(parts[i], null)
                                 project.parentId = parentId

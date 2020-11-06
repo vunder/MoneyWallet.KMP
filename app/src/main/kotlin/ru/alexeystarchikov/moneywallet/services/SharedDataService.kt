@@ -544,7 +544,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         oldTransaction.date = DateTypeConverter.toDate(newModel.Date)
         oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account)?.id ?: 0
         if (!newModel.Receiver.isNullOrBlank()) {
-            var receiver = mDatabase.receiverDao.find(newModel.Receiver)
+            var receiver = mDatabase.receiverDao.findExact(newModel.Receiver)
             if (receiver == null) {
                 receiver = Receiver()
                 receiver.name = newModel.Receiver!!

@@ -46,11 +46,17 @@ abstract class CategoryDao {
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     abstract operator fun get(id: Int?): Category?
 
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%'")
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String): Category?
 
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%'")
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE :name LIMIT 1")
+    abstract fun findExact(name: String): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String, parentId: Int): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name LIMIT 1")
+    abstract fun findExact(name: String, parentId: Int): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
     abstract fun getSubcategories(categoryId: Int): List<Category>

@@ -34,7 +34,8 @@ abstract class ReceiverDao {
     abstract fun getAll(query: String): LiveData<List<Receiver>>
 
     @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
-    abstract fun find(name: String?): Receiver?
+    abstract fun findExact(name: String?): Receiver?
+
     fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
         val fudge = Math.pow(Math.cos(Math.toRadians(lat)), 2.0)
         val query = """SELECT Receiver.*, Latitude, Longitude FROM (
