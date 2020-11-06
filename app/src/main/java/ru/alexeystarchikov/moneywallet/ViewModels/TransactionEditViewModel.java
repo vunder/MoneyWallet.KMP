@@ -104,7 +104,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private boolean isEditMode;
     private int mTransactionId;
     private Date mDate;
-    private BigDecimal mAmount;
+    private BigDecimal mAmount = BigDecimal.ZERO;
     private BigDecimal mOtherAmount;
     private Account mAccount;
     private Currency mCurrency;
