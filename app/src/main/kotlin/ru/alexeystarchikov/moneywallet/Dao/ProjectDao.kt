@@ -33,8 +33,14 @@ interface ProjectDao {
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
     fun find(name: String): Project?
 
+    @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE :name")
+    fun findExact(name: String): Project?
+
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
     fun find(name: String, parentId: Int): Project?
+
+    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
+    fun findExact(name: String, parentId: Int): Project?
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :fullname || '%'")
     fun findFullname(fullname: String): Project?

@@ -84,7 +84,7 @@ data class TransactionModel(
             transaction.accountId = id
             transaction.date = DateTypeConverter.toDate(model.Date)
             if (!model.Receiver.isNullOrBlank()) {
-                var receiver = db.receiverDao.find(model.Receiver)
+                var receiver = db.receiverDao.findExact(model.Receiver)
                 if (receiver == null) {
                     receiver = Receiver()
                     receiver.name = model.Receiver!!
@@ -96,9 +96,10 @@ data class TransactionModel(
             if (!model.Category.isNullOrBlank()) {
                 val parts = model.Category!!.split(":").toTypedArray()
                 var parentId: Int? = null
+
                 var category: Category?
                 for (i in parts.indices) {
-                    category = if (parentId != null) db.categoryDao.find(parts[i], parentId) else db.categoryDao.find(parts[i])
+                    category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])
                     if (category == null) {
                         category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
                         category.parentId = parentId
@@ -127,7 +128,7 @@ data class TransactionModel(
                     } else {
                         var parentId: Int? = null
                         for (i in parts.indices) {
-                            project = if (parentId != null) db.projectDao.find(parts[i], parentId) else db.projectDao.find(parts[i])
+                            project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
                             if (project == null) {
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
