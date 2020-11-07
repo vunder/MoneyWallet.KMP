@@ -50,7 +50,7 @@ class HuaweiLocationObserver(
         fusedLocationProviderClient
             .removeLocationUpdates(locationCallback)
             .addOnFailureListener {
-                if (it !is ApiException || it.statusCode != 10104) //NO_MATCHED_CALLBACK
+                if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
                     CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates")
             }
     }
