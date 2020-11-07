@@ -33,7 +33,6 @@ class ShortcutsFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         (requireActivity().application as App).appComponent.inject(this)
     }
 
@@ -75,10 +74,9 @@ class ShortcutsFragment : Fragment() {
                     if (intent == null || !ShortcutsHelper.hasData(intent.extras)) continue
                     val shortcutsInfo = ShortcutsInfo(
                         shortcutInfo.id,
-                        if (shortcutInfo.shortLabel != null) shortcutInfo.shortLabel.toString() else null,
-                        if (shortcutInfo.longLabel != null) shortcutInfo.longLabel.toString() else null
+                        shortcutInfo.shortLabel.toString(),
+                        shortcutInfo.longLabel.toString()
                     )
-                    shortcutsInfo.transaction = Transaction()
                     val bundle = intent.extras
                     if (bundle != null) {
                         shortcutsInfo.transaction.isConfirmed = ShortcutsHelper.getConfirmed(bundle)
