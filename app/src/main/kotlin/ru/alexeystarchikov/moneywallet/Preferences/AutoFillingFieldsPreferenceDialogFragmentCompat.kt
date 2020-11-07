@@ -48,7 +48,7 @@ class AutoFillingFieldsPreferenceDialogFragmentCompat : PreferenceDialogFragment
         binding.splits.isEnabled = !checked
     }
 
-    private var currentState: String
+    private var currentState: String?
         get() {
             val helper = AutoFillingFieldsHelper()
             helper.setAllFields(binding.all.isChecked)
