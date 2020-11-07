@@ -164,7 +164,6 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         if (activity != null) CsvDataFormatDialogFragment().show(requireActivity().supportFragmentManager, "CsvDateFormat")
     }
 
-    @OnClick(R.id.start_date, R.id.end_date)
     private fun dateClick(v: View) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = if (v.id == R.id.start_date) startDate!! else endDate!!
@@ -189,7 +188,6 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         }
     }
 
-    @OnTouch(R.id.start_date, R.id.end_date)
     private fun dateTimeTouch(v: TextView, event: MotionEvent): Boolean {
         val DRAWABLE_LEFT = 0
         //                final int DRAWABLE_TOP = 1;

@@ -42,7 +42,7 @@ public class SharedDataPreferenceFragment extends PreferenceFragmentCompat
         if (preference instanceof SharedDataSubscribersPreference) {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
             // Preference
-            dialogFragment = SharedDataSubscribersPreferenceDialogFragmentCompat.newInstance(preference.getKey());
+            dialogFragment = SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance(preference.getKey());
         }
 
         if (dialogFragment != null) {
