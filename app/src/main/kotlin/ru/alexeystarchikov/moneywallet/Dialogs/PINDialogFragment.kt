@@ -169,8 +169,8 @@ class PINDialogFragment : DialogFragment(), PinViewEventListener {
                 super.onAuthenticationError(errorCode, errString)
                 if (errorCode == BiometricPrompt.ERROR_CANCELED || errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
                     biometricPrompt = null
-                    binding.pinEntryView.requestPinEntryFocus()
-                    binding.image.visibility = View.VISIBLE
+                    _binding?.pinEntryView?.requestPinEntryFocus()
+                    _binding?.image?.visibility = View.VISIBLE
                 }
             }
         })
