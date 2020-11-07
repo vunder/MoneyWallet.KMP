@@ -176,7 +176,7 @@ class ShortcutsFragment : Fragment() {
 
         override fun onClick(v: View) {
             val intent = Intent(context, ShortcutEditActivity::class.java)
-            ShortcutsHelper.setData(intent, transaction, tags)
+            ShortcutsHelper.setData(intent, transaction!!, tags)
             ShortcutsHelper.setId(intent, id)
             ShortcutsHelper.setShortTitle(intent, shortText)
             ShortcutsHelper.setLongTitle(intent, longText)

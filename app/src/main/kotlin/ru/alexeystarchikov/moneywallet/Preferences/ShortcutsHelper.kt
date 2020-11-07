@@ -42,7 +42,7 @@ object ShortcutsHelper {
                 .build()
     }
 
-    fun setData(intent: Intent, transaction: Transaction, tags: List<String?>) {
+    fun setData(intent: Intent, transaction: Transaction, tags: List<String?>?) {
         intent
                 .putExtra(HAS_INFO, true)
                 .putExtra(CONFIRM, transaction.isConfirmed)
@@ -53,7 +53,7 @@ object ShortcutsHelper {
                 .putExtra(MEMO, transaction.memo)
                 .putExtra(AMOUNT, transaction.amount.toDouble())
                 .putExtra(ACCOUNT, transaction.accountId)
-                .putExtra(TAGS, tags.toTypedArray())
+                .putExtra(TAGS, tags?.toTypedArray())
     }
 
     fun bundleToTransaction(bundle: Bundle): Transaction {
