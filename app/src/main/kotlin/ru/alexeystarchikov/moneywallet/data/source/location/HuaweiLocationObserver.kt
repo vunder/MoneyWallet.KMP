@@ -8,16 +8,21 @@ import com.huawei.hms.location.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class HuaweiLocationObserver(
-    private val activity: Activity,
-    checkLastKnowLocation: Boolean
+        private val activity: Activity,
+        checkLastKnowLocation: Boolean
 ) : LocationObserver(activity, checkLastKnowLocation) {
     private val fusedLocationProviderClient: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
 
     override fun updateFromLastKnowLocation() {
         fusedLocationProviderClient
-            .lastLocation
-            .addOnSuccessListener { checkForBetterPosition(it, false) }
-            .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation") }
+                .lastLocation
+                .addOnSuccessListener { checkForBetterPosition(it, false) }
+                .addOnFailureListener {
+                    when (it) {
+                        is ResolvableApiException -> it.startResolutionForResult(activity, 444)
+                        else -> CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation")
+                    }
+                }
     }
 
     override fun startLocationTracking() {
@@ -32,27 +37,27 @@ class HuaweiLocationObserver(
 
         //check Location Settings
         settingsClient.checkLocationSettings(locationSettingsRequest)
-            .addOnSuccessListener {
-                //Have permissions， send requests
-                fusedLocationProviderClient
-                    .requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
-                    .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.requestLocationUpdates") }
-            }
-            .addOnFailureListener {
-                when (it) {
-                    is ResolvableApiException -> it.startResolutionForResult(activity, 444)
-                    else -> CrashesHelper.logError(it, "HuaweiLocationObserver.settingsClient.checkLocationSettings")
+                .addOnSuccessListener {
+                    //Have permissions， send requests
+                    fusedLocationProviderClient
+                            .requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
+                            .addOnFailureListener { CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.requestLocationUpdates") }
                 }
-            }
+                .addOnFailureListener {
+                    when (it) {
+                        is ResolvableApiException -> it.startResolutionForResult(activity, 445)
+                        else -> CrashesHelper.logError(it, "HuaweiLocationObserver.settingsClient.checkLocationSettings")
+                    }
+                }
     }
 
     override fun stopLocationTracking() {
         fusedLocationProviderClient
-            .removeLocationUpdates(locationCallback)
-            .addOnFailureListener {
-                if (it !is ApiException || it.statusCode != 10104) //NO_MATCHED_CALLBACK
-                    CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates")
-            }
+                .removeLocationUpdates(locationCallback)
+                .addOnFailureListener {
+                    if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
+                        CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates")
+                }
     }
 
     private val locationCallback: LocationCallback = object : LocationCallback() {
