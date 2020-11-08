@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
@@ -145,7 +144,7 @@ class AccountEditFragment private constructor() : Fragment() {
             val oldText = if (binding.name.text != null) binding.name.text.toString() else null
             if (text != oldText) {
                 binding.name.setText(text)
-                if (!isEmpty(text)) {
+                if (!text.isNullOrBlank()) {
                     binding.nameLayout.error = null
                 }
             }
@@ -221,7 +220,7 @@ class AccountEditFragment private constructor() : Fragment() {
     }
 
     private fun saveClick() {
-        if (isEmpty(viewModel!!.name)) {
+        if (viewModel!!.name.isNullOrBlank()) {
             binding.nameLayout.error = getString(R.string.account_edit_name_empty_error)
             return
         } else {

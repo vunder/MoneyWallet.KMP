@@ -46,9 +46,7 @@ class TransactionFieldsReorderDialogFragment : DialogFragment() {
                 .setTitle(R.string.transaction_editor_reordering_fields)
                 .setPositiveButton(R.string.dialog_ok) { di: DialogInterface?, w: Int ->
                     adapter.saveOrder(context)
-                    if (onApplyListener != null) {
-                        onApplyListener!!.onClick(di, w)
-                    }
+                    onApplyListener?.onClick(di, w)
                 }
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setView(binding.root)

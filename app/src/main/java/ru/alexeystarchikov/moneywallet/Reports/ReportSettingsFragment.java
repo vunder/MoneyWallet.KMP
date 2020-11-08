@@ -33,6 +33,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import kotlin.Unit;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Account;
@@ -40,13 +41,13 @@ import ru.alexeystarchikov.moneywallet.models.Category;
 import ru.alexeystarchikov.moneywallet.models.Currency;
 import ru.alexeystarchikov.moneywallet.models.Project;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.AccountsSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.CategoriesSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.NewCustomReportDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ProjectsSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReceiversSelectionDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.ReportDateRangeDialogFragment;
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.TagsSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.AccountsSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReportDateRangeDialogFragment;
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
@@ -118,7 +119,7 @@ public class ReportSettingsFragment extends Fragment {
         switch (item.getItemId()) {
             case R.id.save_new_report:
                 if (getActivity() != null) {
-                    NewCustomReportDialogFragment.createCustomReport(getActivity().getSupportFragmentManager())
+                    NewCustomReportDialogFragment.Companion.createCustomReport(getActivity().getSupportFragmentManager())
                             .doOnSuccess(presenter -> {
                                 viewModel.saveNewReport(getActivity(), presenter);
                                 new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class).addCustomReport(viewModel.getPresenter());
@@ -591,7 +592,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case Projects:
                 case AtLeastOneProject:
-                    ProjectsSelectionDialogFragment.select(
+                    ProjectsSelectionDialogFragment.Companion.select(
                             getActivity().getSupportFragmentManager(),
                             mReportSettings == ReportSettings.Projects
                     )
@@ -600,7 +601,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case Receivers:
                 case AtLeastOneReceiver:
-                    ReceiversSelectionDialogFragment.select(
+                    ReceiversSelectionDialogFragment.Companion.select(
                             getActivity().getSupportFragmentManager(),
                             mReportSettings == ReportSettings.Receivers
                     )
@@ -702,14 +703,14 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case Tags:
                 case AtLeastOneTag:
-                    TagsSelectionDialogFragment.select(getActivity().getSupportFragmentManager(), mReportSettings == ReportSettings.Tags)
+                    TagsSelectionDialogFragment.Companion.select(getActivity().getSupportFragmentManager(), mReportSettings == ReportSettings.Tags)
                             .doOnSuccess(x -> refresh())
                             .subscribe();
                     break;
             }
         }
 
-        private void refresh() {
+        private Unit refresh() {
             ReportSettings[] settings = viewModel.getReportSettings();
             for (int i = 0; i < settings.length; ++i) {
                 if (settings[i] == mReportSettings && recyclerView != null && recyclerView.getAdapter() != null) {
@@ -718,6 +719,7 @@ public class ReportSettingsFragment extends Fragment {
                 }
             }
             updateMenu();
+            return Unit.INSTANCE;
         }
     }
 

@@ -211,7 +211,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 val dm = res.displayMetrics
                 val conf = res.configuration
                 val lang = sharedPreferences.getString(key, "System")
-                conf.locale = if (!StringUtils.isEmpty(lang) && lang != "System") Locale(lang!!) else Resources.getSystem().configuration.locale
+                conf.locale = if (!lang.isNullOrBlank() && lang != "System") Locale(lang) else Resources.getSystem().configuration.locale
                 res.updateConfiguration(conf, dm)
                 TaskStackBuilder.create(this)
                         .addNextIntent(Intent(this, MainActivity::class.java))

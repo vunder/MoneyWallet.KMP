@@ -28,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.Dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.MyStableIdKeyProvider
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair

@@ -11,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.Models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -46,7 +45,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
                             context.getSharedPreferences(String.format(
                                     "Report_%s_%s",
                                     this.javaClass.name,
-                                    if (isEmpty(presenter.ConfigName)) "Default" else presenter.ConfigName
+                                    if (presenter.ConfigName.isNullOrBlank()) "Default" else presenter.ConfigName
                             ),
                                     Context.MODE_PRIVATE)
                     )
@@ -252,7 +251,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         val reportKey = String.format(
                 "Report_%s_%s",
                 this.javaClass.name,
-                if (isEmpty(presenter!!.ConfigName)) "Default" else presenter!!.ConfigName
+                if (presenter!!.ConfigName.isNullOrBlank()) "Default" else presenter!!.ConfigName
         )
         val preferences = context.getSharedPreferences(
                 reportKey,

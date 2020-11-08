@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -409,7 +408,7 @@ class TransactionAdapter internal constructor(context: Context?, private val dat
                 .setPageSize(50)
                 .setInitialLoadSizeHint(20)
                 .build()
-        hasSearch = !isEmpty(searchText)
+        hasSearch = !searchText.isNullOrBlank()
         hasFilter = filter != TransactionFilterModeEnum.None
         transactionsList = LivePagedListBuilder(mTransactionsDao.getForAccount(this.account.id, searchText!!, filter), pagedListConfig)
                 .setBoundaryCallback(object : BoundaryCallback<Transaction>() {

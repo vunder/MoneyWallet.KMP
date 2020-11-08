@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Dialogs
+package ru.alexeystarchikov.moneywallet.Reports.dialogs
 
 import android.app.AlertDialog
 import android.app.Dialog
@@ -22,7 +22,6 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import io.reactivex.disposables.CompositeDisposable
-import io.reactivex.rxjava3.core.Observable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -30,22 +29,17 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.util.*
 import javax.inject.Inject
 
 class AccountsSelectionDialogFragment : DialogFragment() {
-    private interface NoneSelected {
-        fun noneSelected(none: Boolean)
-    }
-
     @Inject
     lateinit var database: MoneyWalletDatabase
 
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
-    private var mNoneSelected: NoneSelected? = null
+    private var mNoneSelected: ((Boolean) -> Unit)? = null
     private var mOkListener: View.OnClickListener? = null
     private var mCancelListener: View.OnClickListener? = null
     private var viewModel: CustomReportViewModel? = null
@@ -71,7 +65,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         setupDialog()
         val builder = AlertDialog.Builder(context)
                 .setCancelable(true)
-                .setView(view)
+                .setView(binding.root)
                 .setTitle(R.string.report_settings_accounts)
                 .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> mCancelListener?.onClick(null) }
                 .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> mOkListener?.onClick(null) }
@@ -102,10 +96,12 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     private fun raiseNoneSelected() {
-        mNoneSelected?.noneSelected(!(tracker?.hasSelection() ?: false))
+        mNoneSelected?.invoke(!(tracker?.hasSelection() ?: false))
     }
 
     private fun setupDialog() {
+        binding.checkAll.setOnClickListener { checkUncheckAll(it as Button) }
+        binding.uncheckAll.setOnClickListener { checkUncheckAll(it as Button) }
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = AccountAdapter()
         binding.recyclerView.adapter = adapter
@@ -142,15 +138,8 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                                 StorageStrategy.createLongStorage())
                                 .build()
                         val ids = viewModel!!.configuration.accounts
-                        if (ids != null) {
-                            for (id in ids) {
-                                tracker!!.select(id.toLong())
-                            }
-                        } else {
-                            for (i in list.indices) {
-                                tracker!!.select(list[i].id.toLong())
-                            }
-                        }
+                                ?: list.filter { it.isOpen }.take(3).map { it.id }.toIntArray()
+                        ids.forEach { tracker?.select(it.toLong()) }
                         tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long?>() {
                             override fun onSelectionChanged() {
                                 raiseNoneSelected()
@@ -160,12 +149,6 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                         raiseNoneSelected()
                     }
                 })
-        Observable.merge(
-                RxView.clickEvents(binding.checkAll),
-                RxView.clickEvents(binding.uncheckAll)
-        )
-                .doOnNext { checkUncheckAll(it as Button) }
-                .subscribe()
     }
 
     private fun saveState() {
@@ -256,13 +239,11 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                     s.onSuccess(Any())
                 }
                 dialog.mCancelListener = View.OnClickListener { s.onComplete() }
-                dialog.mNoneSelected = object : NoneSelected {
-                    override fun noneSelected(none: Boolean) {
-                        if (dialog.dialog != null) {
-                            val button = (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
-                            if (button != null) {
-                                button.isEnabled = !none
-                            }
+                dialog.mNoneSelected = { none ->
+                    if (dialog.dialog != null) {
+                        val button = (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
+                        if (button != null) {
+                            button.isEnabled = !none
                         }
                     }
                 }
