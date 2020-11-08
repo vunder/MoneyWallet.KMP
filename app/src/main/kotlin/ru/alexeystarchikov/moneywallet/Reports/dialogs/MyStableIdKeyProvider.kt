@@ -1,8 +1,7 @@
-package ru.alexeystarchikov.moneywallet.Reports.Dialogs
+package ru.alexeystarchikov.moneywallet.Reports.dialogs
 
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.widget.RecyclerView
-import java.util.*
 
 class MyStableIdKeyProvider(private val recyclerView: RecyclerView) : ItemKeyProvider<Long>(SCOPE_MAPPED) {
     override fun getKey(position: Int): Long? {

@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
 import ru.alexeystarchikov.moneywallet.Dialogs.*
 import ru.alexeystarchikov.moneywallet.Preferences.*
 import ru.alexeystarchikov.moneywallet.Reports.*
-import ru.alexeystarchikov.moneywallet.Reports.Dialogs.*
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.Views.ReportViewFragmentBase
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.services.SharedDataService

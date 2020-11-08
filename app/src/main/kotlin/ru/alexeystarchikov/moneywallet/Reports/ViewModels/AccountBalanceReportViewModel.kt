@@ -22,22 +22,9 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
             getAllDateRange(dates)
         }
         //Accounts
-        var accounts = configuration.accounts
-        if (accounts == null) {
-            val ids: MutableList<Int> = ArrayList()
-            for ((id, _, _, _, _, isOpen) in database.accountDao.all()) {
-                if (!isOpen) continue
-                if (ids.size >= 3) break
-                ids.add(id)
-            }
-            if (ids.isNotEmpty()) {
-                accounts = IntArray(ids.size)
-                for (i in ids.indices) {
-                    accounts[i] = ids[i]
-                }
-            }
-        }
-        if (accounts?.isEmpty() != false) return
+        val accounts = configuration.accounts
+                ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }.toIntArray()
+        if (accounts.isEmpty()) return
         //Currency
         val currencyId = configuration.currencyId
         val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
