@@ -20,10 +20,9 @@ import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.util.*
 
-
 class BillingHelper(
-    private val activity: Activity,
-    private val selectMobileServiceType: SelectMobileServiceType
+        private val activity: Activity,
+        private val selectMobileServiceType: SelectMobileServiceType
 ) : PurchasesUpdatedListener {
     private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
     private var googleBillingClient: BillingClient? = null
@@ -36,38 +35,38 @@ class BillingHelper(
 
     fun checkPurchase() {
         selectMobileServiceType(SelectMobileServiceType.Case.Store)
-            .toSingle()
-            .subscribe({
-                if (it == MobileServiceType.Google)
-                    createGoogleBilling(false)
-                else if (it == MobileServiceType.Huawei)
-                    createHuaweiBilling(false)
-            }, {
-                CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
-                AlertDialog.Builder(activity)
-                    .setTitle(R.string.transaction_set_location)
-                    .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-            })
+                .toSingle()
+                .subscribe({
+                    if (it == MobileServiceType.Google)
+                        createGoogleBilling(false)
+                    else if (it == MobileServiceType.Huawei)
+                        createHuaweiBilling(false)
+                }, {
+                    CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
+                    AlertDialog.Builder(activity)
+                            .setTitle(R.string.transaction_set_location)
+                            .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                })
     }
 
     fun purchaseProVersion() {
         selectMobileServiceType(SelectMobileServiceType.Case.Store)
-            .toSingle()
-            .subscribe({
-                if (it == MobileServiceType.Google)
-                    createGoogleBilling()
-                else if (it == MobileServiceType.Huawei)
-                    createHuaweiBilling()
-            }, {
-                CrashesHelper.logError(it, "BillingHelper.purchaseProVersion.selectMobileServiceType")
-                AlertDialog.Builder(activity)
-                    .setTitle(R.string.transaction_set_location)
-                    .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-            })
+                .toSingle()
+                .subscribe({
+                    if (it == MobileServiceType.Google)
+                        createGoogleBilling()
+                    else if (it == MobileServiceType.Huawei)
+                        createHuaweiBilling()
+                }, {
+                    CrashesHelper.logError(it, "BillingHelper.purchaseProVersion.selectMobileServiceType")
+                    AlertDialog.Builder(activity)
+                            .setTitle(R.string.transaction_set_location)
+                            .setMessage(activity.getString(R.string.mobile_services_select_error, activity.getString(R.string.mobile_services_store)))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                })
     }
 
     fun onActivityResult(requestCode: Int, data: Intent?) {
@@ -120,9 +119,9 @@ class BillingHelper(
     private fun createGoogleBilling(startPurchase: Boolean = true) {
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
-            .setListener(this)
-            .enablePendingPurchases()
-            .build()
+                .setListener(this)
+                .enablePendingPurchases()
+                .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
@@ -145,15 +144,15 @@ class BillingHelper(
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
-                        .setAction(R.string.prefs_purchase_google_sign_in) {
-                            val appPackageName: String = activity.packageName // getPackageName() from Context or Activity object
-                            try {
-                                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
-                            } catch (anfe: ActivityNotFoundException) {
-                                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")))
+                            .setAction(R.string.prefs_purchase_google_sign_in) {
+                                val appPackageName: String = activity.packageName // getPackageName() from Context or Activity object
+                                try {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
+                                } catch (anfe: ActivityNotFoundException) {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")))
+                                }
                             }
-                        }
-                        .show()
+                            .show()
                     raiseListener(false)
                     destroyGoogleBillingClient()
                     /**
@@ -190,63 +189,64 @@ class BillingHelper(
 
     private fun launchGoogleBilling() {
         val billingFlowParams = BillingFlowParams.newBuilder()
-            .setSkuDetails(googleSkuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
-            .build()
+                .setSkuDetails(googleSkuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
+                .build()
         googleBillingClient!!.launchBillingFlow(activity, billingFlowParams)
     }
 
     private fun createHuaweiBilling(startPurchase: Boolean = true) {
         Iap.getIapClient(activity).isEnvReady
-            .addOnSuccessListener {
-                val req = OwnedPurchasesReq().apply {
-                    priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
-                }
-                Iap.getIapClient(activity).obtainOwnedPurchases(req)
-                    .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                        var purchased = false
-                        if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
-                            val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
-                            val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                            purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
-                        }
-                        if (purchased) {
-                            payComplete()
-                        } else if (startPurchase) {
-                            launchHuaweiBilling()
-                        }
+                .addOnSuccessListener {
+                    val req = OwnedPurchasesReq().apply {
+                        priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
                     }
-                    .addOnFailureListener {
-                        error("Error getting current purchases")
-                        CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases")
-                    }
-            }
-            .addOnFailureListener { e ->
-                if (e is IapApiException) {
-                    when (e.status.statusCode) {
-                        OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
-                            if (e.status.hasResolution() && startPurchase) {
-                                try {
-                                    e.status.startResolutionForResult(this.activity, 111)//Constant.REQUEST_CODE_LOGIN)
-                                } catch (ex: SendIntentException) {
-                                    error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                                    CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution")
+                    Iap.getIapClient(activity).obtainOwnedPurchases(req)
+                            .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                                var purchased = false
+                                if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
+                                    val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
+                                    val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
+                                    purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
                                 }
-                            } else {
+                                if (purchased) {
+                                    payComplete()
+                                } else if (startPurchase) {
+                                    launchHuaweiBilling()
+                                }
+                            }
+                            .addOnFailureListener {
+                                error("Error getting current purchases")
+                                CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases")
+                            }
+                }
+                .addOnFailureListener { e ->
+                    if (e is IapApiException) {
+                        if (e.status.hasResolution() && startPurchase) {
+                            try {
+                                e.status.startResolutionForResult(this.activity, 111)//Constant.REQUEST_CODE_LOGIN)
+                            } catch (ex: SendIntentException) {
                                 error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
+                                CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution")
+                            }
+                        } else {
+                            when (e.status.statusCode) {
+                                OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
+                                    error("I have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
+                                }
+                                OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
+                                    error("This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
+                                }
+                                else -> {
+                                    error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
+                                    CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_unknown")
+                                }
                             }
                         }
-                        OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
-                            error("This is unavailable in your country/region.")
-                        }
-                        else -> {
-                            error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                        }
+                    } else {
+                        error("Cannot access AppGallery (${e.message})")
+                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady")
                     }
-                } else {
-                    error("Cannot access AppGallery (${e.message})")
                 }
-                CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady")
-            }
     }
 
     private fun launchHuaweiBilling() {
@@ -255,23 +255,23 @@ class BillingHelper(
             priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
         }
         Iap.getIapClient(activity).createPurchaseIntent(req)
-            .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
-                if (purchaseIntentResult.status.hasResolution()) {
-                    try {
-                        // 6666 is an int constant defined by the developer.
-                        purchaseIntentResult.status.startResolutionForResult(activity, 6666)
-                    } catch (exp: SendIntentException) {
-                        CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult")
+                .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
+                    if (purchaseIntentResult.status.hasResolution()) {
+                        try {
+                            // 6666 is an int constant defined by the developer.
+                            purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                        } catch (exp: SendIntentException) {
+                            CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult")
+                        }
                     }
                 }
-            }
     }
 
     private fun payComplete() {
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         preferences.edit()
-            .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-            .apply()
+                .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
+                .apply()
         raiseListener(true)
         destroyGoogleBillingClient()
     }
