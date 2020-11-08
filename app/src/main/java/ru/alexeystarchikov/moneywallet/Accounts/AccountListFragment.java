@@ -30,14 +30,20 @@ import android.widget.TextView;
 import com.brandongogetap.stickyheaders.StickyLayoutManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.leinardi.android.speeddial.SpeedDialView;
+import com.microsoft.appcenter.crashes.Crashes;
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Dictionary;
+import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -54,6 +60,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType;
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 import ru.alexeystarchikov.moneywallet.helpers.ImageUtilsKt;
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper;
 import ru.alexeystarchikov.moneywallet.models.Account;
@@ -504,36 +511,18 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             if (mAccount.hasImage() && mAccount.getImage() != null) {
 //                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
 //                        mAccount.getImage().length);
-                Bitmap bmp = ImageUtilsKt.decodeSampledBitmapFromResource(mAccount.getImage(), 100, 100);
-                mImageView.setImageBitmap(bmp);
-            } else {
-                switch (mAccount.getType()) {
-                    case BankAccount:
-                        mImageView.setImageResource(R.drawable.account_type_bankaccount);
-                        break;
-                    case Cash:
-                        mImageView.setImageResource(R.drawable.account_type_cash);
-                        break;
-                    case Credit:
-                        mImageView.setImageResource(R.drawable.account_type_bankloan);
-                        break;
-                    case CreditCard:
-                    case DebitCard:
-                        mImageView.setImageResource(R.drawable.account_type_card);
-                        break;
-                    case Investments:
-                        mImageView.setImageResource(R.drawable.account_type_investments);
-                        break;
-                    case Loan:
-                        mImageView.setImageResource(R.drawable.account_type_loan);
-                        break;
-                    case Other:
-                        mImageView.setImageResource(R.drawable.account_type_other);
-                        break;
-                    default:
-                        mImageView.setImageResource(android.R.color.transparent);
-                        break;
+                try {
+                    Bitmap bmp = ImageUtilsKt.decodeSampledBitmapFromResource(mAccount.getImage(), 100, 100);
+                    mImageView.setImageBitmap(bmp);
+                } catch (Throwable exception) {
+                    Map<String, String> properties = new HashMap<>();
+                    properties.put("Source", "AccountListFragment AccountHolder.bind");
+                    properties.put("Image size", Integer.toString(mAccount.getImage().length));
+                    Crashes.trackError(exception, properties, Collections.singletonList(ErrorAttachmentLog.attachmentWithBinary(mAccount.getImage(), "image.dat", "application/octet-stream")));
+                    setDefaultImage();
                 }
+            } else {
+                setDefaultImage();
             }
             mStatusTextView.setVisibility(mAccount.isOpen() ? View.GONE : View.VISIBLE);
             mNameTextView.setText(mAccount.getName());
@@ -597,6 +586,36 @@ public class AccountListFragment extends Fragment implements OnBackPressed {
             if (getActivity() != null) {
                 MenuInflater inflater = getActivity().getMenuInflater();
                 inflater.inflate(R.menu.context_menu_account_item, contextMenu);
+            }
+        }
+
+        private void setDefaultImage() {
+            switch (mAccount.getType()) {
+                case BankAccount:
+                    mImageView.setImageResource(R.drawable.account_type_bankaccount);
+                    break;
+                case Cash:
+                    mImageView.setImageResource(R.drawable.account_type_cash);
+                    break;
+                case Credit:
+                    mImageView.setImageResource(R.drawable.account_type_bankloan);
+                    break;
+                case CreditCard:
+                case DebitCard:
+                    mImageView.setImageResource(R.drawable.account_type_card);
+                    break;
+                case Investments:
+                    mImageView.setImageResource(R.drawable.account_type_investments);
+                    break;
+                case Loan:
+                    mImageView.setImageResource(R.drawable.account_type_loan);
+                    break;
+                case Other:
+                    mImageView.setImageResource(R.drawable.account_type_other);
+                    break;
+                default:
+                    mImageView.setImageResource(android.R.color.transparent);
+                    break;
             }
         }
     }

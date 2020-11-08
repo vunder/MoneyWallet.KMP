@@ -8,7 +8,6 @@ import android.content.Intent
 import android.graphics.Point
 import android.os.Bundle
 import android.view.*
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +24,8 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
@@ -102,12 +103,12 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             if (arguments != null) {
                 val accountId = requireArguments().getInt(ARG_ACCOUNT_ID)
                 mAccount = mDatabase
-                    .accountDao[accountId]
+                        .accountDao[accountId]
                 if (mAccount == null) {
                     mAccount = mDatabase.accountDao.first()
                 }
                 mCurrency = mDatabase
-                    .currencyDao[mAccount!!.currencyId]
+                        .currencyDao[mAccount!!.currencyId]
                 val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
                 mCurrency!!.setPreserveDecimals(preserveDecimals)
             }
@@ -186,62 +187,74 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         }
         mDatabase.accountDao.getLive(mAccount!!.id).removeObservers(viewLifecycleOwner)
         mDatabase.accountDao.getLive(mAccount!!.id)
-            .observe(viewLifecycleOwner, Observer { account: Account? ->
-                if (account == null) return@Observer
-                mAccount = account
-                adapter!!.setAccount(account)
-                mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
-                if (context != null) {
-                    val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                    mCurrency!!.setPreserveDecimals(preserveDecimals)
-                }
-                val imageView = view.findViewById<ImageView>(R.id.image)
-                if (mAccount!!.hasImage() && mAccount!!.image != null) {
+                .observe(viewLifecycleOwner, Observer { account: Account? ->
+                    if (account == null) return@Observer
+                    mAccount = account
+                    adapter!!.setAccount(account)
+                    mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
+                    if (context != null) {
+                        val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+                        mCurrency!!.setPreserveDecimals(preserveDecimals)
+                    }
+                    if (mAccount!!.hasImage() && mAccount!!.image != null) {
 //                    val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
 //                            mAccount!!.image!!.size)
-                    val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
-                    imageView.setImageBitmap(bmp)
-                } else {
-                    when (mAccount!!.type) {
-                        AccountType.BankAccount -> imageView.setImageResource(R.drawable.account_type_bankaccount)
-                        AccountType.Cash -> imageView.setImageResource(R.drawable.account_type_cash)
-                        AccountType.Credit -> imageView.setImageResource(R.drawable.account_type_bankloan)
-                        AccountType.CreditCard, AccountType.DebitCard -> imageView.setImageResource(R.drawable.account_type_card)
-                        AccountType.Investments -> imageView.setImageResource(R.drawable.account_type_investments)
-                        AccountType.Loan -> imageView.setImageResource(R.drawable.account_type_loan)
-                        AccountType.Other -> imageView.setImageResource(R.drawable.account_type_other)
+                        try {
+                            val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
+                            binding.image.setImageBitmap(bmp)
+                        } catch (e: Exception) {
+                            val properties = hashMapOf(
+                                    "Source" to "AccountDetailsFragment account image",
+                                    "Image size" to mAccount?.image?.size?.toString()
+                            )
+                            Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+                            setDefaultImage()
+                        }
+                    } else {
+                        setDefaultImage()
+                    }
+                    val searchView = optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+                    val searchModeActive = searchView?.isIconified == false
+                    val display = requireActivity().windowManager.defaultDisplay
+                    val size = Point()
+                    display.getSize(size)
+                    val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
+                    binding.name.apply {
+                        maxWidth = size.x - px
+                        text = if (searchModeActive) null else mAccount!!.name
+                    }
+                    if (mAccount!!.balance == null) {
+                        mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                    }
+                    val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                    if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
+                        mAccount!!.balance = balance
+                        mDatabase.accountDao.update(mAccount)
+                        return@Observer
+                    }
+                    binding.balance.text = if (searchModeActive) null else balanceText
+                    if (account.description != null && account.description!!.trim { it <= ' ' }.isNotEmpty()) {
+                        binding.memo.apply {
+                            visibility = View.VISIBLE
+                            text = account.description!!.trim { it <= ' ' }
+                        }
+                    } else {
+                        binding.memo.visibility = View.GONE
+                    }
+                })
+    }
+
+    private fun setDefaultImage() {
+        when (mAccount!!.type) {
+            AccountType.BankAccount -> binding.image.setImageResource(R.drawable.account_type_bankaccount)
+            AccountType.Cash -> binding.image.setImageResource(R.drawable.account_type_cash)
+            AccountType.Credit -> binding.image.setImageResource(R.drawable.account_type_bankloan)
+            AccountType.CreditCard, AccountType.DebitCard -> binding.image.setImageResource(R.drawable.account_type_card)
+            AccountType.Investments -> binding.image.setImageResource(R.drawable.account_type_investments)
+            AccountType.Loan -> binding.image.setImageResource(R.drawable.account_type_loan)
+            AccountType.Other -> binding.image.setImageResource(R.drawable.account_type_other)
 //                            else -> imageView.setImageResource(android.R.color.transparent)
-                    }
-                }
-                val searchView = optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                val searchModeActive = searchView?.isIconified == false
-                val display = requireActivity().windowManager.defaultDisplay
-                val size = Point()
-                display.getSize(size)
-                val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
-                binding.name.apply {
-                    maxWidth = size.x - px
-                    text = if (searchModeActive) null else mAccount!!.name
-                }
-                if (mAccount!!.balance == null) {
-                    mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                }
-                val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
-                    mAccount!!.balance = balance
-                    mDatabase.accountDao.update(mAccount)
-                    return@Observer
-                }
-                binding.balance.text = if (searchModeActive) null else balanceText
-                if (account.description != null && account.description!!.trim { it <= ' ' }.isNotEmpty()) {
-                    binding.memo.apply {
-                        visibility = View.VISIBLE
-                        text = account.description!!.trim { it <= ' ' }
-                    }
-                } else {
-                    binding.memo.visibility = View.GONE
-                }
-            })
+        }
     }
 
     private var mLastFilterState: String? = null
