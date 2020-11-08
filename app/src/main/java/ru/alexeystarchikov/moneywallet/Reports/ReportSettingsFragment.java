@@ -601,7 +601,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case Receivers:
                 case AtLeastOneReceiver:
-                    ReceiversSelectionDialogFragment.select(
+                    ReceiversSelectionDialogFragment.Companion.select(
                             getActivity().getSupportFragmentManager(),
                             mReportSettings == ReportSettings.Receivers
                     )
