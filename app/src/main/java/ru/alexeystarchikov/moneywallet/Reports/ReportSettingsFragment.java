@@ -592,7 +592,7 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case Projects:
                 case AtLeastOneProject:
-                    ProjectsSelectionDialogFragment.select(
+                    ProjectsSelectionDialogFragment.Companion.select(
                             getActivity().getSupportFragmentManager(),
                             mReportSettings == ReportSettings.Projects
                     )
