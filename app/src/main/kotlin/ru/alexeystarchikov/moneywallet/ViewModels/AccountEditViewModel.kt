@@ -9,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
@@ -152,9 +151,9 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
         if (type != value) {
             type = value
             typeData.postValue(value)
-            if (!isEmpty(additionalInfo)) {
+            if (!additionalInfo.isNullOrBlank()) {
                 additionalInfo = null
-                additionalInfoData.postValue(null)
+                additionalInfoData.postValue(additionalInfo)
             }
         }
     }

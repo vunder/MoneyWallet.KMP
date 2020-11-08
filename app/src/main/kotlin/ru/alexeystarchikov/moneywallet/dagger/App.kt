@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
@@ -79,7 +78,7 @@ class App : Application(), ActivityLifecycleCallbacks {
             val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
             if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
                 val pin = decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
-                if (isEmpty(pin)) {
+                if (pin.isBlank()) {
                     preferences.edit()
                         .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
                         .remove(PreferencesHelper.PASSWORD_PIN_VALUE)

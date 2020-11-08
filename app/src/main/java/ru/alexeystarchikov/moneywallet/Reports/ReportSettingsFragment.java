@@ -119,7 +119,7 @@ public class ReportSettingsFragment extends Fragment {
         switch (item.getItemId()) {
             case R.id.save_new_report:
                 if (getActivity() != null) {
-                    NewCustomReportDialogFragment.createCustomReport(getActivity().getSupportFragmentManager())
+                    NewCustomReportDialogFragment.Companion.createCustomReport(getActivity().getSupportFragmentManager())
                             .doOnSuccess(presenter -> {
                                 viewModel.saveNewReport(getActivity(), presenter);
                                 new ViewModelProvider(getActivity(), viewModelFactory).get(ReportsViewModel.class).addCustomReport(viewModel.getPresenter());

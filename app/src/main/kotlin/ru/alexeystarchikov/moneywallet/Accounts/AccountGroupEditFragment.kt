@@ -22,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
@@ -121,7 +120,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     }
 
     private fun saveGroup() {
-        if (isEmpty(mViewModel!!.name().value)) {
+        if (mViewModel!!.name().value.isNullOrBlank()) {
             binding.accountGroupName.error = getString(R.string.account_group_edit_name_empty_error)
             return
         } else {
