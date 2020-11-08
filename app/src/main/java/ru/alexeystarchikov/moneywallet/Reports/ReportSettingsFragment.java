@@ -33,6 +33,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import kotlin.Unit;
 import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.models.Account;
@@ -702,14 +703,14 @@ public class ReportSettingsFragment extends Fragment {
                     break;
                 case Tags:
                 case AtLeastOneTag:
-                    TagsSelectionDialogFragment.select(getActivity().getSupportFragmentManager(), mReportSettings == ReportSettings.Tags)
+                    TagsSelectionDialogFragment.Companion.select(getActivity().getSupportFragmentManager(), mReportSettings == ReportSettings.Tags)
                             .doOnSuccess(x -> refresh())
                             .subscribe();
                     break;
             }
         }
 
-        private void refresh() {
+        private Unit refresh() {
             ReportSettings[] settings = viewModel.getReportSettings();
             for (int i = 0; i < settings.length; ++i) {
                 if (settings[i] == mReportSettings && recyclerView != null && recyclerView.getAdapter() != null) {
@@ -718,6 +719,7 @@ public class ReportSettingsFragment extends Fragment {
                 }
             }
             updateMenu();
+            return Unit.INSTANCE;
         }
     }
 
