@@ -273,18 +273,18 @@ class TransactionAdapter internal constructor(context: Context?, private val dat
 
     private fun updateAmount(position: Int, newAmount: BigDecimal) {
         //After editing amount updating balance of all transaction above the current
-        var balanceItem = mBalanceList[position]
-        val difference = newAmount.subtract(balanceItem.Amount)
-        balanceItem.Amount = newAmount
-        for (i in position - 1 downTo 0) {
-            balanceItem = mBalanceList[i]
-            balanceItem.Balance = balanceItem.Balance!!.add(difference)
-        }
-        if (position > 0) {
-            Handler().postDelayed(
-                    { notifyItemRangeChanged(0, position) },
-                    100)
-        }
+//        var balanceItem = mBalanceList[position]
+//        val difference = newAmount.subtract(balanceItem.Amount)
+//        balanceItem.Amount = newAmount
+//        for (i in position - 1 downTo 0) {
+//            balanceItem = mBalanceList[i]
+//            balanceItem.Balance = balanceItem.Balance!!.add(difference)
+//        }
+//        if (position > 0) {
+//            Handler().postDelayed(
+//                    { notifyItemRangeChanged(0, position) },
+//                    100)
+//        }
     }
 
     private fun processCurrencyForAccount(accountId: Int, db: MoneyWalletDatabase) {
