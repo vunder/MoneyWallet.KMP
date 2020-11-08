@@ -276,7 +276,7 @@ class TransactionAdapter internal constructor(context: Context?, private val dat
         var balanceItem = mBalanceList[position]
         val difference = newAmount.subtract(balanceItem.Amount)
         balanceItem.Amount = newAmount
-        for (i in position downTo 0) {
+        for (i in position - 1 downTo 0) {
             balanceItem = mBalanceList[i]
             balanceItem.Balance = balanceItem.Balance!!.add(difference)
         }
