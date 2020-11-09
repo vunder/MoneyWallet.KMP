@@ -35,7 +35,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
     override fun onDeleted(context: Context?, appWidgetIds: IntArray?) {
         // When the user deletes the widget, delete the preference associated with it.
         for (appWidgetId in appWidgetIds!!) {
-            AccountsBalanceWidgetConfigureActivity.deletePreferences(context, appWidgetId)
+            AccountsBalanceWidgetConfigureActivity.deletePreferences(context!!, appWidgetId)
         }
     }
 
@@ -44,7 +44,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context?) {
-        AccountsBalanceWidgetConfigureActivity.removePreferences(context)
+        AccountsBalanceWidgetConfigureActivity.removePreferences(context!!)
     }
 
     private fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
