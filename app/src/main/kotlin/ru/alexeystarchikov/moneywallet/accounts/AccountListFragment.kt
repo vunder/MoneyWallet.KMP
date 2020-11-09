@@ -123,20 +123,6 @@ class AccountListFragment : Fragment(), OnBackPressed {
         return binding.root
     }
 
-    private fun updateList() {
-        if (context == null) return
-        mDatabase.accountDao.groups.removeObservers(this)
-        mDatabase.accountDao.groups.observe(this, {
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            mGroupsAdapter!!.setItems(it, preserveDecimals)
-        })
-        mDatabase.accountDao.all.removeObservers(this)
-        mDatabase.accountDao.all.observe(this, {
-            PreferencesHelper.reorderAccountList(it, context)
-            mAdapter!!.setItems(it)
-        })
-    }
-
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
@@ -244,6 +230,25 @@ class AccountListFragment : Fragment(), OnBackPressed {
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    private fun updateList() {
+        if (context == null) return
+        mDatabase.accountDao.groups.removeObservers(this)
+        mDatabase.accountDao.groups.observe(this, {
+            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+            mGroupsAdapter!!.setItems(it, preserveDecimals)
+        })
+        mDatabase.accountDao.all.removeObservers(this)
+        mDatabase.accountDao.all.observe(this, {
+            PreferencesHelper.reorderAccountList(it, context)
+            mAdapter!!.setItems(it)
+        })
     }
 
     private fun switchToGroups() {
