@@ -1,0 +1,29 @@
+package ru.alexeystarchikov.moneywallet.Accounts.holders
+
+import android.app.Activity
+import android.view.View
+import android.widget.TextView
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+
+internal class DebitCardAccountHolder(activity: Activity, view: View) : AccountHolder(activity, view) {
+    private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)
+    private val availableValueTextView = itemView.findViewById<TextView>(R.id.available_value)
+
+    override fun bind(account: Account, currency: Currency, reorder: Boolean) {
+        super.bind(account, currency, reorder)
+        var overdraft = AccountHelper.getValue(account.additionalInfo, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+        if (overdraft.compareTo(BigDecimal.ZERO) != 0) {
+            availableTitleTextView.visibility = View.VISIBLE
+            availableValueTextView.visibility = View.VISIBLE
+            overdraft = overdraft.add(if (account.balance != null) account.balance else BigDecimal.ZERO)
+            availableValueTextView.text = currency.amountToText(overdraft)
+        } else {
+            availableTitleTextView.visibility = View.GONE
+            availableValueTextView.visibility = View.GONE
+        }
+    }
+}
