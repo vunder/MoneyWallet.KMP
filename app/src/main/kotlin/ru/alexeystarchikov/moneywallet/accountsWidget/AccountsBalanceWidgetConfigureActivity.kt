@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.AccountsWidget
+package ru.alexeystarchikov.moneywallet.accountsWidget
 
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty

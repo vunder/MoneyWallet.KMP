@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.AccountsWidget
+package ru.alexeystarchikov.moneywallet.accountsWidget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

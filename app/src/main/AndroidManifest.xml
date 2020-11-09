@@ -73,7 +73,7 @@
             android:name=".CatalogsActivity"
             android:label="@string/catalogs_activity_title" />
 
-        <activity android:name=".AccountsWidget.AccountsBalanceWidgetConfigureActivity">
+        <activity android:name=".accountsWidget.AccountsBalanceWidgetConfigureActivity">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -96,7 +96,7 @@
 
         <activity android:name=".calendar.CalendarViewActivity" android:label="@string/calendar_view_title" />
 
-        <receiver android:name=".AccountsWidget.AccountsBalanceWidget" android:label="@string/widget_accounts_label">
+        <receiver android:name=".accountsWidget.AccountsBalanceWidget" android:label="@string/widget_accounts_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -123,7 +123,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <service android:name=".AccountsWidget.AccountsWidgetService"
+        <service android:name=".accountsWidget.AccountsWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>
 

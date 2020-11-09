@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.dagger.components
 import dagger.Component
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.Accounts.*
-import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetDetailsFragment
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetFragment
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment

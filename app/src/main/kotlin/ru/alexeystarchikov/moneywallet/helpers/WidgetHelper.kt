@@ -4,7 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import ru.alexeystarchikov.moneywallet.AccountsWidget.AccountsBalanceWidget
+import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
 

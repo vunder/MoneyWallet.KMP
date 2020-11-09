@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.AccountsWidget
+package ru.alexeystarchikov.moneywallet.accountsWidget
 
 import android.content.Intent
 import android.widget.RemoteViewsService
