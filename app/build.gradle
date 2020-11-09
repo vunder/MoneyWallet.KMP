@@ -222,9 +222,9 @@ dependencies {
     testImplementation 'androidx.arch.core:core-testing:2.1.0'
 
     //HMS
-    implementation  'com.huawei.hms:location:5.0.0.300'
-    implementation 'com.huawei.hms:maps:5.0.2.300'
-    implementation 'com.huawei.hms:iap:5.0.2.300'
+    implementation  'com.huawei.hms:location:5.0.4.300'
+    implementation 'com.huawei.hms:maps:5.0.3.301'
+    implementation 'com.huawei.hms:iap:5.0.4.301'
     //Google
     implementation 'com.google.android.gms:play-services-base:17.5.0'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'
@@ -263,7 +263,7 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:3.3.0'
     implementation 'com.microsoft.appcenter:appcenter-crashes:3.3.0'
-    implementation 'com.huawei.hms:hianalytics:5.0.4.300'
+    implementation 'com.huawei.hms:hianalytics:5.0.5.300'
     implementation 'com.huawei.agconnect:agconnect-crash:1.4.1.300'
     implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.302' //APM SDK (app launch performance data and app screen rendering performance data)
 }
