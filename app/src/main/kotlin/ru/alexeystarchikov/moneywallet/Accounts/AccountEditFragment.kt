@@ -28,6 +28,7 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment.Companion.newInstance
@@ -38,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
@@ -326,21 +328,20 @@ class AccountEditFragment private constructor() : Fragment() {
     private fun updateAccountImage() {
         if (viewModel!!.image != null) {
 //            val bitmap = BitmapFactory.decodeByteArray(viewModel!!.image, 0, viewModel!!.image!!.size)
-            val bitmap = decodeSampledBitmapFromResource(viewModel!!.image!!, 100, 100)
-            binding.image.setImageBitmap(bitmap)
-            binding.clearImageButton.visibility = View.VISIBLE
-            return
-        }
-        binding.clearImageButton.visibility = View.GONE
-        when (viewModel!!.type) {
-            AccountType.BankAccount -> binding.image.setImageResource(R.drawable.account_type_bankaccount)
-            AccountType.Cash -> binding.image.setImageResource(R.drawable.account_type_cash)
-            AccountType.Credit -> binding.image.setImageResource(R.drawable.account_type_bankloan)
-            AccountType.CreditCard, AccountType.DebitCard -> binding.image.setImageResource(R.drawable.account_type_card)
-            AccountType.Investments -> binding.image.setImageResource(R.drawable.account_type_investments)
-            AccountType.Loan -> binding.image.setImageResource(R.drawable.account_type_loan)
-            AccountType.Other -> binding.image.setImageResource(R.drawable.account_type_other)
-            else -> binding.image.setImageResource(android.R.color.transparent)
+            try {
+                val bitmap = decodeSampledBitmapFromResource(viewModel!!.image!!, 100, 100)
+                binding.image.setImageBitmap(bitmap)
+                binding.clearImageButton.visibility = View.VISIBLE
+            } catch (exception: Throwable) {
+                val properties: MutableMap<String, String> = HashMap()
+                properties["Source"] = "AccountEditFragment AccountHolder.bind"
+                properties["Image size"] = viewModel!!.image!!.size.toString()
+                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel!!.image!!, "image.dat", "application/octet-stream")))
+                binding.image.setImageResource(viewModel!!.type.getImageResource())
+            }
+        } else {
+            binding.clearImageButton.visibility = View.GONE
+            binding.image.setImageResource(viewModel!!.type.getImageResource())
         }
     }
 

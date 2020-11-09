@@ -9,13 +9,15 @@ import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
 import androidx.preference.PreferenceManager
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.*
@@ -93,29 +95,26 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
 
         val account = accounts[position]
         if (account != null) {
-            val currency = currencies[account.currencyId]
-            val bytes = account.image
-            if (bytes != null) {
-//                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                val bmp = decodeSampledBitmapFromResource(bytes, 100, 100)
-                remoteViews.setImageViewBitmap(R.id.account_image, bmp)
-            } else {
-                when (account.type) {
-                    AccountType.BankAccount -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_bankaccount)
-                    AccountType.Cash -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_cash)
-                    AccountType.Credit -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_bankloan)
-                    AccountType.CreditCard, AccountType.DebitCard -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_card)
-                    AccountType.Investments -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_investments)
-                    AccountType.Loan -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_loan)
-                    AccountType.Other -> remoteViews.setImageViewResource(R.id.account_image, R.drawable.account_type_other)
-//                    else -> remoteViews.setImageViewResource(R.id.account_image, android.R.color.transparent)
+            if (account.image != null) {
+//                val bmp = BitmapFactory.decodeByteArray(account.image!!, 0, bytes.size)
+                try {
+                    val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
+                    remoteViews.setImageViewBitmap(R.id.account_image, bmp)
+                } catch (exception: Throwable) {
+                    val properties: MutableMap<String, String> = HashMap()
+                    properties["Source"] = "AccountsWidgetServiceFactory updateItem"
+                    properties["Image size"] = account.image?.size?.toString() ?: ""
+                    properties["position"] = position.toString()
+                    Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+                    remoteViews.setImageViewResource(R.id.account_image, account.type.getImageResource())
                 }
+            } else {
+                remoteViews.setImageViewResource(R.id.account_image, account.type.getImageResource())
             }
             remoteViews.setTextViewText(R.id.account_name, account.name)
-            if (currency != null) {
-                val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                currency.setPreserveDecimals(preserveDecimals)
-            }
+            val currency = currencies[account.currencyId]
+            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+            currency?.setPreserveDecimals(preserveDecimals)
             var balance = account.balance
             if (balance == null) {
                 balance = BigDecimal.ZERO

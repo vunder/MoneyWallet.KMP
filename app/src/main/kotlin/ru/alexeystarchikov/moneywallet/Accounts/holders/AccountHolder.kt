@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity.Companion
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -30,7 +31,7 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
     private val mTypeTextView = itemView.findViewById<TextView>(R.id.account_type)
     private val mStatusTextView = itemView.findViewById<TextView>(R.id.account_closed)
     internal val mBalanceTextView = itemView.findViewById<TextView>(R.id.account_balance)
-    val mReorderImageView = itemView.findViewById<ImageView>(R.id.account_reorder)
+    val mReorderImageView: ImageView = itemView.findViewById(R.id.account_reorder)
     private val activity: WeakReference<Activity> = WeakReference<Activity>(activity)
     private var accountId: Int = 0
 
@@ -47,10 +48,10 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
                 properties["Source"] = "AccountListFragment AccountHolder.bind"
                 properties["Image size"] = account.image?.size?.toString() ?: ""
                 Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
-                setDefaultImage(account.type)
+                mImageView.setImageResource(account.type.getImageResource())
             }
         } else {
-            setDefaultImage(account.type)
+            mImageView.setImageResource(account.type.getImageResource())
         }
         mStatusTextView.visibility = if (account.isOpen) View.GONE else View.VISIBLE
         mNameTextView.text = account.name
@@ -89,18 +90,6 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
 
     override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
         activity.get()?.menuInflater?.inflate(R.menu.context_menu_account_item, menu)
-    }
-
-    private fun setDefaultImage(type: AccountType) {
-        when (type) {
-            AccountType.BankAccount -> mImageView.setImageResource(R.drawable.account_type_bankaccount)
-            AccountType.Cash -> mImageView.setImageResource(R.drawable.account_type_cash)
-            AccountType.Credit -> mImageView.setImageResource(R.drawable.account_type_bankloan)
-            AccountType.CreditCard, AccountType.DebitCard -> mImageView.setImageResource(R.drawable.account_type_card)
-            AccountType.Investments -> mImageView.setImageResource(R.drawable.account_type_investments)
-            AccountType.Loan -> mImageView.setImageResource(R.drawable.account_type_loan)
-            AccountType.Other -> mImageView.setImageResource(R.drawable.account_type_other)
-        }
     }
 
     init {

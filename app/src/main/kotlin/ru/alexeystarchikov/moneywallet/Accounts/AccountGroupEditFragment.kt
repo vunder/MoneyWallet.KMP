@@ -16,6 +16,8 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
@@ -27,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -170,21 +173,21 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 //        private val mStatusTextView: TextView
 //        var mBalanceTextView: TextView
         open fun bind(account: Account, currency: Currency?) {
-            if (account.hasImage() && account.image != null) {
+            if (account.hasImage()) {
 //                val bmp = BitmapFactory.decodeByteArray(account.image, 0,
 //                        account.image?.size ?: 0)
-                val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
-                mImageView.setImageBitmap(bmp)
-            } else {
-                when (account.type) {
-                    AccountType.BankAccount -> mImageView.setImageResource(R.drawable.account_type_bankaccount)
-                    AccountType.Cash -> mImageView.setImageResource(R.drawable.account_type_cash)
-                    AccountType.Credit -> mImageView.setImageResource(R.drawable.account_type_bankloan)
-                    AccountType.CreditCard, AccountType.DebitCard -> mImageView.setImageResource(R.drawable.account_type_card)
-                    AccountType.Investments -> mImageView.setImageResource(R.drawable.account_type_investments)
-                    AccountType.Loan -> mImageView.setImageResource(R.drawable.account_type_loan)
-                    AccountType.Other -> mImageView.setImageResource(R.drawable.account_type_other)
+                try {
+                    val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
+                    mImageView.setImageBitmap(bmp)
+                } catch (exception: Throwable) {
+                    val properties: MutableMap<String, String> = HashMap()
+                    properties["Source"] = "AccountGroupEditFragment AccountHolder.bind"
+                    properties["Image size"] = account.image?.size?.toString() ?: ""
+                    Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+                    mImageView.setImageResource(account.type.getImageResource())
                 }
+            } else {
+                mImageView.setImageResource(account.type.getImageResource())
             }
             mStatusTextView.visibility = if (account.isOpen) View.GONE else View.VISIBLE
             mNameTextView.text = account.name

@@ -26,8 +26,8 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.util.*
 
 class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
@@ -205,10 +205,10 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                             "Image size" to list[position].account.image?.size?.toString()
                     )
                     Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(list[position].account.image, "image.dat", "application/octet-stream")))
-                    setDefaultImage(viewHolder.icon!!, list[position].account.type)
+                    viewHolder.icon!!.setImageResource(list[position].account.type.getImageResource())
                 }
             } else {
-                setDefaultImage(viewHolder.icon!!, list[position].account.type)
+                viewHolder.icon!!.setImageResource(list[position].account.type.getImageResource())
             }
             viewHolder.checkBox!!.isChecked = list[position].isChecked
             val itemStr = list[position].name
@@ -224,20 +224,6 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
             }
             viewHolder.checkBox!!.isChecked = isChecked(position)
             return rowView!!
-        }
-
-        private fun setDefaultImage(imageView: ImageView, type: AccountType) {
-            imageView.setImageResource(
-                    when (type) {
-                        AccountType.BankAccount -> R.drawable.account_type_bankaccount
-                        AccountType.Cash -> R.drawable.account_type_cash
-                        AccountType.Credit -> R.drawable.account_type_bankloan
-                        AccountType.CreditCard, AccountType.DebitCard -> R.drawable.account_type_card
-                        AccountType.Investments -> R.drawable.account_type_investments
-                        AccountType.Loan -> R.drawable.account_type_loan
-                        AccountType.Other -> R.drawable.account_type_other
-                    }
-            )
         }
 
         init {

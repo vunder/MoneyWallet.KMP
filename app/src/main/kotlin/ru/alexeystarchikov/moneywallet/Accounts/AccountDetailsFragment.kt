@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICAT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -125,7 +126,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         setHasOptionsMenu(true)
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
         binding.newTransaction.setOnClickListener { newTransactionClick() }
-        bindView(binding.root)
+        bindView()
         return binding.root
     }
 
@@ -162,7 +163,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         startActivity(transactionIntent)
     }
 
-    private fun bindView(view: View) {
+    private fun bindView() {
         //Setting toolbar
         (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
         binding.transactionRecyclerView.layoutManager = LinearLayoutManager(activity)
@@ -208,10 +209,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                     "Image size" to mAccount?.image?.size?.toString()
                             )
                             Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
-                            setDefaultImage()
+                            binding.image.setImageResource(mAccount!!.type.getImageResource())
                         }
                     } else {
-                        setDefaultImage()
+                        binding.image.setImageResource(mAccount!!.type.getImageResource())
                     }
                     val searchView = optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
                     val searchModeActive = searchView?.isIconified == false
@@ -242,19 +243,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         binding.memo.visibility = View.GONE
                     }
                 })
-    }
-
-    private fun setDefaultImage() {
-        when (mAccount!!.type) {
-            AccountType.BankAccount -> binding.image.setImageResource(R.drawable.account_type_bankaccount)
-            AccountType.Cash -> binding.image.setImageResource(R.drawable.account_type_cash)
-            AccountType.Credit -> binding.image.setImageResource(R.drawable.account_type_bankloan)
-            AccountType.CreditCard, AccountType.DebitCard -> binding.image.setImageResource(R.drawable.account_type_card)
-            AccountType.Investments -> binding.image.setImageResource(R.drawable.account_type_investments)
-            AccountType.Loan -> binding.image.setImageResource(R.drawable.account_type_loan)
-            AccountType.Other -> binding.image.setImageResource(R.drawable.account_type_other)
-//                            else -> imageView.setImageResource(android.R.color.transparent)
-        }
     }
 
     private var mLastFilterState: String? = null
