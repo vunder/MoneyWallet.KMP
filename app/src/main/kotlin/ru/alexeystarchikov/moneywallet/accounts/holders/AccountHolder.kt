@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Accounts.holders
+package ru.alexeystarchikov.moneywallet.accounts.holders
 
 import android.app.Activity
 import android.view.*
@@ -11,7 +11,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import ru.alexeystarchikov.moneywallet.Accounts.AccountDetailsActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource

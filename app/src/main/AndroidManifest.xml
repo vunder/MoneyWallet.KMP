@@ -51,7 +51,7 @@
         <activity android:name=".currencies.CurrencyListActivity" />
         <activity android:name=".currencies.CurrencyActivity" />
         <activity
-            android:name=".Accounts.AccountDetailsActivity"
+            android:name=".accounts.AccountDetailsActivity"
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name=".Preferences.SettingsActivity"
@@ -60,7 +60,7 @@
             android:name=".TransactionActivity" />
         <activity
             android:name=".TransactionImagesActivity" />
-        <activity android:name=".Accounts.AccountEditActivity" />
+        <activity android:name=".accounts.AccountEditActivity" />
         <activity android:name=".Budgets.BudgetActivity" />
         <activity android:name=".Budgets.BudgetDetailsActivity" />
 
@@ -87,7 +87,7 @@
         <uses-library android:name="org.apache.http.legacy" android:required="false"/>
 
         <activity
-            android:name=".Accounts.AccountGroupEditActivity"/>
+            android:name=".accounts.AccountGroupEditActivity"/>
 
         <activity
             android:name=".Preferences.ShortcutsActivity" />

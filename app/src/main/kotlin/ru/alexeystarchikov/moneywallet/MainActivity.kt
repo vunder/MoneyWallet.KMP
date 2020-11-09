@@ -30,7 +30,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import hotchemi.android.rate.AppRate
-import ru.alexeystarchikov.moneywallet.Accounts.AccountListFragment
+import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App

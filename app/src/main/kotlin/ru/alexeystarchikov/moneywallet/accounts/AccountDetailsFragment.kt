@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Accounts
+package ru.alexeystarchikov.moneywallet.accounts
 
 import android.app.Activity
 import android.app.AlertDialog

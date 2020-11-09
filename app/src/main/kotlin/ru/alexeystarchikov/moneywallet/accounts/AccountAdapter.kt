@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Accounts
+package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -8,10 +8,10 @@ import android.view.ViewGroup
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.Accounts.holders.AccountHolder
-import ru.alexeystarchikov.moneywallet.Accounts.holders.CreditCardAccountHolder
-import ru.alexeystarchikov.moneywallet.Accounts.holders.DebitCardAccountHolder
-import ru.alexeystarchikov.moneywallet.Accounts.holders.LoanAccountHolder
+import ru.alexeystarchikov.moneywallet.accounts.holders.AccountHolder
+import ru.alexeystarchikov.moneywallet.accounts.holders.CreditCardAccountHolder
+import ru.alexeystarchikov.moneywallet.accounts.holders.DebitCardAccountHolder
+import ru.alexeystarchikov.moneywallet.accounts.holders.LoanAccountHolder
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

@@ -1,8 +1,7 @@
-package ru.alexeystarchikov.moneywallet.Accounts
+package ru.alexeystarchikov.moneywallet.accounts
 
 import android.app.Activity
 import android.content.DialogInterface
-import android.graphics.BitmapFactory
 import android.view.ContextMenu
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.LayoutInflater

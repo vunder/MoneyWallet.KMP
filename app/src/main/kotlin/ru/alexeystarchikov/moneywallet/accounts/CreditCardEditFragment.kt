@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Accounts
+package ru.alexeystarchikov.moneywallet.accounts
 
 import android.os.Bundle
 import android.view.LayoutInflater

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Accounts
+package ru.alexeystarchikov.moneywallet.accounts
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,20 +9,19 @@ import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel
-import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBankAccountBinding
+import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditDebitCardBinding
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.math.BigDecimal
-import java.util.*
 import javax.inject.Inject
 
-class BankAccountEditFragment : Fragment() {
+class DebitCardEditFragment : Fragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var viewModel: AccountEditViewModel? = null
-    private var _binding: FragmentAccountEditBankAccountBinding? = null
+    private var _binding: FragmentAccountEditDebitCardBinding? = null
     private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,17 +33,16 @@ class BankAccountEditFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        _binding = FragmentAccountEditBankAccountBinding.inflate(inflater, container, false)
-        RxView.clickEvents(binding.accountInterestRate).doOnNext { interestRateClick() }.subscribe()
+        _binding = FragmentAccountEditDebitCardBinding.inflate(inflater, container, false)
+        RxView.clickEvents(binding.accountOverdraft).doOnNext { overdraftClick() }.subscribe()
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
-            val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-            binding.accountInterestRate.text = String.format(Locale.getDefault(), "%." + viewModel!!.currency!!.digits + "f%%", interestRate)
+            val overdraft = AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+            binding.accountOverdraft.text = viewModel?.currency?.amountToText(overdraft)
         })
     }
 
@@ -53,10 +51,10 @@ class BankAccountEditFragment : Fragment() {
         _binding = null
     }
 
-    private fun interestRateClick() {
-        val interestRate = viewModel!!.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
-        val dialog = AmountDialogFragment.newInstance(BigDecimal.valueOf(interestRate), viewModel!!.currency!!, false)
-        dialog.setAmountDialogListener { viewModel!!.setAdditionalValue(Account.INTEREST_RATE_INFO, it.abs().toDouble()) }
-        dialog.show(requireActivity().supportFragmentManager, "InterestRateValueEditDialog")
+    private fun overdraftClick() {
+        val overdraft = viewModel!!.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+        val dialog = AmountDialogFragment.newInstance(overdraft, viewModel!!.currency!!, false)
+        dialog.setAmountDialogListener { viewModel!!.setAdditionalValue(Account.OVERDRAFT_INFO, it.abs()) }
+        dialog.show(requireActivity().supportFragmentManager, "OverdraftValueEditDialog")
     }
 }

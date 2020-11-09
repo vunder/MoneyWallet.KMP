@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Accounts.holders
+package ru.alexeystarchikov.moneywallet.accounts.holders
 
 import android.app.Activity
 import android.view.View
