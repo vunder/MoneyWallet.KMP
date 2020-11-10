@@ -230,7 +230,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     //Settings
-     open fun getReportSettings(): Array<ReportSettings?>? {
+    open fun getReportSettings(): Array<ReportSettings?>? {
         return null
     }
 
@@ -263,13 +263,13 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     open val defaultDateRange: ReportDateRange
         get() = ReportDateRange.Months3
 
-    var dateRange: ReportDateRange?
+    var dateRange: ReportDateRange
         get() = configuration.getDateRange(defaultDateRange)
         set(value) {
             configuration.setDateRange(value, defaultDateRange)
         }
 
-    fun getDates(dates: Array<Date?>?) {
+    fun getDates(dates: Array<Date?>) {
         configuration.getDateRange(dates, defaultDateRange)
     }
 

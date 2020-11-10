@@ -28,7 +28,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
     private var mViewModel: CustomReportViewModel? = null
-    private var mDateRange: ReportDateRange? = null
+    private var mDateRange: ReportDateRange = ReportDateRange.Months1
     private val mDates = arrayOfNulls<Date>(2)
     private var mOnApply: (() -> Unit)? = null
     private var _binding: DialogReportsDateRangeBinding? = null
@@ -88,7 +88,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
                 getString(R.string.report_settings_dates_all_the_time)
         ))
         binding.dateRangeType.adapter = adapter
-        binding.dateRangeType.setSelection(mDateRange!!.ordinal)
+        binding.dateRangeType.setSelection(mDateRange.ordinal)
         binding.dateRangeType.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(adapterView: AdapterView<*>?, view: View, position: Int, id: Long) {
                 mDateRange = ReportDateRange.values()[position]
