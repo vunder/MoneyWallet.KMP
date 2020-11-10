@@ -23,7 +23,7 @@ internal class CreditCardAccountHolder(activity: Activity, view: View) : Account
             availableTitleTextView.visibility = View.VISIBLE
             availableValueTextView.visibility = View.VISIBLE
             spendingProgressBar.visibility = View.VISIBLE
-            val available = (if (account.balance != null) account.balance else BigDecimal.ZERO)!!.subtract(creditLimit)
+            val available = (account.balance ?: BigDecimal.ZERO).subtract(creditLimit)
             availableValueTextView.text = currency.amountToText(available)
             spendingProgressBar.progress = available.divide(creditLimit, MathContext.DECIMAL128).abs().multiply(BigDecimal.valueOf(100)).toInt()
         } else {

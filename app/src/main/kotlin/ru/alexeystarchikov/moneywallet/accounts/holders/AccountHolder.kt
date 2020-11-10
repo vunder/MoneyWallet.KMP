@@ -71,7 +71,7 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
         mBalanceTextView.text = currency.amountToText(account.balance)
         mBalanceTextView.setTextColor(ContextCompat.getColor(
                 itemView.context,
-                if (account.balance!!.setScale(max(currency.digits, 1) * 2, RoundingMode.HALF_UP) < BigDecimal.ZERO)
+                if (account.balance?.setScale(max(currency.digits, 1) * 2, RoundingMode.HALF_UP) ?: BigDecimal.ZERO < BigDecimal.ZERO)
                     R.color.accountNegativeBalance
                 else
                     R.color.accountPositiveBalance

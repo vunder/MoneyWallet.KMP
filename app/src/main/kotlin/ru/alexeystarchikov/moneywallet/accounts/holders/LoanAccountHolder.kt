@@ -14,10 +14,7 @@ internal class LoanAccountHolder(activity: Activity, view: View) : AccountHolder
     override fun bind(account: Account, currency: Currency, reorder: Boolean) {
         super.bind(account, currency, reorder)
 
-//        if (account.balance == null) {
-//            account.balance = mDatabase.accountDao.getBalance(account.id)
-//        }
-        mBalanceTextView.setText(currency.amountToText(account.balance!!.abs()))
+        mBalanceTextView.text = currency.amountToText(account.balance?.abs() ?: BigDecimal.ZERO)
         when {
             account.balance!! > BigDecimal.ZERO -> {
                 mBalanceCaption.setText(R.string.account_loan_owes_you)

@@ -19,7 +19,7 @@ internal class DebitCardAccountHolder(activity: Activity, view: View) : AccountH
         if (overdraft.compareTo(BigDecimal.ZERO) != 0) {
             availableTitleTextView.visibility = View.VISIBLE
             availableValueTextView.visibility = View.VISIBLE
-            overdraft = overdraft.add(if (account.balance != null) account.balance else BigDecimal.ZERO)
+            overdraft = overdraft.add(account.balance ?: BigDecimal.ZERO)
             availableValueTextView.text = currency.amountToText(overdraft)
         } else {
             availableTitleTextView.visibility = View.GONE
