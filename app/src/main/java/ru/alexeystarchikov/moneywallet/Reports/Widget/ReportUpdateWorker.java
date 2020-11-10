@@ -92,7 +92,7 @@ public class ReportUpdateWorker extends Worker {
             int imageHeight = inputData.getInt("height", 100) * 2;
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
-            int backgroundColor = ReportWidgetConfigureActivity.loadBackgroundColor(getApplicationContext(), widgetId);
+            int backgroundColor = ReportWidgetConfigureActivity.Companion.loadBackgroundColor(getApplicationContext(), widgetId);
             if (backgroundColor != 0) {
                 Paint fill = new Paint();
                 fill.setStyle(Paint.Style.FILL);

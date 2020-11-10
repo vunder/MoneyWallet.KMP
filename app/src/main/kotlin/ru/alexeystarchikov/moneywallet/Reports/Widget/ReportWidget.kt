@@ -36,19 +36,19 @@ class ReportWidget : AppWidgetProvider() {
 
     override fun onDeleted(context: Context?, appWidgetIds: IntArray?) {
         for (appWidgetId in appWidgetIds!!) {
-            ReportWidgetConfigureActivity.remove(context, appWidgetId)
+            ReportWidgetConfigureActivity.remove(context!!, appWidgetId)
         }
         super.onDeleted(context, appWidgetIds)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context?, appWidgetManager: AppWidgetManager?, appWidgetId: Int, newOptions: Bundle?) {
-        ReportWidgetConfigureActivity.save(context, appWidgetId, newOptions!!.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
+        ReportWidgetConfigureActivity.save(context!!, appWidgetId, newOptions!!.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
         ReportWidgetConfigureActivity.launchReportUpdater(context, appWidgetId)
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
     }
 
     override fun onDisabled(context: Context?) {
-        ReportWidgetConfigureActivity.removePreferences(context)
+        ReportWidgetConfigureActivity.removePreferences(context!!)
     }
 
     private fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
