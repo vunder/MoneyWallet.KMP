@@ -6,7 +6,7 @@ import java.util.*
 
 object AccountHelper {
     @Suppress("UNCHECKED_CAST")
-    fun <T> getValue(info: String, name: String, defaultValue: T): T? {
+    fun <T> getValue(info: String?, name: String?, defaultValue: T): T {
         val valueToken = getValueToken(info, name)
         if (valueToken.isNullOrBlank()) return defaultValue
 
@@ -18,13 +18,13 @@ object AccountHelper {
                 valueToken.toDouble() as T
             }
             is String -> {
-                valueToken as T?
+                valueToken as T
             }
             else -> defaultValue
         }
     }
 
-    fun <T> setValue(info: String?, name: String, value: T?): String {
+    fun <T> setValue(info: String?, name: String?, value: T?): String {
         if (info.isNullOrBlank()) return name + "=" + getStringValue(value)
         val tokens = StringTokenizer(info, "&")
         val pairs: MutableList<String?> = ArrayList()
@@ -36,7 +36,7 @@ object AccountHelper {
                 if (nameToken.isNullOrBlank()) {
                     continue
                 }
-                if (nameToken.compareTo(name) == 0 && tokenPairs.hasMoreElements()) {
+                if (nameToken == name && tokenPairs.hasMoreElements()) {
                     if (value != null) pairs.add(name + "=" + getStringValue(value))
                 } else {
                     pairs.add(pair)
@@ -46,8 +46,8 @@ object AccountHelper {
         return TextUtils.join("&", pairs)
     }
 
-    private fun getValueToken(info: String, name: String): String? {
-        if (info.isBlank()) return null
+    private fun getValueToken(info: String?, name: String?): String? {
+        if (info.isNullOrBlank()) return null
         val tokens = StringTokenizer(info, "&")
         while (tokens.hasMoreTokens()) {
             val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
@@ -56,7 +56,7 @@ object AccountHelper {
                 if (nameToken.isNullOrBlank()) {
                     continue
                 }
-                if (nameToken.compareTo(name) == 0 && tokenPairs.hasMoreElements()) {
+                if (nameToken == name && tokenPairs.hasMoreElements()) {
                     return tokenPairs.nextToken()
                 }
             }
@@ -66,7 +66,7 @@ object AccountHelper {
 
     private fun <T> getStringValue(value: T?): String {
         if (value is BigDecimal) {
-            return java.lang.Double.toString((value as BigDecimal).toDouble())
+            return (value as BigDecimal).toDouble().toString()
         } else if (value is String) {
             return value
         }
