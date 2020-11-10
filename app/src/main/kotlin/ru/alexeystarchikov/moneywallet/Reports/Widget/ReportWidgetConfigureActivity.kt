@@ -116,7 +116,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 for (i in adapter!!.mItems.indices) {
                     if (adapter!!.mItems[i] is ReportItem) {
                         val reportItem = adapter!!.mItems[i] as ReportItem
-                        if (reportItem.Presenter.ConfigName != presenter.ConfigName &&
+                        if (reportItem.Presenter.ConfigName == presenter.ConfigName &&
                                 reportItem.Presenter.ReportType == presenter.ReportType) {
                             reportItem.selected = true
                             reportItem.mode = getMode(this, appWidgetId)
@@ -339,6 +339,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         private const val WIDTH_PREFIX_KEY = "width_"
         private const val HEIGHT_PREFIX_KEY = "height_"
         private const val BACKGROUND_COLOR_PREFIX_KEY = "background_"
+
         fun save(context: Context, appWidgetId: Int, config: String?, className: String?, name: String?, viewType: Int) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     .edit()
@@ -366,9 +367,9 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
         fun load(context: Context, appWidgetId: Int): ReportPresenter? {
             val preferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            val config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, "")
-            val className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, "")
-            val name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, "")
+            val config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, null)
+            val className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, null)
+            val name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, null)
             return if (className.isNullOrBlank()) null else try {
                 ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel::class.java), name, "", config)
             } catch (e: ClassNotFoundException) {
