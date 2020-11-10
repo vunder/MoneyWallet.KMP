@@ -617,6 +617,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="report_delete_title">Delete report</string>
     <string name="report_delete_message">Delete custom report "%1$s"</string>
     <!-- Report settings -->
+    <string name="report_settings_unknown">&lt;unknown&gt;</string>
     <string name="report_settings_save_new_report">Save new report</string>
     <string name="report_settings_replace_existing_report">Replace existing report</string>
     <string name="report_settings_dates">Date range</string>

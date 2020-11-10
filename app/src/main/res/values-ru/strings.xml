@@ -607,6 +607,7 @@
 	<string name="report_delete_title">Удалить отчет</string>
 	<string name="report_delete_message">Удалить пользовательский отчет "%1$s"</string>
 	<!-- Report settings -->
+    <string name="report_settings_unknown">&lt;неизвестный&gt;</string>
 	<string name="report_settings_save_new_report">Сохранить новый отчет</string>
 	<string name="report_settings_replace_existing_report">Заменить существующий отчет</string>
 	<string name="report_settings_dates">Диапазон дат</string>
