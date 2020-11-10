@@ -206,7 +206,8 @@ class App : Application(), ActivityLifecycleCallbacks {
 
             override fun onSendingSucceeded(report: ErrorReport) {
                 if (activity != null) {
-                    val message = String.format("%s\r\nCrash ID: %s\r\n%s", getString(R.string.crash_sent_succeeded), report.id, report.stackTrace)
+//                    val message = "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}\r\n${report.stackTrace}"
+                    val message = "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}"
                     Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
                 }
             }
