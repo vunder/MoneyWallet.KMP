@@ -82,11 +82,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
         billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
             setOnPurchaseListener { purchased: Boolean ->
-                val p = findPreference<Preference>("purchase_pro_version")
-                if (purchased)
-                    p?.isVisible = false
-                else
-                    p?.isEnabled = true
+                findPreference<Preference>("purchase_pro_version")?.isVisible = !purchased
+                findPreference<Preference>("purchase_pro_version")?.isEnabled = true
                 billingHelper = null
             }
             if (purchase)
