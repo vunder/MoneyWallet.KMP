@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Widget
+package ru.alexeystarchikov.moneywallet.Reports.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

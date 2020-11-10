@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Widget
+package ru.alexeystarchikov.moneywallet.Reports.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -25,9 +25,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.BarChartRenderInterface
-import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.LineChartRenderInterface
-import ru.alexeystarchikov.moneywallet.Reports.Widget.Renders.PieChartRenderInterface
+import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
+import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
+import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage

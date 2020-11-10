@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Widget.Renders
+package ru.alexeystarchikov.moneywallet.Reports.widget.renders
 
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -10,7 +10,7 @@ import java.math.MathContext
 import java.util.*
 import kotlin.math.min
 
-class ExpenseCategoriesReportRender : PieChartRenderInterface {
+class IncomeCategoriesReportRender : PieChartRenderInterface {
     override fun renderPieChart(chartItems: List<ChartItem>, canvas: Canvas) {
         val colors = ArrayList<Int>()
         for (c in ColorTemplate.VORDIPLOM_COLORS) colors.add(c)

@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportListReportsBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.util.*

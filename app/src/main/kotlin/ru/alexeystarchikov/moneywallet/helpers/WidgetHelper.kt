@@ -5,8 +5,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget
-import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidget
-import ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
+import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 
 object WidgetHelper {
     @JvmStatic

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Widget.Renders
+package ru.alexeystarchikov.moneywallet.Reports.widget.renders
 
 import android.graphics.Canvas
 import android.graphics.Paint

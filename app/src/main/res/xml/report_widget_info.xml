@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:configure="ru.alexeystarchikov.moneywallet.Reports.Widget.ReportWidgetConfigureActivity"
+    android:configure="ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity"
     android:initialKeyguardLayout="@layout/report_widget"
     android:initialLayout="@layout/report_widget"
     android:minWidth="40dp"
