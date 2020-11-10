@@ -47,10 +47,7 @@ data class Currency(
 
     @JvmOverloads
     fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
-        var amountValue = amount
-        if (amountValue == null) {
-            amountValue = BigDecimal.ZERO
-        }
+        val amountValue = amount ?: BigDecimal.ZERO
         val numberFormat = NumberFormat.getInstance()
         if (preserveDecimals) numberFormat.minimumFractionDigits = digits
         val stringAmount = StringBuilder(

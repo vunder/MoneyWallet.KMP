@@ -4,6 +4,7 @@ import android.app.Activity
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
+import ru.alexeystarchikov.moneywallet.Dao.AccountDao
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -16,8 +17,9 @@ internal class CreditCardAccountHolder(activity: Activity, view: View) : Account
     private val availableValueTextView = itemView.findViewById<TextView>(R.id.available_value)
     private val spendingProgressBar = itemView.findViewById<ProgressBar>(R.id.progress)
 
-    override fun bind(account: Account, currency: Currency, reorder: Boolean) {
-        super.bind(account, currency, reorder)
+    override fun bind(account: Account, currency: Currency, reorder: Boolean, accountDao: AccountDao) {
+        super.bind(account, currency, reorder, accountDao)
+
         val creditLimit = AccountHelper.getValue(account.additionalInfo, Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO)
         if (creditLimit.compareTo(BigDecimal.ZERO) != 0) {
             availableTitleTextView.visibility = View.VISIBLE

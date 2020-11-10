@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.holders
 import android.app.Activity
 import android.view.View
 import android.widget.TextView
+import ru.alexeystarchikov.moneywallet.Dao.AccountDao
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -13,8 +14,9 @@ internal class DebitCardAccountHolder(activity: Activity, view: View) : AccountH
     private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)
     private val availableValueTextView = itemView.findViewById<TextView>(R.id.available_value)
 
-    override fun bind(account: Account, currency: Currency, reorder: Boolean) {
-        super.bind(account, currency, reorder)
+    override fun bind(account: Account, currency: Currency, reorder: Boolean, accountDao: AccountDao) {
+        super.bind(account, currency, reorder, accountDao)
+
         var overdraft = AccountHelper.getValue(account.additionalInfo, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
         if (overdraft.compareTo(BigDecimal.ZERO) != 0) {
             availableTitleTextView.visibility = View.VISIBLE

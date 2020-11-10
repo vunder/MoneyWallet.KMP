@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import ru.alexeystarchikov.moneywallet.Dao.AccountDao
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -35,7 +36,7 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
     private val activity: WeakReference<Activity> = WeakReference<Activity>(activity)
     private var accountId: Int = 0
 
-    open fun bind(account: Account, currency: Currency, reorder: Boolean) {
+    open fun bind(account: Account, currency: Currency, reorder: Boolean, accountDao: AccountDao) {
         accountId = account.id
         if (account.hasImage() && account.image != null) {
 //                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
@@ -55,9 +56,9 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
         }
         mStatusTextView.visibility = if (account.isOpen) View.GONE else View.VISIBLE
         mNameTextView.text = account.name
-//        if (mAccount.balance == null) {
-//            mAccount.balance = mDatabase.accountDao.getBalance(mAccount.id)
-//        }
+        if (account.balance == null) {
+            account.balance = accountDao.getBalance(account.id)
+        }
         when (account.type) {
             AccountType.BankAccount -> mTypeTextView.setText(R.string.account_type_bankaccount)
             AccountType.Cash -> mTypeTextView.setText(R.string.account_type_cash)

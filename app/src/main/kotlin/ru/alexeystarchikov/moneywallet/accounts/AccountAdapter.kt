@@ -47,7 +47,7 @@ internal class AccountAdapter(activity: Activity, private val database: MoneyWal
             currency?.setPreserveDecimals(preserveDecimals)
             mCurrencies.put(account.currencyId, currency)
         }
-        holder.bind(account, currency!!, reorder)
+        holder.bind(account, currency!!, reorder, database.accountDao)
         holder.mReorderImageView.setOnLongClickListener { true }
         holder.mReorderImageView.setOnTouchListener { _: View?, motionEvent: MotionEvent ->
             if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN) {
