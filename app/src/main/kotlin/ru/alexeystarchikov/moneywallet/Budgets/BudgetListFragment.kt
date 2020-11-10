@@ -16,12 +16,12 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import com.leinardi.android.speeddial.SpeedDialView
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
+import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -45,7 +45,6 @@ class BudgetListFragment : Fragment() {
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
 
-    private var mBudgetRecyclerView: RecyclerView? = null
     private var mAdapter: BudgetAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
 
@@ -64,14 +63,13 @@ class BudgetListFragment : Fragment() {
                               savedInstanceState: Bundle?): View? {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
-        val view = inflater.inflate(R.layout.fragment_budget_list, container, false)
-        mBudgetRecyclerView = view.findViewById(R.id.budget_recycler_view)
-        mBudgetRecyclerView?.layoutManager = LinearLayoutManager(context)
+        val binding = FragmentBudgetListBinding.inflate(inflater, container, false)
+
+        binding.budgetRecyclerView.layoutManager = LinearLayoutManager(context)
         mAdapter = BudgetAdapter(context, null)
-        mBudgetRecyclerView?.adapter = mAdapter
-        val speedDialView: SpeedDialView = view.findViewById(R.id.button_add)
-        speedDialView.inflate(R.menu.menu_budgets_add_action)
-        speedDialView.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+        binding.budgetRecyclerView.adapter = mAdapter
+        binding.buttonAdd.inflate(R.menu.menu_budgets_add_action)
+        binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_budget && context != null) {
                 AlertDialog.Builder(requireContext())
                         .setTitle(R.string.transaction_create_title)
@@ -97,7 +95,8 @@ class BudgetListFragment : Fragment() {
             }
             false
         }
-        return view
+
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

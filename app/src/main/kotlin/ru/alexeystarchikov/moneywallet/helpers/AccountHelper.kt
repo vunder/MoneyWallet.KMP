@@ -28,6 +28,7 @@ object AccountHelper {
         if (info.isNullOrBlank()) return name + "=" + getStringValue(value)
         val tokens = StringTokenizer(info, "&")
         val pairs: MutableList<String?> = ArrayList()
+        var added = false
         while (tokens.hasMoreTokens()) {
             val pair = tokens.nextToken()
             val tokenPairs = StringTokenizer(pair, "=")
@@ -37,13 +38,15 @@ object AccountHelper {
                     continue
                 }
                 if (nameToken == name && tokenPairs.hasMoreElements()) {
+                    added = true
                     if (value != null) pairs.add(name + "=" + getStringValue(value))
                 } else {
                     pairs.add(pair)
                 }
             }
         }
-        return TextUtils.join("&", pairs)
+        if (!added && value != null) pairs.add(name + "=" + getStringValue(value))
+        return pairs.joinToString("&")
     }
 
     private fun getValueToken(info: String?, name: String?): String? {
