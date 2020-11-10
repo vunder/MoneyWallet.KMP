@@ -115,7 +115,7 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
             //Diff
             if ((pCount + lCount) > 0) {
                 val item = ProfitAndLossChartItem()
-                item.Date = dates[0]
+                item.Date = dates[0]!!
                 item.Title = sdf.format(item.Date)
                 item.Profit = psum
                 item.ProfitText = currency.amountToText(psum)

@@ -93,7 +93,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
             //Creating chart item
             if ((transactionsCount + splitsCount) > 0) {
                 val item = ChartItem()
-                item.Date = dates[0]
+                item.Date = dates[0]!!
                 item.Value = sum.abs()
                 item.Title = sdf.format(item.Date)
                 item.ValueText = currency.amountToText(item.Value)

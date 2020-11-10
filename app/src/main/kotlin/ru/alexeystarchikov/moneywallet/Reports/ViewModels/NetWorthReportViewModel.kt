@@ -109,7 +109,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 val item = ChartItem()
                 item.Id = items.size
-                item.Date = dates[0]
+                item.Date = dates[0]!!
                 item.Value = sum
                 item.Title = sdf.format(item.Date)
                 item.ValueText = currency.amountToText(item.Value)

@@ -115,7 +115,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                         }
                 val item = ChartItem()
                 item.Id = chartItem.months.size + 1
-                item.Date = dates[0]
+                item.Date = dates[0]!!
                 item.Value = sum
                 item.Title = sdf.format(dates[0]!!)
                 item.ValueText = currency.amountToText(sum)
