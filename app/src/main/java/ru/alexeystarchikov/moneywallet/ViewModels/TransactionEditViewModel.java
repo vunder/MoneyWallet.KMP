@@ -1515,10 +1515,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
     }
 
     public void generateNextNumber() {
-        setNumber(getNextNumber(mAccount.getId()));
+        setNumber(getNextNumber(mAccount != null ? mAccount.getId() : 0));
     }
 
     private String getNextNumber(int accountId) {
+
         String numberText = mDatabase.getTransactionDao().getLatestNumber(accountId);
         if (numberText != null && !StringUtils.isEmpty(numberText)) {
             try {
