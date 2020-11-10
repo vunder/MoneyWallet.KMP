@@ -67,9 +67,7 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
                 dSet.setDrawFilled(true)
                 dSet.fillFormatter = IFillFormatter { _: ILineDataSet?, _: LineDataProvider? -> 0f }
                 val lineData = LineData(dSet)
-                if (context != null) {
-                    lineData.setValueTextColor(getTextColor(context))
-                }
+                lineData.setValueTextColor(getTextColor())
                 data.setData(lineData)
                 data.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
                 binding.chart.data = data
@@ -105,10 +103,8 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
         binding.chart.legend.isEnabled = false
         binding.chart.description.isEnabled = false
         binding.chart.animateX(500)
-        if (context != null) {
-            binding.chart.axisLeft.textColor = getTextColor(context)
-            binding.chart.xAxis.textColor = getTextColor(context)
-        }
+        binding.chart.axisLeft.textColor = getTextColor()
+        binding.chart.xAxis.textColor = getTextColor()
     }
 
     companion object {

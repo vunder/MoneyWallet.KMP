@@ -51,9 +51,9 @@ public class ReportViewListFragment extends ReportViewFragmentBase {
 
         ReportListAdapter adapter = (ReportListAdapter) mListView.getAdapter();
         if (adapter != null) {
-            viewModel.chartItems().observe(getViewLifecycleOwner(), adapter::setItems);
+            getViewModel().chartItems().observe(getViewLifecycleOwner(), adapter::setItems);
         }
-        viewModel.totalValueText().observe(getViewLifecycleOwner(), value -> {
+        getViewModel().totalValueText().observe(getViewLifecycleOwner(), value -> {
             mTotalValueTitleTextView.setVisibility(View.VISIBLE);
             mTotalValueTextView.setVisibility(View.VISIBLE);
             mTotalValueTextView.setText(value);
@@ -102,17 +102,17 @@ public class ReportViewListFragment extends ReportViewFragmentBase {
                     mSecondaryValue.setVisibility(View.GONE);
                 } else {
                     mSecondaryValue.setVisibility(View.VISIBLE);
-                    mSecondaryValue.setText(viewModel.reportCurrency().amountToText(value));
+                    mSecondaryValue.setText(getViewModel().reportCurrency().amountToText(value));
                 }
             } else {
                 mSecondaryValue.setVisibility(View.GONE);
             }
-            mValue.setText(viewModel.reportCurrency().amountToText(item.Value));
+            mValue.setText(getViewModel().reportCurrency().amountToText(item.Value));
         }
 
         @Override
         public void onClick(View v) {
-            viewModel.setChartItem(mChartItem);
+            getViewModel().setChartItem(mChartItem);
         }
     }
 

@@ -62,9 +62,7 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
         binding.barChart.legend.isEnabled = false
         binding.barChart.description.isEnabled = false
         binding.barChart.animateX(500)
-        if (context != null) {
-            binding.barChart.axisLeft.textColor = getTextColor(context)
-            binding.barChart.xAxis.textColor = getTextColor(context)
-        }
+        binding.barChart.axisLeft.textColor = getTextColor()
+        binding.barChart.xAxis.textColor = getTextColor()
     }
 }

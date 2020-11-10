@@ -97,9 +97,7 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
         val mv = TitleValueMarkerView(context)
         mv.chartView = binding.chart // For bounds control
         binding.chart.marker = mv // Set the marker to the chart
-        if (context != null) {
-            binding.chart.axisLeft.textColor = getTextColor(context)
-            binding.chart.xAxis.textColor = getTextColor(context)
-        }
+        binding.chart.axisLeft.textColor = getTextColor()
+        binding.chart.xAxis.textColor = getTextColor()
     }
 }

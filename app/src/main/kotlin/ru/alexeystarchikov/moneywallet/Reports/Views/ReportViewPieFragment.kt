@@ -65,9 +65,7 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
                 dataSet.sliceSpace = 3f
                 dataSet.selectionShift = 5f
                 val pieData = PieData(dataSet)
-                if (context != null) {
-                    pieData.setValueTextColor(getTextColor(context))
-                }
+                pieData.setValueTextColor(getTextColor())
                 triggerPercents(showPercent, binding.pieChart, pieData, viewModel.reportCurrency())
                 binding.pieChart.data = pieData
                 binding.pieChart.highlightValues(null)
@@ -94,13 +92,13 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
         binding.pieChart.transparentCircleRadius = 61f
         binding.pieChart.setExtraOffsets(15f, 0f, 15f, 0f)
         binding.pieChart.isDrawHoleEnabled = true
-        binding.pieChart.setEntryLabelColor(getTextColor(context))
+        binding.pieChart.setEntryLabelColor(getTextColor())
         val legend = binding.pieChart.legend
         legend.setDrawInside(false)
         legend.verticalAlignment = Legend.LegendVerticalAlignment.TOP
         legend.horizontalAlignment = Legend.LegendHorizontalAlignment.RIGHT
         legend.orientation = Legend.LegendOrientation.VERTICAL
-        legend.textColor = getTextColor(context)
+        legend.textColor = getTextColor()
     }
 
     private fun triggerPercents(flag: Boolean, chart: PieChart, data: PieData?, currency: Currency) {

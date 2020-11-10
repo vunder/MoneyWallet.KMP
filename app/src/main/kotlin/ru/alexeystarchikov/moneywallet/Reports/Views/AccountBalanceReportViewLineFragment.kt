@@ -54,7 +54,7 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
                 }
                 lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
                 if (context != null) {
-                    lineData.setValueTextColor(getTextColor(context))
+                    lineData.setValueTextColor(getTextColor())
                 }
                 binding.lineChart.data = lineData
                 binding.lineChart.invalidate()
@@ -80,8 +80,8 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
         binding.lineChart.description.isEnabled = false
         binding.lineChart.animateX(500)
         if (context != null) {
-            binding.lineChart.axisLeft.textColor = getTextColor(context)
-            binding.lineChart.xAxis.textColor = getTextColor(context)
+            binding.lineChart.axisLeft.textColor = getTextColor()
+            binding.lineChart.xAxis.textColor = getTextColor()
         }
     }
 }
