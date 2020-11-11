@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -17,7 +16,11 @@ import java.lang.ref.WeakReference
 import java.math.BigDecimal
 import java.util.*
 
-class ScheduledTransactionAdapter(context: Context, database: MoneyWalletDatabase, clickListener: OnIdClickListener?) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
+class ScheduledTransactionAdapter(
+        context: Context,
+        database: MoneyWalletDatabase,
+        private val clickListener: ((Long) -> Unit)?
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mDatabase: MoneyWalletDatabase = database
     private val mItems: MutableList<ScheduleItem> = ArrayList()
     private var mMainCurrency: Currency? = null
@@ -30,8 +33,8 @@ class ScheduledTransactionAdapter(context: Context, database: MoneyWalletDatabas
     private val mProjects: Dictionary<Int?, String?> = Hashtable()
     private val context: WeakReference<Context> = WeakReference(context)
     private var showHeaders = false
-    private val clickListener: OnIdClickListener?
     var position = 0
+
     private fun getTitle(transaction: ScheduledTransaction): String {
         val calendar = Calendar.getInstance(Locale.getDefault())
         resetTime(calendar)
@@ -224,6 +227,5 @@ class ScheduledTransactionAdapter(context: Context, database: MoneyWalletDatabas
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
         dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
-        this.clickListener = clickListener
     }
 }

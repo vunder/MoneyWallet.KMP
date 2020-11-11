@@ -21,10 +21,13 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.util.*
 
-class TransactionAdapter(private val context: Context, private val mDatabase: MoneyWalletDatabase,
-                         dataSourceFactory: DataSource.Factory<Int, Transaction>,
-                         clickListener: OnIdClickListener?,
-                         longClickListener: OnIdClickListener?) : PagedListAdapter<Transaction, RecyclerView.ViewHolder>(object : DiffUtil.ItemCallback<Transaction>() {
+class TransactionAdapter(
+        private val context: Context,
+        private val mDatabase: MoneyWalletDatabase,
+        dataSourceFactory: DataSource.Factory<Int, Transaction>,
+        private val clickListener: ((Long) -> Unit)?,
+        private val longClickListener: ((Long) -> Unit)?
+) : PagedListAdapter<Transaction, RecyclerView.ViewHolder>(object : DiffUtil.ItemCallback<Transaction>() {
     override fun areItemsTheSame(oldUser: Transaction, newUser: Transaction): Boolean {
         // User properties may have changed if reloaded from the DB, but ID is fixed
         return oldUser.id == newUser.id
@@ -46,8 +49,6 @@ class TransactionAdapter(private val context: Context, private val mDatabase: Mo
     private val mProjects: Dictionary<Int?, String?> = Hashtable()
     private val showTime: Boolean
     private var tracker: SelectionTracker<Long>? = null
-    private val clickListener: OnIdClickListener?
-    private val longClickListener: OnIdClickListener?
     val mTransactionsList: LiveData<PagedList<Transaction>>
 
     fun setTracker(tracker: SelectionTracker<Long>?) {
@@ -175,8 +176,6 @@ class TransactionAdapter(private val context: Context, private val mDatabase: Mo
                 .setInitialLoadSizeHint(20)
                 .build()
         mTransactionsList = LivePagedListBuilder(dataSourceFactory, pagedListConfig).build()
-        this.clickListener = clickListener
-        this.longClickListener = longClickListener
         setHasStableIds(true)
     }
 }

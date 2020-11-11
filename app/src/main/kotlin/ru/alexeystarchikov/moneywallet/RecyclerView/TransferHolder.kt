@@ -16,9 +16,13 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
-class TransferHolder internal constructor(private val binding: ListItemTransactionTransferBinding, dateFormat: String?, showTime: Boolean,
-                                                  clickListener: OnIdClickListener?,
-                                                  longClickListener: OnIdClickListener?) : RecyclerView.ViewHolder(binding.root) {
+class TransferHolder(
+        private val binding: ListItemTransactionTransferBinding,
+        dateFormat: String,
+        showTime: Boolean,
+        private val clickListener: ((Long) -> Unit)?,
+        private val longClickListener: ((Long) -> Unit)?
+) : RecyclerView.ViewHolder(binding.root) {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
     private val mTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -111,16 +115,16 @@ class TransferHolder internal constructor(private val binding: ListItemTransacti
 
     init {
         if (clickListener != null) {
-            itemView.setOnClickListener { clickListener.onClick(transaction!!.id.toLong()) }
+            itemView.setOnClickListener { clickListener.invoke(transaction!!.id.toLong()) }
         }
         if (longClickListener != null) {
             itemView.setOnLongClickListener {
-                longClickListener.onClick(transaction!!.id.toLong())
+                longClickListener.invoke(transaction!!.id.toLong())
                 true
             }
         }
         mShowTime = showTime
-        binding.transferTime.setVisibility(if (mShowTime) View.VISIBLE else View.GONE)
+        binding.transferTime.visibility = if (mShowTime) View.VISIBLE else View.GONE
         mDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     }
 }

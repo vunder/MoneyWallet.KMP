@@ -45,15 +45,15 @@ class CsvFieldsOrderDialogFragment : DialogFragment() {
     }
 
     private fun saveOrder() {
-        val map: MutableMap<ExportField, Boolean?> = LinkedHashMap()
+        val map = mutableMapOf<ExportField, Boolean>()
         for (field in adapter!!.items) {
-            map[field] = adapter!!.map[field]
+            map[field] = adapter!!.map[field] ?: error("saveOrder map")
         }
-        ExportField.setFieldsOrder(context, map)
+        ExportField.setFieldsOrder(requireContext(), map)
     }
 
     private inner class FieldsAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
-        val map: MutableMap<ExportField, Boolean> = ExportField.getFieldsOrder(context)
+        val map = ExportField.getFieldsOrder(context!!)
         val items: MutableList<ExportField> = ArrayList(map.keys)
         private var touchHelper: ItemTouchHelper? = null
         private val textMap: Map<ExportField, Int> = hashMapOf(

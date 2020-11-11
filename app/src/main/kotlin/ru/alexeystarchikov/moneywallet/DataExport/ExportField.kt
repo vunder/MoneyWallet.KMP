@@ -11,7 +11,7 @@ enum class ExportField {
     Account, Date, Number, Category, Receiver, Project, Amount, Confirmation, Notes, Tags, Location;
 
     companion object {
-        fun getFieldsOrder(context: Context?): Map<ExportField, Boolean> {
+        fun getFieldsOrder(context: Context): MutableMap<ExportField, Boolean> {
             val map: MutableMap<ExportField, Boolean> = LinkedHashMap()
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
             val order = sharedPreferences.getString(PreferencesHelper.EXPORT_FIELDS_ORDER, "")

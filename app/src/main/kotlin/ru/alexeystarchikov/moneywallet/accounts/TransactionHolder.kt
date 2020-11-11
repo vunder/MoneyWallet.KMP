@@ -4,7 +4,6 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
@@ -14,13 +13,18 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
-class TransactionHolder internal constructor(private val binding: ListItemTransactionBinding, dateFormat: String, showTime: Boolean,
-                                             clickListener: OnIdClickListener?,
-                                             longClickListener: OnIdClickListener?) : RecyclerView.ViewHolder(binding.root) {
+class TransactionHolder(
+        private val binding: ListItemTransactionBinding,
+        dateFormat: String,
+        showTime: Boolean,
+        private val clickListener: ((Long) -> Unit)?,
+        private val longClickListener: ((Long) -> Unit)?
+) : RecyclerView.ViewHolder(binding.root) {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
     private val mTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val mShowTime: Boolean
+
     fun bind(transaction: Transaction,
              balance: BigDecimal?,
              currencies: Dictionary<Int?, Currency>,
@@ -104,11 +108,11 @@ class TransactionHolder internal constructor(private val binding: ListItemTransa
 
     init {
         if (clickListener != null) {
-            itemView.setOnClickListener { clickListener.onClick(transaction!!.id.toLong()) }
+            itemView.setOnClickListener { clickListener.invoke(transaction!!.id.toLong()) }
         }
         if (longClickListener != null) {
             itemView.setOnLongClickListener {
-                longClickListener.onClick(transaction!!.id.toLong())
+                longClickListener.invoke(transaction!!.id.toLong())
                 false
             }
         }

@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -27,11 +26,15 @@ import java.util.*
 import kotlin.math.max
 import kotlin.math.min
 
-class TransactionAdapter internal constructor(context: Context?, private val database: MoneyWalletDatabase, searchText: String?,
-                                              filter: TransactionFilterModeEnum,
-                                              private val clickListener: OnIdClickListener,
-                                              private val longClickListener: OnIdClickListener,
-                                              private var account: Account) : PagedListAdapter<Transaction, RecyclerView.ViewHolder>(object : DiffUtil.ItemCallback<Transaction>() {
+class TransactionAdapter(
+        context: Context?,
+        private val database: MoneyWalletDatabase,
+        searchText: String?,
+        filter: TransactionFilterModeEnum,
+        private val clickListener: ((Long) -> Unit)?,
+        private val longClickListener: ((Long) -> Unit)?,
+        private var account: Account
+) : PagedListAdapter<Transaction, RecyclerView.ViewHolder>(object : DiffUtil.ItemCallback<Transaction>() {
     override fun areItemsTheSame(oldUser: Transaction, newUser: Transaction): Boolean {
         // User properties may have changed if reloaded from the DB, but ID is fixed
         return oldUser.id == newUser.id

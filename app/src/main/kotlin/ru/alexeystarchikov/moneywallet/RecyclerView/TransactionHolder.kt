@@ -14,9 +14,13 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
-class TransactionHolder(private val binding: ListItemTransactionBinding, dateFormat: String?, showTime: Boolean,
-                                clickListener: OnIdClickListener?,
-                                longClickListener: OnIdClickListener?) : RecyclerView.ViewHolder(binding.root) {
+class TransactionHolder(
+        private val binding: ListItemTransactionBinding,
+        dateFormat: String,
+        showTime: Boolean,
+        private val clickListener: ((Long) -> Unit)?,
+        private val longClickListener: ((Long) -> Unit)?
+) : RecyclerView.ViewHolder(binding.root) {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
     private val mTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -100,11 +104,11 @@ class TransactionHolder(private val binding: ListItemTransactionBinding, dateFor
 
     init {
         if (clickListener != null) {
-            itemView.setOnClickListener { v: View? -> clickListener.onClick(transaction!!.id.toLong()) }
+            itemView.setOnClickListener { clickListener.invoke(transaction!!.id.toLong()) }
         }
         if (longClickListener != null) {
-            itemView.setOnLongClickListener { v: View? ->
-                longClickListener.onClick(transaction!!.id.toLong())
+            itemView.setOnLongClickListener {
+                longClickListener.invoke(transaction!!.id.toLong())
                 false
             }
         }

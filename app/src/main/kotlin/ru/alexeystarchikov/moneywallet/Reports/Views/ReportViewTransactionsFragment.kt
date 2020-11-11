@@ -4,14 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.paging.PagedList
 import androidx.recyclerview.widget.LinearLayoutManager
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewTransactionsBinding
-import ru.alexeystarchikov.moneywallet.models.Transaction
 
 class ReportViewTransactionsFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewTransactionsBinding? = null
@@ -35,7 +33,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                 adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
             }
             adapter = TransactionAdapter(
-                    activity,
+                    requireContext(),
                     database,
                     database.transactionDao.getTransactions(query),
                     { id: Long ->
@@ -44,7 +42,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                     },
                     null
             )
-            adapter!!.mTransactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction?> ->
+            adapter!!.mTransactionsList.observe(viewLifecycleOwner, { pagedList ->
                 adapter!!.submitList(pagedList)
                 binding.noTransactions.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
             })

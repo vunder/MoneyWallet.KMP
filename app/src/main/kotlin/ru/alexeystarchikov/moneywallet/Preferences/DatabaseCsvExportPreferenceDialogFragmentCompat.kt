@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.preference.PreferenceDialogFragmentCompat
-import butterknife.*
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
@@ -39,8 +38,8 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
 
     private var allAccounts = false
     private var account: Account? = null
-    private var startDate: Date? = null
-    private var endDate: Date? = null
+    private lateinit var startDate: Date
+    private lateinit var endDate: Date
     private var _binding: DialogPrefExportCsvBinding? = null
     private val binding get() = _binding!!
 
@@ -95,18 +94,18 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".csv"
         try {
             val os = FileOutputStream(exportFolder.path + "/" + filename)
-            val exporter = CsvDataExporter(activity, database)
+            val exporter = CsvDataExporter(requireContext(), database)
             val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = endDate!!
+            calendar.time = endDate
             calendar.add(Calendar.DATE, 1)
-            if (allAccounts) exporter.exportAllAccounts(startDate!!, calendar.time, os) else exporter.exportSingleAccount(startDate!!, calendar.time, account!!.id, os)
+            if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
         } catch (e: Exception) {
             val dateFormat = DateFormat.getDateFormat(activity)
             val properties: Map<String, String> = hashMapOf(
                     "Source" to "CsvExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to dateFormat.format(startDate!!),
-                    "endDate" to dateFormat.format(endDate!!),
+                    "startDate" to dateFormat.format(startDate),
+                    "endDate" to dateFormat.format(endDate),
                     "Filename" to filename,
                     "ExportDateFormat" to PreferencesHelper.getExportDateFormat(activity),
                     "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(activity),
@@ -166,12 +165,12 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
 
     private fun dateClick(v: View) {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = if (v.id == R.id.start_date) startDate!! else endDate!!
+        calendar.time = if (v.id == R.id.start_date) startDate else endDate
         if (context != null) {
             val datePickerDialog = DatePickerDialog(requireContext(),
                     { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                         val calendar2 = Calendar.getInstance(Locale.getDefault())
-                        calendar.time = if (v.id == R.id.start_date) startDate!! else endDate!!
+                        calendar.time = if (v.id == R.id.start_date) startDate else endDate
                         calendar2[Calendar.YEAR] = year
                         calendar2[Calendar.MONTH] = month
                         calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
@@ -206,8 +205,8 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
 
     private fun refreshDates() {
         val dateFormat = DateFormat.getDateFormat(activity)
-        binding.startDate.text = dateFormat.format(startDate!!)
-        binding.endDate.text = dateFormat.format(endDate!!)
+        binding.startDate.text = dateFormat.format(startDate)
+        binding.endDate.text = dateFormat.format(endDate)
     }
 
     companion object {

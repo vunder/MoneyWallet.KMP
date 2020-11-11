@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions
 
 import android.app.Activity
-import android.util.TypedValue
 import android.view.ContextMenu
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.LayoutInflater
@@ -13,7 +12,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.RecyclerView.OnIdClickListener
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
@@ -25,8 +23,13 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
-class ScheduledTransactionHolder internal constructor(inflater: LayoutInflater, parent: ViewGroup, addMargins: Boolean,
-                                                      dateFormat: String, clickListener: OnIdClickListener?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false)), OnCreateContextMenuListener {
+class ScheduledTransactionHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        addMargins: Boolean,
+        dateFormat: String,
+        private val clickListener: ((Long) -> Unit)?
+) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false)), OnCreateContextMenuListener {
     private var mTransaction: ScheduledTransaction? = null
     private val mYearTextView: TextView
     private val mDateTextView: TextView
@@ -38,6 +41,7 @@ class ScheduledTransactionHolder internal constructor(inflater: LayoutInflater, 
     private val mProjectTextView: TextView
     private val mMemoTextView: TextView
     private val dateFormat: SimpleDateFormat
+
     fun bind(transaction: ScheduledTransaction?,
              currencies: Dictionary<Int?, Currency>,
              accounts: Dictionary<Int?, String?>,
@@ -120,7 +124,7 @@ class ScheduledTransactionHolder internal constructor(inflater: LayoutInflater, 
             lp.marginEnd = px
         }
         if (clickListener != null) {
-            itemView.setOnClickListener { clickListener.onClick(mTransaction!!.id.toLong()) }
+            itemView.setOnClickListener { clickListener.invoke(mTransaction!!.id.toLong()) }
         }
         if (addMargins) {
             itemView.setOnCreateContextMenuListener(this)
