@@ -234,16 +234,16 @@ abstract class TransactionDao {
             val dateEnd: Date
             when {
                 reviewType.isDay -> {
-                    dateStart = reviewHelper.dayStart
-                    dateEnd = reviewHelper.dayEnd
+                    dateStart = reviewHelper.dayStart!!
+                    dateEnd = reviewHelper.dayEnd!!
                 }
                 reviewType.isWeek -> {
-                    dateStart = reviewHelper.weekStart
-                    dateEnd = reviewHelper.weekEnd
+                    dateStart = reviewHelper.weekStart!!
+                    dateEnd = reviewHelper.weekEnd!!
                 }
                 else -> { //if (reviewType.isMonth()) {
-                    dateStart = reviewHelper.monthStart
-                    dateEnd = reviewHelper.monthEnd
+                    dateStart = reviewHelper.monthStart!!
+                    dateEnd = reviewHelper.monthEnd!!
                 }
             }
             parameters.add(DateTypeConverter.toString(dateStart))
