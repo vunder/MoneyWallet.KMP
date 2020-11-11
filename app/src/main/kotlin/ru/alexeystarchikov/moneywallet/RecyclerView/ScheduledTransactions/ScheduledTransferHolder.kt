@@ -75,8 +75,8 @@ class ScheduledTransferHolder(
         } else {
             mProjectTextView.visibility = View.GONE
         }
-        var memo = if (mTransaction!!.memo != null) mTransaction!!.memo!!.trim { it <= ' ' }.replace("\r", "\r\n").replace("\r\n\n", "\r\n") else ""
-        if (memo.isNotEmpty()) {
+        var memo = mTransaction!!.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
                     mTransaction!!.nextPayDate)
             mMemoTextView.text = memo

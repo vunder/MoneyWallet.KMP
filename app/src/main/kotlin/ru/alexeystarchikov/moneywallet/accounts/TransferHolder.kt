@@ -106,8 +106,8 @@ class TransferHolder(
         } else {
             binding.transferProject.visibility = View.GONE
         }
-        var memo = if (transaction.memo != null) transaction.memo!!.trim { it <= ' ' }.replace("\r", "\r\n").replace("\r\n\n", "\r\n") else ""
-        if (memo.isNotEmpty()) {
+        var memo = transaction.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
                     transaction.date)
             binding.transferMemo.text = memo

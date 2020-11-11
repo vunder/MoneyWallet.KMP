@@ -89,8 +89,8 @@ class TransactionHolder(
         } else {
             binding.transactionProject.visibility = View.GONE
         }
-        var memo = if (this.transaction!!.memo != null) this.transaction!!.memo!!.trim { it <= ' ' }.replace("\r", "\r\n").replace("\r\n\n", "\r\n") else ""
-        if (memo.isNotEmpty()) {
+        var memo = this.transaction!!.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(binding.root.context, memo,
                     this.transaction!!.date)
             binding.transactionMemo.text = memo
