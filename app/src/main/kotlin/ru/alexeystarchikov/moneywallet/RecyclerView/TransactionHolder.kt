@@ -14,7 +14,7 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
-private class TransactionHolder(private val binding: ListItemTransactionBinding, dateFormat: String?, showTime: Boolean,
+class TransactionHolder(private val binding: ListItemTransactionBinding, dateFormat: String?, showTime: Boolean,
                                 clickListener: OnIdClickListener?,
                                 longClickListener: OnIdClickListener?) : RecyclerView.ViewHolder(binding.root) {
     private var transaction: Transaction? = null
