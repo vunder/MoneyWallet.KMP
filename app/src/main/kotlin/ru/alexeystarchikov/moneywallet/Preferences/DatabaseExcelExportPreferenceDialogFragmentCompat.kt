@@ -38,8 +38,8 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
 
     private var allAccounts = false
     private var account: Account? = null
-    private var startDate: Date? = null
-    private var endDate: Date? = null
+    private lateinit var startDate: Date
+    private lateinit var endDate: Date
     private var _binding: DialogPrefExportExcelBinding? = null
     private val binding get() = _binding!!
 
@@ -66,8 +66,8 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         binding.accountInclude.account.text = account?.name
         binding.accountInclude.account.setOnClickListener { accountClick() }
         val dateFormat = DateFormat.getDateFormat(activity)
-        binding.startDate.text = dateFormat.format(startDate!!)
-        binding.endDate.text = dateFormat.format(endDate!!)
+        binding.startDate.text = dateFormat.format(startDate)
+        binding.endDate.text = dateFormat.format(endDate)
         binding.fieldsOrder.setOnClickListener { fieldsOrderClick() }
         binding.startDate.setOnClickListener { v -> dateClick(v) }
         binding.endDate.setOnClickListener { v -> dateClick(v) }
@@ -95,9 +95,9 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".xlsx"
         try {
             val os = FileOutputStream(exportFolder.path + "/" + filename)
-            val exporter = ExcelDataExporter(activity, database)
+            val exporter = ExcelDataExporter(requireContext(), database)
             val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = endDate!!
+            calendar.time = endDate
             calendar.add(Calendar.DATE, 1)
             if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
         } catch (e: Exception) {
@@ -105,8 +105,8 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             val properties: Map<String, String> = hashMapOf(
                     "Source" to "ExcelExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to dateFormat.format(startDate!!),
-                    "endDate" to dateFormat.format(endDate!!),
+                    "startDate" to dateFormat.format(startDate),
+                    "endDate" to dateFormat.format(endDate),
                     "Filename" to filename
             )
             Crashes.trackError(e, properties, null)
@@ -159,11 +159,11 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
 
     private fun dateClick(v: View) {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = if (v.id == R.id.start_date) startDate!! else endDate!!
+        calendar.time = if (v.id == R.id.start_date) startDate else endDate
         DatePickerDialog(requireContext(),
                 { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                     val calendar2 = Calendar.getInstance(Locale.getDefault())
-                    calendar.time = if (v.id == R.id.start_date) startDate!! else endDate!!
+                    calendar.time = if (v.id == R.id.start_date) startDate else endDate
                     calendar2[Calendar.YEAR] = year
                     calendar2[Calendar.MONTH] = month
                     calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
@@ -173,8 +173,8 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                         endDate = calendar2.time
                     }
                     val dateFormat = DateFormat.getDateFormat(activity)
-                    binding.startDate.text = dateFormat.format(startDate!!)
-                    binding.endDate.text = dateFormat.format(endDate!!)
+                    binding.startDate.text = dateFormat.format(startDate)
+                    binding.endDate.text = dateFormat.format(endDate)
                 },
                 calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
         ).show()

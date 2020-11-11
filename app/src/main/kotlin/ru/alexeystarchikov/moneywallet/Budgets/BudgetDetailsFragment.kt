@@ -89,7 +89,7 @@ class BudgetDetailsFragment : Fragment() {
         viewModel.transactions().observe(viewLifecycleOwner, { factory: DataSource.Factory<Int, Transaction> ->
             adapter?.mTransactionsList?.removeObservers(viewLifecycleOwner)
             adapter = TransactionAdapter(
-                    activity,
+                    requireContext(),
                     database,
                     factory,
                     null,

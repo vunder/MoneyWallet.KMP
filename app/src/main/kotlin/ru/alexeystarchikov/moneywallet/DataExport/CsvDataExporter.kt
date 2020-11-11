@@ -16,7 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.regex.Pattern
 
-class CsvDataExporter(context: Context?, private val database: MoneyWalletDatabase) : DataExporter {
+class CsvDataExporter(context: Context, private val database: MoneyWalletDatabase) : DataExporter {
     private val fieldsOrder: Map<ExportField, Boolean> = ExportField.getFieldsOrder(context)
     private val accountNames: MutableMap<Int, String?> = HashMap()
     private val categoryNames: MutableMap<Int, String?> = HashMap()
