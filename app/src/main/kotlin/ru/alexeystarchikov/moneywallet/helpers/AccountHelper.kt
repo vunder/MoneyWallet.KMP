@@ -14,6 +14,9 @@ object AccountHelper {
             is BigDecimal -> {
                 BigDecimal.valueOf(valueToken.toDouble()) as T
             }
+            is Float -> {
+                valueToken.toFloat() as T
+            }
             is Double -> {
                 valueToken.toDouble() as T
             }
