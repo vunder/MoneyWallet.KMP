@@ -75,7 +75,7 @@ class PINDialogFragment : DialogFragment(), PinViewEventListener {
             if (biometrics) {
                 showBiometrics()
             } else {
-                binding.pinEntryView.requestPinEntryFocus()
+                _binding?.pinEntryView?.requestPinEntryFocus()
             }
         }
         return dialog
