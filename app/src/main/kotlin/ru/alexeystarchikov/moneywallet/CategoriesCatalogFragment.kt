@@ -104,8 +104,8 @@ class CategoriesCatalogFragment : Fragment() {
             mTypeTextView.setTextColor(ContextCompat.getColor(itemView.context, (if (category.isIncome) R.color.amountPositive else R.color.amountNegative)))
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View, contextMenuInfo: ContextMenuInfo) {
-            activity?.menuInflater?.inflate(R.menu.context_menu_category_item, contextMenu)
+        override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
+            activity?.menuInflater?.inflate(R.menu.context_menu_category_item, menu)
         }
 
         init {
