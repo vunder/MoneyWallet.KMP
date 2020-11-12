@@ -203,7 +203,7 @@ public class ReceiverSelectionDialogFragment extends DialogFragment {
         MenuItem addMenuItem = toolbar.getMenu().findItem(R.id.receiver_add);
         addMenuItem.setOnMenuItemClickListener(menuItem -> {
             //noinspection Convert2MethodRef
-            ReceiverDialogFragment.edit(getParentFragmentManager(), 0)
+            ReceiverDialogFragment.Companion.edit(getParentFragmentManager(), 0)
                     .filter(x -> x != null)
                     .doOnSuccess(this::setSelectedReceiver)
                     .subscribe();
