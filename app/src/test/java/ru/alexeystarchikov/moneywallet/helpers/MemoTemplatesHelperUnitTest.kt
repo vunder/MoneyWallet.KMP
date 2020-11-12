@@ -10,18 +10,13 @@ import org.mockito.Mockito
 import org.mockito.MockitoAnnotations
 import org.mockito.junit.MockitoJUnitRunner
 import ru.alexeystarchikov.moneywallet.R
-import java.text.SimpleDateFormat
 import java.util.*
 
 @RunWith(MockitoJUnitRunner::class)
 class MemoTemplatesHelperUnitTest {
     @Mock
-    var mMockContext: Context? = null
-    var mCalendar: Calendar? = null
-    var mDate: Date? = null
-
-    @Mock
-    var sdf: SimpleDateFormat? = null
+    lateinit var mMockContext: Context
+    private lateinit var mDate: Date
 
     @Before
     fun setup() {
@@ -33,7 +28,7 @@ class MemoTemplatesHelperUnitTest {
 
     @Test
     fun replaceTemplate_day() {
-        Mockito.`when`(mMockContext!!.getString(R.string.template_day))
+        Mockito.`when`(mMockContext.getString(R.string.template_day))
                 .thenReturn("day")
         Assert.assertEquals("some 13 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {DAY} value", mDate))
     }
@@ -51,7 +46,7 @@ class MemoTemplatesHelperUnitTest {
 
     @Test
     fun replaceTemplate_year() {
-        Mockito.`when`(mMockContext!!.getString(R.string.template_year))
+        Mockito.`when`(mMockContext.getString(R.string.template_year))
                 .thenReturn("Y")
         Assert.assertEquals("some 2017 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {YEAR} value", mDate))
         Assert.assertEquals("some 2017 value", MemoTemplatesHelper.processTemplates(mMockContext, "some {y} value", mDate))
