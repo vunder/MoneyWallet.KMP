@@ -223,7 +223,7 @@ class ScheduledTransactionListFragment : Fragment() {
             R.id.schedule_item_menu_postpone -> {
                 if (activity != null) {
                     val dialog = SchedulePostponeDialogFragment.newInstance(transaction.nextPayDate)
-                    dialog.setListener { date: Date ->
+                    dialog.setListener { date ->
                         if (date.before(transaction.nextPayDate)) {
                             AlertDialog.Builder(requireContext())
                                     .setTitle(R.string.schedule_postpone_wrong_date_title)

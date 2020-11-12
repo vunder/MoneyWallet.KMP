@@ -10,7 +10,7 @@
                                              android:paddingTop="@dimen/activity_vertical_margin">
 
     <RadioGroup
-        android:id="@+id/postpone_dialog_radioGroup"
+        android:id="@+id/radioGroup"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
@@ -18,25 +18,25 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <RadioButton
-            android:id="@+id/postpone_dialog_one_day"
+            android:id="@+id/one_day"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/schedule_postpone_1day"/>
 
         <RadioButton
-            android:id="@+id/postpone_dialog_three_days"
+            android:id="@+id/three_days"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/schedule_postpone_3days"/>
 
         <RadioButton
-            android:id="@+id/postpone_dialog_week"
+            android:id="@+id/week"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/schedule_postpone_week"/>
 
         <RadioButton
-            android:id="@+id/postpone_dialog_custom"
+            android:id="@+id/custom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/schedule_postpone_custom"/>
@@ -44,13 +44,13 @@
     </RadioGroup>
 
     <CalendarView
-        android:id="@+id/postpone_dialog_calendarView"
+        android:id="@+id/calendarView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/postpone_dialog_radioGroup"/>
+        app:layout_constraintTop_toBottomOf="@+id/radioGroup"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
