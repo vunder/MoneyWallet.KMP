@@ -64,7 +64,7 @@ class ProjectsCatalogFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
         if (adapter != null) {
-            viewModel!!.projectsTree().observe(viewLifecycleOwner, { projects: List<Project>? -> adapter.setItems(projects) })
+            viewModel!!.projectsTree().observe(viewLifecycleOwner, { adapter.setItems(it) })
         }
     }
 

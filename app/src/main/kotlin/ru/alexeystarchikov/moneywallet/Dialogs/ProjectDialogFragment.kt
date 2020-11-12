@@ -109,15 +109,16 @@ class ProjectDialogFragment : DialogFragment() {
         mViewModel!!.projectsTree().removeObservers(this)
         mViewModel!!.projectsTree().observe(this, { projects ->
             if (projects != null) {
-                projects.add(0, null)
-                val adapter = ProjectAdapter(requireActivity(), R.layout.list_item_simple_project, R.id.project_name, projects)
+                val p = projects.toMutableList<Project?>()
+                p.add(0, null)
+                val adapter = ProjectAdapter(requireActivity(), R.layout.list_item_simple_project, R.id.project_name, p)
                 binding.projectParentProject.adapter = adapter
                 binding.projectParentProject.isSelected = false
                 if (mId > 0) {
                     var project = mDatabase.projectDao[mId]
                     if (project?.parentId != null) {
                         project = mDatabase.projectDao[project.parentId]
-                        binding.projectParentProject.setSelection(projects.indexOf(project))
+                        binding.projectParentProject.setSelection(p.indexOf(project))
                     }
                 }
             }
