@@ -1,0 +1,234 @@
+package ru.alexeystarchikov.moneywallet.Dialogs
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.app.Dialog
+import android.content.DialogInterface
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.TextView
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.ViewModelProvider
+import io.reactivex.rxjava3.core.Maybe
+import io.reactivex.rxjava3.core.MaybeEmitter
+import org.jetbrains.annotations.Contract
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.databinding.DialogProjectBinding
+import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper.getFullName
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import java.util.*
+import javax.inject.Inject
+
+class ProjectDialogFragment : DialogFragment() {
+    private var mListener: ((Project?) -> Unit)? = null
+
+    private fun setOnProjectDialogListener(listener: ((Project?) -> Unit)?) {
+        mListener = listener
+    }
+
+    private fun raiseProject(project: Project?) {
+        mListener?.invoke(project)
+    }
+
+    @Inject
+    lateinit var mViewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    private var mId = 0
+    private var mViewModel: ProjectsViewModel? = null
+    private var _binding: DialogProjectBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (activity?.application as App).appComponent.inject(this)
+        mViewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(ProjectsViewModel::class.java)
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        _binding = DialogProjectBinding.inflate(LayoutInflater.from(context))
+        mId = arguments?.getInt(ARG_PROJECT_ID, 0) ?: 0
+        if (mId > 0) {
+            val project = mDatabase.projectDao[mId]
+            binding.projectName.setText(project!!.name)
+            binding.projectDescription.setText(project.description)
+        }
+        setupDialog()
+        val dialog = AlertDialog.Builder(context)
+                .setCancelable(false)
+                .setOnCancelListener { raiseProject(null) }
+                .setPositiveButton(R.string.dialog_save, null)
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .setTitle(if (mId > 0) R.string.project_edit_project else R.string.project_new_project)
+                .setView(binding.root)
+                .create()
+        dialog.setOnShowListener { dialogInterface: DialogInterface ->
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                raiseProject(null)
+                dialogInterface.dismiss()
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val project = saveProject()
+                if (project != null) {
+                    raiseProject(project)
+                    dialogInterface.dismiss()
+                }
+            }
+        }
+        dialog.setCanceledOnTouchOutside(false)
+
+        return dialog
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    private fun setupDialog() {
+        binding.projectParentProject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                binding.projectParentProjectLayout.error = null            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
+        RxTextView.textChanges(binding.projectName).doOnNext { binding.projectName.error = null }.subscribe()
+        mViewModel!!.projectsTree().removeObservers(this)
+        mViewModel!!.projectsTree().observe(this, { projects ->
+            if (projects != null) {
+                projects.add(0, null)
+                val adapter = ProjectAdapter(requireActivity(), R.layout.list_item_simple_project, R.id.project_name, projects)
+                binding.projectParentProject.adapter = adapter
+                binding.projectParentProject.isSelected = false
+                if (mId > 0) {
+                    var project = mDatabase.projectDao[mId]
+                    if (project?.parentId != null) {
+                        project = mDatabase.projectDao[project.parentId]
+                        binding.projectParentProject.setSelection(projects.indexOf(project))
+                    }
+                }
+            }
+        })
+    }
+
+    @Contract(pure = true)
+    private fun saveProject(): Project? {
+        val name = binding.projectName.text?.toString()
+        if (name.isNullOrBlank()) {
+            binding.projectName.error = getString(R.string.project_name_empty_error)
+            return null
+        } else {
+            binding.projectName.error = null
+        }
+        val description = binding.projectDescription.text?.toString()
+        val parentProject = binding.projectParentProject.selectedItem as? Project
+        if (parentProject != null && parentProject.id == mId) {
+            binding.projectParentProjectLayout.error = getString(R.string.project_same_subproject_error)
+            return null
+        } else {
+            binding.projectParentProjectLayout.error = null
+        }
+        val project: Project?
+        project = if (mId > 0) {
+            mDatabase.projectDao[mId]
+        } else {
+            Project(name, parentProject)
+        }
+        project!!.name = name
+        if (parentProject != null) {
+            val allProjects = mDatabase.projectDao.all()
+            project.fullName = getFullName(project, allProjects)
+            project.parentId = parentProject.id
+        } else {
+            project.fullName = name
+            project.parentId = null
+        }
+        if (!description.isNullOrBlank()) {
+            project.description = description
+        } else {
+            project.description = null
+        }
+        if (mId > 0) {
+            mDatabase.projectDao.update(project)
+        } else {
+            project.id = mDatabase.projectDao.add(project).toInt()
+        }
+        return project
+    }
+
+    private inner class ProjectAdapter(context: Activity, resourceId: Int, textViewId: Int, list: List<Project?>?) : ArrayAdapter<Project?>(context, resourceId, textViewId, list!!) {
+        private val mInflater: LayoutInflater = context.layoutInflater
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return getRowView(position, convertView!!, parent, true)
+        }
+
+        override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return getRowView(position, convertView, parent, false)
+        }
+
+        private fun getRowView(position: Int, convertView: View?, parent: ViewGroup, fullName: Boolean): View {
+            var view = convertView
+            val holder: Holder
+            if (view == null) {
+                view = mInflater.inflate(R.layout.list_item_simple_project_with_margins, parent, false)
+                holder = Holder()
+                holder.nameTextView = view.findViewById(R.id.project_name)
+                view.tag = holder
+            } else {
+                holder = view.tag as Holder
+            }
+            val project = getItem(position)
+            if (project != null) {
+                if (fullName) {
+                    holder.nameTextView!!.text = project.fullName
+                } else {
+                    holder.nameTextView!!.text = project.name
+                }
+            } else {
+                holder.nameTextView!!.setText(R.string.EmptyText)
+            }
+            return view!!
+        }
+
+        private inner class Holder {
+            var nameTextView: TextView? = null
+        }
+
+    }
+
+    companion object {
+        private val ARG_PROJECT_ID = ProjectDialogFragment::class.java.name + ".PROJECT_ID"
+        fun edit(fragmentManager: FragmentManager?, projectId: Int): Maybe<Project?> {
+            return Maybe.create { source: MaybeEmitter<Project?> ->
+                val fragment = ProjectDialogFragment()
+                val args = Bundle()
+                if (projectId > 0) {
+                    args.putInt(ARG_PROJECT_ID, projectId)
+                }
+                fragment.arguments = args
+                fragment.show(fragmentManager!!, "ProjectEditDialog" + Date().time)
+                fragment.setOnProjectDialogListener { project ->
+                    if (project != null) {
+                        source.onSuccess(project)
+                    } else {
+                        source.onComplete()
+                    }
+                }
+            }
+        }
+    }
+}

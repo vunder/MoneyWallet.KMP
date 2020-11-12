@@ -11,10 +11,10 @@ import java.util.*
 import javax.inject.Inject
 
 class ProjectsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
-    private val mProjectsTree: LiveData<MutableList<Project>>
+    private val mProjectsTree: LiveData<MutableList<Project?>>
     private val mProjects: LiveData<List<Project>> = mDatabase.projectDao.all
 
-    private fun fillProjects(source: MutableList<Project>, dest: MutableList<Project>, parent: Project, level: Int) {
+    private fun fillProjects(source: MutableList<Project>, dest: MutableList<Project?>, parent: Project, level: Int) {
         val prefix = CharArray(5 * level)
         Arrays.fill(prefix, ' ')
         val newProject = Project(String(prefix) + parent.name)
@@ -33,7 +33,7 @@ class ProjectsViewModel @Inject internal constructor(private val mDatabase: Mone
         }
     }
 
-    fun projectsTree(): LiveData<MutableList<Project>> {
+    fun projectsTree(): LiveData<MutableList<Project?>> {
         return mProjectsTree
     }
 
@@ -76,7 +76,7 @@ class ProjectsViewModel @Inject internal constructor(private val mDatabase: Mone
     init {
         mProjectsTree = Transformations.map(mProjects) { list: List<Project> ->
             val lst = list.toMutableList()
-            val projects: MutableList<Project> = ArrayList(list.size)
+            val projects: MutableList<Project?> = ArrayList(list.size)
             var i = 0
             while (i < lst.size) {
                 val project = lst[i]
