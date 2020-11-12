@@ -22,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.math.BigDecimal
 import java.util.concurrent.TimeUnit
@@ -148,7 +147,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             .distinctUntilChanged()
             .doOnNext { value: String? -> mViewModel!!.updateAmount(value) }
             .subscribe()
-        RxView.clickEvents(binding.refreshButton).doOnNext { refreshRate() }.subscribe()
+        binding.refreshButton.setOnClickListener { refreshRate() }
     }
 
     companion object {

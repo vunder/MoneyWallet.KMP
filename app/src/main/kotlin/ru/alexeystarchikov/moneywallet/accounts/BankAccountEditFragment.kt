@@ -12,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBankAccountBinding
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -35,7 +34,7 @@ class BankAccountEditFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         _binding = FragmentAccountEditBankAccountBinding.inflate(inflater, container, false)
-        RxView.clickEvents(binding.accountInterestRate).doOnNext { interestRateClick() }.subscribe()
+        binding.accountInterestRate.setOnClickListener { interestRateClick() }
         return binding.root
     }
 

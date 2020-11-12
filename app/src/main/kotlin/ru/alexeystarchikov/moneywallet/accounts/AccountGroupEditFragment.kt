@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.math.BigDecimal
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -142,12 +141,8 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         mAdapter = AccountAdapter()
         binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
         binding.accountGroupAccounts.adapter = mAdapter
-        RxView.clickEvents(binding.accountGroupAddAccount)
-                .doOnNext { addAccount() }
-                .subscribe()
-        RxView.clickEvents(binding.accountGroupSave)
-                .doOnNext { saveGroup() }
-                .subscribe()
+        binding.accountGroupAddAccount.setOnClickListener { addAccount() }
+        binding.accountGroupSave.setOnClickListener { saveGroup() }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

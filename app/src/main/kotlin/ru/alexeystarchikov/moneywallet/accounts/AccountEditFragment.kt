@@ -43,7 +43,6 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView.clickEvents
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.math.BigDecimal
@@ -98,11 +97,11 @@ class AccountEditFragment private constructor() : Fragment() {
         binding.type.adapter = accountTypeAdapter
         textChanges(binding.name).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setName(value!!) }.subscribe()
         textChanges(binding.description).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setDescription(value) }.subscribe()
-        clickEvents(binding.image).doOnNext { selectImage() }.subscribe()
-        clickEvents(binding.clearImageButton).doOnNext { viewModel!!.setImage(null) }.subscribe()
+        binding.image.setOnClickListener { selectImage() }
+        binding.clearImageButton.setOnClickListener { viewModel!!.setImage(null) }
         binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setOpened(x) }
         binding.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setConsidered(x) }
-        clickEvents(binding.initialBalance).doOnNext { initialBalanceClick() }.subscribe()
+        binding.initialBalance.setOnClickListener { initialBalanceClick() }
         binding.type.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
                 viewModel!!.setType(if (position < 7) AccountType.fromInt(position) else AccountType.Other)
@@ -117,7 +116,7 @@ class AccountEditFragment private constructor() : Fragment() {
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        clickEvents(binding.save).doOnNext { saveClick() }.subscribe()
+        binding.save.setOnClickListener { saveClick() }
         currencies = database
             .currencyDao
             .all

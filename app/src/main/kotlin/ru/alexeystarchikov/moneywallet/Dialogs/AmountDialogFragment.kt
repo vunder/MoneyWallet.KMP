@@ -8,7 +8,6 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
-import io.reactivex.rxjava3.core.Observable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -16,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.ViewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogCalculatorBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.util.*
@@ -52,54 +50,25 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogCalculatorBinding.inflate(LayoutInflater.from(context))
 
-        Observable.merge(
-                Observable.merge(
-                        RxView.clickEvents(binding.dialogCalculatorDigit0),
-                        RxView.clickEvents(binding.dialogCalculatorDigit1),
-                        RxView.clickEvents(binding.dialogCalculatorDigit2),
-                        RxView.clickEvents(binding.dialogCalculatorDigit3)
-                ),
-                Observable.merge(
-                        RxView.clickEvents(binding.dialogCalculatorDigit4),
-                        RxView.clickEvents(binding.dialogCalculatorDigit5),
-                        RxView.clickEvents(binding.dialogCalculatorDigit6),
-                        RxView.clickEvents(binding.dialogCalculatorDigit7)
-                ),
-                Observable.merge(
-                        RxView.clickEvents(binding.dialogCalculatorDigit8),
-                        RxView.clickEvents(binding.dialogCalculatorDigit9)
-                )
-        )
-                .doOnNext { mViewModel?.inputNumber(it.tag.toString()) }
-                .subscribe()
-
-        RxView.clickEvents(binding.dialogCalculatorSeparator)
-                .doOnNext { mViewModel?.separator() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorChangeSign)
-                .doOnNext { mViewModel?.sign() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorClear)
-                .doOnNext { mViewModel?.reset() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorBackspace)
-                .doOnNext { mViewModel?.back() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorEquals)
-                .doOnNext { mViewModel?.equals() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorAdd)
-                .doOnNext { mViewModel?.plus() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorSubstract)
-                .doOnNext { mViewModel?.minus() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorMultiply)
-                .doOnNext { mViewModel?.multiply() }
-                .subscribe()
-        RxView.clickEvents(binding.dialogCalculatorDivide)
-                .doOnNext { mViewModel?.divide() }
-                .subscribe()
+        binding.dialogCalculatorDigit0.setOnClickListener { mViewModel?.inputNumber("0") }
+        binding.dialogCalculatorDigit1.setOnClickListener { mViewModel?.inputNumber("1") }
+        binding.dialogCalculatorDigit2.setOnClickListener { mViewModel?.inputNumber("2") }
+        binding.dialogCalculatorDigit3.setOnClickListener { mViewModel?.inputNumber("3") }
+        binding.dialogCalculatorDigit4.setOnClickListener { mViewModel?.inputNumber("4") }
+        binding.dialogCalculatorDigit5.setOnClickListener { mViewModel?.inputNumber("5") }
+        binding.dialogCalculatorDigit6.setOnClickListener { mViewModel?.inputNumber("6") }
+        binding.dialogCalculatorDigit7.setOnClickListener { mViewModel?.inputNumber("7") }
+        binding.dialogCalculatorDigit8.setOnClickListener { mViewModel?.inputNumber("8") }
+        binding.dialogCalculatorDigit9.setOnClickListener { mViewModel?.inputNumber("9") }
+        binding.dialogCalculatorSeparator.setOnClickListener { mViewModel?.separator() }
+        binding.dialogCalculatorChangeSign.setOnClickListener { mViewModel?.sign() }
+        binding.dialogCalculatorClear.setOnClickListener { mViewModel?.reset() }
+        binding.dialogCalculatorBackspace.setOnClickListener { mViewModel?.back() }
+        binding.dialogCalculatorEquals.setOnClickListener { mViewModel?.equals() }
+        binding.dialogCalculatorAdd.setOnClickListener { mViewModel?.plus() }
+        binding.dialogCalculatorSubstract.setOnClickListener { mViewModel?.minus() }
+        binding.dialogCalculatorMultiply.setOnClickListener { mViewModel?.multiply() }
+        binding.dialogCalculatorDivide.setOnClickListener { mViewModel?.divide() }
 
         if (savedInstanceState != null) {
             mInitialized = savedInstanceState.getBoolean("init", false)

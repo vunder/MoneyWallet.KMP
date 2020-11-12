@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxView
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel.PeriodInfo
@@ -62,12 +61,10 @@ class BudgetDetailsFragment : Fragment() {
                     }
                 }
             })
-            RxView.clickEvents(binding.budgetDetailsEdit)
-                    .doOnNext {
-                        val budgetIntent = newIntent(context, requireArguments().getInt(ARG_BUDGET_ID))
-                        startActivity(budgetIntent)
-                    }
-                    .subscribe()
+            binding.budgetDetailsEdit.setOnClickListener {
+                val budgetIntent = newIntent(context, requireArguments().getInt(ARG_BUDGET_ID))
+                startActivity(budgetIntent)
+            }
         }
         binding.budgetDetailsTransactions.layoutManager = LinearLayoutManager(context)
         binding.budgetDetailsStatistics.layoutManager = LinearLayoutManager(context)
