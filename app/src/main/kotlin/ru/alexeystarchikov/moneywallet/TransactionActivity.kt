@@ -54,13 +54,13 @@ class TransactionActivity : SingleFragmentActivity() {
         private val EXTRA_AMOUNT = TransactionActivity::class.java.name + ".AMOUNT"
         private val EXTRA_ACCOUNT_ID = TransactionActivity::class.java.name + ".ACCOUNT_ID"
         val EXTRA_RECEIPT_INFO = TransactionActivity::class.java.name + ".RECEIPT_INFO"
+
         fun newIntentForAccount(packageContext: Context?, accountId: Int): Intent {
             val intent = newIntent(packageContext)
             intent.putExtra(EXTRA_ACCOUNT_ID, accountId)
             return intent
         }
 
-        @JvmOverloads
         fun newIntent(packageContext: Context?, transactionId: Int = 0, duplicate: Boolean = false): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
             intent.putExtra(EXTRA_TRANSACTION_ID, transactionId)
@@ -80,7 +80,6 @@ class TransactionActivity : SingleFragmentActivity() {
             return newScheduledIntent(packageContext, 0, false, date)
         }
 
-        @JvmOverloads
         fun newScheduledIntent(packageContext: Context?, scheduledTransactionId: Int, duplicate: Boolean = false, date: Date? = null): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
             intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)

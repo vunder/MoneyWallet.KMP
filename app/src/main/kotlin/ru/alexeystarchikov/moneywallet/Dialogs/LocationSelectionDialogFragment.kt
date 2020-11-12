@@ -207,7 +207,6 @@ class LocationSelectionDialogFragment : DialogFragment(),
         private const val FIELD_CHANGED = "CHANGED"
         private const val ZOOM_LEVEL = 17f
 
-        @JvmOverloads
         fun newInstance(serviceType: MobileServiceType?, latitude: Double? = null, longitude: Double? = null, temp: Boolean = true): LocationSelectionDialogFragment {
             val fragment = LocationSelectionDialogFragment()
             fragment.arguments = Bundle().apply {

@@ -55,7 +55,6 @@ class ReceiverDialogFragment : DialogFragment() {
                 .subscribe()
         val dialog = AlertDialog.Builder(context)
                 .setCancelable(false)
-                .setOnCancelListener { raiseReceiver(null) }
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setTitle(if (mId > 0) R.string.receiver_edit_receiver else R.string.receiver_new_receiver)
@@ -77,6 +76,11 @@ class ReceiverDialogFragment : DialogFragment() {
         dialog.setCanceledOnTouchOutside(false)
 
         return dialog
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        raiseReceiver(null)
     }
 
     override fun onDestroyView() {

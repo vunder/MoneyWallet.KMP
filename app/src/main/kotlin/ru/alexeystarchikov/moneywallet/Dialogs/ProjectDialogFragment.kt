@@ -68,7 +68,6 @@ class ProjectDialogFragment : DialogFragment() {
         setupDialog()
         val dialog = AlertDialog.Builder(context)
                 .setCancelable(false)
-                .setOnCancelListener { raiseProject(null) }
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setTitle(if (mId > 0) R.string.project_edit_project else R.string.project_new_project)
@@ -90,6 +89,11 @@ class ProjectDialogFragment : DialogFragment() {
         dialog.setCanceledOnTouchOutside(false)
 
         return dialog
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        raiseProject(null)
     }
 
     override fun onDestroyView() {
@@ -170,11 +174,11 @@ class ProjectDialogFragment : DialogFragment() {
         return project
     }
 
-    private inner class ProjectAdapter(context: Activity, resourceId: Int, textViewId: Int, list: List<Project?>?) : ArrayAdapter<Project?>(context, resourceId, textViewId, list!!) {
+    private inner class ProjectAdapter(context: Activity, resourceId: Int, textViewId: Int, list: List<Project?>) : ArrayAdapter<Project?>(context, resourceId, textViewId, list) {
         private val mInflater: LayoutInflater = context.layoutInflater
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            return getRowView(position, convertView!!, parent, true)
+            return getRowView(position, convertView, parent, true)
         }
 
         override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {

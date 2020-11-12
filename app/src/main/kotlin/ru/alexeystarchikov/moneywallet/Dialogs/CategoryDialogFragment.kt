@@ -76,7 +76,6 @@ class CategoryDialogFragment : DialogFragment() {
         }
         val dialog = AlertDialog.Builder(context)
                 .setCancelable(false)
-                .setOnCancelListener { raiseCategory(null) }
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setTitle(if (mId > 0) R.string.category_edit_category else R.string.category_new_category)
@@ -97,6 +96,11 @@ class CategoryDialogFragment : DialogFragment() {
         }
         dialog.setCanceledOnTouchOutside(false)
         return dialog
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        raiseCategory(null)
     }
 
     override fun onDestroyView() {
@@ -226,7 +230,7 @@ class CategoryDialogFragment : DialogFragment() {
         private val mInflater: LayoutInflater = context.layoutInflater
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            return getRowView(position, convertView!!, parent, true)
+            return getRowView(position, convertView, parent, true)
         }
 
         override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {

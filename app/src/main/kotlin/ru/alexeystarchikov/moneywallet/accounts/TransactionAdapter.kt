@@ -93,7 +93,7 @@ class TransactionAdapter(
         account = value
     }
 
-    private class BalanceItem @JvmOverloads constructor(var Id: Int = 0, var Balance: BigDecimal? = BigDecimal.ZERO, var Amount: BigDecimal = BigDecimal.ZERO)
+    private class BalanceItem(var Id: Int = 0, var Balance: BigDecimal? = BigDecimal.ZERO, var Amount: BigDecimal = BigDecimal.ZERO)
 
     private fun getBalance(db: MoneyWalletDatabase, position: Int, id: Int): BigDecimal? {
         if (hasSearch || hasFilter || waitingForData) {

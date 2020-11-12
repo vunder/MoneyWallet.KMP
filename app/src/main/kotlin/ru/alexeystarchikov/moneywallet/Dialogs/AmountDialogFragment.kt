@@ -168,7 +168,6 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         private val ARG_IS_NEGATIVE = AmountDialogFragment::class.java.name + ".IS_NEGATIVE"
         private val ARG_SIGN_USAGE = AmountDialogFragment::class.java.name + ".SIGN_USAGE"
 
-        @JvmOverloads
         fun newInstance(amount: BigDecimal,
                         currency: Currency,
                         isNegative: Boolean,

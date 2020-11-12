@@ -55,9 +55,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private fun createContactsAdapter() {
         if (context == null) return
         val contactAdapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
-            contactList
+                requireContext(),
+                android.R.layout.simple_dropdown_item_1line,
+                contactList
         )
         binding.contactField.contact.setAdapter(contactAdapter)
     }
@@ -92,22 +92,22 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
         }
         RxTextView.textChanges(binding.tagsField.tagsTextView)
-            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-            .distinctUntilChanged()
-            .observeOn(AndroidSchedulers.mainThread())
-            .filter { _binding != null }
-            .doOnNext {
-                for (tag in binding.tagsField.tagsTextView.chipValues) {
-                    if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .filter { _binding != null }
+                .doOnNext {
+                    for (tag in binding.tagsField.tagsTextView.chipValues) {
+                        if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
+                    }
+                    viewModel.tags = binding.tagsField.tagsTextView.chipValues
                 }
-                viewModel.tags = binding.tagsField.tagsTextView.chipValues
-            }
-            .subscribe()
+                .subscribe()
         if (context != null) {
             tagsAdapter = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                database.tagDao.allTags
+                    requireContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    database.tagDao.allTags
             )
             binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
             //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
@@ -141,32 +141,32 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             RxTextView.textChanges(binding.memoField.memo).distinctUntilChanged().doOnNext { memo: String? -> viewModel.setMemo(memo) }.subscribe()
             RxTextView.textChanges(binding.numberField.number).distinctUntilChanged().doOnNext { numberText: String? -> viewModel.setNumber(numberText) }.subscribe()
             RxTextView.textChanges(binding.contactField.contact)
-                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-                .distinctUntilChanged()
-                .observeOn(AndroidSchedulers.mainThread())
-                .filter { _binding != null }
-                .doOnNext { text: String? ->
-                    if (binding.contactField.contact.adapter == null) {
-                        val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
-                            == PackageManager.PERMISSION_GRANTED)
-                        if (!hasContactsPermission) {
-                            if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.READ_CONTACTS)) {
-                                AlertDialog.Builder(requireActivity())
-                                    .setTitle(R.string.dialog_permissions_contacts_request_title)
-                                    .setMessage(R.string.dialog_permissions_contacts_request_message)
-                                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS) }
-                                    .setNegativeButton(R.string.dialog_permissions_deny, null)
-                                    .show()
-                            } else {
-                                contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
+                    .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    .distinctUntilChanged()
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .filter { _binding != null }
+                    .doOnNext { text: String? ->
+                        if (binding.contactField.contact.adapter == null) {
+                            val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
+                                    == PackageManager.PERMISSION_GRANTED)
+                            if (!hasContactsPermission) {
+                                if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.READ_CONTACTS)) {
+                                    AlertDialog.Builder(requireActivity())
+                                            .setTitle(R.string.dialog_permissions_contacts_request_title)
+                                            .setMessage(R.string.dialog_permissions_contacts_request_message)
+                                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS) }
+                                            .setNegativeButton(R.string.dialog_permissions_deny, null)
+                                            .show()
+                                } else {
+                                    contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
+                                }
+                                return@doOnNext
                             }
-                            return@doOnNext
+                            createContactsAdapter()
                         }
-                        createContactsAdapter()
+                        viewModel.setContact(text)
                     }
-                    viewModel.setContact(text)
-                }
-                .subscribe()
+                    .subscribe()
         }
         reorderFields()
         return binding.root
@@ -243,15 +243,15 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         calendar.time = viewModel.date
         if (context != null) {
             val datePickerDialog = DatePickerDialog(requireContext(),
-                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                    val calendar2 = Calendar.getInstance(Locale.getDefault())
-                    calendar2.time = viewModel.date
-                    calendar2[Calendar.YEAR] = year
-                    calendar2[Calendar.MONTH] = month
-                    calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                    viewModel.date = calendar2.time
-                },
-                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
+                    { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
+                        val calendar2 = Calendar.getInstance(Locale.getDefault())
+                        calendar2.time = viewModel.date
+                        calendar2[Calendar.YEAR] = year
+                        calendar2[Calendar.MONTH] = month
+                        calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
+                        viewModel.date = calendar2.time
+                    },
+                    calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
             )
             datePickerDialog.show()
         }
@@ -261,15 +261,15 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
         val timePickerDialog = TimePickerDialog(context,
-            { _: TimePicker?, hourOfDay: Int, minute: Int ->
-                val calendar2 = Calendar.getInstance(Locale.getDefault())
-                calendar2.time = viewModel.date
-                calendar2[Calendar.HOUR_OF_DAY] = hourOfDay
-                calendar2[Calendar.MINUTE] = minute
-                viewModel.date = calendar2.time
-            },
-            calendar[Calendar.HOUR_OF_DAY], calendar[Calendar.MINUTE],
-            DateFormat.is24HourFormat(context)
+                { _: TimePicker?, hourOfDay: Int, minute: Int ->
+                    val calendar2 = Calendar.getInstance(Locale.getDefault())
+                    calendar2.time = viewModel.date
+                    calendar2[Calendar.HOUR_OF_DAY] = hourOfDay
+                    calendar2[Calendar.MINUTE] = minute
+                    viewModel.date = calendar2.time
+                },
+                calendar[Calendar.HOUR_OF_DAY], calendar[Calendar.MINUTE],
+                DateFormat.is24HourFormat(context)
         )
         timePickerDialog.show()
     }
@@ -313,10 +313,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val useLocation = useLocationData.value != null && useLocationData.value!!
         val locateReceiver = !viewModel.isEditMode && useLocation
         val fragment = ReceiverSelectionDialogFragment.newInstance(
-            receiver,
-            locateReceiver,
-            if (locateReceiver && location != null) location.latitude else null,
-            if (locateReceiver && location != null) location.longitude else null
+                receiver,
+                locateReceiver,
+                if (locateReceiver && location != null) location.latitude else null,
+                if (locateReceiver && location != null) location.longitude else null
         )
         fragment.setOnReceiverSelectionDialogListener { value: Receiver? -> viewModel.receiver = value }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
@@ -324,18 +324,18 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     private fun accountClick() {
         AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
-            .doOnSuccess { account: Account? -> viewModel.account = account }
-            .subscribe()
+                .doOnSuccess { account: Account? -> viewModel.account = account }
+                .subscribe()
     }
 
     private fun categoryClick() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show()
             }
         } else {
             selectCategory()
@@ -346,10 +346,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show()
             }
         } else {
             viewModel.clearCategory()
@@ -360,10 +360,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show()
             }
         } else {
             selectProject()
@@ -374,10 +374,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
+                        .setMessage(R.string.splits_reset_ask)
+                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show()
             }
         } else {
             viewModel.clearProject()
@@ -402,9 +402,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private fun selectCategory() {
         activity?.let {
             val fragment = CategorySelectionDialogFragment.newInstance(
-                viewModel.category,
-                viewModel.otherAccount,
-                true
+                    viewModel.category,
+                    viewModel.otherAccount,
+                    true
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
@@ -436,7 +436,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     if ((cur?.count ?: 0) > 0) {
                         while (cur!!.moveToNext()) {
                             val name = cur.getString(cur.getColumnIndex(
-                                ContactsContract.Contacts.DISPLAY_NAME))
+                                    ContactsContract.Contacts.DISPLAY_NAME))
                             if (name != null) {
                                 contacts.add(name)
                             }

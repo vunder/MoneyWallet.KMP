@@ -487,7 +487,6 @@ class CategorySelectionDialogFragment : DialogFragment() {
             )
         }
 
-        @JvmOverloads
         fun newInstance(categoryId: Int?,
                         accountId: Int? = null,
                         showAccounts: Boolean = false): CategorySelectionDialogFragment {

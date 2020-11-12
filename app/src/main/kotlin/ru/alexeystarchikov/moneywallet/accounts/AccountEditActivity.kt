@@ -14,7 +14,6 @@ class AccountEditActivity : SingleFragmentActivity() {
     companion object {
         private val EXTRA_ACCOUNT_ID = AccountEditActivity::class.java.name + ".ACCOUNT_ID"
 
-        @JvmOverloads
         fun newIntent(packageContext: Context?, accountId: Int = 0): Intent {
             val intent = Intent(packageContext, AccountEditActivity::class.java)
             intent.putExtra(EXTRA_ACCOUNT_ID, accountId)
