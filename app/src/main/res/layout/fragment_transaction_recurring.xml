@@ -13,7 +13,7 @@
         android:focusableInTouchMode="true">
 
         <TextView
-            android:id="@+id/recurring_edit_template_title"
+            android:id="@+id/template_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="@string/recurring_template"
@@ -22,26 +22,26 @@
             app:layout_constraintTop_toTopOf="parent"/>
 
         <Spinner
-            android:id="@+id/recurring_edit_template"
+            android:id="@+id/template"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_template_title"/>
+            app:layout_constraintTop_toBottomOf="@+id/template_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_date_title"
+            android:id="@+id/date_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_date"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_template"/>
+            app:layout_constraintTop_toBottomOf="@+id/template"/>
 
         <TextView
-            android:id="@+id/recurring_edit_date"
+            android:id="@+id/date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -49,19 +49,19 @@
             android:textColor="@android:color/primary_text_light"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_date_title"/>
+            app:layout_constraintTop_toBottomOf="@+id/date_title"/>
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/recurring_edit_period_layout"
+            android:id="@+id/period_layout"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_date">
+            app:layout_constraintTop_toBottomOf="@+id/date">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/recurring_edit_period"
+                android:id="@+id/period"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/recurring_period"
@@ -69,37 +69,37 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
-            android:id="@+id/recurring_edit_days_of_week_title"
+            android:id="@+id/days_of_week_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_period_layout"/>
+            app:layout_constraintTop_toBottomOf="@id/period_layout"/>
 
         <io.apptik.widget.multiselectspinner.MultiSelectSpinner
-            android:id="@+id/recurring_edit_days_of_week"
+            android:id="@+id/days_of_week"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textAlignment="viewStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_days_of_week_title"/>
+            app:layout_constraintTop_toBottomOf="@id/days_of_week_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_single_day_of_week_title"
+            android:id="@+id/single_day_of_week_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_days_of_week"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_days_of_week"/>
+            app:layout_constraintTop_toBottomOf="@id/days_of_week"/>
 
         <Spinner
-            android:id="@+id/recurring_edit_single_day_of_week"
+            android:id="@+id/single_day_of_week"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -107,20 +107,20 @@
             tools:listheader="ssdd"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_single_day_of_week_title"/>
+            app:layout_constraintTop_toBottomOf="@id/single_day_of_week_title"/>
 
         <TextView
-            android:id="@+id/recurring_edit_week_of_month_title"
+            android:id="@+id/week_of_month_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_week_of_month"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_single_day_of_week"/>
+            app:layout_constraintTop_toBottomOf="@id/single_day_of_week"/>
 
         <Spinner
-            android:id="@+id/recurring_edit_week_of_month"
+            android:id="@+id/week_of_month"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -128,19 +128,19 @@
             android:entries="@array/recurring_week_of_month_names"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_week_of_month_title"/>
+            app:layout_constraintTop_toBottomOf="@id/week_of_month_title"/>
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/recurring_edit_repeat_count_layout"
+            android:id="@+id/repeat_count_layout"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recurring_edit_week_of_month">
+            app:layout_constraintTop_toBottomOf="@id/week_of_month">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/recurring_edit_repeat_count"
+                android:id="@+id/repeat_count"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/recurring_repeat_count"
@@ -148,41 +148,41 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/recurring_edit_business_days_only"
+            android:id="@+id/business_days_only"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_business_days_only"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_repeat_count_layout"/>
+            app:layout_constraintTop_toBottomOf="@+id/repeat_count_layout"/>
 
         <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/recurring_edit_execute_automatically"
+            android:id="@+id/execute_automatically"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_execute_automatically"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_business_days_only"/>
+            app:layout_constraintTop_toBottomOf="@+id/business_days_only"/>
 
         <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/recurring_edit_generate_number"
+            android:id="@+id/generate_number"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/recurring_generate_number"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_execute_automatically"/>
+            app:layout_constraintTop_toBottomOf="@+id/execute_automatically"/>
 
         <android.widget.Space
             android:layout_width="1dp"
             android:layout_height="120dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recurring_edit_generate_number"/>
+            app:layout_constraintTop_toBottomOf="@+id/generate_number"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

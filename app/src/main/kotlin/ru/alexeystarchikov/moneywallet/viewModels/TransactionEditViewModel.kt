@@ -1493,13 +1493,13 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     private var mBusinessDaysOnly = false
     private var mExecuteAutomatically = false
     private var mGenerateNumber = false
-    private val mScheduleTypeData = MutableLiveData<ScheduleType?>()
+    private val mScheduleTypeData = MutableLiveData<ScheduleType>()
     private val mRepeatCountData = MutableLiveData<String>()
     private val mRepeatPeriodData = MutableLiveData<String>()
     private val mBusinessDaysOnlyData = MutableLiveData<Boolean>()
     private val mExecuteAutomaticallyData = MutableLiveData<Boolean>()
     private val mGenerateNumberData = MutableLiveData<Boolean>()
-    fun scheduleType(): LiveData<ScheduleType?> {
+    fun scheduleType(): LiveData<ScheduleType> {
         return mScheduleTypeData
     }
 

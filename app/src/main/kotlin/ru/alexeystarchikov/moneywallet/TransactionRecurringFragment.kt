@@ -1,0 +1,219 @@
+package ru.alexeystarchikov.moneywallet
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import io.apptik.widget.multiselectspinner.BaseMultiSelectSpinner
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionRecurringBinding
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduleType.Companion.fromInt
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import java.text.DateFormat
+import java.text.DateFormatSymbols
+import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
+
+class TransactionRecurringFragment : TransactionFragmentBase() {
+    private var _binding: FragmentTransactionRecurringBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        _binding = FragmentTransactionRecurringBinding.inflate(inflater, container, false)
+
+        binding.template.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                templateSelected(position)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
+        val dowAndwomListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                dayOfWeekOrWeekOfMonthSelected()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
+        binding.singleDayOfWeek.onItemSelectedListener = dowAndwomListener
+        binding.weekOfMonth.onItemSelectedListener = dowAndwomListener
+        binding.businessDaysOnly.setOnCheckedChangeListener { _, isChecked -> viewModel.setBusinessDaysOnly(isChecked) }
+        binding.executeAutomatically.setOnCheckedChangeListener { _, isChecked -> viewModel.setExecuteAutomatically(isChecked) }
+        binding.generateNumber.setOnCheckedChangeListener { _, isChecked -> viewModel.setGenerateNumber(isChecked) }
+        //Template
+        val templateAdapter = ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_dropdown_item_1line, arrayOf(
+                getString(R.string.recurring_template_once),
+                getString(R.string.recurring_template_every_day),
+                getString(R.string.recurring_template_every_n_days),
+                getString(R.string.recurring_template_every_day_of_week),
+                getString(R.string.recurring_template_every_n_weeks),
+                getString(R.string.recurring_template_every_day_of_month),
+                getString(R.string.recurring_template_every_last_day_of_month),
+                getString(R.string.recurring_template_every_n_moths),
+                getString(R.string.recurring_template_every_day_of_year),
+                getString(R.string.recurring_template_every_days_of_week),
+                getString(R.string.recurring_template_every_some_day_of_week_of_month),
+                getString(R.string.recurring_template_every_first_business_day_of_month),
+                getString(R.string.recurring_template_every_last_business_day_of_month)
+        ))
+        binding.template.adapter = templateAdapter
+        //Days of week
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        val firstDayOfWeek = calendar.firstDayOfWeek
+        val daysOfWeekAdapter = ArrayAdapter<String>(
+                requireContext(),
+                android.R.layout.simple_list_item_multiple_choice
+        )
+        val weekDays = DateFormatSymbols(Locale.getDefault()).weekdays
+        for (i in firstDayOfWeek..7) {
+            daysOfWeekAdapter.add(weekDays[i])
+        }
+        for (i in 1 until firstDayOfWeek) {
+            daysOfWeekAdapter.add(weekDays[i])
+        }
+        binding.daysOfWeek
+                .setListAdapter(daysOfWeekAdapter)
+                .setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
+                    if (selected != null) {
+                        var period = 0
+                        for (i in selected.indices) {
+                            if (selected[i]) {
+                                period = period or (1 shl i)
+                            }
+                        }
+                        viewModel.repeatPeriod = if (period > 0) period else null
+                    }
+                }
+        //Day of week in month
+        val singleDayOfWeekAdapter = ArrayAdapter<String>(
+                requireContext(),
+                android.R.layout.simple_list_item_activated_1
+        )
+        for (i in firstDayOfWeek..7) {
+            singleDayOfWeekAdapter.add(weekDays[i])
+        }
+        for (i in 1 until firstDayOfWeek) {
+            singleDayOfWeekAdapter.add(weekDays[i])
+        }
+        binding.singleDayOfWeek.adapter = singleDayOfWeekAdapter
+
+        //Repeat count
+        RxTextView.textChanges(binding.repeatCount)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .doOnNext { o: String ->
+                    var count = 0
+                    if (o.isNotEmpty()) {
+                        try {
+                            count = abs(o.toInt())
+                        } catch (ignored: NumberFormatException) {
+                        }
+                    }
+                    viewModel.setRepeatCount(if (count > 0) count else null)
+                }
+                .subscribe()
+
+        //Repeat period
+        RxTextView.textChanges(binding.period)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .doOnNext { o: String ->
+                    var period = 0
+                    if (o.isNotEmpty()) {
+                        try {
+                            period = abs(o.toInt())
+                        } catch (ignored: NumberFormatException) {
+                        }
+                    }
+                    viewModel.repeatPeriod = if (period > 0) period else null
+                }
+                .subscribe()
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel.date().observe(viewLifecycleOwner, { binding.date.text = DateFormat.getDateInstance().format(it) })
+        //Shifting back for 1 to match ScheduleType to position
+        viewModel.scheduleType().observe(viewLifecycleOwner, { binding.template.setSelection(it.getInt() - 1) })
+        viewModel.scheduleType().observe(viewLifecycleOwner, { scheduleType ->
+            val isPeriodical = scheduleType === ScheduleType.EveryNDays || scheduleType === ScheduleType.EveryNWeeks || scheduleType === ScheduleType.EveryNMonths
+            val isRepeatable = scheduleType !== ScheduleType.Once
+            binding.periodLayout.visibility = if (isPeriodical) View.VISIBLE else View.GONE
+            binding.daysOfWeekTitle.visibility = if (scheduleType === ScheduleType.EveryDaysOfWeek) View.VISIBLE else View.GONE
+            binding.daysOfWeek.visibility = if (scheduleType === ScheduleType.EveryDaysOfWeek) View.VISIBLE else View.GONE
+
+            //EverySomeDayOfWeekOfMonth
+            val everySomeDayOfWeekOfMonth = if (scheduleType === ScheduleType.EverySomeDayOfWeekOfMonth) View.VISIBLE else View.GONE
+            binding.singleDayOfWeekTitle.visibility = everySomeDayOfWeekOfMonth
+            binding.singleDayOfWeek.visibility = everySomeDayOfWeekOfMonth
+            binding.weekOfMonthTitle.visibility = everySomeDayOfWeekOfMonth
+            binding.weekOfMonth.visibility = everySomeDayOfWeekOfMonth
+
+            //isRepeatable
+            binding.repeatCountLayout.visibility = if (isRepeatable) View.VISIBLE else View.GONE
+            binding.businessDaysOnly.visibility = if (scheduleType === ScheduleType.EveryFirstBankingDayOfMonth || scheduleType === ScheduleType.EveryLastBankingDayOfMonth || scheduleType === ScheduleType.Once) View.GONE else View.VISIBLE
+        })
+        viewModel.repeatCount().observe(viewLifecycleOwner, { text ->
+            val oldText = binding.repeatCount.text?.toString()
+            if (text != oldText) {
+                binding.repeatCount.setText(text)
+            }
+        })
+        viewModel.repeatPeriod().observe(viewLifecycleOwner, { text ->
+            val oldText = binding.period.text?.toString()
+            if (text != oldText) {
+                binding.period.setText(text)
+                val period = viewModel.repeatPeriod
+                if (period != null) {
+                    for (i in 0..6) {
+                        val shift = 1 shl i
+                        if (viewModel.repeatPeriod!! and shift != 0) {
+                            binding.daysOfWeek.selectItem<BaseMultiSelectSpinner>(i, true)
+                        }
+                    }
+                    val dayOfWeek = (period and 0xFF) % 7
+                    val weekPosition = period shr 8 and 0xFF
+                    binding.singleDayOfWeek.setSelection(dayOfWeek)
+                    binding.weekOfMonth.setSelection(weekPosition)
+                }
+            }
+        })
+        viewModel.businessDaysOnly().observe(viewLifecycleOwner, { checked: Boolean? -> binding.businessDaysOnly.isChecked = checked!! })
+        viewModel.executeAutomatically().observe(viewLifecycleOwner, { checked: Boolean? -> binding.executeAutomatically.isChecked = checked!! })
+        viewModel.generateNumber().observe(viewLifecycleOwner, { checked: Boolean? -> binding.generateNumber.isChecked = checked!! })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    private fun templateSelected(pos: Int) {
+        //Shifting forward for 1 to match ScheduleType to position
+        //ScheduleType starts from None value, but the list shows items from Once, which has value 1
+        val scheduleType = fromInt(pos + 1)
+        viewModel.setScheduleType(scheduleType)
+    }
+
+    private fun dayOfWeekOrWeekOfMonthSelected() {
+        val dayOfWeek = binding.singleDayOfWeek.selectedItemPosition
+        val weekPosition = binding.weekOfMonth.selectedItemPosition
+        val repeatPeriod = dayOfWeek % 7 and 0xFF + (weekPosition and 0xFF shr 8)
+        viewModel.repeatPeriod = if (repeatPeriod > 0) repeatPeriod else null
+    }
+
+    companion object {
+        fun newInstance(): TransactionRecurringFragment {
+            return TransactionRecurringFragment()
+        }
+    }
+}
