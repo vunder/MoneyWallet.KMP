@@ -211,11 +211,9 @@ class BudgetFragment : Fragment() {
             updateProjects()
             binding.budgetProjects.setOnClickListener {
                 val fragment = BudgetProjectSelectionDialogFragment.newInstance(mBudgetProjects)
-                fragment.setOnBudgetProjectSelectionDialogListener { projects: List<Project?>? ->
-                    if (projects != null) {
-                        mBudgetProjects.clear()
-                        mBudgetProjects.addAll(projects)
-                    }
+                fragment.setOnBudgetProjectSelectionDialogListener { projects ->
+                    mBudgetProjects.clear()
+                    mBudgetProjects.addAll(projects)
                     updateProjects()
                 }
                 fragment.show(requireActivity().supportFragmentManager, "BudgetProjectsSelectionDialog")
@@ -250,11 +248,9 @@ class BudgetFragment : Fragment() {
             updateReceivers()
             binding.budgetReceivers.setOnClickListener {
                 val fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers)
-                fragment.setOnBudgetReceiverSelectionDialogListener { receivers: List<Receiver?>? ->
-                    if (receivers != null) {
-                        mBudgetReceivers.clear()
-                        mBudgetReceivers.addAll(receivers)
-                    }
+                fragment.setOnBudgetReceiverSelectionDialogListener { receivers ->
+                    mBudgetReceivers.clear()
+                    mBudgetReceivers.addAll(receivers)
                     updateReceivers()
                 }
                 fragment.show(requireActivity().supportFragmentManager, "BudgetReceiversSelectionDialog")
