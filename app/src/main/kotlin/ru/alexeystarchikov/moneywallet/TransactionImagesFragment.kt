@@ -1,0 +1,557 @@
+package ru.alexeystarchikov.moneywallet
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.os.AsyncTask
+import android.os.Bundle
+import android.provider.MediaStore
+import android.util.Log
+import android.view.*
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.app.ActivityCompat
+import androidx.core.content.FileProvider
+import androidx.exifinterface.media.ExifInterface
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.SelectionTracker
+import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
+import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import io.reactivex.Maybe
+import io.reactivex.MaybeEmitter
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.models.TransactionImage
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.*
+import javax.inject.Inject
+
+class TransactionImagesFragment : Fragment(), OnBackPressed {
+    @Inject
+    lateinit var mViewModelFactory: ViewModelProvider.Factory
+
+    private var viewModel: TransactionEditViewModel? = null
+    private var adapter: ImagesAdapter? = null
+    private var tracker: SelectionTracker<Long>? = null
+    private var selectionMode = false
+    private var menu: Menu? = null
+    private var permissionsObserver = registerForActivityResult(RequestMultiplePermissions()) { map: Map<String?, Boolean?> ->
+        if (map.containsValue(true)) pictureObserver.launch(null)
+    }
+    private var pictureObserver = registerForActivityResult(PictureContract()) { data: Intent? -> data?.let { processPictureIntent(it) } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        (activity?.application as App).appComponent.inject(this)
+        viewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(TransactionEditViewModel::class.java)
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        setHasOptionsMenu(true)
+        val binding = FragmentTransactionImagesBinding.inflate(inflater, container, false)
+        val orientation = resources.configuration.orientation
+        val layout = GridLayoutManager(activity, if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
+        binding.recyclerView.layoutManager = layout
+        adapter = ImagesAdapter(
+                { pos: Long ->
+                    if (!selectionMode) {
+                        val transactionImage = adapter!!.images[pos.toInt()]
+                        viewImage(transactionImage, requireActivity())
+                    }
+                },
+                { pos: Long ->
+                    if (!selectionMode) {
+                        selectionMode = true
+                        tracker!!.select(pos)
+                    }
+                }
+        )
+        binding.recyclerView.adapter = adapter
+        tracker = SelectionTracker.Builder(
+                "mySelection",
+                binding.recyclerView,
+                MyStableIdKeyProvider(binding.recyclerView),
+                object : ItemDetailsLookup<Long>() {
+                    override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                        val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                        if (view != null) {
+                            val vh = binding.recyclerView.getChildViewHolder(view)
+                            if (vh != null) {
+                                return object : ItemDetails<Long>() {
+                                    override fun getPosition(): Int {
+                                        return vh.bindingAdapterPosition
+                                    }
+
+                                    override fun getSelectionKey(): Long {
+                                        return vh.itemId
+                                    } //                                        @Override
+                                    //                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                    //                                            return selectionMode;
+                                    //                                        }
+                                    //
+                                    //                                        @Override
+                                    //                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+                                    //                                            return false;
+                                    //                                        }
+                                }
+                            }
+                        }
+                        return null
+                    }
+                },
+                StorageStrategy.createLongStorage()
+        ).withSelectionPredicate(object : SelectionPredicate<Long>() {
+            override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
+                return selectionMode
+            }
+
+            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean {
+                return selectionMode
+            }
+
+            override fun canSelectMultiple(): Boolean {
+                return true
+            }
+        }).build()
+        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
+            override fun onItemStateChanged(key: Long, selected: Boolean) {
+                if (!tracker!!.hasSelection()) {
+                    selectionMode = false
+                }
+                updateSelectionMode()
+            }
+        })
+        adapter!!.setTracker(tracker)
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel!!.images().observe(viewLifecycleOwner, { images: List<TransactionImage>? -> adapter!!.setItems(images) })
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.menu_transaction_images, menu)
+        this.menu = menu
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.menu_image_add -> {
+                selectImage()
+                return true
+            }
+            R.id.menu_image_delete -> {
+                if (tracker!!.hasSelection()) {
+                    AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.transaction_editor_images_delete_title)
+                            .setMessage(getString(R.string.transaction_editor_images_delete_message, tracker!!.selection.size()))
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                                val images: MutableList<TransactionImage> = ArrayList()
+                                for (pos in tracker!!.selection) {
+                                    images.add(adapter!!.images[pos.toInt()])
+                                }
+                                tracker!!.clearSelection()
+                                viewModel!!.deleteImages(images)
+                            }
+                            .show()
+                }
+                return true
+            }
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    override fun onBackPressed(): Boolean {
+        if (selectionMode) {
+            val positions = IntArray(tracker!!.selection.size())
+            var i = 0
+            for (pos in tracker!!.selection) {
+                positions[i++] = pos.toInt()
+            }
+            selectionMode = false
+            tracker!!.clearSelection()
+            for (pos in positions) {
+                adapter!!.notifyItemChanged(pos)
+            }
+            return false
+        }
+        return true
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        permissionsObserver.unregister()
+        pictureObserver.unregister()
+    }
+
+    private fun requestPicturePermissions() {
+        permissionsObserver.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE))
+    }
+
+    private fun processPictureIntent(data: Intent) {
+        val extras = data.extras
+        if (extras != null && extras.containsKey("data")) {
+            val selectedImage = data.extras!!["data"] as Bitmap?
+            if (selectedImage != null) {
+                addBitmap(selectedImage, 0)
+            }
+        } else if (context != null) {
+            val uri = data.data
+            if (uri != null) {
+                var bitmap: Bitmap? = null
+                var rotation = 0
+                try {
+                    var inputStream = requireContext().contentResolver.openInputStream(uri)
+                    if (inputStream != null) {
+                        bitmap = BitmapFactory.decodeStream(inputStream)
+                        inputStream.close()
+                    }
+                    inputStream = requireContext().contentResolver.openInputStream(uri)
+                    if (inputStream != null) {
+                        val exif = ExifInterface(inputStream)
+                        val exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                        rotation = exifToDegrees(exifRotation)
+                        inputStream.close()
+                    }
+                } catch (e: IOException) {
+                    logError(e, "TransactionImagesFragment.processPictureIntent.from-stream")
+                    rotation = 0
+                }
+                bitmap?.let { addBitmap(it, rotation) }
+            }
+        }
+    }
+
+    private fun updateSelectionMode() {
+        val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar ?: return
+        actionBar.title = if (!selectionMode) getString(R.string.transaction_editor_images) else tracker!!.selection.size().toString()
+        actionBar.setHomeAsUpIndicator(if (!selectionMode) R.drawable.ic_arrow_back_black_24dp else R.drawable.ic_clear_black_24dp)
+        if (menu != null) {
+            menu!!.findItem(R.id.menu_image_add).isVisible = !selectionMode
+            menu!!.findItem(R.id.menu_image_delete).isVisible = selectionMode
+        }
+    }
+
+    private fun selectImage() {
+        val activity = activity ?: return
+        val hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        if (!hasCamera && !hasStorage) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                AlertDialog.Builder(activity)
+                        .setTitle(R.string.dialog_permissions_image_select_request_title)
+                        .setMessage(R.string.dialog_permissions_image_select_request_message)
+                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
+                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                        .show()
+            } else {
+                requestPicturePermissions()
+            }
+        } else {
+            pictureObserver.launch(null)
+        }
+    }
+
+    private fun addBitmap(bitmap: Bitmap, rotation: Int) {
+        val bytes = ImageResizeTask.bitmapToJPEGByteArray(bitmap)
+        if (bytes != null) {
+            if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
+                //Need to reduce size
+                reduceImageSize(bitmap, bytes.size, rotation).doOnSuccess { viewModel!!.addImage(bytes) }.subscribe()
+            } else {
+                viewModel!!.addImage(bytes)
+                bitmap.recycle()
+            }
+        }
+    }
+
+    private fun exifToDegrees(exifOrientation: Int): Int {
+        return when (exifOrientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> {
+                90
+            }
+            ExifInterface.ORIENTATION_ROTATE_180 -> {
+                180
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> {
+                270
+            }
+            else -> 0
+        }
+    }
+
+    private fun reduceImageSize(bitmap: Bitmap, currentSize: Int, rotation: Int): Maybe<ByteArray> {
+        return Maybe.create { source: MaybeEmitter<ByteArray> ->
+            if (context != null) {
+                AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.transaction_editor_images_need_to_resize_title)
+                        .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_RECOMMENDED_SIZE / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
+                        .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
+                        .setPositiveButton(getString(R.string.transaction_editor_images_need_to_resize_resize_max, IMAGE_MAX_SIZE / 1024f / 1024f)) { _: DialogInterface?, _: Int ->
+                            val task = ImageResizeTask(IMAGE_MAX_SIZE, rotation) {
+                                AlertDialog.Builder(requireContext())
+                                        .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, it.size / 1024f / 1024f))
+                                        .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(it) }
+                                        .show()
+                            }
+                            task.execute(bitmap)
+                        }
+                        .setNeutralButton(getString(R.string.transaction_editor_images_need_to_resize_resize_rec, IMAGE_RECOMMENDED_SIZE / 1024f)) { _: DialogInterface?, _: Int ->
+                            val task = ImageResizeTask(IMAGE_RECOMMENDED_SIZE, rotation) {
+                                AlertDialog.Builder(requireContext())
+                                        .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, it.size / 1024f / 1024f))
+                                        .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(it) }
+                                        .show()
+                            }
+                            task.execute(bitmap)
+                        }
+                        .setCancelable(true)
+                        .show()
+            } else {
+                ImageResizeTask(IMAGE_MAX_SIZE, rotation) { source.onSuccess(it) }.execute(bitmap)
+            }
+        }
+    }
+
+    private fun viewImage(transactionImage: TransactionImage, activity: Activity) {
+        if (transactionImage.image == null) return
+        val filename = transactionImage.id.toString() + ".jpg"
+        val imagesFolder = File(activity.filesDir.path + "/images")
+        if (!imagesFolder.exists()) {
+            if (!imagesFolder.mkdir()) {
+                return
+            }
+        } else {
+            val files = imagesFolder.listFiles()
+            if (files != null) {
+                for (file in files) {
+                    if (!file.delete()) {
+                        Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name)
+                    }
+                }
+            }
+        }
+        try {
+            val os = FileOutputStream(imagesFolder.path + "/" + filename)
+            os.write(transactionImage.image!!, 0, transactionImage.image!!.size)
+            os.close()
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                    "Source" to "TransactionImagesFragment.viewImage",
+                    "filename" to filename,
+                    "imagesFolder" to imagesFolder.path
+            )
+            Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(transactionImage.image, "image.img", "image/png")))
+            return
+        }
+        val file = File(imagesFolder, filename)
+        val uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID, file)
+        val shareIntent = Intent()
+                .setAction(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "image/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        activity.startActivity(shareIntent)
+    }
+
+    private class ImageViewHolder(inflater: LayoutInflater, parent: ViewGroup?, clickListener: ((Long) -> Unit), longClickListener: ((Long) -> Unit)) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_transaction_image, parent, false)) {
+        private val iv: AppCompatImageView
+        private val tv: TextView
+        fun bind(image: TransactionImage, active: Boolean) {
+            if (image.image != null) {
+//                Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
+                try {
+                    val bitmap = decodeSampledBitmapFromResource(image.image!!, 100, 100)
+                    iv.setImageBitmap(bitmap)
+                    tv.text = String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.width, bitmap.height)
+                } catch (e: Exception) {
+//                    val properties = hashMapOf(
+//                            "Source" to "AccountDetailsFragment account image",
+//                            "Image size" to mAccount?.image?.size?.toString()
+//                            )
+//                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+                    iv.setImageResource(android.R.color.transparent)
+                    tv.text = ""
+                }
+            }
+            itemView.isActivated = active
+        }
+
+        init {
+            itemView.setOnClickListener { clickListener.invoke(bindingAdapterPosition.toLong()) }
+            itemView.setOnLongClickListener {
+                longClickListener.invoke(bindingAdapterPosition.toLong())
+                true
+            }
+            iv = itemView.findViewById(R.id.image)
+            tv = itemView.findViewById(R.id.image_text)
+        }
+    }
+
+    private inner class ImagesAdapter(private val clickListener: ((Long) -> Unit), private val longClickListener: ((Long) -> Unit)) : RecyclerView.Adapter<ImageViewHolder>() {
+        val images: MutableList<TransactionImage> = ArrayList()
+        private var mTracker: SelectionTracker<Long>? = null
+
+        fun setTracker(tracker: SelectionTracker<Long>?) {
+            mTracker = tracker
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageViewHolder {
+            val layoutInflater = LayoutInflater.from(context)
+            return ImageViewHolder(layoutInflater, parent, clickListener, longClickListener)
+        }
+
+        override fun onBindViewHolder(holder: ImageViewHolder, position: Int) {
+            holder.bind(images[position], mTracker != null && mTracker!!.isSelected(position.toLong()))
+        }
+
+        override fun getItemCount(): Int {
+            return images.size
+        }
+
+        override fun getItemId(position: Int): Long {
+            return position.toLong()
+        }
+
+        fun setItems(images: List<TransactionImage>?) {
+            this.images.clear()
+            this.images.addAll(images!!)
+            notifyDataSetChanged()
+        }
+
+        init {
+            setHasStableIds(true)
+        }
+    }
+
+    class ImageResizeTask(private val desiredSize: Int, private val rotation: Int, private val listener: ((ByteArray) -> Unit)) : AsyncTask<Bitmap?, Void?, ByteArray?>() {
+        override fun doInBackground(vararg params: Bitmap?): ByteArray? {
+            return doResize(params[0]!!)
+        }
+
+        override fun onPostExecute(bytes: ByteArray?) {
+            super.onPostExecute(bytes)
+            listener.invoke(bytes!!)
+        }
+
+        private fun doResize(bitmap: Bitmap): ByteArray? {
+            var bytes: ByteArray?
+            var scale = 0.9f
+            do {
+                //Reducing by 10% until we'd fix image size limit
+                val reducedBitmap = reduceSize(bitmap, scale)
+                bytes = bitmapToJPEGByteArray(reducedBitmap)
+                reducedBitmap.recycle()
+                scale *= 0.9f
+            } while (bytes!!.size > desiredSize)
+            bitmap.recycle()
+            return bytes
+        }
+
+        /**
+         * Scaled resize
+         *
+         * @param bitmap Source bitmap
+         * @param scale  Desired scale: <1 - reduce size, >1 - enlarge size
+         * @return Resized bitmap
+         */
+        private fun reduceSize(bitmap: Bitmap, scale: Float): Bitmap {
+            val width = bitmap.width
+            val height = bitmap.height
+            // CREATE A MATRIX FOR THE MANIPULATION
+            val matrix = Matrix()
+            // RESIZE THE BIT MAP
+            matrix.postScale(scale, scale)
+            if (rotation != 0) matrix.postRotate(rotation.toFloat())
+
+            // "RECREATE" THE NEW BITMAP
+            return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false)
+        }
+
+        companion object {
+            fun bitmapToJPEGByteArray(bitmap: Bitmap): ByteArray? {
+                return try {
+                    val stream = ByteArrayOutputStream()
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+                    val bytes = stream.toByteArray()
+                    stream.close()
+                    bytes
+                } catch (e: IOException) {
+                    logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray")
+                    null
+                }
+            }
+        }
+    }
+
+    internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
+        override fun createIntent(context: Context, input: Void?): Intent {
+            val hasCamera = ActivityCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+            val hasStorage = ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+            val intentList: MutableList<Intent> = ArrayList()
+            val pickIntent = Intent(Intent.ACTION_PICK,
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            val takePhotoIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+            return if (hasStorage && hasCamera) {
+                addIntentsToList(context, intentList, pickIntent)
+                addIntentsToList(context, intentList, takePhotoIntent)
+                val chooserIntent = Intent.createChooser(
+                        takePhotoIntent,
+                        context.getString(R.string.account_edit_pick_image))
+                chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentList.toTypedArray())
+                chooserIntent
+            } else if (hasStorage) {
+                pickIntent
+            } else {
+                takePhotoIntent
+            }
+        }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Intent? {
+            return if (resultCode == Activity.RESULT_OK) intent else null
+        }
+
+        private fun addIntentsToList(context: Context, list: MutableList<Intent>, intent: Intent) {
+            val resInfo = context.packageManager.queryIntentActivities(intent, 0)
+            for (resolveInfo in resInfo) {
+                val packageName = resolveInfo.activityInfo.packageName
+                val targetedIntent = Intent(intent)
+                targetedIntent.setPackage(packageName)
+                list.add(targetedIntent)
+            }
+        }
+    }
+
+    companion object {
+        private const val IMAGE_MAX_SIZE = 1024 * 1024 //1Mb
+        private const val IMAGE_RECOMMENDED_SIZE = 200 * 1024 //200Kb
+        fun newInstance(): TransactionImagesFragment {
+            return TransactionImagesFragment()
+        }
+    }
+}

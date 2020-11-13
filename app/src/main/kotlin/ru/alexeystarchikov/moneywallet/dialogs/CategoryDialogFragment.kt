@@ -57,7 +57,8 @@ class CategoryDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_category, null, false)
+        _binding = DialogCategoryBinding.inflate(LayoutInflater.from(context))
+
         mId = arguments?.getInt(ARG_CATEGORY_ID, 0) ?: 0
         setupDialog()
         if (mId > 0) {
@@ -79,7 +80,7 @@ class CategoryDialogFragment : DialogFragment() {
                 .setPositiveButton(R.string.dialog_save, null)
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .setTitle(if (mId > 0) R.string.category_edit_category else R.string.category_new_category)
-                .setView(view)
+                .setView(binding.root)
                 .create()
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
@@ -95,6 +96,7 @@ class CategoryDialogFragment : DialogFragment() {
             }
         }
         dialog.setCanceledOnTouchOutside(false)
+
         return dialog
     }
 
