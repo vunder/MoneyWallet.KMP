@@ -13,7 +13,7 @@ import com.microsoft.appcenter.crashes.Crashes
 import android.content.DialogInterface
 import android.content.Intent
 import androidx.core.content.FileProvider
-import ru.alexeystarchikov.moneywallet.Dialogs.AccountSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import android.app.DatePickerDialog
 import android.view.MotionEvent
 import android.os.Build

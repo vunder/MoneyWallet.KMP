@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
 import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
 import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
-import ru.alexeystarchikov.moneywallet.Dialogs.*
+import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.Preferences.*
 import ru.alexeystarchikov.moneywallet.Reports.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.*

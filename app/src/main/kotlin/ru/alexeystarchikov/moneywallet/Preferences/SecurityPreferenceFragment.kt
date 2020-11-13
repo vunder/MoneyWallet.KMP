@@ -10,9 +10,9 @@ import androidx.core.content.ContextCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
-import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.askPin
-import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.changePin
-import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.newPin
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.changePin
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.newPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R

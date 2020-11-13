@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dialogs
+package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.app.Dialog
 import android.content.DialogInterface

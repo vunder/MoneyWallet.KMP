@@ -17,7 +17,7 @@ import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dialogs.SchedulePostponeDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionFactory.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker

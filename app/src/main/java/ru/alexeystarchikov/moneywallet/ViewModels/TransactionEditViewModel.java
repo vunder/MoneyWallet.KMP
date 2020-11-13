@@ -34,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
 import ru.alexeystarchikov.moneywallet.Dao.ScheduledTransactionDao;
 import ru.alexeystarchikov.moneywallet.Dao.TransactionDao;
-import ru.alexeystarchikov.moneywallet.Dialogs.CurrencyTransferDialogFragment;
+import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment;
 import ru.alexeystarchikov.moneywallet.IntegerUtils;
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus;
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue;

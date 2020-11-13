@@ -21,8 +21,8 @@ import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
 import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
 import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
-import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.Dialogs.PINDialogFragment.Companion.askPin
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError

@@ -14,10 +14,10 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.Dialogs.BudgetDateRangeDialogFragment
-import ru.alexeystarchikov.moneywallet.Dialogs.BudgetProjectSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Dialogs.BudgetReceiverSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.BudgetDateRangeDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.BudgetProjectSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.BudgetReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings

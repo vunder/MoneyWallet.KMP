@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dialogs
+package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.Manifest
 import android.annotation.SuppressLint

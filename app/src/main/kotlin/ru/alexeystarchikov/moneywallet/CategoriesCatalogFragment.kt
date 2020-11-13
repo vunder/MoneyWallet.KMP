@@ -7,7 +7,7 @@ import android.os.Bundle
 import ru.alexeystarchikov.moneywallet.dagger.App
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.Dialogs.CategoryDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
 import android.content.DialogInterface
 import android.view.*
 import android.view.View.OnCreateContextMenuListener

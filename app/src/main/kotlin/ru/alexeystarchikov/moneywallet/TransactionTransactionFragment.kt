@@ -17,8 +17,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import ru.alexeystarchikov.moneywallet.Dialogs.*
-import ru.alexeystarchikov.moneywallet.Dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
+import ru.alexeystarchikov.moneywallet.dialogs.*
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
