@@ -9,7 +9,7 @@ data class ReceiptInfo(
         var fd: String = "",
         var fpd: String = "",
         var type: Int = 0,
-        var date: Date? = null,
+        var date: Date = Date(),
         var amount: Double = 0.0) {
 
     constructor(errorId: Int, parameter: String? = null) : this() {

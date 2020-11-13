@@ -156,8 +156,8 @@ class CurrencyTransferDialogFragment : DialogFragment() {
         private val ARG_DEST_CURRENCY = CurrencyTransferDialogFragment::class.java.simpleName + ".DEST_CURRENCY"
 
         fun transfer(fragmentManager: FragmentManager?, amount: BigDecimal?,
-                     sourceCurrencyId: Int, destCurrencyId: Int): Maybe<BigDecimal?> {
-            return Maybe.create { source: MaybeEmitter<BigDecimal?> ->
+                     sourceCurrencyId: Int, destCurrencyId: Int): Maybe<BigDecimal> {
+            return Maybe.create { source: MaybeEmitter<BigDecimal> ->
                 val fragment = CurrencyTransferDialogFragment()
                 val args = Bundle()
                 args.putSerializable(ARG_AMOUNT, amount)
@@ -165,7 +165,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                 args.putInt(ARG_DEST_CURRENCY, destCurrencyId)
                 fragment.arguments = args
                 fragment.show(fragmentManager!!, "CurrencyTransferDialogFragment")
-                fragment.setOnCurrencyTransferDialogListener { result: BigDecimal? ->
+                fragment.setOnCurrencyTransferDialogListener { result ->
                     if (result != null) {
                         source.onSuccess(result)
                     } else {

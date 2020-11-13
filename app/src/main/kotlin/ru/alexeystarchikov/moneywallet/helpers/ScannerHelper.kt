@@ -52,7 +52,17 @@ fun String.parseReceipt(): ReceiptInfo {
                         value = value.substring(0, 13)
                     }
                     val pattern = "yyyyMMdd'T'HHmm"
-                    result.date = SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
+                    SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))?.let {
+                        result.date = it
+                    } ?: run {
+                        val properties: MutableMap<String, String> = HashMap()
+                        properties["Source"] = "ScannerHelper.parseReceipt"
+                        properties["Info"] = this
+                        val exception = Exception("Date is null")
+                        exception.stackTrace = Thread.currentThread().stackTrace
+                        Crashes.trackError(exception, properties, null)
+                        return ReceiptInfo(R.string.qrcode_error_no_date, this)
+                    }
                 }
                 name.toLowerCase(locale).compareTo("s") == 0 -> {
                     try {
@@ -75,15 +85,6 @@ fun String.parseReceipt(): ReceiptInfo {
                 }
             }
         }
-    }
-    if (result.date == null) {
-        val properties: MutableMap<String, String> = HashMap()
-        properties["Source"] = "ScannerHelper.parseReceipt"
-        properties["Info"] = this
-        val exception = Exception("Date is null")
-        exception.stackTrace = Thread.currentThread().stackTrace
-        Crashes.trackError(exception, properties, null)
-        return ReceiptInfo(R.string.qrcode_error_no_date, this)
     }
     if (result.fn.isBlank()) {
         val properties: MutableMap<String, String> = HashMap()

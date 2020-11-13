@@ -58,7 +58,7 @@ class ShortcutEditFragment : Fragment() {
         (requireActivity().application as App).appComponent.inject(this)
         (viewModelFactory as? ViewModelFactory)?.clear()
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
-        viewModel!!.init(0, false, false, false, Bundle.EMPTY)
+        viewModel!!.init(0, isDuplicate = false, isScheduledTransaction = false, editAndExecute = false, arguments = Bundle.EMPTY)
         requireActivity().intent?.extras?.let {
             val transaction = ShortcutsHelper.bundleToTransaction(it)
             val tags = ShortcutsHelper.bundleToTags(it)
@@ -145,7 +145,7 @@ class ShortcutEditFragment : Fragment() {
                 binding.contactField.contact.setText(text)
             }
         })
-        viewModel!!.tags().observe(viewLifecycleOwner, { tags: List<String?> ->
+        viewModel!!.tags().observe(viewLifecycleOwner, { tags ->
             if (!binding.tagsField.tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
                 binding.tagsField.tagsTextView.setText(tags)
             }
@@ -172,7 +172,7 @@ class ShortcutEditFragment : Fragment() {
         } else {
             amount < BigDecimal.ZERO
         }
-        val dialog = newInstance(amount, viewModel!!.currency, negative)
+        val dialog = newInstance(amount, viewModel!!.currency!!, negative)
         dialog.setAmountDialogListener { viewModel!!.amount = it }
         dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
     }

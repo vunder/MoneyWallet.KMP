@@ -174,13 +174,13 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.date().observe(viewLifecycleOwner, { date: Date -> updateDateTime(date) })
-        viewModel.accountText().observe(viewLifecycleOwner, { text: String? -> binding.accountField.account.text = text })
-        viewModel.amountText().observe(viewLifecycleOwner, { text: String? -> binding.amountField.amount.text = text })
-        viewModel.accountBalanceText().observe(viewLifecycleOwner, { text: String? -> binding.accountField.accountHeaderBalance.text = text })
-        viewModel.categoryText().observe(viewLifecycleOwner, { text: String? -> binding.categoryField.category.text = text })
-        viewModel.receiverText().observe(viewLifecycleOwner, { text: String? -> binding.receiverField.receiver.text = text })
-        viewModel.projectText().observe(viewLifecycleOwner, { text: String? -> binding.projectField.project.text = text })
+        viewModel.date().observe(viewLifecycleOwner, { updateDateTime(it) })
+        viewModel.accountText().observe(viewLifecycleOwner, { binding.accountField.account.text = it })
+        viewModel.amountText().observe(viewLifecycleOwner, { binding.amountField.amount.text = it })
+        viewModel.accountBalanceText().observe(viewLifecycleOwner, { binding.accountField.accountHeaderBalance.text = it })
+        viewModel.categoryText().observe(viewLifecycleOwner, { binding.categoryField.category.text = it })
+        viewModel.receiverText().observe(viewLifecycleOwner, { binding.receiverField.receiver.text = it })
+        viewModel.projectText().observe(viewLifecycleOwner, { binding.projectField.project.text = it })
         if (context != null) {
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                 viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
@@ -300,7 +300,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         } else {
             amount < BigDecimal.ZERO
         }
-        val dialog = AmountDialogFragment.newInstance(amount, viewModel.currency, negative)
+        val dialog = AmountDialogFragment.newInstance(amount, viewModel.currency!!, negative)
         dialog.setAmountDialogListener { viewModel.amount = it }
         dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
     }

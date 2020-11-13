@@ -85,7 +85,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
-            viewModel!!.init(transactionId, duplicate, scheduleMode, editAndExecute, arguments)
+            viewModel!!.init(transactionId, duplicate, scheduleMode, editAndExecute, requireArguments())
             val extras = activity?.intent?.extras
             if (extras != null) {
                 if (extras.containsKey(TransactionActivity.EXTRA_RECEIPT_INFO)) {
@@ -140,8 +140,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
             // Starting from "Scan QR Code" shortcut
             scanObserver.scan()
         }
-        viewModel!!.editMode().observe(viewLifecycleOwner, { flag: Boolean ->
-            activity?.setTitle(if (flag) R.string.transaction_edit_title else R.string.transaction_create_title)
+        viewModel!!.editMode().observe(viewLifecycleOwner, {
+            activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
         })
         viewModel!!.hasChanged().observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
         viewModel!!.canTrackLocation().observe(viewLifecycleOwner, { trackLocation: Boolean ->
