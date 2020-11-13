@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Models
+package ru.alexeystarchikov.moneywallet.Reports.models
 
 enum class ReportSettings {
     Dates, Accounts, SingleAccount, Categories, Projects, Receivers, AtLeastOneProject, IncomeCategories, ExpenseCategories, TransactionConfirmStatus, ReportCurrency, ReportFrequency, AtLeastOneReceiver, SplitCategories, SeveralCategories, IncludeSubcategories, SplitProjects, Tags, AtLeastOneTag, SeveralAccounts;

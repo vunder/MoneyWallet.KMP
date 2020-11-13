@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Models
+package ru.alexeystarchikov.moneywallet.Reports.models
 
 import java.math.BigDecimal
 import java.util.*

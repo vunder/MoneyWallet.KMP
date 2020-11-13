@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
-import ru.alexeystarchikov.moneywallet.Reports.Models.*
+import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

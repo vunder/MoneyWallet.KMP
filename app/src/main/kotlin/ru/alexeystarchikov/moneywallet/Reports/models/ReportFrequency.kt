@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Models
+package ru.alexeystarchikov.moneywallet.Reports.models
 
 enum class ReportFrequency {
     Day, Week, Month, Year

@@ -9,8 +9,8 @@ import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListProfitLossBinding
 import java.math.BigDecimal
 

@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.widget.renders
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import java.math.BigDecimal
 import java.math.MathContext
 

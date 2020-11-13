@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.models.Category
 import javax.inject.Inject
 

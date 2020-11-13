@@ -15,7 +15,7 @@ import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
 import com.github.mikephil.charting.utils.ViewPortHandler
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewPieBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal

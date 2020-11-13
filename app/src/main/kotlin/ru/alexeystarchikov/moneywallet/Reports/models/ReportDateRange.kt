@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Models
+package ru.alexeystarchikov.moneywallet.Reports.models
 
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import java.util.*

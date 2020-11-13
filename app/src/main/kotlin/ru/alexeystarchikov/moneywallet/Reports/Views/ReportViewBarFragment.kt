@@ -11,7 +11,7 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarBinding
 import java.util.*
 

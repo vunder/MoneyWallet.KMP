@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App

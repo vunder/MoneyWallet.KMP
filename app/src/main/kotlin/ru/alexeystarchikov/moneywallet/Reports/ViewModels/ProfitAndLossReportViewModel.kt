@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter

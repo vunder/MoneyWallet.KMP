@@ -4,9 +4,9 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ProjectChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter

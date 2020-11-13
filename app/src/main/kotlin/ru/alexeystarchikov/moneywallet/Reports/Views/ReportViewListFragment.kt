@@ -10,8 +10,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ISecondaryValue
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListBinding
 import java.util.*
 

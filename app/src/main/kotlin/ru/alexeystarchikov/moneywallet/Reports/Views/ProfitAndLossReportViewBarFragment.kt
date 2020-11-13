@@ -14,9 +14,9 @@ import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.interfaces.dataprovider.LineDataProvider
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import com.github.mikephil.charting.utils.ViewPortHandler
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarProfitAndLossBinding
 import java.math.BigDecimal
 import java.text.DateFormat

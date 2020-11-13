@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.Models
+package ru.alexeystarchikov.moneywallet.Reports.models
 
 class ReportInfo {
     var ReportType: String = ""

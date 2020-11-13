@@ -12,7 +12,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

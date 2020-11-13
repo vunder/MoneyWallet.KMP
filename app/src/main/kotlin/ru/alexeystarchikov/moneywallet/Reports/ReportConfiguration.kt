@@ -4,9 +4,9 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.text.TextUtils
 import com.microsoft.appcenter.crashes.Crashes
-import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*

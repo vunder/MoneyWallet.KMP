@@ -12,8 +12,8 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.utils.ViewPortHandler
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewLineBinding
 import java.math.BigDecimal
 import java.text.DateFormat

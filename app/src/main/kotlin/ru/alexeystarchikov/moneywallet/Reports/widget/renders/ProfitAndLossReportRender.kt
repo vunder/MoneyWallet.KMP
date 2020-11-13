@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet.Reports.widget.renders
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import ru.alexeystarchikov.moneywallet.Reports.Models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Models.ProfitAndLossChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.Reports.Views.ProfitAndLossReportViewBarFragment.Companion.DIFF_COLOR
 import ru.alexeystarchikov.moneywallet.Reports.Views.ProfitAndLossReportViewBarFragment.Companion.LOSS_COLOR
 import ru.alexeystarchikov.moneywallet.Reports.Views.ProfitAndLossReportViewBarFragment.Companion.PROFIT_COLOR

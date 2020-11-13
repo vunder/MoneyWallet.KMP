@@ -8,11 +8,9 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
-import com.android.billingclient.api.Purchase;
 import com.huawei.agconnect.crash.AGConnectCrash;
 import com.huawei.hms.analytics.HiAnalytics;
 import com.microsoft.appcenter.analytics.Analytics;
@@ -45,9 +43,9 @@ import ru.alexeystarchikov.moneywallet.Encryption;
 import ru.alexeystarchikov.moneywallet.models.Account;
 import ru.alexeystarchikov.moneywallet.models.Option;
 import ru.alexeystarchikov.moneywallet.R;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ConfirmStatus;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportFrequency;
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus;
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency;
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel;
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel;

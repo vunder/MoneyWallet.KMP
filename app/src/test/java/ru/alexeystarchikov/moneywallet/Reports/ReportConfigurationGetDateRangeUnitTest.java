@@ -15,7 +15,7 @@ import java.util.Collection;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.anyInt;
 
-import ru.alexeystarchikov.moneywallet.Reports.Models.ReportDateRange;
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange;
 
 @RunWith(Parameterized.class)
 public class ReportConfigurationGetDateRangeUnitTest {
