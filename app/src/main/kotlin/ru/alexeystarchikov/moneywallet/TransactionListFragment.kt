@@ -33,7 +33,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNot
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT

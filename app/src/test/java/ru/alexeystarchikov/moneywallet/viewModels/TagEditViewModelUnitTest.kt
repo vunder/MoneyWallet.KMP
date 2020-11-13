@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.ViewModels
+package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import org.junit.Assert
@@ -11,7 +11,6 @@ import org.mockito.Mockito
 import org.mockito.Mockito.mock
 import org.powermock.core.classloader.annotations.PrepareForTest
 import org.powermock.modules.junit4.PowerMockRunner
-import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.Dao.TagDao

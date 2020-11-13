@@ -16,8 +16,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.RecyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
-import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel
-import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel.PeriodInfo
+import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.Transaction

@@ -6,7 +6,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel.PeriodInfo
+import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 
 class BudgetStatisticsHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_budget_statistics, parent, false)) {
     private val periodTextView: TextView = itemView.findViewById(R.id.period)

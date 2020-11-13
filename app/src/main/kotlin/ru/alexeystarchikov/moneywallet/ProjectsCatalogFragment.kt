@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
-import ru.alexeystarchikov.moneywallet.ViewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.util.*

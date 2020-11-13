@@ -74,7 +74,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App;
 import ru.alexeystarchikov.moneywallet.helpers.ImageUtilsKt;
 import ru.alexeystarchikov.moneywallet.models.TransactionImage;
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider;
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel;
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel;
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper;
 
 public class TransactionImagesFragment extends Fragment implements OnBackPressed {

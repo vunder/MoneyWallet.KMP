@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.ViewModels
+package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -14,7 +14,7 @@ import javax.inject.Inject
 class AmountViewModel @Inject internal constructor() : ViewModel() {
     var currentNumber = BigDecimal.ZERO!!
         private set
-    
+
     val canChangeSign: Boolean
         get() = signUsage == NegativeSignUsage.DontCare
 

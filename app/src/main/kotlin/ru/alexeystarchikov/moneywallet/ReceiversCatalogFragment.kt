@@ -17,7 +17,7 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverDialogFragment
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
-import ru.alexeystarchikov.moneywallet.ViewModels.ReceiversViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsReceiversBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.util.*

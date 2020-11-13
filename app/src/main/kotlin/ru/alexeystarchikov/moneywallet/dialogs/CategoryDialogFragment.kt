@@ -18,7 +18,7 @@ import io.reactivex.rxjava3.core.MaybeEmitter
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName

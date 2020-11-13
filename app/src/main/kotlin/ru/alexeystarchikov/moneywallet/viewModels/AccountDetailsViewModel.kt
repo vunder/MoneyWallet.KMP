@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.ViewModels
+package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData

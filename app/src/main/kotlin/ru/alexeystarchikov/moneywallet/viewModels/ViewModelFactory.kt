@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.ViewModels
+package ru.alexeystarchikov.moneywallet.viewModels
 
 import javax.inject.Inject
 import androidx.lifecycle.ViewModel

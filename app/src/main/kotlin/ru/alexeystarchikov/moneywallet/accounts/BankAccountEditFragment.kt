@@ -8,7 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.ViewModels.AccountEditViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBankAccountBinding
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account

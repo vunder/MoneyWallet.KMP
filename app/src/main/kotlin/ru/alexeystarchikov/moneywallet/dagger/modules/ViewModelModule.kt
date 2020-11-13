@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.dagger.ViewModelKey
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.MapViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
-import ru.alexeystarchikov.moneywallet.ViewModels.*
+import ru.alexeystarchikov.moneywallet.viewModels.*
 
 @Module
 abstract class ViewModelModule {

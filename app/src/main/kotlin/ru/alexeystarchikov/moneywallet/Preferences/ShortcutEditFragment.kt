@@ -27,8 +27,8 @@ import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account

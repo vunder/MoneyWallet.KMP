@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.MapViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.ViewModels.ViewModelFactory
+import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.map.google.GoogleMapFragment
 import ru.alexeystarchikov.moneywallet.map.huawei.HuaweiMapFragment

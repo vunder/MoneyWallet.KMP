@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.Budgets
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.ViewModels.BudgetDetailsViewModel.PeriodInfo
+import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 
 class BudgetStatisticsAdapter : RecyclerView.Adapter<BudgetStatisticsHolder>() {
     private var statistics: List<PeriodInfo>? = null

@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.ViewModels.TransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import javax.inject.Inject
 

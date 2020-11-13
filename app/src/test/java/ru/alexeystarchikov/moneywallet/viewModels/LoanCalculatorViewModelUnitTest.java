@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.ViewModels;
+package ru.alexeystarchikov.moneywallet.viewModels;
 
 import android.app.Application;
 import android.content.SharedPreferences;
@@ -15,8 +15,6 @@ import org.mockito.Mockito;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
-
-import java.util.ArrayList;
 
 import ru.alexeystarchikov.moneywallet.Dao.CurrencyDao;
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;

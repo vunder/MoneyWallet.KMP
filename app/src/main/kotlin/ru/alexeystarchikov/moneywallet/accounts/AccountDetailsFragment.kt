@@ -37,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
-import ru.alexeystarchikov.moneywallet.ViewModels.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus

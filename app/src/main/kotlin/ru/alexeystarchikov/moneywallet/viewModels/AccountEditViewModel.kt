@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.ViewModels
+package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.content.Context
 import androidx.lifecycle.LiveData

@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet
 
 import javax.inject.Inject
 import androidx.lifecycle.ViewModelProvider
-import ru.alexeystarchikov.moneywallet.ViewModels.CategoriesViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import android.os.Bundle
 import ru.alexeystarchikov.moneywallet.dagger.App
 import androidx.recyclerview.widget.LinearLayoutManager

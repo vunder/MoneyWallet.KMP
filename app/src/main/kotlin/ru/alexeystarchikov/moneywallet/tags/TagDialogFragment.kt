@@ -12,7 +12,7 @@ import io.reactivex.Maybe
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
-import ru.alexeystarchikov.moneywallet.ViewModels.TagEditViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.TagEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
