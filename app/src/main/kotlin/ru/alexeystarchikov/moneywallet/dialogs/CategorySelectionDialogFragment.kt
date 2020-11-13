@@ -431,9 +431,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 }
             }
             mNameTextView.textSize = nameBold
-            mNameTextView.typeface = Typeface.DEFAULT_BOLD
+            mNameTextView.setTypeface(null, Typeface.BOLD)
             mTypeTextView.textSize = typeBold
-            mTypeTextView.typeface = Typeface.DEFAULT_BOLD
+            mTypeTextView.setTypeface(null, Typeface.BOLD)
         }
 
         override fun onClick(view: View) {

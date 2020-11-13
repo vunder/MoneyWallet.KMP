@@ -34,22 +34,22 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
             var tv = TextView(context)
             tv.setText(R.string.report_settings_dates)
             tv.textSize = 16f
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             headerRow.addView(tv, 0)
             tv = TextView(context)
             tv.setText(R.string.review_incomes)
             tv.textSize = 16f
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             headerRow.addView(tv, 1)
             tv = TextView(context)
             tv.setText(R.string.review_expenses)
             tv.textSize = 16f
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             headerRow.addView(tv, 2)
             tv = TextView(context)
             tv.setText(R.string.report_profit_and_loss_difference)
             tv.textSize = 16f
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             headerRow.addView(tv, 3)
             binding.table.addView(headerRow, 0)
             var row = 1
@@ -84,15 +84,15 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
             val currency = viewModel.reportCurrency()
             tv = TextView(context)
             tv.setText(R.string.total)
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             sumRow.addView(tv, 0)
             tv = TextView(context)
             tv.text = currency.amountToText(totalProfit)
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             sumRow.addView(tv, 1)
             tv = TextView(context)
             tv.text = currency.amountToText(totalLoss)
-            tv.typeface = Typeface.DEFAULT_BOLD
+            tv.setTypeface(null, Typeface.BOLD)
             sumRow.addView(tv, 2)
             tv = TextView(context)
             tv.text = currency.amountToText(totalDiff)
