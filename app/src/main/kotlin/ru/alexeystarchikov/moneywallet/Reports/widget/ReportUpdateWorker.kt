@@ -30,7 +30,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Wor
     override fun doWork(): Result {
         val inputData = inputData
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
-        val name = inputData.getString("name")
+        val name = inputData.getString("name")!!
         val className = inputData.getString("class")
         val config = inputData.getString("config")
         val mode = inputData.getInt("mode", -1)

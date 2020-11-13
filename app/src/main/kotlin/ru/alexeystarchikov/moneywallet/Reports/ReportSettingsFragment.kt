@@ -612,7 +612,7 @@ class ReportSettingsFragment : Fragment() {
         }
 
         override fun getItemViewType(position: Int): Int {
-            return mItems!![position]!!.int
+            return mItems!![position]!!.getInt()
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

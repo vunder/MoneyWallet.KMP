@@ -369,7 +369,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             val preferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             val config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, null)
             val className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, null)
-            val name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, null)
+            val name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, "")!!
             return if (className.isNullOrBlank()) null else try {
                 ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel::class.java), name, "", config)
             } catch (e: ClassNotFoundException) {

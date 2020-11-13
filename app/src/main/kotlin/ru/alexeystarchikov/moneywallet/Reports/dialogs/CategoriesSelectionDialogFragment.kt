@@ -371,7 +371,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             return Maybe.create { s: MaybeEmitter<Any?> ->
                 val dialog = CategoriesSelectionDialogFragment()
                 val args = Bundle()
-                args.putInt(ARG_TYPE, settings.int)
+                args.putInt(ARG_TYPE, settings.getInt())
                 if (maxCount != null && maxCount > 0) {
                     args.putInt(ARG_MAX_COUNT, maxCount)
                 }

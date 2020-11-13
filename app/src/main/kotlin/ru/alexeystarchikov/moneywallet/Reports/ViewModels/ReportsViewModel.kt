@@ -143,8 +143,8 @@ class ReportsViewModel @Inject internal constructor(application: Application) : 
                 try {
                     mCustomReports.add(ReportPresenter(
                             Class.forName(preferences.getString("Class$i", "")!!).asSubclass(CustomReportViewModel::class.java),
-                            preferences.getString("Name$i", null),
-                            preferences.getString("Description$i", null),
+                            preferences.getString("Name$i", "")!!,
+                            preferences.getString("Description$i", ""),
                             preferences.getString("ConfigName$i", null)
                     ))
                 } catch (e: ClassNotFoundException) {
