@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Dialogs.ViewModels;
+package ru.alexeystarchikov.moneywallet.Dialogs.viewModels;
 
 import org.junit.Assert;
 

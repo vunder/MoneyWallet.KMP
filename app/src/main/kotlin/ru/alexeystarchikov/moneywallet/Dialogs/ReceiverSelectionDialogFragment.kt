@@ -47,7 +47,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     @Inject
     lateinit var locationRepository: LocationRepository
 
-    private var receiverSelectionDialogListener: ReceiverSelectionDialogListener? = null
+    private var receiverSelectionDialogListener: ((Receiver) -> Unit)? = null
     private var adapter: ReceiverAdapter? = null
     private var adapterClosest: ClosestReceiverAdapter? = null
     private var locateReceiver = false
@@ -57,11 +57,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     private var _binding: DialogReceiverSelectionBinding? = null
     private val binding get() = _binding!!
 
-    interface ReceiverSelectionDialogListener {
-        fun onReceiverSelected(receiver: Receiver?)
-    }
-
-    fun setOnReceiverSelectionDialogListener(listener: ReceiverSelectionDialogListener?) {
+    fun setOnReceiverSelectionDialogListener(listener: ((Receiver) -> Unit)?) {
         receiverSelectionDialogListener = listener
     }
 
@@ -147,7 +143,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         addMenuItem.setOnMenuItemClickListener {
             ReceiverDialogFragment.edit(parentFragmentManager, 0)
                     .filter { it != null }
-                    .doOnSuccess { setSelectedReceiver(it) }
+                    .doOnSuccess { setSelectedReceiver(it!!) }
                     .subscribe()
             true
         }
@@ -180,11 +176,9 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                 })
     }
 
-    private fun setSelectedReceiver(receiver: Receiver?) {
-        if (receiverSelectionDialogListener != null) {
-            receiverSelectionDialogListener!!.onReceiverSelected(receiver)
+    private fun setSelectedReceiver(receiver: Receiver) {
+            receiverSelectionDialogListener?.invoke(receiver)
             dismiss()
-        }
     }
 
     private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_receiver, parent, false)), View.OnClickListener {
@@ -197,7 +191,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onClick(view: View) {
-            setSelectedReceiver(receiver)
+            setSelectedReceiver(receiver!!)
         }
 
         init {

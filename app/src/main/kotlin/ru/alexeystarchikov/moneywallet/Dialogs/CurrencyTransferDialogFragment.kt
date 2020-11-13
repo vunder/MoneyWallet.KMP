@@ -15,7 +15,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.catch
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dialogs.ViewModels.CurrencyConvertViewModel
+import ru.alexeystarchikov.moneywallet.Dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -140,12 +140,12 @@ class CurrencyTransferDialogFragment : DialogFragment() {
         RxTextView.textChanges(binding.destAmountSourceCurrency)
             .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
-            .doOnNext { value: String? -> mViewModel!!.updateRate(value) }
+            .doOnNext { mViewModel!!.updateRate(it) }
             .subscribe()
         RxTextView.textChanges(binding.destAmountDestCurrency)
             .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
             .distinctUntilChanged()
-            .doOnNext { value: String? -> mViewModel!!.updateAmount(value) }
+            .doOnNext { mViewModel!!.updateAmount(it) }
             .subscribe()
         binding.refreshButton.setOnClickListener { refreshRate() }
     }

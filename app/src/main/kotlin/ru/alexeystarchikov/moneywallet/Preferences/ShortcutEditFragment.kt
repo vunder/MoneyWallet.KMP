@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -181,7 +180,7 @@ class ShortcutEditFragment : Fragment() {
     private fun receiverClick() {
         if (activity == null) return
         val fragment = ReceiverSelectionDialogFragment.newInstance(viewModel!!.receiver, true)
-        fragment.setOnReceiverSelectionDialogListener { receiver: Receiver? -> viewModel!!.receiver = receiver }
+        fragment.setOnReceiverSelectionDialogListener { viewModel!!.receiver = it }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
 
