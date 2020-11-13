@@ -70,7 +70,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     private val mDateData = MutableLiveData<Date>()
     private val mIsConfirmedData = MutableLiveData<Boolean>()
     private val mHasChangedData = MutableLiveData<Boolean>()
-    private val mSplitsData = MutableLiveData<List<Split>?>()
+    private val mSplitsData = MutableLiveData<List<Split>>()
     private val mImagesData = MutableLiveData<List<TransactionImage>?>()
     private val tagsData = MutableLiveData<List<String>>()
     private val mSplitsSumData = MutableLiveData<String>()
@@ -455,7 +455,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         return mSplitsExceededData
     }
 
-    fun splits(): LiveData<List<Split>?> {
+    fun splits(): LiveData<List<Split>> {
         return mSplitsData
     }
 

@@ -1,0 +1,247 @@
+package ru.alexeystarchikov.moneywallet
+
+import android.os.Bundle
+import android.util.Log
+import android.view.*
+import android.view.ContextMenu.ContextMenuInfo
+import android.view.View.OnCreateContextMenuListener
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionSplitsBinding
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Split
+import java.util.*
+
+class TransactionSplitsFragment : TransactionFragmentBase() {
+    private var mSplitsAdapter: SplitsAdapter? = null
+    private var _binding: FragmentTransactionSplitsBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        setHasOptionsMenu(true)
+        _binding = FragmentTransactionSplitsBinding.inflate(inflater, container, false)
+
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        mSplitsAdapter = SplitsAdapter(viewModel.currency)
+        binding.recyclerView.adapter = mSplitsAdapter
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel.accountText().observe(viewLifecycleOwner, { mSplitsAdapter!!.setCurrency(viewModel.currency) })
+        viewModel.amountText().observe(viewLifecycleOwner, { binding.amountValue.text = it })
+        viewModel.splitsExtra().observe(viewLifecycleOwner, { binding.extraValue.text = it })
+        viewModel.splitsSum().observe(viewLifecycleOwner, { binding.sumValue.text = it })
+        viewModel.splitsHasExtra().observe(viewLifecycleOwner, {
+            val value = if (it) View.VISIBLE else View.GONE
+            binding.extraHeadersLayout.visibility = value
+            binding.extraValuesLayout.visibility = value
+        })
+        viewModel.splitsExceeded().observe(viewLifecycleOwner, { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) })
+        viewModel.splits().observe(viewLifecycleOwner, { mSplitsAdapter!!.splits = it })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        var fragment = childFragmentManager.findFragmentByTag("AddSplit")
+        if (fragment != null) {
+            (fragment as SplitEditDialogFragment).setDialogListener { viewModel.addSplit(it) }
+        } else {
+            fragment = childFragmentManager.findFragmentByTag("DuplicateSplit")
+            if (fragment != null) {
+                (fragment as SplitEditDialogFragment).setDialogListener { viewModel.addSplit(it) }
+            } else {
+                fragment = childFragmentManager.findFragmentByTag("EditSplit")
+                if (fragment != null) {
+//                    ((SplitEditDialogFragment) fragment).setDialogListener(s -> mViewModel.editSplit(split, s));
+                }
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.menu_transaction_splits, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menu_split_add) {
+            val fragment = newInstance(null, null,
+                    viewModel.newSplitAmount, null, viewModel.currency!!.id)
+            fragment.setDialogListener { viewModel.addSplit(it) }
+            fragment.show(childFragmentManager, "AddSplit")
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    private fun editSplit(split: Split) {
+        if (context == null) return
+        val fragment = newInstance(split, viewModel.currency!!.id)
+        fragment.setDialogListener { viewModel.editSplit(split, it) }
+        fragment.show(childFragmentManager, "EditSplit")
+    }
+
+    override fun onContextItemSelected(item: MenuItem): Boolean {
+        val position: Int
+        position = try {
+            mSplitsAdapter!!.position
+        } catch (e: Exception) {
+            Log.d(TAG, e.localizedMessage, e)
+            return super.onContextItemSelected(item)
+        }
+        val split = mSplitsAdapter!!.mSplits!![position]
+        when (item.itemId) {
+            R.id.split_item_menu_edit -> {
+                editSplit(split)
+                return true
+            }
+            R.id.split_item_menu_delete -> {
+                viewModel.deleteSplit(split)
+                return true
+            }
+            R.id.split_item_menu_duplicate -> {
+                val fragment = newInstance(
+                        split.categoryId, split.projectId, split.amount,
+                        split.memo, viewModel.currency!!.id
+                )
+                fragment.setDialogListener { viewModel.addSplit(it) }
+                fragment.show(childFragmentManager, "DuplicateSplit")
+                return true
+            }
+        }
+        return super.onContextItemSelected(item)
+    }
+
+    private inner class SplitsAdapter(currency: Currency?) : RecyclerView.Adapter<SplitViewHolder>() {
+        var mSplits: List<Split>? = ArrayList()
+        private var mCurrency: Currency?
+        private val mCategories: Dictionary<Int, String?> = Hashtable()
+        private val mProjects: Dictionary<Int, String> = Hashtable()
+        var position = 0
+
+        private fun processCategory(categoryId: Int) {
+            if (context == null) return
+            var category = mCategories[categoryId]
+            if (category == null) {
+                category = database.categoryDao[categoryId]!!.fullName
+                mCategories.put(categoryId, category)
+            }
+        }
+
+        private fun processProject(projectId: Int) {
+            if (context == null) return
+            var project = mProjects[projectId]
+            if (project == null) {
+                project = database.projectDao[projectId]!!.fullName
+                mProjects.put(projectId, project ?: "")
+            }
+        }
+
+        override fun getItemCount(): Int {
+            return mSplits!!.size
+        }
+
+        override fun onBindViewHolder(holder: SplitViewHolder, position: Int) {
+            val split = mSplits!![position]
+            if (split.categoryId != null) {
+                processCategory(split.categoryId!!)
+            }
+            if (split.projectId != null) {
+                processProject(split.projectId!!)
+            }
+            holder.bind(split, mCurrency, mCategories, mProjects)
+            holder.itemView.setOnLongClickListener {
+                this.position = holder.bindingAdapterPosition
+                false
+            }
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SplitViewHolder {
+            val layoutInflater = LayoutInflater.from(context)
+            return SplitViewHolder(layoutInflater, parent)
+        }
+
+        var splits: List<Split>?
+            get() = mSplits
+            set(list) {
+                mSplits = list
+                notifyDataSetChanged()
+            }
+
+        fun setCurrency(currency: Currency?) {
+            mCurrency = currency
+            notifyDataSetChanged()
+        }
+
+        init {
+            mCurrency = currency
+        }
+    }
+
+    private inner class SplitViewHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_split, parent, false)), View.OnClickListener, OnCreateContextMenuListener {
+        private val mCategoryView: TextView = itemView.findViewById(R.id.split_category)
+        private val mProjectView: TextView = itemView.findViewById(R.id.split_project)
+        private val mAmountView: TextView = itemView.findViewById(R.id.split_amount)
+        private val mMemoView: TextView = itemView.findViewById(R.id.split_memo)
+        private var mSplit: Split? = null
+
+        fun bind(split: Split?,
+                 currency: Currency?,
+                 categories: Dictionary<Int, String?>,
+                 projects: Dictionary<Int, String>) {
+            mSplit = split
+            if (mSplit!!.categoryId != null) {
+                mCategoryView.text = categories[mSplit!!.categoryId]
+            } else {
+                mCategoryView.text = getString(R.string.EmptyText)
+            }
+            if (mSplit!!.projectId != null) {
+                mProjectView.text = projects[mSplit!!.projectId]
+            } else {
+                mProjectView.text = getString(R.string.EmptyText)
+            }
+            mAmountView.text = currency!!.amountToText(mSplit!!.amount)
+            if (mSplit!!.memo != null && mSplit!!.memo!!.trim { it <= ' ' }.isNotEmpty()) {
+                mMemoView.text = mSplit!!.memo!!.trim { it <= ' ' }
+                mMemoView.visibility = View.VISIBLE
+            } else {
+                mMemoView.visibility = View.GONE
+            }
+        }
+
+        override fun onClick(view: View) {
+            if (mSplit == null) return
+            editSplit(mSplit!!)
+        }
+
+        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
+                                         contextMenuInfo: ContextMenuInfo) {
+            if (activity != null) {
+                val inflater = activity!!.menuInflater
+                inflater.inflate(R.menu.context_menu_split_item, contextMenu)
+            }
+        }
+
+        init {
+            itemView.setOnClickListener(this)
+            itemView.setOnCreateContextMenuListener(this)
+        }
+    }
+
+    companion object {
+        private val TAG = TransactionSplitsFragment::class.java.name
+        fun newInstance(): TransactionSplitsFragment {
+            return TransactionSplitsFragment()
+        }
+    }
+}

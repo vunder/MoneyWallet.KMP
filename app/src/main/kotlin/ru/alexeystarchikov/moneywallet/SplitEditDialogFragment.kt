@@ -34,13 +34,9 @@ class SplitEditDialogFragment : DialogFragment() {
     private var mSplit: Split? = null
     private var mCurrency: Currency? = null
     private val mDisposable = CompositeDisposable()
-    private var mDialogListener: SplitEditDialogListener? = null
+    private var mDialogListener: ((Split) -> Unit)? = null
 
-    interface SplitEditDialogListener {
-        fun onSplitEdit(split: Split?)
-    }
-
-    fun setDialogListener(listener: SplitEditDialogListener?) {
+    fun setDialogListener(listener: ((Split) -> Unit)?) {
         mDialogListener = listener
     }
 
@@ -52,20 +48,20 @@ class SplitEditDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogSplitEditBinding.inflate(LayoutInflater.from(context))
         val isNewSplit = arguments?.containsKey(ARG_NEW_SPLIT) == true &&
-            arguments?.getBoolean(ARG_NEW_SPLIT) == true
+                arguments?.getBoolean(ARG_NEW_SPLIT) == true
         setupDialog(savedInstanceState ?: arguments ?: Bundle(), savedInstanceState == null)
         return AlertDialog.Builder(context)
-            .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
-            .setCancelable(true)
-            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                if (mDialogListener != null && mHasChanged) {
-                    mDialogListener!!.onSplitEdit(mSplit)
+                .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
+                .setCancelable(true)
+                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                    if (mHasChanged) {
+                        mDialogListener?.invoke(mSplit!!)
+                    }
+                    dialogInterface.dismiss()
                 }
-                dialogInterface.dismiss()
-            }
-            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-            .setView(binding.root)
-            .create()
+                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
+                .setView(binding.root)
+                .create()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -133,7 +129,7 @@ class SplitEditDialogFragment : DialogFragment() {
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
                     if (context != null && PreferenceManager.getDefaultSharedPreferences(context)
-                            .getBoolean("auto_correct_amount", true)) {
+                                    .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome) {
                             mSplit!!.amount = mSplit!!.amount.abs()
                         } else {
