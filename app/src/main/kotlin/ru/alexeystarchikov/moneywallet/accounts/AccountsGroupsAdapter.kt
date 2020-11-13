@@ -14,12 +14,15 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountsGroupHeaderBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -123,7 +126,7 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             mItem = item
             binding.accountsGroupTitle.text = mItem!!.Group.name
             binding.accountsGroupAmount.text = currency?.amountToText(mItem!!.amount)
-                ?: mItem!!.amount.toString()
+                    ?: mItem!!.amount.toString()
         }
 
         init {
@@ -133,20 +136,20 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             }
             itemView.findViewById<View>(R.id.accounts_group_delete).setOnClickListener { v: View ->
                 AlertDialog.Builder(v.context)
-                    .setTitle(R.string.account_group_delete_title)
-                    .setMessage(v.context.getString(R.string.account_group_delete_message, mItem!!.Group.name))
-                    .setCancelable(true)
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.account_group_delete_button_yes) { _: DialogInterface?, _: Int ->
-                        mDatabase.accountDao.remove(mItem!!.Group)
-                        val position = bindingAdapterPosition
-                        var endPosition = position + 1
-                        while (endPosition < mItems.size && !mItems[endPosition].isHeader) {
-                            ++endPosition
+                        .setTitle(R.string.account_group_delete_title)
+                        .setMessage(v.context.getString(R.string.account_group_delete_message, mItem!!.Group.name))
+                        .setCancelable(true)
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.account_group_delete_button_yes) { _: DialogInterface?, _: Int ->
+                            mDatabase.accountDao.remove(mItem!!.Group)
+                            val position = bindingAdapterPosition
+                            var endPosition = position + 1
+                            while (endPosition < mItems.size && !mItems[endPosition].isHeader) {
+                                ++endPosition
+                            }
+                            notifyItemRangeRemoved(position, endPosition - position)
                         }
-                        notifyItemRangeRemoved(position, endPosition - position)
-                    }
-                    .show()
+                        .show()
             }
         }
     }
@@ -160,19 +163,19 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             if (mAccount!!.hasImage() && mAccount!!.image != null) {
 //                val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
 //                        mAccount!!.image!!.size)
-                val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
-                binding.accountImage.setImageBitmap(bmp)
-            } else {
-                when (mAccount!!.type) {
-                    AccountType.BankAccount -> binding.accountImage.setImageResource(R.drawable.account_type_bankaccount)
-                    AccountType.Cash -> binding.accountImage.setImageResource(R.drawable.account_type_cash)
-                    AccountType.Credit -> binding.accountImage.setImageResource(R.drawable.account_type_bankloan)
-                    AccountType.CreditCard,
-                    AccountType.DebitCard -> binding.accountImage.setImageResource(R.drawable.account_type_card)
-                    AccountType.Investments -> binding.accountImage.setImageResource(R.drawable.account_type_investments)
-                    AccountType.Loan -> binding.accountImage.setImageResource(R.drawable.account_type_loan)
-                    AccountType.Other -> binding.accountImage.setImageResource(R.drawable.account_type_other)
+                try {
+                    val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
+                    binding.accountImage.setImageBitmap(bmp)
+                } catch (e: Exception) {
+                    val properties = hashMapOf(
+                            "Source" to "AccountsGroupsAdapter AccountHolder account image",
+                            "Image size" to mAccount?.image?.size?.toString()
+                    )
+                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+                    binding.accountImage.setImageResource(mAccount!!.type.getImageResource())
                 }
+            } else {
+                binding.accountImage.setImageResource(mAccount!!.type.getImageResource())
             }
             binding.accountClosed.visibility = if (mAccount!!.isOpen) View.GONE else View.VISIBLE
             binding.accountName.text = mAccount!!.name
