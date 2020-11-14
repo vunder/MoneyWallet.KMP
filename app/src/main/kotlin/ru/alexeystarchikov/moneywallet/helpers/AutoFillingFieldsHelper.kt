@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.text.TextUtils
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import java.util.*
 
 class AutoFillingFieldsHelper {
@@ -33,7 +32,7 @@ class AutoFillingFieldsHelper {
             return TextUtils.join(",", checked)
         }
         private set(value) {
-            val checked: Set<String> = if (isEmpty(value)) HashSet() else HashSet(Arrays.asList(*value.split(",".toRegex()).toTypedArray()))
+            val checked: Set<String> = if (value.isBlank()) HashSet() else HashSet(listOf(*value.split(",".toRegex()).toTypedArray()))
             allFields = checked.isEmpty() || checked.contains(ALL_FIELDS)
             account = checked.isEmpty() || checked.contains(ACCOUNT_FIELD)
             amount = checked.isEmpty() || checked.contains(AMOUNT_FIELD)

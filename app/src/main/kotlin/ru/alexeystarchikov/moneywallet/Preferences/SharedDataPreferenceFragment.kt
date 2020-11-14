@@ -11,7 +11,6 @@ import androidx.preference.SwitchPreference
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import javax.inject.Inject
@@ -157,8 +156,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         val syncCategoryPreference = findPreference<Preference>("sync_category")
         if (syncCategoryPreference != null) syncCategoryPreference.isEnabled = initialized
         syncEnabledPreference.isEnabled = initialized &&
-                !isEmpty(sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")) &&
-                !isEmpty(sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, ""))
+                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "").isNullOrBlank() &&
+                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "").isNullOrBlank()
         if (!initialized) {
             buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider)
             if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
@@ -167,7 +166,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
             buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_not_signed_in)
         } else {
             buttonCloudProvider.title = getString(R.string.prefs_shared_data_cloud_provider) + " (OneDrive)"
-            if (isEmpty(sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, ""))) {
+            if (sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "").isNullOrBlank()) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_no_subscribers)
             } else if (!syncEnabledPreference.isChecked) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_sync_disabled)

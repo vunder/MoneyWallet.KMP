@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accountsWidget
 
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper.changeTheme
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAccountsBalanceWidget
@@ -242,8 +241,8 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         fun loadAccounts(context: Context, appWidgetId: Int): IntArray {
             val prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             val value = prefs.getString(PREF_PREFIX_KEY + appWidgetId, "")
-            if (!isEmpty(value)) {
-                val values = value!!.split(",".toRegex()).toTypedArray()
+            if (!value.isNullOrBlank()) {
+                val values = value.split(",".toRegex()).toTypedArray()
                 val ids = IntArray(values.size)
                 for (i in values.indices) {
                     ids[i] = values[i].toInt()

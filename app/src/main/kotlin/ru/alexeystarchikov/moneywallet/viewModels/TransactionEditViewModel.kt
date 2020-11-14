@@ -17,7 +17,6 @@ import io.reactivex.rxjava3.core.Single
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
@@ -1377,7 +1376,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
 
     private fun getNextNumber(accountId: Int): String? {
         val numberText = mDatabase.transactionDao.getLatestNumber(accountId)
-        if (numberText != null && !isEmpty(numberText)) {
+        if (numberText != null && !numberText.isNullOrBlank()) {
             try {
                 val number = numberText.toInt() + 1
                 return number.toString()
@@ -1406,7 +1405,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                 if (mAmount!!.compareTo(BigDecimal.ZERO) == 0 && (helper.allFields() || helper.amount())) {
                     amount = transaction.amount
                 }
-                val interrupt = mCategory != null || mOtherAccount != null || mProject != null || !isEmpty(mContact) || !isEmpty(mMemo)
+                val interrupt = mCategory != null || mOtherAccount != null || mProject != null || !mContact.isNullOrBlank() || !mMemo.isNullOrBlank()
                 if (!interrupt) {
                     if (!hasSplits()) {
                         //Category
@@ -1446,11 +1445,11 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                         }
                     }
                     //Memo
-                    if (transaction.memo != null && !isEmpty(transaction.memo) && (helper.allFields() || helper.memo())) {
+                    if (transaction.memo != null && !transaction.memo.isNullOrBlank() && (helper.allFields() || helper.memo())) {
                         setMemo(transaction.memo)
                     }
                     //Contact
-                    if (transaction.contact != null && !isEmpty(transaction.contact) && (helper.allFields() || helper.contact())) {
+                    if (transaction.contact != null && !transaction.contact.isNullOrBlank() && (helper.allFields() || helper.contact())) {
                         setContact(transaction.contact)
                     }
                     //Images

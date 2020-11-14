@@ -17,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInte
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity.Companion.loadBackgroundColor
-import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.io.File
@@ -34,11 +33,11 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Wor
         val className = inputData.getString("class")
         val config = inputData.getString("config")
         val mode = inputData.getInt("mode", -1)
-        if (isEmpty(className) || mode < 0) return Result.failure()
+        if (className.isNullOrBlank() || mode < 0) return Result.failure()
         val chartItems: List<ChartItem>?
         val clazz: Class<out CustomReportViewModel>
         clazz = try {
-            Class.forName(className!!).asSubclass(CustomReportViewModel::class.java)
+            Class.forName(className).asSubclass(CustomReportViewModel::class.java)
         } catch (e: ClassNotFoundException) {
             return Result.failure()
         }
