@@ -184,7 +184,7 @@ class TransactionsWatcherService(private val mApp: App) {
             }
         }
         if (!hasSplits) {
-            balance = if (negative) balance!!.subtract(transaction.Amount!!.multiply(rate)) else balance!!.add(transaction.Amount!!.multiply(rate))
+            balance = if (negative) balance.subtract(transaction.Amount!!.multiply(rate)) else balance.add(transaction.Amount!!.multiply(rate))
         } else {
             for (split in transaction.Splits!!) {
                 if (split.Category == null || !categories.contains(split.Category!!)) {

@@ -525,7 +525,7 @@ class BudgetFragment : Fragment() {
             }
         }
         if (needsUpdate) {
-            mBudget!!.balance = BudgetBalanceHelper.getBudgetBalance(mBudget, mDatabase)
+            mBudget!!.balance = BudgetBalanceHelper.getBudgetBalance(mBudget!!, mDatabase)
             mBudget!!.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
             mDatabase.budgetDao.update(mBudget!!)
         }
