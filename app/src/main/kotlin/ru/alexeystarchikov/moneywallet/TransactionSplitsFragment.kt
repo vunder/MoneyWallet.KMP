@@ -224,12 +224,8 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
             editSplit(mSplit!!)
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
-                                         contextMenuInfo: ContextMenuInfo) {
-            if (activity != null) {
-                val inflater = activity!!.menuInflater
-                inflater.inflate(R.menu.context_menu_split_item, contextMenu)
-            }
+        override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
+            activity?.menuInflater?.inflate(R.menu.context_menu_split_item, menu)
         }
 
         init {

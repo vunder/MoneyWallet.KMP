@@ -214,9 +214,8 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             itemView.context.startActivity(intent)
         }
 
-        override fun onCreateContextMenu(contextMenu: ContextMenu, view: View,
-                                         contextMenuInfo: ContextMenuInfo) {
-            (itemView.context as? Activity)?.menuInflater?.inflate(R.menu.context_menu_account_item, contextMenu)
+        override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
+            (itemView.context as? Activity)?.menuInflater?.inflate(R.menu.context_menu_account_item, menu)
         }
 
         init {
