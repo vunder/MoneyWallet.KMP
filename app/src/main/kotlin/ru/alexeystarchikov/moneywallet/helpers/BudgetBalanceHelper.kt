@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.text.TextUtils
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.models.Budget
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter.toString
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
@@ -25,35 +24,23 @@ object BudgetBalanceHelper {
         //Summing transactions
         var queryBuilder = StringBuilder("SELECT TOTAL(`Transaction`.Amount * ($currencyRateStatement)) FROM `Transaction` JOIN Account ON (`Transaction`.AccountAccountID=Account.AccountID)")
         queryBuilder.append(" WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)")
-        var ids: Array<String?>
         if (budgetAccounts.isNotEmpty()) {
             queryBuilder
                     .append(" AND (`Transaction`.AccountAccountID IN (")
                     .append(budgetAccounts.joinToString(",") { it.id.toString() })
                     .append("))")
         }
-        ids = arrayOfNulls(budgetCategories.size)
-        for (i in budgetCategories.indices) {
-            ids[i] = Integer.toString(budgetCategories[i].id)
-        }
         queryBuilder
                 .append(" AND (`Transaction`.CategoryCategoryID IN (")
-                .append(TextUtils.join(",", ids))
+                .append(budgetCategories.joinToString(",") { it.id.toString() })
                 .append("))")
-        if (!budgetProjects.isEmpty()) {
+        if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
             val hasNull = budgetProjects.contains(null)
-            if (!hasNull || budgetProjects.size > 1) {
-                ids = arrayOfNulls(if (hasNull) budgetProjects.size - 1 else budgetProjects.size)
-                var index = 0
-                for (project in budgetProjects) {
-                    if (project != null) {
-                        ids[index++] = Integer.toString(project.id)
-                    }
-                }
+            if (budgetProjects.filterNotNull().isNotEmpty()) {
                 queryBuilder
                         .append("(`Transaction`.ProjectProjectID IN (")
-                        .append(TextUtils.join(",", ids))
+                        .append(budgetProjects.filterNotNull().joinToString(",") { it.id.toString() })
                         .append("))")
             }
             if (hasNull) {
@@ -62,20 +49,13 @@ object BudgetBalanceHelper {
             }
             queryBuilder.append(")")
         }
-        if (!budgetReceivers.isEmpty()) {
+        if (budgetReceivers.isNotEmpty()) {
             queryBuilder.append(" AND (")
             val hasNull = budgetReceivers.contains(null)
-            if (!hasNull || budgetReceivers.size > 1) {
-                ids = arrayOfNulls(if (hasNull) budgetReceivers.size - 1 else budgetReceivers.size)
-                var index = 0
-                for (receiver in budgetReceivers) {
-                    if (receiver != null) {
-                        ids[index++] = Integer.toString(receiver.id)
-                    }
-                }
+            if (budgetReceivers.filterNotNull().isNotEmpty()) {
                 queryBuilder
                         .append("(`Transaction`.ReceiverReceiverID IN (")
-                        .append(TextUtils.join(",", ids))
+                        .append(budgetReceivers.filterNotNull().joinToString(",") { it.id.toString() })
                         .append("))")
             }
             if (hasNull) {
@@ -84,47 +64,32 @@ object BudgetBalanceHelper {
             }
             queryBuilder.append(")")
         }
-        var cursor = db.query(queryBuilder.toString(), arrayOf(toString(startDate), toString(endDate)))
         var sum = 0.0
-        if (cursor.moveToNext()) {
-            sum = cursor.getDouble(0)
-        }
-        cursor.close()
-        //Summing splits
-        queryBuilder = StringBuilder(String.format("SELECT total(Split.Amount * (%s)) FROM Split JOIN `Transaction` ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID JOIN Account ON (`Transaction`.AccountAccountID=Account.AccountID)", currencyRateStatement))
-        queryBuilder.append(" WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)")
-        if (!budgetAccounts.isEmpty()) {
-            ids = arrayOfNulls(budgetAccounts.size)
-            for (i in budgetAccounts.indices) {
-                ids[i] = Integer.toString(budgetAccounts[i].id)
+        db.query(queryBuilder.toString(), arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))).use { cursor ->
+            if (cursor.moveToNext()) {
+                sum = cursor.getDouble(0)
             }
+        }
+        //Summing splits
+        queryBuilder = StringBuilder("SELECT total(Split.Amount * ($currencyRateStatement)) FROM Split JOIN `Transaction` ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID JOIN Account ON (`Transaction`.AccountAccountID=Account.AccountID)")
+        queryBuilder.append(" WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)")
+        if (budgetAccounts.isNotEmpty()) {
             queryBuilder
                     .append(" AND (`Transaction`.AccountAccountID IN (")
-                    .append(TextUtils.join(",", ids))
+                    .append(budgetAccounts.joinToString(",") { it.id.toString() })
                     .append("))")
-        }
-        ids = arrayOfNulls(budgetCategories.size)
-        for (i in budgetCategories.indices) {
-            ids[i] = Integer.toString(budgetCategories[i].id)
         }
         queryBuilder
                 .append(" AND (Split.CategoryCategoryID IN (")
-                .append(TextUtils.join(",", ids))
+                .append(budgetCategories.joinToString(",") { it.id.toString() })
                 .append("))")
-        if (!budgetProjects.isEmpty()) {
+        if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
             val hasNull = budgetProjects.contains(null)
-            if (!hasNull || budgetProjects.size > 1) {
-                ids = arrayOfNulls(if (hasNull) budgetProjects.size - 1 else budgetProjects.size)
-                var index = 0
-                for (project in budgetProjects) {
-                    if (project != null) {
-                        ids[index++] = Integer.toString(project.id)
-                    }
-                }
+            if (budgetProjects.filterNotNull().isNotEmpty()) {
                 queryBuilder
                         .append("(Split.ProjectProjectID IN (")
-                        .append(TextUtils.join(",", ids))
+                        .append(budgetProjects.filterNotNull().joinToString(",") { it.id.toString() })
                         .append("))")
             }
             if (hasNull) {
@@ -133,11 +98,11 @@ object BudgetBalanceHelper {
             }
             queryBuilder.append(")")
         }
-        cursor = db.query(queryBuilder.toString(), arrayOf(toString(startDate), toString(endDate)))
-        if (cursor.moveToNext()) {
-            sum += cursor.getDouble(0)
+        db.query(queryBuilder.toString(), arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))).use { cursor ->
+            if (cursor.moveToNext()) {
+                sum += cursor.getDouble(0)
+            }
         }
-        cursor.close()
         return BigDecimal.valueOf(sum)
     }
 }
