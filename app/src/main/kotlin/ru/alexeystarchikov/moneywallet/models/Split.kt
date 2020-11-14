@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.android.parcel.Parcelize
-import ru.alexeystarchikov.moneywallet.StringUtils
 import java.math.BigDecimal
 
 @Parcelize
@@ -42,7 +41,7 @@ data class Split(
         return amount.compareTo(otherSplit?.amount) == 0 &&
                 categoryId == otherSplit?.categoryId &&
                 projectId == otherSplit?.projectId &&
-                !StringUtils.textChanged(memo, otherSplit?.memo)
+                memo == otherSplit?.memo
     }
 
     override fun hashCode(): Int = super.hashCode()

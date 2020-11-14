@@ -4,7 +4,6 @@ import android.os.Parcelable
 import androidx.room.*
 import kotlinx.android.parcel.Parcelize
 import ru.alexeystarchikov.moneywallet.BigDecimalUtils
-import ru.alexeystarchikov.moneywallet.StringUtils
 import java.math.BigDecimal
 
 @Parcelize
@@ -56,8 +55,8 @@ data class Account(
         if (super.equals(other)) return true
         val otherAccount = other as Account?
         return id == otherAccount?.id &&
-                !StringUtils.textChanged(name, otherAccount.name) &&
-                !StringUtils.textChanged(description, otherAccount.description) &&
+                name == otherAccount.name &&
+                description == otherAccount.description &&
                 !BigDecimalUtils.valueChanged(balance, otherAccount.balance)
     }
 

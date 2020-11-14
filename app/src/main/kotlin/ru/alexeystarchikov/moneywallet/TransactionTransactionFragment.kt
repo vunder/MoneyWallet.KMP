@@ -191,20 +191,20 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         }
         viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.memoField.memo.text?.toString()
-            if (StringUtils.textChanged(text, oldText)) {
+            if (text != oldText) {
                 binding.memoField.memo.setText(text)
             }
         })
         viewModel.number().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.numberField.number.text?.toString()
-            if (StringUtils.textChanged(text, oldText)) {
+            if (text != oldText) {
                 binding.numberField.number.setText(text)
             }
         })
         viewModel.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.confirmation.isChecked = checked!! })
         viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.contactField.contact.text?.toString()
-            if (StringUtils.textChanged(text, oldText)) {
+            if (text != oldText) {
                 binding.contactField.contact.setText(text)
             }
         })

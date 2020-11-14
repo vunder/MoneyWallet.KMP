@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -93,7 +92,7 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
     }
 
     fun raiseName(value: String?) {
-        mChanged = mChanged || textChanged(mNameData.value, value)
+        mChanged = mChanged || mNameData.value != value
         mNameData.postValue(value ?: "")
     }
 

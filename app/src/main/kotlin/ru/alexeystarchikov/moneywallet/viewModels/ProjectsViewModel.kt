@@ -5,7 +5,6 @@ import androidx.lifecycle.Transformations
 import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.util.*
 import javax.inject.Inject
@@ -48,7 +47,7 @@ class ProjectsViewModel @Inject internal constructor(private val mDatabase: Mone
     fun update(project: Project) {
         val sourceProject = mDatabase.projectDao[project.id]
         mDatabase.projectDao.update(project)
-        if (textChanged(sourceProject!!.name, project.name)) {
+        if (sourceProject!!.name != project.name) {
             val parentProject = if (project.parentId != null) mDatabase.projectDao[project.parentId] else null
             updateFullNameOnDelete(project, parentProject)
         }

@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.StringUtils.isEmpty
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
@@ -567,7 +566,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setNumber(numberText: String?) {
-        if (textChanged(mNumber, numberText)) {
+        if (mNumber != numberText) {
             mNumber = numberText
             raiseNumber()
             raiseChanged()
@@ -608,7 +607,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setContact(contact: String?) {
-        if (textChanged(mContact, contact)) {
+        if (mContact != contact) {
             mContact = contact
             raiseContact()
             raiseChanged()
@@ -627,7 +626,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setMemo(memo: String?) {
-        if (textChanged(mMemo, removeLineBreaks(memo))) {
+        if (mMemo != removeLineBreaks(memo)) {
             mMemo = removeLineBreaks(memo)
             raiseMemo()
             raiseChanged()
@@ -741,9 +740,10 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             //Deleting added split
             for (i in mSplitsToAdd.indices) {
                 val (_, _, projectId, categoryId, memo) = mSplitsToAdd[i]
-                if (!valueChanged(categoryId, split.categoryId) &&
-                        !valueChanged(projectId, split.projectId) && mSplitsToAdd[i].amount.compareTo(split.amount) == 0 &&
-                        !textChanged(memo, split.memo)) {
+                if (categoryId == split.categoryId &&
+                        projectId == split.projectId &&
+                        mSplitsToAdd[i].amount.compareTo(split.amount) == 0 &&
+                        memo == split.memo) {
                     mSplitsToAdd.removeAt(i)
                     break
                 }

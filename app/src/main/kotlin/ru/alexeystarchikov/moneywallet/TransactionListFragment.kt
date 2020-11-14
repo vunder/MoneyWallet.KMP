@@ -31,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
@@ -300,9 +299,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     private var mLastFilterState: String? = null
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
-        if (!textChanged(mLastFilterState, filterState)) {
+        if (mLastFilterState == filterState)
             return
-        }
         mLastFilterState = filterState
         //Getting list of transactions and initializing RecyclerView
         adapter?.mTransactionsList?.removeObservers(viewLifecycleOwner)

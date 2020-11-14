@@ -9,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
@@ -141,7 +140,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
     }
 
     fun setName(value: String) {
-        if (textChanged(name, value)) {
+        if (name != value) {
             name = value
             nameData.postValue(value)
         }
@@ -180,7 +179,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
     }
 
     fun setDescription(value: String?) {
-        if (textChanged(description, value)) {
+        if (description != value) {
             description = value
             descriptionData.postValue(value)
         }
@@ -192,7 +191,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
 
     fun <T> setAdditionalValue(name: String?, value: T) {
         val info = AccountHelper.setValue(additionalInfo, name, value)
-        if (textChanged(info, additionalInfo)) {
+        if (info != additionalInfo) {
             additionalInfo = info
             additionalInfoData.postValue(info)
         }

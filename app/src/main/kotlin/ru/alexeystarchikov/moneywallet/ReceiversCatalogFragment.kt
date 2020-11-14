@@ -16,7 +16,6 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverDialogFragment
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsReceiversBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -90,12 +89,12 @@ class ReceiversCatalogFragment : Fragment() {
                         R.id.receiver_item_menu_delete -> {
                             if (context != null) {
                                 AlertDialog.Builder(requireContext())
-                                    .setTitle(R.string.receiver_delete_title)
-                                    .setMessage(getString(R.string.receiver_delete_message, receiverItem.receiver.name))
-                                    .setNegativeButton(R.string.dialog_no, null)
-                                    .setPositiveButton(R.string.receiver_delete_button_yes) { _: DialogInterface?, _: Int -> viewModel!!.delete(receiverItem.receiver) }
-                                    .setCancelable(true)
-                                    .show()
+                                        .setTitle(R.string.receiver_delete_title)
+                                        .setMessage(getString(R.string.receiver_delete_message, receiverItem.receiver.name))
+                                        .setNegativeButton(R.string.dialog_no, null)
+                                        .setPositiveButton(R.string.receiver_delete_button_yes) { _: DialogInterface?, _: Int -> viewModel!!.delete(receiverItem.receiver) }
+                                        .setCancelable(true)
+                                        .show()
                             }
                             return true
                         }
@@ -201,7 +200,7 @@ class ReceiversCatalogFragment : Fragment() {
             var title: String? = null
             for (receiver in receivers) {
                 val tmpTitle = getTitle(receiver.name)
-                if (textChanged(title, tmpTitle)) {
+                if (title != tmpTitle) {
                     title = tmpTitle
                     newItems.add(ReceiverHeaderItem(title))
                 }
@@ -239,7 +238,7 @@ class ReceiversCatalogFragment : Fragment() {
             override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
                 val oldItem = oldItems!![oldItemPosition]
                 val newItem = newItems!![newItemPosition]
-                return oldItem.isHeader == newItem.isHeader && !textChanged(oldItem.title, newItem.title)
+                return oldItem.isHeader == newItem.isHeader && oldItem.title == newItem.title
             }
         }
     }

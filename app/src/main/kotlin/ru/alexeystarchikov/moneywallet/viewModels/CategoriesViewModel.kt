@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.models.Category
 import java.util.*
 import javax.inject.Inject
@@ -49,7 +48,7 @@ class CategoriesViewModel @Inject internal constructor(private val mDatabase: Mo
     fun update(category: Category) {
         val sourceCategory = mDatabase.categoryDao[category.id]
         mDatabase.categoryDao.update(category)
-        if (textChanged(sourceCategory!!.name, category.name)) {
+        if (sourceCategory!!.name != category.name) {
             val parentCategory = if (category.parentId != null) mDatabase.categoryDao[category.parentId] else null
             updateFullNameOnDelete(category, parentCategory)
         }

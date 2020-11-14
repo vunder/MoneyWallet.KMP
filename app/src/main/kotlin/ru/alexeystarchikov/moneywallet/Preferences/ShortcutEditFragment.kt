@@ -26,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
 import ru.alexeystarchikov.moneywallet.Settings
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutEditBinding
@@ -134,14 +133,14 @@ class ShortcutEditFragment : Fragment() {
         viewModel!!.projectText().observe(viewLifecycleOwner, { text: String? -> binding.projectField.project.text = text })
         viewModel!!.memo().observe(viewLifecycleOwner, { text: String? ->
             val oldText = if (binding.memoField.memo.text != null) binding.memoField.memo.text.toString() else null
-            if (textChanged(text, oldText)) {
+            if (text != oldText) {
                 binding.memoField.memo.setText(text)
             }
         })
         viewModel!!.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.confirmation.isChecked = checked!! })
         viewModel!!.contact().observe(viewLifecycleOwner, { text: String? ->
             val oldText = if (binding.contactField.contact.text != null) binding.contactField.contact.text.toString() else null
-            if (textChanged(text, oldText)) {
+            if (text!= oldText) {
                 binding.contactField.contact.setText(text)
             }
         })

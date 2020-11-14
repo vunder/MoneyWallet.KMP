@@ -12,13 +12,12 @@ import android.view.View
 import android.widget.RemoteViews
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 import java.io.File
 
 class ReportWidget : AppWidgetProvider() {
     override fun onReceive(context: Context?, intent: Intent?) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
-        if (!textChanged(intent!!.action, AppWidgetManager.ACTION_APPWIDGET_UPDATE)) {
+        if (intent!!.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
             val appWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context!!, this.javaClass))
             for (appWidgetId in appWidgetIds) {
                 updateAppWidget(context, appWidgetManager, appWidgetId)

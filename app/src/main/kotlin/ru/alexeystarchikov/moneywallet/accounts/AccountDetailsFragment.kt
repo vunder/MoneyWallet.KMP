@@ -249,9 +249,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
-        if (!StringUtils.textChanged(mLastFilterState, filterState)) {
+        if (mLastFilterState == filterState)
             return
-        }
         mLastFilterState = filterState
 
         //Getting list of transactions and initializing RecyclerView

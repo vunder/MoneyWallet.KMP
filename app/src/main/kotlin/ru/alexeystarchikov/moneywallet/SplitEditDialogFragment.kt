@@ -188,7 +188,7 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         binding.splitEditMemo.setText(mSplit!!.memo)
         mDisposable.add(RxTextView.textChanges(binding.splitEditMemo).distinctUntilChanged().subscribe { text: String? ->
-            if (StringUtils.textChanged(binding.splitEditMemo.text, text)) {
+            if (binding.splitEditMemo.text?.toString() != text) {
                 mSplit!!.memo = text
                 mHasChanged = true
             }

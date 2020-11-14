@@ -10,12 +10,11 @@ import android.net.Uri
 import android.widget.RemoteViews
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.StringUtils.textChanged
 
 class AccountsBalanceWidget : AppWidgetProvider() {
     override fun onReceive(context: Context?, intent: Intent?) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
-        if (!textChanged(intent!!.action, AppWidgetManager.ACTION_APPWIDGET_UPDATE)) {
+        if (intent!!.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
             val appWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context!!, this.javaClass))
             appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.accounts_list)
             for (appWidgetId in appWidgetIds) {
