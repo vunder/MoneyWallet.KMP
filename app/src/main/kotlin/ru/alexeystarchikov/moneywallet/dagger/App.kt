@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
@@ -53,6 +54,7 @@ class App : Application(), ActivityLifecycleCallbacks {
                 .appModule(AppModule(this))
                 .databaseModule(DatabaseModule())
                 .internalInfrastructureModule(InternalInfrastructureModule())
+                .mobileServicesModule(MobileServicesModule())
                 .build()
         registerActivityLifecycleCallbacks(this)
         RxJavaPlugins.setErrorHandler { exception: Throwable? -> logError(exception, "setErrorHandler") }
