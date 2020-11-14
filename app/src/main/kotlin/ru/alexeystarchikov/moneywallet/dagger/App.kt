@@ -32,7 +32,8 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import java.lang.ref.WeakReference
 
 class App : Application(), ActivityLifecycleCallbacks {
-    lateinit var appComponent: AppComponent
+    private var _appComponent: AppComponent? = null
+    val appComponent get() = _appComponent!!
 
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -48,27 +49,30 @@ class App : Application(), ActivityLifecycleCallbacks {
         AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics::class.java, Crashes::class.java)
         // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this)
-        appComponent = DaggerAppComponent.builder()
-            .appModule(AppModule(this))
-            .databaseModule(DatabaseModule())
-            .internalInfrastructureModule(InternalInfrastructureModule())
-            .build()
+        _appComponent = DaggerAppComponent.builder()
+                .appModule(AppModule(this))
+                .databaseModule(DatabaseModule())
+                .internalInfrastructureModule(InternalInfrastructureModule())
+                .build()
         registerActivityLifecycleCallbacks(this)
         RxJavaPlugins.setErrorHandler { exception: Throwable? -> logError(exception, "setErrorHandler") }
     }
 
     override fun onTerminate() {
-        sharedDataService?.destroy()
-        mTransactionsWatcherService?.destroy()
-        unregisterActivityLifecycleCallbacks(this)
         super.onTerminate()
+        _appComponent = null
+        sharedDataService?.destroy()
+        sharedDataService = null
+        mTransactionsWatcherService?.destroy()
+        mTransactionsWatcherService = null
+        unregisterActivityLifecycleCallbacks(this)
     }
 
     val activity: Activity?
         get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        restart =mActivity?.get() == null
+        restart = mActivity?.get() == null
         mActivity = WeakReference(activity)
     }
 
@@ -80,9 +84,9 @@ class App : Application(), ActivityLifecycleCallbacks {
                 val pin = decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
                 if (pin.isBlank()) {
                     preferences.edit()
-                        .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
-                        .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                        .apply()
+                            .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                            .apply()
                 } else if (activity is FragmentActivity) {
                     val fragmentManager = activity.supportFragmentManager
                     val fragments = fragmentManager.fragments
@@ -96,7 +100,7 @@ class App : Application(), ActivityLifecycleCallbacks {
                     appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation).apply()
                     if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true) && !orientationChanged) {
                         askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
-                            .subscribe()
+                                .subscribe()
                     }
                 }
             }
@@ -158,20 +162,20 @@ class App : Application(), ActivityLifecycleCallbacks {
                 if (activity == null) return true
                 val builder = AlertDialog.Builder(activity!!)
                 builder
-                    .setTitle(R.string.crash_confirmation_dialog_title)
-                    .setMessage(R.string.crash_confirmation_dialog_message)
-                    .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.SEND)
-                    }
-                    .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
-                    }
-                    .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", true).apply()
-                        Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                    }
+                        .setTitle(R.string.crash_confirmation_dialog_title)
+                        .setMessage(R.string.crash_confirmation_dialog_message)
+                        .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
+                            PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
+                            Crashes.notifyUserConfirmation(Crashes.SEND)
+                        }
+                        .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
+                            PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
+                            Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
+                        }
+                        .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
+                            PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", true).apply()
+                            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                        }
                 builder.create().show()
                 return true
             }
