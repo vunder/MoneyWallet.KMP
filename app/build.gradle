@@ -171,7 +171,7 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.0.4'
     implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.4'
 //    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation "androidx.datastore:datastore-preferences:1.0.0-alpha02"
+    implementation "androidx.datastore:datastore-preferences:1.0.0-alpha03"
 
     //Lifecycle
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.2.0'
@@ -266,6 +266,8 @@ dependencies {
     implementation 'com.huawei.hms:hianalytics:5.0.5.300'
     implementation 'com.huawei.agconnect:agconnect-crash:1.4.1.300'
     implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.302' //APM SDK (app launch performance data and app screen rendering performance data)
+
+    //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
 
 //apply plugin: 'com.google.gms.google-services'
