@@ -7,12 +7,18 @@ import org.junit.Test;
 
 import java.math.BigDecimal;
 
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase;
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabaseInternal;
+
+import static org.mockito.Mockito.mock;
+
 public class CurrencyConvertViewModelUnitTest {
     private CurrencyConvertViewModel mViewModel;
 
     @Before
     public void setup() {
-        mViewModel = new CurrencyConvertViewModel(null);
+        MoneyWalletDatabaseInternal internalMock = mock(MoneyWalletDatabaseInternal.class);
+        mViewModel = new CurrencyConvertViewModel(new MoneyWalletDatabase(internalMock));
     }
 
     @Test
