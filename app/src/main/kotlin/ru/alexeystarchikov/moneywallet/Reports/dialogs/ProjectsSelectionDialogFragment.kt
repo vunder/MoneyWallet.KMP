@@ -23,7 +23,6 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
@@ -184,7 +183,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                         val (id1) = queue[0]
                         queue.removeAt(0)
                         for (i in items!!.indices) {
-                            if (!valueChanged(items!![i].parentId, id1)) {
+                            if (items!![i].parentId == id1) {
                                 queue.add(items!![i])
                                 localIds.add(items!![i].id.toLong())
                             }

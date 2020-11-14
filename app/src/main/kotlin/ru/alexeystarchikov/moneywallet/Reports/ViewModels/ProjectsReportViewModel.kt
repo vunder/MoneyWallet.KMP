@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -139,7 +138,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         for (project in projects) {
             var isChild = false
             for (item in projects) {
-                if (project !== item && !valueChanged(project.parentId, item.id)) {
+                if (project !== item && project.parentId == item.id) {
                     isChild = true
                 }
             }
@@ -202,7 +201,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             if (item != null) {
                 result = item.Value
                 for (i in items.indices) {
-                    if (!valueChanged(projects[i].parentId, project.id)) {
+                    if (projects[i].parentId == project.id) {
                         result += sumSubprojects(projects[i], items, projects, level + 1)
                     }
                 }
@@ -218,7 +217,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             if (item != null) {
                 result = item.count
                 for (i in items.indices) {
-                    if (!valueChanged(projects[i].parentId, project.id)) {
+                    if (projects[i].parentId == project.id) {
                         result += countSubprojects(projects[i], items, projects, level + 1)
                     }
                 }

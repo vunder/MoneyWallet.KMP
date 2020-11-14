@@ -15,7 +15,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.core.Single
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
@@ -343,7 +342,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     var account: Account?
         get() = mAccount
         set(account) {
-            if (valueChanged(mAccount!!.id, account!!.id)) {
+            if (mAccount!!.id != account!!.id) {
                 mAccountChanged = true
                 mAccount = account
                 setNumber("")
@@ -356,8 +355,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     var otherAccount: Account?
         get() = mOtherAccount
         set(otherAccount) {
-            val id = if (mOtherAccount != null) mOtherAccount!!.id else null
-            if (valueChanged(id, otherAccount?.id)) {
+            if (mOtherAccount?.id != otherAccount?.id) {
                 mCategory = null
                 mOtherAccount = otherAccount
                 raiseCategory()
@@ -476,7 +474,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         get() = mCategory
         set(category) {
             resetSplits()
-            if (valueChanged(if (mCategory != null) mCategory!!.id else null, category?.id)) {
+            if (mCategory?.id != category?.id) {
                 mOtherAccount = null
                 mCategory = category
                 raiseCategory()
@@ -497,7 +495,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         get() = mProject
         set(project) {
             resetSplits()
-            if (valueChanged(if (mProject != null) mProject!!.id else null, project?.id)) {
+            if (mProject?.id != project?.id) {
                 mProject = project
                 raiseProject()
                 raiseChanged()
@@ -519,7 +517,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     var receiver: Receiver?
         get() = mReceiver
         set(receiver) {
-            if (valueChanged(if (mReceiver != null) mReceiver!!.id else null, receiver?.id)) {
+            if (mReceiver?.id != receiver?.id) {
                 fillDataFromReceiver(receiver)
                 mReceiver = receiver
                 raiseReceiver()
@@ -1061,7 +1059,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                 mDatabase.scheduledTransactionDao.update(scheduledTransaction)
             }
         }
-        scheduledTransaction.type = mScheduleType!!
+        scheduledTransaction.type = mScheduleType
         scheduledTransaction.repeatPeriod = mRepeatPeriod
         scheduledTransaction.repeatCount = mRepeatCount
         scheduledTransaction.nextPayDate = mNextPayDate!!
@@ -1484,7 +1482,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     //Scheduled transaction methods
-    private var mScheduleType: ScheduleType? = null
+    private var mScheduleType = ScheduleType.None
     private var mRepeatPeriod: Int? = null
     private var mRepeatCount: Int? = null
     private var mNextPayDate: Date? = null
@@ -1525,7 +1523,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     var repeatPeriod: Int?
         get() = mRepeatPeriod
         set(count) {
-            if (valueChanged(mRepeatPeriod, count)) {
+            if (mRepeatPeriod != count) {
                 mRepeatPeriod = count
                 updateNextPayDate()
                 raiseRepeatPeriod()
@@ -1547,7 +1545,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setRepeatCount(count: Int?) {
-        if (valueChanged(mRepeatCount, count)) {
+        if (mRepeatCount != count) {
             mRepeatCount = count
             raiseRepeatCount()
             raiseChanged()

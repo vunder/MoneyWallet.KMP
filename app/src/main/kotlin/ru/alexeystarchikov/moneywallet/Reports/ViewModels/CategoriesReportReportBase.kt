@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.Reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -141,7 +140,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         for (category in categories) {
             var isChild = false
             for (item in categories) {
-                if (category !== item && !valueChanged(category.parentId, item.id)) {
+                if (category !== item && category.parentId == item.id) {
                     isChild = true
                 }
             }
@@ -207,7 +206,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             if (item != null) {
                 result = item.Value
                 for (i in items.indices) {
-                    if (!valueChanged(categories!![i].parentId, category.id)) {
+                    if (categories!![i].parentId == category.id) {
                         result += sumSubcategories(categories[i], items, categories, level + 1)
                     }
                 }
@@ -223,7 +222,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             if (item != null) {
                 result = item.count
                 for (i in items.indices) {
-                    if (!valueChanged(categories!![i].parentId, category.id)) {
+                    if (categories!![i].parentId == category.id) {
                         result += countSubcategories(categories[i], items, categories, level + 1)
                     }
                 }

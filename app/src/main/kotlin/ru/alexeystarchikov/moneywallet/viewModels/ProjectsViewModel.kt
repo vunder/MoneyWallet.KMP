@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.Transformations
 import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.util.*
 import javax.inject.Inject
@@ -23,7 +22,7 @@ class ProjectsViewModel @Inject internal constructor(private val mDatabase: Mone
         var i = 0
         while (i < source.size) {
             val project = source[i]
-            if (!valueChanged(project.parentId, parent.id)) {
+            if (project.parentId == parent.id) {
                 source.remove(project)
                 fillProjects(source, dest, project, level + 1)
             } else {

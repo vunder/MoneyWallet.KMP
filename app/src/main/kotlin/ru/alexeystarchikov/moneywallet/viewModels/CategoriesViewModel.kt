@@ -5,7 +5,6 @@ import androidx.lifecycle.Transformations
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.IntegerUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.models.Category
 import java.util.*
 import javax.inject.Inject
@@ -25,7 +24,7 @@ class CategoriesViewModel @Inject internal constructor(private val mDatabase: Mo
         var i = 0
         while (i < source.size) {
             val category = source[i]
-            if (!valueChanged(category.parentId, parent.id)) {
+            if (category.parentId == parent.id) {
                 source.remove(category)
                 fillCategories(source, dest, category, level + 1)
             } else {
