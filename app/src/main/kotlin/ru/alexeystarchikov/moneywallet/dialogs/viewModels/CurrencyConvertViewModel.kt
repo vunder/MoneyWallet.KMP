@@ -191,7 +191,7 @@ class CurrencyConvertViewModel @Inject internal constructor(private val mDatabas
         return mDestCode
     }
 
-    private fun round(value: BigDecimal?, decimalPoints: Int): BigDecimal {
+    fun round(value: BigDecimal?, decimalPoints: Int): BigDecimal {
         val scaled = value!!.scaleByPowerOfTen(decimalPoints).toLong()
         return BigDecimal.valueOf(scaled).scaleByPowerOfTen(-decimalPoints).stripTrailingZeros()
     }
