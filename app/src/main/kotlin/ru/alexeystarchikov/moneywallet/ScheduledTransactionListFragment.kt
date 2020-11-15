@@ -19,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.RecyclerView.ScheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionFactory.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduleExecuteIntent
@@ -27,11 +26,10 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newSchedule
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
-import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.text.SimpleDateFormat
@@ -188,10 +186,10 @@ class ScheduledTransactionListFragment : Fragment() {
                                 .setTitle(R.string.schedule_execute_title)
                                 .setMessage(String.format(getString(R.string.schedule_execute_message), sdf.format(transaction.nextPayDate), currency.amountToText(transaction.amount)))
                                 .setNegativeButton(R.string.dialog_no, null)
-                                .setPositiveButton(R.string.schedule_execute) { _: DialogInterface?, _: Int -> executeScheduledTransaction(context, mDatabase, transaction) }
+                                .setPositiveButton(R.string.schedule_execute) { _: DialogInterface?, _: Int -> executeScheduledTransaction(requireContext(), mDatabase, transaction) }
                                 .show()
                     } else {
-                        executeScheduledTransaction(context, mDatabase, transaction)
+                        executeScheduledTransaction(requireContext(), mDatabase, transaction)
                     }
                 }
                 return true
@@ -210,11 +208,11 @@ class ScheduledTransactionListFragment : Fragment() {
                             //Skipping item
                             val scheduledSplits = mDatabase.scheduledTransactionDao.getSplits(transaction.id)
                             val otherTransaction = if (transaction.otherTransactionId != null) mDatabase.scheduledTransactionDao[transaction.otherTransactionId!!] else null
-                            ScheduledTransactionHelper.skipScheduledTransaction(mDatabase, transaction, otherTransaction)
+                            transaction.skip(mDatabase, otherTransaction)
                             //Updating history
-                            ScheduledTransactionHelper.updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Skip)
-                            if (isNothingToExecute(transaction)) {
-                                ScheduledTransactionHelper.updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute)
+                            transaction.updateHistory(mDatabase, otherTransaction, scheduledSplits, ScheduleEditHistory.Skip)
+                            if (transaction.isNothingToExecute()) {
+                                transaction.updateHistory(mDatabase, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute)
                             }
                         }
                         .show()
@@ -235,7 +233,7 @@ class ScheduledTransactionListFragment : Fragment() {
                             val otherTransaction = if (transaction.otherTransactionId != null) mDatabase.scheduledTransactionDao[transaction.otherTransactionId!!] else null
                             postponeScheduledTransaction(transaction, otherTransaction, date)
                             //Updating history
-                            ScheduledTransactionHelper.updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone)
+                            transaction.updateHistory(mDatabase, otherTransaction, scheduledSplits, ScheduleEditHistory.Postpone)
                         }
                     }
                     dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
@@ -251,9 +249,9 @@ class ScheduledTransactionListFragment : Fragment() {
                             //Removing items
                             val scheduledSplits = mDatabase.scheduledTransactionDao.getSplits(transaction.id)
                             val otherTransaction = if (transaction.otherTransactionId != null) mDatabase.scheduledTransactionDao[transaction.otherTransactionId!!] else null
-                            ScheduledTransactionHelper.deleteScheduledTransaction(mDatabase, transaction, otherTransaction)
+                            transaction.delete(mDatabase, otherTransaction)
                             //Updating history
-                            ScheduledTransactionHelper.updateScheduledHistory(mDatabase, transaction, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete)
+                            transaction.updateHistory(mDatabase, otherTransaction, scheduledSplits, ScheduleEditHistory.Delete)
                         }
                         .show()
                 return true
@@ -267,8 +265,8 @@ class ScheduledTransactionListFragment : Fragment() {
         return super.onContextItemSelected(item)
     }
 
-    private fun executeScheduledTransaction(context: Context?, database: MoneyWalletDatabase?, transaction: ScheduledTransaction) {
-        ScheduledTransactionHelper.executeScheduledTransaction(context, database, transaction, true, eventBus)
+    private fun executeScheduledTransaction(context: Context, database: MoneyWalletDatabase, transaction: ScheduledTransaction) {
+        transaction.execute(context, database, true, eventBus)
     }
 
     private fun postponeScheduledTransaction(model: ScheduledTransaction,

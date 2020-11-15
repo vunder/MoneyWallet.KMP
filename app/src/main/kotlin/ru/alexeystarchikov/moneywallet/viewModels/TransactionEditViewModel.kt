@@ -24,15 +24,11 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
-import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.ScheduledTransactionHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionFactory.getNextPayDate
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionFactory.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
@@ -1244,16 +1240,16 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                     scheduledSplit.transactionId = mTransactionId
                     scheduledSplits.add(scheduledSplit)
                 }
-                ScheduledTransactionHelper.skipScheduledTransaction(mDatabase, scheduledTransaction, otherScheduledTransaction)
+                scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
             } else {
                 scheduledSplits = mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()
             }
 
             //Updating history
             val editMode = if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId > 0) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
-            ScheduledTransactionHelper.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, editMode)
-            if (isNothingToExecute(scheduledTransaction)) {
-                ScheduledTransactionHelper.updateScheduledHistory(mDatabase, scheduledTransaction, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute)
+            scheduledTransaction.updateHistory(mDatabase, otherScheduledTransaction, scheduledSplits, editMode)
+            if (scheduledTransaction.isNothingToExecute()) {
+                scheduledTransaction.updateHistory(mDatabase, otherScheduledTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute)
             }
         }
         //        mHasChangedData.setValue(false);
@@ -1602,8 +1598,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     private fun updateNextPayDate() {
-        mNextPayDate = getNextPayDate(
-                mScheduleType,
+        mNextPayDate = mScheduleType.getNextPayDate(
                 mDate,
                 mDate,
                 mPayedCount,
