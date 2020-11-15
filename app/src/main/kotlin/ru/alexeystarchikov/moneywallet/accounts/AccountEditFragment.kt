@@ -26,6 +26,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
@@ -347,18 +349,23 @@ class AccountEditFragment private constructor() : Fragment() {
     private fun updateAccountTypeView() {
         var klass: Class<*>? = null
         try {
-            klass = Class.forName(BuildConfig.APPLICATION_ID + ".Accounts." + viewModel!!.type!!.name + "EditFragment")
+            klass = Class.forName(BuildConfig.APPLICATION_ID + ".accounts." + viewModel!!.type!!.name + "EditFragment")
         } catch (ignored: ClassNotFoundException) {
         }
         val fragmentManager = parentFragmentManager
         if (klass == null) {
-            val fragment = fragmentManager.findFragmentById(R.id.account_additional)
-            if (fragment != null) {
-                fragmentManager.beginTransaction().remove(fragment).commit()
+            fragmentManager.findFragmentById(R.id.account_additional)?.let {
+                fragmentManager.commit {
+                    remove(it)
+                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                }
             }
         } else {
             try {
-                fragmentManager.beginTransaction().replace(R.id.account_additional, (klass.newInstance() as Fragment)).commit()
+                fragmentManager.commit {
+                    replace(R.id.account_additional, (klass.newInstance() as Fragment))
+                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                }
             } catch (e: IllegalAccessException) {
                 val properties = hashMapOf(
                         "Source" to "AccountEditFragment.updateAccountTypeView",

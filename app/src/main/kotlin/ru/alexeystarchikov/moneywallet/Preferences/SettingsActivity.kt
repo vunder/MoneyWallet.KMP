@@ -5,6 +5,8 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.commit
+import androidx.fragment.app.transaction
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
@@ -40,11 +42,11 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
         fragment.arguments = args
         fragment.setTargetFragment(caller, 0)
         // Replace the existing Fragment with the new Fragment
-        supportFragmentManager.beginTransaction()
-                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                .replace(R.id.fragment_container, fragment)
-                .addToBackStack(null)
-                .commit()
+        supportFragmentManager.commit {
+            setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+            replace(R.id.fragment_container, fragment)
+            addToBackStack(null)
+        }
         when (fragment) {
             is SecurityPreferenceFragment ->
                 setTitle(R.string.prefs_security)
