@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
@@ -44,11 +45,11 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             if (activity != null) {
                 val fragmentManager = requireActivity().supportFragmentManager
                 fragmentManager
-                    .beginTransaction()
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
-                    .addToBackStack("transactions")
-                    .commit()
+                        .beginTransaction()
+                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                        .replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
+                        .addToBackStack("transactions")
+                        .commit()
                 binding.reportSelection.visibility = View.GONE
                 setHasOptionsMenu(false)
             }
@@ -111,7 +112,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     private fun refreshNavigationBar() {
         val hasNavigation = (viewModel!!.hasLineView() || viewModel!!.hasBarView()
-            || viewModel!!.hasPieView() || viewModel!!.hasListView()) && _binding != null
+                || viewModel!!.hasPieView() || viewModel!!.hasListView()) && _binding != null
         if (hasNavigation) {
             binding.reportSelection.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)
@@ -128,49 +129,44 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         if (!override && isCurrentView(id)) {
             return
         }
-        if (context != null) {
-            val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
-            prefs.edit().putInt("id", id).apply()
-        }
-        var fragment: Fragment? = null
+        val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
+        prefs.edit().putInt("id", id).apply()
         val prefix = viewModel!!.javaClass.name.replace("ReportViewModel", "").replace(".ViewModels.", ".Views.")
         when (id) {
-            R.id.report_view_line -> fragment = try {
+            R.id.report_view_line -> try {
                 val klass = Class.forName(prefix + ReportViewLineFragment::class.java.simpleName).asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewLineFragment()
             }
-            R.id.report_view_bar -> fragment = try {
+            R.id.report_view_bar -> try {
                 val klass = Class.forName(prefix + ReportViewBarFragment::class.java.simpleName).asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewBarFragment()
             }
-            R.id.report_view_pie -> fragment = try {
+            R.id.report_view_pie -> try {
                 val klass = Class.forName(prefix + ReportViewPieFragment::class.java.simpleName).asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewPieFragment()
             }
-            R.id.report_view_list -> fragment = try {
+            R.id.report_view_list -> try {
                 val klass = Class.forName(prefix + ReportViewListFragment::class.java.simpleName).asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewListFragment()
             }
-        }
-        if (fragment != null && activity != null) {
-            val fragmentManager = requireActivity().supportFragmentManager
-            val currentFragment = fragmentManager.findFragmentByTag("reportView")
-            if (currentFragment is ReportViewTransactionsFragment) {
-                fragmentManager.popBackStack()
+            else -> null
+        }?.let {
+            requireActivity().supportFragmentManager.apply {
+                if (findFragmentByTag("reportView") is ReportViewTransactionsFragment)
+                    popBackStack()
+                commit {
+                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                    replace(R.id.report_view_container, it, "reportView")
+                }
             }
-            fragmentManager
-                .beginTransaction()
-                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                .replace(R.id.report_view_container, fragment, "reportView")
-                .commit()
         }
     }
 
@@ -179,9 +175,9 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             val fragmentManager = requireActivity().supportFragmentManager
             val fragment = fragmentManager.findFragmentByTag("reportView")
             return id == R.id.report_view_list && fragment is ReportViewListFragment ||
-                id == R.id.report_view_line && fragment is ReportLineView ||
-                id == R.id.report_view_bar && fragment is ReportBarView ||
-                id == R.id.report_view_pie && fragment is ReportViewPieFragment
+                    id == R.id.report_view_line && fragment is ReportLineView ||
+                    id == R.id.report_view_bar && fragment is ReportBarView ||
+                    id == R.id.report_view_pie && fragment is ReportViewPieFragment
         }
         return true
     }
