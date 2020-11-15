@@ -42,17 +42,13 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             requireActivity().onBackPressed()
         }
         viewModel?.selectedChartItem()?.observe(this, {
-            if (activity != null) {
-                val fragmentManager = requireActivity().supportFragmentManager
-                fragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
-                        .addToBackStack("transactions")
-                        .commit()
-                binding.reportSelection.visibility = View.GONE
-                setHasOptionsMenu(false)
+            requireActivity().supportFragmentManager.commit {
+                setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
+                addToBackStack("transactions")
             }
+            binding.reportSelection.visibility = View.GONE
+            setHasOptionsMenu(false)
         })
     }
 
@@ -183,25 +179,20 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     }
 
     override fun onBackPressed(): Boolean {
-        activity?.let {
-            val fragmentManager = it.supportFragmentManager
-            if (fragmentManager.backStackEntryCount < 2) {
-                // When going back from non-transactions view, we need to remove report-view fragment.
-                // Otherwise initial report-view set will not work since fragment would exists and
-                // IsCurrentView would always return true
-                val fragment = fragmentManager.findFragmentByTag("reportView")
-                if (fragment != null) {
-                    fragmentManager.beginTransaction().remove(fragment).commit()
-                }
-            } else {
-                setHasOptionsMenu(true)
-                refreshNavigationBar()
+        val fragmentManager = requireActivity().supportFragmentManager
+        if (fragmentManager.backStackEntryCount < 2) {
+            // When going back from non-transactions view, we need to remove report-view fragment.
+            // Otherwise initial report-view set will not work since fragment would exists and
+            // IsCurrentView would always return true
+            fragmentManager.findFragmentByTag("reportView")?.let {
+                fragmentManager.commit { remove(it) }
             }
+        } else {
+            setHasOptionsMenu(true)
+            refreshNavigationBar()
         }
-        context?.let {
-            val prefs = it.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
-            prefs.edit().clear().apply()
-        }
+        val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
+        prefs.edit().clear().apply()
         return true
     }
 
