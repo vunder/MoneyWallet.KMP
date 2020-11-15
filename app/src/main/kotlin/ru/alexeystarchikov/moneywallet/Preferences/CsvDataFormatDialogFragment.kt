@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputLayout
+import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
@@ -76,8 +77,17 @@ class CsvDataFormatDialogFragment : DialogFragment() {
     }
 
     private fun updateDateResult(format: String) {
-        val sdf = SimpleDateFormat(format, Locale.getDefault())
-        binding.dateResult.text = sdf.format(Date())
+        try {
+            val sdf = SimpleDateFormat(format, Locale.getDefault())
+            binding.dateResult.text = sdf.format(Date())
+        } catch (e: IllegalArgumentException) {
+            val properties = hashMapOf(
+                    "Source" to "CsvDataFormatDialogFragment.updateDateResult",
+                    "format" to format,
+                    "Locale" to Locale.getDefault().toString()
+            )
+            Crashes.trackError(e, properties, null)
+        }
     }
 
     private fun checkNumberFormat(inputLayout: TextInputLayout?) {
