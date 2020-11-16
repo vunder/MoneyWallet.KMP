@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Cloud.models
+package ru.alexeystarchikov.moneywallet.cloud.models
 
 import android.os.Parcelable
 import kotlinx.android.parcel.Parcelize

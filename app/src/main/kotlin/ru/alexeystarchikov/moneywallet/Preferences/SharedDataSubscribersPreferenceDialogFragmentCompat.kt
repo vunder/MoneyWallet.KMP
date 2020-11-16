@@ -9,7 +9,7 @@ import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.schedulers.Schedulers
-import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefSharedDataBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

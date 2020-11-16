@@ -217,7 +217,16 @@ object PreferencesHelper {
                         .apply()
             }
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 7).apply()
+        if (version < 8) {
+            val oneDrivePrefs = context.getSharedPreferences("ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper", Context.MODE_PRIVATE)
+            val oneDrivePrefs1 = context.getSharedPreferences("ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper", Context.MODE_PRIVATE)
+            if (oneDrivePrefs.contains("DeviceName"))
+                oneDrivePrefs1.edit().putString("DeviceName", oneDrivePrefs.getString("DeviceName", "")).apply()
+            if (oneDrivePrefs.contains("Registered"))
+                oneDrivePrefs1.edit().putBoolean("Registered", oneDrivePrefs.getBoolean("Registered", false)).apply()
+            oneDrivePrefs.edit().clear().apply()
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 8).apply()
     }
 
     fun readyToRestore(context: Context?) {

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Cloud
+package ru.alexeystarchikov.moneywallet.cloud
 
 import android.content.Context
 import android.content.SharedPreferences

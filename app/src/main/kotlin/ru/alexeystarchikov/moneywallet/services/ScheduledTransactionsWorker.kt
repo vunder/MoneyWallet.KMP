@@ -13,8 +13,8 @@ import androidx.core.app.TaskStackBuilder
 import androidx.work.Data
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel.Companion.toTransactionModel
-import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.MainActivity

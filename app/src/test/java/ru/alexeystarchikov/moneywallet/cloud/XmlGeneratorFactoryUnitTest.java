@@ -1,10 +1,10 @@
-package ru.alexeystarchikov.moneywallet.Cloud;
+package ru.alexeystarchikov.moneywallet.cloud;
 
 import org.junit.Assert;
 import org.junit.Test;
 
-import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel;
-import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel;
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel;
 
 public class XmlGeneratorFactoryUnitTest {
 
