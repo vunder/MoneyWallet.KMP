@@ -122,7 +122,7 @@ class SplitEditDialogFragment : DialogFragment() {
                     binding.splitEditCategory.text = category!!.fullName
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
-                    if (context != null && PreferenceManager.getDefaultSharedPreferences(context)
+                    if (PreferenceManager.getDefaultSharedPreferences(context)
                                     .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome) {
                             mSplit!!.amount = mSplit!!.amount.abs()
@@ -176,17 +176,16 @@ class SplitEditDialogFragment : DialogFragment() {
                 updateAmount()
                 mHasChanged = true
             }
-            if (activity != null) {
-                dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
-            }
+            dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
         }
         binding.splitEditMemo.setText(mSplit!!.memo.removeLineBreaks())
-        RxTextView.textChanges(binding.splitEditMemo).distinctUntilChanged()
-                .doOnNext { text ->
-                    if (mSplit!!.memo != text.removeLineBreaks()) {
-                        mSplit!!.memo = text.removeLineBreaks()
-                        mHasChanged = true
-                    }
+        RxTextView.textChanges(binding.splitEditMemo)
+                .distinctUntilChanged()
+                .map { it.removeLineBreaks() }
+                .filter { (mSplit!!.memo ?: "") != it }
+                .doOnNext {
+                    mSplit!!.memo = it
+                    mHasChanged = true
                 }
                 .subscribe()
     }

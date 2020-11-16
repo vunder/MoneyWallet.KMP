@@ -559,7 +559,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setNumber(numberText: String?) {
-        if (mNumber != numberText) {
+        if ((mNumber ?: "") != (numberText ?: "")) {
             mNumber = numberText
             raiseNumber()
             raiseChanged()
@@ -600,7 +600,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setContact(contact: String?) {
-        if (mContact != contact) {
+        if ((mContact ?: "") != (contact ?: "")) {
             mContact = contact
             raiseContact()
             raiseChanged()
@@ -619,8 +619,8 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setMemo(memo: String?) {
-        if (mMemo != memo.removeLineBreaks()) {
-            mMemo = memo.removeLineBreaks()
+        if ((mMemo ?: "") != (memo ?: "")) {
+            mMemo = memo
             raiseMemo()
             raiseChanged()
         }
@@ -1434,7 +1434,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                     }
                     //Memo
                     if (transaction.memo != null && !transaction.memo.isNullOrBlank() && (helper.allFields() || helper.memo())) {
-                        setMemo(transaction.memo)
+                        setMemo(transaction.memo.removeLineBreaks())
                     }
                     //Contact
                     if (transaction.contact != null && !transaction.contact.isNullOrBlank() && (helper.allFields() || helper.contact())) {

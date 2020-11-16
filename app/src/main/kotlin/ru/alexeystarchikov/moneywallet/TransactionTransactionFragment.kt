@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -138,14 +139,14 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 //            });
         }
         if (context != null && activity != null) {
-            RxTextView.textChanges(binding.memoField.memo).distinctUntilChanged().doOnNext { memo: String? -> viewModel.setMemo(memo) }.subscribe()
-            RxTextView.textChanges(binding.numberField.number).distinctUntilChanged().doOnNext { numberText: String? -> viewModel.setNumber(numberText) }.subscribe()
+            RxTextView.textChanges(binding.memoField.memo).distinctUntilChanged().map { it.removeLineBreaks() }.doOnNext { viewModel.setMemo(it) }.subscribe()
+            RxTextView.textChanges(binding.numberField.number).distinctUntilChanged().doOnNext { viewModel.setNumber(it) }.subscribe()
             RxTextView.textChanges(binding.contactField.contact)
                     .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                     .distinctUntilChanged()
                     .observeOn(AndroidSchedulers.mainThread())
                     .filter { _binding != null }
-                    .doOnNext { text: String? ->
+                    .doOnNext {
                         if (binding.contactField.contact.adapter == null) {
                             val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
                                     == PackageManager.PERMISSION_GRANTED)
@@ -164,7 +165,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                             }
                             createContactsAdapter()
                         }
-                        viewModel.setContact(text)
+                        viewModel.setContact(it)
                     }
                     .subscribe()
         }
