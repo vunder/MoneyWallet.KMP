@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getPixels
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -75,7 +76,7 @@ class ScheduledTransferHolder(
         } else {
             mProjectTextView.visibility = View.GONE
         }
-        var memo = mTransaction!!.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        var memo = mTransaction!!.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
                     mTransaction!!.nextPayDate)

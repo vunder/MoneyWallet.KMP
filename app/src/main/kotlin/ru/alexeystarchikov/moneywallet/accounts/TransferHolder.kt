@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -106,7 +107,7 @@ class TransferHolder(
         } else {
             binding.transferProject.visibility = View.GONE
         }
-        var memo = transaction.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        var memo = transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
                     transaction.date)
