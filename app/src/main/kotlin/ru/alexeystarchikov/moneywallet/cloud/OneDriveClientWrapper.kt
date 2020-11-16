@@ -1,9 +1,11 @@
-package ru.alexeystarchikov.moneywallet.Cloud
+package ru.alexeystarchikov.moneywallet.cloud
 
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.AsyncTask
+import android.os.Build
 import android.widget.Toast
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.Crashes
@@ -701,10 +703,19 @@ class OneDriveClientWrapper(app: App) {
     val isNetworkEnabled: Boolean
         get() {
             if (mApp?.get()?.activity == null) return false
-            val cm = mApp.get()!!.activity!!.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            if (cm != null) {
+            val connectivityManager = mApp.get()!!.activity!!.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            if (connectivityManager != null) {
                 val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity).getBoolean("sync_use_wifi_only", false)
-                val activeNetwork = cm.activeNetworkInfo
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val currentNetwork = connectivityManager.activeNetwork
+                    val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
+                            ?: return false
+                    return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+                            (!useWiFi || caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
+                }
+
+                val activeNetwork = connectivityManager.activeNetworkInfo
                 return activeNetwork != null && activeNetwork.isConnected && (!useWiFi || activeNetwork.type == ConnectivityManager.TYPE_WIFI)
             }
             return false

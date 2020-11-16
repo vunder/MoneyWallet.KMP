@@ -1,10 +1,10 @@
-package ru.alexeystarchikov.moneywallet.Cloud;
+package ru.alexeystarchikov.moneywallet.cloud;
 
 import org.junit.Assert;
 import org.junit.Test;
 
-import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel;
-import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel;
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel;
 
 public class XmlGeneratorFactoryUnitTest {
 
@@ -35,7 +35,7 @@ public class XmlGeneratorFactoryUnitTest {
                 null,
                 null
         );
-        byte[] bytes = XmlGeneratorFactory.SerializeTransaction(null, model, "some_sender", "some_receiver");
+        byte[] bytes = XmlGeneratorFactory.serializeTransaction(null, model, "some_sender", "some_receiver");
         Assert.assertNotNull(bytes);
         String xml = new String(bytes);
         Assert.assertNotNull(xml);
@@ -70,7 +70,7 @@ public class XmlGeneratorFactoryUnitTest {
                 null,
                 null
         );
-        byte[] bytes = XmlGeneratorFactory.SerializeTransaction(model, null, "some_sender", "some_receiver");
+        byte[] bytes = XmlGeneratorFactory.serializeTransaction(model, null, "some_sender", "some_receiver");
         Assert.assertNotNull(bytes);
         String xml = new String(bytes);
         Assert.assertNotNull(xml);

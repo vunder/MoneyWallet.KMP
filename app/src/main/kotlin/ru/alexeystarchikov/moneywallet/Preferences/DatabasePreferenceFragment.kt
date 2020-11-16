@@ -26,7 +26,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
@@ -204,8 +204,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun prepareDatabaseBackup(): ByteArray? {
-        if (activity == null) return null
-        PreferencesHelper.backupValues(activity, mDatabase.optionDao)
+        PreferencesHelper.backupValues(requireContext(), mDatabase.optionDao)
         mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
         val `is`: InputStream
         var data: ByteArray? = null

@@ -7,14 +7,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.text.TextUtils
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.work.Data
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel.Companion.toTransactionModel
-import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.MainActivity
@@ -97,7 +96,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         val schedules = database.scheduledTransactionDao.schedule
         var expiredCount = 0
         var executeCount = 0
-        val messages: MutableList<String?> = ArrayList()
+        val messages = ArrayList<String>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for ((_, _, _, accountId, amount, _, _, _, _, _, _, _, _, _, _, nextPayDate) in schedules) {
             if (tomorrow.before(nextPayDate)) continue
@@ -116,7 +115,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             ))
         }
         if (messages.isNotEmpty()) {
-            val info: MutableList<String?> = ArrayList()
+            val info = ArrayList<String>()
             if (expiredCount > 0) {
                 info.add(applicationContext.getString(R.string.notifications_schedule_reminder_expired_count, expiredCount))
             }
@@ -137,8 +136,8 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
                     .setAutoCancel(true)
-                    .setContentText(TextUtils.join(", ", messages))
-                    .setSubText(TextUtils.join(", ", info))
+                    .setContentText(messages.joinToString(", "))
+                    .setSubText(info.joinToString(", "))
                     .setContentIntent(resultPendingIntent)
             NotificationManagerCompat.from(applicationContext).notify(0, builder.build())
         }

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.services
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.text.TextUtils
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.Crashes
@@ -17,11 +16,11 @@ import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.PublishSubject
 import org.w3c.dom.Node
-import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel
-import ru.alexeystarchikov.moneywallet.Cloud.models.SplitModel
-import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel
-import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
-import ru.alexeystarchikov.moneywallet.Cloud.XmlGeneratorFactory
+import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
+import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.AccountDao
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
@@ -574,8 +573,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         if (project == null) {
                             project = Project(parts[i], null)
                             project.parentId = parentId
-                            val fullNameParts = parts.copyOfRange(0, i + 1)
-                            project.fullName = TextUtils.join(":", fullNameParts)
+                            project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
                             parentId = mDatabase.projectDao.add(project).toInt()
                         } else {
                             parentId = project.id
@@ -859,7 +857,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
             for (subscriber in getSubscribers(preferences)) {
                 try {
-                    val bytes = XmlGeneratorFactory.SerializeTransaction(oldModel, newModel, sender, subscriber)
+                    val bytes = XmlGeneratorFactory.serializeTransaction(oldModel, newModel, sender, subscriber)
                             ?: continue
                     val filename = Calendar.getInstance(TimeZone.getTimeZone("UTC")).time.time.toString() + "_" + sender + "_" + subscriber + ".xml"
                     val folder = File(context.filesDir.path + "/SyncSend")

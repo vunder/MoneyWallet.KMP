@@ -1,13 +1,12 @@
-package ru.alexeystarchikov.moneywallet.Cloud
+package ru.alexeystarchikov.moneywallet.cloud
 
-import android.text.TextUtils
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
 import org.w3c.dom.Element
-import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel
-import ru.alexeystarchikov.moneywallet.Cloud.models.SplitModel
-import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
+import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
 import java.io.ByteArrayOutputStream
 import java.util.*
 import javax.xml.parsers.DocumentBuilderFactory
@@ -19,7 +18,7 @@ import javax.xml.transform.stream.StreamResult
 
 object XmlGeneratorFactory {
     @JvmStatic
-    fun SerializeTransaction(oldModel: TransactionModel?, newModel: TransactionModel?,
+    fun serializeTransaction(oldModel: TransactionModel?, newModel: TransactionModel?,
                              sender: String?, receiver: String?): ByteArray? {
         val factory = DocumentBuilderFactory.newInstance()
         try {
@@ -130,7 +129,7 @@ object XmlGeneratorFactory {
                     .append(prefix).append("Position.Source=").append(model.Position!!.Source).append("\r\n")
         }
         if (model.Tags != null && model.Tags!!.isNotEmpty()) {
-            builder.append(prefix).append("Tags=").append(TextUtils.join(",", model.Tags!!)).append("\r\n")
+            builder.append(prefix).append("Tags=").append( model.Tags!!.joinToString(",")).append("\r\n")
         }
     }
 

@@ -7,7 +7,6 @@ import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
-import android.text.TextUtils
 import android.util.Log
 import android.view.*
 import androidx.activity.result.ActivityResult
@@ -294,14 +293,11 @@ class AccountListFragment : Fragment(), OnBackPressed {
     }
 
     private fun reorderAccount(apply: Boolean) {
-        mOptionsMenu!!.findItem(R.id.menu_account_view_mode).isEnabled = true
+        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
         if (apply) {
-            val ids = arrayOfNulls<String>(mAdapter!!.itemCount)
-            for (i in 0 until mAdapter!!.itemCount) {
-                ids[i] = mAdapter!!.mAccounts[i].id.toString()
-            }
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-            preferences.edit().putString(PreferencesHelper.ACCOUNTS_ORDER, TextUtils.join(",", ids)).apply()
+            PreferenceManager.getDefaultSharedPreferences(context).edit()
+                    .putString(PreferencesHelper.ACCOUNTS_ORDER, mAdapter!!.mAccounts.joinToString(",") { it.id.toString() })
+                    .apply()
         }
         mAdapter!!.setReorderMode(false)
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true

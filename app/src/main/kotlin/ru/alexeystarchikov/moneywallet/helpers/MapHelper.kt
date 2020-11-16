@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.text.TextUtils
 import java.util.*
 
 object MapHelper {
@@ -31,6 +30,6 @@ object MapHelper {
             val value = map[key]
             pairs.add(key.toString() + "=" + (value?.toString() ?: ""))
         }
-        return TextUtils.join("&", pairs)
+        return pairs.joinToString("&")
     }
 }

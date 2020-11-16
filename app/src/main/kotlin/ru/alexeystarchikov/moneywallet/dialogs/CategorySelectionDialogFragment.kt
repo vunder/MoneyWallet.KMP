@@ -107,7 +107,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             database
                                     .accountDao
                                     .all
-                                    .observe(this, { accounts: List<Account>? ->
+                                    .observe(this, { accounts ->
                                         if (accounts != null) {
                                             PreferencesHelper.reorderAccountList(accounts, context)
                                             adapter.setAccounts(accounts, database.currencyDao.all)

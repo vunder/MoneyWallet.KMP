@@ -17,7 +17,6 @@ import android.content.Intent
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
-import android.text.TextUtils
 import android.view.*
 import android.widget.*
 import androidx.preference.PreferenceManager
@@ -258,13 +257,9 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         }
 
         fun saveAccounts(context: Context, appWidgetId: Int, ids: List<Int>) {
-            val values = arrayOfNulls<String>(ids.size)
-            for (i in ids.indices) {
-                values[i] = ids[i].toString()
-            }
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     .edit()
-                    .putString(PREF_PREFIX_KEY + appWidgetId, TextUtils.join(",", values))
+                    .putString(PREF_PREFIX_KEY + appWidgetId, ids.joinToString(",") { it.toString() })
                     .apply()
         }
 

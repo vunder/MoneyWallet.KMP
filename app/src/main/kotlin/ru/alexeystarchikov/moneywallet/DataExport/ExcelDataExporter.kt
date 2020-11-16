@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.DataExport
 
 import android.content.Context
-import android.text.TextUtils
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
@@ -134,7 +133,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                     )
                     ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
                         cell.setCellValue(
-                                TextUtils.join(",", database.tagDao.getTags(cursor.getInt(0)))
+                                database.tagDao.getTags(cursor.getInt(0)).joinToString(",")
                         )
                     }
                     ExportField.Location -> if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {

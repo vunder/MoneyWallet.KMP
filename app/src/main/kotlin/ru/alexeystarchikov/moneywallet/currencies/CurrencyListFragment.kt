@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.currencies
 
 import android.content.DialogInterface
 import android.os.Bundle
-import android.text.TextUtils
 import android.util.Log
 import android.view.*
 import android.view.ContextMenu.ContextMenuInfo
@@ -164,12 +163,9 @@ class CurrencyListFragment : Fragment() {
                 if (!currency.isMain) {
                     //Cannot delete currency in case it present in accounts
                     val accounts = mDatabase.accountDao.getAccountsWithCurrency(currency.id)
+
                     if (accounts.isNotEmpty()) {
-                        val names: MutableList<String?> = ArrayList()
-                        for ((_, name) in accounts) {
-                            names.add(name)
-                        }
-                        val accountNames = TextUtils.join(", ", names)
+                        val accountNames = accounts.joinToString(", ") { it.name }
                         AlertDialog.Builder(requireContext())
                                 .setTitle(String.format(getString(R.string.currency_delete_title), currency.name, currency.isoCode))
                                 .setMessage(String.format(getString(R.string.currency_delete_cannot_delete_because_accounts), accountNames))

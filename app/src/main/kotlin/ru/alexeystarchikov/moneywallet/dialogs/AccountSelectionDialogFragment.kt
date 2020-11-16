@@ -71,7 +71,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
         mDatabase
                 .accountDao
                 .all
-                .observe(this, { list: List<Account> ->
+                .observe(this, { list ->
                     PreferencesHelper.reorderAccountList(list, context)
                     val exclude = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList<Int>()
                     mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
