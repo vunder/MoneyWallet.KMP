@@ -332,7 +332,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun scanSplits(receiptInfo: ReceiptInfo) {
-        if (context == null || !PreferencesHelper.isFnsEnabled(context))
+        if (!PreferencesHelper.isFnsEnabled(requireContext()))
             return
         val login = PreferencesHelper.getFnsLogin(context)
         val password = PreferencesHelper.getFnsPassword(context)

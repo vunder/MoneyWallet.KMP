@@ -1,0 +1,1294 @@
+package ru.alexeystarchikov.moneywallet.helpers
+
+import ru.alexeystarchikov.moneywallet.Encryption.encrypt
+import ru.alexeystarchikov.moneywallet.Encryption.decrypt
+import android.annotation.SuppressLint
+import android.content.SharedPreferences
+import android.app.Activity
+import android.content.Context
+import android.provider.Settings
+import android.text.TextUtils
+import android.util.Log
+import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
+import com.microsoft.appcenter.crashes.Crashes
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
+import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Dao.OptionDao
+import com.microsoft.appcenter.analytics.Analytics
+import com.huawei.hms.analytics.HiAnalytics
+import com.huawei.agconnect.crash.AGConnectCrash
+import org.xml.sax.InputSource
+import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Option
+import java.io.File
+import java.io.StringReader
+import java.lang.Exception
+import java.lang.NumberFormatException
+import java.lang.StringBuilder
+import java.math.BigDecimal
+import java.text.DecimalFormatSymbols
+import java.text.SimpleDateFormat
+import java.util.*
+import javax.xml.parsers.DocumentBuilderFactory
+
+object PreferencesHelper {
+    private const val PREFS_VERSION = "prefs_version"
+    const val PRO_VERSION = "pro_version"
+    const val PRO_VERSION_HMS = "pro_version_hms"
+    const val PRO_VERSION_AVAILABILITY = "has_pro_version"
+    const val APP_THEME = "app_theme"
+    const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
+    const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
+    const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
+    const val ACCOUNTS_ORDER = "accounts_order"
+    const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
+    const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
+    const val SHOW_TRANSACTION_TIME = "show_transaction_time"
+    private const val RESET_DATABASE_SETTINGS = "clear_database"
+    const val AUTO_FILLING_FIELDS = "auto_filling_fields"
+    const val PRESERVE_DECIMALS = "preserve_decimals"
+    const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
+    const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
+    const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION = "transaction_changes_cancellation_confirmation"
+    const val DATABASE_AUTO_BACKUP = "auto_backup"
+    const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
+    const val PASSWORD_PIN_VALUE = "password_pin_value"
+    const val PASSWORD_PROTECTION = "password_protection"
+    const val BIOMETRICS_PROTECTION = "security_biometrics"
+    private const val PROTECT_QUICK_INPUT = "protect_quick_input"
+    const val LOCK_IN_BACKGROUND = "lock_in_background"
+    private const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
+    private const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
+    private const val EXPORT_DATE_FORMAT = "export_date_format"
+    const val EXPORT_FIELDS_ORDER = "export_fields_order"
+    const val SHARED_DATA_ENABLED = "shared_data_enabled"
+    const val SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers"
+    const val SHARED_DATA_DEVICE_NAME = "shared_data_device_name"
+    private const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
+    const val FNS_LK_LOGIN = "fns_lk_login"
+    const val FNS_LK_PASSWORD = "fns_lk_password"
+    const val TRANSACTION_AUTO_FILL = "transactionautofill"
+    private const val TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount"
+    private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
+
+    //Containers
+    const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
+    const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
+
+    @SuppressLint("HardwareIds")
+    fun fillDefaultValues(context: Context) {
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_security, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false)
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
+            sharedPreferences.edit().putString(
+                    SHARED_DATA_DEVICE_NAME,
+                    Settings.Secure.getString(context.contentResolver,
+                            Settings.Secure.ANDROID_ID)).apply()
+        }
+
+        //Updating preferences
+        val version = sharedPreferences.getInt(PREFS_VERSION, 0)
+        if (version < 1) {
+            val reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            val editor = reportPrefs.edit()
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                var className = reportPrefs.getString("Class$i", "")
+                if (!className!!.endsWith("ReportViewModel")) {
+                    val idx = className.lastIndexOf("ViewModel")
+                    className = className.substring(0, idx) + "ReportViewModel"
+                    editor.putString("Class$i", className)
+                }
+            }
+            editor.apply()
+        }
+        if (version < 2) {
+            val reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            val editor = reportPrefs.edit()
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                var className = reportPrefs.getString("Class$i", "") ?: ""
+                className = className
+                        .replace(".Reports.ReportViewModels.", ".Reports.ViewModels.")
+                        .replace("ReportReportViewModel", "ReportViewModel")
+                editor.putString("Class$i", className)
+            }
+            editor.apply()
+        }
+        if (version < 3) {
+            val mDayIncome = BigDecimal.valueOf(sharedPreferences.getLong("review_day_income_val", 0), sharedPreferences.getInt("review_day_income_scale", 0))
+            val mDayExpense = BigDecimal.valueOf(sharedPreferences.getLong("review_day_expense_val", 0), sharedPreferences.getInt("review_day_expense_scale", 0))
+            val mWeekIncome = BigDecimal.valueOf(sharedPreferences.getLong("review_week_income_val", 0), sharedPreferences.getInt("review_week_income_scale", 0))
+            val mWeekExpense = BigDecimal.valueOf(sharedPreferences.getLong("review_week_expense_val", 0), sharedPreferences.getInt("review_week_expense_scale", 0))
+            val mMonthIncome = BigDecimal.valueOf(sharedPreferences.getLong("review_month_income_val", 0), sharedPreferences.getInt("review_month_income_scale", 0))
+            val mMonthExpense = BigDecimal.valueOf(sharedPreferences.getLong("review_month_expense_val", 0), sharedPreferences.getInt("review_month_expense_scale", 0))
+            val mTotalBalance = BigDecimal.valueOf(sharedPreferences.getLong("review_total_balance_val", 0), sharedPreferences.getInt("review_total_balance_scale", 0))
+            sharedPreferences.edit()
+                    .remove("review_day_income_val")
+                    .remove("review_day_income_scale")
+                    .remove("review_day_expense_val")
+                    .remove("review_day_expense_scale")
+                    .remove("review_week_income_val")
+                    .remove("review_week_income_scale")
+                    .remove("review_week_expense_val")
+                    .remove("review_week_expense_scale")
+                    .remove("review_month_income_val")
+                    .remove("review_month_income_scale")
+                    .remove("review_month_expense_val")
+                    .remove("review_month_expense_scale")
+                    .remove("review_total_balance_val")
+                    .remove("review_total_balance_scale")
+                    .putString("review_day_income", mDayIncome.toString())
+                    .putString("review_day_expense", mDayExpense.toString())
+                    .putString("review_week_income", mWeekIncome.toString())
+                    .putString("review_week_expense", mWeekExpense.toString())
+                    .putString("review_month_income", mMonthIncome.toString())
+                    .putString("review_month_expense", mMonthExpense.toString())
+                    .putString("review_total_balance", mTotalBalance.toString())
+                    .apply()
+            val editor = sharedPreferences.edit()
+            editor.apply()
+        }
+        if (version < 4) {
+            val reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            val editor = reportPrefs.edit()
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                var className = reportPrefs.getString("Class$i", "")
+                if (!className!!.endsWith(".AccountBalanceViewModel")) {
+                    className = className.replace(".AccountBalanceViewModel", ".AccountBalanceReportViewModel")
+                    editor.putString("Class$i", className)
+                }
+            }
+            editor.apply()
+        }
+        if (version < 5) {
+            // Fixing some report rename
+            val reportPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            val editor = reportPrefs.edit()
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                var className = reportPrefs.getString("Class$i", "")
+                if (className!!.endsWith("ReportReportViewModel")) {
+                    val idx = className.lastIndexOf("ReportReportViewModel")
+                    className = className.substring(0, idx) + "ReportViewModel"
+                    editor.putString("Class$i", className)
+                }
+            }
+            editor.apply()
+        }
+        if (version < 6) {
+            val enabled = sharedPreferences.getBoolean("sync_enabled", false)
+            val subscribers = sharedPreferences.getString("sync_subscribers", "")
+            val deviceName = sharedPreferences.getString("sync_device_name", "")
+            sharedPreferences.edit()
+                    .remove("sync_enabled")
+                    .remove("sync_subscribers")
+                    .remove("sync_device_name")
+                    .putBoolean(SHARED_DATA_ENABLED, enabled)
+                    .putString(SHARED_DATA_SUBSCRIBERS, subscribers)
+                    .putString(SHARED_DATA_DEVICE_NAME, deviceName)
+                    .apply()
+        }
+        if (version < 7) {
+            val oneDrivePrefs = context.getSharedPreferences("ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper", Context.MODE_PRIVATE)
+            if (!sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, "").isNullOrBlank() &&
+                    !oneDrivePrefs.getBoolean("Registered", false) &&
+                    sharedPreferences.getBoolean(SHARED_DATA_ENABLED, false)) {
+                oneDrivePrefs.edit()
+                        .putBoolean("Registered", true)
+                        .apply()
+            }
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 7).apply()
+    }
+
+    fun readyToRestore(context: Context?) {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        sharedPreferences?.edit()?.putBoolean(NEED_RELOAD_KEY, true)?.apply()
+    }
+
+    fun isReadyToRestore(context: Context?): Boolean {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        return sharedPreferences?.getBoolean(NEED_RELOAD_KEY, false) ?: false
+    }
+
+    fun restoreDone(context: Context?) {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        sharedPreferences?.edit()?.remove(NEED_RELOAD_KEY)?.apply()
+    }
+
+    private const val APPLICATION_PREFIX = "application."
+    private val TAG = PreferencesHelper::class.java.simpleName
+    fun restoreValues(activity: Activity, options: List<Option>) {
+        //Removing custom reports
+        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
+
+        //Removing report preferences
+        val prefsDir = File(activity.applicationInfo.dataDir, "shared_prefs")
+        if (prefsDir.exists() && prefsDir.isDirectory) {
+            val list = prefsDir.list()
+            if (list != null) {
+                for (reportPrefName in list) {
+                    if (reportPrefName.startsWith("Report")) {
+                        val reportPrefName1 = reportPrefName.replace(".xml", "")
+                        val preferences = activity.getSharedPreferences(reportPrefName1, Context.MODE_PRIVATE)
+                        Log.d(TAG, reportPrefName1 + " size:" + preferences.all.size)
+                        preferences
+                                .edit()
+                                .clear()
+                                .apply()
+                    }
+                }
+            }
+        }
+        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE).edit().clear().apply()
+        activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE).edit().clear().apply()
+        val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
+        val editor = preferences.edit()
+        //        editor.clear();
+        for ((_, name, value) in options) {
+            when (name.toLowerCase(Locale.getDefault())) {
+                APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
+                APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
+                    editor.putString("app_language", value)
+                } else {
+                    editor.remove("app_language")
+                }
+                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putInt(LAST_USED_ACCOUNT_ID, value!!.toInt())
+                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putInt("last_used_category_id", value!!.toInt())
+                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putInt("last_used_transfer_account_id", value!!.toInt())
+                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putInt("last_used_project_id", value!!.toInt())
+                APPLICATION_PREFIX + "accountsorder" -> {
+                    val ids = (value
+                            ?: "").split("&".toRegex()).mapNotNull { it.split("=".toRegex()).lastOrNull() }
+                    editor.putString(ACCOUNTS_ORDER, ids.joinToString(","))
+                }
+                APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(SHOW_CLOSED_ACCOUNTS, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean("activate_receiver_search", java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "activatecategorysearch" -> editor.putBoolean("activate_category_search", java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "activateprojectsearch" -> editor.putBoolean("activate_project_search", java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "defaultlocationusage" -> editor.putBoolean(USE_LOCATION_BY_DEFAULT, java.lang.Boolean.parseBoolean(value))
+                "customreports" -> restoreCustomReports(activity, value!!, options)
+                APPLICATION_PREFIX + "viewgroupsofaccounts" -> editor.putBoolean(VIEW_GROUPS_OF_ACCOUNTS, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "fillsplitfromreceipt" -> editor.putBoolean(FILL_SPLIT_FROM_RECEIPT, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
+                APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
+                APPLICATION_PREFIX + "crashesenabled" -> editor.putBoolean("crash_reports_enabled", java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "crashesautosend" -> editor.putBoolean("crash_reports_auto_send", java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "analyticsenabled" -> editor.putBoolean("analytics_enabled", java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "showtransactiontime" -> editor.putBoolean(SHOW_TRANSACTION_TIME, java.lang.Boolean.parseBoolean(value))
+                "container_transactiobeditfieldsorder" -> restoreTransactionFieldsOrder(activity, value!!)
+                APPLICATION_PREFIX + "resetdatabasesettings" -> editor.putString(RESET_DATABASE_SETTINGS, value)
+                APPLICATION_PREFIX + "autofillingfields" -> if (!value.isNullOrBlank()) {
+                    val ids = value
+                            .split("&".toRegex())
+                            .map { it.split("=".toRegex()) }
+                            .filter { it.size > 1 && it.last() == "True" }
+                            .map { it.first() }
+                    editor.putString(AUTO_FILLING_FIELDS, ids.joinToString(","))
+                }
+                APPLICATION_PREFIX + "containers" -> restoreDefaultReports(activity, value, options)
+                APPLICATION_PREFIX + "preservedecimals" -> editor.putBoolean(PRESERVE_DECIMALS, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "appexitconfirmation" -> editor.putBoolean(APP_EXIT_CONFIRMATION, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "scheduleexecuteconfirmation" -> editor.putBoolean(SCHEDULE_EXECUTION_CONFIRMATION, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "transactionchangescancellationconfirmation" -> editor.putBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(TRANSACTION_DATE_FORMAT, value)
+                APPLICATION_PREFIX + "passwordprotection" -> editor.putBoolean(PASSWORD_PROTECTION, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "protectquickinput" -> editor.putBoolean(PROTECT_QUICK_INPUT, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "lockinbackground" -> editor.putBoolean(LOCK_IN_BACKGROUND, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "biometricsprotection" -> editor.putBoolean(BIOMETRICS_PROTECTION, java.lang.Boolean.parseBoolean(value))
+                APPLICATION_PREFIX + "exportdecimalseparator" -> editor.putString(EXPORT_DECIMAL_SEPARATOR, value)
+                APPLICATION_PREFIX + "exportgroupseparator" -> editor.putString(EXPORT_GROUP_SEPARATOR, value)
+                APPLICATION_PREFIX + "exportdateformat" -> editor.putString(EXPORT_DATE_FORMAT, value)
+                APPLICATION_PREFIX + "fieldsorder" -> editor.putString(EXPORT_FIELDS_ORDER, value)
+                PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
+            }
+        }
+        //Removing review data
+        resetReview(editor)
+        editor.apply()
+    }
+
+    fun resetReview(fragment: Fragment) {
+        val context = fragment.context
+        if (context != null) {
+            resetReview(context)
+        }
+    }
+
+    fun resetReview(context: Context?) {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val editor = preferences.edit()
+        resetReview(editor)
+        editor.apply()
+    }
+
+    private fun resetReview(editor: SharedPreferences.Editor) {
+        editor
+                .remove("review_day_income")
+                .remove("review_day_expense")
+                .remove("review_week_income")
+                .remove("review_week_expense")
+                .remove("review_month_income")
+                .remove("review_month_expense")
+                .remove("review_total_balance")
+                .remove("review_last_update_date")
+    }
+
+    fun proVersionStatus(context: Context?): PurchaseStatus {
+        if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        if (!sharedPreferences.contains(PRO_VERSION_AVAILABILITY)) return PurchaseStatus.Unknown
+        return if (sharedPreferences.getBoolean(PRO_VERSION_AVAILABILITY, false)) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
+    }
+
+    fun isProVersion(context: Context?): Boolean {
+        return proVersionStatus(context) == PurchaseStatus.Purchased
+    }
+
+    private fun restoreCustomReports(activity: Activity, xmlString: String, options: List<Option>) {
+        val factory = DocumentBuilderFactory.newInstance()
+        val configs = HashMap<String, String?>()
+        try {
+            val builder = factory.newDocumentBuilder()
+            val dom = builder.parse(InputSource(StringReader(xmlString)))
+            val root = dom.documentElement
+            val parentNodes = root.childNodes
+            val prefs = activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            val prefsEditor = prefs.edit()
+            prefsEditor.clear()
+            var index = 0
+            for (i in 0 until parentNodes.length) {
+                val parentNode = parentNodes.item(i)
+                val reportInfoNodes = parentNode.childNodes
+                var configName = ""
+                var name: String? = ""
+                var description: String? = ""
+                var className: String? = ""
+                for (j in 0 until reportInfoNodes.length) {
+                    val childNode = reportInfoNodes.item(j)
+                    val value = childNode.textContent
+                    when (childNode.nodeName) {
+                        "ConfigName" -> configName = value
+                        "Description" -> description = value
+                        "Name" -> name = value
+                        "ReportType" -> className = getReportClassName(value)
+                    }
+                }
+                if (!name.isNullOrBlank() && !configName.isBlank()
+                        && !className.isNullOrBlank()) {
+                    prefsEditor.putString("ConfigName$index", configName)
+                    if (!description.isNullOrBlank()) {
+                        prefsEditor.putString("Description$index", description)
+                    }
+                    prefsEditor.putString("Name$index", name)
+                    prefsEditor.putString("Class$index", className)
+                    configs[configName] = className
+                    ++index
+                }
+            }
+            if (index > 0) {
+                prefsEditor.putInt("Count", index)
+            }
+            prefsEditor.apply()
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                    "Source" to "PreferencesHelper.restoreCustomReports",
+                    "xmlString" to xmlString
+            )
+            Crashes.trackError(e, properties, null)
+        }
+        if (configs.isNotEmpty()) {
+            for (config in configs.keys) {
+                for ((_, name, value) in options) {
+                    if (name.startsWith("container_report_") && name.endsWith(config)) {
+                        val className = configs[config]
+                        val prefs = activity.getSharedPreferences(String.format(
+                                "Report_%s_%s",
+                                className,
+                                config),
+                                Context.MODE_PRIVATE)
+                        processReportConfiguration(prefs, value!!)
+                        break
+                    }
+                }
+            }
+        }
+    }
+
+    private fun processReportConfiguration(preferences: SharedPreferences, preferencesXmlString: String) {
+        val editor = preferences.edit()
+        editor.clear()
+        val factory = DocumentBuilderFactory.newInstance()
+        try {
+            val builder = factory.newDocumentBuilder()
+            val dom = builder.parse(InputSource(StringReader(preferencesXmlString)))
+            val root = dom.documentElement
+            val parentNodes = root.childNodes
+            for (i in 0 until parentNodes.length) {
+                val containerNode = parentNodes.item(i)
+                var name: String? = null
+                var value: String? = null
+                val containerItems = containerNode.childNodes
+                for (j in 0 until containerItems.length) {
+                    val node = containerItems.item(j)
+                    if (node.nodeName == "Name") {
+                        name = node.textContent
+                    } else if (node.nodeName == "Value") {
+                        value = node.textContent
+                    }
+                }
+                if (!name.isNullOrBlank() && !value.isNullOrBlank()) {
+                    val valueDom = builder.parse(InputSource(StringReader(value)))
+                    val valueRoot = valueDom.documentElement
+                    when (name) {
+                        ReportConfiguration.DateRangeName -> editor.putInt(name, ReportDateRange.valueOf(valueRoot.textContent).ordinal)
+                        ReportConfiguration.DateRangeStartName, ReportConfiguration.DateRangeEndName -> editor.putString(name, valueRoot.textContent.replace("Z$".toRegex(), "+0000"))
+                        ReportConfiguration.AccountsName, ReportConfiguration.CategoriesName, ReportConfiguration.ProjectsName, ReportConfiguration.ReceiversName, ReportConfiguration.TagsName -> {
+                            val set: MutableList<String?> = ArrayList()
+                            val nodeList = valueRoot.childNodes
+                            var k = 0
+                            while (k < nodeList.length) {
+                                val content = nodeList.item(k).textContent
+                                try {
+                                    val v = content.toInt()
+                                    set.add(v.toString())
+                                } catch (ignored: NumberFormatException) {
+                                }
+                                ++k
+                            }
+                            editor.putString(name, TextUtils.join(",", set))
+                        }
+                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putInt(name, valueRoot.textContent.toInt())
+                        ReportConfiguration.ReportFrequencyName -> editor.putInt(name, ReportFrequency.valueOf(valueRoot.textContent).ordinal)
+                        ReportConfiguration.IncludeSubcategoriesName, ReportConfiguration.SplitCategoriesName, ReportConfiguration.SplitProjectsName, ReportConfiguration.IncludeEmptyReceiverName, ReportConfiguration.IncludeEmptyCategoryName, ReportConfiguration.IncludeEmptyProjectName, ReportConfiguration.WithoutTagsName -> editor.putBoolean(name, java.lang.Boolean.parseBoolean(valueRoot.textContent))
+                        ReportConfiguration.ConfirmStatusName -> editor.putInt(name, ConfirmStatus.valueOf(valueRoot.textContent).ordinal)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                    "Source" to "PreferencesHelper.processReportConfiguration",
+                    "preferencesXmlString" to preferencesXmlString
+            )
+            Crashes.trackError(e, properties, null)
+        }
+        editor.apply()
+    }
+
+    private fun restoreTransactionFieldsOrder(activity: Activity, xmlString: String) {
+        val factory = DocumentBuilderFactory.newInstance()
+        try {
+            val builder = factory.newDocumentBuilder()
+            val dom = builder.parse(InputSource(StringReader(xmlString)))
+            val root = dom.documentElement
+            val valueNodes = root.getElementsByTagName("ContainerValue")
+            val prefs = activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
+            val prefsEditor = prefs.edit()
+            prefsEditor.clear()
+            for (i in 0 until valueNodes.length) {
+                val valueNode = valueNodes.item(i)
+                val subNodes = valueNode.childNodes
+                var fieldName: String? = ""
+                var fieldPosition = -1
+                for (j in 0 until subNodes.length) {
+                    val childNode = subNodes.item(j)
+                    val value = childNode.textContent
+                    when (childNode.nodeName) {
+                        "Name" -> fieldName = value
+                        "Value" -> fieldPosition = extractIntFromXml(value)
+                    }
+                }
+                if (!fieldName.isNullOrBlank() && fieldPosition >= 0) {
+                    prefsEditor.putInt(fieldName, fieldPosition)
+                }
+            }
+            prefsEditor.apply()
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                    "Source" to "PreferencesHelper.restoreTransactionFieldsOrder",
+                    "xmlString" to xmlString
+            )
+            Crashes.trackError(e, properties, null)
+        }
+    }
+
+    private fun extractIntFromXml(xmlString: String): Int {
+        val factory = DocumentBuilderFactory.newInstance()
+        return try {
+            val builder = factory.newDocumentBuilder()
+            val dom = builder.parse(InputSource(StringReader(xmlString)))
+            val root = dom.documentElement
+            root.textContent.toInt()
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                    "Source" to "PreferencesHelper.extractIntFromXml",
+                    "xmlString" to xmlString
+            )
+            Crashes.trackError(e, properties, null)
+            -1
+        }
+    }
+
+    private fun restoreDefaultReports(activity: Activity, containers: String?, options: List<Option>) {
+        for (containerName in containers!!.split(",".toRegex()).toTypedArray()) {
+            if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
+                for ((_, name, value) in options) {
+                    if (name.startsWith("container_" + containerName.toLowerCase(Locale.getDefault()))) {
+                        val className = getReportClassName(
+                                containerName.replace("Report_", "").replace("_Default", "")
+                        )
+                        if (!className.isNullOrBlank()) {
+                            val prefs = activity.getSharedPreferences(String.format(
+                                    "Report_%s_%s",
+                                    className,
+                                    "Default"),
+                                    Context.MODE_PRIVATE)
+                            processReportConfiguration(prefs, value!!)
+                        }
+                        break
+                    }
+                }
+            }
+        }
+    }
+
+    private fun getReportClassName(className: String): String? {
+        when (className) {
+            "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel" -> return AccountBalanceReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel" -> return DailyExpensesReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel" -> return DynamicsInCategoriesReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel" -> return ExpenseCategoriesReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel" -> return IncomeCategoriesReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.NetWorthViewModel" -> return NetWorthReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel" -> return ProfitAndLossReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel" -> return ProjectsReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.ReceiversViewModel" -> return ReceiversReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.TagsViewModel" -> return TagsReportViewModel::class.java.name
+        }
+        return null
+    }
+
+    private fun getReportExternalClassName(reportType: String?): String? {
+        return when (reportType) {
+            AccountBalanceReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel"
+            }
+            DailyExpensesReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel"
+            }
+            DynamicsInCategoriesReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel"
+            }
+            ExpenseCategoriesReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel"
+            }
+            IncomeCategoriesReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel"
+            }
+            NetWorthReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.NetWorthViewModel"
+            }
+            ProfitAndLossReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel"
+            }
+            ProjectsReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel"
+            }
+            ReceiversReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.ReceiversViewModel"
+            }
+            TagsReportViewModel::class.java.name -> {
+                "MoneyWallet.Reports.ViewModel.TagsViewModel"
+            }
+            else -> {
+                null
+            }
+        }
+    }
+
+    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): Int {
+        var accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0)
+        if (accountId > 0 && db.accountDao[accountId] == null) {
+            accountId = 0
+            preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply()
+        }
+        return accountId
+    }
+
+    fun getTransactionDateFormat(preferences: SharedPreferences): String {
+        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
+    }
+
+    fun getExportDateFormat(context: Context?): String {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString())!!
+    }
+
+    fun setExportDateFormat(context: Context?, value: String?) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(EXPORT_DATE_FORMAT, value)
+                .apply()
+    }
+
+    fun getExportDecimalSeparator(context: Context?): String {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(EXPORT_DECIMAL_SEPARATOR, DecimalFormatSymbols.getInstance().decimalSeparator.toString())!!
+    }
+
+    fun setExportDecimalSeparator(context: Context?, value: String?) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(EXPORT_DECIMAL_SEPARATOR, value)
+                .apply()
+    }
+
+    fun getExportGroupSeparator(context: Context?): String {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(EXPORT_GROUP_SEPARATOR, DecimalFormatSymbols.getInstance().groupingSeparator.toString())!!
+    }
+
+    fun setExportGroupSeparator(context: Context?, value: String?) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(EXPORT_GROUP_SEPARATOR, value)
+                .apply()
+    }
+
+    fun isFnsEnabled(context: Context): Boolean {
+        return (PreferenceManager.getDefaultSharedPreferences(context).getBoolean(FILL_SPLIT_FROM_RECEIPT, false)
+                && getFnsLogin(context).isNotBlank()
+                && getFnsPassword(context).isNotBlank())
+    }
+
+    fun setFnsLogin(context: Context?, value: String?) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(FNS_LK_LOGIN, encrypt(value!!))
+                .apply()
+    }
+
+    fun getFnsLogin(context: Context?): String {
+        val value = PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(FNS_LK_LOGIN, "")
+        return if (!value.isNullOrBlank()) decrypt(value) else value!!
+    }
+
+    fun setFnsPassword(context: Context?, value: String?) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putString(FNS_LK_PASSWORD, encrypt(value!!))
+                .apply()
+    }
+
+    fun getFnsPassword(context: Context?): String {
+        val value = PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(FNS_LK_PASSWORD, "")
+        return if (!value.isNullOrBlank()) decrypt(value) else value!!
+    }
+
+    fun backupValues(context: Context, dao: OptionDao) {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao)
+        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "preservedecimals", preferences.getBoolean(PRESERVE_DECIMALS, false), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "transactionchangescancellationconfirmation", preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "transactiondateformat", getTransactionDateFormat(preferences), dao)
+        //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
+//        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
+//            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
+//            switch (value) {
+//                case "1day":
+//                    value = "48";
+//                    break;
+//                case "3days":
+//                    value = "144";
+//                    break;
+//                case "7days":
+//                    value = "336";
+//                    break;
+//                default:
+//                    value = "";
+//                    break;
+//            }
+//            if (!value.isEmpty())
+//                updateOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", value, dao);
+//        } else {
+//            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
+//        }
+        updateOptionsValue(APPLICATION_PREFIX + "passwordprotection", preferences.getBoolean(PASSWORD_PROTECTION, false), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "biometricsprotection", preferences.getBoolean(BIOMETRICS_PROTECTION, false), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "protectquickinput", preferences.getBoolean(PROTECT_QUICK_INPUT, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "lockinbackground", preferences.getBoolean(LOCK_IN_BACKGROUND, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "viewclosedaccount", preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "activatereceiversearch", preferences.getBoolean("activate_receiver_search", false), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "activatecategorysearch", preferences.getBoolean("activate_category_search", false), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "activateprojectsearch", preferences.getBoolean("activate_project_search", false), dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedaccountid", LAST_USED_ACCOUNT_ID, 0, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedcategoryid", "last_used_category_id", 0, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedtransferaccountid", "last_used_transfer_account_id", 0, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "lastusedprojectid", "last_used_project_id", 0, preferences, dao)
+
+        //Export options
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "exportdecimalseparator", EXPORT_DECIMAL_SEPARATOR, null, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "exportgroupseparator", EXPORT_GROUP_SEPARATOR, null, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "exportdateformat", EXPORT_DATE_FORMAT, null, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fieldsorder", EXPORT_FIELDS_ORDER, null, preferences, dao)
+
+        //AppCenter
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesenabled", "crash_reports_enabled", true, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "crashesautosend", "crash_reports_auto_send", false, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "analyticsenabled", "analytics_enabled", true, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fillsplitfromreceipt", FILL_SPLIT_FROM_RECEIPT, false, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fnslklogin", FNS_LK_LOGIN, "", preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "fnslkpassword", FNS_LK_PASSWORD, "", preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao)
+        updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao)
+        if (preferences.contains(AUTO_FILLING_FIELDS)) {
+            val values = preferences.getString(AUTO_FILLING_FIELDS, "")!!.split(",".toRegex()).toTypedArray()
+            for (i in values.indices) {
+                values[i] = values[i] + "=True"
+            }
+            updateOptionsValue(APPLICATION_PREFIX + "autofillingfields", TextUtils.join("&", values), dao)
+        } else removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
+        val language = preferences.getString("app_language", null)
+        if (!language.isNullOrBlank() && language != "System") {
+            updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao)
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao)
+        }
+        //Accounts order
+        var order = preferences.getString(ACCOUNTS_ORDER, "")
+        if (!order.isNullOrBlank()) {
+            val res: MutableList<String?> = ArrayList()
+            for ((index, `val`) in order.split(",".toRegex()).toTypedArray().withIndex()) {
+                res.add("$index=$`val`")
+            }
+            order = TextUtils.join("&", res)
+            updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
+        }
+        //Reports
+        backupStandardReportSettings(context, dao)
+        backupCustomReportSettings(context, dao)
+        //Transaction fields order
+        backupTransactionFieldsOrder(context, dao)
+        //Containers
+        backupContainers(context, dao)
+    }
+
+    private fun updateOrRemoveOptionsValue(externalName: String, internalName: String, defaultValue: String?, preferences: SharedPreferences, dao: OptionDao) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(externalName, preferences.getString(internalName, defaultValue), dao)
+        } else {
+            removeOptionsValue(externalName, dao)
+        }
+    }
+
+    private fun updateOrRemoveOptionsValue(externalName: String, internalName: String, defaultValue: Int, preferences: SharedPreferences, dao: OptionDao) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(externalName, preferences.getInt(internalName, defaultValue).toString(), dao)
+        } else {
+            removeOptionsValue(externalName, dao)
+        }
+    }
+
+    private fun updateOrRemoveOptionsValue(externalName: String, internalName: String, defaultValue: Boolean, preferences: SharedPreferences, dao: OptionDao) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(externalName, java.lang.Boolean.toString(preferences.getBoolean(internalName, defaultValue)), dao)
+        } else {
+            removeOptionsValue(externalName, dao)
+        }
+    }
+
+    private fun updateOptionsValue(name: String, value: Boolean, dao: OptionDao) {
+        updateOptionsValue(name, java.lang.Boolean.toString(value), dao)
+    }
+
+    private fun updateOptionsValue(name: String, value: String?, dao: OptionDao) {
+        var option = dao.find(name)
+        if (option == null) {
+            option = Option(name, value)
+            dao.add(option)
+        } else {
+            option.value = value
+            dao.update(option)
+        }
+    }
+
+    private fun removeOptionsValue(name: String, dao: OptionDao) {
+        val entity = dao.find(name)
+        if (entity != null) {
+            dao.remove(entity)
+        }
+    }
+
+    fun reorderAccountList(list: MutableList<Account>, context: Context?) {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
+        if (orderValue.isNotBlank()) {
+            val itemsList = ArrayList(listOf(*orderValue.split(",".toRegex()).toTypedArray()))
+            if (itemsList.isNotEmpty()) {
+                var i = 0
+                var changed = false
+                while (i < itemsList.size) {
+                    var account: Account? = null
+                    for (j in list.indices) {
+                        if (list[j].id.toString() == itemsList[i]) {
+                            account = list[j]
+                            break
+                        }
+                    }
+                    if (account != null) {
+                        list.remove(account)
+                        list.add(i, account)
+                        ++i
+                    } else {
+                        itemsList.removeAt(i)
+                        changed = true
+                    }
+                }
+                if (changed) {
+                    sharedPreferences.edit().putString(ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply()
+                }
+            }
+        }
+        //Removing hidden accounts
+        val showClosedAccounts = sharedPreferences.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
+        if (!showClosedAccounts) {
+            var i = 0
+            while (i < list.size) {
+                if (!list[i].isOpen) {
+                    list.removeAt(i)
+                } else {
+                    ++i
+                }
+            }
+        }
+    }
+
+    @SuppressLint("VisibleForTests")
+    fun configureAnalytics(context: Context) {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val analyticsEnabled = preferences.getBoolean("analytics_enabled", true)
+        val crashReportsEnabled = preferences.getBoolean("crash_reports_enabled", true)
+        val autoSend = preferences.getBoolean("crash_reports_auto_send", false)
+        // AppCenter
+        Analytics.setEnabled(analyticsEnabled)
+        Crashes.setEnabled(crashReportsEnabled)
+        if (autoSend) {
+            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+        } else {
+            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+        }
+        // HMS
+        HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
+        AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
+    }
+
+    private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+        if (prefsDir.exists() && prefsDir.isDirectory) {
+            val list = prefsDir.list() ?: return
+            for (prefsFileName in list) {
+                val prefsFileName1 = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1)
+                if (prefsFileName1.startsWith("Report_") && prefsFileName1.endsWith("_Default")) {
+                    val customReportPrefs = context.getSharedPreferences(prefsFileName1, Context.MODE_PRIVATE)
+                    if (customReportPrefs.all.isEmpty()) continue
+                    val configBuilder = StringBuilder("""<?xml version="1.0" encoding="utf-16"?>
+<ArrayOfContainerValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">""")
+                    backupCustomReportPreferences(customReportPrefs, configBuilder)
+                    configBuilder.append("</ArrayOfContainerValue>")
+                    //Сохраняем параметры конректного отчета
+                    val containerName = "container_" + prefsFileName1.toLowerCase(Locale.getDefault())
+                    var reportOptions = dao.find(containerName)
+                    if (reportOptions == null) {
+                        reportOptions = Option()
+                        reportOptions.name = containerName
+                    }
+                    reportOptions.value = configBuilder.toString()
+                    if (reportOptions.id == 0) {
+                        dao.add(reportOptions)
+                    } else {
+                        dao.update(reportOptions)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun backupCustomReportSettings(context: Context, dao: OptionDao) {
+        val preferences = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+        var reports = dao.find("customreports")
+        if (preferences.all.isNotEmpty()) {
+            if (reports == null) {
+                reports = Option()
+                reports.name = "customreports"
+            }
+            //
+            val count = preferences.getInt("Count", 0)
+            val builder = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                    "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">")
+            for (i in 0 until count) {
+                var reportType = preferences.getString("Class$i", "")
+                if (reportType.isNullOrBlank()) continue
+                reportType = getReportExternalClassName(reportType)
+                if (reportType.isNullOrBlank()) continue
+                val configName = preferences.getString("ConfigName$i", "")
+                val description = preferences.getString("Description$i", "")
+                val reportName = preferences.getString("Name$i", "")
+                builder
+                        .append("<ReportInfo>")
+                        .append("<ConfigName>")
+                        .append(configName)
+                        .append("</ConfigName>")
+                if (!description.isNullOrBlank()) {
+                    builder
+                            .append("<Description>")
+                            .append(description)
+                            .append("</Description>")
+                }
+                builder
+                        .append("<IsCustomReport>true</IsCustomReport>")
+                        .append("<Name>")
+                        .append(reportName)
+                        .append("</Name>")
+                        .append("<ReportType>")
+                        .append(reportType)
+                        .append("</ReportType>")
+                        .append("</ReportInfo>")
+                //Записываем параметры конкретного отчета
+                val configBuilder = StringBuilder("""<?xml version="1.0" encoding="utf-16"?>
+<ArrayOfContainerValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">""")
+                val customReportPrefs = context.getSharedPreferences(String.format(
+                        "Report_%s_%s",
+                        preferences.getString("Class$i", ""),
+                        configName),
+                        Context.MODE_PRIVATE)
+                backupCustomReportPreferences(customReportPrefs, configBuilder)
+                configBuilder.append("</ArrayOfContainerValue>")
+                //Сохраняем параметры конректного отчета
+                if (configName.isNullOrBlank()) continue
+                val containerName = String.format("container_report_%s_%s", reportType.toLowerCase(Locale.getDefault()), configName.toLowerCase(Locale.getDefault()))
+                var reportOptions = dao.find(containerName)
+                if (reportOptions == null) {
+                    reportOptions = Option()
+                    reportOptions.name = containerName
+                }
+                reportOptions.value = configBuilder.toString()
+                if (reportOptions.id == 0) {
+                    dao.add(reportOptions)
+                } else {
+                    dao.update(reportOptions)
+                }
+            }
+            builder.append("</ArrayOfReportInfo>")
+            //
+            if (count > 0) {
+                reports.value = builder.toString()
+                if (reports.id == 0) {
+                    dao.add(reports)
+                } else {
+                    dao.update(reports)
+                }
+            } else if (reports.id > 0) {
+                dao.remove(reports)
+            }
+        } else if (reports != null) {
+            dao.remove(reports)
+        }
+    }
+
+    private fun backupCustomReportPreferences(preferences: SharedPreferences, builder: StringBuilder) {
+        val cfg = ReportConfiguration(preferences)
+        if (preferences.contains(ReportConfiguration.DateRangeName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.DateRangeName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;ReportDateRange&gt;" +
+                            cfg.getDateRange(ReportDateRange.Months3).name +
+                            "&lt;/ReportDateRange&gt;",
+                    "MoneyWallet.Reports.ReportDateRange")
+        }
+        if (preferences.contains(ReportConfiguration.DateRangeStartName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.DateRangeStartName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
+                            preferences.getString(ReportConfiguration.DateRangeStartName, "") +
+                            "&lt;/dateTime&gt;",
+                    "System.DateTime")
+        }
+        if (preferences.contains(ReportConfiguration.DateRangeEndName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.DateRangeEndName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
+                            preferences.getString(ReportConfiguration.DateRangeEndName, "") +
+                            "&lt;/dateTime&gt;",
+                    "System.DateTime")
+        }
+        if (preferences.contains(ReportConfiguration.AccountsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.AccountsName,
+                    intArray(cfg.accounts),
+                    "System.Int32[]")
+        }
+        if (preferences.contains(ReportConfiguration.CurrencyIdName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.CurrencyIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;int&gt;" + cfg.currencyId + "&lt;/int&gt;",
+                    "System.Int32")
+        }
+        if (preferences.contains(ReportConfiguration.ReportFrequencyName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ReportFrequencyName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;DatePeriodType&gt;" +
+                            cfg.reportFrequency(ReportFrequency.Month).name +
+                            "&lt;/DatePeriodType&gt;",
+                    "System.Int32")
+        }
+        if (preferences.contains(ReportConfiguration.CategoriesName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.CategoriesName,
+                    intArray(cfg.categories),
+                    "System.Int32[]")
+        }
+        if (preferences.contains(ReportConfiguration.ReceiversName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ReceiversName,
+                    intArray(cfg.receivers),
+                    "System.Int32[]")
+        }
+        if (preferences.contains(ReportConfiguration.ProjectsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ProjectsName,
+                    intArray(cfg.projects),
+                    "System.Int32[]")
+        }
+        if (preferences.contains(ReportConfiguration.TagsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.TagsName,
+                    intArray(cfg.tags),
+                    "System.Int32[]")
+        }
+        if (preferences.contains(ReportConfiguration.AccountIdName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.AccountIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;int&gt;" + cfg.accountId + "&lt;/int&gt;",
+                    "System.Int32")
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyCategoryName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.considerEmptyCategory()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyProjectName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyProjectName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.considerEmptyProject()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+        if (preferences.contains(ReportConfiguration.WithoutTagsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.WithoutTagsName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.considerEmptyProject()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+        if (preferences.contains(ReportConfiguration.IncludeEmptyReceiverName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeEmptyReceiverName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.considerEmptyReceiver()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+        if (preferences.contains(ReportConfiguration.ConfirmStatusName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.ConfirmStatusName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;TransactionConfirmStatus&gt;" +
+                            cfg.confirmation().name +
+                            "&lt;/TransactionConfirmStatus&gt;",
+                    "MoneyWallet.Reports.TransactionConfirmStatus")
+        }
+        if (preferences.contains(ReportConfiguration.IncludeSubcategoriesName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.IncludeSubcategoriesName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.includeSubcategories()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+        if (preferences.contains(ReportConfiguration.SplitCategoriesName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.SplitCategoriesName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.splitCategories()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+        if (preferences.contains(ReportConfiguration.SplitProjectsName)) {
+            fillContainer(
+                    builder,
+                    ReportConfiguration.SplitProjectsName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;boolean&gt;" + (if (cfg.splitProjects()) "true" else "false") + "&lt;/boolean&gt;",
+                    "System.Boolean")
+        }
+    }
+
+    private fun backupTransactionFieldsOrder(context: Context, dao: OptionDao) {
+        val preferences = context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
+        var fieldsOrder = dao.find("container_transactiobeditfieldsorder")
+        val all = preferences.all
+        val count = all.size
+        if (count > 0) {
+            if (fieldsOrder == null) {
+                fieldsOrder = Option()
+                fieldsOrder.name = "container_transactiobeditfieldsorder"
+            }
+            //
+            val builder = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                    "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">")
+            for (fieldName in all.keys) {
+                fillContainer(
+                        builder,
+                        fieldName,
+                        "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                                "&lt;int&gt;" + preferences.getInt(fieldName, 0) + "&lt;/int&gt;",
+                        "System.Int32")
+            }
+            builder.append("</ArrayOfContainerValue>")
+            //
+            fieldsOrder.value = builder.toString()
+            if (fieldsOrder.id == 0) {
+                dao.add(fieldsOrder)
+            } else {
+                dao.update(fieldsOrder)
+            }
+        } else if (fieldsOrder != null) {
+            dao.remove(fieldsOrder)
+        }
+    }
+
+    private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
+        builder.append("<ContainerValue>")
+                .append(tagValue("Name", name))
+                .append(tagValue("Value", value))
+                .append(tagValue("ValueType", type))
+                .append("</ContainerValue>")
+    }
+
+    private fun tagValue(tagName: String, value: String): String {
+        return String.format("<%s>%s</%s>", tagName, value, tagName)
+    }
+
+    private fun intArray(values: IntArray?): String {
+        val sb = StringBuilder()
+        sb.append("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
+                .append("&lt;ArrayOfInt xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")
+        for (id in values!!) {
+            sb.append("&lt;int&gt;")
+                    .append(id)
+                    .append("&lt;/int&gt;")
+        }
+        sb.append("&lt;/ArrayOfInt&gt;")
+        return sb.toString()
+    }
+
+    private fun backupContainers(context: Context, dao: OptionDao) {
+        val containers: MutableList<String?> = ArrayList()
+        var option = dao.find("containers")
+
+        //Transaction fields order
+        val fieldsOrderPrefs = context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
+        if (fieldsOrderPrefs.all.isNotEmpty()) {
+            containers.add("TransactiobEditFieldsOrder")
+        }
+        //Standard reports
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+        if (prefsDir.exists() && prefsDir.isDirectory) {
+            val list = prefsDir.list()
+            if (list != null) {
+                for (prefsFileName in list) {
+                    val prefsFileName1 = prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1)
+                    if (prefsFileName1.startsWith("Report_") && prefsFileName1.endsWith("_Default")) {
+                        containers.add(prefsFileName1)
+                    }
+                }
+            }
+        }
+        //Custom reports
+        val customReportsPrefs = context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+        for (i in 0 until customReportsPrefs.getInt("Count", 0)) {
+            var reportType = customReportsPrefs.getString("Class$i", "")
+            reportType = getReportExternalClassName(reportType)
+            if (reportType.isNullOrBlank()) continue
+            val customReportContainer = "Report_" + reportType + "_" + customReportsPrefs.getString("ConfigName$i", "")
+            containers.add(customReportContainer)
+        }
+        if (containers.isNotEmpty()) {
+            if (option == null) {
+                option = Option("containers", TextUtils.join(",", containers))
+                dao.add(option)
+            } else {
+                option.value = TextUtils.join(",", containers)
+                dao.update(option)
+            }
+        } else if (option != null) {
+            dao.remove(option)
+        }
+    }
+
+    enum class PurchaseStatus {
+        Purchased, NotPurchased, Unknown
+    }
+}

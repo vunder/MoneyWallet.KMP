@@ -204,8 +204,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun prepareDatabaseBackup(): ByteArray? {
-        if (activity == null) return null
-        PreferencesHelper.backupValues(activity, mDatabase.optionDao)
+        PreferencesHelper.backupValues(requireContext(), mDatabase.optionDao)
         mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
         val `is`: InputStream
         var data: ByteArray? = null
