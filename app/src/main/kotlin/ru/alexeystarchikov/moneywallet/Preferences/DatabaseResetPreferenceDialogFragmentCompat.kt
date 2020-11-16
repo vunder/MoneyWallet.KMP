@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Preferences
 
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -267,7 +266,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             if (binding.schedule.isChecked) checked.add(DELETE_SCHEDULED_TRANSACTION)
             if (binding.budgets.isChecked) checked.add(DELETE_BUDGETS)
             if (binding.currencies.isChecked) checked.add(DELETE_CURRENCIES)
-            return TextUtils.join(",", checked)
+            return checked.joinToString(",")
         }
         private set(value) {
             val checked: Set<String> = HashSet(value?.split(",".toRegex()) ?: emptySet())

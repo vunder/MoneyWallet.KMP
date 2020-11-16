@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import android.text.TextUtils
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
@@ -19,7 +18,7 @@ import javax.xml.transform.stream.StreamResult
 
 object XmlGeneratorFactory {
     @JvmStatic
-    fun SerializeTransaction(oldModel: TransactionModel?, newModel: TransactionModel?,
+    fun serializeTransaction(oldModel: TransactionModel?, newModel: TransactionModel?,
                              sender: String?, receiver: String?): ByteArray? {
         val factory = DocumentBuilderFactory.newInstance()
         try {
@@ -130,7 +129,7 @@ object XmlGeneratorFactory {
                     .append(prefix).append("Position.Source=").append(model.Position!!.Source).append("\r\n")
         }
         if (model.Tags != null && model.Tags!!.isNotEmpty()) {
-            builder.append(prefix).append("Tags=").append(TextUtils.join(",", model.Tags!!)).append("\r\n")
+            builder.append(prefix).append("Tags=").append( model.Tags!!.joinToString(",")).append("\r\n")
         }
     }
 

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.text.TextUtils
 import java.util.*
 
 class AutoFillingFieldsHelper {
@@ -29,7 +28,7 @@ class AutoFillingFieldsHelper {
             if (contact) checked.add(CONTACT_FIELD)
             if (memo) checked.add(MEMO_FIELD)
             if (splits) checked.add(SPLITS_FIELD)
-            return TextUtils.join(",", checked)
+            return checked.joinToString(",")
         }
         private set(value) {
             val checked: Set<String> = if (value.isBlank()) HashSet() else HashSet(listOf(*value.split(",".toRegex()).toTypedArray()))

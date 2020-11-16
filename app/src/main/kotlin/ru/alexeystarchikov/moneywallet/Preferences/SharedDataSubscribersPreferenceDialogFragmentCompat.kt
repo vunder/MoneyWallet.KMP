@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.Preferences
 
 import android.os.Bundle
-import android.text.TextUtils
 import android.util.SparseBooleanArray
 import android.view.View
 import android.widget.ArrayAdapter
+import androidx.core.util.forEach
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
@@ -21,7 +21,7 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
     @Inject
     lateinit var mWrapper: OneDriveClientWrapper
 
-    private val mSubscribers: MutableList<String> = ArrayList()
+    private val mSubscribers = ArrayList<String>()
     private var mCheckedItems: SparseBooleanArray? = null
     private var _binding: DialogPrefSharedDataBinding? = null
     private val binding get() = _binding!!
@@ -69,13 +69,13 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
 
     override fun onDialogClosed(positiveResult: Boolean) {
         if (positiveResult && mCheckedItems != null) {
-            val items: MutableList<String?> = ArrayList()
-            for (i in 0 until mCheckedItems!!.size()) {
-                if (mCheckedItems!!.valueAt(i)) {
-                    items.add(mSubscribers[mCheckedItems!!.keyAt(i)])
+            val items = ArrayList<String>()
+            mCheckedItems!!.forEach { key, value ->
+                if (value) {
+                    items.add(mSubscribers[key])
                 }
             }
-            val value = TextUtils.join(",", items)
+            val value = items.joinToString(",")
             val preference = preference
             if (preference is SharedDataSubscribersPreference) {
                 if (preference.callChangeListener(value)) {

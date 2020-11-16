@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
 import android.os.Parcelable
-import android.text.TextUtils
 import kotlinx.android.parcel.Parcelize
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
@@ -133,7 +132,7 @@ data class TransactionModel(
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
                                 val fullNameParts = parts.copyOfRange(0, i + 1)
-                                project.fullName = TextUtils.join(":", fullNameParts)
+                                project.fullName = fullNameParts.joinToString(":")
                                 parentId = db.projectDao.add(project).toInt()
                             } else {
                                 parentId = project.id

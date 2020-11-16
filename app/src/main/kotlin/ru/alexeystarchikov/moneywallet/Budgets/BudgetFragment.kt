@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Budgets
 
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -288,29 +287,17 @@ class BudgetFragment : Fragment() {
         outState.putInt(FIELD_TYPE, BudgetTypeTypeConverter.toInt(mBudget!!.type))
         outState.putSerializable(FIELD_LIMIT, mBudget!!.limit)
         //Categories
-        var ids = arrayOfNulls<String>(mBudgetCategories.size)
-        for (i in mBudgetCategories.indices) {
-            ids[i] = mBudgetCategories[i].id.toString()
-        }
-        outState.putString(FIELD_CATEGORIES, TextUtils.join(",", ids))
+        outState.putString(FIELD_CATEGORIES, mBudgetCategories.joinToString(",") { it.id.toString() })
         //Projects
-        ids = arrayOfNulls(mBudgetProjects.size)
-        for (i in mBudgetProjects.indices) {
-            ids[i] = if (mBudgetProjects[i] != null) mBudgetProjects[i]!!.id.toString() else "null"
-        }
-        outState.putString(FIELD_PROJECTS, TextUtils.join(",", ids))
+        outState.putString(FIELD_PROJECTS, mBudgetProjects.joinToString(",") {
+            it?.id?.toString() ?: "null"
+        })
         //Accounts
-        ids = arrayOfNulls(mBudgetAccounts.size)
-        for (i in mBudgetAccounts.indices) {
-            ids[i] = mBudgetAccounts[i].id.toString()
-        }
-        outState.putString(FIELD_ACCOUNTS, TextUtils.join(",", ids))
+        outState.putString(FIELD_ACCOUNTS, mBudgetAccounts.joinToString(",") { it.id.toString() })
         //Receivers
-        ids = arrayOfNulls(mBudgetReceivers.size)
-        for (i in mBudgetReceivers.indices) {
-            ids[i] = if (mBudgetReceivers[i] != null) mBudgetReceivers[i]!!.id.toString() else "null"
-        }
-        outState.putString(FIELD_RECEIVERS, TextUtils.join(",", ids))
+        outState.putString(FIELD_RECEIVERS, mBudgetReceivers.joinToString(",") {
+            it?.id?.toString() ?: "null"
+        })
     }
 
     private fun updateLimitText() {
@@ -323,17 +310,12 @@ class BudgetFragment : Fragment() {
         if (mBudgetProjects.isEmpty()) {
             binding.budgetProjects.setText(R.string.budget_projects_any)
         } else {
-            val projectNames = arrayOfNulls<String>(mBudgetProjects.size)
-            var index = 0
+            val projectNames = ArrayList<String>()
             if (mBudgetProjects.contains(null)) {
-                projectNames[index++] = getString(R.string.budget_projects_empty)
+                projectNames.add(getString(R.string.budget_projects_empty))
             }
-            for (project in mBudgetProjects) {
-                if (project != null) {
-                    projectNames[index++] = project.name
-                }
-            }
-            binding.budgetProjects.text = TextUtils.join(", ", projectNames)
+            projectNames.addAll(mBudgetProjects.mapNotNull { it?.name })
+            binding.budgetProjects.text = projectNames.joinToString(", ")
         }
     }
 
@@ -341,17 +323,12 @@ class BudgetFragment : Fragment() {
         if (mBudgetReceivers.isEmpty()) {
             binding.budgetReceivers.setText(R.string.budget_receivers_any)
         } else {
-            val receiverNames = arrayOfNulls<String>(mBudgetReceivers.size)
-            var index = 0
+            val receiverNames = arrayListOf<String>()
             if (mBudgetReceivers.contains(null)) {
-                receiverNames[index++] = getString(R.string.budget_receivers_empty)
+                receiverNames.add( getString(R.string.budget_receivers_empty))
             }
-            for (receiver in mBudgetReceivers) {
-                if (receiver != null) {
-                    receiverNames[index++] = receiver.name
-                }
-            }
-            binding.budgetReceivers.text = TextUtils.join(", ", receiverNames)
+            receiverNames.addAll(mBudgetReceivers.mapNotNull { it?.name })
+            binding.budgetReceivers.text = receiverNames.joinToString(", ")
         }
     }
 

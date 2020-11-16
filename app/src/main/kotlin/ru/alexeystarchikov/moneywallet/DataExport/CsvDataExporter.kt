@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.DataExport
 
 import android.content.Context
-import android.text.TextUtils
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
@@ -129,7 +128,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                         ))
                         ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
                             writer.append(quoteText(
-                                    TextUtils.join(",", database.tagDao.getTags(cursor.getInt(0)))
+                                    database.tagDao.getTags(cursor.getInt(0)).joinToString(",")
                             ))
                         }
                         ExportField.Location -> if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {

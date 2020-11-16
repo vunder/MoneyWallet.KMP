@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.text.TextUtils
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -165,11 +164,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         if (value == null) { // || value.length == 0) {
             preferences.edit().remove(name).apply()
         } else {
-            val items: MutableList<String?> = ArrayList()
-            for (`val` in value) {
-                items.add(`val`.toString())
-            }
-            preferences.edit().putString(name, TextUtils.join(",", items)).apply()
+            preferences.edit().putString(name, value.joinToString(",") { it.toString() }).apply()
         }
     }
 

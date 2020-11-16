@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -216,15 +215,14 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
     companion object {
         private val ARG_PROJECTS = BudgetProjectSelectionDialogFragment::class.java.name + ".PROJECTS"
+
         fun newInstance(projects: List<Project?>?): BudgetProjectSelectionDialogFragment {
             val fragment = BudgetProjectSelectionDialogFragment()
             val args = Bundle()
             if (projects != null && projects.isNotEmpty()) {
-                val ids = arrayOfNulls<String>(projects.size)
-                for (i in projects.indices) {
-                    ids[i] = if (projects[i] != null) projects[i]!!.id.toString() else "null"
-                }
-                args.putString(ARG_PROJECTS, TextUtils.join(",", ids))
+                args.putString(ARG_PROJECTS, projects.joinToString(",") {
+                    it?.id?.toString() ?: "null"
+                })
             }
             fragment.arguments = args
             return fragment

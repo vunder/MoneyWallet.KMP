@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.*
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -148,16 +147,7 @@ class ReportSettingsFragment : Fragment() {
                     if (accounts == null) {
                         if (reportSettings == ReportSettings.Accounts) valueTextView.setText(R.string.report_settings_accounts_all_accounts) else valueTextView.setText(R.string.report_settings_accounts_no_accounts)
                     } else {
-                        val names: MutableList<String?> = ArrayList()
-                        var i = 0
-                        while (i < accounts.size && names.size < 3) {
-                            val account = database.accountDao[accounts[i]]
-                            if (account != null) {
-                                names.add(account.name)
-                            }
-                            ++i
-                        }
-                        var value = TextUtils.join(", ", names)
+                        var value = accounts.map { database.accountDao[it] }.mapNotNull { it?.name }.take(3).joinToString(", ")
                         if (accounts.size > 3) {
                             value += ", ..."
                         }
@@ -175,19 +165,14 @@ class ReportSettingsFragment : Fragment() {
                             valueTextView.setText(R.string.report_settings_categories_all_not_empty_category)
                         }
                     } else {
-                        val categoryNames: MutableList<String?> = ArrayList()
+                        val categoryNames = ArrayList<String>()
                         if (includeEmpty) {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category))
                         }
-                        for (id in categories) {
-                            val category = database.categoryDao[id]
-                            if (category != null) {
-                                categoryNames.add(category.name)
-                            }
-                        }
+                        categoryNames.addAll(categories.map { database.categoryDao[id]?.name }.filterNotNull())
                         var idx = min(2, categoryNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
-                        var value = TextUtils.join(", ", categoryNames.subList(0, idx))
+                        var value = categoryNames.subList(0, idx).joinToString(", ")
                         if (categories.size > min(if (includeEmpty) 2 else 3, categories.size)) {
                             value += ", ..."
                         }
@@ -205,16 +190,14 @@ class ReportSettingsFragment : Fragment() {
                             valueTextView.setText(R.string.report_settings_projects_all_not_empty_project)
                         }
                     } else {
-                        val projectNames: MutableList<String?> = ArrayList()
+                        val projectNames = ArrayList<String>()
                         if (includeEmpty) {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project))
                         }
-                        for (id in projects) {
-                            projectNames.add(database.projectDao[id]!!.name)
-                        }
+                        projectNames.addAll(projects.map { database.projectDao[id]?.name }.filterNotNull())
                         var idx = min(2, projectNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
-                        var value = TextUtils.join(", ", projectNames.subList(0, idx))
+                        var value = projectNames.subList(0, idx).joinToString(", ")
                         if (projects.size > min(if (includeEmpty) 2 else 3, projects.size)) {
                             value += ", ..."
                         }
@@ -232,16 +215,14 @@ class ReportSettingsFragment : Fragment() {
                             valueTextView.setText(R.string.report_settings_receivers_all_not_empty_receiver)
                         }
                     } else {
-                        val receiverNames: MutableList<String?> = ArrayList()
+                        val receiverNames = ArrayList<String>()
                         if (includeEmpty) {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver))
                         }
-                        for (id in receivers) {
-                            receiverNames.add(database.receiverDao[id]!!.name)
-                        }
+                        receiverNames.addAll(receivers.map { database.receiverDao[id]?.name }.filterNotNull())
                         var idx = min(2, receiverNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
-                        var value = TextUtils.join(", ", receiverNames.subList(0, idx))
+                        var value = receiverNames.subList(0, idx).joinToString(", ")
                         if (receivers.size > min(if (includeEmpty) 2 else 3, receivers.size)) {
                             value += ", ..."
                         }
@@ -254,16 +235,7 @@ class ReportSettingsFragment : Fragment() {
                     if (projects == null) {
                         valueTextView.setText(R.string.report_settings_projects_all_not_empty_project)
                     } else {
-                        val names: MutableList<String?> = ArrayList()
-                        var i = 0
-                        while (i < projects.size && names.size < 3) {
-                            val project = database.projectDao[projects[i]]
-                            if (project != null) {
-                                names.add(project.name)
-                            }
-                            ++i
-                        }
-                        var value = TextUtils.join(", ", names)
+                        var value = projects.map { database.projectDao[it] }.mapNotNull { it?.name }.take(3).joinToString(", ")
                         if (projects.size > 3) {
                             value += ", ..."
                         }
@@ -276,16 +248,7 @@ class ReportSettingsFragment : Fragment() {
                     if (categories == null) {
                         valueTextView.setText(R.string.report_settings_categories_all_income_categories)
                     } else {
-                        val names: MutableList<String?> = ArrayList()
-                        var i = 0
-                        while (i < categories.size && names.size < 3) {
-                            val category = database.categoryDao[categories[i]]
-                            if (category != null) {
-                                names.add(category.name)
-                            }
-                            ++i
-                        }
-                        var value = TextUtils.join(", ", names)
+                        var value = categories.map { database.categoryDao[it] }.mapNotNull { it?.name }.take(3).joinToString(", ")
                         if (categories.size > 3) {
                             value += ", ..."
                         }
@@ -298,16 +261,7 @@ class ReportSettingsFragment : Fragment() {
                     if (categories == null) {
                         valueTextView.setText(R.string.report_settings_categories_all_expense_categories)
                     } else {
-                        val names: MutableList<String?> = ArrayList()
-                        var i = 0
-                        while (i < categories.size && names.size < 3) {
-                            val category = database.categoryDao[categories[i]]
-                            if (category != null) {
-                                names.add(category.name)
-                            }
-                            ++i
-                        }
-                        var value = TextUtils.join(", ", names)
+                        var value = categories.map { database.categoryDao[it] }.mapNotNull { it?.name }.take(3).joinToString(", ")
                         if (categories.size > 3) {
                             value += ", ..."
                         }
@@ -347,13 +301,7 @@ class ReportSettingsFragment : Fragment() {
                     if (receivers == null) {
                         valueTextView.setText(R.string.report_settings_receivers_all_not_empty_receiver)
                     } else {
-                        val receiverNames = arrayOfNulls<String>(min(receivers.size, 3))
-                        var i = 0
-                        while (i < receiverNames.size) {
-                            receiverNames[i] = database.receiverDao[receivers[i]]!!.name
-                            ++i
-                        }
-                        var value = TextUtils.join(", ", receiverNames)
+                        var value = receivers.map { database.receiverDao[it] }.mapNotNull { it?.name }.take(3).joinToString(", ")
                         if (receivers.size > 3) {
                             value += ", ..."
                         }
@@ -378,13 +326,7 @@ class ReportSettingsFragment : Fragment() {
                     if (categories == null) {
                         valueTextView.text = "???"
                     } else {
-                        val categoryNames = arrayOfNulls<String>(min(categories.size, 3))
-                        var i = 0
-                        while (i < categoryNames.size) {
-                            categoryNames[i] = database.categoryDao[categories[i]]!!.name
-                            ++i
-                        }
-                        var value = TextUtils.join(", ", categoryNames)
+                        var value = categories.map { database.categoryDao[it] }.mapNotNull { it?.name }.take(3).joinToString(", ")
                         if (categories.size > 3) {
                             value += ", ..."
                         }
@@ -408,17 +350,15 @@ class ReportSettingsFragment : Fragment() {
                         valueTextView.setText(if (configuration.withoutTags()) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
                         )
                     } else {
-                        val tagNames: MutableList<String?> = ArrayList()
+                        val tagNames = ArrayList<String>()
                         val withoutTags = configuration.withoutTags()
                         if (withoutTags) {
                             tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
                         }
-                        for (id in tags) {
-                            tagNames.add(database.tagDao[id]!!.name)
-                        }
+                        tagNames.addAll(tags.map { database.tagDao[id]?.name }.filterNotNull())
                         var idx = min(2, tagNames.size - if (withoutTags) 1 else 0)
                         idx = max(0, idx)
-                        var value = TextUtils.join(", ", tagNames.subList(0, idx))
+                        var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {
                             value += ", ..."
                         }
@@ -431,12 +371,10 @@ class ReportSettingsFragment : Fragment() {
                     if (tags == null) {
                         valueTextView.setText(R.string.report_settings_tags_all_tags)
                     } else {
-                        val tagNames: MutableList<String?> = ArrayList()
-                        for (id in tags) {
-                            tagNames.add(database.tagDao[id]!!.name)
-                        }
+                        val tagNames = ArrayList<String>()
+                        tagNames.addAll(tags.map { database.tagDao[id]?.name }.filterNotNull())
                         val idx = min(3, tagNames.size)
-                        var value = TextUtils.join(", ", tagNames.subList(0, idx))
+                        var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(3, tags.size)) {
                             value += ", ..."
                         }

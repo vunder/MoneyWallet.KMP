@@ -7,7 +7,6 @@ import android.content.SharedPreferences
 import android.app.Activity
 import android.content.Context
 import android.provider.Settings
-import android.text.TextUtils
 import android.util.Log
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
@@ -475,7 +474,7 @@ object PreferencesHelper {
                         ReportConfiguration.DateRangeName -> editor.putInt(name, ReportDateRange.valueOf(valueRoot.textContent).ordinal)
                         ReportConfiguration.DateRangeStartName, ReportConfiguration.DateRangeEndName -> editor.putString(name, valueRoot.textContent.replace("Z$".toRegex(), "+0000"))
                         ReportConfiguration.AccountsName, ReportConfiguration.CategoriesName, ReportConfiguration.ProjectsName, ReportConfiguration.ReceiversName, ReportConfiguration.TagsName -> {
-                            val set: MutableList<String?> = ArrayList()
+                            val set = ArrayList<String?>()
                             val nodeList = valueRoot.childNodes
                             var k = 0
                             while (k < nodeList.length) {
@@ -487,7 +486,7 @@ object PreferencesHelper {
                                 }
                                 ++k
                             }
-                            editor.putString(name, TextUtils.join(",", set))
+                            editor.putString(name, set.joinToString(","))
                         }
                         ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putInt(name, valueRoot.textContent.toInt())
                         ReportConfiguration.ReportFrequencyName -> editor.putInt(name, ReportFrequency.valueOf(valueRoot.textContent).ordinal)
@@ -781,12 +780,13 @@ object PreferencesHelper {
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "showtransactiontime", SHOW_TRANSACTION_TIME, false, preferences, dao)
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "resetdatabasesettings", RESET_DATABASE_SETTINGS, "", preferences, dao)
         if (preferences.contains(AUTO_FILLING_FIELDS)) {
-            val values = preferences.getString(AUTO_FILLING_FIELDS, "")!!.split(",".toRegex()).toTypedArray()
-            for (i in values.indices) {
-                values[i] = values[i] + "=True"
-            }
-            updateOptionsValue(APPLICATION_PREFIX + "autofillingfields", TextUtils.join("&", values), dao)
-        } else removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
+            updateOptionsValue(
+                    APPLICATION_PREFIX + "autofillingfields",
+                    preferences.getString(AUTO_FILLING_FIELDS, "")!!.split(",".toRegex()).joinToString("&") { "$it=True" },
+                    dao
+            )
+        } else
+            removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
         val language = preferences.getString("app_language", null)
         if (!language.isNullOrBlank() && language != "System") {
             updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao)
@@ -796,11 +796,7 @@ object PreferencesHelper {
         //Accounts order
         var order = preferences.getString(ACCOUNTS_ORDER, "")
         if (!order.isNullOrBlank()) {
-            val res: MutableList<String?> = ArrayList()
-            for ((index, `val`) in order.split(",".toRegex()).toTypedArray().withIndex()) {
-                res.add("$index=$`val`")
-            }
-            order = TextUtils.join("&", res)
+            order = order.split(",".toRegex()).mapIndexed { index, s -> "$index=$s" }.joinToString("&")
             updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
@@ -869,13 +865,7 @@ object PreferencesHelper {
                 var i = 0
                 var changed = false
                 while (i < itemsList.size) {
-                    var account: Account? = null
-                    for (j in list.indices) {
-                        if (list[j].id.toString() == itemsList[i]) {
-                            account = list[j]
-                            break
-                        }
-                    }
+                    val account = list.firstOrNull { it.id.toString() == itemsList[i] }
                     if (account != null) {
                         list.remove(account)
                         list.add(i, account)
@@ -886,7 +876,7 @@ object PreferencesHelper {
                     }
                 }
                 if (changed) {
-                    sharedPreferences.edit().putString(ACCOUNTS_ORDER, TextUtils.join(",", itemsList)).apply()
+                    sharedPreferences.edit().putString(ACCOUNTS_ORDER, itemsList.joinToString(",")).apply()
                 }
             }
         }
@@ -1286,10 +1276,10 @@ object PreferencesHelper {
         }
         if (containers.isNotEmpty()) {
             if (option == null) {
-                option = Option("containers", TextUtils.join(",", containers))
+                option = Option("containers", containers.joinToString(","))
                 dao.add(option)
             } else {
-                option.value = TextUtils.join(",", containers)
+                option.value = containers.joinToString(",")
                 dao.update(option)
             }
         } else if (option != null) {

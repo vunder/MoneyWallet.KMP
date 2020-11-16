@@ -35,7 +35,7 @@ public class XmlGeneratorFactoryUnitTest {
                 null,
                 null
         );
-        byte[] bytes = XmlGeneratorFactory.SerializeTransaction(null, model, "some_sender", "some_receiver");
+        byte[] bytes = XmlGeneratorFactory.serializeTransaction(null, model, "some_sender", "some_receiver");
         Assert.assertNotNull(bytes);
         String xml = new String(bytes);
         Assert.assertNotNull(xml);
@@ -70,7 +70,7 @@ public class XmlGeneratorFactoryUnitTest {
                 null,
                 null
         );
-        byte[] bytes = XmlGeneratorFactory.SerializeTransaction(model, null, "some_sender", "some_receiver");
+        byte[] bytes = XmlGeneratorFactory.serializeTransaction(model, null, "some_sender", "some_receiver");
         Assert.assertNotNull(bytes);
         String xml = new String(bytes);
         Assert.assertNotNull(xml);
