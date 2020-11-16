@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemShortcutBinding
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import java.util.*
@@ -159,7 +160,7 @@ class ShortcutsFragment : Fragment() {
             } else {
                 binding.project.visibility = View.GONE
             }
-            val memo = if (transaction.memo != null) transaction.memo!!.trim { it <= ' ' }.replace("\r", "\r\n").replace("\r\n\n", "\r\n") else ""
+            val memo = transaction.memo?.trim { it <= ' ' }?.removeLineBreaks() ?: ""
             if (memo.isNotEmpty()) {
                 binding.memo.visibility = View.VISIBLE
                 binding.memo.text = memo

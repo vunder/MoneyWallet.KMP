@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
@@ -93,7 +94,7 @@ class TransactionHolder(
         } else {
             binding.transactionProject.visibility = View.GONE
         }
-        var memo = transaction.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        var memo = transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
                     transaction.date)

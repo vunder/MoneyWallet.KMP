@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
 import androidx.preference.PreferenceManager
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
@@ -16,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.databinding.DialogSplitEditBinding
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -33,7 +33,6 @@ class SplitEditDialogFragment : DialogFragment() {
     private var mHasChanged = false
     private var mSplit: Split? = null
     private var mCurrency: Currency? = null
-    private val mDisposable = CompositeDisposable()
     private var mDialogListener: ((Split) -> Unit)? = null
 
     fun setDialogListener(listener: ((Split) -> Unit)?) {
@@ -88,11 +87,6 @@ class SplitEditDialogFragment : DialogFragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        mDisposable.dispose()
     }
 
     private fun setupDialog(bundle: Bundle, initial: Boolean) {
@@ -186,13 +180,15 @@ class SplitEditDialogFragment : DialogFragment() {
                 dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
             }
         }
-        binding.splitEditMemo.setText(mSplit!!.memo)
-        mDisposable.add(RxTextView.textChanges(binding.splitEditMemo).distinctUntilChanged().subscribe { text: String? ->
-            if (binding.splitEditMemo.text?.toString() != text) {
-                mSplit!!.memo = text
-                mHasChanged = true
-            }
-        })
+        binding.splitEditMemo.setText(mSplit!!.memo.removeLineBreaks())
+        RxTextView.textChanges(binding.splitEditMemo).distinctUntilChanged()
+                .doOnNext { text ->
+                    if (mSplit!!.memo != text.removeLineBreaks()) {
+                        mSplit!!.memo = text.removeLineBreaks()
+                        mHasChanged = true
+                    }
+                }
+                .subscribe()
     }
 
     private fun updateAmount() {

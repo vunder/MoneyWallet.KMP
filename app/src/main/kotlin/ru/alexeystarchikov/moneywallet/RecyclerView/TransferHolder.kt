@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBi
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -100,7 +101,7 @@ class TransferHolder(
         } else {
             binding.transferProject.visibility = View.GONE
         }
-        var memo = this.transaction!!.memo?.trim { it <= ' ' }?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        var memo = this.transaction!!.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(binding.root.context, memo,
                     this.transaction!!.date)
