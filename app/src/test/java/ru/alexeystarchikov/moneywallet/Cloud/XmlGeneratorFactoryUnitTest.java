@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet.Cloud;
 import org.junit.Assert;
 import org.junit.Test;
 
-import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel;
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel;
+import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel;
+import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel;
 
 public class XmlGeneratorFactoryUnitTest {
 

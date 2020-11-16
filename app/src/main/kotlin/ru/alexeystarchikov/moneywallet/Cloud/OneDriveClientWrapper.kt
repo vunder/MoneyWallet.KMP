@@ -44,10 +44,10 @@ class OneDriveClientWrapper(app: App) {
     private val preferences: SharedPreferences
     private var mInitialising = false
 
-    fun init(): Single<Boolean?> {
+    fun init(): Single<Boolean> {
         debugLog("init")
         mInitialising = true
-        val single = Single.create { source: SingleEmitter<Boolean?> ->
+        val single = Single.create { source: SingleEmitter<Boolean> ->
             debugLog("init -> Single.create")
             if (mClient == null) {
                 OneDriveClient.Builder()
@@ -578,7 +578,7 @@ class OneDriveClientWrapper(app: App) {
     }
 
     //    @SuppressWarnings("unchecked")
-    fun getTransactions(subscriber: String): Observable<ByteArray?> {
+    fun getTransactions(subscriber: String): Observable<ByteArray> {
         debugLog("getTransactions ($subscriber)")
         return Observable.create { o: ObservableEmitter<Item> ->
             debugLog("getTransactions ($subscriber) -> Observable.create")
@@ -672,7 +672,7 @@ class OneDriveClientWrapper(app: App) {
                     }
                 }
                 .concatMap { data: StringBytes ->
-                    Observable.create { o: ObservableEmitter<ByteArray?> ->
+                    Observable.create { o: ObservableEmitter<ByteArray> ->
                         val itemId = data.string
                         val bytes = data.bytes
                         debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item)")
@@ -744,8 +744,8 @@ class OneDriveClientWrapper(app: App) {
      * @param filename Desired filename
      * @return Upload progress 0-100
      */
-    fun sendBackup(content: ByteArray?, filename: String?): Observable<Int?> {
-        return Observable.create { o: ObservableEmitter<Int?> ->
+    fun sendBackup(content: ByteArray?, filename: String?): Observable<Int> {
+        return Observable.create { o: ObservableEmitter<Int> ->
             val path = "MoneyWallet/Backup"
             val folderCallback: ICallback<Item> = object : ICallback<Item> {
                 override fun success(item: Item) {

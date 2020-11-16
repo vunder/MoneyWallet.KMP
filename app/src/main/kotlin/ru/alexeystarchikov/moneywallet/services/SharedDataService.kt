@@ -17,9 +17,9 @@ import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.PublishSubject
 import org.w3c.dom.Node
-import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel
-import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel
+import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel
+import ru.alexeystarchikov.moneywallet.Cloud.models.SplitModel
+import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel
 import ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.Cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.dagger.App

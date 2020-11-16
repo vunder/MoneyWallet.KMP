@@ -5,9 +5,9 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
 import org.w3c.dom.Element
-import ru.alexeystarchikov.moneywallet.Cloud.Models.LocationModel
-import ru.alexeystarchikov.moneywallet.Cloud.Models.SplitModel
-import ru.alexeystarchikov.moneywallet.Cloud.Models.TransactionModel
+import ru.alexeystarchikov.moneywallet.Cloud.models.LocationModel
+import ru.alexeystarchikov.moneywallet.Cloud.models.SplitModel
+import ru.alexeystarchikov.moneywallet.Cloud.models.TransactionModel
 import java.io.ByteArrayOutputStream
 import java.util.*
 import javax.xml.parsers.DocumentBuilderFactory

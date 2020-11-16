@@ -75,10 +75,12 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
         val deviceName = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+        if (deviceName.isNullOrBlank())
+            return
         val keyPreference = findPreference<Preference>(key)
         when (key) {
             PreferencesHelper.SHARED_DATA_ENABLED -> {
-                if (keyPreference != null) keyPreference.isEnabled = false
+                keyPreference?.isEnabled = false
                 if (sharedPreferences.getBoolean(key, false)) {
                     Toast.makeText(
                             activity, "Registering device $deviceName...",
@@ -87,14 +89,14 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     mWrapper
                             .register(deviceName) { success: Boolean ->
                                 val keyPreference1 = findPreference<Preference>(key)
-                                if (keyPreference1 != null) keyPreference1.isEnabled = true
+                                keyPreference1?.isEnabled = true
                                 Toast.makeText(
                                         activity,
                                         if (success) "Registered with device name $deviceName!" else "Error while registering device",
                                         Toast.LENGTH_SHORT
                                 ).show()
                                 if (!success) {
-                                    if (keyPreference1 is SwitchPreference) keyPreference1.isChecked = false
+                                    (keyPreference1 as? SwitchPreference)?.isChecked = false
                                     sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply()
                                 }
                             }
@@ -136,7 +138,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                             }
                 }
             }
-            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> if (keyPreference != null) keyPreference.summary = sharedPreferences.getString(key, "")
+            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> keyPreference?.summary = sharedPreferences.getString(key, "")
         }
         updateAvailability()
     }
