@@ -311,7 +311,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         raiseReceiver()
         mProject = mDatabase.projectDao[transaction.projectId]
         raiseProject()
-        mMemo = removeLineBreaks(transaction.memo)
+        mMemo = transaction.memo.removeLineBreaks()
         raiseMemo()
         mAmount = transaction.amount
         raiseAmount()
@@ -619,8 +619,8 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     fun setMemo(memo: String?) {
-        if (mMemo != removeLineBreaks(memo)) {
-            mMemo = removeLineBreaks(memo)
+        if (mMemo != memo.removeLineBreaks()) {
+            mMemo = memo.removeLineBreaks()
             raiseMemo()
             raiseChanged()
         }
@@ -1330,13 +1330,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     }
 
     private fun raiseMemo() {
-        mMemoData.postValue(
-                if (mMemo != null) removeLineBreaks(mMemo) else null
-        )
-    }
-
-    private fun removeLineBreaks(string: String?): String? {
-        return string?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
+        mMemoData.postValue(mMemo.removeLineBreaks())
     }
 
     private fun raiseNumber() {
