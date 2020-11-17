@@ -23,8 +23,8 @@ import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportCsvBinding
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.io.File
 import java.io.FileOutputStream
@@ -50,10 +50,10 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         account = database.accountDao.all()[0]
         val calendar = Calendar.getInstance(Locale.getDefault())
         if (!database.transactionDao.noTransactions()) calendar.time = database.transactionDao.minDate!!
-        resetTime(calendar)
+        calendar.resetTime()
         startDate = calendar.time
         if (!database.transactionDao.noTransactions()) calendar.time = database.transactionDao.maxDate!!
-        resetTime(calendar)
+        calendar.resetTime()
         endDate = calendar.time
     }
 

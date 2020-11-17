@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -42,7 +43,7 @@ class TransferHolder(
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility = if (transaction.isConfirmed) View.VISIBLE else View.GONE
-        val year = DateTimeHelper.getYear(transaction.date)
+        val year = transaction.date.getDateYear()
         if (year != DateTimeHelper.year) {
             binding.transferDateYear.text = year.toString() //Integer.toString(year));
             binding.transferDateYear.visibility = View.VISIBLE

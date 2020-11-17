@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import java.util.*
 import kotlin.math.max
@@ -58,9 +57,10 @@ class BudgetTypeHelper {
     private fun calculateDateRange(date: Date) {
         dateStart = date
         dateEnd = dateStart
-        var calendar = Calendar.getInstance(mLocale)
-        calendar.time = date
-        resetTime(calendar)
+        var calendar = Calendar.getInstance(mLocale).apply {
+            time = date
+            resetTime()
+        }
         if (mBudgetType === BudgetType.Weekly) {
             mStart = min(7, max(1, mStart!!))
             mEnd = min(7, max(1, mEnd!!))
@@ -97,9 +97,10 @@ class BudgetTypeHelper {
                 calendar[Calendar.DAY_OF_MONTH] = day
                 calendar.add(Calendar.DATE, 1)
                 dateEnd = calendar.time
-                calendar = Calendar.getInstance(mLocale)
-                calendar.time = date
-                resetTime(calendar)
+                calendar = Calendar.getInstance(mLocale).apply {
+                    time = date
+                    resetTime()
+                }
                 day = min(daysInMonth, max(1, mStart!!))
                 calendar[Calendar.DAY_OF_MONTH] = day
                 dateStart = calendar.time
@@ -138,7 +139,7 @@ class BudgetTypeHelper {
                 dateStart = calendar.time
             } else {
                 calendar.time = date
-                resetTime(calendar)
+                calendar.resetTime()
                 if (calendar[Calendar.MONTH] > mEnd!! - 1) {
                     calendar[calendar[Calendar.YEAR], mStart!! - 1] = 1
                     dateStart = calendar.time

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Preferences
 
 import android.annotation.SuppressLint
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import androidx.preference.PreferenceDialogFragmentCompat
 import javax.inject.Inject
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
@@ -25,6 +24,7 @@ import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.io.File
 import java.io.FileOutputStream
@@ -50,10 +50,10 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         account = database.accountDao.all()[0]
         val calendar = Calendar.getInstance(Locale.getDefault())
         if (!database.transactionDao.noTransactions()) calendar.time = database.transactionDao.minDate!!
-        resetTime(calendar)
+        calendar.resetTime()
         startDate = calendar.time
         if (!database.transactionDao.noTransactions()) calendar.time = database.transactionDao.maxDate!!
-        resetTime(calendar)
+        calendar.resetTime()
         endDate = calendar.time
     }
 

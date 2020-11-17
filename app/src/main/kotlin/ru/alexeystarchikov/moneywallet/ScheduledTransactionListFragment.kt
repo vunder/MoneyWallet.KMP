@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactions
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -133,10 +132,9 @@ class ScheduledTransactionListFragment : Fragment() {
         }
         mDatabase.scheduledTransactionDao
                 .liveSchedule
-                .observe(viewLifecycleOwner, { scheduledTransactions: List<ScheduledTransaction> ->
-                    mAdapter!!.setItems(scheduledTransactions)
-                    mAdapter!!.notifyDataSetChanged()
-                    launchBackgroundTasks(requireContext(), scheduledTransactions.isNotEmpty())
+                .observe(viewLifecycleOwner, {
+                    mAdapter?.setItems(it)
+                    launchBackgroundTasks(requireContext(), it.isNotEmpty())
                 })
     }
 
@@ -297,7 +295,7 @@ class ScheduledTransactionListFragment : Fragment() {
             }
             val now = Calendar.getInstance(Locale.getDefault())
             val calendar = Calendar.getInstance(Locale.getDefault())
-            resetTime(calendar)
+            calendar.resetTime()
             calendar[Calendar.HOUR_OF_DAY] = 12
             if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
             val scheduleRequest = PeriodicWorkRequest.Builder(ScheduledTransactionsWorker::class.java, 1, TimeUnit.DAYS)

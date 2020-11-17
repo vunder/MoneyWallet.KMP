@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportsDateRangeBinding
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
@@ -110,7 +110,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
             val datePickerDialog = DatePickerDialog(requireContext(),
                     { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                         val calendar1 = Calendar.getInstance(Locale.getDefault())
-                        resetTime(calendar1)
+                        calendar1.resetTime()
                         calendar1[Calendar.YEAR] = year
                         calendar1[Calendar.MONTH] = month
                         calendar1[Calendar.DAY_OF_MONTH] = dayOfMonth
@@ -143,7 +143,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
             val datePickerDialog = DatePickerDialog(requireContext(),
                     { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                         val calendar1 = Calendar.getInstance(Locale.getDefault())
-                        resetTime(calendar1)
+                        calendar1.resetTime()
                         calendar1[Calendar.YEAR] = year
                         calendar1[Calendar.MONTH] = month
                         calendar1[Calendar.DAY_OF_MONTH] = dayOfMonth

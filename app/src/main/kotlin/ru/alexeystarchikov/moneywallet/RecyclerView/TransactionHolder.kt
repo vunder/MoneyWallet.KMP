@@ -6,8 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -43,7 +43,7 @@ class TransactionHolder(
         binding.transactionIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transactionIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transactionIconConfirm.visibility = if (transaction.isConfirmed) View.VISIBLE else View.GONE
-        val year = getYear(this.transaction!!.date)
+        val year = this.transaction!!.date.getDateYear()
         if (year != DateTimeHelper.year) {
             binding.transactionDateYear.text = year.toString() //Integer.toString(year));
             binding.transactionDateYear.visibility = View.VISIBLE

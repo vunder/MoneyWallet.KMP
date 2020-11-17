@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import java.util.*
 
 enum class ReportDateRange {
@@ -18,9 +18,10 @@ enum class ReportDateRange {
     }
 
     private fun getDates(calendar: Calendar, dates: Array<Date?>) {
-        resetTime(calendar)
-        calendar.add(Calendar.DATE, 1)
-        calendar.add(Calendar.MILLISECOND, -1)
+        calendar.resetTime().apply {
+            add(Calendar.DATE, 1)
+            add(Calendar.MILLISECOND, -1)
+        }
         when {
             this == Months1 -> {
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -48,7 +49,7 @@ enum class ReportDateRange {
             }
         }
         calendar[Calendar.DAY_OF_MONTH] = 1
-        resetTime(calendar)
+        calendar.resetTime()
         dates[0] = calendar.time
     }
 }

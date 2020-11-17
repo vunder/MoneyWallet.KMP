@@ -23,8 +23,8 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -81,7 +81,7 @@ class CurrencyListFragment : Fragment() {
             mDatabase.currencyDao.observeAll().observe(this, { list: List<Currency> ->
                 val main = mDatabase.currencyDao.mainCurrency
                 val today = Calendar.getInstance(Locale.getDefault())
-                resetTime(today)
+                today.resetTime()
                 mCompositeDisposable.add(Observable.fromArray(*list.toTypedArray())
                         .filter { !it.isMain }
 //                    .filter {
@@ -241,8 +241,7 @@ class CurrencyListFragment : Fragment() {
                 return true
             }
             R.id.currency_item_menu_refresh_rate -> {
-                val today = Calendar.getInstance(Locale.getDefault())
-                resetTime(today)
+//                val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
                 val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)
                 val calendar = Calendar.getInstance(Locale.getDefault())
                 if (currencyRate!!.date == null) return super.onContextItemSelected(item)

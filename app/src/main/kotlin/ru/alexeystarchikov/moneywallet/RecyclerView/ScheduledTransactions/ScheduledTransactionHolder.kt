@@ -12,11 +12,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.getYear
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
-import ru.alexeystarchikov.moneywallet.helpers.getPixels
-import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -54,7 +50,7 @@ class ScheduledTransactionHolder(
         val once = mTransaction!!.type === ScheduleType.Once
         mIconTextView.setImageResource(if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
         )
-        val year = getYear(mTransaction!!.nextPayDate)
+        val year = mTransaction!!.nextPayDate.getDateYear()
         if (year != DateTimeHelper.year) {
             mYearTextView.text = year.toString()
             mYearTextView.visibility = View.VISIBLE

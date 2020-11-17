@@ -5,21 +5,21 @@ import java.util.*
 object DateTimeHelper {
     @JvmStatic
     val year: Int
-        get() = getYear(Calendar.getInstance(Locale.getDefault()).time)
+        get() = Calendar.getInstance(Locale.getDefault()).time.getDateYear()
+}
 
-    @JvmStatic
-    fun getYear(date: Date): Int {
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = date
-        return calendar[Calendar.YEAR]
-    }
+fun Calendar.resetTime(): Calendar {
+    this[Calendar.AM_PM] = Calendar.AM
+    this[Calendar.HOUR_OF_DAY] = this.getActualMinimum(Calendar.HOUR_OF_DAY)
+    this[Calendar.MINUTE] = this.getActualMinimum(Calendar.MINUTE)
+    this[Calendar.SECOND] = this.getActualMinimum(Calendar.SECOND)
+    this[Calendar.MILLISECOND] = this.getActualMinimum(Calendar.MILLISECOND)
+    return this
+}
 
-    @JvmStatic
-    fun resetTime(calendar: Calendar) {
-        calendar[Calendar.AM_PM] = Calendar.AM
-        calendar[Calendar.HOUR_OF_DAY] = calendar.getActualMinimum(Calendar.HOUR_OF_DAY)
-        calendar[Calendar.MINUTE] = calendar.getActualMinimum(Calendar.MINUTE)
-        calendar[Calendar.SECOND] = calendar.getActualMinimum(Calendar.SECOND)
-        calendar[Calendar.MILLISECOND] = calendar.getActualMinimum(Calendar.MILLISECOND)
+fun Date.getDateYear(): Int {
+    Calendar.getInstance(Locale.getDefault()).apply {
+        time = this@getDateYear
+        return this[Calendar.YEAR]
     }
 }

@@ -8,8 +8,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.lang.ref.WeakReference
@@ -37,7 +37,7 @@ class ScheduledTransactionAdapter(
 
     private fun getTitle(transaction: ScheduledTransaction): String {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        resetTime(calendar)
+        calendar.resetTime()
         val now = calendar.time
         val dof = calendar[Calendar.DAY_OF_WEEK]
         val fdof = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
@@ -51,7 +51,7 @@ class ScheduledTransactionAdapter(
         calendar.add(Calendar.DATE, -shift)
         calendar.add(Calendar.MONTH, 1)
         val monthCalendar = Calendar.getInstance(Locale.getDefault())
-        resetTime(calendar)
+        calendar.resetTime()
         monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
         monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
         monthCalendar[Calendar.DAY_OF_MONTH] = 1

@@ -47,7 +47,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
     private fun processAutoExecution(database: MoneyWalletDatabase) {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        DateTimeHelper.resetTime(calendar)
+        calendar.resetTime()
         calendar.add(Calendar.DATE, 1) // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = calendar.time
         var executed = false
@@ -87,7 +87,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
     private fun processScheduleNotifications(database: MoneyWalletDatabase) {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        DateTimeHelper.resetTime(calendar)
+        calendar.resetTime()
         val today = calendar.time
         calendar.add(Calendar.DATE, 1) // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = calendar.time

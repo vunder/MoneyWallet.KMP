@@ -359,7 +359,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
         val now = Calendar.getInstance(Locale.getDefault())
         val calendar = Calendar.getInstance(Locale.getDefault())
-        DateTimeHelper.resetTime(calendar)
+        calendar.resetTime()
         calendar[Calendar.HOUR_OF_DAY] = 12
         if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
         val scheduleRequest = PeriodicWorkRequest.Builder(DatabaseMaintenanceWorker::class.java, 7, TimeUnit.DAYS)

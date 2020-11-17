@@ -11,8 +11,8 @@ import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 import javax.inject.Inject
@@ -220,10 +220,10 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     fun getAllDateRange(dates: Array<Date?>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = database.transactionDao.minDate ?: Date()
-        resetTime(calendar)
+        calendar.resetTime()
         dates[0] = calendar.time
         calendar.time = database.transactionDao.maxDate ?: Date()
-        resetTime(calendar)
+        calendar.resetTime()
         calendar.add(Calendar.DATE, 1)
         calendar.add(Calendar.MILLISECOND, -1)
         dates[1] = calendar.time
