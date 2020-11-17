@@ -22,16 +22,16 @@ class ScheduledTransactionAdapter(
         private val clickListener: ((Long) -> Unit)?
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mDatabase: MoneyWalletDatabase = database
-    private val mItems: MutableList<ScheduleItem> = ArrayList()
+    private val mItems = ArrayList<ScheduleItem>()
     private var mMainCurrency: Currency? = null
     private val preserveDecimals: Boolean
     private val dateFormat: String
-    private val mCurrencies: Dictionary<Int?, Currency> = Hashtable()
-    private val mAccounts: Dictionary<Int?, String?> = Hashtable()
-    private val mReceivers: Dictionary<Int?, String?> = Hashtable()
-    private val mCategories: Dictionary<Int?, String?> = Hashtable()
-    private val mProjects: Dictionary<Int?, String?> = Hashtable()
-    private val context: WeakReference<Context> = WeakReference(context)
+    private val mCurrencies = Hashtable<Int?, Currency>()
+    private val mAccounts = Hashtable<Int?, String?>()
+    private val mReceivers = Hashtable<Int?, String?>()
+    private val mCategories = Hashtable<Int?, String?>()
+    private val mProjects = Hashtable<Int?, String?>()
+    private val context = WeakReference(context)
     private var showHeaders = false
     var position = 0
 
@@ -124,7 +124,7 @@ class ScheduledTransactionAdapter(
         if (currency == null) {
             currency = mDatabase.currencyDao.getForAccount(accountId)
             currency.setPreserveDecimals(preserveDecimals)
-            mCurrencies.put(accountId, currency)
+            mCurrencies[accountId] = currency
         }
     }
 
@@ -132,7 +132,7 @@ class ScheduledTransactionAdapter(
         var account = mAccounts[accountId]
         if (account == null) {
             account = mDatabase.accountDao[accountId]!!.name
-            mAccounts.put(accountId, account)
+            mAccounts[accountId] = account
         }
     }
 
@@ -140,7 +140,7 @@ class ScheduledTransactionAdapter(
         var receiver = mReceivers[receiverId]
         if (receiver == null) {
             receiver = mDatabase.receiverDao[receiverId]!!.name
-            mReceivers.put(receiverId, receiver)
+            mReceivers[receiverId] = receiver
         }
     }
 
@@ -148,7 +148,7 @@ class ScheduledTransactionAdapter(
         var category = mCategories[categoryId]
         if (category == null) {
             category = mDatabase.categoryDao[categoryId]!!.fullName
-            mCategories.put(categoryId, category ?: "")
+            mCategories[categoryId] = category ?: ""
         }
     }
 
@@ -156,7 +156,7 @@ class ScheduledTransactionAdapter(
         var project = mProjects[projectId]
         if (project == null) {
             project = mDatabase.projectDao[projectId]!!.fullName
-            mProjects.put(projectId, project ?: "")
+            mProjects[projectId] = project ?: ""
         }
     }
 
@@ -215,13 +215,8 @@ class ScheduledTransactionAdapter(
         return viewHolder
     }
 
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        super.onDetachedFromRecyclerView(recyclerView)
-    }
-
-    override fun getAdapterData(): List<*> {
-        return mItems
-    }
+    override fun getAdapterData(): List<*> =
+            mItems
 
     init {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)

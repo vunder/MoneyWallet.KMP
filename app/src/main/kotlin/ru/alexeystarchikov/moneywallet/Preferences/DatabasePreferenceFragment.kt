@@ -20,10 +20,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
-import androidx.work.Data
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
+import androidx.work.*
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
@@ -42,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -380,6 +378,11 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun doDatabaseRestore() {
+        //Stopping scheduled worker
+        try {
+            WorkManager.getInstance(requireContext()).cancelUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME).result
+        } catch (ignored: Exception) {
+        }
         mDatabase.close()
         SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("moneywallet.sqlite"))
         requireActivity().getDatabasePath("temp.sqlite").renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))

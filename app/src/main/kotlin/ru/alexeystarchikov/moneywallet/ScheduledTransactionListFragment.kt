@@ -51,6 +51,7 @@ class ScheduledTransactionListFragment : Fragment() {
     private val binding get() = _binding!!
     private var mAdapter: ScheduledTransactionAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
+    private val contract = registerForActivityResult<Int, String>(ScheduleEditActivityContract()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +68,7 @@ class ScheduledTransactionListFragment : Fragment() {
                               savedInstanceState: Bundle?): View? {
         _binding = FragmentScheduledTransactionsBinding.inflate(inflater, container, false)
         setHasOptionsMenu(true)
+
         // Inflate the layout for this fragment
         binding.scheduledTransactionRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -103,25 +105,7 @@ class ScheduledTransactionListFragment : Fragment() {
             }
             false
         }
-        return binding.root
-    }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        updateUI()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    private val contract = registerForActivityResult<Int, String>(
-            ScheduleEditActivityContract()
-    ) { }
-
-    private fun updateUI() {
-        if (context == null) return
         mAdapter = ScheduledTransactionAdapter(
                 requireContext(),
                 mDatabase
@@ -130,12 +114,24 @@ class ScheduledTransactionListFragment : Fragment() {
             layoutManager = StickyLayoutManager(context, mAdapter).apply { elevateHeaders(true) }
             adapter = mAdapter
         }
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
         mDatabase.scheduledTransactionDao
                 .liveSchedule
                 .observe(viewLifecycleOwner, {
                     mAdapter?.setItems(it)
                     launchBackgroundTasks(requireContext(), it.isNotEmpty())
                 })
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -294,9 +290,10 @@ class ScheduledTransactionListFragment : Fragment() {
                 policy = ExistingPeriodicWorkPolicy.REPLACE
             }
             val now = Calendar.getInstance(Locale.getDefault())
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.resetTime()
-            calendar[Calendar.HOUR_OF_DAY] = 12
+            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                resetTime()
+                this[Calendar.HOUR_OF_DAY] = 12
+            }
             if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
             val scheduleRequest = PeriodicWorkRequest.Builder(ScheduledTransactionsWorker::class.java, 1, TimeUnit.DAYS)
                     .setInitialDelay(calendar.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
