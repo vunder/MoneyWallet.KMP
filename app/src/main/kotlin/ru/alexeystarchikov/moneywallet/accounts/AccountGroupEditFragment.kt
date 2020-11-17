@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
@@ -49,7 +48,6 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     private var mAdapter: AccountAdapter? = null
     private var mGroupId = 0
     private var mViewModel: AccountGroupEditViewModel? = null
-    private val mDisposable = CompositeDisposable()
     private var _binding: FragmentAccountGroupEditBinding? = null
     private val binding get() = _binding!!
 
@@ -87,7 +85,6 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        mDisposable.dispose()
     }
 
     override fun onBackPressed(): Boolean {
@@ -97,7 +94,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
                     .setMessage(R.string.account_group_edit_cancel_changes)
                     .setPositiveButton(R.string.account_group_edit_confirm_cancel
                     ) { _: DialogInterface?, _: Int ->
-                        mViewModel!!.discartChanges()
+                        mViewModel!!.discardChanges()
                         activity?.onBackPressed()
                     }
                     .setNegativeButton(R.string.dialog_no, null)
@@ -115,10 +112,9 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
                 ids.add(id)
             }
         }
-        mDisposable.add(
-                AccountSelectionDialogFragment.select(parentFragmentManager, ids)
-                        .subscribe { account: Account? -> mViewModel!!.addAccount(account) }
-        )
+        AccountSelectionDialogFragment.select(parentFragmentManager, ids)
+                .doOnSuccess { mViewModel?.addAccount(it) }
+                .subscribe()
     }
 
     private fun saveGroup() {

@@ -37,23 +37,25 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
         if (account == null) {
             return
         }
-        mChanged = true
-        mAccounts?.remove(account)
-        raiseAccount(mAccounts)
+        val localChanged = mAccounts?.add(account) ?: false
+        mChanged = mChanged || localChanged
+        if (localChanged)
+            raiseAccount(mAccounts)
     }
 
     fun deleteAccount(account: Account?) {
         if (account == null) {
             return
         }
-        mChanged = true
         for (item in mAccounts!!) {
             if (item.id == account.id) {
+                mChanged = true
                 mAccounts?.remove(item)
                 break
             }
         }
-        raiseAccount(mAccounts)
+        if (mChanged)
+            raiseAccount(mAccounts)
     }
 
     fun save() {
@@ -67,10 +69,7 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
                 mGroup!!.id = id.toInt()
             }
             dao.clearGroup(mGroup!!.id)
-            for ((id) in mAccounts!!) {
-                val pair = AccountGroupPair(mGroup!!.id, id)
-                dao.add(pair)
-            }
+            mAccounts!!.forEach { dao.add(AccountGroupPair(mGroup!!.id, it.id)) }
         }
         mChanged = false
     }
@@ -87,12 +86,12 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
         return mChanged
     }
 
-    fun discartChanges() {
+    fun discardChanges() {
         mChanged = false
     }
 
     fun raiseName(value: String?) {
-        mChanged = mChanged || mNameData.value != value
+        mChanged = mChanged || (mNameData.value ?: "") != (value ?: "")
         mNameData.postValue(value ?: "")
     }
 
