@@ -73,7 +73,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                             if (projectId > 0) {
                                 for (i in list.indices) {
                                     if (list[i].id == projectId) {
-                                        binding.recyclerView.scrollToPosition(i)
+                                        (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i, 20)
                                         break
                                     }
                                 }

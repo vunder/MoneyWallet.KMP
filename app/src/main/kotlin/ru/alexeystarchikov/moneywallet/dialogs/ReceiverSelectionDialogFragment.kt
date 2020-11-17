@@ -168,7 +168,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                     if (id > 0) {
                         for (i in list.indices) {
                             if (list[i].id == id) {
-                                binding.recyclerView.scrollToPosition(i + shift)
+                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i + shift, 20)
                                 break
                             }
                         }

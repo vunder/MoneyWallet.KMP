@@ -97,7 +97,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             }
                             if (needToScroll) for (i in categories.indices) {
                                 if (categories[i].id == categoryId) {
-                                    binding.recyclerView.scrollToPosition(i + topFrequentCategories.size)
+                                    (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i + topFrequentCategories.size, 20)
                                     break
                                 }
                             }
@@ -121,7 +121,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                                 if (accountId > 0) {
                                                     for (i in accounts.indices) {
                                                         if (accounts[i].id == accountId) {
-                                                            binding.recyclerView.scrollToPosition(topFrequentCategories.size + categories.size + i)
+                                                            (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(topFrequentCategories.size + categories.size + i, 20)
                                                             break
                                                         }
                                                     }

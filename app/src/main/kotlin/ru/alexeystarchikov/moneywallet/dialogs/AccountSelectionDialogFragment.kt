@@ -78,7 +78,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                     arguments?.getInt(ARG_ACCOUNT_ID).let {
                         for (i in list.indices) {
                             if (list[i].id == it) {
-                                binding.recyclerView.scrollToPosition(i)
+                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i, 20)
                                 break
                             }
                         }
