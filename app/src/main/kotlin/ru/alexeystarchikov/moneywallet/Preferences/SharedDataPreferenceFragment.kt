@@ -8,6 +8,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
+import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.Preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
@@ -18,6 +19,8 @@ import javax.inject.Inject
 class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mWrapper: OneDriveClientWrapper
+    private var initDisposable: Disposable? = null
+    private var initializedDisposable: Disposable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,11 +64,16 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     override fun onPause() {
         super.onPause()
         preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
+        initDisposable?.dispose()
+        initDisposable = null
+        initializedDisposable?.dispose()
+        initDisposable = null
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if ("button_cloud_provider" == preference.key) {
-            mWrapper.init()
+            initDisposable?.dispose()
+            initDisposable = mWrapper.init()
                     .doOnSuccess { updateUI(it) }
                     .subscribe()
             return true
@@ -144,7 +152,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     }
 
     private fun updateAvailability() {
-        mWrapper.isInitialized
+        initializedDisposable?.dispose()
+        initializedDisposable = mWrapper.isInitialized
                 .doOnSuccess { updateUI(it) }
                 .subscribe()
     }
