@@ -77,6 +77,7 @@ class CurrencyListFragment : Fragment() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (context == null) return super.onOptionsItemSelected(item)
+
         if (item.itemId == R.id.menu_currencies_refresh_rates) {
             mDatabase.currencyDao.observeAll().observe(this, { list: List<Currency> ->
                 val main = mDatabase.currencyDao.mainCurrency
@@ -104,20 +105,17 @@ class CurrencyListFragment : Fragment() {
                                 }
                             }
                         }
-                        .filter { x: CurrencyRateInfo? -> x != null }
+                        .filter { it != null }
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
-                                { rateInfo: CurrencyRateInfo? ->
-                                    for (currency in list) {
-                                        if (currency.isoCode == rateInfo!!.code) {
-                                            val calendar = Calendar.getInstance().apply { timeInMillis = rateInfo.updateTime }
-                                            mDatabase.currencyRateDao.add(CurrencyRate(
-                                                    calendar.time,
-                                                    rateInfo.rate,
-                                                    currency
-                                            ))
-                                            break
-                                        }
+                                { rateInfo ->
+                                    list.firstOrNull { it.isoCode == rateInfo.code }?.let {
+                                        val calendar = Calendar.getInstance().apply { timeInMillis = rateInfo.updateTime }
+                                        mDatabase.currencyRateDao.add(CurrencyRate(
+                                                calendar.time,
+                                                rateInfo.rate,
+                                                it
+                                        ))
                                     }
                                 },
                                 { error: Throwable? ->
@@ -295,6 +293,7 @@ class CurrencyListFragment : Fragment() {
 
     private inner class CurrencyHolder(private val binding: ListItemCurrencyBinding) : RecyclerView.ViewHolder(binding.root), OnCreateContextMenuListener {
         private var currency: Currency? = null
+
         fun bind(currency: Currency, currencyRate: CurrencyRate?) {
             this.currency = currency
             binding.currencyName.text = this.currency!!.name
@@ -331,6 +330,7 @@ class CurrencyListFragment : Fragment() {
     private inner class CurrencyAdapter : RecyclerView.Adapter<CurrencyHolder>() {
         val currencies: MutableList<Currency> = ArrayList()
         var position = 0
+
         override fun getItemCount(): Int {
             return currencies.size
         }

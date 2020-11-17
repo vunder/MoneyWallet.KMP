@@ -23,9 +23,7 @@ data class CurrencyRate(
         var rate: Double? = null
 ) : SyncModel() {
     private constructor(currency: Currency?) : this() {
-        if (currency != null) {
-            parentCurrencyId = currency.id
-        }
+        parentCurrencyId = currency?.id
     }
 
     internal constructor(rate: Double, currency: Currency?) : this(currency) {

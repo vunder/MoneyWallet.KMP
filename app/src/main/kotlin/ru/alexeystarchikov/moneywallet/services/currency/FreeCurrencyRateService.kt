@@ -39,8 +39,8 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
                 return@async null
 
             return@async CurrencyRateInfo(
-                code = apiResult.rates.toList().first().first,
-                mainCode = apiResult.base,
+                code = apiResult.base,
+                mainCode = apiResult.rates.toList().first().first,
                 rate = apiResult.rates.toList().first().second,
                 updateTime = Calendar.getInstance(Locale.getDefault()).time.time
             )
