@@ -7,8 +7,10 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
+import androidx.datastore.DataStore
+import androidx.datastore.preferences.*
+import androidx.work.CoroutineWorker
 import androidx.work.Data
-import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.Crashes
@@ -30,24 +32,24 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.ExecutionException
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
-class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
+class BackupWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
+    private val dataStore: DataStore<Preferences> by lazy {
+        applicationContext.createDataStore(
+                name = PREFS_NAME,
+                migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+        )
+    }
+
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
 
-    override fun doWork(): Result {
+    override suspend fun doWork(): Result {
         notifyStatus(progress = true, success = true)
-        try {
-            setProgressAsync(resultData).get()
-        } catch (e: ExecutionException) {
-            CrashesHelper.logError(e, "BackupWorker.doWork.setProgressAsync.get")
-        } catch (e: InterruptedException) {
-            CrashesHelper.logError(e, "BackupWorker.doWork.setProgressAsync.get")
-        }
+        setProgress(resultData)
         //Creating notification
         createNotificationChannel()
         @Suppress("DEPRECATION")
@@ -341,17 +343,17 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
                 .build()
 
-    private fun notifyStatus(progress: Boolean, success: Boolean) {
-        val preferences = applicationContext.getSharedPreferences(this.javaClass.simpleName, Context.MODE_PRIVATE)
-        preferences.edit()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .putBoolean(IS_PROGRESS, progress)
-                .putBoolean(IS_SUCCESS, success)
-                .apply()
+    private suspend fun notifyStatus(progress: Boolean, success: Boolean) {
+        dataStore.edit {
+            it[preferencesKey<Long>(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[preferencesKey<Boolean>(IS_PROGRESS)] = progress
+            it[preferencesKey<Boolean>(IS_SUCCESS)] = true
+        }
     }
 
     companion object {
         const val JOB_UNIQUE_NAME = "autoBackup"
+        val PREFS_NAME = BackupWorker::class.simpleName!!
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
         private val TAG = BackupWorker::class.java.simpleName
