@@ -142,14 +142,14 @@ class ReceiptInfoService {
                                     }
                                     s.onSuccess(receipt)
                                 } else {
-                                    val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
-                                    if (response.errorBody() != null) {
-                                        try {
-                                            attachments.add(ErrorAttachmentLog.attachmentWithText(response.errorBody()!!.toString(), "errorBody.txt"))
-                                        } catch (ignored: IOException) {
-                                        }
-                                    }
-                                    logError(response.raw(), "getReceipt: null body (some part)", *attachments.toTypedArray())
+//                                    val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
+//                                    if (response.errorBody() != null) {
+//                                        try {
+//                                            attachments.add(ErrorAttachmentLog.attachmentWithText(response.errorBody()!!.toString(), "errorBody.txt"))
+//                                        } catch (ignored: IOException) {
+//                                        }
+//                                    }
+//                                    logError(response.raw(), "getReceipt: null body (some part)", *attachments.toTypedArray())
                                     s.onError(Throwable())
                                 }
                             } else {
