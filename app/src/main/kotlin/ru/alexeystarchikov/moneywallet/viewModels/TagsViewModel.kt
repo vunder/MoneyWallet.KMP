@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import javax.inject.Inject
 
 class TagsViewModel @Inject internal constructor(database: MoneyWalletDatabase) : ViewModel() {

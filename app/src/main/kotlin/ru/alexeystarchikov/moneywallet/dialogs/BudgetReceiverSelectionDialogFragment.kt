@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.schedulers.Schedulers
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.dagger.App

@@ -6,8 +6,8 @@ import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.migrations.*
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.migrations.*
 
 object DatabaseHelper {
     enum class Error {

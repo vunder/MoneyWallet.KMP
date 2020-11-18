@@ -32,10 +32,10 @@ import com.microsoft.appcenter.crashes.Crashes
 import hotchemi.android.rate.AppRate
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.Budgets.BudgetListFragment
+import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification

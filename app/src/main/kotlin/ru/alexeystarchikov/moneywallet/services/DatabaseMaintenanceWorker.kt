@@ -11,8 +11,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.Data
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper

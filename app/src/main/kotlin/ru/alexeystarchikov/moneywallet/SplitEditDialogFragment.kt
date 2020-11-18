@@ -8,7 +8,7 @@ import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
 import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.Companion.newInstance

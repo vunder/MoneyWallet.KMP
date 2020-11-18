@@ -23,7 +23,7 @@ import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import io.reactivex.disposables.CompositeDisposable
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel

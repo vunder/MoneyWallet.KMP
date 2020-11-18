@@ -21,9 +21,9 @@ import com.google.android.material.tabs.TabLayoutMediator
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Single
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.LocationSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.services.DetailsException
 import ru.alexeystarchikov.moneywallet.services.LoginException
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService

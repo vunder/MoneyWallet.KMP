@@ -13,8 +13,8 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper

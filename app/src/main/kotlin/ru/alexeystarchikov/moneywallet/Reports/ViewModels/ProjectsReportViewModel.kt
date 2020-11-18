@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings

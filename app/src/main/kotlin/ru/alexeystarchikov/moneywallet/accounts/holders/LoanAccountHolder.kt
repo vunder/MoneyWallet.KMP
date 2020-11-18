@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.holders
 import android.app.Activity
 import android.view.View
 import android.widget.TextView
-import ru.alexeystarchikov.moneywallet.Dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency

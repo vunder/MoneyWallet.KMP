@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.cloud.models
 
 import android.os.Parcelable
 import kotlinx.android.parcel.Parcelize
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.models.*

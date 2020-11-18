@@ -8,8 +8,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel

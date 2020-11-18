@@ -14,7 +14,7 @@ import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.*
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.models.Token

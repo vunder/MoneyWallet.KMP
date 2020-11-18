@@ -54,15 +54,15 @@
             android:name=".accounts.AccountDetailsActivity"
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
-            android:name=".Preferences.SettingsActivity"
+            android:name=".preferences.SettingsActivity"
             android:label="@string/prefs_activity_title" />
         <activity
             android:name=".TransactionActivity" />
         <activity
             android:name=".TransactionImagesActivity" />
         <activity android:name=".accounts.AccountEditActivity" />
-        <activity android:name=".Budgets.BudgetActivity" />
-        <activity android:name=".Budgets.BudgetDetailsActivity" />
+        <activity android:name=".budgets.BudgetActivity" />
+        <activity android:name=".budgets.BudgetDetailsActivity" />
 
         <activity android:name=".AppAboutActivity" />
         <activity
@@ -90,9 +90,9 @@
             android:name=".accounts.AccountGroupEditActivity"/>
 
         <activity
-            android:name=".Preferences.ShortcutsActivity" />
+            android:name=".preferences.ShortcutsActivity" />
         <activity
-            android:name=".Preferences.ShortcutEditActivity" />
+            android:name=".preferences.ShortcutEditActivity" />
 
         <activity android:name=".calendar.CalendarViewActivity" android:label="@string/calendar_view_title" />
 

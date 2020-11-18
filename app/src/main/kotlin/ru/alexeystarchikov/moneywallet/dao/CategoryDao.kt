@@ -1,0 +1,90 @@
+package ru.alexeystarchikov.moneywallet.dao
+
+import androidx.lifecycle.LiveData
+import androidx.room.*
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import java.util.*
+
+@Dao
+abstract class CategoryDao {
+    @Insert
+    abstract fun add(category: Category): Long
+
+    @Insert
+    abstract fun add(categories: List<Category>): LongArray?
+
+    @Update
+    abstract fun update(category: Category)
+
+    @Update
+    abstract fun update(categories: List<Category>)
+
+    @Delete
+    abstract fun delete(category: Category)
+
+    @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
+    abstract fun all(): List<Category>
+
+    @Query("SELECT * FROM Category WHERE IsIncome=1 ORDER BY FullName")
+    abstract fun allIncome(): List<Category>
+
+    @Query("SELECT * FROM Category WHERE IsIncome=0 ORDER BY FullName")
+    abstract fun allExpense(): List<Category>
+
+    @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
+    abstract val all: LiveData<List<Category>>
+
+    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
+    abstract fun getAll(query: String): LiveData<List<Category>>
+
+    @Query("SELECT count() > 0 FROM Category")
+    abstract fun hasItems(): Boolean
+
+    @Query("SELECT * FROM Category WHERE CategoryID=:id")
+    abstract operator fun get(id: Int?): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
+    abstract fun find(name: String): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE :name LIMIT 1")
+    abstract fun findExact(name: String): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%' LIMIT 1")
+    abstract fun find(name: String, parentId: Int): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name LIMIT 1")
+    abstract fun findExact(name: String, parentId: Int): Category?
+
+    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
+    abstract fun getSubcategories(categoryId: Int): List<Category>
+
+    @RawQuery(observedEntities = [Category::class])
+    abstract fun query(query: SupportSQLiteQuery): List<Category>
+    fun getTopFrequentCategories(topLimit: Int): List<Category> {
+        val query = "SELECT Category.* FROM " +
+                "(" +
+                "SELECT category, SUM(count) AS count FROM " +
+                "(" +
+                "SELECT CategoryCategoryID AS category, COUNT() AS count FROM `Transaction` WHERE (Date > ?) AND (NOT category IS NULL) GROUP BY category " +
+                "UNION ALL " +
+                "SELECT Split.CategoryCategoryID AS category, COUNT() AS count FROM Split INNER JOIN `Transaction` ON (`Transaction`.TransactionID=Split.ParentTransactionTransactionID) AND (`Transaction`.Date > ?) WHERE (NOT category IS NULL) GROUP BY category " +
+                ") " +
+                "GROUP BY category " +
+                "ORDER BY count DESC " +
+                ") " +
+                "INNER JOIN Category ON Category.CategoryID=category " +
+                "LIMIT " + topLimit
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.add(Calendar.DATE, -90)
+        return query(SimpleSQLiteQuery(query, arrayOf<Any>(DateTypeConverter.toString(calendar.time), DateTypeConverter.toString(calendar.time))))
+    }
+
+    val topFrequentCategories: List<Category>
+        get() = getTopFrequentCategories(5)
+
+    @Query("WITH RECURSIVE category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
+    abstract fun getLevel(categoryId: Int): Int
+}

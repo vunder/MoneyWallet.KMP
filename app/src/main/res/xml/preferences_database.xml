@@ -61,7 +61,7 @@
             app:title="@string/prefs_database_check_title"
             app:summary="@string/prefs_database_check_description" />
 
-        <ru.alexeystarchikov.moneywallet.Preferences.DatabaseCsvExportPreference
+        <ru.alexeystarchikov.moneywallet.preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"
             app:key="database_export_csv"
             app:negativeButtonText="@string/dialog_cancel"
@@ -69,7 +69,7 @@
             app:summary="@string/prefs_database_export_csv_summary"
             app:title="@string/prefs_database_export_csv_title" />
 
-        <ru.alexeystarchikov.moneywallet.Preferences.DatabaseExcelExportPreference
+        <ru.alexeystarchikov.moneywallet.preferences.DatabaseExcelExportPreference
             app:iconSpaceReserved="false"
             app:key="database_export_excel"
             app:negativeButtonText="@string/dialog_cancel"
@@ -82,7 +82,7 @@
             app:key="button_database_shrink"
             app:title="@string/prefs_database_shrink" />
 
-        <ru.alexeystarchikov.moneywallet.Preferences.DatabaseResetPreference
+        <ru.alexeystarchikov.moneywallet.preferences.DatabaseResetPreference
             app:dialogTitle="@string/prefs_database_reset"
             app:iconSpaceReserved="false"
             app:key="clear_database"

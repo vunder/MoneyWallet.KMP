@@ -45,7 +45,7 @@
             app:summary="@string/prefs_trn_auto_fill_transaction_summary"
             app:title="@string/prefs_trn_auto_fill_transaction" />
 
-        <ru.alexeystarchikov.moneywallet.Preferences.AutoFillingFieldsPreference
+        <ru.alexeystarchikov.moneywallet.preferences.AutoFillingFieldsPreference
             android:key="auto_filling_fields"
             app:dependency="transactionautofill"
             app:iconSpaceReserved="false"
@@ -102,7 +102,7 @@
             app:key="scan_fill_split"
             app:summary="@string/prefs_trn_fill_in_split_description"
             app:title="@string/prefs_trn_fill_in_split" />
-        <ru.alexeystarchikov.moneywallet.Preferences.FnsLoginPreference
+        <ru.alexeystarchikov.moneywallet.preferences.FnsLoginPreference
             app:key="fns_login_key"
             app:title="@string/prefs_trn_scan_receipt_fns_login"
             android:dependency="scan_fill_split"

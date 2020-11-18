@@ -10,7 +10,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import javax.inject.Inject
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import android.os.Bundle
 import ru.alexeystarchikov.moneywallet.dagger.App
 import android.content.Intent

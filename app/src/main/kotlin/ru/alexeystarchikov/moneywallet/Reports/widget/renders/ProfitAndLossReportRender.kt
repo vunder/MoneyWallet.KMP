@@ -5,9 +5,9 @@ import android.graphics.Paint
 import android.graphics.Path
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
-import ru.alexeystarchikov.moneywallet.Reports.Views.ProfitAndLossReportViewBarFragment.Companion.DIFF_COLOR
-import ru.alexeystarchikov.moneywallet.Reports.Views.ProfitAndLossReportViewBarFragment.Companion.LOSS_COLOR
-import ru.alexeystarchikov.moneywallet.Reports.Views.ProfitAndLossReportViewBarFragment.Companion.PROFIT_COLOR
+import ru.alexeystarchikov.moneywallet.Reports.views.ProfitAndLossReportViewBarFragment.Companion.DIFF_COLOR
+import ru.alexeystarchikov.moneywallet.Reports.views.ProfitAndLossReportViewBarFragment.Companion.LOSS_COLOR
+import ru.alexeystarchikov.moneywallet.Reports.views.ProfitAndLossReportViewBarFragment.Companion.PROFIT_COLOR
 import java.math.BigDecimal
 import java.math.MathContext
 

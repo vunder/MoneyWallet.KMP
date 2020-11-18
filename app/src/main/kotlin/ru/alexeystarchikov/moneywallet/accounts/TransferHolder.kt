@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper

@@ -11,9 +11,9 @@ import org.mockito.Mockito
 import org.mockito.Mockito.mock
 import org.powermock.core.classloader.annotations.PrepareForTest
 import org.powermock.modules.junit4.PowerMockRunner
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.Dao.TagDao
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.models.Tag
 
 @RunWith(PowerMockRunner::class)

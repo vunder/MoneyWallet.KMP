@@ -4,7 +4,7 @@ import android.app.Activity
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
-import ru.alexeystarchikov.moneywallet.Dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account

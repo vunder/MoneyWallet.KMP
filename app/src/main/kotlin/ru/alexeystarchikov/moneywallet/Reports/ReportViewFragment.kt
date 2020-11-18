@@ -8,12 +8,12 @@ import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.Views.*
+import ru.alexeystarchikov.moneywallet.Reports.views.*
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import javax.inject.Inject
 
@@ -127,7 +127,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs.edit().putInt("id", id).apply()
-        val prefix = viewModel!!.javaClass.name.replace("ReportViewModel", "").replace(".ViewModels.", ".Views.")
+        val prefix = viewModel!!.javaClass.name.replace("ReportViewModel", "").replace(".ViewModels.", ".views.")
         when (id) {
             R.id.report_view_line -> try {
                 val klass = Class.forName(prefix + ReportViewLineFragment::class.java.simpleName).asSubclass(Fragment::class.java)

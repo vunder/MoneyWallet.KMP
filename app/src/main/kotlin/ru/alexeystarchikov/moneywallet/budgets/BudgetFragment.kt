@@ -1,0 +1,531 @@
+package ru.alexeystarchikov.moneywallet.budgets
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.*
+import android.widget.AdapterView.OnItemSelectedListener
+import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
+import io.apptik.widget.multiselectspinner.BaseMultiSelectSpinner
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.Disposable
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.BudgetDateRangeDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.BudgetProjectSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.BudgetReceiverSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+import java.text.DateFormatSymbols
+import java.util.*
+import java.util.concurrent.TimeUnit
+import java.util.regex.Pattern
+import javax.inject.Inject
+import kotlin.math.max
+import kotlin.math.min
+
+class BudgetFragment : Fragment() {
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    private var mBudget: Budget? = null
+    private var mCurrency: Currency? = null
+    private var mBudgetCategories: MutableList<Category> = ArrayList()
+    private var mBudgetProjects: MutableList<Project?> = ArrayList()
+    private var mBudgetAccounts: MutableList<Account> = ArrayList()
+    private var mBudgetReceivers: MutableList<Receiver?> = ArrayList()
+    private var mDisposable: Disposable? = null
+    private var _binding: FragmentBudgetBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        (activity?.application as App).appComponent.inject(this)
+        val budgetId = arguments?.getInt(ARG_BUDGET_ID, 0) ?: 0
+        activity?.setTitle(if (budgetId > 0) R.string.budget_edit_title else R.string.budget_create_title)
+        if (context != null) {
+            mBudget = if (budgetId > 0) mDatabase.budgetDao[budgetId] else Budget()
+            mCurrency = mDatabase.currencyDao.mainCurrency
+            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+            mCurrency!!.setPreserveDecimals(preserveDecimals)
+            if (budgetId > 0) {
+                mBudgetCategories = mDatabase.budgetDao.getCategories(budgetId).toMutableList()
+                mBudgetProjects = mDatabase.budgetDao.getProjects(budgetId).toMutableList()
+                if (mDatabase.budgetDao.hasNullProject(budgetId)) {
+                    mBudgetProjects.add(null)
+                }
+                mBudgetAccounts = mDatabase.budgetDao.getAccounts(budgetId).toMutableList()
+                mBudgetReceivers = mDatabase.budgetDao.getReceivers(budgetId).toMutableList()
+                if (mDatabase.budgetDao.hasNullReceiver(budgetId)) {
+                    mBudgetReceivers.add(null)
+                }
+            }
+        } else {
+            mBudget = Budget()
+            mCurrency = Currency()
+        }
+        if (savedInstanceState != null) {
+            mBudget!!.name = savedInstanceState.getString(FIELD_NAME, "")
+            mBudget!!.type = BudgetTypeTypeConverter.toEnum(savedInstanceState.getInt(FIELD_TYPE))
+            mBudget!!.limit = (savedInstanceState.getSerializable(FIELD_LIMIT) as BigDecimal?)!!
+            if (context != null) {
+                //Categories
+                var ids = savedInstanceState.getString(FIELD_CATEGORIES, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                mBudgetCategories.clear()
+                for (stringId in ids) {
+                    try {
+                        val id = stringId.toInt()
+                        mBudgetCategories.add(mDatabase.categoryDao[id]!!)
+                    } catch (ignored: NumberFormatException) {
+                    }
+                }
+                //Projects
+                ids = savedInstanceState.getString(FIELD_PROJECTS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                mBudgetProjects.clear()
+                for (stringId in ids) {
+                    if (stringId != "null") {
+                        try {
+                            val id = stringId.toInt()
+                            mBudgetProjects.add(mDatabase.projectDao[id])
+                        } catch (ignored: NumberFormatException) {
+                        }
+                    } else {
+                        mBudgetProjects.add(null)
+                    }
+                }
+                //Accounts
+                ids = savedInstanceState.getString(FIELD_ACCOUNTS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                mBudgetAccounts.clear()
+                for (stringId in ids) {
+                    try {
+                        val id = stringId.toInt()
+                        mBudgetAccounts.add(mDatabase.accountDao[id]!!)
+                    } catch (ignored: NumberFormatException) {
+                    }
+                }
+                //Receivers
+                ids = savedInstanceState.getString(FIELD_RECEIVERS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                mBudgetReceivers.clear()
+                for (stringId in ids) {
+                    if (stringId != "null") {
+                        try {
+                            val id = stringId.toInt()
+                            mBudgetReceivers.add(mDatabase.receiverDao[id])
+                        } catch (ignored: NumberFormatException) {
+                        }
+                    } else {
+                        mBudgetReceivers.add(null)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        setHasOptionsMenu(true)
+        // Inflate the layout for this fragment
+        _binding = FragmentBudgetBinding.inflate(inflater, container, false)
+        binding.budgetName.setText(mBudget!!.name)
+        mDisposable = RxTextView.textChanges(binding.budgetName)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnNext { text: String? ->
+                    mBudget!!.name = text!!
+                    binding.budgetName.error = null
+                }
+                .subscribe()
+        if (context != null) {
+            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
+                    getString(R.string.budget_type_weekly),
+                    getString(R.string.budget_type_monthly),
+                    getString(R.string.budget_type_yearly)
+            ))
+            binding.budgetType.adapter = adapter
+        }
+        binding.budgetType.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
+        binding.budgetType.onItemSelectedListener = object : OnItemSelectedListener {
+            override fun onItemSelected(adapterView: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val type = BudgetTypeTypeConverter.toEnum(position)
+                if (mBudget!!.type !== type) {
+                    mBudget!!.type = BudgetTypeTypeConverter.toEnum(position)
+                    updateDateRange()
+                }
+            }
+
+            override fun onNothingSelected(adapterView: AdapterView<*>?) {
+            }
+        }
+        updateLimitText()
+        binding.budgetLimit.setOnClickListener {
+            val dialog = AmountDialogFragment.newInstance(mBudget!!.limit, mCurrency!!, true)
+            dialog.setAmountDialogListener {
+                mBudget!!.limit = it
+                updateLimitText()
+            }
+            if (activity != null) {
+                dialog.show(requireActivity().supportFragmentManager, "BudgetLimitEditDialog")
+            }
+        }
+        if (context != null) {
+            //Categories
+            val categoriesAdapter = ArrayAdapter<String>(
+                    requireContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            )
+            val categoryList = mDatabase.categoryDao.all()
+            for ((_, _, _, _, fullName) in categoryList) {
+                categoriesAdapter.add(fullName)
+            }
+            binding.budgetCategories.listAdapter = categoriesAdapter
+            for (i in categoryList.indices) {
+                if (mBudgetCategories.contains(categoryList[i])) {
+                    binding.budgetCategories.selectItem<BaseMultiSelectSpinner>(i, true)
+                }
+            }
+            binding.budgetCategories.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
+                if (selected != null) {
+                    val categories = mDatabase.categoryDao.all()
+                    mBudgetCategories.clear()
+                    for (i in selected.indices) {
+                        if (selected[i]) {
+                            mBudgetCategories.add(categories[i])
+                        }
+                    }
+                }
+            }
+            //Projects
+            updateProjects()
+            binding.budgetProjects.setOnClickListener {
+                val fragment = BudgetProjectSelectionDialogFragment.newInstance(mBudgetProjects)
+                fragment.setOnBudgetProjectSelectionDialogListener { projects ->
+                    mBudgetProjects.clear()
+                    mBudgetProjects.addAll(projects)
+                    updateProjects()
+                }
+                fragment.show(requireActivity().supportFragmentManager, "BudgetProjectsSelectionDialog")
+            }
+            //Accounts
+            val accountsAdapter = ArrayAdapter<String>(
+                    requireContext(),
+                    android.R.layout.simple_list_item_multiple_choice
+            )
+            val accountList = mDatabase.accountDao.all()
+            for ((_, name) in accountList) {
+                accountsAdapter.add(name)
+            }
+            binding.budgetAccounts.listAdapter = accountsAdapter
+            for (i in accountList.indices) {
+                if (mBudgetAccounts.contains(accountList[i])) {
+                    binding.budgetAccounts.selectItem<BaseMultiSelectSpinner>(i, true)
+                }
+            }
+            binding.budgetAccounts.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
+                if (selected != null) {
+                    val accounts = mDatabase.accountDao.all()
+                    mBudgetAccounts.clear()
+                    for (i in selected.indices) {
+                        if (selected[i]) {
+                            mBudgetAccounts.add(accounts[i])
+                        }
+                    }
+                }
+            }
+            //Receivers
+            updateReceivers()
+            binding.budgetReceivers.setOnClickListener {
+                val fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers)
+                fragment.setOnBudgetReceiverSelectionDialogListener { receivers ->
+                    mBudgetReceivers.clear()
+                    mBudgetReceivers.addAll(receivers)
+                    updateReceivers()
+                }
+                fragment.show(requireActivity().supportFragmentManager, "BudgetReceiversSelectionDialog")
+            }
+        }
+        //Date range
+        binding.budgetDateRange.setOnClickListener {
+            val fragment = BudgetDateRangeDialogFragment.newInstance(mBudget!!.type,
+                    mBudget!!.startDate, mBudget!!.endDate)
+            fragment.setOnSelectListener { dateStart: Int, dateEnd: Int ->
+                mBudget!!.startDate = dateStart
+                mBudget!!.endDate = dateEnd
+                updateDateRange()
+            }
+            fragment.show(requireActivity().supportFragmentManager, "BudgetDateRangeSelectionDialog")
+        }
+        updateDateRange()
+        binding.budgetSave.setOnClickListener { saveBudget() }
+        return binding.root
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        mDisposable?.dispose()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(FIELD_NAME, mBudget!!.name)
+        outState.putInt(FIELD_TYPE, BudgetTypeTypeConverter.toInt(mBudget!!.type))
+        outState.putSerializable(FIELD_LIMIT, mBudget!!.limit)
+        //Categories
+        outState.putString(FIELD_CATEGORIES, mBudgetCategories.joinToString(",") { it.id.toString() })
+        //Projects
+        outState.putString(FIELD_PROJECTS, mBudgetProjects.joinToString(",") {
+            it?.id?.toString() ?: "null"
+        })
+        //Accounts
+        outState.putString(FIELD_ACCOUNTS, mBudgetAccounts.joinToString(",") { it.id.toString() })
+        //Receivers
+        outState.putString(FIELD_RECEIVERS, mBudgetReceivers.joinToString(",") {
+            it?.id?.toString() ?: "null"
+        })
+    }
+
+    private fun updateLimitText() {
+        if (mCurrency != null) {
+            binding.budgetLimit.text = mCurrency?.amountToText(mBudget!!.limit)
+        }
+    }
+
+    private fun updateProjects() {
+        if (mBudgetProjects.isEmpty()) {
+            binding.budgetProjects.setText(R.string.budget_projects_any)
+        } else {
+            val projectNames = ArrayList<String>()
+            if (mBudgetProjects.contains(null)) {
+                projectNames.add(getString(R.string.budget_projects_empty))
+            }
+            projectNames.addAll(mBudgetProjects.mapNotNull { it?.name })
+            binding.budgetProjects.text = projectNames.joinToString(", ")
+        }
+    }
+
+    private fun updateReceivers() {
+        if (mBudgetReceivers.isEmpty()) {
+            binding.budgetReceivers.setText(R.string.budget_receivers_any)
+        } else {
+            val receiverNames = arrayListOf<String>()
+            if (mBudgetReceivers.contains(null)) {
+                receiverNames.add( getString(R.string.budget_receivers_empty))
+            }
+            receiverNames.addAll(mBudgetReceivers.mapNotNull { it?.name })
+            binding.budgetReceivers.text = receiverNames.joinToString(", ")
+        }
+    }
+
+    private fun updateDateRange() {
+        val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
+        var dateStart = if (mBudget!!.startDate != null) mBudget!!.startDate!! else 1
+        var dateEnd = if (mBudget!!.endDate != null) mBudget!!.endDate!! else 31
+        when {
+            mBudget!!.type === BudgetType.Weekly -> {
+                dateStart = min(max(1, dateStart), 7)
+                dateEnd = min(max(1, dateEnd), 7)
+                binding.budgetDateRange.text = String.format(
+                        Locale.getDefault(),
+                        "%s - %s",
+                        dfs.weekdays[(dateStart + 1) % 7],
+                        dfs.weekdays[(dateEnd + 1) % 7])
+            }
+            mBudget!!.type === BudgetType.Monthly -> {
+                dateStart = min(max(1, dateStart), 31)
+                dateEnd = min(max(1, dateEnd), 31)
+                binding.budgetDateRange.text = String.format("%s - %s", dateStart.toString(), dateEnd.toString())
+            }
+            else -> { //if (mBudget.getType() == BudgetType.Yearly) {
+                dateStart = min(max(1, dateStart), 12)
+                dateEnd = min(max(1, dateEnd), 12)
+                binding.budgetDateRange.text = String.format(
+                        Locale.getDefault(),
+                        "%s - %s",
+                        dfs.months[dateStart - 1],
+                        dfs.months[dateEnd - 1])
+            }
+        }
+    }
+
+    private fun saveBudget() {
+        if (mBudget!!.name.isBlank()) {
+            binding.budgetName.error = getString(R.string.budget_name_empty)
+            return
+        } else {
+            binding.budgetName.error = null
+        }
+        if (mBudgetCategories.isEmpty()) {
+            Toast.makeText(context, R.string.budget_categories_empty_message, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (context == null) {
+            return
+        }
+        var needsUpdate: Boolean
+        if (mBudget!!.id == 0) {
+            mBudget!!.id = mDatabase.budgetDao.add(mBudget!!).toInt()
+            for (category in mBudgetCategories) {
+                val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
+                mDatabase.budgetDao.add(budgetCategory)
+            }
+            for (account in mBudgetAccounts) {
+                val budgetAccount = BudgetAccount(account.id, mBudget!!.id)
+                mDatabase.budgetDao.add(budgetAccount)
+            }
+            for (project in mBudgetProjects) {
+                val budgetProject = BudgetProject()
+                budgetProject.budgetId = mBudget!!.id
+                if (project != null) {
+                    budgetProject.projectId = project.id
+                }
+                mDatabase.budgetDao.add(budgetProject)
+            }
+            for (receiver in mBudgetReceivers) {
+                val budgetReceiver = BudgetReceiver()
+                budgetReceiver.budgetId = mBudget!!.id
+                if (receiver != null) {
+                    budgetReceiver.receiverId = receiver.id
+                }
+                mDatabase.budgetDao.add(budgetReceiver)
+            }
+            needsUpdate = true
+        } else {
+            val budget = mDatabase.budgetDao[mBudget!!.id]
+            needsUpdate = budget!!.type !== mBudget!!.type
+            mDatabase.budgetDao.update(mBudget!!)
+
+            //Checking categoriesTree to remove
+            var currentBudgetCategories: List<Category?> = mDatabase.budgetDao.getCategories(mBudget!!.id)
+            for (category in currentBudgetCategories) {
+                if (!mBudgetCategories.contains(category)) {
+                    mDatabase.budgetDao.removeCategory(mBudget!!.id, category!!.id)
+                    needsUpdate = true
+                }
+            }
+            //Checking categoriesTree to add
+            currentBudgetCategories = mDatabase.budgetDao.getCategories(mBudget!!.id)
+            for (category in mBudgetCategories) {
+                if (!currentBudgetCategories.contains(category)) {
+                    val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
+                    mDatabase.budgetDao.add(budgetCategory)
+                    needsUpdate = true
+                }
+            }
+
+            //Checking accounts to remove
+            val currentBudgetAccounts: List<Account?> = mDatabase.budgetDao.getAccounts(mBudget!!.id)
+            for (account in currentBudgetAccounts) {
+                if (!mBudgetAccounts.contains(account)) {
+                    mDatabase.budgetDao.removeAccount(mBudget!!.id, account!!.id)
+                    needsUpdate = true
+                }
+            }
+            //Checking accounts to add
+            for (account in mBudgetAccounts) {
+                if (!currentBudgetAccounts.contains(account)) {
+                    val budgetAccount = BudgetAccount(account.id, mBudget!!.id)
+                    mDatabase.budgetDao.add(budgetAccount)
+                    needsUpdate = true
+                }
+            }
+
+            //Checking projects to remove
+            val currentBudgetProjects = mDatabase.budgetDao.getProjects(mBudget!!.id)
+            if (mDatabase.budgetDao.hasNullProject(mBudget!!.id)) {
+                currentBudgetProjects.add(null)
+            }
+            for (project in currentBudgetProjects) {
+                if (!mBudgetProjects.contains(project)) {
+                    if (project != null) {
+                        mDatabase.budgetDao.removeProject(mBudget!!.id, project.id)
+                    } else {
+                        mDatabase.budgetDao.removeEmptyProject(mBudget!!.id)
+                    }
+                    needsUpdate = true
+                }
+            }
+            //Checking projects to add
+            for (project in mBudgetProjects) {
+                if (!currentBudgetProjects.contains(project)) {
+                    if (project != null) {
+                        val budgetProject = BudgetProject(project.id, mBudget!!.id)
+                        mDatabase.budgetDao.add(budgetProject)
+                    } else {
+                        mDatabase.budgetDao.addEmptyProject(mBudget!!.id)
+                    }
+                    needsUpdate = true
+                }
+            }
+
+            //Checking receivers to remove
+            val currentBudgetReceivers = mDatabase.budgetDao.getReceivers(mBudget!!.id)
+            if (mDatabase.budgetDao.hasNullReceiver(mBudget!!.id)) {
+                currentBudgetReceivers.add(null)
+            }
+            for (receiver in currentBudgetReceivers) {
+                if (!mBudgetReceivers.contains(receiver)) {
+                    if (receiver != null) {
+                        mDatabase.budgetDao.removeReceiver(mBudget!!.id, receiver.id)
+                    } else {
+                        mDatabase.budgetDao.removeEmptyReceiver(mBudget!!.id)
+                    }
+                    needsUpdate = true
+                }
+            }
+            //Checking receivers to add
+            for (receiver in mBudgetReceivers) {
+                if (!currentBudgetReceivers.contains(receiver)) {
+                    if (receiver != null) {
+                        val budgetReceiver = BudgetReceiver(receiver.id, mBudget!!.id)
+                        mDatabase.budgetDao.add(budgetReceiver)
+                    } else {
+                        mDatabase.budgetDao.addEmptyReceiver(mBudget!!.id)
+                    }
+                    needsUpdate = true
+                }
+            }
+        }
+        if (needsUpdate) {
+            mBudget!!.balance = BudgetBalanceHelper.getBudgetBalance(mBudget!!, mDatabase)
+            mBudget!!.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
+            mDatabase.budgetDao.update(mBudget!!)
+        }
+
+        activity?.onBackPressed()
+    }
+
+    companion object {
+        private const val ARG_BUDGET_ID = "BUDGET_ID"
+        fun newInstance(budgetId: Int): BudgetFragment {
+            val args = Bundle()
+            args.putInt(ARG_BUDGET_ID, budgetId)
+            val fragment = BudgetFragment()
+            fragment.arguments = args
+            return fragment
+        }
+
+        private const val FIELD_NAME = "NAME"
+        private const val FIELD_TYPE = "TYPE"
+        private const val FIELD_LIMIT = "LIMIT"
+        private const val FIELD_CATEGORIES = "CATEGORIES"
+        private const val FIELD_PROJECTS = "PROJECTS"
+        private const val FIELD_RECEIVERS = "RECEIVERS"
+        private const val FIELD_ACCOUNTS = "ACCOUNTS"
+    }
+}

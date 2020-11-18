@@ -25,8 +25,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportVie
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Dao.OptionDao
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import com.microsoft.appcenter.analytics.Analytics
 import com.huawei.hms.analytics.HiAnalytics
 import com.huawei.agconnect.crash.AGConnectCrash
