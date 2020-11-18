@@ -752,7 +752,8 @@ Are you sure to restore this backup?</string>
     <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
     <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
     <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
-    <string name="notifications_backup_done">Done!</string>
+    <string name="notifications_backup_done">Backup successfully complete</string>
+    <string name="notifications_backup_done_status">Uploaded %1$.2fMb to "%2$s" file</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Schedule execution</string>

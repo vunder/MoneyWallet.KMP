@@ -61,11 +61,11 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
         //Getting refresh token
         val livePreferences = applicationContext.getSharedPreferences("com.microsoft.live", Context.MODE_PRIVATE)
         val refreshToken = livePreferences.getString("refresh_token", "")
-        if (refreshToken!!.isEmpty()) {
+        if (refreshToken.isNullOrBlank()) {
             //No refresh token
             errorNotification(R.string.notifications_backup_error_need_to_sign_in)
             notifyStatus(progress = false, success = false)
-            return Result.success(resultData)
+            return Result.failure(resultData)
         }
         val client = OkHttpClient.Builder()
                 .build()
@@ -103,7 +103,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
         //Uploading file
         updateNotification(R.string.notifications_backup_sending_file)
         val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
-        val filename = String.format("%s-auto.sqlite", sdf.format(Calendar.getInstance(Locale.getDefault()).time))
+        val filename = "${sdf.format(Calendar.getInstance(Locale.getDefault()).time)}-auto.sqlite"
         //Creating upload session
         val sessionRequest = Request.Builder()
                 .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/$filename:/createUploadSession")
@@ -117,7 +117,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
                 if (sessionResponse.body() != null) {
                     Log.e(TAG, """
      Session create error:
-     ${sessionResponse.body()!!.toString()}
+     ${sessionResponse.body()!!}
      """.trimIndent())
                 }
                 errorNotification(R.string.notifications_backup_error_session_response_error)
@@ -246,7 +246,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
 //        notifyStatus(false, false);
 //            return Result.retry();
 //        }
-        finishNotification()
+        finishNotification(filename, bytes.size)
         notifyStatus(progress = false, success = true)
         return Result.success(resultData)
     }
@@ -298,9 +298,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Worker(co
         notificationManager!!.notify(1, builder!!.build())
     }
 
-    private fun finishNotification() {
+    private fun finishNotification(filename: String, size: Int) {
         builder!!
-                .setContentText(getString(R.string.notifications_backup_done))
+                .setSubText(getString(R.string.notifications_backup_done))
+                .setContentText(applicationContext.getString(R.string.notifications_backup_done_status, size / (1024 * 1024).toFloat(), filename))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
