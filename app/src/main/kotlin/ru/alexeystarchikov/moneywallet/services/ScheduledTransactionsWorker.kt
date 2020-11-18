@@ -9,8 +9,10 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
+import androidx.datastore.DataStore
+import androidx.datastore.preferences.*
+import androidx.work.CoroutineWorker
 import androidx.work.Data
-import androidx.work.Worker
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
@@ -24,18 +26,18 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.ExecutionException
 
-class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
-    override fun doWork(): Result {
+class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
+    private val dataStore: DataStore<Preferences> by lazy {
+        applicationContext.createDataStore(
+                name = PREFS_NAME,
+                migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+        )
+    }
+
+    override suspend fun doWork(): Result {
         notifyStatus(true)
-        try {
-            setProgressAsync(resultData).get()
-        } catch (e: ExecutionException) {
-            CrashesHelper.logError(e, "ScheduledTransactionsWorker.doWork.setProgressAsync.get")
-        } catch (e: InterruptedException) {
-            CrashesHelper.logError(e, "ScheduledTransactionsWorker.doWork.setProgressAsync.get")
-        }
+        setProgress(resultData)
         createNotificationChannel()
         val database = createInstance(applicationContext)
         processAutoExecution(database)
@@ -75,6 +77,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(applicationContext, id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+
         @Suppress("DEPRECATION")
         val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                 .setSmallIcon(R.drawable.ic_stat_tile)
@@ -131,6 +134,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             stackBuilder.addNextIntentWithParentStack(resultIntent)
             // Get the PendingIntent containing the entire back stack
             val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+
             @Suppress("DEPRECATION")
             val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                     .setSmallIcon(R.drawable.ic_stat_tile)
@@ -166,17 +170,17 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
                 .build()
 
-    private fun notifyStatus(progress: Boolean) {
-        val preferences = applicationContext.getSharedPreferences(this.javaClass.simpleName, Context.MODE_PRIVATE)
-        preferences.edit()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .putBoolean(IS_PROGRESS, progress)
-                .putBoolean(IS_SUCCESS, true)
-                .apply()
+    private suspend fun notifyStatus(progress: Boolean) {
+        dataStore.edit {
+            it[preferencesKey<Long>(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[preferencesKey<Boolean>(IS_PROGRESS)] = progress
+            it[preferencesKey<Boolean>(IS_SUCCESS)] = true
+        }
     }
 
     companion object {
         const val JOB_UNIQUE_NAME = "ScheduledTransactions"
+        val PREFS_NAME = ScheduledTransactionsWorker::class.simpleName!!
         private const val CHANNEL_ID = "schedule_execution_channel"
         private const val LAST_EXECUTED_TIME = "last_executed_time"
         private const val IS_PROGRESS = "is_progress"
