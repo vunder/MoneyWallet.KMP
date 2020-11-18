@@ -2,19 +2,19 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SecurityPreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.SecurityPreferenceFragment"
         app:icon="@drawable/ic_security_black_24dp"
         app:summary="@string/prefs_security"
         app:title="@string/prefs_security_description" />
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.ApplicationPreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.ApplicationPreferenceFragment"
         app:icon="@drawable/ic_settings_black_24dp"
         app:summary="@string/prefs_app_description"
         app:title="@string/prefs_application" />
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.TransactionsPreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.TransactionsPreferenceFragment"
         app:icon="@drawable/ic_receipt_black_24dp"
         app:summary="@string/prefs_transactions_description"
         app:title="@string/prefs_transactions" />
@@ -25,31 +25,31 @@
         app:summary="@string/prefs_shortcuts_description"
         app:title="@string/prefs_shortcuts">
         <intent
-            android:targetClass="ru.alexeystarchikov.moneywallet.Preferences.ShortcutsActivity"
+            android:targetClass="ru.alexeystarchikov.moneywallet.preferences.ShortcutsActivity"
             android:targetPackage="ru.alexeystarchikov.moneywallet" />
     </Preference>
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.ConfirmationsPreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.ConfirmationsPreferenceFragment"
         app:icon="@drawable/ic_confirmed_black_24dp"
         app:summary="@string/prefs_confirmations_description"
         app:title="@string/prefs_confirmations" />
 
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.DatabasePreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.DatabasePreferenceFragment"
         app:icon="@drawable/ic_data_usage_black_24dp"
         app:summary="@string/prefs_database_description"
         app:title="@string/prefs_database" />
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.SharedDataPreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.SharedDataPreferenceFragment"
         app:icon="@drawable/ic_share_black_24dp"
         app:summary="@string/prefs_shared_data_description"
         app:title="@string/prefs_shared_data" />
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.Preferences.AnalyticsPreferenceFragment"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.AnalyticsPreferenceFragment"
         app:icon="@drawable/ic_bug_report_24dp"
         app:summary="@string/prefs_app_analytics_description"
         app:title="@string/prefs_app_analytics" />
