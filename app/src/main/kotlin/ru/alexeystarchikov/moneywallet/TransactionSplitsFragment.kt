@@ -55,11 +55,11 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
             fragment = childFragmentManager.findFragmentByTag("DuplicateSplit")
             if (fragment != null) {
                 (fragment as SplitEditDialogFragment).setDialogListener { viewModel.addSplit(it) }
-            } else {
-                fragment = childFragmentManager.findFragmentByTag("EditSplit")
-                if (fragment != null) {
-//                    ((SplitEditDialogFragment) fragment).setDialogListener(s -> mViewModel.editSplit(split, s));
-                }
+//            } else {
+//                fragment = childFragmentManager.findFragmentByTag("EditSplit")
+//                if (fragment != null) {
+////                    ((SplitEditDialogFragment) fragment).setDialogListener(s -> mViewModel.editSplit(split, s));
+//                }
             }
         }
     }
