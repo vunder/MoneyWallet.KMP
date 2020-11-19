@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
 import com.microsoft.appcenter.crashes.Crashes
+import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.experimental.and
@@ -20,10 +21,11 @@ object DateTypeConverter {
                 "Source" to "DateTypeConverter.toDate",
                 "value" to "\"$value\"",
                 "value.length" to "${value?.length}",
-                "value.length" to bytesToHex(value?.toByteArray()),
+                "value(hex)" to bytesToHex(value?.toByteArray()),
                 "simpleDate.toLocalizedPattern" to simpleDate.toLocalizedPattern(),
                 "simpleDate.toPattern" to simpleDate.toPattern(),
                 "simpleDate.numberFormat" to simpleDate.numberFormat.toString(),
+                "simpleDate.DecimalFormat" to (simpleDate.numberFormat as? DecimalFormat)?.toLocalizedPattern(),
                 "Locale" to locale.toString(),
                 "displayName" to locale.displayName
             )
