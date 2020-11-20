@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.os.AsyncTask
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.preference.PreferenceManager
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.models.*
@@ -85,35 +85,20 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     open fun updateInternal() {}
+
     fun updateTotalValueText(value: String) {
         totalValueTextData.postValue(value)
     }
 
-    @SuppressLint("StaticFieldLeak")
-    internal inner class ReportUpdateTask : AsyncTask<Void?, Int?, Void?>() {
-        override fun onPreExecute() {
-            super.onPreExecute()
-            progressData.postValue(0)
-        }
-
-        override fun doInBackground(vararg params: Void?): Void? {
-            updateInternal()
-            return null
-        }
-
-        override fun onPostExecute(result: Void?) {
-            super.onPostExecute(result)
-            progressData.postValue(null)
-        }
-
-        override fun onCancelled() {
-            super.onCancelled()
-            progressData.postValue(null)
-        }
-    }
-
     fun refreshIfChanged() {
-        if (configurationChanged) ReportUpdateTask().execute()
+        if (configurationChanged) GlobalScope.launch {
+            progressData.postValue(0)
+            try {
+                updateInternal()
+            } finally {
+                progressData.postValue(null)
+            }
+        }
         configurationChanged = false
     }
 
