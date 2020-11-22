@@ -218,7 +218,6 @@ class AppAboutFragment : Fragment() {
                 }
                 Iap.getIapClient(activity).obtainOwnedPurchases(req)
                     .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                        InAppPurchaseData(pr.inAppPurchaseDataList.first()).purchaseState
                         var purchased = false
                         if (pr.status.isSuccess && pr.itemList.contains(PreferencesHelper.PRO_VERSION_HMS)) {
                             val index = pr.itemList.indexOf(PreferencesHelper.PRO_VERSION_HMS)
