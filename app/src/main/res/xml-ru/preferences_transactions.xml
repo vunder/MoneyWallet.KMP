@@ -91,6 +91,12 @@
             app:key="activate_project_search"
             app:summary="@string/prefs_trn_activate_project_search" />
 
+        <SwitchPreference
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="use_contacts"
+            app:summary="@string/prefs_trn_use_contacts" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -276,6 +276,7 @@
 	<string name="dialog_permissions_image_select_request_message">Чтобы выбрать добавить изображение, приложению требуются разрешения на чтение файлов и доступ к камере</string>
 	<string name="dialog_permissions_request">Запросить</string>
 	<string name="dialog_permissions_deny">Отклонить</string>
+    <string name="dialog_permissions_never_ask">Больше не спрашивать</string>
 
 	<string name="prefs_purchase">Купить</string>
 	<string name="prefs_purchase_description">Разблокировать все функции</string>
@@ -316,6 +317,7 @@
 	<string name="prefs_trn_activate_receiver_search">Активировать поиск при выборе получателя</string>
 	<string name="prefs_trn_activate_category_search">Активировать поиск при выборе категории</string>
 	<string name="prefs_trn_activate_project_search">Активировать поиск при выборе проекта</string>
+    <string name="prefs_trn_use_contacts">Использовать сисок контактов</string>
 	<string name="prefs_trn_preserve_decimals">Отображать дроби</string>
 	<string name="prefs_trn_preserve_decimals_summary">Всегда полностью отображать десятичные дроби в суммах</string>
 	<string name="prefs_database_section_backup">Архивация</string>
