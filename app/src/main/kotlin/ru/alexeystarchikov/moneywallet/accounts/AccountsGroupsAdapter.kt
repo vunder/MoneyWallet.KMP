@@ -167,11 +167,11 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
                     val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
                     binding.accountImage.setImageBitmap(bmp)
                 } catch (e: Exception) {
-                    val properties = hashMapOf(
-                            "Source" to "AccountsGroupsAdapter AccountHolder account image",
-                            "Image size" to mAccount?.image?.size?.toString()
-                    )
-                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+//                    val properties = hashMapOf(
+//                            "Source" to "AccountsGroupsAdapter AccountHolder account image",
+//                            "Image size" to mAccount?.image?.size?.toString()
+//                    )
+//                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
                     binding.accountImage.setImageResource(mAccount!!.type.getImageResource())
                 }
             } else {

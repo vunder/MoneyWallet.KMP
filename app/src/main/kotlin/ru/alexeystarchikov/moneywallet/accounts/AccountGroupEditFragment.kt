@@ -171,10 +171,10 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
                     val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
                     mImageView.setImageBitmap(bmp)
                 } catch (exception: Throwable) {
-                    val properties: MutableMap<String, String> = HashMap()
-                    properties["Source"] = "AccountGroupEditFragment AccountHolder.bind"
-                    properties["Image size"] = account.image?.size?.toString() ?: ""
-                    Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+//                    val properties: MutableMap<String, String> = HashMap()
+//                    properties["Source"] = "AccountGroupEditFragment AccountHolder.bind"
+//                    properties["Image size"] = account.image?.size?.toString() ?: ""
+//                    Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
                     mImageView.setImageResource(account.type.getImageResource())
                 }
             } else {

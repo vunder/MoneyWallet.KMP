@@ -198,11 +198,11 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                     val bmp = decodeSampledBitmapFromResource(image, 100, 100)
                     viewHolder.icon!!.setImageBitmap(bmp)
                 } catch (e: Exception) {
-                    val properties = hashMapOf(
-                            "Source" to "AccountsBalanceWidgetConfigureActivity account image",
-                            "Image size" to list[position].account.image?.size?.toString()
-                    )
-                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(list[position].account.image, "image.dat", "application/octet-stream")))
+//                    val properties = hashMapOf(
+//                            "Source" to "AccountsBalanceWidgetConfigureActivity account image",
+//                            "Image size" to list[position].account.image?.size?.toString()
+//                    )
+//                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(list[position].account.image, "image.dat", "application/octet-stream")))
                     viewHolder.icon!!.setImageResource(list[position].account.type.getImageResource())
                 }
             } else {

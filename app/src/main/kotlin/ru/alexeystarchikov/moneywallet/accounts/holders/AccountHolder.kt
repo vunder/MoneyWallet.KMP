@@ -38,17 +38,17 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
 
     open fun bind(account: Account, currency: Currency, reorder: Boolean, accountDao: AccountDao) {
         accountId = account.id
-        if (account.hasImage() && account.image != null) {
+        if (account.hasImage()) {
 //                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
 //                        mAccount.getImage().length);
             try {
                 val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
                 mImageView.setImageBitmap(bmp)
             } catch (exception: Throwable) {
-                val properties: MutableMap<String, String> = HashMap()
-                properties["Source"] = "AccountListFragment AccountHolder.bind"
-                properties["Image size"] = account.image?.size?.toString() ?: ""
-                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+//                val properties: MutableMap<String, String> = HashMap()
+//                properties["Source"] = "AccountListFragment AccountHolder.bind"
+//                properties["Image size"] = account.image?.size?.toString() ?: ""
+//                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
                 mImageView.setImageResource(account.type.getImageResource())
             }
         } else {
