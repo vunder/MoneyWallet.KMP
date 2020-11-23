@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.calendar
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +19,7 @@ import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -59,7 +59,12 @@ class CalendarViewFragment : Fragment() {
         _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
-                Handler().postDelayed({ refreshEvents() }, 150)
+                GlobalScope.launch {
+                    delay(150)
+                    withContext(Dispatchers.Main) {
+                        refreshEvents()
+                    }
+                }
             }
         }
         binding.calendarView.setOnForwardPageChangeListener(pageListener)
@@ -101,7 +106,12 @@ class CalendarViewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Handler().postDelayed({ refreshCalendar() }, 150)
+        GlobalScope.launch {
+            delay(150)
+            withContext(Dispatchers.Main) {
+                refreshEvents()
+            }
+        }
     }
 
     override fun onDestroy() {
