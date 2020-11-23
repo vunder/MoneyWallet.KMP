@@ -341,13 +341,13 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 .retryWhen(RetryWithDelay(3))
                 .flatMap { sessionId: String ->
                     if (sessionId.isNotBlank()) {
-                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(3)).map { ticket -> Pair(sessionId, ticket) }
+                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(4)).map { ticket -> Pair(sessionId, ticket) }
                     }
                     Single.never()
                 }
                 .flatMap { pair: Pair<String, String> ->
-                    if (!pair.first.isBlank() && !pair.second.isBlank()) {
-                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(3))
+                    if (pair.first.isNotBlank() && pair.second.isNotBlank()) {
+                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(4))
                     }
                     if (context != null) {
                         AlertDialog.Builder(requireContext())
