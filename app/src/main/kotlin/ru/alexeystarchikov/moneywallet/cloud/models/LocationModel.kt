@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
 import android.os.Parcelable
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 

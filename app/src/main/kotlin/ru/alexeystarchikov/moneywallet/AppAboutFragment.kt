@@ -20,7 +20,6 @@ import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
-import kotlinx.android.synthetic.main.fragment_application_about.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
@@ -120,7 +119,7 @@ class AppAboutFragment : Fragment() {
 
         if (purchased == PreferencesHelper.PurchaseStatus.Purchased) {
             payComplete(true)
-            purchase_status?.setText(R.string.prefs_about_purchase_status_true)
+            binding.purchaseStatus.setText(R.string.prefs_about_purchase_status_true)
         } else {
             payComplete(false)
         }
@@ -276,16 +275,16 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun payComplete(completed: Boolean) {
-        purchase_status?.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
+        binding.purchaseStatus.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
         context?.let {
-            purchase_status?.setTextColor(
+            binding.purchaseStatus.setTextColor(
                 if (completed)
                     android.R.attr.textColor
                 else
                     ContextCompat.getColor(it, R.color.colorPrimary)
             )
         }
-        if (completed) purchase_status?.setOnClickListener(null) else purchase_status?.setOnClickListener { _ -> launchBilling() }
+        if (completed) binding.purchaseStatus.setOnClickListener(null) else binding.purchaseStatus.setOnClickListener { launchBilling() }
     }
 
     private fun launchBilling() {

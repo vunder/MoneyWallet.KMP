@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.models
 
 import android.os.Parcelable
 import androidx.room.*
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.BigDecimalUtils
 import java.math.BigDecimal
 
