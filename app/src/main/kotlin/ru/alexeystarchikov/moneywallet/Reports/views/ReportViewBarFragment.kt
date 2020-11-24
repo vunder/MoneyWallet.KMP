@@ -31,10 +31,7 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
         viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
             binding.barChart.clear()
             if (list.isNotEmpty()) {
-                val entries: MutableList<BarEntry> = ArrayList()
-                for ((index, item) in list.withIndex()) {
-                    entries.add(BarEntry(index.toFloat(), item.Value.toFloat(), item.Title))
-                }
+                val entries = list.mapIndexed { index, item -> BarEntry(index.toFloat(), item.Value.toFloat(), item.Title) }
                 val set = BarDataSet(entries, "Tags")
                 set.setColors(*ColorTemplate.COLORFUL_COLORS)
                 val data = BarData(set)

@@ -37,10 +37,7 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
             binding.lineChart.clear()
             val currency = viewModel.reportCurrency()
             if (list.isNotEmpty()) {
-                val entries: MutableList<Entry> = ArrayList()
-                for (item in list) {
-                    entries.add(Entry(item.Date.time.toFloat(), item.Value.toFloat()))
-                }
+                val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
                 val lineDataSet = LineDataSet(entries, viewModel.reportTitle().value)
                 lineDataSet.color = Color.rgb(107, 212, 224)
                 val lineData = LineData(lineDataSet)

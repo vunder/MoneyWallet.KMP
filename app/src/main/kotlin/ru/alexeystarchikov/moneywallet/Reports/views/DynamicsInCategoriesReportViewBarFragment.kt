@@ -46,11 +46,7 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
                         Color.parseColor("#8BC34A"), Color.parseColor("#FF9800")
                 )
                 for (i in (list[0] as DynamicsInCategoryChartItem).months.indices) {
-                    val entries: MutableList<BarEntry> = ArrayList()
-                    for (item in list) {
-                        val dcItem = item as DynamicsInCategoryChartItem
-                        entries.add(BarEntry(i.toFloat(), dcItem.months[i].Value.abs().toFloat() + 1, dcItem.months[i]))
-                    }
+                    val entries = list.map { it as DynamicsInCategoryChartItem }.map { BarEntry(i.toFloat(), it.months[i].Value.abs().toFloat() + 1, it.months[i]) }
                     val dataSet = BarDataSet(entries, (list[0] as DynamicsInCategoryChartItem).months[i].Title)
                     dataSet.color = colors[barData.dataSetCount % colors.size]
                     barData.addDataSet(dataSet)
