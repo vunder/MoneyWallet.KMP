@@ -529,7 +529,7 @@ class ReportSettingsFragment : Fragment() {
 
         private fun refresh() {
             val settings = viewModel!!.getReportSettings()
-            for (i in settings!!.indices) {
+            for (i in settings.indices) {
                 if (settings[i] == mReportSettings && binding.reportSettingsRecyclerView.adapter != null) {
                     binding.reportSettingsRecyclerView.adapter!!.notifyItemChanged(i)
                     break
@@ -544,17 +544,17 @@ class ReportSettingsFragment : Fragment() {
         }
     }
 
-    private inner class ReportSettingsAdapter(private val mItems: Array<ReportSettings?>?) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private inner class ReportSettingsAdapter(private val mItems: Array<ReportSettings>) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount(): Int {
-            return mItems!!.size
+            return mItems.size
         }
 
         override fun getItemViewType(position: Int): Int {
-            return mItems!![position]!!.getInt()
+            return mItems[position].getInt()
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            (holder as ReportSettingsHolder).bind(mItems!![position])
+            (holder as ReportSettingsHolder).bind(mItems[position])
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {

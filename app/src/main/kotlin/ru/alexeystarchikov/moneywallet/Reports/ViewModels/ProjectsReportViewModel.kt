@@ -184,41 +184,38 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         return true
     }
 
-    private fun sumSubprojects(project: Project?, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
+    private fun sumSubprojects(project: Project, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
-        if (project != null && level < MAX_PARENT_LEVEL) {
-            val item = items.firstOrNull { it.Id == project.id }
-            if (item != null) {
-                result = item.Value
-                for (i in projects.indices) {
-                    if (projects[i].parentId == project.id) {
-                        result += sumSubprojects(projects[i], items, projects, level + 1)
-                    }
-                }
+        if (level < MAX_PARENT_LEVEL) {
+            items.firstOrNull { it.Id == project.id }?.let { item ->
+                result = item.Value + projects.filter { it.parentId == project.id }.sumOf { sumSubprojects(it, items, projects, level + 1) }
+//                for (i in projects.indices) {
+//                    if (projects[i].parentId == project.id) {
+//                        result += sumSubprojects(projects[i], items, projects, level + 1)
+//                    }
+//                }
             }
         }
         return result
     }
 
-    private fun countSubprojects(project: Project?, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
+    private fun countSubprojects(project: Project, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
         var result = 0
-        if (project != null && level < MAX_PARENT_LEVEL) {
-            val item = items.firstOrNull { it.Id == project.id }
-            if (item != null) {
-                result = item.count
-                for (i in projects.indices) {
-                    if (projects[i].parentId == project.id) {
-                        result += countSubprojects(projects[i], items, projects, level + 1)
-                    }
-                }
+        if (level < MAX_PARENT_LEVEL) {
+            items.firstOrNull { it.Id == project.id }?.let { item ->
+                result = item.count + projects.filter { it.parentId == project.id }.sumOf { countSubprojects(it, items, projects, level + 1) }
+//                for (i in projects.indices) {
+//                    if (projects[i].parentId == project.id) {
+//                        result += countSubprojects(projects[i], items, projects, level + 1)
+//                    }
+//                }
             }
         }
         return result
     }
 
     private fun reorderProject(project: Project, index: IntArray, list: MutableList<ProjectChartItem>) {
-        val item = list.firstOrNull { it.Id == project.id }
-        if (item != null) {
+        list.firstOrNull { it.Id == project.id }?.let { item ->
             list.remove(item)
             list.add(index[0]++, item)
             val level = database.projectDao.getLevel(project.id)

@@ -180,41 +180,38 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     protected open val defaultCategories: List<Category>
         get() = emptyList()
 
-    private fun sumSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): BigDecimal {
+    private fun sumSubcategories(category: Category, items: List<CategoryChartItem>, categories: List<Category>, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
-        if (category != null && level < MAX_PARENT_LEVEL) {
-            val item = items.firstOrNull { it.Id == category.id }
-            if (item != null) {
-                result = item.Value
-                for (i in categories!!.indices) {
-                    if (categories[i].parentId == category.id) {
-                        result += sumSubcategories(categories[i], items, categories, level + 1)
-                    }
-                }
+        if (level < MAX_PARENT_LEVEL) {
+            items.firstOrNull { it.Id == category.id }?.let { item ->
+                result = item.Value + categories.filter { it.parentId == category.id }.sumOf { sumSubcategories(it, items, categories, level + 1) }
+//                for (i in categories.indices) {
+//                    if (categories[i].parentId == category.id) {
+//                        result += sumSubcategories(categories[i], items, categories, level + 1)
+//                    }
+//                }
             }
         }
         return result
     }
 
-    private fun countSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): Int {
+    private fun countSubcategories(category: Category, items: List<CategoryChartItem>, categories: List<Category>, level: Int): Int {
         var result = 0
-        if (category != null && level < MAX_PARENT_LEVEL) {
-            val item = items.firstOrNull { it.Id == category.id }
-            if (item != null) {
-                result = item.count
-                for (i in categories!!.indices) {
-                    if (categories[i].parentId == category.id) {
-                        result += countSubcategories(categories[i], items, categories, level + 1)
-                    }
-                }
+        if (level < MAX_PARENT_LEVEL) {
+            items.firstOrNull { it.Id == category.id }?.let { item ->
+                result = item.count + categories.filter { it.parentId == category.id }.sumOf { countSubcategories(it, items, categories, level + 1) }
+//                for (i in categories.indices) {
+//                    if (categories[i].parentId == category.id) {
+//                        result += countSubcategories(categories[i], items, categories, level + 1)
+//                    }
+//                }
             }
         }
         return result
     }
 
     private fun reorderCategory(category: Category, index: IntArray, list: MutableList<CategoryChartItem>) {
-        val item = list.firstOrNull { it.Id == category.id }
-        if (item != null) {
+        list.firstOrNull { it.Id == category.id }?.let { item ->
             list.remove(item)
             list.add(index[0]++, item)
             val level = database.categoryDao.getLevel(category.id)
