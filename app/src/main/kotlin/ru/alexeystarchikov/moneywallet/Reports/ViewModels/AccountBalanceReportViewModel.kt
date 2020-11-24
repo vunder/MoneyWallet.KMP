@@ -129,7 +129,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
         setResults(items)
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SeveralAccounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

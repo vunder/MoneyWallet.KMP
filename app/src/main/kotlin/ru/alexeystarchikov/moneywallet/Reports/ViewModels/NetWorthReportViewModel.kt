@@ -125,7 +125,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         setResults(items)
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

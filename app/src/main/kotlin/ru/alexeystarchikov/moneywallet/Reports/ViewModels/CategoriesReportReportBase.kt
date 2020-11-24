@@ -19,18 +19,9 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
 
         //Categories
         val categoryIds = configuration.categories
-        val categories: MutableList<Category>?
-        if (categoryIds == null) {
-            categories = defaultCategories?.toMutableList()
-        } else {
-            categories = ArrayList()
-            for (categoryId in categoryIds) {
-                val category = database.categoryDao[categoryId]
-                if (category != null) {
-                    categories.add(category)
-                }
-            }
-        }
+        val categories = (categoryIds?.map { database.categoryDao[it] }?.filterNotNull()
+                ?: defaultCategories)
+                .toMutableList()
         val splitCategories = configuration.splitCategories()
         //Date range
         val dates = arrayOfNulls<Date>(2)
@@ -69,7 +60,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items = ArrayList<CategoryChartItem>()
-        for (i in categories!!.indices) {
+        for (i in categories.indices) {
             val category = categories[i]
             //Transactions
             val transactionsSum = database.query(
@@ -186,8 +177,8 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         return true
     }
 
-    protected open val defaultCategories: List<Category>?
-        get() = null
+    protected open val defaultCategories: List<Category>
+        get() = emptyList()
 
     private fun sumSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
@@ -195,8 +186,8 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             val item = items.firstOrNull { it.Id == category.id }
             if (item != null) {
                 result = item.Value
-                for (i in items.indices) {
-                    if (categories!![i].parentId == category.id) {
+                for (i in categories!!.indices) {
+                    if (categories[i].parentId == category.id) {
                         result += sumSubcategories(categories[i], items, categories, level + 1)
                     }
                 }
@@ -211,8 +202,8 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             val item = items.firstOrNull { it.Id == category.id }
             if (item != null) {
                 result = item.count
-                for (i in items.indices) {
-                    if (categories!![i].parentId == category.id) {
+                for (i in categories!!.indices) {
+                    if (categories[i].parentId == category.id) {
                         result += countSubcategories(categories[i], items, categories, level + 1)
                     }
                 }

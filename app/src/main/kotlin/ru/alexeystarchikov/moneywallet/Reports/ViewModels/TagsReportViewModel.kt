@@ -98,7 +98,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,

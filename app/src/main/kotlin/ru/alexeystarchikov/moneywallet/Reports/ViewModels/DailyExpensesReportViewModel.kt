@@ -116,7 +116,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

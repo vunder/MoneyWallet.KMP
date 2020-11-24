@@ -14,7 +14,7 @@ import java.util.*
 import javax.inject.Inject
 
 class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.AtLeastOneReceiver, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Categories, ReportSettings.Projects,

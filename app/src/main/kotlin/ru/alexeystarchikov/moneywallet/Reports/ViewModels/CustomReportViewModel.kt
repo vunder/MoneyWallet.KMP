@@ -215,9 +215,8 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     //Settings
-    open fun getReportSettings(): Array<ReportSettings?>? {
-        return null
-    }
+    open fun getReportSettings(): Array<ReportSettings> =
+            emptyArray()
 
     fun reportCurrency(): Currency {
         val currencyId = configuration.currencyId

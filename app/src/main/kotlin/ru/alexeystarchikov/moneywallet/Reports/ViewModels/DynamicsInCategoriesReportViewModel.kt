@@ -130,7 +130,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         setResults(items)
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.SeveralCategories,
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,

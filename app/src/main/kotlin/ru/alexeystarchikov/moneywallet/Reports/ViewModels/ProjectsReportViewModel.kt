@@ -15,7 +15,7 @@ import java.util.*
 import javax.inject.Inject
 
 class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
@@ -190,7 +190,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             val item = items.firstOrNull { it.Id == project.id }
             if (item != null) {
                 result = item.Value
-                for (i in items.indices) {
+                for (i in projects.indices) {
                     if (projects[i].parentId == project.id) {
                         result += sumSubprojects(projects[i], items, projects, level + 1)
                     }
@@ -206,7 +206,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             val item = items.firstOrNull { it.Id == project.id }
             if (item != null) {
                 result = item.count
-                for (i in items.indices) {
+                for (i in projects.indices) {
                     if (projects[i].parentId == project.id) {
                         result += countSubprojects(projects[i], items, projects, level + 1)
                     }

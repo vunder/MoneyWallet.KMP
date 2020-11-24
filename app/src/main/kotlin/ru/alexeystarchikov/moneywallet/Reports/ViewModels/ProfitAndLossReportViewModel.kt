@@ -14,7 +14,7 @@ import java.util.*
 import javax.inject.Inject
 
 class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
