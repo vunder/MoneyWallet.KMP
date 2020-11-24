@@ -106,11 +106,11 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         //Summing subcategories
         for (i in items.indices) {
             val item = items[i]
-            item.ValueWithChildren = sumSubcategories(categories[i], items, categories, 0)
+            item.valueWithChildren = sumSubcategories(categories[i], items, categories, 0)
             item.countWithChildren = countSubcategories(categories[i], items, categories, 0)
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value
-                item.Value = item.ValueWithChildren
+                item.Value = item.valueWithChildren
                 item.count = item.countWithChildren
             }
             item.ValueText = currency.amountToText(item.Value)

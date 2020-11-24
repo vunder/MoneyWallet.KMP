@@ -113,11 +113,11 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         //Summing subprojects
         for (i in items.indices) {
             val item = items[i]
-            item.ValueWithChildren = sumSubprojects(projects[i], items, projects, 0)
+            item.valueWithChildren = sumSubprojects(projects[i], items, projects, 0)
             item.countWithChildren = countSubprojects(projects[i], items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
-                item.Value = item.ValueWithChildren
+                item.Value = item.valueWithChildren
                 item.count = item.countWithChildren
             }
             item.ValueText = currency.amountToText(item.Value)

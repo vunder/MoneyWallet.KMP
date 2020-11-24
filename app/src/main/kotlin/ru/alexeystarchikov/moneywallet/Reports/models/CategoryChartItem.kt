@@ -2,14 +2,10 @@ package ru.alexeystarchikov.moneywallet.Reports.models
 
 import java.math.BigDecimal
 
-class CategoryChartItem(id: Int) : ChartItem(), ISecondaryValue {
+class CategoryChartItem(id: Int) : ChartItem(id), ISecondaryValue {
     override val secondaryValue: BigDecimal
-        get() = ValueWithChildren
+        get() = valueWithChildren
 
     var countWithChildren = 0
-    var ValueWithChildren: BigDecimal = BigDecimal.ZERO
-
-    init {
-        Id = id
-    }
+    var valueWithChildren: BigDecimal = BigDecimal.ZERO
 }
