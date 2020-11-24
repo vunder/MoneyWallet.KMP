@@ -13,7 +13,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
+class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 

@@ -13,7 +13,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
+open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
@@ -68,7 +68,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val items: MutableList<CategoryChartItem> = ArrayList()
+        val items = ArrayList<CategoryChartItem>()
         for (i in categories!!.indices) {
             val category = categories[i]
             //Transactions
@@ -136,7 +136,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                 ++i
             }
         }
-        val rootIds: MutableSet<Int> = HashSet()
+        val rootIds = HashSet<Int>()
         for (category in categories) {
             var isChild = false
             for (item in categories) {
@@ -160,7 +160,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             }
         }
         //Reordering categories as a tree
-        val newList: MutableList<Category> = ArrayList()
+        val newList = ArrayList<Category>()
         for (category in categories) {
             if (rootIds.contains(category.id) || category.parentId == null) {
                 newList.add(category)
@@ -189,20 +189,10 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     protected open val defaultCategories: List<Category>?
         get() = null
 
-    private fun findItem(categoryId: Int, items: List<CategoryChartItem>): CategoryChartItem? {
-        for (i in items.indices) {
-            val item = items[i]
-            if (item.Id == categoryId) {
-                return item
-            }
-        }
-        return null
-    }
-
     private fun sumSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
         if (category != null && level < MAX_PARENT_LEVEL) {
-            val item: ChartItem? = findItem(category.id, items)
+            val item = items.firstOrNull { it.Id == category.id }
             if (item != null) {
                 result = item.Value
                 for (i in items.indices) {
@@ -218,7 +208,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     private fun countSubcategories(category: Category?, items: List<CategoryChartItem>, categories: List<Category>?, level: Int): Int {
         var result = 0
         if (category != null && level < MAX_PARENT_LEVEL) {
-            val item: ChartItem? = findItem(category.id, items)
+            val item = items.firstOrNull { it.Id == category.id }
             if (item != null) {
                 result = item.count
                 for (i in items.indices) {
@@ -232,7 +222,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     }
 
     private fun reorderCategory(category: Category, index: IntArray, list: MutableList<CategoryChartItem>) {
-        val item = findItem(category.id, list)
+        val item = list.firstOrNull { it.Id == category.id }
         if (item != null) {
             list.remove(item)
             list.add(index[0]++, item)

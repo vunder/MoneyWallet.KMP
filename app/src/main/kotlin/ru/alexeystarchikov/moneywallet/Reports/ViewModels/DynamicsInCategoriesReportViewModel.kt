@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!) {
+class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
@@ -65,7 +65,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         applyReceiversFilter(splitConditions)
         applyProjectsFilter(splitConditions, "Split.ProjectProjectID")
         applyConfirmationFilter(splitConditions)
-        val items: MutableList<ChartItem> = ArrayList()
+        val items = ArrayList<ChartItem>()
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> //                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
                 DateFormat.getDateInstance(DateFormat.SHORT)

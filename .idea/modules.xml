@@ -3,7 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/MoneyWallet.Android.iml" filepath="$PROJECT_DIR$/MoneyWallet.Android.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/MoneyWallet.Android.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/MoneyWallet.Android.app.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/repos.MoneyWallet.Android.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/repos.MoneyWallet.Android.app.iml" />
     </modules>
   </component>
 </project>

@@ -10,7 +10,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!) {
+class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 

@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!) {
+class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
     override fun getReportSettings(): Array<ReportSettings?>? {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
@@ -57,7 +57,7 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
                 "(%s) / (%s)",
                 currencyRateStatement,
                 getCurrencyRateStatementForCurrency(currency.id.toString()))
-        val items: MutableList<ProfitAndLossChartItem> = ArrayList()
+        val items = ArrayList<ProfitAndLossChartItem>()
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = dates[0]!!
