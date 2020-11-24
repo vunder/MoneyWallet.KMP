@@ -20,8 +20,8 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
         var minValue = BigDecimal.ZERO
         for (i in chartItems.indices) {
             val plItem = chartItems[i] as ProfitAndLossChartItem?
-            maxValue = maxValue.max(plItem!!.Value).max(plItem.Profit).max(plItem.Loss)
-            minValue = minValue.min(plItem.Value).min(plItem.Profit).min(plItem.Loss)
+            maxValue = maxValue.max(plItem!!.Value).max(plItem.profit).max(plItem.loss)
+            minValue = minValue.min(plItem.Value).min(plItem.profit).min(plItem.loss)
         }
         val diff = maxValue.subtract(minValue)
         if (diff.compareTo(BigDecimal.ZERO) == 0) return
@@ -56,8 +56,8 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
             val plItem = chartItems[i] as ProfitAndLossChartItem?
             val left = i * barWidth
             val right = (i + 1) * barWidth - 1
-            drawBar(canvas, left, right, plItem!!.Profit, maxValue, baseLine, profitStrokePaint, profitFillPaint, imageHeight, diff)
-            drawBar(canvas, left, right, plItem.Loss, maxValue, baseLine, lossStrokePaint, lossFillPaint, imageHeight, diff)
+            drawBar(canvas, left, right, plItem!!.profit, maxValue, baseLine, profitStrokePaint, profitFillPaint, imageHeight, diff)
+            drawBar(canvas, left, right, plItem.loss, maxValue, baseLine, lossStrokePaint, lossFillPaint, imageHeight, diff)
             val y = maxValue.subtract(plItem.Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
             diffPath.lineTo(i * barWidth + barWidth / 2f, y)
         }

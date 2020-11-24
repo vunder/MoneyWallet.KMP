@@ -117,10 +117,10 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
                 val item = ProfitAndLossChartItem()
                 item.Date = dates[0]!!
                 item.Title = sdf.format(item.Date)
-                item.Profit = psum
-                item.ProfitText = currency.amountToText(psum)
-                item.Loss = lsum
-                item.LossText = currency.amountToText(lsum)
+                item.profit = psum
+                item.profitText = currency.amountToText(psum)
+                item.loss = lsum
+                item.lossText = currency.amountToText(lsum)
                 item.Value = psum.add(lsum)
                 item.ValueText = currency.amountToText(item.Value)
                 items.add(item)

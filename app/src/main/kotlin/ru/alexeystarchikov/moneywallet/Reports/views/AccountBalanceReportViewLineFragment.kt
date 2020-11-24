@@ -42,9 +42,9 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
                 val colors = ColorTemplate.JOYFUL_COLORS
                 for (i in list.indices) {
                     val accountChartItem = list[i] as AccountChartItem
-                    if (accountChartItem.Data.isEmpty()) continue
-                    val accountEntries: MutableList<Entry> = ArrayList()
-                    for (item in accountChartItem.Data) {
+                    if (accountChartItem.data.isEmpty()) continue
+                    val accountEntries : MutableList<Entry> = ArrayList()
+                    for (item in accountChartItem.data) {
                         accountEntries.add(Entry(item.Date.time.toFloat(), item.Value.toFloat()))
                     }
                     val accountDataSet = LineDataSet(accountEntries, accountChartItem.Title)
