@@ -15,7 +15,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
+class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
@@ -53,7 +53,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val items: MutableList<ChartItem> = ArrayList()
+        val items = ArrayList<ChartItem>()
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = dates[0]!!
@@ -116,7 +116,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

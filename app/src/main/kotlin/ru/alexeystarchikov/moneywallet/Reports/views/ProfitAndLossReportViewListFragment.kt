@@ -64,17 +64,17 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                 tv.text = plItem.Title
                 tableRow.addView(tv, 0)
                 tv = TextView(context)
-                tv.text = plItem.ProfitText
+                tv.text = plItem.profitText
                 tableRow.addView(tv, 1)
                 tv = TextView(context)
-                tv.text = plItem.LossText
+                tv.text = plItem.lossText
                 tableRow.addView(tv, 2)
                 tv = TextView(context)
                 tv.text = plItem.ValueText
                 tableRow.addView(tv, 3)
                 binding.table.addView(tableRow, row++)
-                totalProfit = totalProfit.add(plItem.Profit)
-                totalLoss = totalLoss.add(plItem.Loss)
+                totalProfit = totalProfit.add(plItem.profit)
+                totalLoss = totalLoss.add(plItem.loss)
                 totalDiff = totalDiff.add(plItem.Value)
             }
             val sumRow = TableRow(context)

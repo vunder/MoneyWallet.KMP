@@ -47,7 +47,7 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
                 val dEntries: MutableList<Entry> = ArrayList()
                 for ((index, item) in list.withIndex()) {
                     val plItem = item as ProfitAndLossChartItem
-                    plEntries.add(BarEntry(index.toFloat(), floatArrayOf(plItem.Loss.toFloat(), plItem.Profit.toFloat()), plItem.Date))
+                    plEntries.add(BarEntry(index.toFloat(), floatArrayOf(plItem.loss.toFloat(), plItem.profit.toFloat()), plItem.Date))
                     dEntries.add(Entry(index.toFloat(), plItem.Value.toFloat()))
                 }
 

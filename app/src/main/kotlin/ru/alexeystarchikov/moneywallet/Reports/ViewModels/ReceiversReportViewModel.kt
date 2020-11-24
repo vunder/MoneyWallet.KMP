@@ -13,8 +13,8 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
-    override fun getReportSettings(): Array<ReportSettings?>? {
+class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.AtLeastOneReceiver, ReportSettings.Dates, ReportSettings.Accounts,
                 ReportSettings.Categories, ReportSettings.Projects,
@@ -65,7 +65,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                     "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val transactionsCountQuery = "SELECT COUNT(*) FROM `Transaction` WHERE $transactionsConditions"
-        val items: MutableList<ChartItem> = ArrayList()
+        val items = ArrayList<ChartItem>()
         for (i in receivers.indices) {
             val receiver = receivers[i]
             val item = ChartItem()
