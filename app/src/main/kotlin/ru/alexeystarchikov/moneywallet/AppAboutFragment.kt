@@ -275,6 +275,8 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun payComplete(completed: Boolean) {
+        if (_binding == null)
+            return
         binding.purchaseStatus.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
         context?.let {
             binding.purchaseStatus.setTextColor(
