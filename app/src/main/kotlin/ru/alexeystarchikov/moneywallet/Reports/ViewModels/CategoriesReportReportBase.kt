@@ -104,10 +104,9 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         }
 
         //Summing subcategories
-        for (i in items.indices) {
-            val item = items[i]
-            item.valueWithChildren = sumSubcategories(categories[i], items, categories, 0)
-            item.countWithChildren = countSubcategories(categories[i], items, categories, 0)
+        items.forEach { item ->
+            item.valueWithChildren = sumSubcategories(item, items, categories, 0)
+            item.countWithChildren = countSubcategories(item, items, categories, 0)
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value
                 item.Value = item.valueWithChildren
@@ -180,32 +179,18 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     protected open val defaultCategories: List<Category>
         get() = emptyList()
 
-    private fun sumSubcategories(category: Category, items: List<CategoryChartItem>, categories: List<Category>, level: Int): BigDecimal {
+    private fun sumSubcategories(item: CategoryChartItem, items: List<CategoryChartItem>, categories: List<Category>, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
         if (level < MAX_PARENT_LEVEL) {
-            items.firstOrNull { it.Id == category.id }?.let { item ->
-                result = item.Value + categories.filter { it.parentId == category.id }.sumOf { sumSubcategories(it, items, categories, level + 1) }
-//                for (i in categories.indices) {
-//                    if (categories[i].parentId == category.id) {
-//                        result += sumSubcategories(categories[i], items, categories, level + 1)
-//                    }
-//                }
-            }
+            result = item.Value + categories.filter { it.parentId == item.Id }.sumOf { sumSubcategories(items.first { x -> x.Id == it.id }, items, categories, level + 1) }
         }
         return result
     }
 
-    private fun countSubcategories(category: Category, items: List<CategoryChartItem>, categories: List<Category>, level: Int): Int {
+    private fun countSubcategories(item: CategoryChartItem, items: List<CategoryChartItem>, categories: List<Category>, level: Int): Int {
         var result = 0
         if (level < MAX_PARENT_LEVEL) {
-            items.firstOrNull { it.Id == category.id }?.let { item ->
-                result = item.count + categories.filter { it.parentId == category.id }.sumOf { countSubcategories(it, items, categories, level + 1) }
-//                for (i in categories.indices) {
-//                    if (categories[i].parentId == category.id) {
-//                        result += countSubcategories(categories[i], items, categories, level + 1)
-//                    }
-//                }
-            }
+            result = item.count + categories.filter { it.parentId == item.Id }.sumOf { countSubcategories(items.first { x -> x.Id == it.id }, items, categories, level + 1) }
         }
         return result
     }
