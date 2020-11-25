@@ -111,10 +111,9 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         }
 
         //Summing subprojects
-        for (i in items.indices) {
-            val item = items[i]
-            item.valueWithChildren = sumSubprojects(projects[i], items, projects, 0)
-            item.countWithChildren = countSubprojects(projects[i], items, projects, 0)
+        items.forEach { item ->
+            item.valueWithChildren = sumSubprojects(item, items, projects, 0)
+            item.countWithChildren = countSubprojects(item, items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
                 item.Value = item.valueWithChildren
@@ -184,32 +183,18 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         return true
     }
 
-    private fun sumSubprojects(project: Project, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
+    private fun sumSubprojects(item: ProjectChartItem, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
         if (level < MAX_PARENT_LEVEL) {
-            items.firstOrNull { it.Id == project.id }?.let { item ->
-                result = item.Value + projects.filter { it.parentId == project.id }.sumOf { sumSubprojects(it, items, projects, level + 1) }
-//                for (i in projects.indices) {
-//                    if (projects[i].parentId == project.id) {
-//                        result += sumSubprojects(projects[i], items, projects, level + 1)
-//                    }
-//                }
-            }
+            result = item.Value + projects.filter { it.parentId == item.Id }.sumOf { sumSubprojects(items.first { x -> x.Id == it.id }, items, projects, level + 1) }
         }
         return result
     }
 
-    private fun countSubprojects(project: Project, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
+    private fun countSubprojects(item: ProjectChartItem, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
         var result = 0
         if (level < MAX_PARENT_LEVEL) {
-            items.firstOrNull { it.Id == project.id }?.let { item ->
-                result = item.count + projects.filter { it.parentId == project.id }.sumOf { countSubprojects(it, items, projects, level + 1) }
-//                for (i in projects.indices) {
-//                    if (projects[i].parentId == project.id) {
-//                        result += countSubprojects(projects[i], items, projects, level + 1)
-//                    }
-//                }
-            }
+            result = item.count + projects.filter { it.parentId == item.Id }.sumOf { countSubprojects(items.first { x -> x.Id == it.id }, items, projects, level + 1) }
         }
         return result
     }
