@@ -44,13 +44,18 @@ class HuaweiServicesAvailabilityDataSource(
             .map { HuaweiMobileServices(isUpdateRequired, it, isInstalledFromAppGallery(app.applicationContext)) }
             .defaultIfEmpty(HuaweiMobileServices(isUpdateRequired, null, isInstalledFromAppGallery(app.applicationContext)))
 
-    private fun isInstalledFromAppGallery(context: Context): Boolean =
-            // The package name of the app that has installed your app
-            when (context.packageManager.getInstallerPackageName(context.packageName)) {
-                // Installed from AppGallegy
-                "com.huawei.appmarket" -> true
-                // Pre-installed on Huawei device
-                "com.android.vending" -> android.os.Build.MANUFACTURER == "HUAWEI"
-                else -> false
-            }
+    private fun isInstalledFromAppGallery(context: Context): Boolean {
+        // The package name of the app that has installed your app
+//        val source = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+//            context.packageManager.getInstallSourceInfo(context.packageName).initiatingPackageName
+//        else
+//            context.packageManager.getInstallerPackageName(context.packageName)
+        return when (context.packageManager.getInstallerPackageName(context.packageName)) {
+            // Installed from AppGallegy
+            "com.huawei.appmarket" -> true
+            // Pre-installed on Huawei device
+            "com.android.vending" -> android.os.Build.MANUFACTURER == "HUAWEI"
+            else -> false
+        }
+    }
 }
