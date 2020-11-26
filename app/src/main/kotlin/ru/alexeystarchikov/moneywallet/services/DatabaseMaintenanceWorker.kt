@@ -7,32 +7,32 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.datastore.DataStore
+import androidx.datastore.preferences.*
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.work.CoroutineWorker
 import androidx.work.Data
-import androidx.work.Worker
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.ExecutionException
 
-class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
-    override fun doWork(): Result {
+class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
+    private val dataStore: DataStore<Preferences> by lazy {
+        applicationContext.createDataStore(
+                name = PREFS_NAME,
+                migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+        )
+    }
+
+    override suspend fun doWork(): Result {
         notifyStatus(true)
-        try {
-            setProgressAsync(resultData).get()
-        } catch (e: ExecutionException) {
-            CrashesHelper.logError(e, "DatabaseMaintenanceWorker.doWork.setProgressAsync.get")
-        } catch (e: InterruptedException) {
-            CrashesHelper.logError(e, "DatabaseMaintenanceWorker.doWork.setProgressAsync.get")
-        }
         //Creating notification
         createNotificationChannel()
         val database = createInstance(applicationContext)
@@ -112,6 +112,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             // Other way - set different action for activityIntent
             // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
             val contentIntent = PendingIntent.getActivity(applicationContext, id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+
             @Suppress("DEPRECATION")
             val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                     .setSmallIcon(R.drawable.ic_stat_tile)
@@ -164,6 +165,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(applicationContext, transaction.id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+
         @Suppress("DEPRECATION")
         val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
                 .setSmallIcon(R.drawable.ic_stat_tile)
@@ -188,13 +190,12 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
                 .build()
 
-    private fun notifyStatus(progress: Boolean) {
-        val preferences = applicationContext.getSharedPreferences(this.javaClass.simpleName, Context.MODE_PRIVATE)
-        preferences.edit()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .putBoolean(IS_PROGRESS, progress)
-                .putBoolean(IS_SUCCESS, true)
-                .apply()
+    private suspend fun notifyStatus(progress: Boolean) {
+        dataStore.edit {
+            it[preferencesKey<Long>(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[preferencesKey<Boolean>(IS_PROGRESS)] = progress
+            it[preferencesKey<Boolean>(IS_SUCCESS)] = true
+        }
     }
 
     private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
@@ -221,6 +222,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
 
     companion object {
         const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
+        val PREFS_NAME = DatabaseMaintenanceWorker::class.simpleName!!
         const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
         private const val CHANNEL_ID = "splits_sum_check_channel"
         private const val LAST_EXECUTED_TIME = "last_executed_time"
