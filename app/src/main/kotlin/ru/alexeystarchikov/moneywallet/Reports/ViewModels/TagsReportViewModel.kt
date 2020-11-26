@@ -13,7 +13,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
+class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
@@ -98,7 +98,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : 
         updateTotalValueText(currency.amountToText(totalValue))
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,

@@ -52,14 +52,13 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
                     entries.add(PieEntry(leftValue.toFloat(), getString(R.string.report_view_pie_other)))
                 }
                 val dataSet = PieDataSet(entries, "")
-                val colors = ArrayList<Int>()
-                for (c in ColorTemplate.VORDIPLOM_COLORS) colors.add(c)
-                for (c in ColorTemplate.JOYFUL_COLORS) colors.add(c)
-                for (c in ColorTemplate.COLORFUL_COLORS) colors.add(c)
-                for (c in ColorTemplate.LIBERTY_COLORS) colors.add(c)
-                for (c in ColorTemplate.PASTEL_COLORS) colors.add(c)
-                colors.add(ColorTemplate.getHoloBlue())
-                dataSet.colors = colors
+                val colors = ColorTemplate.VORDIPLOM_COLORS +
+                        ColorTemplate.JOYFUL_COLORS +
+                        ColorTemplate.COLORFUL_COLORS +
+                        ColorTemplate.LIBERTY_COLORS +
+                        ColorTemplate.PASTEL_COLORS +
+                        ColorTemplate.getHoloBlue()
+                dataSet.colors = colors.toList()
                 dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
                 dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
                 dataSet.sliceSpace = 3f

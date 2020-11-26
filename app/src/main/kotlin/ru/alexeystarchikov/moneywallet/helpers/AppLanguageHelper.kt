@@ -16,7 +16,7 @@ object AppLanguageHelper {
                 preferences.edit().putString("app_language", "System").apply()
                 return
             }
-            if (language!!.length == 2) {
+            if (language?.length == 2) {
                 language = when (language) {
                     "ru" -> {
                         "ru-RU"
@@ -31,6 +31,8 @@ object AppLanguageHelper {
                 preferences.edit().putString("app_language", language).apply()
                 return
             }
+            if (language == "System" || language.isNullOrBlank())
+                return
             val myLocale = Locale(language.substring(0, 2)) //truncating language to first two chart to get
             // language only, without region information
             Locale.setDefault(myLocale)

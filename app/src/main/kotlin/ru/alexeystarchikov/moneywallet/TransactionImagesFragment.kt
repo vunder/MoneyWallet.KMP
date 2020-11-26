@@ -10,7 +10,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.os.AsyncTask
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
@@ -35,6 +34,7 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
+import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
@@ -279,7 +279,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     }
 
     private fun addBitmap(bitmap: Bitmap, rotation: Int) {
-        val bytes = ImageResizeTask.bitmapToJPEGByteArray(bitmap)
+        val bytes = bitmapToJPEGByteArray(bitmap)
         if (bytes != null) {
             if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
@@ -314,29 +314,76 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                         .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_RECOMMENDED_SIZE / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
                         .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
                         .setPositiveButton(getString(R.string.transaction_editor_images_need_to_resize_resize_max, IMAGE_MAX_SIZE / 1024f / 1024f)) { _: DialogInterface?, _: Int ->
-                            val task = ImageResizeTask(IMAGE_MAX_SIZE, rotation) {
-                                AlertDialog.Builder(requireContext())
-                                        .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, it.size / 1024f / 1024f))
-                                        .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(it) }
-                                        .show()
+                            GlobalScope.launch {
+                                val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+                                withContext(Dispatchers.Main) {
+                                    AlertDialog.Builder(requireContext())
+                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes!!.size / 1024f / 1024f))
+                                            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(bytes) }
+                                            .show()
+                                }
                             }
-                            task.execute(bitmap)
                         }
                         .setNeutralButton(getString(R.string.transaction_editor_images_need_to_resize_resize_rec, IMAGE_RECOMMENDED_SIZE / 1024f)) { _: DialogInterface?, _: Int ->
-                            val task = ImageResizeTask(IMAGE_RECOMMENDED_SIZE, rotation) {
-                                AlertDialog.Builder(requireContext())
-                                        .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, it.size / 1024f / 1024f))
-                                        .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(it) }
-                                        .show()
+                            GlobalScope.launch {
+                                val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
+                                withContext(Dispatchers.Main) {
+                                    AlertDialog.Builder(requireContext())
+                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes!!.size / 1024f / 1024f))
+                                            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(bytes) }
+                                            .show()
+                                }
                             }
-                            task.execute(bitmap)
                         }
                         .setCancelable(true)
                         .show()
             } else {
-                ImageResizeTask(IMAGE_MAX_SIZE, rotation) { source.onSuccess(it) }.execute(bitmap)
+                GlobalScope.launch {
+                    val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+                    source.onSuccess(bytes!!)
+                }
             }
         }
+    }
+
+    private fun bitmapToJPEGByteArray(bitmap: Bitmap): ByteArray? {
+        return try {
+            val stream = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+            val bytes = stream.toByteArray()
+            stream.close()
+            bytes
+        } catch (e: IOException) {
+            logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray")
+            null
+        }
+    }
+
+    private fun doResize(bitmap: Bitmap, desiredSize: Int, rotation: Int): ByteArray? {
+        var bytes: ByteArray?
+        var scale = 0.9f
+        do {
+            //Reducing by 10% until we'd fix image size limit
+            val reducedBitmap = reduceSize(bitmap, scale, rotation)
+            bytes = bitmapToJPEGByteArray(reducedBitmap)
+            reducedBitmap.recycle()
+            scale *= 0.9f
+        } while (bytes!!.size > desiredSize)
+        bitmap.recycle()
+        return bytes
+    }
+
+    private fun reduceSize(bitmap: Bitmap, scale: Float, rotation: Int): Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        // CREATE A MATRIX FOR THE MANIPULATION
+        val matrix = Matrix()
+        // RESIZE THE BIT MAP
+        matrix.postScale(scale, scale)
+        if (rotation != 0) matrix.postRotate(rotation.toFloat())
+
+        // "RECREATE" THE NEW BITMAP
+        return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false)
     }
 
     private fun viewImage(transactionImage: TransactionImage, activity: Activity) {
@@ -446,66 +493,6 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
 
         init {
             setHasStableIds(true)
-        }
-    }
-
-    class ImageResizeTask(private val desiredSize: Int, private val rotation: Int, private val listener: ((ByteArray) -> Unit)) : AsyncTask<Bitmap?, Void?, ByteArray?>() {
-        override fun doInBackground(vararg params: Bitmap?): ByteArray? {
-            return doResize(params[0]!!)
-        }
-
-        override fun onPostExecute(bytes: ByteArray?) {
-            super.onPostExecute(bytes)
-            listener.invoke(bytes!!)
-        }
-
-        private fun doResize(bitmap: Bitmap): ByteArray? {
-            var bytes: ByteArray?
-            var scale = 0.9f
-            do {
-                //Reducing by 10% until we'd fix image size limit
-                val reducedBitmap = reduceSize(bitmap, scale)
-                bytes = bitmapToJPEGByteArray(reducedBitmap)
-                reducedBitmap.recycle()
-                scale *= 0.9f
-            } while (bytes!!.size > desiredSize)
-            bitmap.recycle()
-            return bytes
-        }
-
-        /**
-         * Scaled resize
-         *
-         * @param bitmap Source bitmap
-         * @param scale  Desired scale: <1 - reduce size, >1 - enlarge size
-         * @return Resized bitmap
-         */
-        private fun reduceSize(bitmap: Bitmap, scale: Float): Bitmap {
-            val width = bitmap.width
-            val height = bitmap.height
-            // CREATE A MATRIX FOR THE MANIPULATION
-            val matrix = Matrix()
-            // RESIZE THE BIT MAP
-            matrix.postScale(scale, scale)
-            if (rotation != 0) matrix.postRotate(rotation.toFloat())
-
-            // "RECREATE" THE NEW BITMAP
-            return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false)
-        }
-
-        companion object {
-            fun bitmapToJPEGByteArray(bitmap: Bitmap): ByteArray? {
-                return try {
-                    val stream = ByteArrayOutputStream()
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
-                    val bytes = stream.toByteArray()
-                    stream.close()
-                    bytes
-                } catch (e: IOException) {
-                    logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray")
-                    null
-                }
-            }
         }
     }
 

@@ -15,6 +15,7 @@ import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.preference.PreferenceManager
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import ru.alexeystarchikov.moneywallet.dialogs.*
@@ -147,7 +148,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     .observeOn(AndroidSchedulers.mainThread())
                     .filter { _binding != null }
                     .doOnNext {
-                        if (binding.contactField.contact.adapter == null) {
+                        if (PreferenceManager.getDefaultSharedPreferences(requireActivity()).getBoolean("use_contacts", false) && binding.contactField.contact.adapter == null) {
                             val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
                                     == PackageManager.PERMISSION_GRANTED)
                             if (!hasContactsPermission) {
@@ -157,6 +158,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                                             .setMessage(R.string.dialog_permissions_contacts_request_message)
                                             .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS) }
                                             .setNegativeButton(R.string.dialog_permissions_deny, null)
+                                            .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ -> PreferenceManager.getDefaultSharedPreferences(requireActivity()).edit().putBoolean("use_contacts", false).apply() }
                                             .show()
                                 } else {
                                     contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)

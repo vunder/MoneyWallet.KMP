@@ -14,8 +14,8 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!), ReportItemTransaction {
-    override fun getReportSettings(): Array<ReportSettings?>? {
+class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
                 ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
@@ -78,7 +78,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val items: MutableList<ProjectChartItem> = ArrayList()
+        val items = ArrayList<ProjectChartItem>()
         for (i in projects.indices) {
             val project = projects[i]
             //Transactions
@@ -111,13 +111,12 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         }
 
         //Summing subprojects
-        for (i in items.indices) {
-            val item = items[i]
-            item.ValueWithChildren = sumSubprojects(projects[i], items, projects, 0)
-            item.countWithChildren = countSubprojects(projects[i], items, projects, 0)
+        items.forEach { item ->
+            item.valueWithChildren = sumSubprojects(item, items, projects, 0)
+            item.countWithChildren = countSubprojects(item, items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
-                item.Value = item.ValueWithChildren
+                item.Value = item.valueWithChildren
                 item.count = item.countWithChildren
             }
             item.ValueText = currency.amountToText(item.Value)
@@ -134,7 +133,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
                 ++i
             }
         }
-        val rootIds: MutableSet<Int> = HashSet()
+        val rootIds = HashSet<Int>()
         for (project in projects) {
             var isChild = false
             for (item in projects) {
@@ -158,7 +157,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
             }
         }
         //Reordering projects as a tree
-        val newList: MutableList<Project> = ArrayList()
+        val newList = ArrayList<Project>()
         for (project in projects) {
             if (rootIds.contains(project.id) || project.parentId == null) {
                 newList.add(project)
@@ -184,51 +183,24 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         return true
     }
 
-    private fun findItem(categoryId: Int, items: List<ProjectChartItem>): ProjectChartItem? {
-        for (i in items.indices) {
-            val item = items[i]
-            if (item.Id == categoryId) {
-                return item
-            }
-        }
-        return null
-    }
-
-    private fun sumSubprojects(project: Project?, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
+    private fun sumSubprojects(item: ProjectChartItem, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
         var result = BigDecimal.ZERO
-        if (project != null && level < MAX_PARENT_LEVEL) {
-            val item = findItem(project.id, items)
-            if (item != null) {
-                result = item.Value
-                for (i in items.indices) {
-                    if (projects[i].parentId == project.id) {
-                        result += sumSubprojects(projects[i], items, projects, level + 1)
-                    }
-                }
-            }
+        if (level < MAX_PARENT_LEVEL) {
+            result = item.Value + projects.filter { it.parentId == item.Id }.sumOf { sumSubprojects(items.first { x -> x.Id == it.id }, items, projects, level + 1) }
         }
         return result
     }
 
-    private fun countSubprojects(project: Project?, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
+    private fun countSubprojects(item: ProjectChartItem, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
         var result = 0
-        if (project != null && level < MAX_PARENT_LEVEL) {
-            val item = findItem(project.id, items)
-            if (item != null) {
-                result = item.count
-                for (i in items.indices) {
-                    if (projects[i].parentId == project.id) {
-                        result += countSubprojects(projects[i], items, projects, level + 1)
-                    }
-                }
-            }
+        if (level < MAX_PARENT_LEVEL) {
+            result = item.count + projects.filter { it.parentId == item.Id }.sumOf { countSubprojects(items.first { x -> x.Id == it.id }, items, projects, level + 1) }
         }
         return result
     }
 
     private fun reorderProject(project: Project, index: IntArray, list: MutableList<ProjectChartItem>) {
-        val item = findItem(project.id, list)
-        if (item != null) {
+        list.firstOrNull { it.Id == project.id }?.let { item ->
             list.remove(item)
             list.add(index[0]++, item)
             val level = database.projectDao.getLevel(project.id)

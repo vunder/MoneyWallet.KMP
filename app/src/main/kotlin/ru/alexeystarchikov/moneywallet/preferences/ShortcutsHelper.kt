@@ -129,7 +129,7 @@ object ShortcutsHelper {
         return bundle.getBoolean(CONFIRM, false)
     }
 
-    fun getMemo(bundle: Bundle): String {
+    fun getMemo(bundle: Bundle): String? {
         return bundle.getString(MEMO, null)
     }
 

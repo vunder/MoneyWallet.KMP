@@ -20,11 +20,11 @@ class AccountBalanceReportRender : LineChartRenderInterface {
         var maxDate: Date? = null
         for (ci in chartItems) {
             val accountChartItem = ci as AccountChartItem?
-            for (i in accountChartItem!!.Data.indices) {
-                minValue = minValue.min(accountChartItem.Data[i].Value)
-                maxValue = maxValue.max(accountChartItem.Data[i].Value)
-                if (minDate == null || accountChartItem.Data[i].Date.before(minDate)) minDate = accountChartItem.Data[i].Date
-                if (maxDate == null || accountChartItem.Data[i].Date.after(maxDate)) maxDate = accountChartItem.Data[i].Date
+            for (i in accountChartItem!!.data.indices) {
+                minValue = minValue.min(accountChartItem.data[i].Value)
+                maxValue = maxValue.max(accountChartItem.data[i].Value)
+                if (minDate == null || accountChartItem.data[i].Date.before(minDate)) minDate = accountChartItem.data[i].Date
+                if (maxDate == null || accountChartItem.data[i].Date.after(maxDate)) maxDate = accountChartItem.data[i].Date
             }
         }
         if (minDate == null || maxDate == null) return
@@ -37,11 +37,11 @@ class AccountBalanceReportRender : LineChartRenderInterface {
             strokePaint.strokeWidth = 7f
             val accountChartItem = chartItems[i] as AccountChartItem?
             val duration = maxDate.time - minDate.time.toFloat()
-            for (j in 0 until accountChartItem!!.Data.size - 1) {
-                val l = (accountChartItem.Data[j].Date.time - minDate.time) / duration * imageWidth
-                val r = (accountChartItem.Data[j + 1].Date.time - minDate.time) / duration * imageWidth
-                val y1 = maxValue.subtract(accountChartItem.Data[j].Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
-                val y2 = maxValue.subtract(accountChartItem.Data[j + 1].Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+            for (j in 0 until accountChartItem!!.data.size - 1) {
+                val l = (accountChartItem.data[j].Date.time - minDate.time) / duration * imageWidth
+                val r = (accountChartItem.data[j + 1].Date.time - minDate.time) / duration * imageWidth
+                val y1 = maxValue.subtract(accountChartItem.data[j].Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+                val y2 = maxValue.subtract(accountChartItem.data[j + 1].Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
                 canvas.drawLine(l, y1, r, y2, strokePaint)
             }
         }

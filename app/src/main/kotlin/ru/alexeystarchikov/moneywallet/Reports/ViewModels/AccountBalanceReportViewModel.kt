@@ -10,7 +10,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!) {
+class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
@@ -115,10 +115,10 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
                     item.Value = sum
                     item.Title = sdf.format(item.Date)
                     item.ValueText = currency.amountToText(item.Value)
-                    chartItem.Data.add(item)
-                    val index = chartItem.Data.size - 3
-                    if (index > 0 && chartItem.Data[index].Value.compareTo(chartItem.Data[index + 1].Value) == 0 && chartItem.Data[index + 1].Value.compareTo(chartItem.Data[index + 2].Value) == 0) {
-                        chartItem.Data.removeAt(index)
+                    chartItem.data.add(item)
+                    val index = chartItem.data.size - 3
+                    if (index > 0 && chartItem.data[index].Value.compareTo(chartItem.data[index + 1].Value) == 0 && chartItem.data[index + 1].Value.compareTo(chartItem.data[index + 2].Value) == 0) {
+                        chartItem.data.removeAt(index)
                     }
                 }
                 setProgress(100 - ((dates[1]!!.time - date.time) / total / accounts.size * 100).toInt())
@@ -129,7 +129,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
         setResults(items)
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SeveralAccounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

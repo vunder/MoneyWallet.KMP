@@ -334,10 +334,10 @@ class AccountEditFragment private constructor() : Fragment() {
                 binding.image.setImageBitmap(bitmap)
                 binding.clearImageButton.visibility = View.VISIBLE
             } catch (exception: Throwable) {
-                val properties: MutableMap<String, String> = HashMap()
-                properties["Source"] = "AccountEditFragment AccountHolder.bind"
-                properties["Image size"] = viewModel!!.image!!.size.toString()
-                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel!!.image!!, "image.dat", "application/octet-stream")))
+//                val properties: MutableMap<String, String> = HashMap()
+//                properties["Source"] = "AccountEditFragment AccountHolder.bind"
+//                properties["Image size"] = viewModel!!.image!!.size.toString()
+//                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel!!.image!!, "image.dat", "application/octet-stream")))
                 binding.image.setImageResource(viewModel!!.type.getImageResource())
             }
         } else {

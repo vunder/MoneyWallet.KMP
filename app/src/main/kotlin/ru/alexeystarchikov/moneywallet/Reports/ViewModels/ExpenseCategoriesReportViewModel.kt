@@ -5,8 +5,8 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.models.Category
 import javax.inject.Inject
 
-class ExpenseCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CategoriesReportReportBase(database) {
-    override fun getReportSettings(): Array<ReportSettings?>? {
+class ExpenseCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CategoriesReportReportBase(database) {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
                 ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
@@ -15,6 +15,6 @@ class ExpenseCategoriesReportViewModel @Inject constructor(database: MoneyWallet
         )
     }
 
-    override val defaultCategories: List<Category>?
+    override val defaultCategories: List<Category>
         get() = database.categoryDao.allExpense()
 }

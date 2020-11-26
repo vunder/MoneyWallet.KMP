@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?) : CustomReportViewModel(database!!) {
+class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
@@ -68,7 +68,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
                     BigDecimal.ZERO
             })
         }
-        val items: MutableList<ChartItem> = ArrayList()
+        val items = ArrayList<ChartItem>()
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = dates[0]!!
@@ -125,7 +125,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase?
         setResults(items)
     }
 
-    override fun getReportSettings(): Array<ReportSettings?>? {
+    override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
                 ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,

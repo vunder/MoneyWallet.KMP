@@ -207,6 +207,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="dialog_permissions_image_select_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS</string>
     <string name="dialog_permissions_request">Request</string>
     <string name="dialog_permissions_deny">Deny</string>
+    <string name="dialog_permissions_never_ask">Never ask</string>
 
     <string name="prefs_activity_title">Settings</string>
     <string name="prefs_security">Security</string>
@@ -322,6 +323,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_trn_activate_receiver_search">Activate search when selecting receiver</string>
     <string name="prefs_trn_activate_category_search">Activate search when selecting category</string>
     <string name="prefs_trn_activate_project_search">Activate search when selecting project</string>
+    <string name="prefs_trn_use_contacts">Use phone contacts</string>
     <string name="prefs_trn_preserve_decimals">Preserve decimals</string>
     <string name="prefs_trn_preserve_decimals_summary">Always preserve decimal places for amount values</string>
     <string name="prefs_database_section_backup">Backup</string>

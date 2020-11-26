@@ -204,11 +204,11 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                             val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
                             binding.image.setImageBitmap(bmp)
                         } catch (e: Exception) {
-                            val properties = hashMapOf(
-                                    "Source" to "AccountDetailsFragment account image",
-                                    "Image size" to mAccount?.image?.size?.toString()
-                            )
-                            Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+//                            val properties = hashMapOf(
+//                                    "Source" to "AccountDetailsFragment account image",
+//                                    "Image size" to mAccount?.image?.size?.toString()
+//                            )
+//                            Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
                             binding.image.setImageResource(mAccount!!.type.getImageResource())
                         }
                     } else {

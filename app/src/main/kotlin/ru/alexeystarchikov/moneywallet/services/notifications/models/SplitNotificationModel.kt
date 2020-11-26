@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services.notifications.models
 
 import android.os.Parcelable
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.math.BigDecimal

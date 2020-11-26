@@ -795,9 +795,9 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                         mCurrency!!.id,
                         otherCurrency.id
                 )
-                        .doOnSuccess { setOtherAmount(amount) }
+                        .doOnSuccess { setOtherAmount(it) }
                         .toSingle()
-                        .map { x: BigDecimal -> x.compareTo(BigDecimal.ZERO) != 0 }
+                        .map { it.compareTo(BigDecimal.ZERO) != 0 }
                         .doOnSuccess { processSave() }
                         .onErrorResumeWith(Single.just(false))
             }
