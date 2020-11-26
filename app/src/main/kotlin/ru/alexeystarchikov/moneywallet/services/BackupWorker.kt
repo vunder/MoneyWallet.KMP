@@ -7,8 +7,9 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
-import androidx.datastore.DataStore
+import androidx.datastore.core.*
 import androidx.datastore.preferences.*
+import androidx.datastore.preferences.core.*
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
@@ -347,7 +348,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
         dataStore.edit {
             it[preferencesKey<Long>(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
             it[preferencesKey<Boolean>(IS_PROGRESS)] = progress
-            it[preferencesKey<Boolean>(IS_SUCCESS)] = true
+            it[preferencesKey<Boolean>(IS_SUCCESS)] = success
         }
     }
 
