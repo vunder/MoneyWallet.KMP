@@ -24,6 +24,7 @@ import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -69,7 +70,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         viewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(TransactionEditViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         setHasOptionsMenu(true)
         val binding = FragmentTransactionImagesBinding.inflate(inflater, container, false)
         val orientation = resources.configuration.orientation
@@ -314,7 +315,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                         .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_RECOMMENDED_SIZE / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
                         .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
                         .setPositiveButton(getString(R.string.transaction_editor_images_need_to_resize_resize_max, IMAGE_MAX_SIZE / 1024f / 1024f)) { _: DialogInterface?, _: Int ->
-                            GlobalScope.launch {
+                            viewLifecycleOwner.lifecycleScope.launch {
                                 val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
                                 withContext(Dispatchers.Main) {
                                     AlertDialog.Builder(requireContext())
@@ -325,7 +326,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                             }
                         }
                         .setNeutralButton(getString(R.string.transaction_editor_images_need_to_resize_resize_rec, IMAGE_RECOMMENDED_SIZE / 1024f)) { _: DialogInterface?, _: Int ->
-                            GlobalScope.launch {
+                            viewLifecycleOwner.lifecycleScope.launch {
                                 val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
                                 withContext(Dispatchers.Main) {
                                     AlertDialog.Builder(requireContext())
@@ -338,7 +339,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                         .setCancelable(true)
                         .show()
             } else {
-                GlobalScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
                     source.onSuccess(bytes!!)
                 }

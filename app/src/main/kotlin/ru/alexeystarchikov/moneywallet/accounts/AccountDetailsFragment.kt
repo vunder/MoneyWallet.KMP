@@ -5,8 +5,9 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.Point
+import android.os.Build
 import android.os.Bundle
+import android.util.DisplayMetrics
 import android.view.*
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
@@ -24,22 +25,18 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
-import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -52,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -76,7 +74,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     private var adapter: TransactionAdapter? = null
     private var mAccount: Account? = null
     private var mCurrency: Currency? = null
-    private val compositeDisposable: CompositeDisposable? = CompositeDisposable()
     private var optionsMenu: Menu? = null
     private lateinit var mViewModel: AccountDetailsViewModel
     private var tracker: SelectionTracker<Long>? = null
@@ -122,7 +119,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         setHasOptionsMenu(true)
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
         binding.newTransaction.setOnClickListener { newTransactionClick() }
@@ -154,7 +151,6 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     override fun onDestroy() {
         super.onDestroy()
-        compositeDisposable?.dispose()
         transactionEditObserver.unregister()
     }
 
@@ -216,12 +212,21 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     }
                     val searchView = optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
                     val searchModeActive = searchView?.isIconified == false
-                    val display = requireActivity().windowManager.defaultDisplay
-                    val size = Point()
-                    display.getSize(size)
+
+                    val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        val windowMetrics = requireActivity().windowManager.currentWindowMetrics
+                        val insets = windowMetrics.windowInsets
+                                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                        windowMetrics.bounds.width() - insets.left - insets.right
+                    } else {
+                        val displayMetrics = DisplayMetrics()
+                        requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
+                        displayMetrics.widthPixels
+                    }
+
                     val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
                     binding.name.apply {
-                        maxWidth = size.x - px
+                        maxWidth = screenWidth - px
                         text = if (searchModeActive) null else mAccount!!.name
                     }
                     if (mAccount!!.balance == null) {
@@ -376,21 +381,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 return true
             }
         })
-        compositeDisposable!!.add(RxSearchView.queryTextChangeEvents(searchView)
+        RxSearchView.queryTextChangeEvents(searchView)
                 .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
                 .distinctUntilChanged()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(
-                        { searchText: String ->
-                            val filterMode = mViewModel.filter().value
-                            updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
-                        },
-                        { }
-                ) {
+                .doOnNext { searchText: String ->
                     val filterMode = mViewModel.filter().value
-                    updateUI("", filterMode ?: TransactionFilterModeEnum.None)
-                })
+                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                }
+                .subscribe()
         mViewModel.filter().removeObservers(this)
         mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum? ->
             when (filter) {

@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -91,7 +91,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun refreshIfChanged() {
-        if (configurationChanged) GlobalScope.launch {
+        if (configurationChanged) viewModelScope.launch {
             progressData.postValue(0)
             try {
                 updateInternal()
