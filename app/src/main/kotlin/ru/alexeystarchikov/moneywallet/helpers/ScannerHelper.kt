@@ -55,12 +55,12 @@ fun String.parseReceipt(): ReceiptInfo {
                     SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))?.let {
                         result.date = it
                     } ?: run {
-                        val properties: MutableMap<String, String> = HashMap()
-                        properties["Source"] = "ScannerHelper.parseReceipt"
-                        properties["Info"] = this
-                        val exception = Exception("Date is null")
-                        exception.stackTrace = Thread.currentThread().stackTrace
-                        Crashes.trackError(exception, properties, null)
+//                        val properties: MutableMap<String, String> = HashMap()
+//                        properties["Source"] = "ScannerHelper.parseReceipt"
+//                        properties["Info"] = this
+//                        val exception = Exception("Date is null")
+//                        exception.stackTrace = Thread.currentThread().stackTrace
+//                        Crashes.trackError(exception, properties, null)
                         return ReceiptInfo(R.string.qrcode_error_no_date, this)
                     }
                 }
@@ -87,12 +87,12 @@ fun String.parseReceipt(): ReceiptInfo {
         }
     }
     if (result.fn.isBlank()) {
-        val properties: MutableMap<String, String> = HashMap()
-        properties["Source"] = "ScannerHelper.parseReceipt"
-        properties["Info"] = this
-        val exception = Exception("fn is null")
-        exception.stackTrace = Thread.currentThread().stackTrace
-        Crashes.trackError(exception, properties, null)
+//        val properties: MutableMap<String, String> = HashMap()
+//        properties["Source"] = "ScannerHelper.parseReceipt"
+//        properties["Info"] = this
+//        val exception = Exception("fn is null")
+//        exception.stackTrace = Thread.currentThread().stackTrace
+//        Crashes.trackError(exception, properties, null)
         return ReceiptInfo(R.string.qrcode_error_no_fn, this)
     }
     return result
@@ -122,9 +122,6 @@ object ScannerHelper {
             }
         }
     }
-
-    @JvmStatic
-    fun parseReceipt(info: String) = info.parseReceipt()
 
     class ScanQRCodeLifecycleObserver(
             private val registry: ActivityResultRegistry,
