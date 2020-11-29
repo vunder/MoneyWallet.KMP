@@ -64,8 +64,10 @@ class CalendarViewFragment : Fragment() {
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
                 viewLifecycleOwner.lifecycleScope.launch {
-                    //delay(150)
                     refreshEvents()
+                }
+                viewLifecycleOwner.lifecycleScope.launch {
+                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
                 }
             }
         }
@@ -112,6 +114,9 @@ class CalendarViewFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
             refreshEvents()
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
 
