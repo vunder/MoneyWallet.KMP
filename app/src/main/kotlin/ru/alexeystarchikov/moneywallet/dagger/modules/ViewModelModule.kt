@@ -145,4 +145,9 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(TagEditViewModel::class)
     abstract fun bindTagEditViewModel(viewModel: TagEditViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CalendarViewModel::class)
+    abstract fun bindCalendarViewModel(viewModel: CalendarViewModel): ViewModel
 }
