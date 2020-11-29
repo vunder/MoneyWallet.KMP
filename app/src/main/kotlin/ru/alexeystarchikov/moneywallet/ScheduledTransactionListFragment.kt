@@ -65,7 +65,7 @@ class ScheduledTransactionListFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         _binding = FragmentScheduledTransactionsBinding.inflate(inflater, container, false)
         setHasOptionsMenu(true)
 
@@ -161,10 +161,7 @@ class ScheduledTransactionListFragment : Fragment() {
         if (position >= mAdapter!!.itemCount) return super.onContextItemSelected(item)
         val transaction = mAdapter!!.getItem(position).Transaction ?: return false
         val currency = mDatabase.currencyDao.getForAccount(transaction.accountId)
-        if (context != null) {
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            currency.setPreserveDecimals(preserveDecimals)
-        }
+        currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         val sdf = SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context)), Locale.getDefault())
         when (item.itemId) {
             R.id.schedule_item_menu_edit -> {

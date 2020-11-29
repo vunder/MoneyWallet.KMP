@@ -256,10 +256,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
             if (currency == null) {
                 currency = mDatabase.currencyDao[account.currencyId]
                         ?: mDatabase.currencyDao.mainCurrency
-                if (context != null) {
-                    val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                    currency?.setPreserveDecimals(preserveDecimals)
-                }
+                currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                 mCurrencies.put(account.currencyId, currency)
             }
             holder.bind(account, currency)

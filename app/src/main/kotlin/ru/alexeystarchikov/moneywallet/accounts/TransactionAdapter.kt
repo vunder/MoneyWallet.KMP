@@ -27,7 +27,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 class TransactionAdapter(
-        context: Context?,
+        context: Context,
         private val database: MoneyWalletDatabase,
         searchText: String?,
         filter: TransactionFilterModeEnum,
@@ -402,7 +402,7 @@ class TransactionAdapter(
 
     init {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preserveDecimals = sharedPreferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         dateFormat = PreferencesHelper.getTransactionDateFormat(sharedPreferences)
         mTransactionsDao = database.transactionDao
         val pagedListConfig = PagedList.Config.Builder()

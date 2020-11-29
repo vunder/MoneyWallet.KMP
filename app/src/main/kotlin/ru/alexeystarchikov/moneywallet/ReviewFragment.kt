@@ -113,7 +113,7 @@ class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
     private fun updateValues() {
         mCurrency = mDatabase.currencyDao.mainCurrency
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
         mCurrency!!.setPreserveDecimals(preserveDecimals)
         val calendar = Calendar.getInstance(Locale.getDefault())
         if (preferences.contains("review_last_update_date")) {
@@ -228,10 +228,7 @@ class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
         if (view != null) {
             if (mCurrency == null) {
                 mCurrency = mDatabase.currencyDao.mainCurrency
-                if (context != null) {
-                    val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                    mCurrency!!.setPreserveDecimals(preserveDecimals)
-                }
+                mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
             }
             if (mCurrency == null) {
                 return

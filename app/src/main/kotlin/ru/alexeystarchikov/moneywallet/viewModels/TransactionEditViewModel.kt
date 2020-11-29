@@ -1314,11 +1314,8 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             mAccount!!.balance = balance
             mDatabase.accountDao.update(mAccount)
         }
-        if (mCurrency != null) {
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            mCurrency!!.setPreserveDecimals(preserveDecimals)
-            mAccountBalanceTextData.postValue(mCurrency!!.amountToText(mAccount!!.balance))
-        }
+        mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
+        mAccountBalanceTextData.postValue(mCurrency?.amountToText(mAccount!!.balance))
         raiseAmount()
     }
 

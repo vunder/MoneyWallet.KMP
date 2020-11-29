@@ -4,8 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.preference.PreferenceManager
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.math.BigDecimal
@@ -31,8 +29,7 @@ class LoanCalculatorViewModel @Inject internal constructor(private val database:
 
     private val mainCurrency by lazy {
         val currency = database.currencyDao.mainCurrency
-        val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getApplication<App>()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-        currency?.setPreserveDecimals(preserveDecimals)
+        currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
         currency
     }
 

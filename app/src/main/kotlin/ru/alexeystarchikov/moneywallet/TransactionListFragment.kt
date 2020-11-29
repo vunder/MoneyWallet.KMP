@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -81,7 +80,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         _binding = FragmentTransactionListBinding.inflate(inflater, container, false)
 
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
@@ -619,10 +618,9 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 actionBar.title = if (selectionMode) tracker!!.selection.size().toString() else title
                 if (selectionMode) {
                     val currency = mDatabase.currencyDao.mainCurrency
-                    val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                    currency!!.setPreserveDecimals(preserveDecimals)
+                    currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                     val selectedAmount = mDatabase.transactionDao.sumTransactions(tracker!!.selection)
-                    actionBar.subtitle = currency.amountToText(selectedAmount)
+                    actionBar.subtitle = currency?.amountToText(selectedAmount)
                 } else {
                     actionBar.subtitle = null
                 }

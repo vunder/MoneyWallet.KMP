@@ -220,7 +220,7 @@ class ScheduledTransactionAdapter(
 
     init {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
     }
 }

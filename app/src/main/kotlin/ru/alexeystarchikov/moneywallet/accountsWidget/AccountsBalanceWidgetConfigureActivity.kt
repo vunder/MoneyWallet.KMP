@@ -19,9 +19,6 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
 import android.view.*
 import android.widget.*
-import androidx.preference.PreferenceManager
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -121,8 +118,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                     balance = mDatabase.accountDao.getBalance(account.id)
                 }
                 val currency = mDatabase.currencyDao[account.currencyId]
-                val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(this@AccountsBalanceWidgetConfigureActivity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                currency?.setPreserveDecimals(preserveDecimals)
+                currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
                 val index = Arrays.binarySearch(ids, account.id)
                 items.add(Item(account, currency!!.amountToText(balance), index >= 0 || ids.isEmpty() && count++ < 3))
             }

@@ -319,7 +319,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                                 val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
                                 withContext(Dispatchers.Main) {
                                     AlertDialog.Builder(requireContext())
-                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes!!.size / 1024f / 1024f))
+                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes.size / 1024f / 1024f))
                                             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(bytes) }
                                             .show()
                                 }
@@ -330,7 +330,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                                 val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
                                 withContext(Dispatchers.Main) {
                                     AlertDialog.Builder(requireContext())
-                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes!!.size / 1024f / 1024f))
+                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes.size / 1024f / 1024f))
                                             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(bytes) }
                                             .show()
                                 }
@@ -341,7 +341,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
             } else {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
-                    source.onSuccess(bytes!!)
+                    source.onSuccess(bytes)
                 }
             }
         }
@@ -360,7 +360,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         }
     }
 
-    private fun doResize(bitmap: Bitmap, desiredSize: Int, rotation: Int): ByteArray? {
+    private fun doResize(bitmap: Bitmap, desiredSize: Int, rotation: Int): ByteArray {
         var bytes: ByteArray?
         var scale = 0.9f
         do {

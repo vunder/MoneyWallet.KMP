@@ -61,8 +61,8 @@ object PreferencesHelper {
     const val SHOW_TRANSACTION_TIME = "show_transaction_time"
     private const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
-    const val PRESERVE_DECIMALS = "preserve_decimals"
-    const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
+    private const val PRESERVE_DECIMALS = "preserve_decimals"
+    private const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
     const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
     const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION = "transaction_changes_cancellation_confirmation"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
@@ -635,6 +635,12 @@ object PreferencesHelper {
             }
         }
     }
+
+    fun getAppExitConfirmation(context: Context): Boolean =
+            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(APP_EXIT_CONFIRMATION, true)
+
+    fun getPreserveDecimals(context: Context): Boolean =
+            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
 
     fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): Int {
         var accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0)

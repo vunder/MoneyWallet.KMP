@@ -30,7 +30,6 @@ import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
 import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
@@ -78,12 +77,12 @@ class AccountEditFragment private constructor() : Fragment() {
         (activity?.application as App).appComponent.inject(this)
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(AccountEditViewModel::class.java)
         val accountId = arguments?.getInt(ARG_ACCOUNT_ID, 0) ?: 0
-        viewModel!!.init(context, accountId)
+        viewModel!!.init(requireContext(), accountId)
         activity?.setTitle(if (accountId > 0) R.string.account_edit_title else R.string.account_create_title)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         _binding = FragmentAccountEditBinding.inflate(inflater, container, false)
 
         val accountTypeAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(

@@ -60,13 +60,13 @@ class BudgetListFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         val binding = FragmentBudgetListBinding.inflate(inflater, container, false)
 
         binding.budgetRecyclerView.layoutManager = LinearLayoutManager(context)
-        mAdapter = BudgetAdapter(context, null)
+        mAdapter = BudgetAdapter(requireContext(), null)
         binding.budgetRecyclerView.adapter = mAdapter
         binding.buttonAdd.inflate(R.menu.menu_budgets_add_action)
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
@@ -243,7 +243,7 @@ class BudgetListFragment : Fragment() {
         }
     }
 
-    private inner class BudgetAdapter(context: Context?, var mBudgets: List<Budget>?) : RecyclerView.Adapter<BudgetHolder>() {
+    private inner class BudgetAdapter(context: Context, var mBudgets: List<Budget>?) : RecyclerView.Adapter<BudgetHolder>() {
         private val dateFormat: String
         private val mCurrency: Currency? = mDatabase.currencyDao.mainCurrency
 
@@ -272,10 +272,7 @@ class BudgetListFragment : Fragment() {
         }
 
         init {
-            if (getContext() != null) {
-                val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(getContext()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                mCurrency!!.setPreserveDecimals(preserveDecimals)
-            }
+            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(context))
             dateFormat = PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
         }
     }

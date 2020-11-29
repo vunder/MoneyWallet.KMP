@@ -47,7 +47,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
     private val additionalInfoData = MutableLiveData<String?>()
     private val imageData = MutableLiveData<ByteArray?>()
 
-    fun init(context: Context?, accountId: Int) {
+    fun init(context: Context, accountId: Int) {
         this.accountId = accountId
         initialBalance = BigDecimal.ZERO
         if (accountId > 0) {
@@ -81,7 +81,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
             additionalInfo = null
             image = null
         }
-        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         currency!!.setPreserveDecimals(preserveDecimals)
         editModeData.postValue(accountId > 0)
         nameData.postValue(name)

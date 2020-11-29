@@ -17,7 +17,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.paging.PagedList
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -95,21 +94,12 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 activity?.onBackPressed()
             }
         }
-        val activity: Activity? = activity
-        if (activity != null) {
-            activity.title = null
-            if (arguments != null) {
-                val accountId = requireArguments().getInt(ARG_ACCOUNT_ID)
-                mAccount = mDatabase
-                        .accountDao[accountId]
-                if (mAccount == null) {
-                    mAccount = mDatabase.accountDao.first()
-                }
-                mCurrency = mDatabase
-                        .currencyDao[mAccount!!.currencyId]
-                val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                mCurrency!!.setPreserveDecimals(preserveDecimals)
-            }
+        requireActivity().title = null
+        if (arguments != null) {
+            val accountId = requireArguments().getInt(ARG_ACCOUNT_ID)
+            mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
+            mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
+            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         }
     }
 
@@ -189,10 +179,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     mAccount = account
                     adapter!!.setAccount(account)
                     mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
-                    if (context != null) {
-                        val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                        mCurrency!!.setPreserveDecimals(preserveDecimals)
-                    }
+                    mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                     if (mAccount!!.hasImage() && mAccount!!.image != null) {
 //                    val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
 //                            mAccount!!.image!!.size)
@@ -260,7 +247,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
         //Getting list of transactions and initializing RecyclerView
         adapter?.transactionsList?.removeObservers(viewLifecycleOwner)
-        adapter = TransactionAdapter(context, mDatabase, searchText, filter,
+        adapter = TransactionAdapter(requireContext(), mDatabase, searchText, filter,
                 { id: Long ->
                     if (!selectionMode) {
                         transactionEditObserver.launch(id.toInt())

@@ -166,7 +166,7 @@ class TransactionAdapter(
 
     init {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preserveDecimals = preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
         showTime = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
         val pagedListConfig = PagedList.Config.Builder()

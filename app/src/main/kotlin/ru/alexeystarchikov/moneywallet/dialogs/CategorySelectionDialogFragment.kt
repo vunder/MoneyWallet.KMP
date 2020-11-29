@@ -384,12 +384,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         fun setAccounts(accounts: List<Account>, currencies: List<Currency>) {
-            if (context != null) {
-                val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-                for (i in currencies.indices) {
-                    currencies[i].setPreserveDecimals(preserveDecimals)
-                }
-            }
+            val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
             while (mCategories.size > 0 && mCategories[mCategories.size - 1].Account != null) {
                 mCategories.removeAt(mCategories.size - 1)
             }

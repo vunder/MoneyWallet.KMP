@@ -5,7 +5,6 @@ import android.app.Activity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.accounts.holders.AccountHolder
@@ -39,12 +38,8 @@ internal class AccountAdapter(activity: Activity, private val database: MoneyWal
         val account = mAccounts[position]
         var currency = mCurrencies[account.currencyId]
         if (currency == null) {
-            currency = database.currencyDao[account.currencyId]
-            if (currency == null) {
-                currency = database.currencyDao.mainCurrency
-            }
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(activity.get()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            currency?.setPreserveDecimals(preserveDecimals)
+            currency = database.currencyDao[account.currencyId] ?: database.currencyDao.mainCurrency
+            currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(activity.get()!!))
             mCurrencies.put(account.currencyId, currency)
         }
         holder.bind(account, currency!!, reorder, database.accountDao)

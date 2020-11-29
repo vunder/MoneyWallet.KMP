@@ -77,8 +77,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         val touchHelper = ItemTouchHelper(helper)
         mAdapter!!.setTouchHelper(touchHelper)
         touchHelper.attachToRecyclerView(binding.accountRecyclerView)
-        val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, null, preserveDecimals)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, null, PreferencesHelper.getPreserveDecimals(requireContext()))
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -240,8 +239,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         if (context == null) return
         mDatabase.accountDao.groups.removeObservers(this)
         mDatabase.accountDao.groups.observe(this, {
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            mGroupsAdapter!!.setItems(it, preserveDecimals)
+            mGroupsAdapter!!.setItems(it, PreferencesHelper.getPreserveDecimals(requireContext()))
         })
         mDatabase.accountDao.all.removeObservers(this)
         mDatabase.accountDao.all.observe(this, {

@@ -5,7 +5,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -37,7 +36,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
 
     fun setPresenter(presenter: ReportPresenter, context: Context, reCreate: Boolean) {
         this.presenter = presenter
-        preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         reportTitleData.postValue(presenter.Name)
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(

@@ -267,8 +267,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     private var backpressToast: Toast? = null
 
     override fun onBackPressed() {
-        val appExitConfirmation = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
-        if (appExitConfirmation) {
+        if (PreferencesHelper.getAppExitConfirmation(this)) {
             val currentTime = System.currentTimeMillis()
             if (currentTime - lastPress > 5000) {
                 backpressToast = Toast.makeText(baseContext, R.string.prefs_confirmations_app_exit_toast, Toast.LENGTH_LONG)

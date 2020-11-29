@@ -57,8 +57,7 @@ class BudgetFragment : Fragment() {
         if (context != null) {
             mBudget = if (budgetId > 0) mDatabase.budgetDao[budgetId] else Budget()
             mCurrency = mDatabase.currencyDao.mainCurrency
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            mCurrency!!.setPreserveDecimals(preserveDecimals)
+            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
             if (budgetId > 0) {
                 mBudgetCategories = mDatabase.budgetDao.getCategories(budgetId).toMutableList()
                 mBudgetProjects = mDatabase.budgetDao.getProjects(budgetId).toMutableList()

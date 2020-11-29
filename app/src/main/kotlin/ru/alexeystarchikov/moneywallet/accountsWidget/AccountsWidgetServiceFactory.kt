@@ -8,9 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
-import androidx.preference.PreferenceManager
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -113,12 +110,8 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
             }
             remoteViews.setTextViewText(R.id.account_name, account.name)
             val currency = currencies[account.currencyId]
-            val preserveDecimals = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-            currency?.setPreserveDecimals(preserveDecimals)
-            var balance = account.balance
-            if (balance == null) {
-                balance = BigDecimal.ZERO
-            }
+            currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(context))
+            val balance = account.balance ?: BigDecimal.ZERO
             remoteViews.setTextViewText(
                     R.id.account_balance,
                     currency?.amountToText(balance) ?: balance.toString()

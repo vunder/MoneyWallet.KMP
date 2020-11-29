@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Transformations
 import androidx.paging.DataSource
-import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SimpleSQLiteQuery
 import ru.alexeystarchikov.moneywallet.BigDecimalUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -361,6 +360,6 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
     )
 
     init {
-        currency!!.setPreserveDecimals(PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false))
+        currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
     }
 }
