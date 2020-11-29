@@ -497,17 +497,15 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     }
 
     private val title: String?
-        get() {
-            return when {
-                mReviewType === ReviewType.DayIncome -> getString(R.string.review_title_day_incomes)
-                mReviewType === ReviewType.DayExpense -> getString(R.string.review_title_day_expenses)
-                mReviewType === ReviewType.WeekIncome -> getString(R.string.review_title_week_incomes)
-                mReviewType === ReviewType.WeekExpense -> getString(R.string.review_title_week_expenses)
-                mReviewType === ReviewType.MonthIncome -> getString(R.string.review_title_month_incomes)
-                mReviewType === ReviewType.MonthExpense -> getString(R.string.review_title_month_expenses)
-                mReviewType === ReviewType.Total -> getString(R.string.review_title_all_transactions)
-                else -> null
-            }
+        get() = when (mReviewType) {
+            ReviewType.DayIncome -> getString(R.string.review_title_day_incomes)
+            ReviewType.DayExpense -> getString(R.string.review_title_day_expenses)
+            ReviewType.WeekIncome -> getString(R.string.review_title_week_incomes)
+            ReviewType.WeekExpense -> getString(R.string.review_title_week_expenses)
+            ReviewType.MonthIncome -> getString(R.string.review_title_month_incomes)
+            ReviewType.MonthExpense -> getString(R.string.review_title_month_expenses)
+            ReviewType.Total -> getString(R.string.review_title_all_transactions)
+            else -> null
         }
 
     private fun editTransaction(id: Int) {

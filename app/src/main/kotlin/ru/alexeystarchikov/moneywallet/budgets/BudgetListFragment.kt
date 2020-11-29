@@ -199,24 +199,19 @@ class BudgetListFragment : Fragment() {
             mProgressBar.progress = min(progress, 100.0).toInt()
             mPercentTextView.text = String.format(Locale.getDefault(), "%.2f%%", progress)
             val helper = BudgetTypeHelper(mBudget!!.type, mBudget!!.startDate, mBudget!!.endDate)
-            var dateFormat: SimpleDateFormat? = null
-            when {
-                mBudget!!.type === BudgetType.Weekly -> {
-                    dateFormat = SimpleDateFormat("E", Locale.getDefault())
+            val dateFormat = when (mBudget!!.type) {
+                BudgetType.Weekly -> {
+                    SimpleDateFormat("E", Locale.getDefault())
                 }
-                mBudget!!.type === BudgetType.Monthly -> {
-                    dateFormat = SimpleDateFormat(dayMonthFormat, Locale.getDefault())
+                BudgetType.Monthly -> {
+                    SimpleDateFormat(dayMonthFormat, Locale.getDefault())
                 }
-                mBudget!!.type === BudgetType.Yearly -> {
-                    dateFormat = SimpleDateFormat("MMM", Locale.getDefault())
+                BudgetType.Yearly -> {
+                    SimpleDateFormat("MMM", Locale.getDefault())
                 }
             }
-            if (dateFormat != null) {
-                val text = dateFormat.format(helper.dateStart) +
-                        " - " +
-                        dateFormat.format(helper.budgetDateEnd)
-                mPeriodTextView.text = text
-            }
+            val text = "${dateFormat.format(helper.dateStart)} - ${dateFormat.format(helper.budgetDateEnd)}"
+            mPeriodTextView.text = text
         }
 
         override fun onClick(view: View) {
