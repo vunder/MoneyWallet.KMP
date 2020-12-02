@@ -262,12 +262,13 @@ class AccountListFragment : Fragment(), OnBackPressed {
     }
 
     private fun switchOptionsToGroups() {
-        mOptionsMenu!!.findItem(R.id.menu_account_list_add).setTitle(R.string.account_group_create_title)
-        mOptionsMenu!!.findItem(R.id.menu_account_list_reorder).isEnabled = false
-        mOptionsMenu!!.findItem(R.id.menu_account_list_show_only_open).isEnabled = false
-        val item = mOptionsMenu!!.findItem(R.id.menu_account_view_mode)
-        item.setIcon(R.drawable.ic_anim_list_folder)
-        item.setTitle(R.string.account_group_view_accounts)
+        mOptionsMenu?.findItem(R.id.menu_account_list_add)?.setTitle(R.string.account_group_create_title)
+        mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = false
+        mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = false
+        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
+            setIcon(R.drawable.ic_anim_list_folder)
+            setTitle(R.string.account_group_view_accounts)
+        }
     }
 
     private fun switchToAccounts() {
