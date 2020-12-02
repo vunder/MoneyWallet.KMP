@@ -17,7 +17,6 @@ import org.powermock.modules.junit4.PowerMockRunner
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @RunWith(PowerMockRunner::class)
@@ -39,7 +38,7 @@ class LoanCalculatorViewModelUnitTest {
         val preferences = Mockito.mock(SharedPreferences::class.java)
         PowerMockito.mockStatic(PreferenceManager::class.java)
         Mockito.`when`(PreferenceManager.getDefaultSharedPreferences(applicationMock)).thenReturn(preferences)
-        Mockito.`when`(preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)).thenReturn(true)
+        Mockito.`when`(preferences.getBoolean("preserve_decimals", false)).thenReturn(true)
         viewModel = LoanCalculatorViewModel(databaseMock, applicationMock)
     }
 
