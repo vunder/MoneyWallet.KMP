@@ -121,9 +121,11 @@ class CalendarViewFragment : Fragment() {
     }
 
     override fun onDestroy() {
+        super.onDestroy()
         addTransactionObserver.unregister()
         editTransactionObserver.unregister()
-        super.onDestroy()
+        addScheduledTransactionObserver.unregister()
+        editScheduledTransactionObserver.unregister()
     }
 
     private fun transactionCallback(changed: Boolean) {
@@ -198,9 +200,7 @@ class CalendarViewFragment : Fragment() {
             scheduledTransactionAdapter = ScheduledTransactionAdapter(
                     requireContext(),
                     database
-            ) { id ->
-                editScheduledTransactionObserver.launch(id.toInt())
-            }
+            ) { editScheduledTransactionObserver.launch(it.toInt()) }
         scheduledTransactionAdapter?.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
 
         val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
@@ -209,9 +209,7 @@ class CalendarViewFragment : Fragment() {
                     requireContext(),
                     database,
                     database.transactionDao.getTransactions(query),
-                    { id: Long ->
-                        editTransactionObserver.launch(id.toInt())
-                    },
+                    { editTransactionObserver.launch(it.toInt()) },
                     null
             )
         else
