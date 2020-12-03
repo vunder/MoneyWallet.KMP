@@ -28,15 +28,15 @@ object ShortcutsHelper {
     private const val TAGS = "extra_tags"
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
-    fun transactionToShortcut(context: Context?, id: String?, shortText: String?, longText: String?, transaction: Transaction, tags: List<String?>): ShortcutInfo {
+    fun transactionToShortcut(context: Context, id: String, shortText: String, longText: String, transaction: Transaction, tags: List<String?>?): ShortcutInfo {
         val intent = Intent(Intent.ACTION_VIEW)
                 .setPackage(BuildConfig.APPLICATION_ID)
-                .setClass(context!!, TransactionActivity::class.java)
+                .setClass(context, TransactionActivity::class.java)
         setData(intent, transaction, tags)
         intent.putExtra(ID, id)
         return ShortcutInfo.Builder(context, id)
-                .setShortLabel(shortText!!)
-                .setLongLabel(longText!!)
+                .setShortLabel(shortText)
+                .setLongLabel(longText)
                 .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
                 .setIntent(intent)
                 .build()
@@ -81,31 +81,31 @@ object ShortcutsHelper {
         return bundle != null && bundle.getBoolean(HAS_INFO)
     }
 
-    fun getId(bundle: Bundle): String? {
-        return bundle.getString(ID)
+    fun getId(bundle: Bundle): String {
+        return bundle.getString(ID, "")
     }
 
-    fun setId(bundle: Bundle, id: String?) {
+    fun setId(bundle: Bundle, id: String) {
         bundle.putString(ID, id)
     }
 
-    fun setId(intent: Intent, id: String?) {
+    fun setId(intent: Intent, id: String) {
         intent.putExtra(ID, id)
     }
 
-    fun getShortTitle(bundle: Bundle): String? {
-        return bundle.getString(SHORT_TITLE)
+    fun getShortTitle(bundle: Bundle): String {
+        return bundle.getString(SHORT_TITLE, "")
     }
 
-    fun setShortTitle(intent: Intent, title: String?) {
+    fun setShortTitle(intent: Intent, title: String) {
         intent.putExtra(SHORT_TITLE, title)
     }
 
-    fun getLongTitle(bundle: Bundle): String? {
-        return bundle.getString(LONG_TITLE)
+    fun getLongTitle(bundle: Bundle): String {
+        return bundle.getString(LONG_TITLE, "")
     }
 
-    fun setLongTitle(intent: Intent, title: String?) {
+    fun setLongTitle(intent: Intent, title: String) {
         intent.putExtra(LONG_TITLE, title)
     }
 
