@@ -39,7 +39,7 @@ class LoanCalculatorViewModelUnitTest {
         val preferences = Mockito.mock(SharedPreferences::class.java)
         PowerMockito.mockStatic(PreferenceManager::class.java)
         Mockito.`when`(PreferenceManager.getDefaultSharedPreferences(applicationMock)).thenReturn(preferences)
-        Mockito.`when`(preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)).thenReturn(true)
+        Mockito.`when`(preferences.getBoolean("preserve_decimals", false)).thenReturn(true)
         viewModel = LoanCalculatorViewModel(databaseMock, applicationMock)
     }
 

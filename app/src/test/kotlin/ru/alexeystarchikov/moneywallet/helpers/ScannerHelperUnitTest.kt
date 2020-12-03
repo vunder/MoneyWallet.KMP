@@ -2,14 +2,13 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import org.junit.Assert
 import org.junit.Test
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.parseReceipt
 import java.util.*
 
 class ScannerHelperUnitTest {
     @Test
     fun parseReceipt() {
         val text = "t=20190111T1851&s=851.12&fn=8710000101907145&i=9126&fp=2018193860&n=1"
-        val (_, fn, fd, fpd, type, date, amount) = parseReceipt(text)
+        val (_, fn, fd, fpd, type, date, amount) = text.parseReceipt()
         Assert.assertEquals("Wrong fn", "8710000101907145", fn)
         Assert.assertEquals("Wrong fd", "9126", fd)
         Assert.assertEquals("Wrong fpd", "2018193860", fpd)
@@ -28,7 +27,7 @@ class ScannerHelperUnitTest {
     @Test
     fun parseReceipt_with00() {
         val text = "t=20190119T145900&s=450.00&fn=9284000100027396&i=65647&fp=3012867971&n=1"
-        val (_, fn, fd, fpd, type, date, amount) = parseReceipt(text)
+        val (_, fn, fd, fpd, type, date, amount) = text.parseReceipt()
         Assert.assertEquals("Wrong fn", "9284000100027396", fn)
         Assert.assertEquals("Wrong fd", "65647", fd)
         Assert.assertEquals("Wrong fpd", "3012867971", fpd)
