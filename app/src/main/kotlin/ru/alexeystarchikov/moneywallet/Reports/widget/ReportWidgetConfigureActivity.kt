@@ -10,10 +10,6 @@ import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.SharedPreferencesMigration
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.createDataStore
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
@@ -32,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
@@ -42,13 +37,6 @@ import java.util.*
 import javax.inject.Inject
 
 class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
-    private val dataStore: DataStore<Preferences> by lazy {
-        createDataStore(
-                name = PREFS_NAME,
-                migrations = listOf(SharedPreferencesMigration(this, PREFS_NAME))
-        )
-    }
-
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
