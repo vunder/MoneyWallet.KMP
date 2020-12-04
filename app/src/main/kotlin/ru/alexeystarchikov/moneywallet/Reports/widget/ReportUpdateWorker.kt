@@ -48,7 +48,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Wor
             val reportPresenter = ReportPresenter(clazz, name, "", config)
             vm.setPresenter(reportPresenter, applicationContext)
             vm.updateInternal()
-            chartItems = vm.chartItems().value
+            chartItems = vm.getItems()
         } catch (e: IllegalAccessException) {
             return Result.failure()
         } catch (e: InstantiationException) {

@@ -58,6 +58,9 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         return reportItemsData
     }
 
+    fun getItems(): List<ChartItem>? =
+            reportItems;
+
     fun totalValueText(): LiveData<String> {
         return totalValueTextData
     }
