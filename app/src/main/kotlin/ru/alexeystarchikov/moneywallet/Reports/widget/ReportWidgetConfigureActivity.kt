@@ -267,7 +267,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             mItems.clear()
             //Adding custom reports
             for (presenter in reports) {
-                val className = presenter.ReportType.name.replace(".ViewModels.", ".Widget.Renders.").replace("ViewModel", "Render")
+                val className = presenter.ReportType.name.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
                 var clazz: Class<*>?
                 clazz = try {
                     Class.forName(className)
@@ -292,7 +292,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             val pos = mItems.size
             //Adding standard reports
             for (presenter in reports) {
-                val className = presenter.ReportType.name.replace(".ViewModels.", ".Widget.Renders.").replace("ViewModel", "Render")
+                val className = presenter.ReportType.name.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
                 var clazz: Class<*>?
                 clazz = try {
                     Class.forName(className)

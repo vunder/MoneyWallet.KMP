@@ -28,19 +28,10 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         if (database.transactionDao.noTransactions()) return
 
         //Projects
-        val projectIds = configuration.projects
-        val projects: MutableList<Project>
-        if (projectIds == null) {
-            projects = database.projectDao.all().toMutableList()
-        } else {
-            projects = ArrayList()
-            for (projectId in projectIds) {
-                val project = database.projectDao[projectId]
-                if (project != null) {
-                    projects.add(project)
-                }
-            }
-        }
+        val projects =
+                (configuration.projects?.map { database.projectDao[it] }?.filterNotNull()
+                        ?: database.projectDao.all())
+                        .toMutableList()
         val splitProjects = configuration.splitProjects()
         //Date range
         val dates = arrayOfNulls<Date>(2)

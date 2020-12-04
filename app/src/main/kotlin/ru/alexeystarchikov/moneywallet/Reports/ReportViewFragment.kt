@@ -52,7 +52,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         })
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         setHasOptionsMenu(activity?.findViewById<View?>(R.id.fragment_container) != null)
         _binding = FragmentReportViewBinding.inflate(inflater, container, false)
         if (viewModel == null) {
@@ -107,8 +107,8 @@ class ReportViewFragment : Fragment(), OnBackPressed {
     }
 
     private fun refreshNavigationBar() {
-        val hasNavigation = (viewModel!!.hasLineView() || viewModel!!.hasBarView()
-                || viewModel!!.hasPieView() || viewModel!!.hasListView()) && _binding != null
+        val hasNavigation = (viewModel != null && (viewModel!!.hasLineView() || viewModel!!.hasBarView()
+                || viewModel!!.hasPieView() || viewModel!!.hasListView())) && _binding != null
         if (hasNavigation) {
             binding.reportSelection.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)

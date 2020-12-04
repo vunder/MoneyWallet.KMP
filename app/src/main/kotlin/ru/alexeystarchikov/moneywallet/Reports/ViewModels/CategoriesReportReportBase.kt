@@ -18,8 +18,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         if (database.transactionDao.noTransactions()) return
 
         //Categories
-        val categoryIds = configuration.categories
-        val categories = (categoryIds?.map { database.categoryDao[it] }?.filterNotNull()
+        val categories = (configuration.categories?.map { database.categoryDao[it] }?.filterNotNull()
                 ?: defaultCategories)
                 .toMutableList()
         val splitCategories = configuration.splitCategories()

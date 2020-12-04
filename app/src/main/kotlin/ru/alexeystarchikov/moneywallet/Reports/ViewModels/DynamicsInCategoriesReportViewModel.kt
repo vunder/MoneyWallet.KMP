@@ -4,7 +4,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -17,21 +16,12 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         if (database.transactionDao.noTransactions()) return
 
         //Categories
-        val categoryIds = configuration.categories
-        val categories: List<Category>
-        if (categoryIds == null) {
-            //Getting top frequent categories
-            categories = database.categoryDao.getTopFrequentCategories(5)
-            if (categories.isEmpty()) return
-        } else {
-            categories = ArrayList()
-            for (categoryId in categoryIds) {
-                val category = database.categoryDao[categoryId]
-                if (category != null) {
-                    categories.add(category)
-                }
-            }
-        }
+        val categories =
+                configuration.categories?.map { database.categoryDao[it] }?.filterNotNull()
+                        ?: database.categoryDao.getTopFrequentCategories(5)
+
+        if (categories.isEmpty()) return
+
         //Date range
         val dates = arrayOfNulls<Date>(2)
         if (!configuration.isAllTheTime(dateRange)) {

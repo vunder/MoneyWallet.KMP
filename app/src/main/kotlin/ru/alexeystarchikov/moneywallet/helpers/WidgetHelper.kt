@@ -16,7 +16,7 @@ object WidgetHelper {
         //AccountBalance widgets
         var ids = AppWidgetManager.getInstance(context)
                 .getAppWidgetIds(ComponentName(context, AccountsBalanceWidget::class.java))
-        if (ids.size > 0) {
+        if (ids.isNotEmpty()) {
             val intent = Intent(context, AccountsBalanceWidget::class.java).apply {
                 action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)

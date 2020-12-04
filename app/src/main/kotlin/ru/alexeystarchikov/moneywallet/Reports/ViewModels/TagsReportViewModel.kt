@@ -8,7 +8,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.Tag
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -17,20 +16,11 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
-        //Receivers
-        val tagIds = configuration.tags
-        val tags: MutableList<Tag>
-        if (tagIds == null) {
-            tags = database.tagDao.all().toMutableList()
-        } else {
-            tags = ArrayList()
-            for (tagId in tagIds) {
-                val tag = database.tagDao[tagId]
-                if (tag != null) {
-                    tags.add(tag)
-                }
-            }
-        }
+        //Tags
+        val tags =
+                (configuration.tags?.map { database.tagDao[it] }?.filterNotNull()
+                        ?: database.tagDao.all())
+                        .toMutableList()
         //Date range
         val dates = arrayOfNulls<Date>(2)
         if (!configuration.isAllTheTime(dateRange)) {

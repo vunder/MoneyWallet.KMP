@@ -30,7 +30,7 @@ class ShortcutsFragment : Fragment() {
 
     private var _binding: FragmentShortcutsBinding? = null
     private val binding get() = _binding!!
-    private var shortcutsAdapter: ShortcutsAdapter? = null
+    private lateinit var shortcutsAdapter: ShortcutsAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +43,7 @@ class ShortcutsFragment : Fragment() {
         refreshAddButton()
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentShortcutsBinding.inflate(inflater, container, false)
         shortcutsAdapter = ShortcutsAdapter()
         binding.recyclerView.apply {
@@ -93,7 +93,7 @@ class ShortcutsFragment : Fragment() {
                 }
             }
         }
-        shortcutsAdapter!!.setItems(list)
+        shortcutsAdapter.setItems(list)
     }
 
     @SuppressLint("RestrictedApi")
@@ -113,13 +113,13 @@ class ShortcutsFragment : Fragment() {
     }
 
     internal inner class ShortcutViewHolder(private val binding: ListItemShortcutBinding) : RecyclerView.ViewHolder(binding.root), View.OnClickListener {
-        private var id: String? = null
-        private var shortText: String? = null
-        private var longText: String? = null
+        private var id: String = ""
+        private var shortText: String = ""
+        private var longText: String = ""
         private var transaction: Transaction? = null
         private var tags: List<String>? = null
 
-        fun bind(id: String?, shortText: String?, longText: String?, transaction: Transaction, tags: List<String>?) {
+        fun bind(id: String, shortText: String, longText: String, transaction: Transaction, tags: List<String>?) {
             this.id = id
             this.shortText = shortText
             this.longText = longText
