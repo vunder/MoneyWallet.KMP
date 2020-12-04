@@ -15,6 +15,7 @@ import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
+import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -238,7 +239,14 @@ class BillingHelper(
                                 }
                                 else -> {
                                     error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                                    CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_unknown")
+                                    val properties = hashMapOf(
+                                            "Source" to "BillingHelper.getIapClient.isEnvReady_unknown",
+                                            "StatusCode" to e.status.statusCode.toString(),
+                                            "ErrorString" to e.status.errorString,
+                                            "StatusMessage" to e.status.statusMessage,
+                                            "HasResolution" to e.status.hasResolution().toString()
+                                    )
+                                    Crashes.trackError(e, properties, emptyList())
                                 }
                             }
                         }
