@@ -19,6 +19,10 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
 import android.view.*
 import android.widget.*
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.createDataStore
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -26,6 +30,13 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 
 class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
+    private val dataStore: DataStore<Preferences> by lazy {
+        createDataStore(
+                name = PREFS_NAME,
+                migrations = listOf(SharedPreferencesMigration(this, PREFS_NAME))
+        )
+    }
+
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
