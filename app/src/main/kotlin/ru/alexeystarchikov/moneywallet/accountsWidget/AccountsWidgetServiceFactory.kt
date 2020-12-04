@@ -70,7 +70,7 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
 
     override fun getLoadingView(): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.accounts_balance_widget_loading)
-        rv.setImageViewResource(R.id.image, R.drawable.appwidget_accounts_preview)
+        //rv.setImageViewResource(R.id.image, R.drawable.account_type_card)
         return rv
     }
 
@@ -133,15 +133,13 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
         accounts.clear()
         currencies.clear()
         val db = MoneyWalletDatabase.createInstance(context)
-        val accountIds = AccountsBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId)
-        for (id in accountIds) {
-            val account = db.accountDao[id]
-            if (account != null)
-                accounts.add(account)
-        }
-        for (account in accounts) {
-            currencies[account!!.currencyId] = db.currencyDao[account.currencyId]!!
-        }
+        AccountsBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId)
+                .map { db.accountDao[it] }
+                .filterNotNull()
+                .forEach {
+                    accounts.add(it)
+                    currencies[it.currencyId] = db.currencyDao[it.currencyId]!!
+                }
         db.close()
     }
 }
