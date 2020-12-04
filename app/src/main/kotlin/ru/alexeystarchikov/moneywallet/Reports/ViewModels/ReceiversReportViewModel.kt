@@ -27,19 +27,10 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         if (database.transactionDao.noTransactions()) return
 
         //Receivers
-        val receiverIds = configuration.receivers
-        val receivers: MutableList<Receiver>
-        if (receiverIds == null) {
-            receivers = database.receiverDao.all().toMutableList()
-        } else {
-            receivers = ArrayList()
-            for (receiverId in receiverIds) {
-                val receiver = database.receiverDao[receiverId]
-                if (receiver != null) {
-                    receivers.add(receiver)
-                }
-            }
-        }
+        val receivers =
+                (configuration.receivers?.map { database.receiverDao[it] }?.filterNotNull()
+                        ?: database.receiverDao.all())
+                        .toMutableList()
         //Date range
         val dates = arrayOfNulls<Date>(2)
         if (!configuration.isAllTheTime(dateRange)) {
