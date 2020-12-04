@@ -61,7 +61,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Wor
             database.close()
         }
         if (chartItems == null || chartItems.isEmpty()) return Result.failure()
-        val renderClassName = className.replace(".ViewModels.", ".Widget.Renders.").replace("ViewModel", "Render")
+        val renderClassName = className.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
         val renderClazz: Class<*>?
         renderClazz = try {
             Class.forName(renderClassName)
