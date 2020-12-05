@@ -49,7 +49,8 @@ class TransactionAdapter(
     private val mProjects: Dictionary<Int?, String?> = Hashtable()
     private val showTime: Boolean
     private var tracker: SelectionTracker<Long>? = null
-    val mTransactionsList: LiveData<PagedList<Transaction>>
+    private var _mTransactionsList: LiveData<PagedList<Transaction>>? = null
+    val mTransactionsList: LiveData<PagedList<Transaction>> get() = _mTransactionsList!!
 
     fun setTracker(tracker: SelectionTracker<Long>?) {
         this.tracker = tracker
@@ -164,18 +165,22 @@ class TransactionAdapter(
         return transaction?.id?.toLong() ?: -1
     }
 
-    init {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
-        showTime = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+    fun setDataSourceFactory(dataSourceFactory: DataSource.Factory<Int, Transaction>) {
         val pagedListConfig = PagedList.Config.Builder()
                 .setEnablePlaceholders(true)
                 .setPrefetchDistance(50)
                 .setPageSize(50)
                 .setInitialLoadSizeHint(20)
                 .build()
-        mTransactionsList = LivePagedListBuilder(dataSourceFactory, pagedListConfig).build()
+        _mTransactionsList = LivePagedListBuilder(dataSourceFactory, pagedListConfig).build()
+    }
+
+    init {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
+        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
+        showTime = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+        setDataSourceFactory(dataSourceFactory)
         setHasStableIds(true)
     }
 }

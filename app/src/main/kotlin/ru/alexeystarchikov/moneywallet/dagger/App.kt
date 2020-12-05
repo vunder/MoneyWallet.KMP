@@ -129,7 +129,7 @@ class App : Application(), ActivityLifecycleCallbacks {
         //        if (activitiesRunning == 0) {
 //            // app went to background
 //        }
-        if (mActivity?.get() === activity) {
+        if (mActivity?.get() == activity) {
             mActivity?.clear()
         }
     }
