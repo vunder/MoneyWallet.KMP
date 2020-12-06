@@ -43,8 +43,8 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
                 "(%s) / (%s)",
                 currencyRateStatement,
                 getCurrencyRateStatementForCurrency(currency.id.toString()))
-        val transactionsQuery = String.format("SELECT TOTAL(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE %s", currencyStatement, transactionsConditions)
-        val transactionsCountQuery = String.format("SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE %s", transactionsConditions)
+        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
+        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
         val items = ArrayList<ChartItem>()
         for (i in tags.indices) {
             val tag = tags[i]
