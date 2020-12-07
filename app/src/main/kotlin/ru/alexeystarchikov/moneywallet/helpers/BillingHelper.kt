@@ -222,7 +222,7 @@ class BillingHelper(
                 }
                 .addOnFailureListener { e ->
                     if (e is IapApiException) {
-                        if (e.status.hasResolution() && startPurchase) {
+                        if (e.status.hasResolution()) {
                             try {
                                 e.status.startResolutionForResult(this.activity, 111)//Constant.REQUEST_CODE_LOGIN)
                             } catch (ex: SendIntentException) {
