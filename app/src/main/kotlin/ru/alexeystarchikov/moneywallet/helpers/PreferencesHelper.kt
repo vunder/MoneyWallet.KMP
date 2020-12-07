@@ -404,7 +404,7 @@ object PreferencesHelper {
                         "ReportType" -> className = getReportClassName(value)
                     }
                 }
-                if (!name.isNullOrBlank() && !configName.isBlank()
+                if (!name.isNullOrBlank() && configName.isNotBlank()
                         && !className.isNullOrBlank()) {
                     prefsEditor.putString("ConfigName$index", configName)
                     if (!description.isNullOrBlank()) {
@@ -425,7 +425,7 @@ object PreferencesHelper {
                     "Source" to "PreferencesHelper.restoreCustomReports",
                     "xmlString" to xmlString
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties)
         }
         if (configs.isNotEmpty()) {
             for (config in configs.keys) {
@@ -500,7 +500,7 @@ object PreferencesHelper {
                     "Source" to "PreferencesHelper.processReportConfiguration",
                     "preferencesXmlString" to preferencesXmlString
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties)
         }
         editor.apply()
     }
@@ -538,7 +538,7 @@ object PreferencesHelper {
                     "Source" to "PreferencesHelper.restoreTransactionFieldsOrder",
                     "xmlString" to xmlString
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties, null)
         }
     }
 
@@ -554,7 +554,7 @@ object PreferencesHelper {
                     "Source" to "PreferencesHelper.extractIntFromXml",
                     "xmlString" to xmlString
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties, null)
             -1
         }
     }

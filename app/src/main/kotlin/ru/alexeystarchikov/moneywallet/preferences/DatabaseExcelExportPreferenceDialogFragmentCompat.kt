@@ -8,7 +8,6 @@ import android.widget.TextView
 import android.os.Bundle
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
-import com.microsoft.appcenter.crashes.Crashes
 import android.content.DialogInterface
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -24,6 +23,7 @@ import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.io.File
@@ -102,14 +102,14 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
         } catch (e: Exception) {
             val dateFormat = DateFormat.getDateFormat(activity)
-            val properties: Map<String, String> = hashMapOf(
+            val properties = mutableMapOf(
                     "Source" to "ExcelExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
                     "startDate" to dateFormat.format(startDate),
                     "endDate" to dateFormat.format(endDate),
                     "Filename" to filename
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties, null)
             AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.prefs_database_export_excel_title)
                     .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))

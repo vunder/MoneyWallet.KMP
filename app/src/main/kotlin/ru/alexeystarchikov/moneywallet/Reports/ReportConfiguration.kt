@@ -2,10 +2,10 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*
@@ -79,14 +79,14 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""))
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""))
             } catch (e: ParseException) {
-                val properties = hashMapOf(
+                val properties = mutableMapOf<String, String>(
                         "Source" to "ReportConfiguration.getDateRange",
                         "defaultRange" to defaultRange.toString(),
                         "range" to range.toString(),
-                        "DateRangeStart" to preferences.getString(DateRangeStartName, ""),
-                        "DateRangeEnd" to preferences.getString(DateRangeEndName, "")
+                        "DateRangeStart" to (preferences.getString(DateRangeStartName, "") ?: ""),
+                        "DateRangeEnd" to (preferences.getString(DateRangeEndName, "") ?: "")
                 )
-                Crashes.trackError(e, properties, null)
+                CrashesHelper.logError(e, properties)
             }
         } else {
             getDateRange(defaultRange).getDates(dates)

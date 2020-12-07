@@ -9,6 +9,7 @@ import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.io.File
 import java.util.*
@@ -148,14 +149,14 @@ class ReportsViewModel @Inject internal constructor(application: Application) : 
                             preferences.getString("ConfigName$i", null)
                     ))
                 } catch (e: ClassNotFoundException) {
-                    val properties: HashMap<String?, String?> = hashMapOf(
+                    val properties = mutableMapOf<String, String>(
                             "Source" to "ReportsViewModel.ctor",
-                            "Class" to preferences.getString("Class$i", ""),
-                            "Name" to preferences.getString("Name$i", null),
-                            "Description" to preferences.getString("Description$i", null),
-                            "Config" to preferences.getString("ConfigName$i", null)
+                            "Class" to (preferences.getString("Class$i", "") ?: ""),
+                            "Name" to (preferences.getString("Name$i", null) ?: ""),
+                            "Description" to (preferences.getString("Description$i", null) ?: ""),
+                            "Config" to (preferences.getString("ConfigName$i", null) ?: "")
                     )
-                    Crashes.trackError(e, properties, null)
+                    CrashesHelper.logError(e, properties)
                 }
             }
             mReports.addAll(standardPresenters)

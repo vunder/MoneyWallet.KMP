@@ -29,7 +29,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
@@ -37,7 +36,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -119,8 +118,8 @@ class AccountEditFragment private constructor() : Fragment() {
         }
         binding.save.setOnClickListener { saveClick() }
         currencies = database
-            .currencyDao
-            .all
+                .currencyDao
+                .all
         val adapter = ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_1)
         for (currency in database.currencyDao.all) {
             adapter.add("${currency.isoCode}, ${currency.suffix}")
@@ -199,11 +198,11 @@ class AccountEditFragment private constructor() : Fragment() {
         if (!hasCamera && !hasStorage) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
                 AlertDialog.Builder(activity)
-                    .setTitle(R.string.dialog_permissions_image_select_request_title)
-                    .setMessage(R.string.dialog_permissions_image_select_request_message)
-                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
-                    .setNegativeButton(R.string.dialog_permissions_deny, null)
-                    .show()
+                        .setTitle(R.string.dialog_permissions_image_select_request_title)
+                        .setMessage(R.string.dialog_permissions_image_select_request_message)
+                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
+                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                        .show()
             } else {
                 requestPicturePermissions()
             }
@@ -265,7 +264,7 @@ class AccountEditFragment private constructor() : Fragment() {
                         inputStream.close()
                     }
                 } catch (e: IOException) {
-                    logError(e, "AccountEditFragment.processPictureIntent.from-stream")
+                    CrashesHelper.logError(e, "AccountEditFragment.processPictureIntent.from-stream")
                     rotation = 0
                 }
                 bitmap?.let { setAccountBitmap(it, rotation) }
@@ -274,12 +273,12 @@ class AccountEditFragment private constructor() : Fragment() {
     }
 
     private fun exifToDegrees(exifOrientation: Int): Int =
-        when (exifOrientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270
-            else -> 0
-        }
+            when (exifOrientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
 
     private fun getResizedBitmap(bm: Bitmap, newWidth: Int, newHeight: Int, rotation: Int): Bitmap {
         val width = bm.width
@@ -321,7 +320,7 @@ class AccountEditFragment private constructor() : Fragment() {
         try {
             stream.close()
         } catch (e: IOException) {
-            logError(e, "AccountEditFragment.setAccountBitmap.close-stream")
+            CrashesHelper.logError(e, "AccountEditFragment.setAccountBitmap.close-stream")
         }
     }
 
@@ -336,7 +335,7 @@ class AccountEditFragment private constructor() : Fragment() {
 //                val properties: MutableMap<String, String> = HashMap()
 //                properties["Source"] = "AccountEditFragment AccountHolder.bind"
 //                properties["Image size"] = viewModel!!.image!!.size.toString()
-//                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel!!.image!!, "image.dat", "application/octet-stream")))
+//                CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel!!.image!!, "image.dat", "application/octet-stream")))
                 binding.image.setImageResource(viewModel!!.type.getImageResource())
             }
         } else {
@@ -371,14 +370,14 @@ class AccountEditFragment private constructor() : Fragment() {
                         "ViewType" to viewModel!!.type!!.name,
                         "class" to klass.name
                 )
-                Crashes.trackError(e, properties, null)
+                CrashesHelper.logError(e, properties, null)
             } catch (e: java.lang.InstantiationException) {
                 val properties: MutableMap<String, String> = hashMapOf(
                         "Source" to "AccountEditFragment.updateAccountTypeView",
                         "ViewType" to viewModel!!.type!!.name,
                         "class" to klass.name
                 )
-                Crashes.trackError(e, properties, null)
+                CrashesHelper.logError(e, properties)
             }
         }
     }

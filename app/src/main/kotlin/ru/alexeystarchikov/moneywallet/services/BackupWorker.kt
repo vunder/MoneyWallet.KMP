@@ -14,7 +14,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
 import com.google.gson.GsonBuilder
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
@@ -171,10 +170,11 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 ++sendErrorCount
                 return if (sendErrorCount >= 4) {
                     errorNotification(R.string.notifications_backup_error_send_part_request_error)
-                    val properties: MutableMap<String, String> = HashMap()
-                    properties["Source"] = "Send part timeout exception"
-                    properties["bytesTransferred"] = e.bytesTransferred.toString()
-                    Crashes.trackError(e, properties, null)
+                    val properties = mutableMapOf(
+                            "Source" to "Send part timeout exception",
+                            "bytesTransferred" to e.bytesTransferred.toString()
+                    )
+                    CrashesHelper.logError(e, properties, null)
                     notifyStatus(progress = false, success = false)
                     removeSession(client, uploadSession.uploadUrl, token.accessToken)
                     Result.retry()
@@ -187,9 +187,8 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                     errorNotification(R.string.notifications_backup_error_send_part_request_error)
                     removeSession(client, uploadSession.uploadUrl, token.accessToken)
                     if (e !is UnknownHostException && e !is ConnectException) {
-                        val properties: MutableMap<String, String> = HashMap()
-                        properties["Source"] = "Send part io exception"
-                        Crashes.trackError(e, properties, null)
+                        val properties = hashMapOf("Source" to "Send part io exception")
+                        CrashesHelper.logError(e, properties)
                     }
                     notifyStatus(progress = false, success = false)
                     removeSession(client, uploadSession.uploadUrl, token.accessToken)

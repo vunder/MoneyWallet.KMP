@@ -57,7 +57,7 @@ class App : Application(), ActivityLifecycleCallbacks {
                 .mobileServicesModule(MobileServicesModule())
                 .build()
         registerActivityLifecycleCallbacks(this)
-        RxJavaPlugins.setErrorHandler { exception: Throwable? -> logError(exception, "setErrorHandler") }
+        RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }
     }
 
     override fun onTerminate() {

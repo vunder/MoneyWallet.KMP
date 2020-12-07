@@ -8,7 +8,6 @@ import android.os.AsyncTask
 import android.os.Build
 import android.widget.Toast
 import androidx.preference.PreferenceManager
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import com.onedrive.sdk.authentication.AuthorizationInterceptor
 import com.onedrive.sdk.authentication.IAccountInfo
@@ -30,6 +29,7 @@ import io.reactivex.rxjava3.core.*
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -823,8 +823,8 @@ class OneDriveClientWrapper(app: App) {
     }
 
     private fun logClientException(exception: ClientException, source: String, other: Map<String, String>, vararg attachments: ErrorAttachmentLog) {
-        val properties: MutableMap<String, String> = HashMap(other)
-        properties["Source"] = source
+        val properties = mutableMapOf("Source" to source)
+        properties.putAll(other)
         for (field in ClientException::class.java.declaredFields) {
             if (field.name == "mErrorCode") {
                 field.isAccessible = true
@@ -836,7 +836,7 @@ class OneDriveClientWrapper(app: App) {
                 break
             }
         }
-        Crashes.trackError(exception, properties, listOf(*attachments))
+        CrashesHelper.logError(exception, properties, *attachments)
     }
 
     private val mMsaAuthenticator: MSAAuthenticator = object : MSAAuthenticator() {

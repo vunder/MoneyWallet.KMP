@@ -98,11 +98,11 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
                     val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
                     remoteViews.setImageViewBitmap(R.id.account_image, bmp)
                 } catch (exception: Throwable) {
-//                    val properties: MutableMap<String, String> = HashMap()
+//                    val properties = mutableMapOf<String, String>()
 //                    properties["Source"] = "AccountsWidgetServiceFactory updateItem"
 //                    properties["Image size"] = account.image?.size?.toString() ?: ""
 //                    properties["position"] = position.toString()
-//                    Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+//                    CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
                     remoteViews.setImageViewResource(R.id.account_image, account.type.getImageResource())
                 }
             } else {

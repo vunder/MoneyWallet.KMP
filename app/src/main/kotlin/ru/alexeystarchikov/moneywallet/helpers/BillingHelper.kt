@@ -246,7 +246,7 @@ class BillingHelper(
                                             "StatusMessage" to e.status.statusMessage,
                                             "HasResolution" to e.status.hasResolution().toString()
                                     )
-                                    Crashes.trackError(e, properties, emptyList())
+                                    CrashesHelper.logError(e, properties)
                                 }
                             }
                         }

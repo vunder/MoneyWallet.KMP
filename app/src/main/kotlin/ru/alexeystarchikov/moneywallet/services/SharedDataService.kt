@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.util.Log
 import androidx.preference.PreferenceManager
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.ObservableEmitter
@@ -189,12 +188,11 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 val p1 = text.indexOf("<Dest>")
                                 val p2 = text.indexOf("</Dest>")
                                 if (p1 < 0 || p2 < 0) {
-                                    val properties: HashMap<String?, String?> = hashMapOf(
+                                    val properties = hashMapOf(
                                             "Source" to "sendCache",
                                             "File" to file.name
                                     )
-                                    val xmlContent = ErrorAttachmentLog.attachmentWithText(text, file.absolutePath)
-                                    Crashes.trackError(java.lang.Exception("Did not find Dest"), properties, setOf(xmlContent))
+                                    CrashesHelper.logError(java.lang.Exception("Did not find Dest"), properties, ErrorAttachmentLog.attachmentWithText(text, file.absolutePath))
                                     return@concatMap Observable.just(file)
                                 }
                                 val subscriber = text.substring(p1 + 6, p2)
@@ -219,7 +217,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                             throw IOException("Cannot delete file " + file.name)
                                         }
                                     },
-                                    { error: Throwable? ->
+                                    { error: Throwable ->
                                         CrashesHelper.logError(error, "Send transaction")
                                         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
                                         eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
@@ -384,11 +382,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 }
             }
         } catch (e: java.lang.Exception) {
-            val properties: HashMap<String?, String?> = hashMapOf(
+            val properties = hashMapOf(
                     "Source" to "receiveTransaction"
             )
-            val attachment = ErrorAttachmentLog.attachmentWithText(String(data, StandardCharsets.UTF_8), "data.xml")
-            Crashes.trackError(e, properties, listOf(attachment))
+            CrashesHelper.logError(e, properties, ErrorAttachmentLog.attachmentWithText(String(data, StandardCharsets.UTF_8), "data.xml"))
         }
     }
 
@@ -854,7 +851,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     companion object {
         fun saveToCache(context: Context, oldModel: TransactionModel?, newModel: TransactionModel?) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-            val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+            val sender = preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "") ?: ""
             for (subscriber in getSubscribers(preferences)) {
                 try {
                     val bytes = XmlGeneratorFactory.serializeTransaction(oldModel, newModel, sender, subscriber)
@@ -869,13 +866,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                     outputStream.write(bytes)
                     outputStream.close()
                 } catch (e: Exception) {
-                    val properties: HashMap<String?, String?> = hashMapOf(
+                    val properties = hashMapOf(
                             "Source" to "saveToCache",
                             "Subscriber" to subscriber,
                             "OldModel" to (oldModel != null).toString(),
                             "NewModel" to (newModel != null).toString()
                     )
-                    Crashes.trackError(e, properties, null)
+                    CrashesHelper.logError(e, properties)
                 }
             }
         }
@@ -886,7 +883,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             return list.filter { it.isNotBlank() }
         }
 
-        private fun parseLocationModel(elementNode: Node): LocationModel? {
+        private fun parseLocationModel(elementNode: Node): LocationModel {
             val model = LocationModel()
             val nodes = elementNode.childNodes
             for (i in 0 until nodes.length) {

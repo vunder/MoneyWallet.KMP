@@ -20,7 +20,6 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -32,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper.changeTheme
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.File
 import java.util.*
 import javax.inject.Inject
@@ -373,14 +373,14 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             return if (className.isNullOrBlank()) null else try {
                 ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel::class.java), name, "", config)
             } catch (e: ClassNotFoundException) {
-                val properties = hashMapOf(
+                val properties = mutableMapOf(
                         "Source" to "load report widget config",
                         "appWidgetId" to appWidgetId.toString(),
-                        "config" to config,
+                        "config" to (config ?: ""),
                         "class" to className,
                         "name" to name
                 )
-                Crashes.trackError(e, properties, emptyList())
+                CrashesHelper.logError(e, properties)
                 null
             }
         }

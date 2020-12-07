@@ -7,13 +7,13 @@ import retrofit2.HttpException
 
 object CrashesHelper {
     @JvmStatic
-    fun logError(response: Response, source: String?) {
+    fun logError(response: Response, source: String) {
         logError(response, source, null as ErrorAttachmentLog?)
     }
 
     @JvmStatic
-    fun logError(response: Response, source: String?, vararg attachments: ErrorAttachmentLog?) {
-        val properties: MutableMap<String, String?> = hashMapOf("Source" to source)
+    fun logError(response: Response, source: String, vararg attachments: ErrorAttachmentLog?) {
+        val properties = hashMapOf("Source" to source)
         val content = logResponse(response, properties)
 
         val throwable: Throwable = Exception("Request error")
@@ -23,26 +23,46 @@ object CrashesHelper {
         else
             attachments.filterNotNull()
 
-        Crashes.trackError(throwable, properties, logs)
+        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
     @JvmStatic
-    fun logError(throwable: Throwable?, source: String) {
-        val properties: MutableMap<String, String?> = hashMapOf("Source" to source)
+    fun logError(throwable: Throwable, source: String) {
+        val properties = hashMapOf("Source" to source)
+        logError(throwable, properties)
+    }
+
+    @JvmStatic
+    fun logError(throwable: Throwable, properties: MutableMap<String, String>) {
+        logError(throwable, properties, null)
+    }
+
+    @JvmStatic
+    fun logError(throwable: Throwable, properties: MutableMap<String, String>, vararg attachments: ErrorAttachmentLog?) {
+        properties["localizedMessage"] = throwable.localizedMessage ?: ""
+        properties["message"] = throwable.message ?: ""
+        properties["stackTraceToString"] = throwable.stackTraceToString()
+        properties["cause"] = throwable.cause?.toString() ?: ""
+
         var content: ErrorAttachmentLog? = null
         if (throwable is HttpException)
             content = logResponse(throwable.response()!!.raw(), properties)
-        Crashes.trackError(throwable, properties, listOfNotNull(content))
+        val logs = if (content != null)
+            attachments.filterNotNull().union(listOf(content))
+        else
+            attachments.filterNotNull()
+
+        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
-    private fun logResponse(response: Response, properties: MutableMap<String, String?>): ErrorAttachmentLog? {
+    private fun logResponse(response: Response, properties: MutableMap<String, String>): ErrorAttachmentLog? {
         properties["Url"] = response.request().url().toString()
         for (headerName in response.request().headers().names()) {
-            properties["Header \"$headerName\""] = response.request().headers()[headerName]
+            properties["Header \"$headerName\""] = response.request().headers()[headerName] ?: ""
         }
         properties["Response code"] = response.code().toString()
 
-        var body: String? = null
+        var body = ""
         if (response.body() != null) {
             try {
                 body = response.body()!!.toString()
@@ -51,7 +71,7 @@ object CrashesHelper {
                 properties["Response body"] = "<Cannot read body>: $e"
             }
         }
-        return if (!body.isNullOrBlank())
+        return if (body.isNotBlank())
             ErrorAttachmentLog.attachmentWithText(body, "response.txt")
         else
             null

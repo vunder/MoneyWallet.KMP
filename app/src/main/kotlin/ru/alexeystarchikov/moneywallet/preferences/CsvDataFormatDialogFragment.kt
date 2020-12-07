@@ -15,11 +15,11 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputLayout
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
@@ -86,7 +86,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                     "format" to format,
                     "Locale" to Locale.getDefault().toString()
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties)
         }
     }
 

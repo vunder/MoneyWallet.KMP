@@ -191,7 +191,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 //                                    "Source" to "AccountDetailsFragment account image",
 //                                    "Image size" to mAccount?.image?.size?.toString()
 //                            )
-//                            Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+//                            CrashesHelper.logError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
                             binding.image.setImageResource(mAccount!!.type.getImageResource())
                         }
                     } else {

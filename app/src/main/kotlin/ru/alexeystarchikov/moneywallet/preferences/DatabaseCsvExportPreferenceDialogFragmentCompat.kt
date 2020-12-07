@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportCsvBinding
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -101,7 +102,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
         } catch (e: Exception) {
             val dateFormat = DateFormat.getDateFormat(activity)
-            val properties: Map<String, String> = hashMapOf(
+            val properties = mutableMapOf<String, String>(
                     "Source" to "CsvExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
                     "startDate" to dateFormat.format(startDate),
@@ -111,7 +112,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(activity),
                     "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(activity)
             )
-            Crashes.trackError(e, properties, null)
+            CrashesHelper.logError(e, properties)
             AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.prefs_database_export_csv_title)
                     .setMessage(getString(R.string.prefs_database_export_csv_error, e.message))

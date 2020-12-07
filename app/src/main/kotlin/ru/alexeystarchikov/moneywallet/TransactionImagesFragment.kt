@@ -31,7 +31,6 @@ import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
@@ -39,7 +38,7 @@ import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
@@ -241,7 +240,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                         inputStream.close()
                     }
                 } catch (e: IOException) {
-                    logError(e, "TransactionImagesFragment.processPictureIntent.from-stream")
+                    CrashesHelper.logError(e, "TransactionImagesFragment.processPictureIntent.from-stream")
                     rotation = 0
                 }
                 bitmap?.let { addBitmap(it, rotation) }
@@ -355,7 +354,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
             stream.close()
             bytes
         } catch (e: IOException) {
-            logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray")
+            CrashesHelper.logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray")
             null
         }
     }
@@ -410,12 +409,12 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
             os.write(transactionImage.image!!, 0, transactionImage.image!!.size)
             os.close()
         } catch (e: Exception) {
-            val properties = hashMapOf(
+            val properties = mutableMapOf(
                     "Source" to "TransactionImagesFragment.viewImage",
                     "filename" to filename,
                     "imagesFolder" to imagesFolder.path
             )
-            Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(transactionImage.image, "image.img", "image/png")))
+            CrashesHelper.logError(e, properties, ErrorAttachmentLog.attachmentWithBinary(transactionImage.image, "image.img", "image/png"))
             return
         }
         val file = File(imagesFolder, filename)
@@ -442,7 +441,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
 //                            "Source" to "AccountDetailsFragment account image",
 //                            "Image size" to mAccount?.image?.size?.toString()
 //                            )
-//                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+//                    CrashesHelper.logError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
                     iv.setImageResource(android.R.color.transparent)
                     tv.text = ""
                 }

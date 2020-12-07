@@ -14,8 +14,6 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
@@ -171,7 +169,7 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
 //                            "Source" to "AccountsGroupsAdapter AccountHolder account image",
 //                            "Image size" to mAccount?.image?.size?.toString()
 //                    )
-//                    Crashes.trackError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
+//                    CrashesHelper.logError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
                     binding.accountImage.setImageResource(mAccount!!.type.getImageResource())
                 }
             } else {

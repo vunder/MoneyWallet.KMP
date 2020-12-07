@@ -24,9 +24,10 @@ import java.util.*
 
 fun String.parseReceipt(): ReceiptInfo {
     if (!this.contains("&")) {
-        val properties: MutableMap<String, String> = HashMap()
-        properties["Source"] = "ScannerHelper.parseReceipt"
-        properties["Info"] = this
+        val properties = mutableMapOf(
+                "Source" to "ScannerHelper.parseReceipt",
+                "Info" to this
+        )
         val exception = Exception("Wrong info")
         exception.stackTrace = Thread.currentThread().stackTrace
         Crashes.trackError(exception, properties, null)

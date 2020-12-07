@@ -9,8 +9,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.R
@@ -23,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.lang.ref.WeakReference
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.util.*
 import kotlin.math.max
 
 internal open class AccountHolder(activity: Activity, view: View) : RecyclerView.ViewHolder(view), View.OnClickListener, OnCreateContextMenuListener {
@@ -48,7 +45,7 @@ internal open class AccountHolder(activity: Activity, view: View) : RecyclerView
 //                val properties: MutableMap<String, String> = HashMap()
 //                properties["Source"] = "AccountListFragment AccountHolder.bind"
 //                properties["Image size"] = account.image?.size?.toString() ?: ""
-//                Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+//                CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
                 mImageView.setImageResource(account.type.getImageResource())
             }
         } else {

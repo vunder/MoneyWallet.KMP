@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.ByteArrayOutputStream
 import java.util.*
 import javax.xml.parsers.DocumentBuilderFactory
@@ -19,7 +19,7 @@ import javax.xml.transform.stream.StreamResult
 object XmlGeneratorFactory {
     @JvmStatic
     fun serializeTransaction(oldModel: TransactionModel?, newModel: TransactionModel?,
-                             sender: String?, receiver: String?): ByteArray? {
+                             sender: String, receiver: String): ByteArray? {
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()
@@ -50,39 +50,39 @@ object XmlGeneratorFactory {
                     return byteArrayOutputStream.toByteArray()
                 }
             } catch (e: Exception) {
-                val properties: HashMap<String?, String?> = hashMapOf(
+                val properties = mutableMapOf(
                         "Source" to "Transform DOM to byte array",
                         "Sender" to sender,
                         "Receiver" to receiver,
                         "OldModel" to (oldModel != null).toString(),
                         "NewModel" to (newModel != null).toString()
                 )
-                val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
+                val attachments = ArrayList<ErrorAttachmentLog>()
                 if (oldModel != null) {
                     attachments.add(serialize(oldModel, "old-model.txt"))
                 }
                 if (newModel != null) {
                     attachments.add(serialize(newModel, "new-model.txt"))
                 }
-                Crashes.trackError(e, properties, attachments)
+                CrashesHelper.logError(e, properties, *attachments.toTypedArray())
                 return null
             }
         } catch (e: Exception) {
-            val properties: HashMap<String?, String?> = hashMapOf(
+            val properties = mutableMapOf(
                     "Source" to "Transform DOM",
                     "Sender" to sender,
                     "Receiver" to receiver,
                     "OldModel" to (oldModel != null).toString(),
                     "NewModel" to (newModel != null).toString()
             )
-            val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
+            val attachments = ArrayList<ErrorAttachmentLog>()
             if (oldModel != null) {
                 attachments.add(serialize(oldModel, "old-model.txt"))
             }
             if (newModel != null) {
                 attachments.add(serialize(newModel, "new-model.txt"))
             }
-            Crashes.trackError(e, properties, attachments)
+            CrashesHelper.logError(e, properties, *attachments.toTypedArray())
             return null
         }
     }
@@ -129,7 +129,7 @@ object XmlGeneratorFactory {
                     .append(prefix).append("Position.Source=").append(model.Position!!.Source).append("\r\n")
         }
         if (model.Tags != null && model.Tags!!.isNotEmpty()) {
-            builder.append(prefix).append("Tags=").append( model.Tags!!.joinToString(",")).append("\r\n")
+            builder.append(prefix).append("Tags=").append(model.Tags!!.joinToString(",")).append("\r\n")
         }
     }
 

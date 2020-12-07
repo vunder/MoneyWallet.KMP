@@ -174,7 +174,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 //                    val properties: MutableMap<String, String> = HashMap()
 //                    properties["Source"] = "AccountGroupEditFragment AccountHolder.bind"
 //                    properties["Image size"] = account.image?.size?.toString() ?: ""
-//                    Crashes.trackError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
+//                    CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
                     mImageView.setImageResource(account.type.getImageResource())
                 }
             } else {
