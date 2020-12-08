@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import android.util.Log
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
@@ -23,6 +24,7 @@ object CrashesHelper {
         else
             attachments.filterNotNull()
 
+        Log.e("CrashesHelper", "Logging response", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
@@ -30,6 +32,12 @@ object CrashesHelper {
     fun logError(throwable: Throwable, source: String) {
         val properties = hashMapOf("Source" to source)
         logError(throwable, properties)
+    }
+
+    @JvmStatic
+    fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
+        properties["Source"] = source
+        logError(throwable, properties, null)
     }
 
     @JvmStatic
@@ -41,17 +49,17 @@ object CrashesHelper {
     fun logError(throwable: Throwable, properties: MutableMap<String, String>, vararg attachments: ErrorAttachmentLog?) {
         properties["localizedMessage"] = throwable.localizedMessage ?: ""
         properties["message"] = throwable.message ?: ""
-        properties["stackTraceToString"] = throwable.stackTraceToString()
         properties["cause"] = throwable.cause?.toString() ?: ""
 
         var content: ErrorAttachmentLog? = null
         if (throwable is HttpException)
             content = logResponse(throwable.response()!!.raw(), properties)
         val logs = if (content != null)
-            attachments.filterNotNull().union(listOf(content))
+            attachments.filterNotNull().union(listOf(content, ErrorAttachmentLog.attachmentWithText(throwable.stackTraceToString(), "stackTraceToString.txt")))
         else
             attachments.filterNotNull()
 
+        Log.e("CrashesHelper", "Logging error", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 

@@ -5,7 +5,7 @@ import android.os.Looper
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
-import com.microsoft.appcenter.crashes.Crashes
+import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class HuaweiLocationObserver(
@@ -22,11 +22,16 @@ class HuaweiLocationObserver(
                     when (it) {
                         is ResolvableApiException -> it.startResolutionForResult(activity, 444)
                         is ApiException -> {
-                            val properties = hashMapOf(
-                                    "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
-                                    "statusCode" to it.statusCode.toString()
-                            )
-                            CrashesHelper.logError(it, properties)
+                            //getLastKnowLocation requires HMS Core location permissions
+                            //ignoring this error logging
+                            if (it.statusCode != 10102) {
+                                val properties = hashMapOf(
+                                        "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
+                                        "statusCode" to it.statusCode.toString(),
+                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                                )
+                                CrashesHelper.logError(it, properties)
+                            }
                         }
                         else -> CrashesHelper.logError(it, "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation")
                     }

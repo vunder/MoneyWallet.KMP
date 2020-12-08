@@ -15,8 +15,8 @@ import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.util.*
@@ -217,7 +217,10 @@ class BillingHelper(
                             }
                             .addOnFailureListener {
                                 error("Error getting current purchases")
-                                CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases")
+                                val properties = hashMapOf(
+                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                                )
+                                CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases", properties)
                             }
                 }
                 .addOnFailureListener { e ->
@@ -227,7 +230,13 @@ class BillingHelper(
                                 e.status.startResolutionForResult(this.activity, 111)//Constant.REQUEST_CODE_LOGIN)
                             } catch (ex: SendIntentException) {
                                 error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                                CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution")
+                                val properties = hashMapOf(
+                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
+                                        "SourceStatusCode" to e.statusCode.toString(),
+                                        "SourceStatusErrorString" to e.status.errorString,
+                                        "SourceStatusStatusMessage" to e.status.statusMessage
+                                )
+                                CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution", properties)
                             }
                         } else {
                             when (e.status.statusCode) {
@@ -244,7 +253,8 @@ class BillingHelper(
                                             "StatusCode" to e.status.statusCode.toString(),
                                             "ErrorString" to e.status.errorString,
                                             "StatusMessage" to e.status.statusMessage,
-                                            "HasResolution" to e.status.hasResolution().toString()
+                                            "HasResolution" to e.status.hasResolution().toString(),
+                                            "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
                                     )
                                     CrashesHelper.logError(e, properties)
                                 }
@@ -252,7 +262,10 @@ class BillingHelper(
                         }
                     } else {
                         error("Cannot access AppGallery (${e.message})")
-                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady")
+                        val properties = hashMapOf(
+                                "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                        )
+                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
                     }
                 }
     }
@@ -269,7 +282,14 @@ class BillingHelper(
                             // 6666 is an int constant defined by the developer.
                             purchaseIntentResult.status.startResolutionForResult(activity, 6666)
                         } catch (exp: SendIntentException) {
-                            CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult")
+                            val properties = hashMapOf(
+                                    "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
+                                    "StatusReturnCode" to purchaseIntentResult.returnCode.toString(),
+                                    "StatusErrMsg" to purchaseIntentResult.errMsg,
+                                    "StatusErrorString" to purchaseIntentResult.status.errorString,
+                                    "StatusStatusMessage" to purchaseIntentResult.status.statusMessage
+                            )
+                            CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult", properties)
                         }
                     }
                 }
