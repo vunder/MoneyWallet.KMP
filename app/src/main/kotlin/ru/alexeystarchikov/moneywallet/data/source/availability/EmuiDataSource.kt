@@ -6,7 +6,6 @@ import io.reactivex.rxjava3.core.Maybe
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class EmuiDataSource {
-
     @SuppressLint("PrivateApi")
     fun getEmuiApiLevel(): Maybe<Int> = Maybe
             .fromCallable<Int> {
