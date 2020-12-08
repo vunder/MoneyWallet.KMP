@@ -218,7 +218,8 @@ class BillingHelper(
                             .addOnFailureListener {
                                 error("Error getting current purchases")
                                 val properties = hashMapOf(
-                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
+                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
                                 )
                                 CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases", properties)
                             }
@@ -234,7 +235,8 @@ class BillingHelper(
                                         "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
                                         "SourceStatusCode" to e.statusCode.toString(),
                                         "SourceStatusErrorString" to e.status.errorString,
-                                        "SourceStatusStatusMessage" to e.status.statusMessage
+                                        "SourceStatusStatusMessage" to e.status.statusMessage,
+                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
                                 )
                                 CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution", properties)
                             }
@@ -254,7 +256,8 @@ class BillingHelper(
                                             "ErrorString" to e.status.errorString,
                                             "StatusMessage" to e.status.statusMessage,
                                             "HasResolution" to e.status.hasResolution().toString(),
-                                            "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                                            "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
+                                            "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
                                     )
                                     CrashesHelper.logError(e, properties)
                                 }
@@ -263,7 +266,8 @@ class BillingHelper(
                     } else {
                         error("Cannot access AppGallery (${e.message})")
                         val properties = hashMapOf(
-                                "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                                "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
+                                "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
                         )
                         CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
                     }
@@ -287,7 +291,8 @@ class BillingHelper(
                                     "StatusReturnCode" to purchaseIntentResult.returnCode.toString(),
                                     "StatusErrMsg" to purchaseIntentResult.errMsg,
                                     "StatusErrorString" to purchaseIntentResult.status.errorString,
-                                    "StatusStatusMessage" to purchaseIntentResult.status.statusMessage
+                                    "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
+                                    "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
                             )
                             CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult", properties)
                         }

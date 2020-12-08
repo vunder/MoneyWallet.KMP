@@ -28,7 +28,8 @@ class HuaweiLocationObserver(
                                 val properties = hashMapOf(
                                         "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
                                         "statusCode" to it.statusCode.toString(),
-                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
+                                        "InstallerPackageName" to (context.packageManager.getInstallerPackageName(context.packageName) ?: "")
                                 )
                                 CrashesHelper.logError(it, properties)
                             }
