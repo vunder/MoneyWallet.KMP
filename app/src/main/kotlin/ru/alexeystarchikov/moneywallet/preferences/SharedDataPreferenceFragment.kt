@@ -85,46 +85,51 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         val deviceName = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         if (deviceName.isNullOrBlank())
             return
-        val keyPreference = findPreference<Preference>(key)
         when (key) {
             PreferencesHelper.SHARED_DATA_ENABLED -> {
-                keyPreference?.isEnabled = false
+                findPreference<Preference>(key)?.isEnabled = false
                 if (sharedPreferences.getBoolean(key, false)) {
-                    Toast.makeText(
-                            activity, "Registering device $deviceName...",
-                            Toast.LENGTH_SHORT
-                    ).show()
+                    activity?.let {
+                        Toast.makeText(
+                                it,
+                                "Registering device \"$deviceName\"...",
+                                Toast.LENGTH_SHORT
+                        ).show()
+                    }
                     mWrapper
                             .register(deviceName) { success: Boolean ->
-                                val keyPreference1 = findPreference<Preference>(key)
-                                keyPreference1?.isEnabled = true
-                                Toast.makeText(
-                                        activity,
-                                        if (success) "Registered with device name $deviceName!" else "Error while registering device",
-                                        Toast.LENGTH_SHORT
-                                ).show()
+                                val keyPreference = findPreference<Preference>(key)
+                                keyPreference?.isEnabled = true
+                                activity?.let {
+                                    Toast.makeText(
+                                            it,
+                                            if (success) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"",
+                                            Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                                 if (!success) {
-                                    (keyPreference1 as? SwitchPreference)?.isChecked = false
+                                    (keyPreference as? SwitchPreference)?.isChecked = false
                                     sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply()
                                 }
                             }
                 } else {
-                    Toast.makeText(
-                            activity, "Unregistering device $deviceName...",
-                            Toast.LENGTH_SHORT
-                    ).show()
+                    activity?.let {
+                        Toast.makeText(
+                                it,
+                                "Unregistering device $deviceName...",
+                                Toast.LENGTH_SHORT
+                        ).show()
+                    }
                     mWrapper
                             .unregister(deviceName) { success: Boolean ->
                                 findPreference<Preference>(key)?.isEnabled = true
-                                var context = this.context
-                                if (context == null) {
-                                    context = activity
+                                activity?.let {
+                                    Toast.makeText(
+                                            it,
+                                            if (success) "Unregistered with device name \"$deviceName\"!" else "Error while unregistering device \"$deviceName\"",
+                                            Toast.LENGTH_SHORT
+                                    ).show()
                                 }
-                                Toast.makeText(
-                                        context,
-                                        if (success) "Unregistered with device name $deviceName!" else "Error while unregistering device",
-                                        Toast.LENGTH_SHORT
-                                ).show()
                             }
                 }
             }
@@ -134,11 +139,13 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     mWrapper
                             .register(deviceName) { success: Boolean ->
                                 findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled = true
-                                Toast.makeText(
-                                        activity,
-                                        if (success) "Registered with device name $deviceName!" else "Error while registering device",
-                                        Toast.LENGTH_SHORT
-                                ).show()
+                                activity?.let {
+                                    Toast.makeText(
+                                            it,
+                                            if (success) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"",
+                                            Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                                 if (!success) {
                                     sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply()
                                     findPreference<SwitchPreference>(key)?.isChecked = false
@@ -146,7 +153,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                             }
                 }
             }
-            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> keyPreference?.summary = sharedPreferences.getString(key, "")
+            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> findPreference<Preference>(key)?.summary = sharedPreferences.getString(key, "")
         }
         updateAvailability()
     }
