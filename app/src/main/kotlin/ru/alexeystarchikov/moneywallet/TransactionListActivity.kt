@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 
 class TransactionListActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment {
-        val reviewType = if (intent?.extras != null) ReviewType.values()[intent.extras!!.getInt(EXTRA_REVIEW_TYPE)] else ReviewType.MonthExpense
+        val reviewType = ReviewType.values()[intent?.extras?.getInt(EXTRA_REVIEW_TYPE) ?: ReviewType.MonthExpense.ordinal]
         return TransactionListFragment.newInstance(reviewType)
     }
 

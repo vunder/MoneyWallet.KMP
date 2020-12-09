@@ -33,7 +33,7 @@ class LoanCalculatorChartFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         _binding = FragmentLoanCalculatorChartBinding.inflate(inflater, container, false)
         binding.chart.legend.isEnabled = false
         binding.chart.description.isEnabled = false

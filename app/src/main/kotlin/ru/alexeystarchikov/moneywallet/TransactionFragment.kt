@@ -104,7 +104,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         lifecycle.addObserver(scanObserver)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         setHasOptionsMenu(true)
         _binding = FragmentTransactionBinding.inflate(inflater, container, false)
         binding.viewpager.adapter = object : FragmentStateAdapter(requireActivity()) {

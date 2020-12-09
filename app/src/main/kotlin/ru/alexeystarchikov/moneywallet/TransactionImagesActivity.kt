@@ -16,7 +16,7 @@ class TransactionImagesActivity : SingleFragmentActivity() {
     }
 
     companion object {
-        fun newIntent(packageContext: Context?): Intent {
+        fun newIntent(packageContext: Context): Intent {
             return Intent(packageContext, TransactionImagesActivity::class.java)
         }
     }

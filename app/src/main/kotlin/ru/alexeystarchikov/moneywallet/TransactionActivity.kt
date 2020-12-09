@@ -88,7 +88,7 @@ class TransactionActivity : SingleFragmentActivity() {
             return intent
         }
 
-        fun newScheduleExecuteIntent(packageContext: Context?, scheduledTransactionId: Int): Intent? {
+        fun newScheduleExecuteIntent(packageContext: Context?, scheduledTransactionId: Int): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
             intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
             intent.putExtra(EXTRA_EDIT_AND_EXECUTE, true)

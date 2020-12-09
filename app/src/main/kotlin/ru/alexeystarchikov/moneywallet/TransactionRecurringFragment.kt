@@ -21,7 +21,7 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
     private var _binding: FragmentTransactionRecurringBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentTransactionRecurringBinding.inflate(inflater, container, false)
 
         binding.template.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

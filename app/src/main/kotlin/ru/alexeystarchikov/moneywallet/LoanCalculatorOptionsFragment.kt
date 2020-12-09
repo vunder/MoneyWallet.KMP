@@ -27,7 +27,7 @@ class LoanCalculatorOptionsFragment : Fragment() {
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(LoanCalculatorViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
         RxTextView.textChanges(binding.loanAmount)
                 .doOnNext { text: String ->
