@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadSessi
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadProgress
 import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -35,6 +36,7 @@ import java.util.*
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.random.Random
 
 class BackupWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
     private val dataStore: DataStore<Preferences> by lazy {
@@ -46,6 +48,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
 
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
+    private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
         notifyStatus(progress = true, success = true)
@@ -105,6 +108,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
         //Uploading file
         updateNotification(R.string.notifications_backup_sending_file)
         val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
+
         val filename = "${sdf.format(Calendar.getInstance(Locale.getDefault()).time)}-auto.sqlite"
         //Creating upload session
         val sessionRequest = Request.Builder()
@@ -197,9 +201,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                     continue
                 }
             }
-            position += SESSION_PART_SIZE
-            progressNotification(position, bytes.size)
-            if (!partResponse.isSuccessful) {
+            if (!partResponse.isSuccessful && partResponse.code() != 416) {
                 ++sendErrorCount
                 if (partResponse.code() == 507) {
                     errorNotification(R.string.notifications_backup_error_no_free_space)
@@ -219,7 +221,28 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 notifyStatus(progress = false, success = false)
                 return Result.retry()
             } else {
-                sendErrorCount = 0
+                var info: UploadProgress
+                if (partResponse.code() == 416) {
+                    val infoRequest = Request.Builder()
+                            .url(uploadSession.uploadUrl)
+                            .addHeader("Authorization", "bearer " + token.accessToken)
+                            .addHeader("Content-Length", part.size.toString())
+                            .addHeader("Content-Range", rangeHeader)
+                            .get()
+                            .build()
+                    val infoResponse: Response = client.newCall(infoRequest).execute()
+                    info = gson.fromJson(infoResponse.body()!!.charStream(), UploadProgress::class.java)
+                } else {
+                    sendErrorCount = 0
+                    info = gson.fromJson(partResponse.body()!!.charStream(), UploadProgress::class.java)
+                }
+                if (info.nextExpectedRanges.isEmpty()) {
+                    position += SESSION_PART_SIZE
+                } else {
+                    val chunks = info.nextExpectedRanges[0].split("-".toRegex()).map { it.toIntOrNull() ?: -1 }
+                    position = chunks[0]
+                }
+                progressNotification(position, bytes.size)
             }
         }
 
@@ -235,7 +258,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
 //                builder
 //                        .setContentText("Error while uploading file")
 //                        .setProgress(0, 0, false);
-//                notificationManager.notify(1, builder.build());
+//                notificationManager.notify(notificationId, builder.build());
 //        notifyStatus(false, false);
 //                return Result.retry();
 //            }
@@ -244,7 +267,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
 //            builder
 //                    .setContentText("Error sending uploading request")
 //                    .setProgress(0, 0, false);
-//            notificationManager.notify(1, builder.build());
+//            notificationManager.notify(notificationId, builder.build());
 //        notifyStatus(false, false);
 //            return Result.retry();
 //        }
@@ -289,7 +312,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .setContentText(getString(messageId))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-        notificationManager!!.notify(1, builder!!.build())
+        notificationManager!!.notify(notificationId, builder!!.build())
     }
 
     private fun progressNotification(progress: Int, max: Int) {
@@ -297,7 +320,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .setProgress(max, progress, false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-        notificationManager!!.notify(1, builder!!.build())
+        notificationManager!!.notify(notificationId, builder!!.build())
     }
 
     private fun finishNotification(filename: String, size: Int) {
@@ -308,7 +331,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
-        notificationManager!!.notify(1, builder!!.build())
+        notificationManager!!.notify(notificationId, builder!!.build())
     }
 
     private fun errorNotification(messageId: Int) {
@@ -318,7 +341,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
-        notificationManager!!.notify(1, builder!!.build())
+        notificationManager!!.notify(notificationId, builder!!.build())
     }
 
     private fun removeSession(client: OkHttpClient, url: String, accessToken: String) {
