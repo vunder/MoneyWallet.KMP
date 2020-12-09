@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.random.Random
 
 class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
     private val dataStore: DataStore<Preferences> by lazy {
@@ -35,6 +36,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                 migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
         )
     }
+    private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
         notifyStatus(true)
@@ -144,7 +146,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                     .setContentText(messages.joinToString(", "))
                     .setSubText(info.joinToString(", "))
                     .setContentIntent(resultPendingIntent)
-            NotificationManagerCompat.from(applicationContext).notify(0, builder.build())
+            NotificationManagerCompat.from(applicationContext).notify(notificationId, builder.build())
         }
     }
 

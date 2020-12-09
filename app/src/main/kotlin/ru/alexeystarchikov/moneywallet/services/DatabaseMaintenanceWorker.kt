@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.random.Random
 
 class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
     private val dataStore: DataStore<Preferences> by lazy {
@@ -31,6 +32,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
                 migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
         )
     }
+    private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
         notifyStatus(true)
@@ -218,7 +220,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 .setContentText(getString(R.string.notifications_database_check_no_error))
                 .setAutoCancel(true)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        notificationManager.notify(0, builder.build())
+        notificationManager.notify(notificationId, builder.build())
     }
 
     companion object {
