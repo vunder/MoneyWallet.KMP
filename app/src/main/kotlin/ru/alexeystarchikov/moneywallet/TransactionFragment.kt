@@ -221,7 +221,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.menu_transaction_images -> {
-                activity?.startActivity(TransactionImagesActivity.newIntent(context))
+                activity?.startActivity(TransactionImagesActivity.newIntent(requireContext()))
                 return true
             }
             R.id.menu_transaction_location -> if (activity != null) {
