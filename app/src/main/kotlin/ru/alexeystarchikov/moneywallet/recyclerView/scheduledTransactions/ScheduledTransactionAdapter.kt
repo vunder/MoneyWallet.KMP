@@ -80,25 +80,24 @@ class ScheduledTransactionAdapter(
                     mItems.add(item)
                 }
             }
-            var item: ScheduleItem
-            if (transaction.otherTransactionId == null) {
-                item = ScheduleItem()
-                item.transaction = transaction
+            val item = if (transaction.otherTransactionId == null) {
+                ScheduleTransactionItem(transaction)
             } else {
-                item = ScheduledTransferItem(transaction, scheduleDao[transaction.otherTransactionId!!]!!)
+                ScheduleTransferItem(transaction, scheduleDao[transaction.otherTransactionId!!]!!)
             }
             mItems.add(item)
         }
         if (createHeaders) {
-            var header: ScheduleItem? = null
+            var header: ScheduleHeader? = null
             for (item in mItems) {
-                if (item.isHeader) {
-                    header = item
-                } else if (header != null) {
-                    val (id) = mDatabase.currencyDao.getForAccount(item.transaction!!.accountId)
-                    val rate = mDatabase.currencyDao.getRate(id)
-                    val r: Double = rate?.rate ?: 1.0
-                    (header as ScheduleHeader).Amount = header.Amount.add(item.transaction!!.amount.multiply(BigDecimal.valueOf(r)))
+                when (item) {
+                    is ScheduleHeader -> header = item
+                    is ScheduleTransactionItem -> if (header != null) {
+                        val (id) = mDatabase.currencyDao.getForAccount(item.transaction.accountId)
+                        val rate = mDatabase.currencyDao.getRate(id)
+                        val r = rate?.rate ?: 1.0
+                        header.Amount = header.Amount.add(item.transaction.amount.multiply(BigDecimal.valueOf(r)))
+                    }
                 }
             }
         }
@@ -116,7 +115,7 @@ class ScheduledTransactionAdapter(
     override fun getItemViewType(position: Int): Int {
         val item = mItems[position]
         if (item.isHeader) return 0
-        return if (item.javaClass == ScheduledTransferItem::class.java) 2 else 1
+        return if (item.javaClass == ScheduleTransferItem::class.java) 2 else 1
     }
 
     private fun processCurrencyForAccount(accountId: Int) {
@@ -161,41 +160,41 @@ class ScheduledTransactionAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        if (mItems[position].isHeader) {
-            val item = mItems[position]
-            (holder as ScheduledTransactionGroupHolder).bind((item as ScheduleHeader), mMainCurrency!!)
-        } else {
-            var hasSplits = false
-            val transaction = mItems[position].transaction
-            processCurrencyForAccount(transaction!!.accountId)
-            processAccount(transaction.accountId)
-            var otherTransaction: ScheduledTransaction? = null
-            if (transaction.otherTransactionId != null) {
-                otherTransaction = (mItems[position] as ScheduledTransferItem).otherTransaction
-                processCurrencyForAccount(otherTransaction.accountId)
-                processAccount(otherTransaction.accountId)
-                if (otherTransaction.projectId != null) {
-                    processProject(otherTransaction.projectId!!)
-                }
-            } else {
-                if (transaction.receiverId != null) {
-                    processReceiver(transaction.receiverId!!)
-                }
-                if (transaction.categoryId != null) {
-                    processCategory(transaction.categoryId!!)
+        when (val item = mItems[position]) {
+            is ScheduleHeader -> (holder as ScheduledTransactionGroupHolder).bind(item, mMainCurrency!!)
+            is ScheduleTransactionItem -> {
+                var hasSplits = false
+                val transaction = item.transaction
+                processCurrencyForAccount(transaction.accountId)
+                processAccount(transaction.accountId)
+                var otherTransaction: ScheduledTransaction? = null
+                if (transaction.otherTransactionId != null) {
+                    otherTransaction = (mItems[position] as ScheduleTransferItem).otherTransaction
+                    processCurrencyForAccount(otherTransaction.accountId)
+                    processAccount(otherTransaction.accountId)
+                    if (otherTransaction.projectId != null) {
+                        processProject(otherTransaction.projectId!!)
+                    }
                 } else {
-                    hasSplits = mDatabase.scheduledTransactionDao.hasSplits(transaction.id)
+                    if (transaction.receiverId != null) {
+                        processReceiver(transaction.receiverId!!)
+                    }
+                    if (transaction.categoryId != null) {
+                        processCategory(transaction.categoryId!!)
+                    } else {
+                        hasSplits = mDatabase.scheduledTransactionDao.hasSplits(transaction.id)
+                    }
                 }
-            }
-            if (transaction.projectId != null) {
-                processProject(transaction.projectId!!)
-            }
-            if (transaction.otherTransactionId == null) {
-                (holder as ScheduledTransactionHolder).bind(transaction,
-                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits)
-            } else {
-                (holder as ScheduledTransferHolder).bind(transaction, otherTransaction!!,
-                        mCurrencies, mAccounts, mProjects)
+                if (transaction.projectId != null) {
+                    processProject(transaction.projectId!!)
+                }
+                if (transaction.otherTransactionId == null) {
+                    (holder as ScheduledTransactionHolder).bind(transaction,
+                            mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits)
+                } else {
+                    (holder as ScheduledTransferHolder).bind(transaction, otherTransaction!!,
+                            mCurrencies, mAccounts, mProjects)
+                }
             }
         }
     }

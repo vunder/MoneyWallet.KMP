@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycle
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduleTransactionItem
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -159,7 +160,7 @@ class ScheduledTransactionListFragment : Fragment() {
             return super.onContextItemSelected(item)
         }
         if (position >= mAdapter!!.itemCount) return super.onContextItemSelected(item)
-        val transaction = mAdapter!!.getItem(position).transaction ?: return false
+        val transaction = (mAdapter!!.getItem(position) as? ScheduleTransactionItem)?.transaction ?: return false
         val currency = mDatabase.currencyDao.getForAccount(transaction.accountId)
         currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         val sdf = SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context)), Locale.getDefault())
