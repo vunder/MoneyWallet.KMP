@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 
 class BudgetDetailsActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment {
-        val budgetId = if (intent != null && intent.extras != null) intent.extras!!.getInt(EXTRA_BUDGET_ID) else 0
+        val budgetId = intent?.extras?.getInt(EXTRA_BUDGET_ID) ?: 0
         return BudgetDetailsFragment.newInstance(budgetId)
     }
 

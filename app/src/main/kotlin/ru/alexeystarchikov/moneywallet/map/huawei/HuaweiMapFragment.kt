@@ -31,7 +31,7 @@ class HuaweiMapFragment : Fragment(),
             inflater: LayoutInflater,
             container: ViewGroup?,
             savedInstanceState: Bundle?
-    ): View? = inflater.inflate(R.layout.fragment_huawei_map, container, false).apply {
+    ): View = inflater.inflate(R.layout.fragment_huawei_map, container, false).apply {
         mapView = findViewById(R.id.mv_map)
     }
 

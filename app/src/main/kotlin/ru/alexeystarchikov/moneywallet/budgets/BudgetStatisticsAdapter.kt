@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 
 class BudgetStatisticsAdapter : RecyclerView.Adapter<BudgetStatisticsHolder>() {
-    private var statistics: List<PeriodInfo>? = null
+    private var statistics = ArrayList<PeriodInfo>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BudgetStatisticsHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -14,14 +14,15 @@ class BudgetStatisticsAdapter : RecyclerView.Adapter<BudgetStatisticsHolder>() {
     }
 
     override fun onBindViewHolder(holder: BudgetStatisticsHolder, position: Int) {
-        holder.bind(statistics!![position])
+        holder.bind(statistics[position])
     }
 
     override fun getItemCount(): Int =
-            statistics?.size ?: 0
+            statistics.size
 
-    fun setItems(value: List<PeriodInfo>?) {
-        statistics = value
+    fun setItems(value: List<PeriodInfo>) {
+        statistics.clear()
+        statistics.addAll(value)
         notifyDataSetChanged()
     }
 }

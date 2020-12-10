@@ -31,7 +31,7 @@ class DebitCardEditFragment : Fragment() {
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAccountEditDebitCardBinding.inflate(inflater, container, false)
         binding.accountOverdraft.setOnClickListener { overdraftClick() }
         return binding.root

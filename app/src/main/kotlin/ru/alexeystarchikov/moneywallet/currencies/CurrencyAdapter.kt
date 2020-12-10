@@ -27,14 +27,12 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
     private val mColorSpan: Int = ContextCompat.getColor(context, R.color.colorAccent)
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        var view = convertView
-        if (view == null) {
+        val view = convertView ?: run {
             val inflater = (context as Activity).layoutInflater
-            view = inflater.inflate(mResourceId, parent, false)
+            return@run inflater.inflate(mResourceId, parent, false)
         }
         val currency = getItem(position)
-        if (currency != null) {
-            val name = view!!.findViewById<TextView>(R.id.currency_name)
+            val name = view.findViewById<TextView>(R.id.currency_name)
             var span: Spannable = SpannableString(currency.name)
             highlightSpan(span, currency.name, mTemplate, mColorSpan)
             name.text = span
@@ -44,11 +42,10 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
             isoCode.text = span
             val suffix = view.findViewById<TextView>(R.id.currency_suffix)
             suffix.text = currency.suffix
-        }
-        return view!!
+        return view
     }
 
-    override fun getItem(position: Int): CurrencyInfo? {
+    override fun getItem(position: Int): CurrencyInfo {
         return mItems[position]
     }
 

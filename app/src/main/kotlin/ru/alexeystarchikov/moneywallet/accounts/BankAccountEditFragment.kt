@@ -32,7 +32,7 @@ class BankAccountEditFragment : Fragment() {
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAccountEditBankAccountBinding.inflate(inflater, container, false)
         binding.accountInterestRate.setOnClickListener { interestRateClick() }
         return binding.root

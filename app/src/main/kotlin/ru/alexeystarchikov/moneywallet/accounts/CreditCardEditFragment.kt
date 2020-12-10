@@ -29,7 +29,7 @@ class CreditCardEditFragment : Fragment() {
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(AccountEditViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAccountEditCreditCardBinding.inflate(inflater, container, false)
         binding.accountCreditLimit.setOnClickListener { creditLimitClick() }
         return binding.root

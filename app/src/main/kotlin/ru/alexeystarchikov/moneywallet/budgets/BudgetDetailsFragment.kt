@@ -43,7 +43,7 @@ class BudgetDetailsFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
