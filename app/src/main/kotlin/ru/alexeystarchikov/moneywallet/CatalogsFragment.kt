@@ -25,7 +25,7 @@ class CatalogsFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
+                              savedInstanceState: Bundle?): View {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         val binding = FragmentCatalogsBinding.inflate(inflater, container, false)

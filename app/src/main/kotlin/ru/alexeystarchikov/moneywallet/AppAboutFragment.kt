@@ -44,7 +44,7 @@ class AppAboutFragment : Fragment() {
         (requireActivity().application as App).appComponent.inject(this)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentApplicationAboutBinding.inflate(inflater, container, false)
         return binding.root
     }

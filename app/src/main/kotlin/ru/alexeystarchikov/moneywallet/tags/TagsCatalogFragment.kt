@@ -28,7 +28,7 @@ class TagsCatalogFragment : Fragment() {
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TagsViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
         adapter = GroupedTagsAdapter { tag -> TagDialogFragment.edit(parentFragmentManager, tag.id).subscribe() }
         binding.recyclerView.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
