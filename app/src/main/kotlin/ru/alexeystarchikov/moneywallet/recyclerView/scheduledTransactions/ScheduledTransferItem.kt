@@ -2,11 +2,8 @@ package ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions
 
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 
-internal class ScheduledTransferItem(transaction: ScheduledTransaction?, otherTransaction: ScheduledTransaction) : ScheduleItem() {
-    var OtherTransaction: ScheduledTransaction
-
+internal class ScheduledTransferItem(transaction: ScheduledTransaction?, val otherTransaction: ScheduledTransaction) : ScheduleItem() {
     init {
-        Transaction = transaction
-        OtherTransaction = otherTransaction
+        this.transaction = transaction
     }
 }

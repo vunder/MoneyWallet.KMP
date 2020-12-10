@@ -83,7 +83,7 @@ class ScheduledTransactionAdapter(
             var item: ScheduleItem
             if (transaction.otherTransactionId == null) {
                 item = ScheduleItem()
-                item.Transaction = transaction
+                item.transaction = transaction
             } else {
                 item = ScheduledTransferItem(transaction, scheduleDao[transaction.otherTransactionId!!]!!)
             }
@@ -92,13 +92,13 @@ class ScheduledTransactionAdapter(
         if (createHeaders) {
             var header: ScheduleItem? = null
             for (item in mItems) {
-                if (item.IsHeader) {
+                if (item.isHeader) {
                     header = item
                 } else if (header != null) {
-                    val (id) = mDatabase.currencyDao.getForAccount(item.Transaction!!.accountId)
+                    val (id) = mDatabase.currencyDao.getForAccount(item.transaction!!.accountId)
                     val rate = mDatabase.currencyDao.getRate(id)
                     val r: Double = rate?.rate ?: 1.0
-                    (header as ScheduleHeader).Amount = header.Amount.add(item.Transaction!!.amount.multiply(BigDecimal.valueOf(r)))
+                    (header as ScheduleHeader).Amount = header.Amount.add(item.transaction!!.amount.multiply(BigDecimal.valueOf(r)))
                 }
             }
         }
@@ -115,7 +115,7 @@ class ScheduledTransactionAdapter(
 
     override fun getItemViewType(position: Int): Int {
         val item = mItems[position]
-        if (item.IsHeader) return 0
+        if (item.isHeader) return 0
         return if (item.javaClass == ScheduledTransferItem::class.java) 2 else 1
     }
 
@@ -161,17 +161,17 @@ class ScheduledTransactionAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        if (mItems[position].IsHeader) {
+        if (mItems[position].isHeader) {
             val item = mItems[position]
             (holder as ScheduledTransactionGroupHolder).bind((item as ScheduleHeader), mMainCurrency!!)
         } else {
             var hasSplits = false
-            val transaction = mItems[position].Transaction
+            val transaction = mItems[position].transaction
             processCurrencyForAccount(transaction!!.accountId)
             processAccount(transaction.accountId)
             var otherTransaction: ScheduledTransaction? = null
             if (transaction.otherTransactionId != null) {
-                otherTransaction = (mItems[position] as ScheduledTransferItem).OtherTransaction
+                otherTransaction = (mItems[position] as ScheduledTransferItem).otherTransaction
                 processCurrencyForAccount(otherTransaction.accountId)
                 processAccount(otherTransaction.accountId)
                 if (otherTransaction.projectId != null) {

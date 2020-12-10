@@ -5,6 +5,6 @@ import java.math.BigDecimal
 
 class ScheduleHeader internal constructor(var GroupTitle: String, var Amount: BigDecimal) : ScheduleItem(), StickyHeader {
     init {
-        IsHeader = true
+        isHeader = true
     }
 }

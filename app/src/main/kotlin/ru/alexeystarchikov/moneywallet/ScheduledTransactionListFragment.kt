@@ -159,7 +159,7 @@ class ScheduledTransactionListFragment : Fragment() {
             return super.onContextItemSelected(item)
         }
         if (position >= mAdapter!!.itemCount) return super.onContextItemSelected(item)
-        val transaction = mAdapter!!.getItem(position).Transaction ?: return false
+        val transaction = mAdapter!!.getItem(position).transaction ?: return false
         val currency = mDatabase.currencyDao.getForAccount(transaction.accountId)
         currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         val sdf = SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context)), Locale.getDefault())
