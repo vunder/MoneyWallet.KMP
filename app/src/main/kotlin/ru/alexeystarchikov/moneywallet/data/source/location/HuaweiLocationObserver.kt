@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.data.source.location
 
 import android.app.Activity
 import android.os.Looper
+import com.google.android.gms.common.GoogleApiAvailability
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
@@ -29,7 +30,9 @@ class HuaweiLocationObserver(
                                         "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
                                         "statusCode" to it.statusCode.toString(),
                                         "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                        "InstallerPackageName" to (context.packageManager.getInstallerPackageName(context.packageName) ?: "")
+                                        "InstallerPackageName" to (context.packageManager.getInstallerPackageName(context.packageName) ?: ""),
+                                        "MANUFACTURER" to android.os.Build.MANUFACTURER,
+                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
                                 )
                                 CrashesHelper.logError(it, properties)
                             }

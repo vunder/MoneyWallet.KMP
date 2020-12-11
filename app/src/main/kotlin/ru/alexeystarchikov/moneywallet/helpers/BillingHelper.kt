@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
@@ -219,7 +220,9 @@ class BillingHelper(
                                 error("Error getting current purchases")
                                 val properties = hashMapOf(
                                         "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
+                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
+                                        "MANUFACTURER" to android.os.Build.MANUFACTURER,
+                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
                                 )
                                 CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases", properties)
                             }
@@ -236,7 +239,9 @@ class BillingHelper(
                                         "SourceStatusCode" to e.statusCode.toString(),
                                         "SourceStatusErrorString" to e.status.errorString,
                                         "SourceStatusStatusMessage" to e.status.statusMessage,
-                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
+                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
+                                        "MANUFACTURER" to android.os.Build.MANUFACTURER,
+                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
                                 )
                                 CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution", properties)
                             }
@@ -257,7 +262,9 @@ class BillingHelper(
                                             "StatusMessage" to e.status.statusMessage,
                                             "HasResolution" to e.status.hasResolution().toString(),
                                             "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                            "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
+                                            "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
+                                            "MANUFACTURER" to android.os.Build.MANUFACTURER,
+                                            "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
                                     )
                                     CrashesHelper.logError(e, properties)
                                 }
@@ -267,7 +274,9 @@ class BillingHelper(
                         error("Cannot access AppGallery (${e.message})")
                         val properties = hashMapOf(
                                 "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
+                                "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
+                                "MANUFACTURER" to android.os.Build.MANUFACTURER,
+                                "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
                         )
                         CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
                     }
@@ -292,7 +301,9 @@ class BillingHelper(
                                     "StatusErrMsg" to purchaseIntentResult.errMsg,
                                     "StatusErrorString" to purchaseIntentResult.status.errorString,
                                     "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
-                                    "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: "")
+                                    "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
+                                    "MANUFACTURER" to android.os.Build.MANUFACTURER,
+                                    "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
                             )
                             CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult", properties)
                         }
