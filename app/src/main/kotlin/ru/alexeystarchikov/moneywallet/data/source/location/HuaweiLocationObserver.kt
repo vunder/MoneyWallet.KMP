@@ -32,7 +32,11 @@ class HuaweiLocationObserver(
                                         "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
                                         "InstallerPackageName" to (context.packageManager.getInstallerPackageName(context.packageName) ?: ""),
                                         "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString()
+                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
+                                        "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
+                                        "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
+                                        "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
+                                        "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
                                 )
                                 CrashesHelper.logError(it, properties)
                             }
