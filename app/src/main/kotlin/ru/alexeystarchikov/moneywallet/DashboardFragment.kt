@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newSchedule
 import ru.alexeystarchikov.moneywallet.TransactionListActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
@@ -40,7 +40,7 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
+class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -122,7 +122,7 @@ class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
             calendar.timeInMillis = preferences.getLong("review_last_update_date", 0)
             calendar[1900, 0] = 0
         }
-        val reviewHelper = ReviewHelper()
+        val reviewHelper = DashboardHelper()
         if (calendar.time.before(reviewHelper.dayStart) ||
                 calendar.time.after(reviewHelper.dayEnd) ||
                 calendar.time.before(reviewHelper.weekStart) ||
@@ -402,8 +402,8 @@ class ReviewFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     companion object {
-        fun newInstance(): ReviewFragment {
-            val fragment = ReviewFragment()
+        fun newInstance(): DashboardFragment {
+            val fragment = DashboardFragment()
             val args = Bundle()
             fragment.arguments = args
             return fragment

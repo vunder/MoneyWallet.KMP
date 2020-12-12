@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import java.util.*
 
-class ReviewHelper(locale: Locale, date: Date) {
+class DashboardHelper(locale: Locale, date: Date) {
     var dayStart: Date? = null
         private set
     var dayEnd: Date? = null

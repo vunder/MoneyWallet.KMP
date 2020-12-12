@@ -6,7 +6,7 @@ import androidx.recyclerview.selection.Selection
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.*
@@ -228,7 +228,7 @@ abstract class TransactionDao {
         if (reviewType !== ReviewType.Total) {
             if (conditionsBuilder.isNotEmpty()) conditionsBuilder.append(" AND ")
             conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<date(?)))")
-            val reviewHelper = ReviewHelper()
+            val reviewHelper = DashboardHelper()
             val dateStart: Date
             val dateEnd: Date
             when {

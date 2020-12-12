@@ -6,7 +6,7 @@ import org.junit.Test
 import java.text.SimpleDateFormat
 import java.util.*
 
-class ReviewHelperUnitTest {
+class DashboardHelperUnitTest {
     private lateinit var mLocale: Locale
 
     @Before
@@ -18,7 +18,7 @@ class ReviewHelperUnitTest {
     fun rangeWeeklyBudget() {
         val calendar = Calendar.getInstance(mLocale)
         calendar[2018, 2] = 11
-        val helper = ReviewHelper(mLocale, calendar.time)
+        val helper = DashboardHelper(mLocale, calendar.time)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
         Assert.assertEquals("Wrong week start", "05/03/2018", sdf.format(helper.weekStart!!))
         Assert.assertEquals("Wrong week end", "12/03/2018", sdf.format(helper.weekEnd!!))
@@ -29,7 +29,7 @@ class ReviewHelperUnitTest {
         mLocale = Locale("en", "us")
         val calendar = Calendar.getInstance(mLocale)
         calendar[2019, 1] = 21
-        val helper = ReviewHelper(mLocale, calendar.time)
+        val helper = DashboardHelper(mLocale, calendar.time)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
         Assert.assertEquals("Wrong week start", "17/02/2019", sdf.format(helper.weekStart!!))
         Assert.assertEquals("Wrong week end", "24/02/2019", sdf.format(helper.weekEnd!!))
