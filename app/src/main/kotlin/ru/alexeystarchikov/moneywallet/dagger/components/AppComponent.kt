@@ -31,7 +31,7 @@ import javax.inject.Singleton
 @Singleton
 interface AppComponent {
     fun inject(fragment: TransactionFragment?)
-    fun inject(fragment: ReviewFragment?)
+    fun inject(fragment: DashboardFragment?)
     fun inject(fragment: AccountDetailsFragment?)
     fun inject(fragment: AccountEditFragment?)
     fun inject(fragment: BudgetFragment?)

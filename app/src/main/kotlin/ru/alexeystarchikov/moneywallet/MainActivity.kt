@@ -328,12 +328,12 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         viewPager.adapter = object : FragmentStateAdapter(this) {
             override fun createFragment(position: Int): Fragment {
                 when (position) {
-                    0 -> return ReviewFragment.newInstance()
+                    0 -> return DashboardFragment.newInstance()
                     1 -> return AccountListFragment.newInstance()
                     2 -> return ScheduledTransactionListFragment.newInstance()
                     3 -> return BudgetListFragment.newInstance()
                 }
-                return ReviewFragment.newInstance()
+                return DashboardFragment.newInstance()
             }
 
             override fun getItemCount(): Int {

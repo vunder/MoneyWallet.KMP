@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
-import ru.alexeystarchikov.moneywallet.helpers.ReviewHelper
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
@@ -76,7 +76,7 @@ class TransactionsWatcherService(private val mApp: App) {
         }
         val positiveAmount = amount!! > BigDecimal.ZERO
         val preferences = PreferenceManager.getDefaultSharedPreferences(mApp)
-        val reviewHelper = ReviewHelper()
+        val reviewHelper = DashboardHelper()
         val editor = preferences.edit()
         if (!isTransfer) {
             var dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
