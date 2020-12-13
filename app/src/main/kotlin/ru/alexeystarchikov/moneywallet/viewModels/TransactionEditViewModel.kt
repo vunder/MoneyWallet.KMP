@@ -1171,10 +1171,12 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                         if (otherLocation != null) {
                             location!!.id = otherLocation.id
                             location.transactionId = otherLocation.transactionId
+                            location.syncId = otherLocation.syncId
                             mDatabase.transactionDao.update(location)
                         } else {
                             location!!.id = 0
                             location.transactionId = transaction.otherTransactionId!!
+                            location.syncId = UUID.randomUUID()
                             mDatabase.transactionDao.add(location)
                         }
                     }
@@ -1186,6 +1188,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                         val otherLocation = mDatabase.transactionDao.getLocation(transactionId)
                         otherLocation!!.id = 0
                         otherLocation.transactionId = transaction.otherTransactionId!!
+                        otherLocation.syncId = UUID.randomUUID()
                         mDatabase.transactionDao.add(otherLocation)
                     }
                 }
@@ -1211,6 +1214,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                 mDatabase.transactionDao.add(mTransactionLocation!!)
                 if (transaction!!.otherTransactionId != null) {
                     mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
+                    mTransactionLocation!!.syncId = UUID.randomUUID()
                     mDatabase.transactionDao.add(mTransactionLocation!!)
                 }
             } else if (mTransactionId > 0 && mDatabase.transactionDao.getLocation(mTransactionId) != null) {
