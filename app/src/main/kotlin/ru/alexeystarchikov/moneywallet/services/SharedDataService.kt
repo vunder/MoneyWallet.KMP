@@ -41,7 +41,6 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 
 class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListener {
     @Inject
@@ -475,6 +474,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         if (model.Position != null) {
             val location = LocationModel.toTransactionLocation(model.Position!!)
             location.transactionId = transaction.id
+            location.syncId = UUID.randomUUID()
             mDatabase.transactionDao.add(location)
         }
         val accountToUpdate: MutableList<Int> = ArrayList()
@@ -489,6 +489,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 if (model.OtherTransaction!!.Position != null) {
                     val location = LocationModel.toTransactionLocation(model.OtherTransaction!!.Position!!)
                     location.transactionId = otherTransaction.id
+                    location.syncId = UUID.randomUUID()
                     mDatabase.transactionDao.add(location)
                 }
                 accountToUpdate.add(otherTransaction.accountId)
@@ -608,9 +609,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         } else {
             oldTransaction.categoryId = null
         }
+        val otherTransaction = if (newModel.OtherTransaction != null)
+            TransactionModel.toTransaction(newModel.OtherTransaction!!, mDatabase)
+        else
+            null
         if (newModel.OtherTransaction != null) {
             //process transfer
-            val otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction!!, mDatabase)
+            //val otherTransaction = TransactionModel.toTransaction(newModel.OtherTransaction!!, mDatabase)
             if (otherTransaction != null) {
                 accountToUpdate.add(otherTransaction.accountId)
                 if (oldModel.OtherTransaction == null) {
@@ -752,15 +757,38 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             newLocation = LocationModel.toTransactionLocation(newModel.Position!!)
         }
         if (oldLocation != null) {
+            //There was location
             if (newLocation == null) {
+                //Removing location
                 mDatabase.transactionDao.remove(oldLocation)
             } else {
+                //Updating location
                 oldLocation.assignData(newLocation)
                 mDatabase.transactionDao.update(oldLocation)
+                if (otherTransaction != null) {
+                    val oldOtherLocation = mDatabase.transactionDao.getLocation(otherTransaction.id)
+                            ?: TransactionLocation()
+                    oldOtherLocation.assignData(newLocation)
+                    oldOtherLocation.transactionId = otherTransaction.id
+                    if (oldOtherLocation.syncId == SyncModel.EMPTY)
+                        oldOtherLocation.syncId = UUID.randomUUID()
+                    if (oldOtherLocation.id == 0)
+                        mDatabase.transactionDao.add(oldOtherLocation)
+                    else
+                        mDatabase.transactionDao.update(oldOtherLocation)
+                }
             }
         } else if (newLocation != null) {
             newLocation.transactionId = oldTransaction.id
             mDatabase.transactionDao.add(newLocation)
+            if (otherTransaction != null) {
+                val oldOtherLocation = TransactionLocation().apply {
+                    this.assignData(newLocation)
+                    transactionId = otherTransaction.id
+                    syncId = UUID.randomUUID()
+                }
+                mDatabase.transactionDao.add(oldOtherLocation)
+            }
         }
 
         //Tags
