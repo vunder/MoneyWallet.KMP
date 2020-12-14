@@ -9,6 +9,7 @@ import android.view.View.OnCreateContextMenuListener
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -26,56 +27,74 @@ class ScheduledTransferHolder(
         dateFormat: String,
         private val clickListener: ((Long) -> Unit)?
 ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transfer, parent, false)), OnCreateContextMenuListener {
-    private var mTransaction: ScheduledTransaction? = null
-    private val mYearTextView: TextView
-    private val mDateTextView: TextView
-    private val mIconTextView: ImageView
-    private val mAmountTextView: TextView
-    private val mAccountTextView: TextView
-    private val mDestTextView: TextView
-    private val mSourceTextView: TextView
-    private val mProjectTextView: TextView
-    private val mMemoTextView: TextView
-    private val dateFormat: SimpleDateFormat
+    private val mYearTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_date_year)
+    private val mDateTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_date)
+    private val mIconTextView: ImageView = itemView.findViewById(R.id.scheduled_transfer_icon)
+    private val mAmountTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_amount)
+    private val mAccountTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_account)
+    private val mDestTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_dest)
+    private val mSourceTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_source)
+    private val mProjectTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_project)
+    private val mMemoTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_memo)
+    private val highlight: View = itemView.findViewById(R.id.highlight)
+    private val dateFormat: SimpleDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
+    private var transactionId: Long = -1
 
-    fun bind(transaction: ScheduledTransaction?,
+    fun bind(transaction: ScheduledTransaction,
              otherTransaction: ScheduledTransaction,
              currencies: Dictionary<Int?, Currency>,
              accounts: Dictionary<Int?, String?>,
              projects: Dictionary<Int?, String?>) {
-        mTransaction = transaction
-        val once = mTransaction!!.type === ScheduleType.Once
-        mIconTextView.setImageResource(if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
-        )
-        val year = mTransaction!!.nextPayDate.getDateYear()
+        transactionId = transaction.id.toLong()
+
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.time = transaction.nextPayDate
+        calendar.resetTime()
+        val highLightCalendar = Calendar.getInstance(Locale.getDefault())
+        highLightCalendar.resetTime()
+        if (calendar < highLightCalendar)
+            highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.amountNegative))
+        else if (calendar == highLightCalendar) {
+            highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.today))
+        } else {
+            highLightCalendar.add(Calendar.DATE, 2)
+            if (calendar <= highLightCalendar)
+                highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.amountPositive))
+            else
+                highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.transparent))
+        }
+
+        val once = transaction.type === ScheduleType.Once
+        mIconTextView.setImageResource(if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp)
+        val year = transaction.nextPayDate.getDateYear()
         if (year != DateTimeHelper.year) {
             mYearTextView.text = year.toString()
             mYearTextView.visibility = View.VISIBLE
         } else {
             mYearTextView.visibility = View.GONE
         }
-        mDateTextView.text = dateFormat.format(mTransaction!!.nextPayDate)
-        mAmountTextView.text = currencies[mTransaction!!.accountId]
-                .amountToText(mTransaction!!.amount)
-        mAccountTextView.text = accounts[mTransaction!!.accountId]
+        mDateTextView.text = dateFormat.format(transaction.nextPayDate)
+        mAmountTextView.text = currencies[transaction.accountId]
+                .amountToText(transaction.amount)
+        mAccountTextView.text = accounts[transaction.accountId]
         mDestTextView.text = String.format(
                 itemView.context.getString(R.string.schedule_transfer_dest),
-                accounts[if (mTransaction!!.amount < BigDecimal.ZERO) otherTransaction.accountId else mTransaction!!.accountId]
+                accounts[if (transaction.amount < BigDecimal.ZERO) otherTransaction.accountId else transaction.accountId]
         )
         mSourceTextView.text = String.format(
                 itemView.context.getString(R.string.schedule_transfer_source),
-                accounts[if (mTransaction!!.amount < BigDecimal.ZERO) mTransaction!!.accountId else otherTransaction.accountId]
+                accounts[if (transaction.amount < BigDecimal.ZERO) transaction.accountId else otherTransaction.accountId]
         )
-        if (mTransaction!!.projectId != null) {
-            mProjectTextView.text = projects[mTransaction!!.projectId]
+        if (transaction.projectId != null) {
+            mProjectTextView.text = projects[transaction.projectId]
             mProjectTextView.visibility = View.VISIBLE
         } else {
             mProjectTextView.visibility = View.GONE
         }
-        var memo = mTransaction!!.memo?.trim { it <= ' ' }?.removeLineBreaks()
+        var memo = transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
-                    mTransaction!!.nextPayDate)
+                    transaction.nextPayDate)
             mMemoTextView.text = memo
             mMemoTextView.visibility = View.VISIBLE
         } else {
@@ -96,20 +115,10 @@ class ScheduledTransferHolder(
             lp.marginEnd = px
         }
         if (clickListener != null) {
-            itemView.setOnClickListener { clickListener.invoke(mTransaction!!.id.toLong()) }
+            itemView.setOnClickListener { clickListener.invoke(transactionId) }
         }
         if (addMargins) {
             itemView.setOnCreateContextMenuListener(this)
         }
-        mIconTextView = itemView.findViewById(R.id.scheduled_transfer_icon)
-        mYearTextView = itemView.findViewById(R.id.scheduled_transfer_date_year)
-        mDateTextView = itemView.findViewById(R.id.scheduled_transfer_date)
-        mAmountTextView = itemView.findViewById(R.id.scheduled_transfer_amount)
-        mAccountTextView = itemView.findViewById(R.id.scheduled_transfer_account)
-        mDestTextView = itemView.findViewById(R.id.scheduled_transfer_dest)
-        mSourceTextView = itemView.findViewById(R.id.scheduled_transfer_source)
-        mProjectTextView = itemView.findViewById(R.id.scheduled_transfer_project)
-        mMemoTextView = itemView.findViewById(R.id.scheduled_transfer_memo)
-        this.dateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     }
 }
