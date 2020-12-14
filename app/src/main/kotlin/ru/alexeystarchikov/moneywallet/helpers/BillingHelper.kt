@@ -12,6 +12,7 @@ import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.snackbar.Snackbar
+import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
@@ -227,6 +228,7 @@ class BillingHelper(
                                         "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
                                         "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
                                         "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
+                                        "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
                                 )
                                 CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases", properties)
                             }
@@ -250,6 +252,7 @@ class BillingHelper(
                                         "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
                                         "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
                                         "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
+                                        "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
                                 )
                                 CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution", properties)
                             }
@@ -277,6 +280,7 @@ class BillingHelper(
                                             "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
                                             "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
                                             "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
+                                            "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
                                     )
                                     CrashesHelper.logError(e, properties)
                                 }
@@ -293,6 +297,7 @@ class BillingHelper(
                                 "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
                                 "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
                                 "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
+                                "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
                         )
                         CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
                     }
@@ -324,6 +329,7 @@ class BillingHelper(
                                     "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
                                     "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
                                     "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
+                                    "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
                             )
                             CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult", properties)
                         }

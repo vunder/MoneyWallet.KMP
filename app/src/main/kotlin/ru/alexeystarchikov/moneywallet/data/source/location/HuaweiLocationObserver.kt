@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.data.source.location
 import android.app.Activity
 import android.os.Looper
 import com.google.android.gms.common.GoogleApiAvailability
+import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
@@ -37,6 +38,7 @@ class HuaweiLocationObserver(
                                         "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
                                         "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
                                         "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
+                                        "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
                                 )
                                 CrashesHelper.logError(it, properties)
                             }
