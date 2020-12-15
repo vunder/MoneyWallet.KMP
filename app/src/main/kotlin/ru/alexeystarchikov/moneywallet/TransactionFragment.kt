@@ -59,9 +59,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
     private lateinit var scanObserver: ScannerHelper.ScanQRCodeLifecycleObserver
-    private val locationPermissionObserver = registerForActivityResult(ActivityResultContracts.RequestPermission())
+    private val locationPermissionObserver = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
     { allow ->
-        if (allow) {
+        if (allow.values.all { it }) {
             val value = viewModel!!.canTrackLocation().value
             if (value == true) {
                 lookupForLocation()
@@ -165,16 +165,16 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     private fun lookupForLocation() {
         if (activity != null) {
-            if (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED) {
-                if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION)) {
+            if (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_DENIED) {
+                if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) || ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.ACCESS_COARSE_LOCATION)) {
                     AlertDialog.Builder(requireActivity())
                             .setTitle(R.string.dialog_permissions_location_request_title)
                             .setMessage(R.string.dialog_permissions_location_request_message)
-                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> locationPermissionObserver.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
+                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> locationPermissionObserver.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
                             .setNegativeButton(R.string.dialog_permissions_deny, null)
                             .show()
                 } else {
-                    locationPermissionObserver.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    locationPermissionObserver.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
                 return
             }
