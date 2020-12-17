@@ -64,7 +64,7 @@ class OneDriveClientWrapper(app: App) {
                             override fun failure(ex: ClientException) {
                                 debugLog("init -> Single.create -> new client -> failure")
                                 if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled) &&
-                                        (ex.cause == null || ex.cause!!.message == null || !ex.cause!!.message!!.contains("The user cancelled the login operation") && !ex.cause!!.message!!.contains("The user has denied access to the scope requested by the client application"))) {
+                                        (ex.cause?.message == null || !ex.cause!!.message!!.contains("The user cancelled the login operation") && !ex.cause!!.message!!.contains("The user has denied access to the scope requested by the client application"))) {
                                     logClientException(ex, "init new")
                                 }
                                 mClient = null

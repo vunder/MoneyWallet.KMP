@@ -217,8 +217,8 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun backupToOneDrive() {
-        if (mBackupDisposable != null && !mBackupDisposable!!.isDisposed) {
-            mBackupDisposable!!.dispose()
+        if (mBackupDisposable?.isDisposed == false) {
+            mBackupDisposable?.dispose()
             mBackupDisposable = null
         }
         val data = prepareDatabaseBackup()
@@ -246,7 +246,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                         }
                 ) {
                     toast.cancel()
-                    mBackupDisposable!!.dispose()
+                    mBackupDisposable?.dispose()
                     mBackupDisposable = null
                     Toast.makeText(activity,
                             R.string.prefs_backup_backup_success,
