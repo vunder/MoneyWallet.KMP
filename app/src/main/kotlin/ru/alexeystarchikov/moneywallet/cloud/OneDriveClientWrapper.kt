@@ -584,6 +584,10 @@ class OneDriveClientWrapper(app: App) {
         debugLog("getTransactions ($subscriber)")
         return Observable.create { o: ObservableEmitter<Item> ->
             debugLog("getTransactions ($subscriber) -> Observable.create")
+            if (!isNetworkEnabled) {
+                o.onComplete()
+                return@create
+            }
             val path = String.format("MoneyWallet/Synchronization/%s", subscriber)
             val itemsCallback: ICallback<IItemCollectionPage> = object : ICallback<IItemCollectionPage> {
                 override fun success(collection: IItemCollectionPage) {
