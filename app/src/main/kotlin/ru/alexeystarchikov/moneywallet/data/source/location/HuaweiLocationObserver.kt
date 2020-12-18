@@ -2,13 +2,11 @@ package ru.alexeystarchikov.moneywallet.data.source.location
 
 import android.app.Activity
 import android.os.Looper
-import com.google.android.gms.common.GoogleApiAvailability
-import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
-import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 
 class HuaweiLocationObserver(
         private val activity: Activity,
@@ -30,16 +28,7 @@ class HuaweiLocationObserver(
                                 val properties = hashMapOf(
                                         "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
                                         "statusCode" to it.statusCode.toString(),
-                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                        "InstallerPackageName" to (context.packageManager.getInstallerPackageName(context.packageName) ?: ""),
-                                        "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
-                                        "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
-                                        "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
-                                        "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
-                                        "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
-                                        "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
-                                )
+                                ).apply { fillOSProperties(activity) }
                                 CrashesHelper.logError(it, properties)
                             }
                         }

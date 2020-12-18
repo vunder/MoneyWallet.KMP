@@ -13,12 +13,12 @@ sealed class MobileServiceEnvironment(
 
     data class GoogleMobileServices(
             override val isUpdateRequired: Boolean,
-            val installedFromGooglePlay: Boolean?
+            val installedFromGooglePlay: Boolean
     ) : MobileServiceEnvironment(MobileServiceType.Google)
 
     data class HuaweiMobileServices(
             override val isUpdateRequired: Boolean,
             val emuiApiLevel: Int?,
-            val installedFromAppGallery: Boolean?
+            val installedFromAppGallery: Boolean
     ) : MobileServiceEnvironment(MobileServiceType.Huawei)
 }

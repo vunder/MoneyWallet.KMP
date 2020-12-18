@@ -54,7 +54,7 @@ class HuaweiServicesAvailabilityDataSource(
             // Installed from AppGallegy
             "com.huawei.appmarket" -> true
             // Pre-installed on Huawei device
-            "com.android.vending" -> android.os.Build.MANUFACTURER == "HUAWEI"
+            //"com.android.vending" -> android.os.Build.MANUFACTURER == "HUAWEI"
             else -> false
         }
     }

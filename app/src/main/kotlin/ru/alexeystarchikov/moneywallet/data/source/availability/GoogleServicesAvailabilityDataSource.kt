@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.data.source.availability
 
 import android.app.Application
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import com.google.android.gms.common.ConnectionResult.*
 import com.google.android.gms.common.GoogleApiAvailability
 import io.reactivex.rxjava3.core.Maybe
@@ -37,9 +35,9 @@ class GoogleServicesAvailabilityDataSource(
 //            context.packageManager.getInstallerPackageName(context.packageName)
         return when (context.packageManager.getInstallerPackageName(context.packageName)) {
             // Installed from Play Store
-            "com.google.android.feedback" -> true
+            "com.google.android.feedback", "com.android.vending" -> true
             // Pre-installed on non-Huawei device
-            "com.android.vending" -> android.os.Build.MANUFACTURER != "HUAWEI"
+            //"com.android.vending" -> android.os.Build.MANUFACTURER != "HUAWEI"
             else -> false
         }
     }

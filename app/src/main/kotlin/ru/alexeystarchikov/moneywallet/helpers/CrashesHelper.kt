@@ -1,10 +1,15 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import android.content.Context
+import android.os.Build
 import android.util.Log
+import com.google.android.gms.common.GoogleApiAvailability
+import com.huawei.hms.api.HuaweiApiAvailability
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
 import retrofit2.HttpException
+import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 
 object CrashesHelper {
     @JvmStatic
@@ -14,7 +19,7 @@ object CrashesHelper {
 
     @JvmStatic
     fun logError(response: Response, source: String, vararg attachments: ErrorAttachmentLog?) {
-        val properties = hashMapOf("Source" to source)
+        val properties = hashMapOf("Source" to source).apply { fillDeviceProperties() }
         val content = logResponse(response, properties)
 
         val throwable: Throwable = Exception("Request error")
@@ -47,6 +52,7 @@ object CrashesHelper {
 
     @JvmStatic
     fun logError(throwable: Throwable, properties: MutableMap<String, String>, vararg attachments: ErrorAttachmentLog?) {
+        properties.fillDeviceProperties()
         properties["localizedMessage"] = throwable.localizedMessage ?: ""
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
@@ -83,5 +89,26 @@ object CrashesHelper {
             ErrorAttachmentLog.attachmentWithText(body, "response.txt")
         else
             null
+    }
+
+    private fun MutableMap<String, String>.fillDeviceProperties() {
+        this["Device"] = "${Build.MANUFACTURER} ${Build.MODEL}"
+        this["OSVersion"] = "Android ${Build.VERSION.CODENAME} ${Build.VERSION.RELEASE} ${Build.VERSION.SDK_INT}"
+        this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+        this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
+        this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
+        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
+    }
+
+    fun MutableMap<String, String>.fillOSProperties(context: Context) {
+        this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+        this["InstallerPackageName"] = (context.packageManager.getInstallerPackageName(context.packageName)
+                ?: "")
+        this["isGooglePlayServicesAvailable"] = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context).toString()
+        this["getClientVersion"] = GoogleApiAvailability.getInstance().getClientVersion(context).toString()
+        this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
+        this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
+        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
+        this["isHuaweiMobileServicesAvailable"] = HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
     }
 }

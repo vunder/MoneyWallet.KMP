@@ -10,17 +10,15 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
-import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.snackbar.Snackbar
-import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import java.util.*
 
 class BillingHelper(
@@ -219,17 +217,7 @@ class BillingHelper(
                             }
                             .addOnFailureListener {
                                 error("Error getting current purchases")
-                                val properties = hashMapOf(
-                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
-                                        "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
-                                        "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
-                                        "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
-                                        "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
-                                        "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
-                                        "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
-                                )
+                                val properties = hashMapOf<String, String>().apply { fillOSProperties(activity) }
                                 CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases", properties)
                             }
                 }
@@ -241,19 +229,10 @@ class BillingHelper(
                             } catch (ex: SendIntentException) {
                                 error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                                 val properties = hashMapOf(
-                                        "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
                                         "SourceStatusCode" to e.statusCode.toString(),
                                         "SourceStatusErrorString" to e.status.errorString,
                                         "SourceStatusStatusMessage" to e.status.statusMessage,
-                                        "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
-                                        "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                        "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
-                                        "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
-                                        "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
-                                        "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
-                                        "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
-                                        "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
-                                )
+                                ).apply { fillOSProperties(activity) }
                                 CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution", properties)
                             }
                         } else {
@@ -272,33 +251,14 @@ class BillingHelper(
                                             "ErrorString" to e.status.errorString,
                                             "StatusMessage" to e.status.statusMessage,
                                             "HasResolution" to e.status.hasResolution().toString(),
-                                            "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                            "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
-                                            "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                            "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
-                                            "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
-                                            "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
-                                            "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
-                                            "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
-                                            "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
-                                    )
+                                    ).apply { fillOSProperties(activity) }
                                     CrashesHelper.logError(e, properties)
                                 }
                             }
                         }
                     } else {
                         error("Cannot access AppGallery (${e.message})")
-                        val properties = hashMapOf(
-                                "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
-                                "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
-                                "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
-                                "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
-                                "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
-                                "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
-                                "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
-                                "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
-                        )
+                        val properties = hashMapOf<String, String>().apply { fillOSProperties(activity) }
                         CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
                     }
                 }
@@ -317,20 +277,11 @@ class BillingHelper(
                             purchaseIntentResult.status.startResolutionForResult(activity, 6666)
                         } catch (exp: SendIntentException) {
                             val properties = hashMapOf(
-                                    "EmuiApiLevel" to EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString(),
                                     "StatusReturnCode" to purchaseIntentResult.returnCode.toString(),
                                     "StatusErrMsg" to purchaseIntentResult.errMsg,
                                     "StatusErrorString" to purchaseIntentResult.status.errorString,
                                     "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
-                                    "InstallerPackageName" to (activity.packageManager.getInstallerPackageName(activity.packageName) ?: ""),
-                                    "MANUFACTURER" to android.os.Build.MANUFACTURER,
-                                    "isGooglePlayServicesAvailable" to GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity).toString(),
-                                    "getClientVersion" to GoogleApiAvailability.getInstance().getClientVersion(activity).toString(),
-                                    "GOOGLE_PLAY_SERVICES_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE,
-                                    "GOOGLE_PLAY_STORE_PACKAGE" to GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE,
-                                    "GOOGLE_PLAY_SERVICES_VERSION_CODE" to GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString(),
-                                    "isHuaweiMobileServicesAvailable" to HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(activity).toString()
-                            )
+                            ).apply { fillOSProperties(activity) }
                             CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult", properties)
                         }
                     }

@@ -31,8 +31,8 @@ class SelectMobileServiceType @Inject internal constructor(
     ): Maybe<MobileServiceEnvironment> = Maybe
         .fromCallable {
             // emuiApiLevel >= 21 - EMUI >= 10
-            envs.firstOrNull { it is HuaweiMobileServices && it.emuiApiLevel != null /*&& it.emuiApiLevel >= 21*/ && it.installedFromAppGallery == true }
-                ?: envs.firstOrNull { it is GoogleMobileServices && it.installedFromGooglePlay == true }
+            envs.firstOrNull { it is HuaweiMobileServices && it.emuiApiLevel != null /*&& it.emuiApiLevel >= 21*/ && it.installedFromAppGallery }
+                ?: envs.firstOrNull { it is GoogleMobileServices && it.installedFromGooglePlay }
                 ?: envs.firstOrNull { it is HuaweiMobileServices && it.emuiApiLevel != null && it.emuiApiLevel >= 20 }
                 ?: envs.firstOrNull { it is GoogleMobileServices }
                 ?: envs.firstOrNull { it is HuaweiMobileServices }
