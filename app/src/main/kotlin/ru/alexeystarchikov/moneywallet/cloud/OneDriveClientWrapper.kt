@@ -671,9 +671,13 @@ class OneDriveClientWrapper(app: App) {
                             }
 
                             override fun failure(ex: ClientException) {
-                                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (get stream) -> failure")
-                                logClientException(ex, "getTransactions item")
-                                o.onError(ex)
+                                if (ex.isError(OneDriveErrorCodes.ItemNotFound))
+                                    o.onComplete()
+                                else {
+                                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (get stream) -> failure")
+                                    logClientException(ex, "getTransactions item")
+                                    o.onError(ex)
+                                }
                             }
                         }]
                     }
