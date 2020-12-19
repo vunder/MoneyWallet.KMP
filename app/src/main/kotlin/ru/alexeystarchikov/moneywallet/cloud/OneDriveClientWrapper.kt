@@ -6,7 +6,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.AsyncTask
 import android.os.Build
-import android.widget.Toast
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import com.onedrive.sdk.authentication.AuthorizationInterceptor
@@ -36,6 +35,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.lang.ref.WeakReference
+import java.net.UnknownHostException
 import java.util.*
 
 class OneDriveClientWrapper(app: App) {
@@ -610,25 +610,17 @@ class OneDriveClientWrapper(app: App) {
                 override fun failure(ex: ClientException) {
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
                         //Creating path
-                        doRegister(subscriber) {
-                            if (it) {
-                                o.onComplete()
-                            }
-                        }
+                        doRegister(subscriber) { o.onComplete() }
                     } else {
-                        debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
-                        logClientException(ex, "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
-                        if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                            // No folder. Removing this subscriber from the list
-                            isRegistered = false
-                            preferences
-                                    .edit()
-                                    .putBoolean(FIELD_REGISTERED, isRegistered)
-                                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
-                                    .apply()
-                            Toast.makeText(mApp!!.get()!!.activity, "Error while sync. Sync stopped", Toast.LENGTH_LONG).show()
+                        if (ex.isError(OneDriveErrorCodes.GeneralException) && ex.cause is UnknownHostException) {
+                            // Ignoring error "Host not found"
+                            // Maybe problem with the network
+                            o.onComplete()
+                        } else {
+                            debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
+                            logClientException(ex, "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
+                            o.onError(ex)
                         }
-                        o.onError(ex)
                     }
                 }
             }
