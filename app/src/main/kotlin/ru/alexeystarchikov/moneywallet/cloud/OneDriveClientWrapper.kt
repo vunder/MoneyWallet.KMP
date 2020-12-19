@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import com.onedrive.sdk.authentication.AuthorizationInterceptor
+import com.onedrive.sdk.authentication.ClientAuthenticatorException
 import com.onedrive.sdk.authentication.IAccountInfo
 import com.onedrive.sdk.authentication.MSAAuthenticator
 import com.onedrive.sdk.concurrency.DefaultExecutors
@@ -527,9 +528,19 @@ class OneDriveClientWrapper(app: App) {
                         debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (create folder)")
                         createSubscriberFolder(subscriber).doOnSuccess { item: Item -> success(item) }.subscribe()
                     } else {
-                        debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (error)")
-                        logClientException(ex, "sendTransaction folderCallback")
-                        o.onError(ex)
+                        if (ex.cause is ClientAuthenticatorException) {
+                            mClient!!.authenticator.logout()
+                            mClient = null
+                            sendTransaction(subscriber, filename, content)
+                                    .subscribe(
+                                            { o.onComplete() },
+                                            { t -> o.onError(t) }
+                                    )
+                        } else {
+                            debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (error)")
+                            logClientException(ex, "sendTransaction folderCallback")
+                            o.onError(ex)
+                        }
                     }
                 }
             }
