@@ -502,7 +502,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         set(amount) {
             if (mAmount != null && mAmount!!.compareTo(amount) != 0) {
                 mAmount = amount
-                if (mAmount!!.abs().compareTo(mOtherAmount!!.abs()) == 0) {
+                if (mOtherAmount == null && mAmount!!.abs().compareTo(mOtherAmount!!.abs()) == 0) {
                     mOtherAmount = amount.negate()
                 }
                 raiseAmount()
