@@ -597,19 +597,28 @@ class OneDriveClientWrapper(app: App) {
                 }
 
                 override fun failure(ex: ClientException) {
-                    debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
-                    logClientException(ex, "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        // No folder. Removing this subscriber from the list
-                        isRegistered = false
-                        preferences
-                                .edit()
-                                .putBoolean(FIELD_REGISTERED, isRegistered)
-                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
-                                .apply()
-                        Toast.makeText(mApp!!.get()!!.activity, "Error while sync. Sync stopped", Toast.LENGTH_LONG).show()
+                        //Creating path
+                        doRegister(subscriber) {
+                            if (it) {
+                                o.onComplete()
+                            }
+                        }
+                    } else {
+                        debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
+                        logClientException(ex, "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
+                        if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                            // No folder. Removing this subscriber from the list
+                            isRegistered = false
+                            preferences
+                                    .edit()
+                                    .putBoolean(FIELD_REGISTERED, isRegistered)
+                                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+                                    .apply()
+                            Toast.makeText(mApp!!.get()!!.activity, "Error while sync. Sync stopped", Toast.LENGTH_LONG).show()
+                        }
+                        o.onError(ex)
                     }
-                    o.onError(ex)
                 }
             }
             if (mClient == null) {
@@ -690,9 +699,13 @@ class OneDriveClientWrapper(app: App) {
                             }
 
                             override fun failure(ex: ClientException) {
-                                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item) -> failure")
-                                logClientException(ex, "getTransactions delete item")
-                                o.onError(ex)
+                                if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                                    o.onComplete()
+                                } else {
+                                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item) -> failure")
+                                    logClientException(ex, "getTransactions delete item")
+                                    o.onError(ex)
+                                }
                             }
                         })
                     }
