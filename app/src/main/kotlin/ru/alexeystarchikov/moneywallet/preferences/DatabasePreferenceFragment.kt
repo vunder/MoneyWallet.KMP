@@ -112,9 +112,9 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             // Preference
             dialogFragment = DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey())
         } else if (preference is DatabaseExcelExportPreference && context != null) {
-            dialogFragment = if (PreferencesHelper.isProVersion(context)) DatabaseExcelExportPreferenceDialogFragmentCompat.newInstance(preference.getKey()) else return
+            dialogFragment = if (PreferencesHelper.isProVersion(requireContext())) DatabaseExcelExportPreferenceDialogFragmentCompat.newInstance(preference.getKey()) else return
         } else if (preference is DatabaseCsvExportPreference && context != null) {
-            dialogFragment = if (PreferencesHelper.isProVersion(context)) DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(preference.getKey()) else return
+            dialogFragment = if (PreferencesHelper.isProVersion(requireContext())) DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(preference.getKey()) else return
         }
         if (dialogFragment != null) {
             // The dialog was created (it was one of our custom Preferences), show the dialog for it

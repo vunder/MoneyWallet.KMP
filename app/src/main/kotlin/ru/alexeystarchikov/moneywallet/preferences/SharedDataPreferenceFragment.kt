@@ -31,7 +31,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         setPreferencesFromResource(R.xml.preferences_shared_data, rootKey)
         val preference = findPreference<Preference>(PreferencesHelper.SHARED_DATA_SUBSCRIBERS)
         if (preference != null) preference.summary = preferenceManager.sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
-        if (!PreferencesHelper.isProVersion(context)) {
+        if (!PreferencesHelper.isProVersion(requireContext())) {
             val syncEnabledPreference = findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
             if (syncEnabledPreference != null) syncEnabledPreference.isChecked = false
         }

@@ -27,15 +27,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
             findPreference<Preference>("shortcuts_key")?.isVisible = false
         }
-        if (context != null) {
-            //Do not add "purchase" is case there is no info in options
-            //It means that purchase history processing failed in the main activity
-            val purchased = PreferencesHelper.proVersionStatus(context)
-            if (purchased != PreferencesHelper.PurchaseStatus.Purchased) {
-                addPreferencesFromResource(R.xml.app_purchase)
-                if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
-                    createBillingClient(false)
-                }
+        //Do not add "purchase" is case there is no info in options
+        //It means that purchase history processing failed in the main activity
+        val purchased = PreferencesHelper.proVersionStatus(requireContext())
+        if (purchased != PreferencesHelper.PurchaseStatus.Purchased) {
+            addPreferencesFromResource(R.xml.app_purchase)
+            if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
+                createBillingClient(false)
             }
         }
     }
@@ -47,25 +45,21 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if (preference.title === getString(R.string.prefs_purchase)) {
-            if (context != null) {
-                if (PreferencesHelper.isProVersion(context)) {
-                    Snackbar.make(requireView(), "Already bought this", Snackbar.LENGTH_LONG).show()
-                } else {
-                    createBillingClient(true)
-                    return true
-                }
+            if (PreferencesHelper.isProVersion(requireContext())) {
+                Snackbar.make(requireView(), "Already bought this", Snackbar.LENGTH_LONG).show()
+            } else {
+                createBillingClient(true)
+                return true
             }
         } else if (preference.title === getString(R.string.prefs_shared_data)) {
-            if (context != null) {
-                if (!PreferencesHelper.isProVersion(context)) {
-                    AlertDialog.Builder(requireContext())
+            if (!PreferencesHelper.isProVersion(requireContext())) {
+                AlertDialog.Builder(requireContext())
                         .setMessage(R.string.prefs_purchase_unlock_shared_data)
                         .setTitle(R.string.prefs_purchase_unlock_title)
                         .setPositiveButton(R.string.dialog_purchase) { _: DialogInterface?, _: Int -> createBillingClient(true) }
                         .setNegativeButton(R.string.dialog_no, null)
                         .show()
-                    return true
-                }
+                return true
             }
         }
         return super.onPreferenceTreeClick(preference)

@@ -50,7 +50,8 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val PRO_VERSION_AVAILABILITY = "has_pro_version"
+    private const val PRO_VERSION_AVAILABILITY = "has_pro_version"
+    private const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
     const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
@@ -364,15 +365,33 @@ object PreferencesHelper {
                 .remove("review_last_update_date")
     }
 
-    fun proVersionStatus(context: Context?): PurchaseStatus {
+    fun proVersionStatus(context: Context): PurchaseStatus {
         if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        if (!sharedPreferences.contains(PRO_VERSION_AVAILABILITY)) return PurchaseStatus.Unknown
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.add(Calendar.DATE, -7)
+        val weekAgo = calendar.time.time
+
+        //No check timestamp or last time checked is more than a week ago
+        if (!sharedPreferences.contains(PRO_VERSION_AVAILABILITY) ||
+                !sharedPreferences.contains(PRO_VERSION_LAST_CHECK) || ((sharedPreferences.getLong(PRO_VERSION_LAST_CHECK, 0) - weekAgo) < 0)) return PurchaseStatus.Unknown
+
         return if (sharedPreferences.getBoolean(PRO_VERSION_AVAILABILITY, false)) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
     }
 
-    fun isProVersion(context: Context?): Boolean {
+    fun isProVersion(context: Context): Boolean {
         return proVersionStatus(context) == PurchaseStatus.Purchased
+    }
+
+    fun fulfillProVersion(context: Context, fulfilled: Boolean) {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val editor = sharedPreferences.edit()
+        editor.putBoolean(PRO_VERSION_AVAILABILITY, fulfilled)
+        if (fulfilled)
+            editor.putLong(PRO_VERSION_LAST_CHECK, Date().time)
+        else
+            editor.remove(PRO_VERSION_LAST_CHECK)
+        editor.apply()
     }
 
     private fun restoreCustomReports(activity: Activity, xmlString: String, options: List<Option>) {

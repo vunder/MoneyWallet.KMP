@@ -8,7 +8,6 @@ import android.net.Uri
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.preference.PreferenceManager
 import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
@@ -73,6 +72,7 @@ class BillingHelper(
     fun onActivityResult(requestCode: Int, data: Intent?) {
         if (requestCode == 6666) {
             if (data == null) {
+                PreferencesHelper.fulfillProVersion(activity, false)
                 raiseListener(false)
                 return
             }
@@ -89,7 +89,10 @@ class BillingHelper(
 //                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
 //                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
                 }
-                else -> raiseListener(false)
+                else -> {
+                    PreferencesHelper.fulfillProVersion(activity, false)
+                    raiseListener(false)
+                }
             }
         }
     }
@@ -289,10 +292,7 @@ class BillingHelper(
     }
 
     private fun payComplete() {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
-        preferences.edit()
-                .putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, true)
-                .apply()
+        PreferencesHelper.fulfillProVersion(activity, true)
         raiseListener(true)
         destroyGoogleBillingClient()
     }
