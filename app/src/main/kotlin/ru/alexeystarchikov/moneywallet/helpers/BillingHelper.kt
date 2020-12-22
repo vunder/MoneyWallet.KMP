@@ -72,7 +72,6 @@ class BillingHelper(
     fun onActivityResult(requestCode: Int, data: Intent?) {
         if (requestCode == 6666) {
             if (data == null) {
-                PreferencesHelper.fulfillProVersion(activity, false)
                 raiseListener(false)
                 return
             }
@@ -90,7 +89,6 @@ class BillingHelper(
 //                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
                 }
                 else -> {
-                    PreferencesHelper.fulfillProVersion(activity, false)
                     raiseListener(false)
                 }
             }
@@ -141,10 +139,17 @@ class BillingHelper(
                             }
                         }
                     }
-                    if (purchased) {
-                        payComplete()
-                    } else if (startPurchase) {
-                        querySkuDetails()
+                    when {
+                        purchased -> {
+                            payComplete()
+                        }
+                        startPurchase -> {
+                            querySkuDetails()
+                        }
+                        else -> {
+                            raiseListener(false)
+                            destroyGoogleBillingClient()
+                        }
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
@@ -292,7 +297,6 @@ class BillingHelper(
     }
 
     private fun payComplete() {
-        PreferencesHelper.fulfillProVersion(activity, true)
         raiseListener(true)
         destroyGoogleBillingClient()
     }
