@@ -120,7 +120,7 @@ class AppAboutFragment : Fragment() {
     private fun createBillingClient(purchase: Boolean) {
         billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
             setOnPurchaseListener { purchased: Boolean ->
-                setCurrentStatus(purchased, requireContext())
+                setCurrentStatus(purchased, context)
                 billingHelper = null
             }
             if (purchase)
@@ -130,7 +130,10 @@ class AppAboutFragment : Fragment() {
         }
     }
 
-    private fun setCurrentStatus(purchased: Boolean, context: Context) {
+    private fun setCurrentStatus(purchased: Boolean, context: Context?) {
+        if (context == null)
+            return
+
         payComplete(purchased)
         PreferencesHelper.fulfillProVersion(context, purchased)
     }
