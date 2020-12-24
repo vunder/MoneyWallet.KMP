@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.*
 import androidx.activity.result.ActivityResult
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.map
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -242,10 +243,12 @@ class AccountListFragment : Fragment(), OnBackPressed {
             mGroupsAdapter!!.setItems(it, PreferencesHelper.getPreserveDecimals(requireContext()))
         })
         mDatabase.accountDao.all.removeObservers(this)
-        mDatabase.accountDao.all.observe(this, {
-            PreferencesHelper.reorderAccountList(it, context)
-            mAdapter!!.setItems(it)
-        })
+        mDatabase.accountDao.all
+                .map { it.toMutableList() }
+                .observe(this, {
+                    PreferencesHelper.reorderAccountList(it, context)
+                    mAdapter!!.setItems(it)
+                })
     }
 
     private fun switchToGroups() {

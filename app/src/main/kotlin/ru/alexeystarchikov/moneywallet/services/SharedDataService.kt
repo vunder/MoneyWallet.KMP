@@ -454,7 +454,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         for (id in accountIds) {
             val account = dao[id]
             account?.balance = dao.getBalance(id)
-            dao.update(account)
+            dao.update(account!!)
         }
     }
 

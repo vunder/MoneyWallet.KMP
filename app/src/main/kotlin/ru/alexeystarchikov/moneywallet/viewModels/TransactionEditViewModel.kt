@@ -891,7 +891,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             }
         }
         mAccount!!.balance = mAccount!!.balance!!.add(mAmount)
-        mDatabase.accountDao.update(mAccount)
+        mDatabase.accountDao.update(mAccount!!)
         var otherTransaction: Transaction? = null
         if (mOtherAccount != null) {
             otherTransaction = if (mTransactionId > 0 && !mEditAndExecute) mDatabase.transactionDao.getOther(mTransactionId) else Transaction()
@@ -912,7 +912,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             otherTransaction.memo = mMemo
             otherTransaction.contact = mContact
             mOtherAccount!!.balance = mOtherAccount!!.balance!!.add(otherTransaction.amount)
-            mDatabase.accountDao.update(mOtherAccount)
+            mDatabase.accountDao.update(mOtherAccount!!)
         }
         //Saving transaction
         val transaction = if (mTransactionId > 0 && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else Transaction()
@@ -1316,7 +1316,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         if (mAccount!!.balance == null) {
             val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
             mAccount!!.balance = balance
-            mDatabase.accountDao.update(mAccount)
+            mDatabase.accountDao.update(mAccount!!)
         }
         mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
         mAccountBalanceTextData.postValue(mCurrency?.amountToText(mAccount!!.balance))

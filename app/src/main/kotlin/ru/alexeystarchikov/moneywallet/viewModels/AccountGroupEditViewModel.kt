@@ -63,9 +63,9 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
             val dao = mDatabase.accountDao
             mGroup!!.name = mNameData.value!!
             if (mGroup!!.id > 0) {
-                dao.update(mGroup)
+                dao.update(mGroup!!)
             } else {
-                val id = dao.add(mGroup)
+                val id = dao.add(mGroup!!)
                 mGroup!!.id = id.toInt()
             }
             dao.clearGroup(mGroup!!.id)

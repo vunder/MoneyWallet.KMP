@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.map
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -71,6 +72,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
         mDatabase
                 .accountDao
                 .all
+                .map { it.toMutableList() }
                 .observe(this, { list ->
                     PreferencesHelper.reorderAccountList(list, context)
                     val exclude = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList<Int>()
@@ -97,6 +99,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
             mDatabase
                     .accountDao
                     .all
+                    .map { it.toMutableList() }
                     .observe(this, { list ->
                         PreferencesHelper.reorderAccountList(list, context)
                         var i = 0
@@ -110,7 +113,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                         }
                         val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE)
                                 ?: emptyList()
-                        mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
+                        mAdapter!!.setItems(list.filter {!exclude.contains(it.id) })
                     })
         }
     }

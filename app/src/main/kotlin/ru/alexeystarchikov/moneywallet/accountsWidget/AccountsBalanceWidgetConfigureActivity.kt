@@ -19,6 +19,7 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
 import android.view.*
 import android.widget.*
+import androidx.lifecycle.map
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -105,26 +106,28 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
     override fun onDialogDismissed(dialogId: Int) {}
 
     private fun updateView() {
-        mDatabase.accountDao.all.observe(this, { list ->
-            PreferencesHelper.reorderAccountList(list, this)
-            mAccounts = list
-            val items: MutableList<Item> = ArrayList()
-            val ids = loadAccounts(this, mAppWidgetId)
-            Arrays.sort(ids)
-            var count = 0
-            for (account in mAccounts) {
-                var balance = account.balance
-                if (balance == null) {
-                    balance = mDatabase.accountDao.getBalance(account.id)
-                }
-                val currency = mDatabase.currencyDao[account.currencyId]
-                currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
-                val index = Arrays.binarySearch(ids, account.id)
-                items.add(Item(account, currency!!.amountToText(balance), index >= 0 || ids.isEmpty() && count++ < 3))
-            }
-            myItemsListAdapter = ItemsListAdapter(this, items)
-            binding.appwidgetList.adapter = myItemsListAdapter
-        })
+        mDatabase.accountDao.all
+                .map { it.toMutableList() }
+                .observe(this, { list ->
+                    PreferencesHelper.reorderAccountList(list, this)
+                    mAccounts = list
+                    val items: MutableList<Item> = ArrayList()
+                    val ids = loadAccounts(this, mAppWidgetId)
+                    Arrays.sort(ids)
+                    var count = 0
+                    for (account in mAccounts) {
+                        var balance = account.balance
+                        if (balance == null) {
+                            balance = mDatabase.accountDao.getBalance(account.id)
+                        }
+                        val currency = mDatabase.currencyDao[account.currencyId]
+                        currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
+                        val index = Arrays.binarySearch(ids, account.id)
+                        items.add(Item(account, currency!!.amountToText(balance), index >= 0 || ids.isEmpty() && count++ < 3))
+                    }
+                    myItemsListAdapter = ItemsListAdapter(this, items)
+                    binding.appwidgetList.adapter = myItemsListAdapter
+                })
         val color = loadBackgroundColor(this, mAppWidgetId)
         binding.appwidgetList.setBackgroundColor(color)
     }

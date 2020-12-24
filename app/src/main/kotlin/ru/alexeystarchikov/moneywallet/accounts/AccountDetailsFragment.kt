@@ -222,7 +222,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
                     if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
                         mAccount!!.balance = balance
-                        mDatabase.accountDao.update(mAccount)
+                        mDatabase.accountDao.update(mAccount!!)
                         return@Observer
                     }
                     binding.balance.text = if (searchModeActive) null else balanceText
@@ -459,7 +459,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                                 .setNegativeButton(R.string.dialog_no, null)
                                                 .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
                                                     mAccount!!.balance = accountBalance.add(difference)
-                                                    mDatabase.accountDao.update(mAccount)
+                                                    mDatabase.accountDao.update(mAccount!!)
                                                     val transaction = Transaction()
                                                     transaction.amount = difference
                                                     transaction.accountId = mAccount!!.id
@@ -499,7 +499,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                             .setTitle(R.string.account_delete_title)
                             .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                                 val ids = mDatabase.accountDao.getRelatedAccounts(mAccount!!.id)
-                                mDatabase.accountDao.remove(mAccount)
+                                mDatabase.accountDao.remove(mAccount!!)
                                 var i = 0
                                 while (i < ids.size) {
                                     val otherAccount = mDatabase.accountDao[ids[i]]

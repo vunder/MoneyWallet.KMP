@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.map
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -107,6 +108,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             database
                                     .accountDao
                                     .all
+                                    .map { it.toMutableList() }
                                     .observe(this, { accounts ->
                                         if (accounts != null) {
                                             PreferencesHelper.reorderAccountList(accounts, context)
@@ -173,7 +175,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             database
                                     .accountDao
                                     .all
-                                    .observe(this, { accounts: MutableList<Account> ->
+                                    .map { it.toMutableList() }
+                                    .observe(this, { accounts ->
                                         PreferencesHelper.reorderAccountList(accounts, context)
                                         var i = 0
                                         val text = searchText.toLowerCase(Locale.getDefault())
@@ -252,20 +255,19 @@ class CategorySelectionDialogFragment : DialogFragment() {
         private val mNameTextView: TextView
         private val mBalanceTextView: TextView
         private var mAccount: Account? = null
+
         fun bind(account: Account?, currency: Currency?) {
             mAccount = account
             mNameTextView.text = String.format(getString(R.string.category_transfer), mAccount!!.name)
-            if (context != null) {
-                if (mAccount!!.balance == null) {
-                    mAccount!!.balance = database.accountDao.getBalance(mAccount!!.id)
-                    database.accountDao.update(mAccount)
-                }
-                mBalanceTextView.text = currency!!.amountToText(mAccount!!.balance)
-                if (mAccount!!.balance!! < BigDecimal.ZERO) {
-                    mBalanceTextView.setTextColor(ContextCompat.getColor(context!!, R.color.accountNegativeBalance))
-                } else {
-                    mBalanceTextView.setTextColor(ContextCompat.getColor(context!!, R.color.accountPositiveBalance))
-                }
+            if (mAccount!!.balance == null) {
+                mAccount!!.balance = database.accountDao.getBalance(mAccount!!.id)
+                database.accountDao.update(mAccount!!)
+            }
+            mBalanceTextView.text = currency!!.amountToText(mAccount!!.balance)
+            if (mAccount!!.balance!! < BigDecimal.ZERO) {
+                mBalanceTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.accountNegativeBalance))
+            } else {
+                mBalanceTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.accountPositiveBalance))
             }
         }
 

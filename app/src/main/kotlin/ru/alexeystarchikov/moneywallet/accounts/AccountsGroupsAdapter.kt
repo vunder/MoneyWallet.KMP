@@ -191,7 +191,7 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
             )
             if (mAccount!!.balance == null) {
                 mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                mDatabase.accountDao.update(mAccount)
+                mDatabase.accountDao.update(mAccount!!)
             }
             binding.accountBalance.text = currency!!.amountToText(mAccount!!.balance)
             binding.accountBalance.setTextColor(ContextCompat.getColor(

@@ -11,31 +11,31 @@ import java.math.BigDecimal
 @Dao
 interface AccountDao {
     @Insert
-    fun add(account: Account?): Long
+    fun add(account: Account): Long
 
     @Insert
-    fun add(group: AccountsGroup?): Long
+    fun add(group: AccountsGroup): Long
 
     @Insert
-    fun add(pair: AccountGroupPair?): Long
+    fun add(pair: AccountGroupPair): Long
 
     @Update
-    fun update(account: Account?)
+    fun update(account: Account)
 
     @Update
-    fun update(group: AccountsGroup?)
+    fun update(group: AccountsGroup)
 
     @Delete
-    fun remove(account: Account?)
+    fun remove(account: Account)
 
     @Delete
-    fun remove(group: AccountsGroup?)
+    fun remove(group: AccountsGroup)
 
     @Delete
-    fun remove(pair: AccountGroupPair?)
+    fun remove(pair: AccountGroupPair)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
-    val all: LiveData<MutableList<Account>>
+    val all: LiveData<List<Account>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
     fun all(): List<Account>
@@ -46,7 +46,7 @@ interface AccountDao {
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     fun getLive(id: Int): LiveData<Account?>
 
-    @Query("SELECT count() > 0 FROM Account")
+    @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
     fun hasItems(): Boolean
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
