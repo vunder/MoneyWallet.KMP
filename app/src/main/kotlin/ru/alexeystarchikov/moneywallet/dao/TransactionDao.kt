@@ -37,7 +37,7 @@ abstract class TransactionDao {
     abstract fun update(transactionLocation: TransactionLocation)
 
     @Update
-    abstract fun update(split: Split?)
+    abstract fun update(split: Split)
 
     @androidx.room.Transaction
     open fun removeTransaction(transaction: Transaction) {
@@ -154,7 +154,7 @@ abstract class TransactionDao {
             parameters.add("%$filterValue%")
             conditionsBuilder.append(")")
         }
-        if (!filterValue.isBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        if (filterValue.isNotBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
         return "$queryBuilder $conditionsBuilder"
     }
 
@@ -174,7 +174,7 @@ abstract class TransactionDao {
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun getLocation(transactionId: Int): TransactionLocation?
 
-    @Query("SELECT count() > 0 FROM Split WHERE ParentTransactionTransactionID=:transactionId")
+    @Query("SELECT EXISTS(SELECT SplitID FROM Split WHERE ParentTransactionTransactionID=:transactionId)")
     abstract fun hasSplits(transactionId: Int): Boolean
 
     @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
@@ -250,7 +250,7 @@ abstract class TransactionDao {
             if (reviewType.isExpense) conditionsBuilder.append(" AND (`Transaction`.Amount<=0)") else conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
         }
         queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID")
-        if (!filterValue.isBlank()) {
+        if (filterValue.isNotBlank()) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
@@ -308,7 +308,7 @@ abstract class TransactionDao {
             conditionsBuilder.append(")")
         }
         if (conditionsBuilder.isNotEmpty()) conditionsBuilder.insert(0, " WHERE ")
-        if (!filterValue.isBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        if (filterValue.isNotBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
         return "$queryBuilder $conditionsBuilder"
     }
 

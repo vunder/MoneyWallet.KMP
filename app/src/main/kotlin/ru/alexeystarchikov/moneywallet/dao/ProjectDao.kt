@@ -24,7 +24,7 @@ interface ProjectDao {
     @get:Query("SELECT * FROM Project ORDER BY FullName")
     val all: LiveData<List<Project>>
 
-    @Query("SELECT count(*) > 0 FROM Project")
+    @Query("SELECT EXISTS(SELECT ProjectID FROM Project)")
     fun hasItems(): Boolean
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")

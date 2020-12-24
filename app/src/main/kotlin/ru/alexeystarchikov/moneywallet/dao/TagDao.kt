@@ -22,7 +22,7 @@ interface TagDao {
     @Query("DELETE FROM Tags WHERE Name=:tag")
     fun removeTag(tag: String)
 
-    @Query("SELECT COUNT(*) > 0 FROM Tags")
+    @Query("SELECT EXISTS(SELECT Id FROM Tags)")
     fun hasItems(): Boolean
 
     @Query("SELECT * FROM Tags ORDER BY Name")
@@ -46,7 +46,7 @@ interface TagDao {
     @Query("SELECT COUNT(*) <= 0 FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND Tags.Name=:tag")
     fun isTagNotUsing(tag: String): Boolean
 
-    @Query("SELECT COUNT(*) > 0 FROM Tags WHERE Name=:tag")
+    @Query("SELECT EXISTS(SELECT Id FROM Tags WHERE Name=:tag)")
     fun hasTag(tag: String): Boolean
 
     @Query("SELECT COUNT(*) FROM Tags WHERE Id=:tagId")

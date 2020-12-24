@@ -37,7 +37,7 @@ interface CurrencyDao {
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
     fun getForAccount(accountId: Int): Currency
 
-    @Query("SELECT count() > 0 FROM Currency")
+    @Query("SELECT EXISTS(SELECT CurrencyID FROM Currency)")
     fun hasItems(): Boolean
 
     @get:Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")

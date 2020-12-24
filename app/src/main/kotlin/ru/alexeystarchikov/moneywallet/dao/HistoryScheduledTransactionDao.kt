@@ -18,7 +18,7 @@ interface HistoryScheduledTransactionDao {
     @Update
     fun update(transaction: HistoryScheduledTransaction)
 
-    @Query("SELECT count() > 0 FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId")
+    @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
     fun hasHistory(scheduledTransactionId: Int): Boolean
 
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId")

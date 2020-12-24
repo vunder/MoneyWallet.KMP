@@ -24,7 +24,7 @@ abstract class ReceiverDao {
     @Query("SELECT * FROM Receiver ORDER BY Name")
     abstract fun all(): List<Receiver>
 
-    @Query("SELECT count(*) > 0 FROM Receiver")
+    @Query("SELECT EXISTS(SELECT ReceiverID FROM Receiver)")
     abstract fun hasItems(): LiveData<Boolean>
 
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
