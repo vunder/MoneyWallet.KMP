@@ -119,7 +119,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
                         val emailIntent = Intent(Intent.ACTION_SENDTO)
                         emailIntent.type = "plain/text"
-                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("wp7apps@mail.ru"))
+                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
                         emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
                         emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s\nError while CSV export (%s)", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, e.message))
                         startActivity(Intent.createChooser(emailIntent, "Send email..."))

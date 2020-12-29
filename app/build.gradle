@@ -85,7 +85,7 @@ android {
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
-            resValue 'string', "app_copyright", "Copyright © 2018-2020"
+            resValue 'string', "app_copyright", "Copyright © 2018-2021"
             signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android.txt'), getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
