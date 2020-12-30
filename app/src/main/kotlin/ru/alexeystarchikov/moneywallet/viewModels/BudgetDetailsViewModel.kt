@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Transformations
 import androidx.paging.DataSource
 import androidx.sqlite.db.SimpleSQLiteQuery
-import ru.alexeystarchikov.moneywallet.BigDecimalUtils.valueChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -40,7 +39,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
     fun setBudget(budget: Budget) {
         this.budget = budget
         val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database)
-        val budgetChanged = valueChanged(budget.balance, budgetBalance)
+        val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0
         budget.balance = budgetBalance
         if (budgetChanged) {
             database.budgetDao.update(budget)

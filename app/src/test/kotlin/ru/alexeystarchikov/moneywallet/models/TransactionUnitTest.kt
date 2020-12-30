@@ -7,18 +7,27 @@ import java.math.BigDecimal
 class TransactionUnitTest {
     @Test
     fun equals_true() {
-        val one = Transaction()
-        one.id = 1
-        one.categoryId = 111
-        one.amount = BigDecimal.valueOf(33.21)
-        val other = Transaction()
-        other.id = 1
-        other.categoryId = 111
-        other.amount = BigDecimal.valueOf(33.21)
+        val one = Transaction().apply {
+            id = 1
+            categoryId = 111
+            amount = BigDecimal.valueOf(33.21)
+        }
+        val other = Transaction().apply {
+            date.time = one.date.time
+            id = 1
+            categoryId = 111
+            amount = BigDecimal.valueOf(33.21)
+        }
         Assert.assertEquals(one, other)
         Assert.assertEquals(other, one)
+
         one.memo = ""
         other.memo = ""
+        Assert.assertEquals(one, other)
+        Assert.assertEquals(other, one)
+
+        one.memo = "111"
+        other.memo = "111"
         Assert.assertEquals(one, other)
         Assert.assertEquals(other, one)
     }

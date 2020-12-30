@@ -56,7 +56,10 @@ data class Transaction(
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true
         other as Transaction?
-        return (receiverId == other?.receiverId || receiverId != null && receiverId == other?.receiverId) && date == other?.date && accountId == other?.accountId && amount == other?.amount &&
+        return (receiverId == other?.receiverId || receiverId != null && receiverId == other?.receiverId) &&
+                date == other?.date &&
+                accountId == other?.accountId &&
+                amount == other?.amount &&
                 (categoryId == other?.categoryId || categoryId != null && categoryId == other?.categoryId) &&
                 (projectId == other?.projectId || projectId != null && projectId == other?.projectId) && isConfirmed == other?.isConfirmed &&
                 (number == other?.number || number != null && number == other?.number) &&

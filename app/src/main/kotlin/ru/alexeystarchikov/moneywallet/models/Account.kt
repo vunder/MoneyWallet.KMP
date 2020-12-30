@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.parcelize.Parcelize
-import ru.alexeystarchikov.moneywallet.BigDecimalUtils
 import java.math.BigDecimal
 
 @Parcelize
@@ -57,7 +56,7 @@ data class Account(
         return id == otherAccount?.id &&
                 name == otherAccount.name &&
                 description == otherAccount.description &&
-                !BigDecimalUtils.valueChanged(balance, otherAccount.balance)
+                balance == otherAccount.balance
     }
 
     override fun hashCode(): Int = super.hashCode()
