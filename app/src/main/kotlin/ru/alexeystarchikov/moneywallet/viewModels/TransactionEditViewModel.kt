@@ -135,56 +135,57 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                 images = readImages(mTransactionId)
                 tagsList = mDatabase.tagDao.getTags(mTransactionId)
             } else {
-                val scheduledTransaction = mDatabase.scheduledTransactionDao[mTransactionId]
                 transaction = Transaction()
                 if (!editAndExecute) {
                     transaction.id = mTransactionId
                 }
-                transaction.receiverId = scheduledTransaction!!.receiverId
-                transaction.date = if (editAndExecute) Calendar.getInstance(Locale.getDefault()).time else scheduledTransaction.date
-                transaction.accountId = scheduledTransaction.accountId
-                transaction.amount = scheduledTransaction.amount
-                transaction.categoryId = scheduledTransaction.categoryId
-                transaction.projectId = scheduledTransaction.projectId
-                transaction.isConfirmed = scheduledTransaction.isConfirmed
-                if (scheduledTransaction.isGenerateNumber) {
-                    transaction.number = getNextNumber(transaction.accountId)
-                }
-                transaction.memo = if (editAndExecute) processTemplates(getApplication(), scheduledTransaction.memo, transaction.date) else scheduledTransaction.memo
-                transaction.contact = scheduledTransaction.contact
-                transaction.otherTransactionId = scheduledTransaction.otherTransactionId
-                mSplits = ArrayList()
-                if (scheduledTransaction.otherTransactionId != null) {
-                    mOtherAccount = mDatabase.accountDao[mDatabase.scheduledTransactionDao[scheduledTransaction.otherTransactionId!!]!!.accountId]
-                }
-                //Splits
-                val scheduledSplits = mDatabase.scheduledTransactionDao.getSplits(mTransactionId)
-                for ((id, amount1, projectId, categoryId, memo, transactionId1) in scheduledSplits) {
-                    val split = Split()
-                    if (!editAndExecute) {
-                        split.id = id
-                        split.transactionId = transactionId1
+                mDatabase.scheduledTransactionDao[mTransactionId]?.let { scheduledTransaction ->
+                    transaction.receiverId = scheduledTransaction.receiverId
+                    transaction.date = if (editAndExecute) Calendar.getInstance(Locale.getDefault()).time else scheduledTransaction.date
+                    transaction.accountId = scheduledTransaction.accountId
+                    transaction.amount = scheduledTransaction.amount
+                    transaction.categoryId = scheduledTransaction.categoryId
+                    transaction.projectId = scheduledTransaction.projectId
+                    transaction.isConfirmed = scheduledTransaction.isConfirmed
+                    if (scheduledTransaction.isGenerateNumber) {
+                        transaction.number = getNextNumber(transaction.accountId)
                     }
-                    split.amount = amount1
-                    split.categoryId = categoryId
-                    split.projectId = projectId
-                    split.memo = processTemplates(getApplication(), memo, scheduledTransaction.nextPayDate)
-                    mSplits.add(split)
-                    if (editAndExecute) {
-                        mSplitsToAdd.add(split)
+                    transaction.memo = if (editAndExecute) processTemplates(getApplication(), scheduledTransaction.memo, transaction.date) else scheduledTransaction.memo
+                    transaction.contact = scheduledTransaction.contact
+                    transaction.otherTransactionId = scheduledTransaction.otherTransactionId
+                    mSplits = ArrayList()
+                    if (scheduledTransaction.otherTransactionId != null) {
+                        mOtherAccount = mDatabase.accountDao[mDatabase.scheduledTransactionDao[scheduledTransaction.otherTransactionId!!]!!.accountId]
                     }
+                    //Splits
+                    val scheduledSplits = mDatabase.scheduledTransactionDao.getSplits(mTransactionId)
+                    for ((id, amount1, projectId, categoryId, memo, transactionId1) in scheduledSplits) {
+                        val split = Split()
+                        if (!editAndExecute) {
+                            split.id = id
+                            split.transactionId = transactionId1
+                        }
+                        split.amount = amount1
+                        split.categoryId = categoryId
+                        split.projectId = projectId
+                        split.memo = processTemplates(getApplication(), memo, scheduledTransaction.nextPayDate)
+                        mSplits.add(split)
+                        if (editAndExecute) {
+                            mSplitsToAdd.add(split)
+                        }
+                    }
+                    images = ArrayList()
+                    tagsList = ArrayList()
+                    //Recurring options
+                    mScheduleType = scheduledTransaction.type
+                    mRepeatPeriod = scheduledTransaction.repeatPeriod
+                    mRepeatCount = scheduledTransaction.repeatCount
+                    mNextPayDate = scheduledTransaction.nextPayDate
+                    mPayedCount = scheduledTransaction.payedCount
+                    mBusinessDaysOnly = scheduledTransaction.isBusinessDaysOnly
+                    mExecuteAutomatically = scheduledTransaction.isExecuteAutomatically
+                    mGenerateNumber = scheduledTransaction.isGenerateNumber
                 }
-                images = ArrayList()
-                tagsList = ArrayList()
-                //Recurring options
-                mScheduleType = scheduledTransaction.type
-                mRepeatPeriod = scheduledTransaction.repeatPeriod
-                mRepeatCount = scheduledTransaction.repeatCount
-                mNextPayDate = scheduledTransaction.nextPayDate
-                mPayedCount = scheduledTransaction.payedCount
-                mBusinessDaysOnly = scheduledTransaction.isBusinessDaysOnly
-                mExecuteAutomatically = scheduledTransaction.isExecuteAutomatically
-                mGenerateNumber = scheduledTransaction.isGenerateNumber
             }
             if (isDuplicate) {
                 transaction.date = Calendar.getInstance(Locale.getDefault()).time
