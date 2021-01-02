@@ -71,8 +71,8 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
 
         val sdf = SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
         val symbols = DecimalFormatSymbols(Locale.getDefault())
-        symbols.decimalSeparator = decimalSeparator.first()
-        symbols.groupingSeparator = groupSeparator.first()
+        symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
+        symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
         val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
         cursor = database.query(sqlQuery, queryParameter)
         while (cursor.moveToNext()) {

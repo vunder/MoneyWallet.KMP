@@ -27,7 +27,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                         sheet,
                         "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)))
                 for ((id, name) in database.accountDao.all()) {
-                    val accountSheet: Sheet = workbook.createSheet(name)
+                    val accountSheet: Sheet = workbook.createSheet(name.replace("/", "<slash>").replace("\\", "<backslash>"))
                     exportTransactions(
                             workbook,
                             accountSheet,
