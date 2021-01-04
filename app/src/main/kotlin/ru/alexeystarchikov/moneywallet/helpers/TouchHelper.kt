@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.graphics.Canvas
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.abs
 
 class TouchHelper internal constructor(private val contract: ActionCompletionContract) : ItemTouchHelper.Callback() {
     override fun getMovementFlags(recyclerView: RecyclerView,
@@ -33,7 +34,7 @@ class TouchHelper internal constructor(private val contract: ActionCompletionCon
                              actionState: Int,
                              isCurrentlyActive: Boolean) {
         if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
-            val alpha = 1 - Math.abs(dX) / recyclerView.width
+            val alpha = 1 - abs(dX) / recyclerView.width
             viewHolder.itemView.alpha = alpha
         }
         super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
