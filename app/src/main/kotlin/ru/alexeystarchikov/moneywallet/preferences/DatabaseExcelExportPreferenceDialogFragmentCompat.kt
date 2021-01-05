@@ -187,7 +187,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
 //                final int DRAWABLE_BOTTOM = 3;
         val drawables = v.compoundDrawables
         return if (drawables.isNotEmpty() && event.action == MotionEvent.ACTION_UP) {
-            if (event.x <= drawables[DRAWABLE_LEFT].bounds.width()) {
+            if (event.x <= (drawables[DRAWABLE_LEFT]?.bounds?.width() ?: 0)) {
                 v.callOnClick()
                 true
             } else {

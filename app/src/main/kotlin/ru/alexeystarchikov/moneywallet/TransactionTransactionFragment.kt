@@ -284,7 +284,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 //                final int DRAWABLE_BOTTOM = 3;
         val drawables = v.compoundDrawables
         return if (drawables.isNotEmpty() && event.action == MotionEvent.ACTION_UP) {
-            if (event.x <= drawables[drawableLeft].bounds.width()) {
+            if (event.x <= (drawables[drawableLeft]?.bounds?.width() ?: 0)) {
                 v.callOnClick()
                 true
             } else {
@@ -393,7 +393,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val drawableRight = 2
         //final int DRAWABLE_BOTTOM = 3;
         if (event.action == MotionEvent.ACTION_UP) {
-            if (event.rawX >= v.right - v.compoundDrawables[drawableRight].bounds.width()) {
+            if (event.rawX >= v.right - (v.compoundDrawables[drawableRight]?.bounds?.width() ?: 0)) {
                 // your action here
                 viewModel.generateNextNumber()
                 return true

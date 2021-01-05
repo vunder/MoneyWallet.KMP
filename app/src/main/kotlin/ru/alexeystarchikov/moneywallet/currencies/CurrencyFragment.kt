@@ -145,7 +145,7 @@ class CurrencyFragment : Fragment() {
         //                final int DRAWABLE_BOTTOM = 3;
         val drawables = binding.currencyExchangeRate.compoundDrawables
         return if (!mCurrency?.isoCode.isNullOrBlank() && !mCurrency!!.isMain && drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
-            if (motionEvent.x >= binding.currencyExchangeRate.width - drawables[DRAWABLE_RIGHT].bounds.width()) {
+            if (motionEvent.x >= binding.currencyExchangeRate.width - (drawables[DRAWABLE_RIGHT]?.bounds?.width() ?: 0)) {
                 val main = mDatabase.currencyDao.mainCurrency
                 scope.launch {
                     currencyInfoRepository.getCurrencyRate(mCurrency!!.isoCode, main!!.isoCode)

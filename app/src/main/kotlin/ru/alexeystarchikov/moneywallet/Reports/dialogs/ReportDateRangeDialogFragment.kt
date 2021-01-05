@@ -129,7 +129,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
 //                final int DRAWABLE_BOTTOM = 3;
             val drawables = binding.dateRangeStart.compoundDrawables
             if (drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
-                if (motionEvent.x <= drawables[DRAWABLE_LEFT].bounds.width()) {
+                if (motionEvent.x <= (drawables[DRAWABLE_LEFT]?.bounds?.width() ?: 0)) {
                     dateListener.onClick(binding.dateRangeStart)
                     return@setOnTouchListener true
                 }
@@ -164,7 +164,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
 //                final int DRAWABLE_BOTTOM = 3;
             val drawables = binding.dateRangeEnd.compoundDrawables
             if (drawables.isNotEmpty() && motionEvent.action == MotionEvent.ACTION_UP) {
-                if (motionEvent.x <= drawables[DRAWABLE_LEFT].bounds.width()) {
+                if (motionEvent.x <= (drawables[DRAWABLE_LEFT]?.bounds?.width() ?: 0)) {
                     endDateListener.onClick(binding.dateRangeEnd)
                     return@setOnTouchListener true
                 }
