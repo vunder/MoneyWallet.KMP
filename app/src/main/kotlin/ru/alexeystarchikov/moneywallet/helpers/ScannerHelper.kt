@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
@@ -15,9 +14,10 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
-import java.lang.StringBuilder
+import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.*
@@ -104,38 +104,38 @@ object ScannerHelper {
     @JvmStatic
     fun processScanResult(context: Context, resultCode: Int, data: Intent?) {
         if (resultCode == Activity.RESULT_OK) {
-            if (data != null) {
-                val sb = StringBuilder()
-                val bundle = data.extras
-                if (bundle != null) {
-                    for (key in bundle.keySet()) {
-                        sb.append("$key : ${if (bundle[key] != null) bundle[key] else "NULL"}").append("\r\n")
-                    }
-                }
-                AlertDialog.Builder(context)
-                        .setTitle("QR code")
-                        .setMessage(sb.toString())
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .show()
-            }
-//            val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
-//            if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
-//                val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
-//                if (!content.isNullOrBlank()) {
-//                    val receipt = content.parseReceipt()
-//                    if (receipt.hasError()) {
-//                        AlertDialog.Builder(context)
-//                                .setTitle(R.string.qrcode_error)
-//                                .setMessage(receipt.getError(context))
-//                                .setPositiveButton(R.string.dialog_ok, null)
-//                                .show()
-//                    } else {
-//                        val sign = if (receipt.type == 1) -1 else 1
-//                        val transactionIntent = TransactionActivity.newIntent(context, receipt.date, BigDecimal.valueOf(receipt.amount * sign), content)
-//                        context.startActivity(transactionIntent)
+//            if (data != null) {
+//                val sb = StringBuilder()
+//                val bundle = data.extras
+//                if (bundle != null) {
+//                    for (key in bundle.keySet()) {
+//                        sb.append("$key : ${if (bundle[key] != null) bundle[key] else "NULL"}").append("\r\n")
 //                    }
 //                }
+//                AlertDialog.Builder(context)
+//                        .setTitle("QR code")
+//                        .setMessage(sb.toString())
+//                        .setPositiveButton(R.string.dialog_ok, null)
+//                        .show()
 //            }
+            val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
+            if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
+                val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
+                if (!content.isNullOrBlank()) {
+                    val receipt = content.parseReceipt()
+                    if (receipt.hasError()) {
+                        AlertDialog.Builder(context)
+                                .setTitle(R.string.qrcode_error)
+                                .setMessage(receipt.getError(context))
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show()
+                    } else {
+                        val sign = if (receipt.type == 1) -1 else 1
+                        val transactionIntent = TransactionActivity.newIntent(context, receipt.date, BigDecimal.valueOf(receipt.amount * sign), content)
+                        context.startActivity(transactionIntent)
+                    }
+                }
+            }
         }
     }
 
