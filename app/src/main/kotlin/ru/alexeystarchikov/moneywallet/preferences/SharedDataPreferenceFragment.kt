@@ -20,6 +20,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     @Inject
     lateinit var mWrapper: OneDriveClientWrapper
     private var initDisposable: Disposable? = null
+    private var singOutDisposable: Disposable? = null
     private var initializedDisposable: Disposable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,19 +67,38 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
         initDisposable?.dispose()
         initDisposable = null
+        singOutDisposable?.dispose()
+        singOutDisposable = null
         initializedDisposable?.dispose()
         initDisposable = null
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        if ("button_cloud_provider" == preference.key) {
-            initDisposable?.dispose()
-            initDisposable = mWrapper.init()
-                    .doOnSuccess { updateUI(it) }
-                    .subscribe()
-            return true
+        when (preference.key) {
+            "button_cloud_provider" -> {
+                initDisposable?.dispose()
+                initDisposable = mWrapper.init()
+                        .doOnSuccess { updateUI(it) }
+                        .subscribe()
+                return true
+            }
+            "button_cloud_provider_sign_out" -> {
+                initDisposable?.dispose()
+                initDisposable = null
+                findPreference<Preference>(preference.key)?.isEnabled = false
+                singOutDisposable?.dispose()
+                singOutDisposable = mWrapper.signOut()
+                        .doOnSuccess {
+//                            preferenceManager.sharedPreferences.edit()
+//                                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+//                                    .apply()
+                            updateUI(false)
+                        }
+                        .subscribe()
+                return true
+            }
+            else -> return super.onPreferenceTreeClick(preference)
         }
-        return super.onPreferenceTreeClick(preference)
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
@@ -168,6 +188,10 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     private fun updateUI(initialized: Boolean) {
         val sharedPreferences = preferenceScreen.sharedPreferences
         val syncEnabledPreference = findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
+        findPreference<Preference>("button_cloud_provider_sign_out")?.apply {
+            isEnabled = true
+            isVisible = initialized
+        }
         val buttonCloudProvider = findPreference<Preference>("button_cloud_provider")
         if (buttonCloudProvider == null || syncEnabledPreference == null) return
         buttonCloudProvider.isEnabled = !initialized

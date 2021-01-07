@@ -99,10 +99,26 @@ class OneDriveClientWrapper(app: App) {
         return single
                 .doOnSuccess { mInitialising = false }
                 .doOnError { mInitialising = false }
-    }//list.add(item.name);
+    }
 
-    //.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
-    //List<String> list = new ArrayList<>();
+    fun signOut(): Single<Boolean> {
+        return Single.create { source: SingleEmitter<Boolean> ->
+            mClient?.authenticator?.logout(object : ICallback<Void> {
+                override fun success(result: Void?) {
+                    debugLog("signOut -> Single.create -> client -> success")
+                    source.onSuccess(true)
+                }
+
+                override fun failure(ex: ClientException) {
+                    debugLog("signOut -> Single.create -> client -> failure")
+                    logClientException(ex, "sign-out")
+                    source.onSuccess(false)
+                }
+
+            }) ?: source.onSuccess(true)
+        }
+    }
+
     val subscribers: Observable<String>
         get() {
             debugLog("getSubscribers")
@@ -691,7 +707,7 @@ class OneDriveClientWrapper(app: App) {
                     Observable.create { o: ObservableEmitter<StringBytes> ->
                         debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (read stream)")
                         ReadStreamTask(subscriber, it.string, it.stream, o).execute()
-                    }
+                    }//.subscribeOn(Schedulers.io())
                 }
                 .concatMap { data: StringBytes ->
                     Observable.create { o: ObservableEmitter<ByteArray> ->
