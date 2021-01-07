@@ -363,6 +363,8 @@
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
 	<string name="prefs_database_section_other">Другое</string>
 	<string name="prefs_shared_data_cloud_provider">Провайдер</string>
+    <string name="prefs_shared_data_cloud_provider_sign_out">Выйти</string>
+    <string name="prefs_shared_data_cloud_provider_sign_out_ask">После выхода из учетной записи OneDrive обмен данными будет недоступен</string>
 	<string name="prefs_shared_data_settings">Обмен данными</string>
 	<string name="prefs_shared_data_configure">Настройка</string>
 	<string name="prefs_shared_data_configure_description">Настроить параметры обмена данными</string>

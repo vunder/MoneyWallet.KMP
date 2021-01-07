@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.app.AlertDialog
+import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
@@ -83,18 +85,26 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 return true
             }
             "button_cloud_provider_sign_out" -> {
-                initDisposable?.dispose()
-                initDisposable = null
-                findPreference<Preference>(preference.key)?.isEnabled = false
-                singOutDisposable?.dispose()
-                singOutDisposable = mWrapper.signOut()
-                        .doOnSuccess {
-//                            preferenceManager.sharedPreferences.edit()
-//                                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
-//                                    .apply()
-                            updateUI(false)
+                AlertDialog.Builder(context)
+                        .setTitle(R.string.prefs_shared_data_cloud_provider_sign_out)
+                        .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .setPositiveButton(R.string.prefs_shared_data_cloud_provider_sign_out) { _: DialogInterface?, _: Int ->
+                            initDisposable?.dispose()
+                            initDisposable = null
+                            findPreference<Preference>(preference.key)?.isEnabled = false
+                            singOutDisposable?.dispose()
+                            singOutDisposable = mWrapper.signOut()
+                                    .doOnSuccess {
+//                                        preferenceManager.sharedPreferences.edit()
+//                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+//                                                .apply()
+                                        updateUI(false)
+                                    }
+                                    .subscribe()
                         }
-                        .subscribe()
+                        .setCancelable(true)
+                        .show()
                 return true
             }
             else -> return super.onPreferenceTreeClick(preference)

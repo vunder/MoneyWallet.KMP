@@ -363,6 +363,8 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
     <string name="prefs_database_shrink_complete">File size reduced by %1$.2fKb</string>
     <string name="prefs_shared_data_cloud_provider">Cloud provider</string>
+    <string name="prefs_shared_data_cloud_provider_sign_out">Sign-out</string>
+    <string name="prefs_shared_data_cloud_provider_sign_out_ask">After signing out from OneDrive account data share will be unavailable</string>
     <string name="prefs_shared_data_settings">Shared data settings</string>
     <string name="prefs_shared_data_configure">Configure shared data</string>
     <string name="prefs_shared_data_configure_description">Shared data configuration parameters</string>

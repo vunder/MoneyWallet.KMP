@@ -8,7 +8,7 @@
 
     <PreferenceScreen
         app:key="button_cloud_provider_sign_out"
-        app:title="sign-out"
+        app:title="@string/prefs_shared_data_cloud_provider_sign_out"
         app:iconSpaceReserved="false"
         app:isPreferenceVisible="false"/>
 
