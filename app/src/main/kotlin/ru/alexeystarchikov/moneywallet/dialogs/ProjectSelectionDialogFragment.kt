@@ -22,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxMenuItem
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -92,12 +91,13 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             }
         }
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
-        val addMenuItem = binding.toolbar.menu.findItem(R.id.project_add)
-        RxMenuItem.menuClickEvents(addMenuItem)
-                .flatMap { edit(parentFragmentManager, 0).toObservable() }
-                .filter { it != null }
-                .doOnNext { setSelectedProject(it!!) }
-                .subscribe()
+        binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
+            edit(parentFragmentManager, 0)
+                    .filter { it != null }
+                    .doOnSuccess { setSelectedProject(it!!) }
+                    .subscribe()
+            true
+        }
     }
 
     private fun queryProjects(searchText: String) {
