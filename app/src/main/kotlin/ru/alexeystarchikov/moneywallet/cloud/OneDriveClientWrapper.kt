@@ -732,6 +732,7 @@ class OneDriveClientWrapper(app: App) {
     internal class StringStream(var string: String, var stream: InputStream?)
     internal class StringBytes(var string: String, var bytes: ByteArray)
 
+    @Suppress("DEPRECATION")
     val isNetworkEnabled: Boolean
         get() {
             if (mApp?.get()?.activity == null) return false
@@ -752,6 +753,7 @@ class OneDriveClientWrapper(app: App) {
             }
             return false
         }
+
     val isInitialized: Single<Boolean>
         get() {
             if (mInitialising) return Single.just(false)
