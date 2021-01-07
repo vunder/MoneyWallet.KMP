@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.AsyncTask
 import android.os.Build
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
@@ -584,28 +583,6 @@ class OneDriveClientWrapper(app: App) {
         }
     }
 
-    private class ReadStreamTask(private val mSubscriber: String, private val mItemId: String, private val stream: InputStream?, private val observable: ObservableEmitter<StringBytes>) : AsyncTask<Void?, Int?, Void?>() {
-        override fun doInBackground(vararg params: Void?): Void? {
-            debugLog("ReadStreamTask ($mSubscriber) : $mItemId")
-            val buffer = ByteArrayOutputStream()
-            var nRead: Int
-            val data = ByteArray(16384)
-            try {
-                while (stream!!.read(data, 0, data.size).also { nRead = it } != -1) {
-                    buffer.write(data, 0, nRead)
-                }
-                buffer.flush()
-                debugLog("ReadStreamTask ($mSubscriber) done")
-                observable.onNext(StringBytes(mItemId, buffer.toByteArray()))
-                observable.onComplete()
-            } catch (e: IOException) {
-                debugLog("ReadStreamTask ($mSubscriber) catch error")
-                observable.onError(e)
-            }
-            return null
-        }
-    }
-
     //    @SuppressWarnings("unchecked")
     fun getTransactions(subscriber: String): Observable<ByteArray> {
         debugLog("getTransactions ($subscriber)")
@@ -703,11 +680,26 @@ class OneDriveClientWrapper(app: App) {
                 }
                 .onErrorReturnItem(StringStream("", null))
                 .filter { it.string.isNotBlank() }
-                .concatMap {
+                .concatMap { pair ->
+                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (read stream)")
                     Observable.create { o: ObservableEmitter<StringBytes> ->
-                        debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (read stream)")
-                        ReadStreamTask(subscriber, it.string, it.stream, o).execute()
-                    }//.subscribeOn(Schedulers.io())
+                        debugLog("ReadStreamTask ($subscriber) : ${pair.string}")
+                        val buffer = ByteArrayOutputStream()
+                        var nRead: Int
+                        val data = ByteArray(16384)
+                        try {
+                            while (pair.stream!!.read(data, 0, data.size).also { nRead = it } != -1) {
+                                buffer.write(data, 0, nRead)
+                            }
+                            buffer.flush()
+                            debugLog("ReadStreamTask ($subscriber) done")
+                            o.onNext(StringBytes(pair.string, buffer.toByteArray()))
+                            o.onComplete()
+                        } catch (e: IOException) {
+                            debugLog("ReadStreamTask ($subscriber) catch error")
+                            o.onError(e)
+                        }
+                    }.subscribeOn(Schedulers.io())
                 }
                 .concatMap { data: StringBytes ->
                     Observable.create { o: ObservableEmitter<ByteArray> ->
