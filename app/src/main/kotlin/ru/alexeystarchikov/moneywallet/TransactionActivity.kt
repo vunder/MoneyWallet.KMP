@@ -3,12 +3,25 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ShortcutManager
+import android.os.Bundle
 import androidx.fragment.app.Fragment
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.math.BigDecimal
 import java.util.*
 
 class TransactionActivity : SingleFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1) {
+            val shortcutId = intent.extras?.getString(ShortcutsHelper.ID)
+            if (!shortcutId.isNullOrBlank()) {
+                getSystemService(ShortcutManager::class.java)?.reportShortcutUsed(shortcutId)
+            }
+        }
+    }
+
     override fun createFragment(): Fragment {
         setResult(Activity.RESULT_OK)
         var transactionId = 0

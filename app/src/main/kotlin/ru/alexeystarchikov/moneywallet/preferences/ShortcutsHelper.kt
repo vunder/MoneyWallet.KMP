@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 
 object ShortcutsHelper {
-    private const val ID = "shortcut_ID"
+    const val ID = "shortcut_ID"
     private const val SHORT_TITLE = "short_title"
     private const val LONG_TITLE = "long_title"
     private const val HAS_INFO = "shortcut_info"

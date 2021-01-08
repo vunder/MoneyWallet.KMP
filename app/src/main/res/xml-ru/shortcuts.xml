@@ -9,7 +9,9 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="ru.alexeystarchikov.moneywallet"
-            android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity" />
+            android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity">
+            <extra android:name="shortcut_ID" android:value="add_transaction" />
+        </intent>
         <!-- If your shortcut is associated with multiple intents, include them
              here. The last intent in the list determines what the user sees when
              they launch this shortcut. -->
@@ -26,7 +28,9 @@
             android:action="android.intent.action.VIEW"
             android:targetPackage="ru.alexeystarchikov.moneywallet"
             android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity"
-            android:data="SCAN_QR_CODE" />
+            android:data="SCAN_QR_CODE">
+            <extra android:name="shortcut_ID" android:value="qrcode_scan" />
+        </intent>
         <!-- If your shortcut is associated with multiple intents, include them
              here. The last intent in the list determines what the user sees when
              they launch this shortcut. -->
