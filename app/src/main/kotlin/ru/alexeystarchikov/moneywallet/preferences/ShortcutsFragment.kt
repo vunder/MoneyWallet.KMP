@@ -197,6 +197,8 @@ class ShortcutsFragment : Fragment() {
                             val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
                                     ?: return@setPositiveButton
                             shortcutManager.removeDynamicShortcuts(listOf(id))
+                            if (shortcutManager.pinnedShortcuts.find { it.id == id } != null)
+                                shortcutManager.disableShortcuts(listOf(id))
                             refreshList()
                         }
                         .show()
