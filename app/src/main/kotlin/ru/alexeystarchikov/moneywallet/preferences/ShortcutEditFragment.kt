@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.DialogInterface
+import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.os.Bundle
@@ -97,22 +99,22 @@ class ShortcutEditFragment : Fragment() {
             setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
         }
         textChanges(binding.tagsField.tagsTextView)
-            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-            .distinctUntilChanged()
-            .observeOn(AndroidSchedulers.mainThread())
-            .filter { _binding != null }
-            .doOnNext {
-                for (tag in binding.tagsField.tagsTextView.chipValues) {
-                    if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .observeOn(AndroidSchedulers.mainThread())
+                .filter { _binding != null }
+                .doOnNext {
+                    for (tag in binding.tagsField.tagsTextView.chipValues) {
+                        if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
+                    }
+                    viewModel.tags = binding.tagsField.tagsTextView.chipValues
                 }
-                viewModel.tags = binding.tagsField.tagsTextView.chipValues
-            }
-            .subscribe()
+                .subscribe()
         if (context != null) {
             tagsAdapter = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                database.tagDao.allTags
+                    requireContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    database.tagDao.allTags
             )
             binding.tagsField.tagsTextView.setAdapter(tagsAdapter)
         }
@@ -140,7 +142,7 @@ class ShortcutEditFragment : Fragment() {
         viewModel.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.confirmation.isChecked = checked!! })
         viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
             val oldText = if (binding.contactField.contact.text != null) binding.contactField.contact.text.toString() else null
-            if (text!= oldText) {
+            if (text != oldText) {
                 binding.contactField.contact.setText(text)
             }
         })
@@ -185,18 +187,18 @@ class ShortcutEditFragment : Fragment() {
 
     private fun accountClick() {
         AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
-            .doOnSuccess { account: Account? -> viewModel.account = account }
-            .subscribe()
+                .doOnSuccess { account: Account? -> viewModel.account = account }
+                .subscribe()
     }
 
     private fun categoryClick() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
-                    .show()
+                        .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
+                        .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
+                        .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                        .show()
             }
         } else {
             selectCategory()
@@ -207,10 +209,10 @@ class ShortcutEditFragment : Fragment() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
-                    .show()
+                        .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
+                        .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
+                        .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                        .show()
             }
         } else {
             viewModel.clearCategory()
@@ -221,10 +223,10 @@ class ShortcutEditFragment : Fragment() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
-                    .show()
+                        .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
+                        .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
+                        .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                        .show()
             }
         } else {
             selectProject()
@@ -235,10 +237,10 @@ class ShortcutEditFragment : Fragment() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
-                    .show()
+                        .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
+                        .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
+                        .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                        .show()
             }
         } else {
             viewModel.clearProject()
@@ -259,16 +261,16 @@ class ShortcutEditFragment : Fragment() {
         binding.longTitleLayout.error = null
         val transaction = viewModel.asTransaction()
         val info = ShortcutsHelper.transactionToShortcut(
-            requireContext(),
-            id,
-            binding.shortTitle.text.toString(),
-            binding.longTitle.text.toString(),
-            transaction,
-            viewModel.tags
+                requireContext(),
+                id,
+                binding.shortTitle.text.toString(),
+                binding.longTitle.text.toString(),
+                transaction,
+                viewModel.tags
         )
         if (activity == null) return
         val shortcutManager = requireActivity().getSystemService(ShortcutManager::class.java)
-            ?: return
+                ?: return
         val shortcuts = shortcutManager.dynamicShortcuts
         //Finding existing index
         var index = -1
@@ -282,20 +284,27 @@ class ShortcutEditFragment : Fragment() {
             shortcuts[index] = info
             shortcutManager.updateShortcuts(shortcuts)
         } else {
-            //shortcuts.add(info)
             shortcutManager.addDynamicShortcuts(listOf(info))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                pinShortcut(shortcutManager, info)
+            }
         }
-//        shortcutManager.removeAllDynamicShortcuts()
-//        shortcutManager.dynamicShortcuts = shortcuts
         requireActivity().onBackPressed()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun pinShortcut(shortcutManager: ShortcutManager, info: ShortcutInfo) {
+        val pinnedShortcutCallbackIntent = shortcutManager.createShortcutResultIntent(info)
+        val successCallback = PendingIntent.getBroadcast(context, 11111, pinnedShortcutCallbackIntent, /* flags */ 0)
+        shortcutManager.requestPinShortcut(info, successCallback.intentSender)
     }
 
     private fun selectCategory() {
         if (activity != null) {
             val fragment = newInstance(
-                viewModel.category,
-                viewModel.otherAccount,
-                true
+                    viewModel.category,
+                    viewModel.otherAccount,
+                    true
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
