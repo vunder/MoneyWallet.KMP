@@ -74,9 +74,9 @@ class ShortcutsFragment : Fragment() {
                     val intent = shortcutInfo.intent
                     if (intent == null || !ShortcutsHelper.hasData(intent.extras)) continue
                     val shortcutsInfo = ShortcutsInfo(
-                        shortcutInfo.id,
-                        shortcutInfo.shortLabel.toString(),
-                        shortcutInfo.longLabel.toString()
+                            shortcutInfo.id,
+                            shortcutInfo.shortLabel.toString(),
+                            shortcutInfo.longLabel.toString()
                     )
                     val bundle = intent.extras
                     if (bundle != null) {
@@ -190,29 +190,16 @@ class ShortcutsFragment : Fragment() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return@setOnClickListener
                 val activity = activity ?: return@setOnClickListener
                 AlertDialog.Builder(activity)
-                    .setTitle(R.string.prefs_shortcuts_remove_title)
-                    .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                        val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
-                            ?: return@setPositiveButton
-                        val shortcuts = shortcutManager.dynamicShortcuts
-                        //Finding existing index
-                        var index = -1
-                        for (i in shortcuts.indices) {
-                            if (shortcuts[i].id == id) {
-                                index = i
-                                break
-                            }
-                        }
-                        if (index >= 0) {
-                            shortcuts.removeAt(index)
-                            shortcutManager.removeAllDynamicShortcuts()
-                            shortcutManager.dynamicShortcuts = shortcuts
+                        .setTitle(R.string.prefs_shortcuts_remove_title)
+                        .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                            val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
+                                    ?: return@setPositiveButton
+                            shortcutManager.removeDynamicShortcuts(listOf(id))
                             refreshList()
                         }
-                    }
-                    .show()
+                        .show()
             }
         }
     }

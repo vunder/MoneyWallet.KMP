@@ -280,11 +280,13 @@ class ShortcutEditFragment : Fragment() {
         }
         if (index >= 0) {
             shortcuts[index] = info
+            shortcutManager.updateShortcuts(shortcuts)
         } else {
-            shortcuts.add(info)
+            //shortcuts.add(info)
+            shortcutManager.addDynamicShortcuts(listOf(info))
         }
-        shortcutManager.removeAllDynamicShortcuts()
-        shortcutManager.dynamicShortcuts = shortcuts
+//        shortcutManager.removeAllDynamicShortcuts()
+//        shortcutManager.dynamicShortcuts = shortcuts
         requireActivity().onBackPressed()
     }
 
