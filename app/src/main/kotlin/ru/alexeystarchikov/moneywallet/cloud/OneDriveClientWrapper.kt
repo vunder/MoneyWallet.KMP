@@ -104,8 +104,8 @@ class OneDriveClientWrapper(app: App) {
         return Single.create { source: SingleEmitter<Boolean> ->
             mClient?.authenticator?.logout(object : ICallback<Void> {
                 override fun success(result: Void?) {
-                    mClient = null
                     debugLog("signOut -> Single.create -> client -> success")
+                    mClient = null
                     source.onSuccess(true)
                 }
 
