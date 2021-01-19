@@ -175,9 +175,9 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
     private suspend fun notifyStatus(progress: Boolean) {
         dataStore.edit {
-            it[preferencesKey<Long>(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[preferencesKey<Boolean>(IS_PROGRESS)] = progress
-            it[preferencesKey<Boolean>(IS_SUCCESS)] = true
+            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[booleanPreferencesKey(IS_PROGRESS)] = progress
+            it[booleanPreferencesKey(IS_SUCCESS)] = true
         }
     }
 

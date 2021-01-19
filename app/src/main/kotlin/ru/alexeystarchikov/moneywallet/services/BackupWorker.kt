@@ -368,9 +368,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
 
     private suspend fun notifyStatus(progress: Boolean, success: Boolean) {
         dataStore.edit {
-            it[preferencesKey<Long>(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[preferencesKey<Boolean>(IS_PROGRESS)] = progress
-            it[preferencesKey<Boolean>(IS_SUCCESS)] = success
+            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[booleanPreferencesKey(IS_PROGRESS)] = progress
+            it[booleanPreferencesKey(IS_SUCCESS)] = success
         }
     }
 

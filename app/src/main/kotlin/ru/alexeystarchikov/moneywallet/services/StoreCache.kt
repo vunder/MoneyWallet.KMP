@@ -20,8 +20,8 @@ class StoreCache(private val context: Context, storeName: String) : Cache<String
             dataStore.data
                     .collect {
                         val dateKey = "$key date"
-                        if (!it.contains(preferencesKey<Long>(dateKey)) || it[preferencesKey<Long>(dateKey)]!! >= Calendar.getInstance(Locale.getDefault()).time.time)
-                            channel.send(it[preferencesKey<String>(key)])
+                        if (!it.contains(longPreferencesKey(dateKey)) || it[longPreferencesKey(dateKey)]!! >= Calendar.getInstance(Locale.getDefault()).time.time)
+                            channel.send(it[stringPreferencesKey(key)])
                         else
                             channel.send(null)
                         this.cancel()
@@ -39,12 +39,12 @@ class StoreCache(private val context: Context, storeName: String) : Cache<String
     override fun setAsync(key: String, value: String, expirationDate: Date?): Deferred<Unit> {
         return GlobalScope.async {
             dataStore.edit {
-                it[preferencesKey<String>(key)] = value
+                it[stringPreferencesKey(key)] = value
                 expirationDate?.time?.let { time ->
-                    it[preferencesKey<Long>("$key date")] = time
+                    it[longPreferencesKey("$key date")] = time
                 } ?: run {
-                    if (it.contains(preferencesKey<Long>("$key date")))
-                        it.remove(preferencesKey<Long>("$key date"))
+                    if (it.contains(longPreferencesKey("$key date")))
+                        it.remove(longPreferencesKey("$key date"))
                 }
             }
         }
