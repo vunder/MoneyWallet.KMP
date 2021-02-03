@@ -9,7 +9,7 @@ buildscript {
         maven { url "https://kotlin.bintray.com/kotlinx" }
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.0.2'
+        classpath 'com.android.tools.build:gradle:4.1.2'
 
         classpath 'de.mannodermaus.gradle.plugins:android-junit5:1.7.0.0'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
@@ -18,8 +18,8 @@ buildscript {
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
         //classpath 'com.google.gms:google-services:4.3.4'
-        classpath 'com.huawei.agconnect:agconnect-apms-plugin:1.4.1.302'
-        classpath 'com.huawei.agconnect:agcp:1.4.1.300'
+        classpath 'com.huawei.agconnect:agconnect-apms-plugin:1.4.1.305'
+        classpath 'com.huawei.agconnect:agcp:1.4.2.301'
     }
 }
 
