@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
 import androidx.fragment.app.Fragment
-import io.apptik.widget.multiselectspinner.BaseMultiSelectSpinner
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -36,7 +35,7 @@ class BudgetFragment : Fragment() {
 
     private var mBudget: Budget? = null
     private var mCurrency: Currency? = null
-    private lateinit var mBudgetCategories: MutableList<Category>
+    private var mBudgetCategories: MutableList<Category> = ArrayList()
     private var mBudgetProjects: MutableList<Project?> = ArrayList()
     private var mBudgetAccounts: MutableList<Account> = ArrayList()
     private var mBudgetReceivers: MutableList<Receiver?> = ArrayList()
@@ -196,30 +195,15 @@ class BudgetFragment : Fragment() {
                 fragment.show(requireActivity().supportFragmentManager, "BudgetProjectsSelectionDialog")
             }
             //Accounts
-            val accountsAdapter = ArrayAdapter<String>(
-                    requireContext(),
-                    android.R.layout.simple_list_item_multiple_choice
-            )
-            val accountList = mDatabase.accountDao.all()
-            for ((_, name) in accountList) {
-                accountsAdapter.add(name)
-            }
-            binding.budgetAccounts.listAdapter = accountsAdapter
-            for (i in accountList.indices) {
-                if (mBudgetAccounts.contains(accountList[i])) {
-                    binding.budgetAccounts.selectItem<BaseMultiSelectSpinner>(i, true)
-                }
-            }
-            binding.budgetAccounts.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
-                if (selected != null) {
-                    val accounts = mDatabase.accountDao.all()
+            updateAccounts()
+            binding.budgetAccounts.setOnClickListener {
+                val fragment = BudgetAccountSelectionDialogFragment.newInstance(mBudgetAccounts)
+                fragment.setOnBudgetAccountSelectionDialogListener { accounts ->
                     mBudgetAccounts.clear()
-                    for (i in selected.indices) {
-                        if (selected[i]) {
-                            mBudgetAccounts.add(accounts[i])
-                        }
-                    }
+                    mBudgetAccounts.addAll(accounts)
+                    updateAccounts()
                 }
+                fragment.show(requireActivity().supportFragmentManager, "BudgetAccountsSelectionDialog")
             }
             //Receivers
             updateReceivers()
@@ -302,6 +286,14 @@ class BudgetFragment : Fragment() {
             }
             projectNames.addAll(mBudgetProjects.mapNotNull { it?.name })
             binding.budgetProjects.text = projectNames.joinToString(", ")
+        }
+    }
+
+    private fun updateAccounts() {
+        if (mBudgetAccounts.isEmpty()) {
+            binding.budgetAccounts.setText(R.string.budget_accounts_any)
+        } else {
+            binding.budgetAccounts.text = mBudgetAccounts.joinToString(", ") { it.name }
         }
     }
 

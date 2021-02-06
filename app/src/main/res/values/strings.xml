@@ -76,6 +76,7 @@
     <string name="budget_projects_any">Any project</string>
     <string name="budget_projects_empty">Empty project</string>
     <string name="budget_accounts">Accounts</string>
+    <string name="budget_accounts_any">Any account</string>
     <string name="budget_receivers">Receivers</string>
     <string name="budget_receivers_any">Any receiver</string>
     <string name="budget_receivers_empty">Empty receiver</string>
