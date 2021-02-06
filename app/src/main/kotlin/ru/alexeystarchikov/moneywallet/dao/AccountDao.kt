@@ -2,10 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
-import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 
 @Dao
@@ -39,6 +36,9 @@ interface AccountDao {
 
     @Query("SELECT * FROM Account ORDER BY Name")
     fun all(): List<Account>
+
+    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
+    fun getAll(query: String): LiveData<List<Account>>
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     operator fun get(id: Int): Account?

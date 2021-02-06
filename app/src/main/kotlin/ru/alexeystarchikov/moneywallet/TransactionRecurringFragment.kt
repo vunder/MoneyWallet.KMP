@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import io.apptik.widget.multiselectspinner.BaseMultiSelectSpinner
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionRecurringBinding
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType.Companion.fromInt
@@ -20,6 +19,7 @@ import kotlin.math.abs
 class TransactionRecurringFragment : TransactionFragmentBase() {
     private var _binding: FragmentTransactionRecurringBinding? = null
     private val binding get() = _binding!!
+    private lateinit var weekDaysNames: List<String>
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentTransactionRecurringBinding.inflate(inflater, container, false)
@@ -67,30 +67,28 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
         //Days of week
         val calendar = Calendar.getInstance(Locale.getDefault())
         val firstDayOfWeek = calendar.firstDayOfWeek
-        val daysOfWeekAdapter = ArrayAdapter<String>(
-                requireContext(),
-                android.R.layout.simple_list_item_multiple_choice
-        )
         val weekDays = DateFormatSymbols(Locale.getDefault()).weekdays
-        for (i in firstDayOfWeek..7) {
-            daysOfWeekAdapter.add(weekDays[i])
+        weekDaysNames = weekDays.filterIndexed { index, _ -> index in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> index in (1 until firstDayOfWeek) }
+        binding.daysOfWeek.setItems(weekDaysNames)
+        binding.daysOfWeek.listener = {
+            var period = 0
+            for (item in binding.daysOfWeek.selectedItems) {
+                val i = weekDaysNames.indexOf(item.name)
+                period = period or (1 shl i)
+            }
+            viewModel.repeatPeriod = if (period > 0) period else null
         }
-        for (i in 1 until firstDayOfWeek) {
-            daysOfWeekAdapter.add(weekDays[i])
-        }
-        binding.daysOfWeek
-                .setListAdapter(daysOfWeekAdapter)
-                .setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
-                    if (selected != null) {
-                        var period = 0
-                        for (i in selected.indices) {
-                            if (selected[i]) {
-                                period = period or (1 shl i)
-                            }
-                        }
-                        viewModel.repeatPeriod = if (period > 0) period else null
-                    }
-                }
+//                .setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
+//                    if (selected != null) {
+//                        var period = 0
+//                        for (i in selected.indices) {
+//                            if (selected[i]) {
+//                                period = period or (1 shl i)
+//                            }
+//                        }
+//                        viewModel.repeatPeriod = if (period > 0) period else null
+//                    }
+//                }
         //Day of week in month
         val singleDayOfWeekAdapter = ArrayAdapter<String>(
                 requireContext(),
@@ -174,12 +172,14 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
                 binding.period.setText(text)
                 val period = viewModel.repeatPeriod
                 if (period != null) {
-                    for (i in 0..6) {
-                        val shift = 1 shl i
-                        if (viewModel.repeatPeriod!! and shift != 0) {
-                            binding.daysOfWeek.selectItem<BaseMultiSelectSpinner>(i, true)
-                        }
-                    }
+                    binding.daysOfWeek.setSelection(
+                            (0..6).map {
+                                val shift = 1 shl it
+                                if (viewModel.repeatPeriod!! and shift != 0)
+                                    this.weekDaysNames[it]
+                                else
+                                    ""
+                            }.filter { it.isNotBlank() })
                     val dayOfWeek = (period and 0xFF) % 7
                     val weekPosition = period shr 8 and 0xFF
                     binding.singleDayOfWeek.setSelection(dayOfWeek)

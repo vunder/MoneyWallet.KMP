@@ -78,6 +78,7 @@
     <string name="budget_projects_any">Any project</string>
     <string name="budget_projects_empty">Žádná aktuální transakce</string>
     <string name="budget_accounts">Účty</string>
+    <string name="budget_accounts_any">Any account</string>
     <string name="budget_receivers">Příjemci</string>
     <string name="budget_receivers_any">Any receiver</string>
     <string name="budget_receivers_empty">Prázdný příjemce</string>

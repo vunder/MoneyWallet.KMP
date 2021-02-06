@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableProjectBinding
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import java.util.*
@@ -122,7 +123,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         fun onUncheckProject(project: Project?)
     }
 
-    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_selectable_project, parent, false)), View.OnClickListener {
+    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(ListItemSelectableProjectBinding.inflate(inflater, parent, false).root), View.OnClickListener {
         private var mProject: Project? = null
         private var mSelected = false
         private val mNameTextView: TextView = itemView.findViewById(R.id.project_name)

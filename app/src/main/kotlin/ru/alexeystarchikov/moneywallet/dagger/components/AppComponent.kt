@@ -100,4 +100,6 @@ interface AppComponent {
     fun inject(fragment: SettingsFragment?)
     fun inject(fragment: TagsCatalogFragment?)
     fun inject(fragment: TagDialogFragment?)
+    fun inject(fragment: BudgetCategorySelectionDialogFragment?)
+    fun inject(fragment: BudgetAccountSelectionDialogFragment?)
 }

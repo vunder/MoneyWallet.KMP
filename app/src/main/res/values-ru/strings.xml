@@ -64,6 +64,7 @@
 	<string name="budget_projects_any">Любой проект</string>
 	<string name="budget_projects_empty">Пустой проект</string>
 	<string name="budget_accounts">Счета</string>
+    <string name="budget_accounts_any">Любой счет</string>
 	<string name="budget_receivers">Получатели</string>
 	<string name="budget_receivers_any">Любой получатель</string>
 	<string name="budget_receivers_empty">Пустой получатель</string>

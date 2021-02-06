@@ -85,12 +85,13 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_limit"/>
 
-            <io.apptik.widget.multiselectspinner.MultiSelectSpinner
+            <Button
                 android:id="@+id/budget_categories"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="wrap_content"
                 android:textAlignment="viewStart"
+                android:maxLines="1"
+                android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_categories_title"/>
@@ -110,6 +111,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:textAlignment="viewStart"
+                android:maxLines="1"
+                android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_date_range_title"/>
@@ -128,7 +131,6 @@
                 android:id="@+id/budget_projects"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:textAlignment="viewStart"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -146,12 +148,13 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_projects"/>
 
-            <io.apptik.widget.multiselectspinner.MultiSelectSpinner
+            <Button
                 android:id="@+id/budget_accounts"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="wrap_content"
                 android:textAlignment="viewStart"
+                android:maxLines="1"
+                android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_accounts_title"/>
@@ -170,7 +173,6 @@
                 android:id="@+id/budget_receivers"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:textAlignment="viewStart"
                 android:maxLines="1"
                 android:ellipsize="end"
