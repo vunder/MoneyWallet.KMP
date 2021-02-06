@@ -310,7 +310,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         } else if (sending) {
             message += syncSending
         }
-        if (!message.isBlank()) {
+        if (message.isNotBlank()) {
             val mainHandler = Handler(mainLooper)
             mainHandler.post {
                 if (syncToast == null)
