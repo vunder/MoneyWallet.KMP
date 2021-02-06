@@ -12,14 +12,11 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetDateRangeDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetProjectSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
+import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
@@ -39,7 +36,7 @@ class BudgetFragment : Fragment() {
 
     private var mBudget: Budget? = null
     private var mCurrency: Currency? = null
-    private var mBudgetCategories: MutableList<Category> = ArrayList()
+    private lateinit var mBudgetCategories: MutableList<Category>
     private var mBudgetProjects: MutableList<Project?> = ArrayList()
     private var mBudgetAccounts: MutableList<Account> = ArrayList()
     private var mBudgetReceivers: MutableList<Receiver?> = ArrayList()
@@ -173,36 +170,19 @@ class BudgetFragment : Fragment() {
                 mBudget!!.limit = it
                 updateLimitText()
             }
-            if (activity != null) {
-                dialog.show(requireActivity().supportFragmentManager, "BudgetLimitEditDialog")
-            }
+            dialog.show(requireActivity().supportFragmentManager, "BudgetLimitEditDialog")
         }
         if (context != null) {
             //Categories
-            val categoriesAdapter = ArrayAdapter<String>(
-                    requireContext(),
-                    android.R.layout.simple_list_item_multiple_choice
-            )
-            val categoryList = mDatabase.categoryDao.all()
-            for ((_, _, _, _, fullName) in categoryList) {
-                categoriesAdapter.add(fullName)
-            }
-            binding.budgetCategories.listAdapter = categoriesAdapter
-            for (i in categoryList.indices) {
-                if (mBudgetCategories.contains(categoryList[i])) {
-                    binding.budgetCategories.selectItem<BaseMultiSelectSpinner>(i, true)
-                }
-            }
-            binding.budgetCategories.setListener<BaseMultiSelectSpinner> { selected: BooleanArray? ->
-                if (selected != null) {
-                    val categories = mDatabase.categoryDao.all()
+            updateCategories()
+            binding.budgetCategories.setOnClickListener {
+                val fragment = BudgetCategorySelectionDialogFragment.newInstance(mBudgetCategories)
+                fragment.setOnBudgetCategorySelectionDialogListener { categories ->
                     mBudgetCategories.clear()
-                    for (i in selected.indices) {
-                        if (selected[i]) {
-                            mBudgetCategories.add(categories[i])
-                        }
-                    }
+                    mBudgetCategories.addAll(categories)
+                    updateCategories()
                 }
+                fragment.show(requireActivity().supportFragmentManager, "BudgetCategoriesSelectionDialog")
             }
             //Projects
             updateProjects()
@@ -304,6 +284,14 @@ class BudgetFragment : Fragment() {
         }
     }
 
+    private fun updateCategories() {
+        if (mBudgetCategories.isEmpty()) {
+            binding.budgetCategories.setText(R.string.budget_categories_empty_title)
+        } else {
+            binding.budgetCategories.text = mBudgetCategories.mapNotNull { it.fullName }.joinToString(", ")
+        }
+    }
+
     private fun updateProjects() {
         if (mBudgetProjects.isEmpty()) {
             binding.budgetProjects.setText(R.string.budget_projects_any)
@@ -323,7 +311,7 @@ class BudgetFragment : Fragment() {
         } else {
             val receiverNames = arrayListOf<String>()
             if (mBudgetReceivers.contains(null)) {
-                receiverNames.add( getString(R.string.budget_receivers_empty))
+                receiverNames.add(getString(R.string.budget_receivers_empty))
             }
             receiverNames.addAll(mBudgetReceivers.mapNotNull { it?.name })
             binding.budgetReceivers.text = receiverNames.joinToString(", ")

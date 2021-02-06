@@ -1,0 +1,218 @@
+package ru.alexeystarchikov.moneywallet.dialogs
+
+import android.app.AlertDialog
+import android.app.Dialog
+import android.content.DialogInterface
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.TextView
+import androidx.appcompat.widget.AppCompatCheckBox
+import androidx.appcompat.widget.AppCompatTextView
+import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.schedulers.Schedulers
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import java.util.ArrayList
+import java.util.concurrent.TimeUnit
+import java.util.regex.Pattern
+import javax.inject.Inject
+
+class BudgetCategorySelectionDialogFragment : DialogFragment() {
+    private var mSelectionDialogListener: ((List<Category>) -> Unit)? = null
+    private var mAdapter: CategoryAdapter? = null
+    private lateinit var mCategories: List<Category>
+    private val mCompositeDisposable = CompositeDisposable()
+
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    fun setOnBudgetCategorySelectionDialogListener(listener: ((List<Category>) -> Unit)?) {
+        mSelectionDialogListener = listener
+    }
+
+    private fun raiseSelection(categories: List<Category>) {
+        mSelectionDialogListener?.invoke(categories)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        (activity?.application as App).appComponent.inject(this)
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
+        setupDialog(binding, (savedInstanceState ?: arguments)!!)
+        return AlertDialog.Builder(context)
+                .setCancelable(true)
+                .setView(binding.root)
+                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                    raiseSelection(mCategories.filter { mAdapter!!.selected.contains(it.id) })
+                    dialogInterface.dismiss()
+                }
+                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
+                .create()
+    }
+
+    override fun onDestroy() {
+        mCompositeDisposable.dispose()
+        super.onDestroy()
+    }
+
+    private fun setupDialog(binding: DialogProjectSelectionBinding, bundle: Bundle) {
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        val ids = ArrayList<Int>()
+        if (bundle.containsKey(ARG_CATEGORIES)) {
+            ids.addAll(bundle.getString(ARG_CATEGORIES, "").split(Pattern.quote(",").toRegex()).map { it.toInt() })
+        }
+        mAdapter = CategoryAdapter(ids)
+        binding.recyclerView.adapter = mAdapter
+        mDatabase
+                .categoryDao
+                .all
+                .observe(this, { projects ->
+                    if (ids.isEmpty()) {
+                        ids.addAll(projects.map { it.id })
+                    }
+                    mCategories = projects
+                    mAdapter!!.setItems(mCategories)
+                })
+        RxSearchView.queryTextChangeEvents(binding.searchView)
+                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .distinctUntilChanged()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnNext { queryCategories(it) }
+                .subscribe()
+    }
+
+    private fun queryCategories(searchText: String) {
+        mDatabase
+                .categoryDao
+                .getAll(searchText)
+                .observe(this, { mAdapter!!.setItems(it) })
+    }
+
+    private interface CategoryListener {
+        fun onCheckProject(project: Category)
+        fun onUncheckProject(project: Category)
+    }
+
+    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(ListItemSelectableCategoryBinding.inflate(inflater, parent, false).root), View.OnClickListener {
+        lateinit var category: Category
+        private var selected = false
+        private val mNameTextView: TextView = itemView.findViewById(R.id.name)
+        private val mCheckBox: CheckBox = itemView.findViewById(R.id.selector)
+        private var mListener: CategoryListener? = null
+
+        fun bind(item: Category, selected: Boolean, listener: CategoryListener?) {
+            category = item
+            this.selected = selected
+            mListener = listener
+            mNameTextView.text = item.fullName
+            mNameTextView.setOnClickListener(this)
+            mCheckBox.isChecked = selected
+            mCheckBox.setOnClickListener(this)
+            itemView.setOnClickListener {
+                if (this.selected) {
+                    mListener?.onCheckProject(category)
+                } else {
+                    mListener?.onUncheckProject(category)
+                }
+            }
+        }
+
+        fun unbind() {
+            itemView.setOnClickListener(null)
+            mNameTextView.setOnClickListener(null)
+            mCheckBox.setOnClickListener(null)
+        }
+
+        override fun onClick(view: View) {
+            if (view.javaClass == AppCompatTextView::class.java) {
+                selected = !selected
+                mCheckBox.isChecked = selected
+                itemView.performClick()
+            } else if (view.javaClass == AppCompatCheckBox::class.java) {
+                selected = mCheckBox.isChecked
+                itemView.performClick()
+            }
+        }
+
+    }
+
+    private inner class CategoryAdapter(private val selectedItems: MutableList<Int>) : RecyclerView.Adapter<CategoryHolder>() {
+        private val categories = ArrayList<Category>()
+
+        override fun getItemCount(): Int {
+            return categories.size
+        }
+
+        override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
+            val project = categories[position]
+            holder.bind(
+                    project,
+                    selectedItems.contains(project.id),
+                    object : CategoryListener {
+                        override fun onCheckProject(project: Category) {
+                            val value = project.id
+                            if (!selectedItems.contains(value)) selectedItems.add(value)
+                        }
+
+                        override fun onUncheckProject(project: Category) {
+                            val value = project.id
+                            if (selectedItems.contains(value)) selectedItems.remove(value)
+                        }
+                    }
+            )
+        }
+
+        override fun onViewRecycled(holder: CategoryHolder) {
+            holder.itemView.setOnClickListener(null)
+            holder.unbind()
+            super.onViewRecycled(holder)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
+            val layoutInflater = LayoutInflater.from(context)
+            return CategoryHolder(layoutInflater, parent)
+        }
+
+        fun setItems(items: List<Category>) {
+            categories.clear()
+            categories.addAll(items)
+            notifyDataSetChanged()
+        }
+
+        val selected: List<Int>
+            get() = selectedItems
+    }
+
+    companion object {
+        private val ARG_CATEGORIES = BudgetCategorySelectionDialogFragment::class.java.name + ".CATEGORIES"
+
+        fun newInstance(categories: List<Category?>?): BudgetCategorySelectionDialogFragment {
+            val fragment = BudgetCategorySelectionDialogFragment()
+            val args = Bundle()
+            if (categories != null && categories.isNotEmpty()) {
+                args.putString(ARG_CATEGORIES, categories.filterNotNull().joinToString(",") {
+                    it.id.toString()
+                })
+            }
+            fragment.arguments = args
+            return fragment
+        }
+    }
+}
