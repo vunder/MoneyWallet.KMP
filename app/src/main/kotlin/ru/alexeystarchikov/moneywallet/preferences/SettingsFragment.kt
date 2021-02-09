@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -21,6 +24,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private var billingHelper: BillingHelper? = null
 
+    @SuppressLint("RestrictedApi")
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         (requireActivity().application as App).appComponent.inject(this)
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
@@ -35,6 +39,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
             if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
                 createBillingClient(false)
             }
+        }
+
+        val extras = activity?.intent?.extras
+        if (extras?.getBoolean("navigate", false) == true) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                findPreference<Preference>("transactions_preferences")?.performClick()
+            }, 200)
         }
     }
 

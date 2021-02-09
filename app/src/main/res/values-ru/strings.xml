@@ -737,6 +737,8 @@
 	<string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%1$s)</string>
 
 	<!-- Receipt info -->
+    <string name="receipt_no_fns_login_title">No login or password for FNS</string>
+    <string name="receipt_no_fns_login_message">You need to login to FNS to be able to retrieve receipt details</string>
 	<string name="receipt_not_found_title">Чек не найден</string>
 	<string name="receipt_not_found_message">Указанный чек не найден</string>
 	<string name="receipt_no_data_title">Данные чека отсутствуют</string>
