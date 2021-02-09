@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.view.View
+import android.os.Handler
+import android.os.Looper
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -22,6 +24,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private var billingHelper: BillingHelper? = null
 
+    @SuppressLint("RestrictedApi")
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         (requireActivity().application as App).appComponent.inject(this)
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
@@ -37,19 +40,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 createBillingClient(false)
             }
         }
+
+        val extras = activity?.intent?.extras
+        if (extras?.getBoolean("navigate", false) == true) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                findPreference<Preference>("transactions_preferences")?.performClick()
+            }, 200)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         activity?.setTitle(R.string.prefs_activity_title)
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        val extras = activity?.intent?.extras
-        if (extras?.containsKey("foo") == true) {
-        }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {

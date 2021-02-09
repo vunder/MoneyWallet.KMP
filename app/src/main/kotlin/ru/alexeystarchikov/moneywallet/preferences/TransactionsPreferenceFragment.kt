@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
@@ -16,6 +18,12 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_transactions, rootKey)
+
+        if (activity?.intent?.extras?.getBoolean("navigate", false) == true) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                scrollToPreference("fns_login_key")
+            }, 200)
+        }
     }
 
     override fun onDisplayPreferenceDialog(preference: Preference?) {
@@ -33,7 +41,7 @@ class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefe
             // The dialog was created (it was one of our custom Preferences), show the dialog for it
             dialogFragment.setTargetFragment(this, 0)
             dialogFragment.show(parentFragmentManager, "android.support.v7.preference" +
-                ".PreferenceFragment.DIALOG")
+                    ".PreferenceFragment.DIALOG")
         } else {
             // Dialog creation could not be handled here. Try with the super method.
             super.onDisplayPreferenceDialog(preference)
@@ -49,10 +57,6 @@ class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefe
             if (preference != null) preference.isChecked = false
             scrollToPreference(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT)
             sharedPreferences.edit().putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false).apply()
-        }
-
-        if (activity?.intent?.extras?.containsKey("foo") == true) {
-            scrollToPreference("scan_fill_split")
         }
     }
 
