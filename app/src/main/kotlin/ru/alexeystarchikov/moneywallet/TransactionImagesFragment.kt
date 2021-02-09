@@ -278,7 +278,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                 //User selected "never ask", showing dialog again
                 AlertDialog.Builder(requireActivity())
                         .setTitle(R.string.dialog_permissions_image_select_request_title)
-                        .setMessage(R.string.dialog_permissions_image_select_request_message)
+                        .setMessage(R.string.dialog_permissions_image_select_force_request_message)
                         .setPositiveButton(R.string.dialog_permissions_open_settings) { _: DialogInterface?, _: Int ->
                             startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                                 data = Uri.fromParts("package", requireActivity().packageName, null)
