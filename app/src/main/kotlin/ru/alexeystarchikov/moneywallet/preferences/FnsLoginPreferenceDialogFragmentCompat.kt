@@ -19,6 +19,7 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
 
     override fun onBindDialogView(view: View) {
         super.onBindDialogView(view)
+
         if (context == null) return
         login = PreferencesHelper.getFnsLogin(context)
         password = PreferencesHelper.getFnsPassword(context)
@@ -34,7 +35,7 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
                     login = x.first
                     password = x.second
                     (dialog as? AlertDialog)?.let { d ->
-                        d.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled = !login.isBlank() && !password.isBlank()
+                        d.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled = login.isNotBlank() && password.isNotBlank()
                     }
                 }
                 .subscribe()
@@ -44,7 +45,7 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         val dialog = super.onCreateDialog(savedInstanceState)
         dialog.setOnShowListener {
             val okButton = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
-            okButton.isEnabled = !login.isBlank() && !password.isBlank()
+            okButton.isEnabled = login.isNotBlank() && password.isNotBlank()
             okButton.setOnClickListener {
                 val svc = ReceiptInfoService()
                 svc.login(login, password)

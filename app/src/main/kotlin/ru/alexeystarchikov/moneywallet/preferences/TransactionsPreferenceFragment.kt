@@ -42,12 +42,17 @@ class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefe
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         val sharedPreferences = preferenceScreen.sharedPreferences
         if (!(sharedPreferences.contains(PreferencesHelper.FNS_LK_LOGIN) || sharedPreferences.contains(PreferencesHelper.FNS_LK_PASSWORD))) {
             val preference = findPreference<SwitchPreference>(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT)
             if (preference != null) preference.isChecked = false
             scrollToPreference(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT)
             sharedPreferences.edit().putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false).apply()
+        }
+
+        if (activity?.intent?.extras?.containsKey("foo") == true) {
+            scrollToPreference("scan_fill_split")
         }
     }
 
