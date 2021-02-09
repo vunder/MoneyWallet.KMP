@@ -274,8 +274,11 @@
 	<string name="dialog_permissions_contacts_request_title">Запрос разрешения на чтения списка контактов</string>
 	<string name="dialog_permissions_contacts_request_message">Чтобы выбирать значение поля контакт из списка в адресной книге, приложению требует доступ на чтение списка контактов</string>
 	<string name="dialog_permissions_image_select_request_title">Запрос разрешения на чтение файлов и доступ к камере</string>
-	<string name="dialog_permissions_image_select_request_message">Чтобы выбрать добавить изображение, приложению требуются разрешения на чтение файлов и доступ к камере</string>
+	<string name="dialog_permissions_image_select_request_message">Чтобы добавить изображение, приложению требуются разрешения на доступ к КАМЕРЕ и к ХРАНИЛИЩУ</string>
+    <string name="dialog_permissions_image_select_force_request_message">Чтобы добавить изображение, приложению требуются разрешения на доступ к КАМЕРЕ и к ХРАНИЛИЩУ.
+Откройте настройки приложения, перейдите в раздел Разрешения и предоставьте доступ хотя бы к одному из разрешений: КАМЕРА, ХРАНИЛИЩЕ</string>
 	<string name="dialog_permissions_request">Запросить</string>
+    <string name="dialog_permissions_open_settings">Открыть настройки</string>
 	<string name="dialog_permissions_deny">Отклонить</string>
     <string name="dialog_permissions_never_ask">Больше не спрашивать</string>
 
