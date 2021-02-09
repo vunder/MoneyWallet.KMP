@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -336,6 +337,21 @@ class TransactionFragment : Fragment(), OnBackPressed {
             return
         val login = PreferencesHelper.getFnsLogin(context)
         val password = PreferencesHelper.getFnsPassword(context)
+
+        if (login.isBlank() || password.isBlank()) {
+            AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.receipt_no_fns_login_title)
+                    .setMessage(R.string.receipt_no_fns_login_message)
+                    .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
+                        startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
+                            putExtra("foo", true)
+                        })
+                    }
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .show()
+            return;
+        }
+
         val svc = ReceiptInfoService()
         svc.login(login, password)
                 .retryWhen(RetryWithDelay(3))
