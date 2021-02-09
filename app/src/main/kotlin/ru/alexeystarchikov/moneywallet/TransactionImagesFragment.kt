@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
@@ -48,6 +49,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.*
 import javax.inject.Inject
+
 
 class TransactionImagesFragment : Fragment(), OnBackPressed {
     @Inject
@@ -259,19 +261,34 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     }
 
     private fun selectImage() {
-        val activity = activity ?: return
-        val hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        val hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        if (activity == null)
+            return
+
+        val hasCamera = ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val hasStorage = ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
-                AlertDialog.Builder(activity)
+            if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                AlertDialog.Builder(requireActivity())
                         .setTitle(R.string.dialog_permissions_image_select_request_title)
                         .setMessage(R.string.dialog_permissions_image_select_request_message)
                         .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
                         .setNegativeButton(R.string.dialog_permissions_deny, null)
                         .show()
             } else {
-                requestPicturePermissions()
+                //User selected "never ask", showing dialog again
+                AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.dialog_permissions_image_select_request_title)
+                        .setMessage(R.string.dialog_permissions_image_select_request_message)
+                        .setPositiveButton(R.string.dialog_permissions_open_settings) { _: DialogInterface?, _: Int ->
+                            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = Uri.fromParts("package", requireActivity().packageName, null)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            })
+                        }
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .show()
+                //If first time - request permissions, otherwise - open dialog to allow from settings
+//                requestPicturePermissions()
             }
         } else {
             pictureObserver.launch(null)
