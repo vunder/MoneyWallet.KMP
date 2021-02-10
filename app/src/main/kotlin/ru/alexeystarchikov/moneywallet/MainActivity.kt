@@ -29,7 +29,6 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
-import hotchemi.android.rate.AppRate
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
@@ -37,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
@@ -373,7 +373,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 .setInstallDays(3) // default 10, 0 means install day.
                 .setLaunchTimes(10) // default 10
                 .setRemindInterval(2) // default 1
-                .setShowLaterButton(true) // default true
                 .setDebug(false) // default false
                 .monitor()
 
