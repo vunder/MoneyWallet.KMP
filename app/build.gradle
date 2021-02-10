@@ -245,7 +245,6 @@ dependencies {
     implementation 'com.github.leinardi:FloatingActionButtonSpeedDial:master-SNAPSHOT'
     implementation 'com.jaredrummler:colorpicker:1.1.0'
     implementation 'com.github.mgbckr:nachos-v2:master-SNAPSHOT'
-    implementation 'com.github.GoodieBag:Pinview:master-SNAPSHOT'
     implementation 'com.github.hotchemi:android-rate:1.0.1'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
 
