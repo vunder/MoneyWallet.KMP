@@ -54,8 +54,8 @@
         android:background="@null"
         android:cursorVisible="false"
         android:inputType="numberPassword"
-        android:maxLength="5"
-        android:textColor="#00000000" />
+        android:maxLength="4"
+        android:textColor="@color/transparent" />
 
     <ImageView
         android:id="@+id/image"
