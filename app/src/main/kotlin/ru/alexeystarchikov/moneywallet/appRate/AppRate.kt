@@ -31,19 +31,9 @@ class AppRate private constructor(context: Context) {
         return this
     }
 
-    fun clearAgreeShowDialog(): AppRate {
-        PreferenceHelper.setAgreeShowDialog(context, true)
-        return this
-    }
-
     fun clearSettingsParam(): AppRate {
         PreferenceHelper.setAgreeShowDialog(context, true)
         PreferenceHelper.clearSharedPreferences(context)
-        return this
-    }
-
-    fun setAgreeShowDialog(clear: Boolean): AppRate {
-        PreferenceHelper.setAgreeShowDialog(context, clear)
         return this
     }
 
@@ -128,7 +118,7 @@ class AppRate private constructor(context: Context) {
         }
 
         private fun isOverDate(targetDate: Long, threshold: Int): Boolean {
-            return Date().getTime() - targetDate >= threshold * 24 * 60 * 60 * 1000
+            return Date().time - targetDate >= threshold * 24 * 60 * 60 * 1000
         }
     }
 }
