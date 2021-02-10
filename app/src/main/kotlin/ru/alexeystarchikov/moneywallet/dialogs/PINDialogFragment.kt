@@ -144,11 +144,11 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     }
 
     private fun setDefaultPinBackground(editText: EditText) {
-        setViewBackground(editText, ContextCompat.getDrawable(requireContext(), R.drawable.pin_background))//textfield_default_holo_light))
+        setViewBackground(editText, ContextCompat.getDrawable(requireContext(), R.drawable.pin_background))
     }
 
     private fun setFocusedPinBackground(editText: EditText) {
-        //setViewBackground(editText, ContextCompat.getDrawable(requireContext(), android.R.drawable.editbox_dropdown_dark_frame))//textfield_focused_holo_light))
+        setViewBackground(editText, ContextCompat.getDrawable(requireContext(), R.drawable.pin_focused_background))
     }
 
     private fun setViewBackground(view: View?, background: Drawable?) {
