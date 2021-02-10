@@ -46,7 +46,7 @@ class AppRate private constructor(context: Context) {
 
     fun showRateDialog(activity: Activity) {
         if (!activity.isFinishing) {
-            AlertDialog.Builder(context)
+            AlertDialog.Builder(activity)
                     .setTitle(R.string.rate_dialog_title)
                     .setMessage(R.string.rate_dialog_message)
                     .setPositiveButton(R.string.rate_dialog_ok) { _, _ ->
@@ -58,9 +58,12 @@ class AppRate private constructor(context: Context) {
                                 val reviewInfo = request.result
                                 reviewInfo.let {
                                     val flow = manager.launchReviewFlow(activity, it)
+                                    flow.addOnFailureListener{
+                                        PreferenceHelper.setRemindInterval(context)
+                                    }
                                     flow.addOnCompleteListener {
                                         //Irrespective of the result, the app flow should continue
-                                        PreferenceHelper.setAgreeShowDialog(context, false)
+                                        //PreferenceHelper.setAgreeShowDialog(context, false)
                                     }
                                 }
                             } else {
@@ -72,6 +75,8 @@ class AppRate private constructor(context: Context) {
                     .setNegativeButton(R.string.rate_dialog_no) { _, _ -> PreferenceHelper.setAgreeShowDialog(context, false) }
                     .setNeutralButton(R.string.rate_dialog_cancel) { _, _ -> PreferenceHelper.setRemindInterval(context) }
                     .setCancelable(false)
+                    .create()
+                    .show()
         }
     }
 
