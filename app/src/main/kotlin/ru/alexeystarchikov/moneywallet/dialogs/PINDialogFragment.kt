@@ -144,11 +144,11 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     }
 
     private fun setDefaultPinBackground(editText: EditText) {
-        //setViewBackground(editText, resources.getDrawable(android.R.drawable.edit_text))//textfield_default_holo_light))
+        setViewBackground(editText, ContextCompat.getDrawable(requireContext(), R.drawable.pin_background))//textfield_default_holo_light))
     }
 
     private fun setFocusedPinBackground(editText: EditText) {
-        //setViewBackground(editText, resources.getDrawable(android.R.drawable.editbox_dropdown_dark_frame))//textfield_focused_holo_light))
+        //setViewBackground(editText, ContextCompat.getDrawable(requireContext(), android.R.drawable.editbox_dropdown_dark_frame))//textfield_focused_holo_light))
     }
 
     private fun setViewBackground(view: View?, background: Drawable?) {
@@ -212,6 +212,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
             if (biometrics) {
                 showBiometrics()
             } else {
+                _binding?.pinHiddenEdittext?.setText("")
                 _binding?.pinHiddenEdittext?.requestFocus()
             }
         }
@@ -327,10 +328,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 val fragment = PINDialogFragment()
                 fragment.pinListener = { pin: String? ->
                     if (pin == null) {
-                        fragment.dismiss()
+                        if (!fragment.skipDismissLogic)
+                            fragment.dismiss()
                         s.onError(Throwable())
                     } else {
-                        fragment.dismiss()
+                        if (!fragment.skipDismissLogic)
+                            fragment.dismiss()
                         s.onSuccess(pin)
                     }
                 }
@@ -347,7 +350,8 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 val fragment = PINDialogFragment()
                 fragment.pinResultListener = { success: Boolean ->
                     fragment.skipDismissLogic = true
-                    fragment.dismiss()
+                    if (!fragment.skipDismissLogic)
+                        fragment.dismiss()
                     s.onSuccess(success)
                 }
                 val args = Bundle()
@@ -365,10 +369,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 val fragment = PINDialogFragment()
                 fragment.pinListener = { pin: String? ->
                     if (pin == null) {
-                        fragment.dismiss()
+                        if (!fragment.skipDismissLogic)
+                            fragment.dismiss()
                         s.onError(Throwable())
                     } else {
-                        fragment.dismiss()
+                        if (!fragment.skipDismissLogic)
+                            fragment.dismiss()
                         s.onSuccess(pin)
                     }
                 }
