@@ -332,8 +332,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                             fragment.dismiss()
                         s.onError(Throwable())
                     } else {
-                        if (!fragment.skipDismissLogic)
-                            fragment.dismiss()
+                        fragment.dismiss()
                         s.onSuccess(pin)
                     }
                 }
@@ -350,8 +349,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 val fragment = PINDialogFragment()
                 fragment.pinResultListener = { success: Boolean ->
                     fragment.skipDismissLogic = true
-                    if (!fragment.skipDismissLogic)
-                        fragment.dismiss()
+                    fragment.dismiss()
                     s.onSuccess(success)
                 }
                 val args = Bundle()
@@ -373,8 +371,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                             fragment.dismiss()
                         s.onError(Throwable())
                     } else {
-                        if (!fragment.skipDismissLogic)
-                            fragment.dismiss()
+                        fragment.dismiss()
                         s.onSuccess(pin)
                     }
                 }
