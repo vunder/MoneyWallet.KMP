@@ -4,6 +4,8 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent
@@ -60,25 +62,9 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
     override fun onFocusChange(v: View, hasFocus: Boolean) {
-        when (v.id) {
-            R.id.pin_first -> if (hasFocus) {
-                setFocus(binding.pinHiddenEdittext)
-                showSoftKeyboard(binding.pinHiddenEdittext)
-            }
-            R.id.pin_second -> if (hasFocus) {
-                setFocus(binding.pinHiddenEdittext)
-                showSoftKeyboard(binding.pinHiddenEdittext)
-            }
-            R.id.pin_third -> if (hasFocus) {
-                setFocus(binding.pinHiddenEdittext)
-                showSoftKeyboard(binding.pinHiddenEdittext)
-            }
-            R.id.pin_forth -> if (hasFocus) {
-                setFocus(binding.pinHiddenEdittext)
-                showSoftKeyboard(binding.pinHiddenEdittext)
-            }
-            else -> {
-            }
+        if (hasFocus && v != binding.pinHiddenEdittext) {
+            setFocus(binding.pinHiddenEdittext)
+            showSoftKeyboard(binding.pinHiddenEdittext)
         }
     }
 
@@ -208,12 +194,15 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
         dialog.setOnShowListener {
+            _binding?.pinHiddenEdittext?.setText("")
+
             val biometrics = arguments?.getBoolean(BIOMETRICS) == true
             if (biometrics) {
                 showBiometrics()
             } else {
-                _binding?.pinHiddenEdittext?.setText("")
-                _binding?.pinHiddenEdittext?.requestFocus()
+                Handler(Looper.getMainLooper()).postDelayed(
+                        { _binding?.pinFirst?.requestFocus() },
+                        100)
             }
         }
         return dialog
