@@ -41,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
@@ -145,7 +144,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
         createDatabaseCheckWorker(this)
-        createRateAppReminder(this)
         checkForUpdate(this)
     }
 
@@ -371,18 +369,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                 .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest)
-    }
-
-    private fun createRateAppReminder(activity: Activity) {
-        AppRate.with(activity)
-                .setInstallDays(3) // default 10, 0 means install day.
-                .setLaunchTimes(10) // default 10
-                .setRemindInterval(2) // default 1
-                .setDebug(false) // default false
-                .monitor()
-
-        // Show a dialog if meets conditions
-        AppRate.showRateDialogIfMeetsConditions(activity)
     }
 
     private fun checkForUpdate(activity: Activity) {
