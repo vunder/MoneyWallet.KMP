@@ -736,6 +736,8 @@ Are you sure to restore this backup?</string>
     <string name="qrcode_error_no_fn">FN value was not found in receipt info (%1$s)</string>
 
     <!-- Receipt info -->
+    <string name="receipt_no_fns_login_title">No login or password for FNS</string>
+    <string name="receipt_no_fns_login_message">You need to login to FNS to be able to retrieve receipt details</string>
     <string name="receipt_not_found_title">Receipt not found</string>
     <string name="receipt_not_found_message">There no receipt with such data</string>
     <string name="receipt_no_data_title">No receipt data</string>

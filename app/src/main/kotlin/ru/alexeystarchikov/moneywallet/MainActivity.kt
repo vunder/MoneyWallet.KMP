@@ -17,19 +17,23 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.TaskStackBuilder
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.AppUpdateType
-import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.ktx.AppUpdateResult
+import com.google.android.play.core.ktx.requestUpdateFlow
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
-import hotchemi.android.rate.AppRate
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
@@ -140,7 +144,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
         createDatabaseCheckWorker(this)
-        createRateAppReminder(this)
         checkForUpdate(this)
     }
 
@@ -368,40 +371,24 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest)
     }
 
-    private fun createRateAppReminder(activity: Activity) {
-        AppRate.with(activity)
-                .setInstallDays(3) // default 10, 0 means install day.
-                .setLaunchTimes(10) // default 10
-                .setRemindInterval(2) // default 1
-                .setShowLaterButton(true) // default true
-                .setDebug(false) // default false
-                .monitor()
-
-        // Show a dialog if meets conditions
-        AppRate.showRateDialogIfMeetsConditions(activity)
-    }
-
     private fun checkForUpdate(activity: Activity) {
         if (BuildConfig.DEBUG)
             return
 
-        val appUpdateManager = AppUpdateManagerFactory.create(activity)
-        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
-        appUpdateInfoTask.addOnSuccessListener { appUpdateInfo: AppUpdateInfo ->
-            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-                    && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
-                if (!activity.isFinishing) {
-                    try {
-                        appUpdateManager.startUpdateFlowForResult(
-                                appUpdateInfo,
-                                AppUpdateType.FLEXIBLE,
-                                activity,
-                                1)
-                    } catch (e: SendIntentException) {
-//                        CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
+        lifecycleScope.launch {
+            val appUpdateManager = AppUpdateManagerFactory.create(activity)
+            appUpdateManager.requestUpdateFlow()
+                    .filter { it is AppUpdateResult.Available }
+                    .map { it as AppUpdateResult.Available }
+                    .collect {
+                        if (!activity.isFinishing && it.updateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                            try {
+                                it.startFlexibleUpdate(activity, 1)
+                            } catch (e: SendIntentException) {
+//                                CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
+                            }
+                        }
                     }
-                }
-            }
         }
     }
 
