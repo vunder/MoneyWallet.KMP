@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.testing.FakeReviewManager
 import ru.alexeystarchikov.moneywallet.R
 import java.util.*
 
@@ -50,7 +51,7 @@ class AppRate private constructor(context: Context) {
                     .setTitle(R.string.rate_dialog_title)
                     .setMessage(R.string.rate_dialog_message)
                     .setPositiveButton(R.string.rate_dialog_ok) { _, _ ->
-                        val manager = ReviewManagerFactory.create(context)
+                        val manager = FakeReviewManager(activity)// ReviewManagerFactory.create(activity)
                         val reviewRequest = manager.requestReviewFlow()
                         reviewRequest.addOnCompleteListener { request ->
                             if (request.isSuccessful) {
