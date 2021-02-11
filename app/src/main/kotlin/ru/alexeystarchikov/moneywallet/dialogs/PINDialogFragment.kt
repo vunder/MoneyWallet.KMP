@@ -207,9 +207,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
             if (biometrics) {
                 showBiometrics()
             } else {
-                Handler(Looper.getMainLooper()).postDelayed(
-                        { _binding?.pinFirst?.requestFocus() },
-                        100)
+                showKeyboard()
             }
         }
         return dialog
@@ -233,6 +231,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
             if (enteredPin == currentPin) {
                 pinResultListener?.invoke(true)
             } else {
+                showKeyboard()
                 Toast.makeText(context, R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show()
             }
         } else if (isNewPin) {
@@ -316,6 +315,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 .setNegativeButtonText(getString(R.string.prefs_security_enter_pin))
                 .build()
         biometricPrompt!!.authenticate(promptInfo)
+    }
+
+    private fun showKeyboard() {
+        Handler(Looper.getMainLooper()).postDelayed(
+                { _binding?.pinFirst?.requestFocus() },
+                100)
     }
 
     class MyPasswordTransformationMethod : PasswordTransformationMethod() {
