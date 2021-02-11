@@ -26,23 +26,15 @@
         android:layout_gravity="center_horizontal">
 
         <EditText android:id="@+id/pin_first"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/pin_edittext_style" />
 
         <EditText android:id="@+id/pin_second"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/pin_edittext_style" />
 
         <EditText android:id="@+id/pin_third"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/pin_edittext_style" />
 
         <EditText android:id="@+id/pin_forth"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/pin_edittext_style" />
     </LinearLayout>
 
@@ -61,8 +53,10 @@
         android:id="@+id/image"
         android:layout_width="60dp"
         android:layout_height="60dp"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="30dp"
         app:srcCompat="@drawable/ic_fingerprint_black_24dp"
+        android:gravity="center_horizontal"
+        android:layout_gravity="center_horizontal"
         android:visibility="gone"/>
 
 

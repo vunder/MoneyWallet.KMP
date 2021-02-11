@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.method.PasswordTransformationMethod
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -159,6 +160,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         binding.pinForth.setOnKeyListener(this)
         binding.pinHiddenEdittext.setOnKeyListener(this)
 
+        val passwordTransformationMethod = MyPasswordTransformationMethod()
+        binding.pinFirst.transformationMethod = passwordTransformationMethod
+        binding.pinSecond.transformationMethod = passwordTransformationMethod
+        binding.pinThird.transformationMethod = passwordTransformationMethod
+        binding.pinForth.transformationMethod = passwordTransformationMethod
+
         val isAskPin = arguments?.getBoolean(ASK_PIN) == true
         val isChangePin = arguments?.getBoolean(CHANGE_PIN) == true
         val isNewPin = arguments?.getBoolean(NEW_PIN) == true
@@ -309,6 +316,26 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 .setNegativeButtonText(getString(R.string.prefs_security_enter_pin))
                 .build()
         biometricPrompt!!.authenticate(promptInfo)
+    }
+
+    class MyPasswordTransformationMethod : PasswordTransformationMethod() {
+        override fun getTransformation(source: CharSequence, view: View): CharSequence {
+            return PasswordCharSequence(source)
+        }
+
+        private inner class PasswordCharSequence(private val mSource: CharSequence) : CharSequence {
+
+            override val length: Int
+                get() = mSource.length
+
+            override fun get(index: Int): Char {
+                return '\u2b24'
+            }
+
+            override fun subSequence(startIndex: Int, endIndex: Int): CharSequence {
+                return mSource.subSequence(startIndex, endIndex) // Return default
+            }
+        }
     }
 
     companion object {
