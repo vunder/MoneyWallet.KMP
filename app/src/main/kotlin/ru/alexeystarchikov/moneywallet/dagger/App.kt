@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -79,6 +80,7 @@ class App : Application(), ActivityLifecycleCallbacks {
     }
 
     override fun onActivityStarted(activity: Activity) {
+        var runReviewCheck = false
         if (activitiesRunning == 0) {
             // app went from background
             val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
@@ -89,6 +91,7 @@ class App : Application(), ActivityLifecycleCallbacks {
                             .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
                             .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
                             .apply()
+                    runReviewCheck = true
                 } else if (activity is FragmentActivity) {
                     val fragmentManager = activity.supportFragmentManager
                     val fragments = fragmentManager.fragments
@@ -102,9 +105,13 @@ class App : Application(), ActivityLifecycleCallbacks {
                     appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation).apply()
                     if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true) && !orientationChanged) {
                         askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
+                                .doOnSuccess { if (it) createRateAppReminder(activity) }
                                 .subscribe()
                     }
                 }
+            }
+            else {
+                runReviewCheck = true
             }
         }
         ++activitiesRunning
@@ -117,6 +124,9 @@ class App : Application(), ActivityLifecycleCallbacks {
             sharedDataService?.restart()
         }
         restart = false
+        if (runReviewCheck) {
+            createRateAppReminder(activity)
+        }
     }
 
     override fun onActivityResumed(activity: Activity) {
@@ -124,6 +134,7 @@ class App : Application(), ActivityLifecycleCallbacks {
     }
 
     override fun onActivityPaused(activity: Activity) {}
+
     override fun onActivityStopped(activity: Activity) {
         --activitiesRunning
         //        if (activitiesRunning == 0) {
@@ -218,4 +229,16 @@ class App : Application(), ActivityLifecycleCallbacks {
                 }
             }
         }
+
+    private fun createRateAppReminder(activity: Activity) {
+        AppRate.with(activity)
+                .setInstallDays(3) // default 10, 0 means install day.
+                .setLaunchTimes(10) // default 10
+                .setRemindInterval(2) // default 1
+                .setDebug(false) // default false
+                .monitor()
+
+        // Show a dialog if meets conditions
+        AppRate.showRateDialogIfMeetsConditions(activity)
+    }
 }
