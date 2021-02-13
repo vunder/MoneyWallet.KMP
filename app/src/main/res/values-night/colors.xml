@@ -3,6 +3,7 @@
     <color name="colorPrimary">#B39DDB</color>
     <color name="colorPrimaryDark">#1F1B24</color>
     <color name="colorAccent">#2196F3</color>
+    <color name="colorAccentLight">#AF2196F3</color>
 
     <color name="colorError">#CF6679</color>
 

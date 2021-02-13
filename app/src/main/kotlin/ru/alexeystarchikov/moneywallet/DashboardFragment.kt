@@ -19,7 +19,7 @@ import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.subjects.PublishSubject
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.FragmentReviewBinding
+import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -61,7 +61,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     private val mPreferencesObservable = PublishSubject.create<String>()
     private var mDisposable: Disposable? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
-    private var _binding: FragmentReviewBinding? = null
+    private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -306,7 +306,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View {
         // Inflate the layout for this fragment
-        _binding = FragmentReviewBinding.inflate(inflater, container, false)
+        _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         binding.reviewDayTitle.text = SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
