@@ -142,20 +142,17 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     private fun checkTransfers(database: MoneyWalletDatabase): Int {
         var errorCount = 0
         val db = database.openHelper.readableDatabase
-        db.query("SELECT TransactionID, OtherTransactionTransactionID FROM `Transaction` WHERE OtherTransactionTransactionID IS NOT NULL").use { cursor ->
+        db.query("SELECT t.TransactionID tid, t.OtherTransactionTransactionID otid FROM `Transaction` t " +
+                "LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID " +
+                "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL").use { cursor ->
             val idColumn: Int
-            val otherIdColumn: Int
             if (cursor.moveToNext()) {
-                idColumn = cursor.getColumnIndex("TransactionID")
-                otherIdColumn = cursor.getColumnIndex("OtherTransactionTransactionID")
+                idColumn = cursor.getColumnIndex("tid")
                 do {
-                    val otherId = cursor.getInt(otherIdColumn)
-                    if (!transactionExists(otherId, db)) {
-                        database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
-                            notifyWrongTransfer(transaction, database.currencyDao.getForAccount(transaction.accountId))
-                        }
-                        ++errorCount
+                    database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
+                        notifyWrongTransfer(transaction, database.currencyDao.getForAccount(transaction.accountId))
                     }
+                    ++errorCount
                 } while (cursor.moveToNext())
             }
         }
@@ -181,10 +178,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             }
         }
         return errorCount
-    }
-
-    private fun transactionExists(id: Int, database: SupportSQLiteDatabase): Boolean {
-        database.query("SELECT TransactionID FROM `Transaction` WHERE TransactionID=?", arrayOf<Any>(id)).use { cursor -> return cursor.moveToNext() }
     }
 
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
