@@ -21,6 +21,8 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import java.math.RoundingMode
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
@@ -44,6 +46,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         checkProjectsFullName(helper)
         var hasError = checkSplitsSum(helper) > 0
         hasError = checkTransfers(database) > 0 || hasError
+        hasError = checkTransactionAccount(database) > 0 || hasError
         checkBudgetCategoriesDuplicates(helper)
         helper.execSQL("VACUUM;")
         database.close()
@@ -139,7 +142,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     private fun checkTransfers(database: MoneyWalletDatabase): Int {
         var errorCount = 0
         val db = database.openHelper.readableDatabase
-        db.query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID IS NOT NULL").use { cursor ->
+        db.query("SELECT TransactionID, OtherTransactionTransactionID FROM `Transaction` WHERE OtherTransactionTransactionID IS NOT NULL").use { cursor ->
             val idColumn: Int
             val otherIdColumn: Int
             if (cursor.moveToNext()) {
@@ -148,8 +151,9 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 do {
                     val otherId = cursor.getInt(otherIdColumn)
                     if (!transactionExists(otherId, db)) {
-                        val transaction = database.transactionDao[cursor.getInt(idColumn)]
-                        notifyWrongTransfer(transaction, database.currencyDao.getForAccount(transaction!!.accountId))
+                        database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
+                            notifyWrongTransfer(transaction, database.currencyDao.getForAccount(transaction.accountId))
+                        }
                         ++errorCount
                     }
                 } while (cursor.moveToNext())
@@ -158,12 +162,33 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun transactionExists(id: Int, database: SupportSQLiteDatabase): Boolean {
-        database.query("SELECT * FROM `Transaction` WHERE TransactionID=?", arrayOf<Any>(id)).use { cursor -> return cursor.moveToNext() }
+    private fun checkTransactionAccount(database: MoneyWalletDatabase): Int {
+        var errorCount = 0
+        val db = database.openHelper.readableDatabase
+        val mainCurrency = database.currencyDao.mainCurrency
+        db.query("SELECT a.AccountID aid, t.TransactionID tid FROM `Transaction` t " +
+                "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
+                "WHERE aid IS NULL").use { cursor ->
+            val idColumn: Int
+            if (cursor.moveToNext()) {
+                idColumn = cursor.getColumnIndex("tid")
+                do {
+                    database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
+                        notifyWrongTransactionAccount(transaction, mainCurrency?.digits ?: 2)
+                    }
+                    ++errorCount
+                } while (cursor.moveToNext())
+            }
+        }
+        return errorCount
     }
 
-    private fun notifyWrongTransfer(transaction: Transaction?, currency: Currency) {
-        val activityIntent = newIntent(applicationContext, transaction!!.id)
+    private fun transactionExists(id: Int, database: SupportSQLiteDatabase): Boolean {
+        database.query("SELECT TransactionID FROM `Transaction` WHERE TransactionID=?", arrayOf<Any>(id)).use { cursor -> return cursor.moveToNext() }
+    }
+
+    private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
+        val activityIntent = newIntent(applicationContext, transaction.id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -179,8 +204,32 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                         .bigText(applicationContext.getString(
                                 R.string.notifications_database_check_transfer_message_details,
                                 SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(transaction.date),
-                                currency.amountToText(transaction.amount)
+                                currency.amountToText(transaction.amount))
                         )
+                )
+                .setContentIntent(contentIntent)
+        val notificationManager = NotificationManagerCompat.from(applicationContext)
+        notificationManager.notify(transaction.id, builder.build())
+    }
+
+    private fun notifyWrongTransactionAccount(transaction: Transaction, digits: Int) {
+        val activityIntent = newIntent(applicationContext, transaction.id)
+        // Using different requestCode to avoid the same intent for all notifications
+        // Other way - set different action for activityIntent
+        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+        val contentIntent = PendingIntent.getActivity(applicationContext, transaction.id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+
+        @Suppress("DEPRECATION")
+        val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_database_check_transaction_account_title))
+                .setAutoCancel(true)
+                .setStyle(Notification.BigTextStyle()
+                        .setSummaryText(getString(R.string.notifications_database_check_transaction_account_message))
+                        .bigText(applicationContext.getString(
+                                R.string.notifications_database_check_transaction_account_message_details,
+                                SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(transaction.date),
+                                NumberFormat.getInstance().format(transaction.amount.setScale(digits, RoundingMode.HALF_EVEN).toDouble()))
                         )
                 )
                 .setContentIntent(contentIntent)
