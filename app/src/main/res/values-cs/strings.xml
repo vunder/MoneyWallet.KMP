@@ -784,6 +784,9 @@ Are you sure to restore this backup?</string>
     <string name="notifications_database_check_transfer_title">Error in transfer</string>
     <string name="notifications_database_check_transfer_message">Transfer is inconsistent: paired transaction does not exists</string>
     <string name="notifications_database_check_transfer_message_details">Transfer from %1$s with amount %2$s is pointing to transaction that does not exists</string>
+    <string name="notifications_database_check_transaction_account_title">Error in transaction</string>
+    <string name="notifications_database_check_transaction_account_message">Transaction is inconsistent: linked account is not present in current database</string>
+    <string name="notifications_database_check_transaction_account_message_details">Transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
 	<string name="notifications_database_check_no_error">No error found</string>
 
     <!-- Calendar view -->

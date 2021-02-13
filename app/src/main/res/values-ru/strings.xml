@@ -785,6 +785,9 @@
 	<string name="notifications_database_check_transfer_title">Ошибка в переводе</string>
 	<string name="notifications_database_check_transfer_message">Перевод несогласован: парный платеж не существует</string>
 	<string name="notifications_database_check_transfer_message_details">Перевод от %1$s с суммой %2$s указыват на несуществующую транзакцию</string>
+    <string name="notifications_database_check_transaction_account_title">Ошибка в транзакции</string>
+    <string name="notifications_database_check_transaction_account_message">Данные транзакции не согласованы: связанный счет не существует</string>
+    <string name="notifications_database_check_transaction_account_message_details">Транзакция от %1$s с суммой %2$s указывает на несуществующий счет</string>
 	<string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
 
 	<!-- Calendar view -->

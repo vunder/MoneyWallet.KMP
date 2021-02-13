@@ -96,10 +96,10 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     private val mSplitsToAdd: MutableList<Split> = ArrayList()
     private val mSplitsToEdit: MutableList<Split> = ArrayList()
     private val mSplitsToDelete: MutableList<Split> = ArrayList()
-    private var images: MutableList<TransactionImage>? = null
+    private var images: MutableList<TransactionImage> = ArrayList()
     private val images2Add: MutableList<TransactionImage> = ArrayList()
     private val images2Delete: MutableList<TransactionImage> = ArrayList()
-    private var tagsList: List<String> = ArrayList()
+    private var tagsList: MutableList<String> = ArrayList()
 
     fun init(transactionId: Int, isDuplicate: Boolean, isScheduledTransaction: Boolean, editAndExecute: Boolean, arguments: Bundle) {
         mHasChangedData.postValue(false)
@@ -115,6 +115,10 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         mSplitsToDelete.clear()
         images2Add.clear()
         images2Delete.clear()
+        images.clear()
+        tagsList.clear()
+        mSplits.clear()
+
         val transaction: Transaction?
         val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
         if (mTransactionId > 0) {
@@ -123,7 +127,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                     mTransactionLocation = mDatabase.transactionDao.getLocation(mTransactionId)
                 }
                 transaction = mDatabase.transactionDao[mTransactionId]
-                mSplits = mDatabase.transactionDao.getSplits(mTransactionId)
+                mSplits.addAll(mDatabase.transactionDao.getSplits(mTransactionId))
                 if (transaction!!.otherTransactionId != null) {
                     val otherTransaction = mDatabase.transactionDao[transaction.otherTransactionId!!]
                     mOtherAccount = if (otherTransaction != null) {
@@ -132,8 +136,8 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                         mDatabase.accountDao.all()[0]
                     }
                 }
-                images = readImages(mTransactionId)
-                tagsList = mDatabase.tagDao.getTags(mTransactionId)
+                images.addAll(readImages(mTransactionId))
+                tagsList.addAll(mDatabase.tagDao.getTags(mTransactionId))
             } else {
                 transaction = Transaction()
                 if (!editAndExecute) {
@@ -153,7 +157,6 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                     transaction.memo = if (editAndExecute) processTemplates(getApplication(), scheduledTransaction.memo, transaction.date) else scheduledTransaction.memo
                     transaction.contact = scheduledTransaction.contact
                     transaction.otherTransactionId = scheduledTransaction.otherTransactionId
-                    mSplits = ArrayList()
                     if (scheduledTransaction.otherTransactionId != null) {
                         mOtherAccount = mDatabase.accountDao[mDatabase.scheduledTransactionDao[scheduledTransaction.otherTransactionId!!]!!.accountId]
                     }
@@ -174,8 +177,6 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                             mSplitsToAdd.add(split)
                         }
                     }
-                    images = ArrayList()
-                    tagsList = ArrayList()
                     //Recurring options
                     mScheduleType = scheduledTransaction.type
                     mRepeatPeriod = scheduledTransaction.repeatPeriod
@@ -198,7 +199,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                     split.transactionId = 0
                     mSplitsToAdd.add(split)
                 }
-                for (image in images!!) {
+                for (image in images) {
                     image.id = 0
                     image.transactionId = 0
                     images2Add.add(image)
@@ -229,9 +230,6 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                             .show()
                 }
             }
-            mSplits = ArrayList()
-            images = ArrayList()
-            tagsList = ArrayList()
             transaction.amount = BigDecimal.ZERO
             transaction.date = Calendar.getInstance(Locale.getDefault()).time
             if (arguments.containsKey(ARG_DATE)) {
@@ -318,7 +316,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         raiseAmount()
         mAccount = mDatabase.accountDao[transaction.accountId]
         raiseAccount()
-        this.tagsList = tags ?: ArrayList()
+        this.tagsList.addAll(tags ?: ArrayList())
         raiseTags()
         mSplits.clear()
     }
@@ -535,7 +533,8 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         get() = tagsList
         set(value) {
             if (tagsList.toTypedArray().contentEquals(value.toTypedArray())) return
-            tagsList = value
+            tagsList.clear()
+            tagsList.addAll(value)
             raiseTags()
             raiseChanged()
         }
@@ -762,7 +761,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
     fun addImage(bytes: ByteArray?) {
         val image = TransactionImage()
         image.image = bytes
-        images!!.add(image)
+        images.add(image)
         images2Add.add(image)
         raiseImages()
         raiseChanged()
@@ -770,7 +769,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
 
     fun deleteImages(images: List<TransactionImage>) {
         for (image in images) {
-            this.images!!.remove(image)
+            this.images.remove(image)
             images2Add.remove(image)
             if (image.id > 0) {
                 images2Delete.add(image)

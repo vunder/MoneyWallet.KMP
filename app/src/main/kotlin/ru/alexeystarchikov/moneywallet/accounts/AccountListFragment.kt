@@ -17,6 +17,10 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -33,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import javax.inject.Inject
 
 class AccountListFragment : Fragment(), OnBackPressed {
@@ -338,12 +343,23 @@ class AccountListFragment : Fragment(), OnBackPressed {
                         .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                             val ids = mDatabase.accountDao.getRelatedAccounts(account!!.id)
                             mDatabase.accountDao.remove(account)
-                            var i = 0
-                            while (i < ids.size) {
-                                val otherAccount = mDatabase.accountDao[ids[i]]
-                                otherAccount!!.balance = mDatabase.accountDao.getBalance(otherAccount.id)
-                                mDatabase.accountDao.update(otherAccount)
-                                ++i
+                            val invalidAccounts = ids
+                                    .map {
+                                        mDatabase.accountDao[it]?.let { otherAccount ->
+                                            otherAccount.balance = mDatabase.accountDao.getBalance(otherAccount.id)
+                                            mDatabase.accountDao.update(otherAccount)
+                                            return@map otherAccount
+                                        }
+                                    }
+                                    .filterNotNull()
+                            if (invalidAccounts.isNotEmpty()) {
+                                val inputData = Data.Builder()
+                                        .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
+                                        .build()
+                                val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
+                                        .setInputData(inputData)
+                                        .build()
+                                WorkManager.getInstance(requireActivity()).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request)
                             }
                             //Clearing "Review" data
                             PreferencesHelper.resetReview(activity)

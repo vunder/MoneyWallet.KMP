@@ -60,10 +60,14 @@ object CrashesHelper {
         var content: ErrorAttachmentLog? = null
         if (throwable is HttpException)
             content = logResponse(throwable.response()!!.raw(), properties)
-        val logs = if (content != null)
+        val logs = (if (content != null)
             attachments.filterNotNull().union(listOf(content, ErrorAttachmentLog.attachmentWithText(throwable.stackTraceToString(), "stackTraceToString.txt")))
         else
-            attachments.filterNotNull()
+            attachments.filterNotNull()).toMutableList()
+
+        properties.filter { it.value.length > 126 }.forEach {
+            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
+        }
 
         Log.e("CrashesHelper", "Logging error", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
@@ -79,7 +83,7 @@ object CrashesHelper {
         var body = ""
         if (response.body() != null) {
             try {
-                body = response.body()!!.toString()
+                body = response.body()?.string() ?: "<null body>"
                 properties["Response body"] = body
             } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"
