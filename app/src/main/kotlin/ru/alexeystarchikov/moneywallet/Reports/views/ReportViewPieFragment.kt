@@ -27,7 +27,7 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewPieBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReportViewPieBinding.inflate(inflater, container, false)
         setupPieChart()
         binding.showPercent.setOnCheckedChangeListener { _, x -> showPercentChecked(x) }
@@ -46,7 +46,10 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
                 var leftValue = BigDecimal.ZERO
                 val entries: MutableList<PieEntry> = ArrayList()
                 for (item in list) {
-                    if (item.Value.abs().divide(total, MathContext.DECIMAL128).toFloat() > 0.01f) entries.add(PieEntry(item.Value.abs().toFloat(), item.Title)) else leftValue = leftValue.add(item.Value.abs())
+                    if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs().divide(total, MathContext.DECIMAL128).toFloat() > 0.01f)
+                        entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
+                    else
+                        leftValue = leftValue.add(item.Value.abs())
                 }
                 if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
                     entries.add(PieEntry(leftValue.toFloat(), getString(R.string.report_view_pie_other)))
