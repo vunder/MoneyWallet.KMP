@@ -78,8 +78,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
 
         //Refreshing token
         val tokenBody: RequestBody = FormBody.Builder()
-                .add("client_id", "000000004C0CA55A")
-                .add("client_secret", "A1XEAyjRx3MqfuJUSIehurW93XL7QX2j")
+                .add("client_id", "30f8b66a-50e7-4c81-8090-ff3d2fd0b960")
                 .add("redirect_uri", "https://login.live.com/oauth20_desktop.srf")
                 .add("refresh_token", refreshToken)
                 .add("grant_type", "refresh_token")

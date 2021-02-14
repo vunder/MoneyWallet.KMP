@@ -876,11 +876,11 @@ class OneDriveClientWrapper(app: App) {
 
     private val mMsaAuthenticator: MSAAuthenticator = object : MSAAuthenticator() {
         override fun getClientId(): String {
-            return "000000004C0CA55A"
+            return "30f8b66a-50e7-4c81-8090-ff3d2fd0b960"
         }
 
         override fun getScopes(): Array<String> {
-            return arrayOf("offline_access", "onedrive.readwrite")
+            return arrayOf("wl.offline_access", "onedrive.readwrite")
         }
     }
     private val mOneDriveConfig = DefaultClientConfig.createWithAuthenticator(mMsaAuthenticator)
