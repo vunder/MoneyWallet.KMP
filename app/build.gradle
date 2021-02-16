@@ -262,6 +262,7 @@ dependencies {
     implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.305' //APM SDK (app launch performance data and app screen rendering performance data)
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
+    implementation 'com.android.volley:volley:1.1.1'
 }
 
 //apply plugin: 'com.google.gms.google-services'

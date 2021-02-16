@@ -11,6 +11,11 @@ import com.huawei.hms.iap.entity.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -39,8 +44,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     val index = pr.itemList.indexOf(subscriptionId)
                                     val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
                                     purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
+
                                     if (purchased)
-                                        payComplete(pr.inAppPurchaseDataList[index], pr.inAppSignature[index])
+                                        payComplete(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L)
                                 }
                                 if (!purchased && startPurchase) {
                                     launchHuaweiBilling()
@@ -119,8 +125,28 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
     }
 
-    private fun payComplete(data: String, signature: String) {
+    private fun payComplete(data: String, signature: String, isFree: Boolean) {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
+
+        val url = URL("https://money-wallet.net/purchase-api/purchase/huawei")
+        with(url.openConnection() as HttpURLConnection) {
+            requestMethod = "POST"  // optional default is GET
+            val wr = OutputStreamWriter(outputStream)
+            val payload = "{\"purchaseData\": \"$data\", \"dataSignature\": \"$signature\", \"isFree\": \"${if(isFree) "true" else "false"}\"}";
+            wr.write(payload)
+            wr.flush()
+
+            BufferedReader(InputStreamReader(inputStream)).use {
+                val response = StringBuffer()
+
+                var inputLine = it.readLine()
+                while (inputLine != null) {
+                    response.append(inputLine)
+                    inputLine = it.readLine()
+                }
+                println("Response : $response")
+            }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -139,10 +165,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 //                }
 //                OrderStatusCode.ORDER_STATE_FAILED -> {
 //                }
-                OrderStatusCode.ORDER_PRODUCT_OWNED -> payComplete(inAppPurchaseData, inAppPurchaseDataSignature)
-                OrderStatusCode.ORDER_STATE_SUCCESS -> {
+                OrderStatusCode.ORDER_PRODUCT_OWNED, OrderStatusCode.ORDER_STATE_SUCCESS -> {
                     // pay success.
-                    payComplete(inAppPurchaseData, inAppPurchaseDataSignature)
+                    payComplete(inAppPurchaseData, inAppPurchaseDataSignature, true)
                 }
                 else -> {
                     Toast.makeText(requireContext(), "Unknown result code ${purchaseResultInfo.returnCode} (${purchaseResultInfo.errMsg})", Toast.LENGTH_LONG).show()
