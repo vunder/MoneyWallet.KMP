@@ -132,7 +132,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         with(url.openConnection() as HttpURLConnection) {
             requestMethod = "POST"  // optional default is GET
             val wr = OutputStreamWriter(outputStream)
-            val payload = "{\"purchaseData\": \"$data\", \"dataSignature\": \"$signature\", \"isFree\": \"${if(isFree) "true" else "false"}\"}";
+            val payload = "{\"purchaseData\": \"$data\", \"dataSignature\": \"$signature\", \"isFree\": \"${if(isFree) "true" else "false"}\"}"
             wr.write(payload)
             wr.flush()
 
@@ -150,6 +150,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == 6666) {
