@@ -783,6 +783,9 @@ class OneDriveClientWrapper(app: App) {
             }.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map { x: Any -> x as Boolean }
         }
 
+    val token: String
+        get() = mClient!!.authenticator.accountInfo.accessToken
+
     /**
      * Send database backup file
      *

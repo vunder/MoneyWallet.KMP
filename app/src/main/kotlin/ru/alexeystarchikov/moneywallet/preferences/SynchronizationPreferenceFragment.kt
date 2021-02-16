@@ -4,20 +4,33 @@ import android.content.Intent
 import android.content.IntentSender
 import android.os.Bundle
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.huawei.hms.iap.*
 import com.huawei.hms.iap.entity.*
+import io.ktor.client.*
+import io.ktor.client.request.*
+import io.ktor.content.*
+import io.ktor.http.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
-import java.net.URL
+import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
+    @Inject
+    lateinit var mWrapper: OneDriveClientWrapper
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        (activity?.application as App).appComponent.inject(this)
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_synchronization, rootKey)
     }
@@ -32,7 +45,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val subscriptionId = "sync_test_subscription_week"
 
     private fun createHuaweiBilling(startPurchase: Boolean = true) {
-        Iap.getIapClient(activity).isEnvReady
+        Iap.getIapClient(activity)
+                .isEnvReady
                 .addOnSuccessListener {
                     val req = OwnedPurchasesReq().apply {
                         priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
@@ -125,24 +139,36 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
     }
 
-    private fun payComplete(data: String, signature: String, isFree: Boolean) {
+//    data class HuaweiPurchaseModel(
+//            val purchaseData: String,
+//            val dataSignature: String,
+//            val isFree: Boolean
+//    )
+
+    private fun payComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
 
-        val url = URL("https://money-wallet.net/purchase-api/purchase/huawei")
-        with(url.openConnection() as HttpURLConnection) {
-            requestMethod = "POST"  // optional default is GET
-            val wr = OutputStreamWriter(outputStream)
-            val payload = "{\"purchaseData\": \"$data\", \"dataSignature\": \"$signature\", \"isFree\": \"${if(isFree) "true" else "false"}\"}"
-            wr.write(payload)
-            wr.flush()
+        val url = "https://money-wallet.net/purchase-api/purchase/huawei"
+        val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
 
-            BufferedReader(InputStreamReader(inputStream)).use {
-                val response = StringBuffer()
-
-                var inputLine = it.readLine()
-                while (inputLine != null) {
-                    response.append(inputLine)
-                    inputLine = it.readLine()
+        //io.ktor.client.features.json.defaultSerializer().write()
+        lifecycleScope.launch(Dispatchers.IO) {
+            HttpClient {
+//                install(JsonFeature) {
+//                    serializer = GsonSerializer {
+//                        // Configurable .GsonBuilder
+//                        serializeNulls()
+//                        disableHtmlEscaping()
+//                    }
+//                }
+//                install(Logging) {
+//                    logger = Logger.DEFAULT
+//                    level = LogLevel.ALL
+//                }
+            }.use {
+                val response: String = it.post(url) {
+                    header("Authorization", "Bearer ${mWrapper.token}")
+                    body = TextContent(payload, ContentType.Application.Json)
                 }
                 println("Response : $response")
             }
