@@ -14,7 +14,7 @@
         app:title="@string/prefs_application" />
 
     <Preference
-        android:key="transactions_preferences"
+        app:key="transactions_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.TransactionsPreferenceFragment"
         app:icon="@drawable/ic_receipt_black_24dp"
         app:summary="@string/prefs_transactions_description"
@@ -48,6 +48,12 @@
         app:icon="@drawable/ic_share_black_24dp"
         app:summary="@string/prefs_shared_data_description"
         app:title="@string/prefs_shared_data" />
+
+    <Preference
+        app:key="sync_preferences"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.SynchronizationPreferenceFragment"
+        app:icon="@drawable/ic_sync_black_24dp"
+        app:title="@string/prefs_sync" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.AnalyticsPreferenceFragment"
