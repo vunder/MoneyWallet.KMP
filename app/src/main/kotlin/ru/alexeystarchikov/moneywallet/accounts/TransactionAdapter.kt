@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import android.content.Context
 import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.lifecycle.LiveData
@@ -167,7 +168,7 @@ class TransactionAdapter(
                                                 mBalanceList[j].Balance = balance
                                                 balance = balance!!.subtract(mBalanceList[j].Amount)
                                             }
-                                            Handler().postDelayed(
+                                            Handler(Looper.getMainLooper()).postDelayed(
                                                     { notifyItemRangeChanged(min, max - min) },
                                                     100)
                                         }
@@ -186,7 +187,7 @@ class TransactionAdapter(
                                     balanceItem = mBalanceList[i]
                                     balanceItem.Balance = balanceItem.Balance!!.add(transaction.amount)
                                 }
-                                Handler().postDelayed(
+                                Handler(Looper.getMainLooper()).postDelayed(
                                         { notifyItemRangeChanged(0, position + 1) },
                                         100)
                             } else if (balanceItem.Amount.compareTo(transaction.amount) != 0) {
@@ -239,7 +240,7 @@ class TransactionAdapter(
                         val balanceItem = mBalanceList[i]
                         balanceItem.Balance = balanceItem.Balance!!.add(transaction.amount)
                     }
-                    Handler().postDelayed(
+                    Handler(Looper.getMainLooper()).postDelayed(
                             { notifyItemRangeChanged(0, position + 1) },
                             100)
                 }
@@ -283,7 +284,7 @@ class TransactionAdapter(
 //            balanceItem.Balance = balanceItem.Balance!!.add(difference)
 //        }
 //        if (position > 0) {
-//            Handler().postDelayed(
+//            Handler(Looper.getMainLooper()).postDelayed(
 //                    { notifyItemRangeChanged(0, position) },
 //                    100)
 //        }
@@ -434,7 +435,7 @@ class TransactionAdapter(
                                     mBalanceList[j].Balance = balance
                                     balance = balance!!.subtract(mBalanceList[j].Amount)
                                 }
-                                Handler().postDelayed(
+                                Handler(Looper.getMainLooper()).postDelayed(
                                         { notifyItemRangeChanged(0, position + 1) },
                                         100)
                                 break
