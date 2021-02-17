@@ -92,6 +92,9 @@ class BillingHelper(
                     raiseListener(false)
                 }
             }
+        } else if ((requestCode == 111 || requestCode == 110) && data?.extras?.getInt("returnCode") == 0) {
+            //After correct Huawei sign-in re-starting payment flow
+            createHuaweiBilling(requestCode == 111)
         }
     }
 
@@ -233,7 +236,7 @@ class BillingHelper(
                     if (e is IapApiException) {
                         if (e.status.hasResolution()) {
                             try {
-                                e.status.startResolutionForResult(this.activity, 111)//Constant.REQUEST_CODE_LOGIN)
+                                e.status.startResolutionForResult(this.activity, if (startPurchase) 111 else 110)//Constant.REQUEST_CODE_LOGIN)
                             } catch (ex: SendIntentException) {
                                 error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                                 val properties = hashMapOf(

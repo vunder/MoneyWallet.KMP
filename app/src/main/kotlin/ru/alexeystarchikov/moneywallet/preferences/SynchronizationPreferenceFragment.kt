@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences
 import android.content.Intent
 import android.content.IntentSender
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
@@ -179,6 +180,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
 
+        Log.d("HMS", data?.extras?.keySet()?.joinToString(",") { "$it=${data.extras?.get(it)}" }
+                ?: "")
+
         if (requestCode == 6666) {
             if (data == null) {
                 Toast.makeText(requireContext(), "No data", Toast.LENGTH_LONG).show()
@@ -200,6 +204,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     Toast.makeText(requireContext(), "Unknown result code ${purchaseResultInfo.returnCode} (${purchaseResultInfo.errMsg})", Toast.LENGTH_LONG).show()
                 }
             }
+        } else if (requestCode == 111 && data?.extras?.getInt("returnCode") == 0) {
+            //After correct Huawei sign-in re-starting payment flow
+            createHuaweiBilling()
         }
     }
 
