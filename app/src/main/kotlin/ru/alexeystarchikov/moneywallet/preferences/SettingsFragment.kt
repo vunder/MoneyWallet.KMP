@@ -42,9 +42,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         val extras = activity?.intent?.extras
-        if (extras?.getBoolean("navigate", false) == true) {
+        if (extras?.containsKey("navigateTo") == true) {
             Handler(Looper.getMainLooper()).postDelayed({
-                findPreference<Preference>("transactions_preferences")?.performClick()
+                findPreference<Preference>(extras.getString("navigateTo", ""))?.performClick()
             }, 200)
         }
     }

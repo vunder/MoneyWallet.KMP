@@ -344,7 +344,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     .setMessage(R.string.receipt_no_fns_login_message)
                     .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
                         startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
-                            putExtra("navigate", true)
+                            putExtra("navigateTo", "transactions_preferences")
+                            putExtra("scrollTo", "fns_login_key")
                         })
                     }
                     .setNegativeButton(R.string.dialog_cancel, null)

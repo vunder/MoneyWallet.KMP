@@ -19,9 +19,9 @@ class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefe
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_transactions, rootKey)
 
-        if (activity?.intent?.extras?.getBoolean("navigate", false) == true) {
+        if (activity?.intent?.extras?.containsKey("scrollTo") == true) {
             Handler(Looper.getMainLooper()).postDelayed({
-                scrollToPreference("fns_login_key")
+                scrollToPreference(activity?.intent?.extras?.getString("scrollTo", ""))
             }, 200)
         }
     }
