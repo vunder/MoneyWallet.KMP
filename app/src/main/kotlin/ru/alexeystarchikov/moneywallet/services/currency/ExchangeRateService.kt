@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
 import com.google.gson.*
-import com.jakewharton.retrofit2.adapter.kotlin.coroutines.CoroutineCallAdapterFactory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.GlobalScope
@@ -26,12 +25,12 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
 
     private interface CurrencyService {
         @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
-        fun getCurrencyRateAsync(@Query("q") codes: String?): Deferred<ApiResult?>
+        suspend fun getCurrencyRateAsync(@Query("q") codes: String?): ApiResult?
     }
 
     private class ApiResultDeserializer : JsonDeserializer<ApiResult?> {
         @Throws(JsonParseException::class)
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): ApiResult? {
+        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): ApiResult {
             val jsonObject: JsonObject? = json.asJsonObject.getAsJsonObject("results")
             if (jsonObject == null || jsonObject.entrySet().isNullOrEmpty())
                 return ApiResult()
@@ -49,7 +48,7 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
 
     override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
             GlobalScope.async {
-                val apiResult = service.getCurrencyRateAsync("${key}_${mainCurrencyCode}").await()
+                val apiResult = service.getCurrencyRateAsync("${key}_${mainCurrencyCode}")
 
                 if (apiResult == null || apiResult.code.isEmpty())
                     return@async null
@@ -89,7 +88,6 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
                 .baseUrl(API_BASE_URL)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
-                .addCallAdapterFactory(CoroutineCallAdapterFactory())
                 .build()
         service = retrofit.create(CurrencyService::class.java)
     }
