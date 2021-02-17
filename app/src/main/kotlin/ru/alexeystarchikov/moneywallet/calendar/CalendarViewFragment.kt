@@ -63,10 +63,10 @@ class CalendarViewFragment : Fragment() {
         _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
-                viewLifecycleOwner.lifecycleScope.launch {
+                lifecycleScope.launch {
                     refreshEvents()
                 }
-                viewLifecycleOwner.lifecycleScope.launch {
+                lifecycleScope.launch {
                     showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
                 }
             }
@@ -76,7 +76,7 @@ class CalendarViewFragment : Fragment() {
         binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
             override fun onDayClick(eventDay: EventDay) {
                 if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
-                    viewLifecycleOwner.lifecycleScope.launch {
+                    lifecycleScope.launch {
                         showTransactionsForDay(eventDay.calendar.time)
                     }
                     val day = CalendarDay(eventDay.calendar)
@@ -112,10 +112,10 @@ class CalendarViewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewLifecycleOwner.lifecycleScope.launch {
+        lifecycleScope.launch {
             refreshEvents()
         }
-        viewLifecycleOwner.lifecycleScope.launch {
+        lifecycleScope.launch {
             showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
@@ -134,10 +134,10 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun refreshCalendar() {
-        viewLifecycleOwner.lifecycleScope.launch {
+        lifecycleScope.launch {
             refreshEvents()
         }
-        viewLifecycleOwner.lifecycleScope.launch {
+        lifecycleScope.launch {
             showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
