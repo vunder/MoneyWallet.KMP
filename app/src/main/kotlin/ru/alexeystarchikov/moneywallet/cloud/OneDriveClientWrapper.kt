@@ -783,9 +783,6 @@ class OneDriveClientWrapper(app: App) {
             }.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map { x: Any -> x as Boolean }
         }
 
-    val token: String
-        get() = mClient!!.authenticator.accountInfo.accessToken
-
     /**
      * Send database backup file
      *
@@ -883,7 +880,7 @@ class OneDriveClientWrapper(app: App) {
         }
 
         override fun getScopes(): Array<String> {
-            return arrayOf("wl.offline_access", "onedrive.readwrite", "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync")
+            return arrayOf("wl.offline_access", "onedrive.readwrite")
         }
     }
     private val mOneDriveConfig = DefaultClientConfig.createWithAuthenticator(mMsaAuthenticator)
