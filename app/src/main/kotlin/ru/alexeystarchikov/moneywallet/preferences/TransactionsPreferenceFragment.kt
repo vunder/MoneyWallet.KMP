@@ -4,13 +4,14 @@ import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.preferences.FnsLoginPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -20,9 +21,10 @@ class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefe
         setPreferencesFromResource(R.xml.preferences_transactions, rootKey)
 
         if (activity?.intent?.extras?.containsKey("scrollTo") == true) {
-            Handler(Looper.getMainLooper()).postDelayed({
+            lifecycleScope.launch {
+                delay(200)
                 scrollToPreference(activity?.intent?.extras?.getString("scrollTo", ""))
-            }, 200)
+            }
         }
     }
 

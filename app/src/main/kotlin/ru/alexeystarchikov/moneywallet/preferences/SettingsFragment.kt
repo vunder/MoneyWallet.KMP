@@ -8,9 +8,12 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -43,9 +46,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         val extras = activity?.intent?.extras
         if (extras?.containsKey("navigateTo") == true) {
-            Handler(Looper.getMainLooper()).postDelayed({
+            lifecycleScope.launch {
+                delay(200)
                 findPreference<Preference>(extras.getString("navigateTo", ""))?.performClick()
-            }, 200)
+            }
         }
     }
 
