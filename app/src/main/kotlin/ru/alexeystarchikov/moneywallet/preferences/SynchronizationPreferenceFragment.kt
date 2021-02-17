@@ -23,8 +23,6 @@ import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     @Inject
-    lateinit var mWrapper: OneDriveClientWrapper
-    @Inject
     lateinit var purchaseService: PurchaseService
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
@@ -166,10 +164,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private fun payComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
 
-        lifecycleScope.launch {
-            val response = purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
-            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
-        }
+//        lifecycleScope.launch {
+//            val response = purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
+//            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
+//        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
