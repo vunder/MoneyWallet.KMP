@@ -200,6 +200,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     // pay success.
                     payComplete(inAppPurchaseData, inAppPurchaseDataSignature, true)
                 }
+                OrderStatusCode.ORDER_STATE_CANCEL -> {
+                    // Cancelled purchase
+                    Toast.makeText(requireContext(), "You've cancelled the purchase process", Toast.LENGTH_LONG).show()
+                }
                 else -> {
                     Toast.makeText(requireContext(), "Unknown result code ${purchaseResultInfo.returnCode} (${purchaseResultInfo.errMsg})", Toast.LENGTH_LONG).show()
                 }
