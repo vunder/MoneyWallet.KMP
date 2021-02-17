@@ -1,0 +1,15 @@
+{
+  "client_id": "30f8b66a-50e7-4c81-8090-ff3d2fd0b960",
+  "authorization_user_agent": "DEFAULT",
+  "redirect_uri": "msauth://ru.alexeystarchikov.moneywallet/zErHnhU%2FFduEpe%2F5ufnLtMsnDmk%3D",
+  "broker_redirect_uri_registered": true,
+  "authorities": [
+    {
+      "type": "AAD",
+      "audience": {
+        "type": "AzureADandPersonalMicrosoftAccount",
+        "tenant_id": "common"
+      }
+    }
+  ]
+}
