@@ -18,15 +18,12 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
-import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
-import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
-import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
-import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
+import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
@@ -56,6 +53,7 @@ class App : Application(), ActivityLifecycleCallbacks {
                 .databaseModule(DatabaseModule())
                 .internalInfrastructureModule(InternalInfrastructureModule())
                 .mobileServicesModule(MobileServicesModule())
+                .synchronizationModule(SynchronizationModule())
                 .build()
         registerActivityLifecycleCallbacks(this)
         RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }

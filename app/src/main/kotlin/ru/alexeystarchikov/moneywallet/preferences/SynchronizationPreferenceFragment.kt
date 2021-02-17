@@ -5,27 +5,27 @@ import android.content.IntentSender
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
-import androidx.lifecycle.lifecycleScope
+import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.huawei.hms.iap.*
 import com.huawei.hms.iap.entity.*
-import io.ktor.client.*
-import io.ktor.client.request.*
-import io.ktor.content.*
-import io.ktor.http.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var mWrapper: OneDriveClientWrapper
+    @Inject
+    lateinit var purchaseService: PurchaseService
+    @Inject
+    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +38,21 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if (preference.key == "buy") {
+            selectMobileServiceType(SelectMobileServiceType.Case.Store)
+                    .toSingle()
+                    .subscribe({
+//                        if (it == MobileServiceType.Google)
+//                            createGoogleBilling()
+//                        else if (it == MobileServiceType.Huawei)
+                            createHuaweiBilling()
+                    }, {
+                        CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.transaction_set_location)
+                                .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show()
+                    })
             createHuaweiBilling()
         }
         return super.onPreferenceTreeClick(preference)
@@ -45,7 +60,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private val subscriptionId = "sync_test_subscription_week"
 
-    private fun createHuaweiBilling(startPurchase: Boolean = true) {
+    private fun createHuaweiBilling() {
         Iap.getIapClient(activity)
                 .isEnvReady
                 .addOnSuccessListener {
@@ -63,7 +78,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     if (purchased)
                                         payComplete(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L)
                                 }
-                                if (!purchased && startPurchase) {
+                                if (!purchased) {
                                     launchHuaweiBilling()
                                 }
                             }
@@ -152,28 +167,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         val url = "https://money-wallet.net/purchase-api/purchase/huawei"
         val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
 
-        //io.ktor.client.features.json.defaultSerializer().write()
-        lifecycleScope.launch(Dispatchers.IO) {
-            HttpClient {
-//                install(JsonFeature) {
-//                    serializer = GsonSerializer {
-//                        // Configurable .GsonBuilder
-//                        serializeNulls()
-//                        disableHtmlEscaping()
-//                    }
-//                }
-//                install(Logging) {
-//                    logger = Logger.DEFAULT
-//                    level = LogLevel.ALL
-//                }
-            }.use {
-                val response: String = it.post(url) {
-                    header("Authorization", "Bearer ${mWrapper.token}")
-                    body = TextContent(payload, ContentType.Application.Json)
-                }
-                println("Response : $response")
-            }
-        }
+        purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
