@@ -2,8 +2,61 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceScreen
+        app:iconSpaceReserved="false"
         app:key="buy"
+        app:title="Buy" />
+
+    <Preference
+        app:iconSpaceReserved="false"
+        app:key="license_status"
+        app:title="Expired at:" />
+    <Preference
+        app:iconSpaceReserved="false"
+        app:key="purchased_at"
+        app:title="Purchased at:"
+        app:isPreferenceVisible="false"/>
+    <Preference
+        app:key="support_request"
+        app:title="Support request"
+        app:icon="@drawable/ic_support_black_24"/>
+
+    <Preference
+        app:icon="@drawable/ic_baseline_login_black_24"
+        app:key="sing_in"
+        app:title="Sign in" />
+    <Preference
+        app:icon="@drawable/ic_baseline_logout_black_24"
+        app:isPreferenceVisible="false"
+        app:key="sing_out"
+        app:title="Sign out" />
+
+    <Preference
+        app:key="purchase_subscription"
         app:title="Buy"
-        app:iconSpaceReserved="false"/>
+        app:icon="@drawable/ic_shopping_cart_black_24dp"/>
+    <Preference
+        app:iconSpaceReserved="false"
+        app:key="purchase_free_subscription"
+        app:title="Get free" />
+
+    <SwitchPreference
+        app:iconSpaceReserved="false"
+        app:key="sync_enabled"
+        app:title="Sync enabled" />
+
+    <PreferenceCategory
+        app:key="auto_sync_section"
+        app:isPreferenceVisible="false">
+        <SwitchPreference
+            app:iconSpaceReserved="false"
+            app:key="auto_sync"
+            app:title="Auto sync"
+            app:enabled="false"/>
+        <ListPreference
+            app:dependency="auto_sync"
+            app:iconSpaceReserved="false"
+            app:key="auto_sync_period"
+            app:title="Period" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

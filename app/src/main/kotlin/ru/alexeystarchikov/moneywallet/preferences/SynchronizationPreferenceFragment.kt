@@ -6,14 +6,11 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.huawei.hms.iap.*
 import com.huawei.hms.iap.entity.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -44,7 +41,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 //                        if (it == MobileServiceType.Google)
 //                            createGoogleBilling()
 //                        else if (it == MobileServiceType.Huawei)
-                            createHuaweiBilling()
+                        createHuaweiBilling()
                     }, {
                         CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
                         AlertDialog.Builder(requireContext())
@@ -53,7 +50,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 .setPositiveButton(R.string.dialog_ok, null)
                                 .show()
                     })
-            createHuaweiBilling()
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -154,12 +150,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     }
                 }
     }
-
-//    data class HuaweiPurchaseModel(
-//            val purchaseData: String,
-//            val dataSignature: String,
-//            val isFree: Boolean
-//    )
 
     private fun payComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
