@@ -1,14 +1,59 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.util.Log
+import com.google.gson.GsonBuilder
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Body
+import retrofit2.http.Header
+import retrofit2.http.POST
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 class PurchaseServiceImpl : PurchaseService {
-    override fun huaweiPurchase(token: String, purchaseData: String, purchaseSignature: String, isFree: Boolean) {
+    private interface BackendPurchaseService {
+        @POST("/purchase/huawei")
+        suspend fun huaweiPurchase(@Header("Token") token: String, @Body model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
+    }
+
+    private var service: BackendPurchaseService
+
+    override suspend fun huaweiPurchase(token: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse> {
         val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
-        Log.d("PurchaseServiceImpl", payload)
+        Log.d(TAG, payload)
+        return service.huaweiPurchase(token, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
     }
 
     override fun licenseStatus() {
+    }
+
+    init {
+        val gson = GsonBuilder()
+                .create()
+        val okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain: Interceptor.Chain ->
+                    val token = chain.request().header("Token")
+                    val request = chain.request().newBuilder()
+                            .removeHeader("Token")
+                            .addHeader("Authorization", "Bearer $token")
+                            .build()
+                    return@addInterceptor chain.proceed(request)
+                }
+                .build()
+        val retrofit = Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .build()
+        service = retrofit.create(BackendPurchaseService::class.java)
+    }
+
+    companion object {
+        private val TAG = PurchaseServiceImpl::class.java.simpleName
+        private const val BASE_URL = "https://money-wallet.net/purchase-api/"
     }
 }
