@@ -90,7 +90,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         } else {
                             when (e.status.statusCode) {
                                 OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
-                                    error("I have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
+                                    error("You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
                                 }
                                 OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
                                     error("This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
