@@ -6,10 +6,12 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.huawei.hms.iap.*
 import com.huawei.hms.iap.entity.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -167,7 +169,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         val url = "https://money-wallet.net/purchase-api/purchase/huawei"
         val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
 
-        purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
+        lifecycleScope.launch {
+            purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
