@@ -166,11 +166,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private fun payComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
 
-        val url = "https://money-wallet.net/purchase-api/purchase/huawei"
-        val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
-
         lifecycleScope.launch {
-            purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
+            val response = purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
+            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
         }
     }
 
