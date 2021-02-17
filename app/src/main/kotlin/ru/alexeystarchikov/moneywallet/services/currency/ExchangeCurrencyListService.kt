@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
 import com.google.gson.*
-import com.jakewharton.retrofit2.adapter.kotlin.coroutines.CoroutineCallAdapterFactory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.GlobalScope
@@ -23,7 +22,7 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
 
     private interface CurrencyService {
         @GET("currencies?apiKey=" + BuildConfig.CurrenciesApiKey)
-        fun getCurrencyListAsync(): Deferred<CurrenciesList>
+        suspend fun getCurrencyListAsync(): CurrenciesList
     }
 
     private class ListDeserializer : JsonDeserializer<CurrenciesList> {
@@ -49,7 +48,7 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
 
     override fun getAsync(key: String): Deferred<List<CurrencyInfo>?> =
             GlobalScope.async {
-                return@async service.getCurrencyListAsync().await().list
+                return@async service.getCurrencyListAsync().list
             }
 
     override fun setAsync(key: String, value: List<CurrencyInfo>, expirationDate: Date?): Deferred<Unit> =
@@ -79,7 +78,6 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
                 .baseUrl(API_BASE_URL)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
-                .addCallAdapterFactory(CoroutineCallAdapterFactory())
                 .build()
         service = retrofit.create(CurrencyService::class.java)
     }
