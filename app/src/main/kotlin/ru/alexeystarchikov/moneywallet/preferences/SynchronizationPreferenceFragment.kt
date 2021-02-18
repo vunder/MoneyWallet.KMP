@@ -58,7 +58,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 //                        else if (it == MobileServiceType.Huawei)
                             createHuaweiBilling()
                         }, {
-                            CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
+                            CrashesHelper.logError(it, "SynchronizationPreferenceFragment.checkPurchase.selectMobileServiceType")
                             AlertDialog.Builder(requireContext())
                                     .setTitle(R.string.transaction_set_location)
                                     .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
@@ -156,7 +156,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             .addOnFailureListener {
                                 error("Error getting current purchases")
                                 val properties = hashMapOf<String, String>().apply { fillOSProperties(requireActivity()) }
-                                CrashesHelper.logError(it, "BillingHelper.getIapClient.obtainOwnedPurchases", properties)
+                                CrashesHelper.logError(it, "SynchronizationPreferenceFragment.getIapClient.obtainOwnedPurchases", properties)
                             }
                 }
                 .addOnFailureListener { e ->
@@ -171,7 +171,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                         "SourceStatusErrorString" to e.status.errorString,
                                         "SourceStatusStatusMessage" to e.status.statusMessage,
                                 ).apply { fillOSProperties(requireActivity()) }
-                                CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady_resolution", properties)
+                                CrashesHelper.logError(e, "SynchronizationPreferenceFragment.getIapClient.isEnvReady_resolution", properties)
                             }
                         } else {
                             when (e.status.statusCode) {
@@ -184,7 +184,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 else -> {
                                     error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                                     val properties = hashMapOf(
-                                            "Source" to "BillingHelper.getIapClient.isEnvReady_unknown",
+                                            "Source" to "SynchronizationPreferenceFragment.getIapClient.isEnvReady_unknown",
                                             "StatusCode" to e.status.statusCode.toString(),
                                             "ErrorString" to e.status.errorString,
                                             "StatusMessage" to e.status.statusMessage,
@@ -197,7 +197,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     } else {
                         error("Cannot access AppGallery (${e.message})")
                         val properties = hashMapOf<String, String>().apply { fillOSProperties(requireActivity()) }
-                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
+                        CrashesHelper.logError(e, "SynchronizationPreferenceFragment.getIapClient.isEnvReady", properties)
                     }
                 }
     }
@@ -220,7 +220,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     "StatusErrorString" to purchaseIntentResult.status.errorString,
                                     "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
                             ).apply { fillOSProperties(requireActivity()) }
-                            CrashesHelper.logError(exp, "BillingHelper.startResolutionForResult", properties)
+                            CrashesHelper.logError(exp, "SynchronizationPreferenceFragment.startResolutionForResult", properties)
                         }
                     }
                 }
