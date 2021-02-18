@@ -12,12 +12,16 @@ import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 class PurchaseServiceImpl : PurchaseService {
     private interface BackendPurchaseService {
         @POST("/purchase/huawei")
         suspend fun huaweiPurchase(@Header("Token") token: String, @Body model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
+
+        @POST("/purchase/license-status")
+        suspend fun licenseStatus(@Header("Token") token: String): DataResponse<LicenseStatusResponse>
     }
 
     private var service: BackendPurchaseService
@@ -28,8 +32,8 @@ class PurchaseServiceImpl : PurchaseService {
         return service.huaweiPurchase(token, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
     }
 
-    override fun licenseStatus() {
-    }
+    override suspend fun licenseStatus(token: String): DataResponse<LicenseStatusResponse> =
+            service.licenseStatus(token)
 
     init {
         val gson = GsonBuilder()
