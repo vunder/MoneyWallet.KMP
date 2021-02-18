@@ -60,6 +60,7 @@
 
     <Preference
         app:widgetLayout="@layout/preference_loading_placeholder"
+        app:iconSpaceReserved="false"
         />
 
 </PreferenceScreen>

@@ -114,6 +114,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
             override fun onError(exception: MsalException) {
                 findPreference<Preference>("sign_in")?.isEnabled = true
+                view?.findViewById<View>(R.id.progress)?.apply {
+                    visibility = View.GONE
+                }
                 exception.log()
                 error("Error while trying to sign-in\n${exception.message}")
             }
