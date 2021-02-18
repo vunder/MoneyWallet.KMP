@@ -53,7 +53,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
-            "sing_in" -> {
+            "sign_in" -> {
                 signInFlow()
                 return true
             }

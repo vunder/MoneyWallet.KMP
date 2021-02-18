@@ -18,12 +18,12 @@
 
     <Preference
         app:icon="@drawable/ic_baseline_login_black_24"
-        app:key="sing_in"
+        app:key="sign_in"
         app:title="Sign in" />
     <Preference
         app:icon="@drawable/ic_baseline_logout_black_24"
         app:isPreferenceVisible="false"
-        app:key="sing_out"
+        app:key="sign_out"
         app:title="Sign out" />
 
     <Preference
