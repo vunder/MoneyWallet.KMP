@@ -51,6 +51,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
+            "sing_in" -> {
+                signInFlow()
+                return true
+            }
+            "sign_out" -> {
+                signOutFlow()
+                return true
+            }
             "buy" -> {
                 selectMobileServiceType(SelectMobileServiceType.Case.Store)
                         .toSingle()
@@ -69,14 +77,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         })
                 return true
             }
-            "sing_in" -> {
-                signInFlow()
-                return true
-            }
-            "sign_out" -> {
-                signOutFlow()
-                return true
-            }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -85,7 +85,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("sign_in")?.isEnabled = false
         view?.findViewById<View>(R.id.progress)?.apply {
             visibility = View.VISIBLE
-            findViewById<TextView>(R.id.title)?.text = "Signing in..."
+            findViewById<TextView>(R.id.title)?.setText(R.string.prefs_sync_signing_in)
         }
         //PublicClientApplication.createSingleAccountPublicClientApplication(requireContext(), R.raw.auth_config_single_account)
         PublicClientApplication.createSingleAccountPublicClientApplication(
@@ -98,7 +98,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("sign_out")?.isEnabled = false
         view?.findViewById<View>(R.id.progress)?.apply {
             visibility = View.VISIBLE
-            findViewById<TextView>(R.id.title)?.text = "Signing out..."
+            findViewById<TextView>(R.id.title)?.setText(R.string.prefs_sync_signing_out)
         }
         msalApp?.signOut(signOutListener)
     }

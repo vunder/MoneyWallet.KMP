@@ -189,6 +189,8 @@
 	<string name="prefs_database_check_title">Запустить проверку БД</string>
 	<string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к еженедельному автоматическому выполнению</string>
     <string name="prefs_sync">Синхронизация</string>
+    <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
+    <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
     <string name="title_schedule">План</string>
 	<string name="schedule_transaction_create_title">Создать план</string>
 	<string name="schedule_group_expired">Просрочены</string>
