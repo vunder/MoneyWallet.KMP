@@ -17,6 +17,7 @@ import com.huawei.hms.iap.entity.*
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalClientException
 import com.microsoft.identity.client.exception.MsalException
+import com.microsoft.identity.client.exception.MsalUiRequiredException
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -29,7 +30,7 @@ import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val subscriptionId = "sync_test_subscription_week"
-    private val scopes = arrayOf("api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync", "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases", "offline_access")
+    private val scopes = arrayOf("api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync", "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases")
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
@@ -108,8 +109,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         get() = object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
             override fun onCreated(app: ISingleAccountPublicClientApplication) {
                 msalApp = app
-                //loadAccount()
-                msalApp?.acquireTokenSilentAsync(scopes, authority, silentTokenListener)
+                loadAccount()
             }
 
             override fun onError(exception: MsalException) {
@@ -131,10 +131,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
 
             override fun onError(exception: MsalException) {
-                if (exception is MsalClientException) {
+                if (exception is MsalUiRequiredException) {
                     msalApp?.signIn(requireActivity(), null, scopes, authenticationListener)
                 } else {
+                    exception.log()
                     findPreference<Preference>("sign_in")?.isEnabled = true
+                    view?.findViewById<View>(R.id.progress)?.apply {
+                        visibility = View.GONE
+                    }
                 }
             }
         }
@@ -147,8 +151,15 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
-                error("Sign-in error\n${exception.message}")
+                if (exception is MsalClientException)
+                    msalApp?.acquireTokenSilentAsync(scopes, authority, silentTokenListener)
+                else {
+                    exception.log()
+                    error("Sign-in error\n${exception.message}")
+                    view?.findViewById<View>(R.id.progress)?.apply {
+                        visibility = View.GONE
+                    }
+                }
             }
 
             override fun onCancel() {
@@ -204,7 +215,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             val license = purchaseService.licenseStatus(token)
             val preference = findPreference<Preference>("license_status")
             if (license.succeed) {
-                preference?.summary = "Purchased from: ${license.data.purchaseStore}"
+                preference?.summary = "Purchased from: ${license.data!!.purchaseStore}"
                 if (license.data.isValid) {
                     preference?.title = if (license.data.isFree)
                         "Free subscription, expires at:: ${license.data.expiresOn}"
@@ -224,8 +235,33 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun loadAccount() {
-        //msalApp.geta
+        msalApp?.getCurrentAccountAsync(currentAccountListener)
     }
+
+    private val currentAccountListener: ISingleAccountPublicClientApplication.CurrentAccountCallback
+        get() = object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
+            override fun onAccountLoaded(account: IAccount?) {
+                if (account == null)
+                    msalApp?.signIn(requireActivity(), null, scopes, authenticationListener)
+                else
+                    msalApp?.acquireTokenSilentAsync(scopes, authority, silentTokenListener)
+            }
+
+            override fun onAccountChanged(priorAccount: IAccount?, currentAccount: IAccount?) {
+                if (currentAccount == null)
+                    msalApp?.signIn(requireActivity(), null, scopes, authenticationListener)
+                else
+                    msalApp?.acquireTokenSilentAsync(scopes, authority, silentTokenListener)
+            }
+
+            override fun onError(excepion: MsalException) {
+                excepion.log()
+                error("Error while loading account")
+                view?.findViewById<View>(R.id.progress)?.apply {
+                    visibility = View.GONE
+                }
+            }
+        }
 
     private fun createHuaweiBilling() {
         Iap.getIapClient(activity)
@@ -375,6 +411,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun MsalException.log() {
         val properties = hashMapOf<String, String>(
+                "exceptionClassName" to this::class.java.name,
                 "errorCode" to this.errorCode,
                 "msg" to (this.message ?: ""),
                 "speRing" to (this.speRing ?: ""),
@@ -384,6 +421,23 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 "correlationId" to (this.correlationId ?: ""),
                 "exceptionName" to this.exceptionName
         )
+        if (this is com.microsoft.identity.client.exception.MsalDeclinedScopeException) {
+            properties["declinedScopes"] = this.declinedScopes.joinToString(",")
+            properties["grantedScopes"] = this.grantedScopes.joinToString(",")
+        }
+        if (this is com.microsoft.identity.client.exception.MsalServiceException) {
+            properties["httpStatusCode"] = this.httpStatusCode.toString()
+        }
+        if (this is com.microsoft.identity.client.exception.MsalIntuneAppProtectionPolicyRequiredException) {
+            properties["accountUpn"] = this.accountUpn
+            properties["accountUserId"] = this.accountUserId
+            properties["authorityUrl"] = this.authorityUrl
+            properties["tenantId"] = this.tenantId
+        }
+        if (this is com.microsoft.identity.client.exception.MsalArgumentException) {
+            properties["operationName"] = this.operationName
+            properties["argumentName"] = this.argumentName
+        }
         CrashesHelper.logError(this, properties)
     }
 }

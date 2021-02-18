@@ -2,11 +2,15 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.util.Log
 import com.google.gson.GsonBuilder
+import net.minidev.json.JSONValue
 import okhttp3.Interceptor
+import okhttp3.MediaType
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
@@ -17,10 +21,10 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 
 class PurchaseServiceImpl : PurchaseService {
     private interface BackendPurchaseService {
-        @POST("/purchase/huawei")
+        @POST("purchase/huawei")
         suspend fun huaweiPurchase(@Header("Token") token: String, @Body model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
 
-        @POST("/purchase/license-status")
+        @GET("purchase/license-status")
         suspend fun licenseStatus(@Header("Token") token: String): DataResponse<LicenseStatusResponse>
     }
 
@@ -45,7 +49,14 @@ class PurchaseServiceImpl : PurchaseService {
                             .removeHeader("Token")
                             .addHeader("Authorization", "Bearer $token")
                             .build()
-                    return@addInterceptor chain.proceed(request)
+                    val response = chain.proceed(request)
+                    if (!response.isSuccessful) {
+                        return@addInterceptor response.newBuilder()
+                                .code(200)
+                                .body(ResponseBody.create(MediaType.parse("application/json"), "{ \"succeed\": \"false\", \"statusCode\": \"${response.code()}\", \"error\": \"Request error ${response.code()}\"}"))
+                                .build()
+                    }
+                    return@addInterceptor response
                 }
                 .build()
         val retrofit = Retrofit.Builder()
