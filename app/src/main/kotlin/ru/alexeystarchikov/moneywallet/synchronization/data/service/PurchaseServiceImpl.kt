@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.util.Log
 import com.google.gson.GsonBuilder
-import net.minidev.json.JSONValue
 import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.OkHttpClient
