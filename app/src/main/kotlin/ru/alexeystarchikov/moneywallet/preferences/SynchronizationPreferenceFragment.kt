@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.text.DateFormat
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
@@ -218,7 +219,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 preference?.summary = "Purchased from: ${license.data!!.purchaseStore}"
                 if (license.data.isValid) {
                     preference?.title = if (license.data.isFree)
-                        "Free subscription, expires at:: ${license.data.expiresOn}"
+                        "Free subscription, expires at:: ${DateFormat.getDateInstance(DateFormat.LONG).format(license.data.expiresOn)}"
                     else
                         "Expires at: ${license.data.expiresOn}"
                 } else {
