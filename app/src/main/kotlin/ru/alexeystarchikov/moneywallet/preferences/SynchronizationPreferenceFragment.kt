@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Inject
 
@@ -178,6 +179,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         view?.findViewById<View>(R.id.progress)?.apply {
             visibility = View.GONE
         }
+        getLicenseStatus()
     }
 
     private fun signedOutState() {
@@ -191,6 +193,30 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
         view?.findViewById<View>(R.id.progress)?.apply {
             visibility = View.GONE
+        }
+    }
+
+    private fun getLicenseStatus() {
+        lifecycleScope.launch {
+            val license = purchaseService.licenseStatus(token)
+            val preference = findPreference<Preference>("license_status")
+            if (license.succeed) {
+                preference?.summary = "Purchased from: ${license.data.purchaseStore}"
+                if (license.data.isValid) {
+                    preference?.title = if (license.data.isFree)
+                        "Free subscription, expires at:: ${license.data.expiresOn}"
+                    else
+                        "Expires at: ${license.data.expiresOn}"
+                } else {
+                    preference?.title = if (license.data.validity < Validity.Valid)
+                        "Server license is invalid: license was not approved"
+                    else
+                        "Subscription expired"
+                }
+            } else {
+                preference?.title = "Error while getting license"
+                preference?.summary = license.error
+            }
         }
     }
 

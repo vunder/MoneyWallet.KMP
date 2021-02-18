@@ -11,11 +11,6 @@
         app:key="license_status"
         app:title="License status" />
     <Preference
-        app:iconSpaceReserved="false"
-        app:key="purchased_at"
-        app:title="Purchased at:"
-        app:isPreferenceVisible="false"/>
-    <Preference
         app:key="support_request"
         app:title="Support request"
         app:icon="@drawable/ic_support_black_24"
