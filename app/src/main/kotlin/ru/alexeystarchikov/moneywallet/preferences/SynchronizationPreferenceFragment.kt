@@ -71,6 +71,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 signInFlow()
                 return true
             }
+            "sign_out" -> {
+                signOutFlow()
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -83,6 +86,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 interactiveFlowListener)
     }
 
+    private fun signOutFlow() {
+        msalApp?.signOut(signOutListener)
+    }
+
     private val interactiveFlowListener: IPublicClientApplication.ISingleAccountApplicationCreatedListener
         get() = object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
             override fun onCreated(app: ISingleAccountPublicClientApplication) {
@@ -93,7 +100,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
             override fun onError(exception: MsalException) {
                 exception.log()
-                error("Error while trying to sign-in\n${exception.localizedMessage}")
+                error("Error while trying to sign-in\n${exception.message}")
             }
         }
 
@@ -124,6 +131,19 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
 
             override fun onCancel() {
+            }
+        }
+
+    private val signOutListener: ISingleAccountPublicClientApplication.SignOutCallback
+        get() = object : ISingleAccountPublicClientApplication.SignOutCallback {
+            override fun onSignOut() {
+                msalApp = null
+                token = ""
+            }
+
+            override fun onError(exception: MsalException) {
+                exception.log()
+                error("Sign-out error\n${exception.message}")
             }
         }
 
