@@ -8,8 +8,12 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.*
 import com.huawei.hms.iap.entity.*
+import com.microsoft.identity.client.*
+import com.microsoft.identity.client.exception.MsalClientException
+import com.microsoft.identity.client.exception.MsalException
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -19,8 +23,15 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
+    private val subscriptionId = "sync_test_subscription_week"
+    private val scopes = arrayOf("api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync", "offline_access")
+    private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
+    private val authority = "https://login.microsoftonline.com/$tenant"
+    private var msalApp: ISingleAccountPublicClientApplication? = null
+
     @Inject
     lateinit var purchaseService: PurchaseService
+
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
 
@@ -34,27 +45,86 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        if (preference.key == "buy") {
-            selectMobileServiceType(SelectMobileServiceType.Case.Store)
-                    .toSingle()
-                    .subscribe({
+        when (preference.key) {
+            "buy" -> {
+                selectMobileServiceType(SelectMobileServiceType.Case.Store)
+                        .toSingle()
+                        .subscribe({
 //                        if (it == MobileServiceType.Google)
 //                            createGoogleBilling()
 //                        else if (it == MobileServiceType.Huawei)
-                        createHuaweiBilling()
-                    }, {
-                        CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
-                        AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.transaction_set_location)
-                                .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
-                                .setPositiveButton(R.string.dialog_ok, null)
-                                .show()
-                    })
+                            createHuaweiBilling()
+                        }, {
+                            CrashesHelper.logError(it, "BillingHelper.checkPurchase.selectMobileServiceType")
+                            AlertDialog.Builder(requireContext())
+                                    .setTitle(R.string.transaction_set_location)
+                                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                                    .setPositiveButton(R.string.dialog_ok, null)
+                                    .show()
+                        })
+                return true
+            }
+            "sing_in" -> {
+                signInFlow()
+                return true
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
 
-    private val subscriptionId = "sync_test_subscription_week"
+    private fun signInFlow() {
+        //PublicClientApplication.createSingleAccountPublicClientApplication(requireContext(), R.raw.auth_config_single_account)
+        PublicClientApplication.createSingleAccountPublicClientApplication(
+                requireContext(),
+                R.raw.auth_config_single_account,
+                interactiveFlowListener)
+    }
+
+    private val interactiveFlowListener: IPublicClientApplication.ISingleAccountApplicationCreatedListener
+        get() = object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
+            override fun onCreated(app: ISingleAccountPublicClientApplication) {
+                msalApp = app
+                //loadAccount()
+                msalApp?.acquireTokenSilentAsync(scopes, authority, silentTokenListener)
+            }
+
+            override fun onError(exception: MsalException) {
+                exception.log()
+                error("Error while trying to sign-in\n${exception.localizedMessage}")
+            }
+        }
+
+    private val silentTokenListener: SilentAuthenticationCallback
+        get() = object : SilentAuthenticationCallback {
+            override fun onSuccess(authenticationResult: IAuthenticationResult?) {
+                Snackbar.make(requireView(), "OK with silent auth", Snackbar.LENGTH_LONG).show()
+            }
+
+            override fun onError(exception: MsalException) {
+                if (exception is MsalClientException) {
+                    msalApp?.signIn(requireActivity(), null, scopes, authenticationListener)
+                }
+            }
+        }
+
+    private val authenticationListener: AuthenticationCallback
+        get() = object : AuthenticationCallback {
+            override fun onSuccess(authenticationResult: IAuthenticationResult?) {
+                Snackbar.make(requireView(), "OK with interactive auth", Snackbar.LENGTH_LONG).show()
+            }
+
+            override fun onError(exception: MsalException) {
+                exception.log()
+                error("Sign-in error\n${exception.message}")
+            }
+
+            override fun onCancel() {
+            }
+        }
+
+    private fun loadAccount() {
+        //msalApp.geta
+    }
 
     private fun createHuaweiBilling() {
         Iap.getIapClient(activity)
@@ -199,6 +269,20 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun error(message: String) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+        Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun MsalException.log() {
+        val properties = hashMapOf<String, String>(
+                "errorCode" to this.errorCode,
+                "msg" to (this.message ?: ""),
+                "speRing" to (this.speRing ?: ""),
+                "refreshTokenAge" to (this.refreshTokenAge ?: ""),
+                "cliTelemErrorCode" to (this.cliTelemErrorCode ?: ""),
+                "cliTelemSubErrorCode" to (this.cliTelemSubErrorCode ?: ""),
+                "correlationId" to (this.correlationId ?: ""),
+                "exceptionName" to this.exceptionName
+        )
+        CrashesHelper.logError(this, properties)
     }
 }
