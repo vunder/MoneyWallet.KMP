@@ -4,6 +4,8 @@ import android.content.Intent
 import android.content.IntentSender
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
@@ -73,12 +75,18 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
             "sign_out" -> {
                 signOutFlow()
+                return true
             }
         }
         return super.onPreferenceTreeClick(preference)
     }
 
     private fun signInFlow() {
+        findPreference<Preference>("sign_in")?.isEnabled = false
+        view?.findViewById<View>(R.id.progress)?.apply {
+            visibility = View.VISIBLE
+            findViewById<TextView>(R.id.title)?.text = "Signing in..."
+        }
         //PublicClientApplication.createSingleAccountPublicClientApplication(requireContext(), R.raw.auth_config_single_account)
         PublicClientApplication.createSingleAccountPublicClientApplication(
                 requireContext(),
@@ -87,6 +95,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signOutFlow() {
+        findPreference<Preference>("sign_out")?.isEnabled = false
+        view?.findViewById<View>(R.id.progress)?.apply {
+            visibility = View.VISIBLE
+            findViewById<TextView>(R.id.title)?.text = "Signing out..."
+        }
         msalApp?.signOut(signOutListener)
     }
 
@@ -99,6 +112,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
 
             override fun onError(exception: MsalException) {
+                findPreference<Preference>("sign_in")?.isEnabled = true
                 exception.log()
                 error("Error while trying to sign-in\n${exception.message}")
             }
@@ -109,11 +123,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 Snackbar.make(requireView(), "OK with silent auth", Snackbar.LENGTH_LONG).show()
                 token = authenticationResult.accessToken
+                signedInState()
             }
 
             override fun onError(exception: MsalException) {
                 if (exception is MsalClientException) {
                     msalApp?.signIn(requireActivity(), null, scopes, authenticationListener)
+                } else {
+                    findPreference<Preference>("sign_in")?.isEnabled = true
                 }
             }
         }
@@ -139,13 +156,43 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             override fun onSignOut() {
                 msalApp = null
                 token = ""
+                signedOutState()
             }
 
             override fun onError(exception: MsalException) {
                 exception.log()
                 error("Sign-out error\n${exception.message}")
+                signedOutState()
             }
         }
+
+    private fun signedInState() {
+        findPreference<Preference>("sign_in")?.apply {
+            isEnabled = true
+            isVisible = false
+        }
+        findPreference<Preference>("sign_out")?.apply {
+            isEnabled = true
+            isVisible = true
+        }
+        view?.findViewById<View>(R.id.progress)?.apply {
+            visibility = View.GONE
+        }
+    }
+
+    private fun signedOutState() {
+        findPreference<Preference>("sign_in")?.apply {
+            isEnabled = true
+            isVisible = true
+        }
+        findPreference<Preference>("sign_out")?.apply {
+            isEnabled = true
+            isVisible = false
+        }
+        view?.findViewById<View>(R.id.progress)?.apply {
+            visibility = View.GONE
+        }
+    }
 
     private fun loadAccount() {
         //msalApp.geta
