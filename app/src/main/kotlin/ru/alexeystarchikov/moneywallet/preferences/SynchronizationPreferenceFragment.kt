@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.snackbar.Snackbar
@@ -14,6 +15,7 @@ import com.huawei.hms.iap.entity.*
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalClientException
 import com.microsoft.identity.client.exception.MsalException
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -28,6 +30,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
+    private var token: String = ""
 
     @Inject
     lateinit var purchaseService: PurchaseService
@@ -96,8 +99,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private val silentTokenListener: SilentAuthenticationCallback
         get() = object : SilentAuthenticationCallback {
-            override fun onSuccess(authenticationResult: IAuthenticationResult?) {
+            override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 Snackbar.make(requireView(), "OK with silent auth", Snackbar.LENGTH_LONG).show()
+                token = authenticationResult.accessToken
             }
 
             override fun onError(exception: MsalException) {
@@ -109,8 +113,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private val authenticationListener: AuthenticationCallback
         get() = object : AuthenticationCallback {
-            override fun onSuccess(authenticationResult: IAuthenticationResult?) {
+            override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 Snackbar.make(requireView(), "OK with interactive auth", Snackbar.LENGTH_LONG).show()
+                token = authenticationResult.accessToken
             }
 
             override fun onError(exception: MsalException) {
@@ -224,10 +229,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private fun payComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
 
-//        lifecycleScope.launch {
-//            val response = purchaseService.huaweiPurchase(mWrapper.token, purchaseData, purchaseSignature, isFree)
-//            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
-//        }
+        lifecycleScope.launch {
+            val response = purchaseService.huaweiPurchase(token, purchaseData, purchaseSignature, isFree)
+            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
