@@ -5,7 +5,8 @@ import android.content.IntentSender
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.TextView
+import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
@@ -30,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.text.DateFormat
 import javax.inject.Inject
+
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val subscriptionId = "sync_test_subscription_week"
@@ -96,10 +98,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun signInFlow() {
         findPreference<Preference>("sign_in")?.isEnabled = false
-        view?.findViewById<View>(R.id.progress)?.apply {
-            visibility = View.VISIBLE
-            findViewById<TextView>(R.id.title)?.setText(R.string.prefs_sync_signing_in)
-        }
+        showProgress(getString(R.string.prefs_sync_signing_in))
         //PublicClientApplication.createSingleAccountPublicClientApplication(requireContext(), R.raw.auth_config_single_account)
         PublicClientApplication.createSingleAccountPublicClientApplication(
                 requireContext(),
@@ -109,10 +108,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun signOutFlow() {
         findPreference<Preference>("sign_out")?.isEnabled = false
-        view?.findViewById<View>(R.id.progress)?.apply {
-            visibility = View.VISIBLE
-            findViewById<TextView>(R.id.title)?.setText(R.string.prefs_sync_signing_out)
-        }
+        showProgress(getString(R.string.prefs_sync_signing_out))
         msalApp?.signOut(signOutListener)
     }
 
@@ -120,14 +116,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         get() = object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
             override fun onCreated(app: ISingleAccountPublicClientApplication) {
                 msalApp = app
-                loadAccount()
+                msalApp?.getCurrentAccountAsync(currentAccountListener)
             }
 
             override fun onError(exception: MsalException) {
                 findPreference<Preference>("sign_in")?.isEnabled = true
-                view?.findViewById<View>(R.id.progress)?.apply {
-                    visibility = View.GONE
-                }
+                hideProgress()
                 exception.log()
                 error("Error while trying to sign-in\n${exception.message}")
             }
@@ -147,9 +141,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 } else {
                     exception.log()
                     findPreference<Preference>("sign_in")?.isEnabled = true
-                    view?.findViewById<View>(R.id.progress)?.apply {
-                        visibility = View.GONE
-                    }
+                    hideProgress()
                 }
             }
         }
@@ -166,10 +158,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     msalApp?.acquireTokenSilentAsync(scopes, authority, silentTokenListener)
                 else {
                     exception.log()
+                    hideProgress()
                     error("Sign-in error\n${exception.message}")
-                    view?.findViewById<View>(R.id.progress)?.apply {
-                        visibility = View.GONE
-                    }
                 }
             }
 
@@ -201,9 +191,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isEnabled = true
             isVisible = true
         }
-        view?.findViewById<View>(R.id.progress)?.apply {
-            visibility = View.GONE
-        }
+        hideProgress()
         getLicenseStatus()
     }
 
@@ -216,9 +204,25 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isEnabled = true
             isVisible = false
         }
-        view?.findViewById<View>(R.id.progress)?.apply {
-            visibility = View.GONE
-        }
+        hideProgress()
+    }
+
+    private var progress: Snackbar? = null
+
+    private fun showProgress(message: String) {
+        if (progress == null) {
+            progress = Snackbar.make(requireView(), message, Snackbar.LENGTH_INDEFINITE)
+            val item = ProgressBar(context)
+            (progress?.view?.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(item, 0)
+            //(progress?.view as? Snackbar.SnackbarLayout)?.addView(ProgressBar(context), 0)
+        } else
+            progress?.setText(message)
+        progress?.show()
+    }
+
+    private fun hideProgress() {
+        progress?.dismiss()
+        progress = null
     }
 
     private fun getLicenseStatus() {
@@ -245,10 +249,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun loadAccount() {
-        msalApp?.getCurrentAccountAsync(currentAccountListener)
-    }
-
     private val currentAccountListener: ISingleAccountPublicClientApplication.CurrentAccountCallback
         get() = object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
             override fun onAccountLoaded(account: IAccount?) {
@@ -267,10 +267,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
             override fun onError(excepion: MsalException) {
                 excepion.log()
+                hideProgress()
                 error("Error while loading account")
-                view?.findViewById<View>(R.id.progress)?.apply {
-                    visibility = View.GONE
-                }
             }
         }
 
