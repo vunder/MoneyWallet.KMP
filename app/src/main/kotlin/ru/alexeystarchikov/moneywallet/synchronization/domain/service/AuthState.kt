@@ -8,7 +8,7 @@ enum class AuthState {
     GotAccount,
     GettingTokenSilently,
     NeedToSignIn,
-    SingingIn,
+    SigningIn,
     SignedIn,
     SigningOut,
     SignedOut

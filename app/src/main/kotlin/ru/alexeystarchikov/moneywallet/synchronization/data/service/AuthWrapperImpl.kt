@@ -4,9 +4,7 @@ import android.app.Activity
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -31,7 +29,7 @@ class AuthWrapperImpl : AuthWrapper {
         get() = _token
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean) {
-        if (states.peek() == AuthState.Unknown) {
+        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
                     activity,
@@ -48,6 +46,11 @@ class AuthWrapperImpl : AuthWrapper {
         msalApp?.signOut(signOutListener)
     }
 
+    private fun signIn(activity: Activity) {
+        updateState(AuthState.SigningIn)
+        msalApp?.signIn(activity, null, scopes, authenticationListener)
+    }
+
     private fun getAppCreatedListener(activity: Activity, canUseInteractiveFlow: Boolean): IPublicClientApplication.ISingleAccountApplicationCreatedListener =
             object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
                 override fun onCreated(app: ISingleAccountPublicClientApplication) {
@@ -59,7 +62,7 @@ class AuthWrapperImpl : AuthWrapper {
 
                 override fun onError(exception: MsalException) {
                     exception.log()
-                    revertState()
+                    resetState()
                     //error("Error while trying to sign-in\n${exception.message}")
                 }
             }
@@ -70,8 +73,7 @@ class AuthWrapperImpl : AuthWrapper {
                     commitState(AuthState.GotAccount)
                     if (account == null) {
                         if (canUseInteractiveFlow) {
-                            updateState(AuthState.SingingIn)
-                            msalApp?.signIn(activity, null, scopes, authenticationListener)
+                            signIn(activity)
                         } else {
                             updateState(AuthState.NeedToSignIn)
                         }
@@ -85,8 +87,7 @@ class AuthWrapperImpl : AuthWrapper {
                     commitState(AuthState.GotAccount)
                     if (currentAccount == null) {
                         if (canUseInteractiveFlow) {
-                            updateState(AuthState.SingingIn)
-                            msalApp?.signIn(activity, null, scopes, authenticationListener)
+                            signIn(activity)
                         } else {
                             updateState(AuthState.NeedToSignIn)
                         }
@@ -98,7 +99,7 @@ class AuthWrapperImpl : AuthWrapper {
 
                 override fun onError(excepion: MsalException) {
                     excepion.log()
-                    revertState()
+                    resetState()
 //                error("Error while loading account")
                 }
             }
@@ -114,12 +115,11 @@ class AuthWrapperImpl : AuthWrapper {
                     if (exception is MsalUiRequiredException) {
                         commitState(AuthState.NeedToSignIn)
                         if (canUseInteractiveFlow) {
-                            updateState(AuthState.SingingIn)
-                            msalApp?.signIn(activity, null, scopes, authenticationListener)
+                            signIn(activity)
                         }
                     } else {
                         exception.log()
-                        revertState()
+                        resetState()
                     }
                 }
             }
@@ -128,18 +128,17 @@ class AuthWrapperImpl : AuthWrapper {
         get() = object : AuthenticationCallback {
             override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 _token = authenticationResult.accessToken
-                commitState(AuthState.SingingIn)
+                commitState(AuthState.SigningIn)
             }
 
             override fun onError(exception: MsalException) {
                 exception.log()
 //                error("Sign-in error\n${exception.message}")
-                revertState()
+                resetState()
             }
 
             override fun onCancel() {
-                revertState()
-                commitState(AuthState.Unknown)
+                resetState()
             }
         }
 
@@ -176,6 +175,12 @@ class AuthWrapperImpl : AuthWrapper {
     private fun revertState() {
         states.pop()
         _state.value = states.peek()
+    }
+
+    private fun resetState() {
+        states.clear()
+        states.push(AuthState.Unknown)
+        _state.value = AuthState.Unknown
     }
 
     private fun MsalException.log() {
