@@ -94,7 +94,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         PublicClientApplication.createSingleAccountPublicClientApplication(
                 requireContext(),
                 R.raw.auth_config_single_account,
-                interactiveFlowListener)
+                appCreatedListener)
     }
 
     private fun signOutFlow() {
@@ -106,7 +106,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         msalApp?.signOut(signOutListener)
     }
 
-    private val interactiveFlowListener: IPublicClientApplication.ISingleAccountApplicationCreatedListener
+    private val appCreatedListener: IPublicClientApplication.ISingleAccountApplicationCreatedListener
         get() = object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
             override fun onCreated(app: ISingleAccountPublicClientApplication) {
                 msalApp = app
