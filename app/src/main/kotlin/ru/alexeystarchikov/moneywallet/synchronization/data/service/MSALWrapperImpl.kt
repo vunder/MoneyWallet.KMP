@@ -8,10 +8,10 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 
-class AuthWrapperImpl : AuthWrapper {
+class MSALWrapperImpl : MSALWrapper {
     private val _state = MutableStateFlow(AuthState.Unknown)
     private val scopes = arrayOf("api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync", "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases")
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"

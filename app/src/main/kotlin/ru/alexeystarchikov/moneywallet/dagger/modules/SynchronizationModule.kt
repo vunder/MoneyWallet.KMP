@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import dagger.Module
 import dagger.Provides
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.AuthWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.PurchaseServiceImpl
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Singleton
 
@@ -18,7 +18,7 @@ class SynchronizationModule {
 
     @Provides
     @Singleton
-    fun provideAuthWrapper(): AuthWrapper {
-        return AuthWrapperImpl()
+    fun provideAuthWrapper(): MSALWrapper {
+        return MSALWrapperImpl()
     }
 }

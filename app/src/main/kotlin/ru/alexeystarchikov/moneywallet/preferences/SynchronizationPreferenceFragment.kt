@@ -18,6 +18,7 @@ import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalClientException
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.text.DateFormat
 import javax.inject.Inject
@@ -38,6 +40,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var token: String = ""
 
     @Inject
+    lateinit var msalWrapper: MSALWrapper
+
+    @Inject
     lateinit var purchaseService: PurchaseService
 
     @Inject
@@ -46,6 +51,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
+
+        msalWrapper.initialize(requireActivity(), false)
+        lifecycleScope.launchWhenResumed {
+            msalWrapper.state.collect { Log.d("Synchronization", "CurrentState=${it.name}") }
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
