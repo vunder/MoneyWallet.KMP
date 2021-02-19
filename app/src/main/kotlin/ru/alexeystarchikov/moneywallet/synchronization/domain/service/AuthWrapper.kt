@@ -7,7 +7,10 @@ interface AuthWrapper {
     val state: StateFlow<AuthState>
     val token: String
 
-    fun initialize(activity: Activity, canUseInteractiveFlow: Boolean)
+    /**
+     * Returns true when already signed-in
+     */
+    fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean
 
     fun signOut()
 }

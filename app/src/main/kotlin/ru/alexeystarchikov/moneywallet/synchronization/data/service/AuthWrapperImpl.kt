@@ -28,7 +28,7 @@ class AuthWrapperImpl : AuthWrapper {
     override val token: String
         get() = _token
 
-    override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean) {
+    override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
         if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
@@ -36,6 +36,7 @@ class AuthWrapperImpl : AuthWrapper {
                     R.raw.auth_config_single_account,
                     getAppCreatedListener(activity, canUseInteractiveFlow))
         }
+        return states.peek() == AuthState.SignedIn
     }
 
     override fun signOut() {
