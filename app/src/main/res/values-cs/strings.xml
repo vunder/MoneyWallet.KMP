@@ -279,6 +279,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     </string-array>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
+    <string name="prefs_sync">Synchronization</string>
+    <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
+    <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>

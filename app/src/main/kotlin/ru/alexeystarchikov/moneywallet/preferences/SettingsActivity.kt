@@ -59,6 +59,8 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
                 setTitle(R.string.prefs_database)
             is SharedDataPreferenceFragment ->
                 setTitle(R.string.prefs_shared_data)
+            is SynchronizationPreferenceFragment ->
+                setTitle(R.string.prefs_sync)
             is AnalyticsPreferenceFragment ->
                 setTitle(R.string.prefs_app_analytics)
             else ->

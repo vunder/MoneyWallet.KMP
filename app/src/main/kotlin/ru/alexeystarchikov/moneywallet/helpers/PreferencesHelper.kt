@@ -84,7 +84,10 @@ object PreferencesHelper {
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transactionautofill"
-    private const val TRANSACTION_AUTO_CORRECT_AMOUNT = "autocorrectamount"
+    private const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
+    private const val SYNC_ENABLED = "sync_enabled"
+    private const val AUTO_SYNC = "auto_sync"
+    private const val AUTO_SYNC_PERIOD = "auto_sync_period"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
 
     //Containers
@@ -99,6 +102,7 @@ object PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
             sharedPreferences.edit().putString(
@@ -742,13 +746,19 @@ object PreferencesHelper {
         return if (!value.isNullOrBlank()) decrypt(value) else value!!
     }
 
+    fun getSyncEnabled(context: Context?): Boolean =
+            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
+
+//    fun getAutoSync(context: Context?): Boolean =
+//            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
+
     fun backupValues(context: Context, dao: OptionDao) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "viewgroupsofaccounts", VIEW_GROUPS_OF_ACCOUNTS, false, preferences, dao)
         updateOrRemoveOptionsValue(APPLICATION_PREFIX + "theme", APP_THEME, "System", preferences, dao)
-        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_FILL, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao)
-        updateOptionsValue(APPLICATION_PREFIX + TRANSACTION_AUTO_CORRECT_AMOUNT, preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "transactionautofill", preferences.getBoolean(TRANSACTION_AUTO_FILL, true), dao)
+        updateOptionsValue(APPLICATION_PREFIX + "autocorrectamount", preferences.getBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, true), dao)
         updateOptionsValue(APPLICATION_PREFIX + "preservedecimals", preferences.getBoolean(PRESERVE_DECIMALS, false), dao)
         updateOptionsValue(APPLICATION_PREFIX + "appexitconfirmation", preferences.getBoolean(APP_EXIT_CONFIRMATION, true), dao)
         updateOptionsValue(APPLICATION_PREFIX + "scheduleexecuteconfirmation", preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true), dao)

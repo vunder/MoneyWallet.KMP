@@ -22,9 +22,12 @@ import androidx.biometric.BiometricPrompt.PromptInfo
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import io.reactivex.Single
 import io.reactivex.SingleEmitter
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPinBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -318,9 +321,10 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     }
 
     private fun showKeyboard() {
-        Handler(Looper.getMainLooper()).postDelayed(
-                { _binding?.pinFirst?.requestFocus() },
-                100)
+        lifecycleScope.launch {
+            delay(100)
+            _binding?.pinFirst?.requestFocus()
+        }
     }
 
     class MyPasswordTransformationMethod : PasswordTransformationMethod() {

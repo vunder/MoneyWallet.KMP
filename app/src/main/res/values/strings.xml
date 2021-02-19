@@ -282,6 +282,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_database_reset_complete">Database reset complete</string>
     <string name="prefs_database_check_title">Run database check</string>
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the weekly automatic run</string>
+    <string name="prefs_sync">Synchronization</string>
+    <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
+    <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>

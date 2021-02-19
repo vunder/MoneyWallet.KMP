@@ -10,8 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.huawei.hms.iap.Iap
-import com.huawei.hms.iap.entity.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -55,28 +53,6 @@ class AppAboutFragment : Fragment() {
         super.onActivityResult(requestCode, resultCode, data)
 
         billingHelper?.onActivityResult(requestCode, data)
-
-        if (requestCode == 6666) {
-            if (data == null) {
-                setCurrentStatus(false, requireContext())
-                return
-            }
-            val purchaseResultInfo = Iap.getIapClient(requireContext()).parsePurchaseResultInfoFromIntent(data)
-            when (purchaseResultInfo.returnCode) {
-//                OrderStatusCode.ORDER_STATE_CANCEL -> {
-//                }
-//                OrderStatusCode.ORDER_STATE_FAILED -> {
-//                }
-                OrderStatusCode.ORDER_PRODUCT_OWNED -> setCurrentStatus(true, requireContext())
-                OrderStatusCode.ORDER_STATE_SUCCESS -> {
-                    // pay success.
-                    setCurrentStatus(true, requireContext())
-//                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
-//                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
-                }
-                else -> setCurrentStatus(false, requireContext())
-            }
-        }
     }
 
     override fun onDestroyView() {

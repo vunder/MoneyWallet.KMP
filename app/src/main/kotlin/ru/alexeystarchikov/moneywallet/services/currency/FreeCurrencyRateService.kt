@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
-import com.jakewharton.retrofit2.adapter.kotlin.coroutines.CoroutineCallAdapterFactory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.GlobalScope
@@ -25,7 +24,7 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
 
     private interface CurrencyService {
         @GET("latest")
-        fun getCurrencyRateAsync(@Query("symbols") codes: String?, @Query("base") base: String?): Deferred<ApiResult?>
+        suspend fun getCurrencyRateAsync(@Query("symbols") codes: String?, @Query("base") base: String?): ApiResult?
     }
 
     private var service: CurrencyService
@@ -33,7 +32,7 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
     override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
         GlobalScope.async {
             // Changing base and convert currency to avoid additional division: 1/rate
-            val apiResult = service.getCurrencyRateAsync(mainCurrencyCode, key).await()
+            val apiResult = service.getCurrencyRateAsync(mainCurrencyCode, key)
 
             if (apiResult == null || apiResult.rates.isEmpty())
                 return@async null
@@ -70,7 +69,6 @@ class FreeCurrencyRateService(private val mainCurrencyCode: String) : Cache<Stri
             .baseUrl(API_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
-            .addCallAdapterFactory(CoroutineCallAdapterFactory())
             .build()
         service = retrofit.create(CurrencyService::class.java)
     }

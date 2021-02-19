@@ -7,10 +7,6 @@ import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidgetConfi
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsFragment
 import ru.alexeystarchikov.moneywallet.budgets.BudgetFragment
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
-import ru.alexeystarchikov.moneywallet.dagger.modules.AppModule
-import ru.alexeystarchikov.moneywallet.dagger.modules.DatabaseModule
-import ru.alexeystarchikov.moneywallet.dagger.modules.InternalInfrastructureModule
-import ru.alexeystarchikov.moneywallet.dagger.modules.MobileServicesModule
 import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.preferences.*
 import ru.alexeystarchikov.moneywallet.Reports.*
@@ -22,12 +18,13 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
+import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.map.MapFragment
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
 import javax.inject.Singleton
 
-@Component(modules = [AppModule::class, DatabaseModule::class, InternalInfrastructureModule::class, MobileServicesModule::class])
+@Component(modules = [AppModule::class, DatabaseModule::class, InternalInfrastructureModule::class, MobileServicesModule::class, SynchronizationModule::class])
 @Singleton
 interface AppComponent {
     fun inject(fragment: TransactionFragment?)
@@ -102,4 +99,5 @@ interface AppComponent {
     fun inject(fragment: TagDialogFragment?)
     fun inject(fragment: BudgetCategorySelectionDialogFragment?)
     fun inject(fragment: BudgetAccountSelectionDialogFragment?)
+    fun inject(fragment: SynchronizationPreferenceFragment?)
 }
