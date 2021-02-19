@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -88,11 +89,16 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         return false
     }
 
+    private lateinit var msalWrapper: MSALWrapper
+
     //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         (application as App).appComponent.inject(this)
+
+        if (PreferencesHelper.getSyncEnabled(this))
+            msalWrapper.initialize(this, false)
 
         eventBus.consumeReplayQueue(EventQueue.SYNC_SEND_EVENT).doOnNext(::onSyncSendingNotification).subscribe()
         eventBus.consumeReplayQueue(EventQueue.SYNC_RECEIVE_EVENT).doOnNext(::onSyncReceivingNotification).subscribe()

@@ -85,6 +85,9 @@ object PreferencesHelper {
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transactionautofill"
     private const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
+    private const val SYNC_ENABLED = "sync_enabled"
+    private const val AUTO_SYNC = "auto_sync"
+    private const val AUTO_SYNC_PERIOD = "auto_sync_period"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
 
     //Containers
@@ -742,6 +745,12 @@ object PreferencesHelper {
                 .getString(FNS_LK_PASSWORD, "")
         return if (!value.isNullOrBlank()) decrypt(value) else value!!
     }
+
+    fun getSyncEnabled(context: Context?): Boolean =
+            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
+
+//    fun getAutoSync(context: Context?): Boolean =
+//            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
 
     fun backupValues(context: Context, dao: OptionDao) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
