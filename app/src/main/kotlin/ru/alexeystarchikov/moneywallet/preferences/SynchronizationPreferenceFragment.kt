@@ -86,7 +86,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 msalWrapper.signOut()
                 return true
             }
-            "buy" -> {
+            "purchase_subscription" -> {
                 selectMobileServiceType(SelectMobileServiceType.Case.Store)
                         .toSingle()
                         .subscribe({
@@ -117,6 +117,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isEnabled = true
             isVisible = true
         }
+        findPreference<Preference>("purchase_subscription")?.apply {
+            isEnabled = true
+            isVisible = true
+        }
+        findPreference<Preference>("sync_enabled")?.apply {
+            isEnabled = false
+            isVisible = true
+        }
     }
 
     private fun signedOutState() {
@@ -126,6 +134,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
         findPreference<Preference>("sign_out")?.apply {
             isEnabled = true
+            isVisible = false
+        }
+        findPreference<Preference>("purchase_subscription")?.apply {
+            isEnabled = true
+            isVisible = false
+        }
+        findPreference<Preference>("sync_enabled")?.apply {
             isVisible = false
         }
     }
