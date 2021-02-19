@@ -29,7 +29,7 @@ class MSALWrapperImpl : MSALWrapper {
         get() = _token
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
-        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn) {
+        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
                     activity,
