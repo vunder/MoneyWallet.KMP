@@ -45,7 +45,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
 
-        msalWrapper.initialize(requireActivity(), true)
+        msalWrapper.initialize(requireActivity(), false)
         lifecycleScope.launchWhenStarted {
             msalWrapper.state.collect {
                 Log.d("Synchronization", "CurrentState=${it.name}")
