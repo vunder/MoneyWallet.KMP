@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface MSALWrapper {
     val state: StateFlow<AuthState>
-    val token: String
+    val authHeader: String
 
     /**
      * Returns true when already signed-in

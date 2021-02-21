@@ -25,8 +25,8 @@ class MSALWrapperImpl : MSALWrapper {
     override val state: StateFlow<AuthState>
         get() = _state.asStateFlow()
 
-    override val token: String
-        get() = authenticationResult?.accessToken ?: ""
+    override val authHeader: String
+        get() = authenticationResult?.authorizationHeader ?: ""
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
         if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {

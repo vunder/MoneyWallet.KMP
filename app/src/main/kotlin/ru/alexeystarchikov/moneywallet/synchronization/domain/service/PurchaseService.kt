@@ -5,6 +5,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurch
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 
 interface PurchaseService {
-    suspend fun huaweiPurchase(token: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse>
-    suspend fun licenseStatus(token: String): DataResponse<LicenseStatusResponse>
+    suspend fun huaweiPurchase(authHeader: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse>
+    suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse>
 }

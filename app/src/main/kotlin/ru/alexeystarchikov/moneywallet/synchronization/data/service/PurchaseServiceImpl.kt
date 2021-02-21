@@ -21,32 +21,32 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 class PurchaseServiceImpl : PurchaseService {
     private interface BackendPurchaseService {
         @POST("purchase/huawei")
-        suspend fun huaweiPurchase(@Header("Token") token: String, @Body model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
+        suspend fun huaweiPurchase(@Header("AuthHeader") authHeader: String, @Body model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
 
         @GET("purchase/license-status")
-        suspend fun licenseStatus(@Header("Token") token: String): DataResponse<LicenseStatusResponse>
+        suspend fun licenseStatus(@Header("AuthHeader") authHeader: String): DataResponse<LicenseStatusResponse>
     }
 
     private var service: BackendPurchaseService
 
-    override suspend fun huaweiPurchase(token: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse> {
+    override suspend fun huaweiPurchase(authHeader: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse> {
         val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
         Log.d(TAG, payload)
-        return service.huaweiPurchase(token, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
+        return service.huaweiPurchase(authHeader, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
     }
 
-    override suspend fun licenseStatus(token: String): DataResponse<LicenseStatusResponse> =
-            service.licenseStatus(token)
+    override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
+            service.licenseStatus(authHeader)
 
     init {
         val gson = GsonBuilder()
                 .create()
         val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
-                    val token = chain.request().header("Token")
+                    val authHeader = chain.request().header("AuthHeader") ?: ""
                     val request = chain.request().newBuilder()
                             .removeHeader("Token")
-                            .addHeader("Authorization", "Bearer $token")
+                            .addHeader("Authorization", authHeader)
                             .build()
                     val response = chain.proceed(request)
                     if (!response.isSuccessful) {

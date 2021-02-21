@@ -178,7 +178,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private fun getLicenseStatus() {
         lifecycleScope.launch {
             showProgress("Getting license information")
-            val license = purchaseService.licenseStatus(msalWrapper.token)
+            val license = purchaseService.licenseStatus(msalWrapper.authHeader)
             val preference = findPreference<Preference>("license_status")
             if (license.succeed) {
                 preference?.summary = "Purchased from: ${license.data!!.purchaseStore}"
@@ -300,7 +300,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         Toast.makeText(requireContext(), "Pay complete", Toast.LENGTH_LONG).show()
 
         lifecycleScope.launch {
-            val response = purchaseService.huaweiPurchase(msalWrapper.token, purchaseData, purchaseSignature, isFree)
+            val response = purchaseService.huaweiPurchase(msalWrapper.authHeader, purchaseData, purchaseSignature, isFree)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
         }
     }
