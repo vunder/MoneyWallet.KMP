@@ -17,7 +17,7 @@ class MSALWrapperImpl : MSALWrapper {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
-    private var _token: String = ""
+    private var authenticationResult: IAuthenticationResult? = null
     private val states = Stack<AuthState>().apply {
         push(AuthState.Unknown)
     }
@@ -26,7 +26,7 @@ class MSALWrapperImpl : MSALWrapper {
         get() = _state.asStateFlow()
 
     override val token: String
-        get() = _token
+        get() = authenticationResult?.accessToken ?: ""
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
         if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
@@ -108,7 +108,7 @@ class MSALWrapperImpl : MSALWrapper {
     private fun getSilentTokenListener(activity: Activity, canUseInteractiveFlow: Boolean): SilentAuthenticationCallback =
             object : SilentAuthenticationCallback {
                 override fun onSuccess(authenticationResult: IAuthenticationResult) {
-                    _token = authenticationResult.accessToken
+                    this@MSALWrapperImpl.authenticationResult = authenticationResult
                     commitState(AuthState.SignedIn)
                 }
 
@@ -128,8 +128,8 @@ class MSALWrapperImpl : MSALWrapper {
     private val authenticationListener: AuthenticationCallback
         get() = object : AuthenticationCallback {
             override fun onSuccess(authenticationResult: IAuthenticationResult) {
-                _token = authenticationResult.accessToken
-                commitState(AuthState.SigningIn)
+                this@MSALWrapperImpl.authenticationResult = authenticationResult
+                commitState(AuthState.SignedIn)
             }
 
             override fun onError(exception: MsalException) {
@@ -147,7 +147,7 @@ class MSALWrapperImpl : MSALWrapper {
         get() = object : ISingleAccountPublicClientApplication.SignOutCallback {
             override fun onSignOut() {
                 msalApp = null
-                _token = ""
+                authenticationResult = null
                 commitState(AuthState.SignedOut)
             }
 
