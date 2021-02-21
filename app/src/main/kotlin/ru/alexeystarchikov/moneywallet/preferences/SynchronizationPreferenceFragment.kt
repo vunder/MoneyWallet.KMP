@@ -50,7 +50,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             msalWrapper.state.collect {
                 Log.d("Synchronization", "CurrentState=${it.name}")
                 when {
-                    it < AuthState.NeedToSignIn -> {
+                    it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
+                        hideProgress()
+                        findPreference<Preference>("sign_in")?.apply {
+                            isEnabled = true
+                            isVisible = true
+                        }
+                    }
+                    (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
                         findPreference<Preference>("sign_in")?.isEnabled = false
                         showProgress(getString(R.string.prefs_sync_signing_in))
                     }
@@ -106,6 +113,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
         return super.onPreferenceTreeClick(preference)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        hideProgress()
     }
 
     private fun signedInState() {
