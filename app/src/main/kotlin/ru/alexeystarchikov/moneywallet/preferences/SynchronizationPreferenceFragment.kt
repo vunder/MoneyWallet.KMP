@@ -187,29 +187,25 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")
-        if (!::licenseData.isInitialized)
+        if (!::licenseData.isInitialized || (licenseData.succeed && licenseData.data == null))
             preference?.setTitle(R.string.prefs_sync_license_no_data)
         else if (licenseData.succeed) {
-            if (licenseData.data == null)
-                preference?.setTitle(R.string.prefs_sync_license_no_data)
-            else {
-                preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData.data!!.purchaseStore)
-                if (licenseData.data!!.isValid) {
-                    preference?.title = getString(
-                            if (licenseData.data!!.isFree)
-                                R.string.prefs_sync_license_free_license
-                            else
-                                R.string.prefs_sync_license_purchased_license,
-                            DateFormat.getDateInstance(DateFormat.LONG).format(licenseData.data!!.expiresOn)
-                    )
-                } else {
-                    preference?.title = getString(
-                            if (licenseData.data!!.validity < Validity.Valid)
-                                R.string.prefs_sync_license_not_approved
-                            else
-                                R.string.prefs_sync_license_expired
-                    )
-                }
+            preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData.data!!.purchaseStore)
+            if (licenseData.data!!.isValid) {
+                preference?.title = getString(
+                        if (licenseData.data!!.isFree)
+                            R.string.prefs_sync_license_free_license
+                        else
+                            R.string.prefs_sync_license_purchased_license,
+                        DateFormat.getDateInstance(DateFormat.LONG).format(licenseData.data!!.expiresOn)
+                )
+            } else {
+                preference?.title = getString(
+                        if (licenseData.data!!.validity < Validity.Valid)
+                            R.string.prefs_sync_license_not_approved
+                        else
+                            R.string.prefs_sync_license_expired
+                )
             }
         } else {
             preference?.title = "Error while getting license"
