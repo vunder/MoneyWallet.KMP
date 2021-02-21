@@ -285,6 +285,13 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync">Synchronization</string>
     <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
     <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
+    <string name="prefs_sync_license_no_data">No subscription information</string>
+    <string name="prefs_sync_license_purchased_from">Purchased from: %1$s</string>
+    <string name="prefs_sync_license_free_license">Free subscription, expires at: %1$s</string>
+    <string name="prefs_sync_license_purchased_license">Expires at: %1$s</string>
+    <string name="prefs_sync_license_not_approved">Server license is invalid: license was not approved</string>
+    <string name="prefs_sync_license_expired">Subscription expired</string>
+    <string name="prefs_sync_license_error">Error while getting license</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>

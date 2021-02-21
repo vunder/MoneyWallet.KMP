@@ -22,6 +22,8 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -31,6 +33,7 @@ import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val subscriptionId = "sync_test_subscription_week"
+    private lateinit var licenseData: DataResponse<LicenseStatusResponse>
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
@@ -45,6 +48,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
 
+        updateLicenseStatus()
         msalWrapper.initialize(requireActivity(), false)
         lifecycleScope.launchWhenStarted {
             msalWrapper.state.collect {
@@ -52,10 +56,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 when {
                     it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
                         hideProgress()
-                        findPreference<Preference>("sign_in")?.apply {
-                            isEnabled = true
-                            isVisible = true
-                        }
+                        findPreference<Preference>("sign_in")?.isEnabled = true
                     }
                     (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
                         findPreference<Preference>("sign_in")?.isEnabled = false
@@ -178,26 +179,41 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private fun getLicenseStatus() {
         lifecycleScope.launch {
             showProgress("Getting license information")
-            val license = purchaseService.licenseStatus(msalWrapper.authHeader)
-            val preference = findPreference<Preference>("license_status")
-            if (license.succeed) {
-                preference?.summary = "Purchased from: ${license.data!!.purchaseStore}"
-                if (license.data.isValid) {
-                    preference?.title = if (license.data.isFree)
-                        "Free subscription, expires at:: ${DateFormat.getDateInstance(DateFormat.LONG).format(license.data.expiresOn)}"
-                    else
-                        "Expires at: ${license.data.expiresOn}"
-                } else {
-                    preference?.title = if (license.data.validity < Validity.Valid)
-                        "Server license is invalid: license was not approved"
-                    else
-                        "Subscription expired"
-                }
-            } else {
-                preference?.title = "Error while getting license"
-                preference?.summary = license.error
-            }
+            licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
             hideProgress()
+            updateLicenseStatus()
+        }
+    }
+
+    private fun updateLicenseStatus() {
+        val preference = findPreference<Preference>("license_status")
+        if (!::licenseData.isInitialized)
+            preference?.setTitle(R.string.prefs_sync_license_no_data)
+        else if (licenseData.succeed) {
+            if (licenseData.data == null)
+                preference?.setTitle(R.string.prefs_sync_license_no_data)
+            else {
+                preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData.data!!.purchaseStore)
+                if (licenseData.data!!.isValid) {
+                    preference?.title = getString(
+                            if (licenseData.data!!.isFree)
+                                R.string.prefs_sync_license_free_license
+                            else
+                                R.string.prefs_sync_license_purchased_license,
+                            DateFormat.getDateInstance(DateFormat.LONG).format(licenseData.data!!.expiresOn)
+                    )
+                } else {
+                    preference?.title = getString(
+                            if (licenseData.data!!.validity < Validity.Valid)
+                                R.string.prefs_sync_license_not_approved
+                            else
+                                R.string.prefs_sync_license_expired
+                    )
+                }
+            }
+        } else {
+            preference?.title = "Error while getting license"
+            preference?.summary = licenseData.error
         }
     }
 
