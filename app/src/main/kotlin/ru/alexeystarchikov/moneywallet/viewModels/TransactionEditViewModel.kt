@@ -874,11 +874,13 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                 //Edited transfer - need to update other account balance
                 val oldOtherTransaction = mDatabase.transactionDao[oldTransaction.otherTransactionId!!]
                 if (oldOtherTransaction != null) {
-                    val oldOtherAccount = mDatabase.accountDao[oldOtherTransaction.accountId]
-                    if (oldOtherAccount != null) {
-                        val oldOtherBalance = mDatabase.accountDao.getBalance(oldOtherAccount.id)
-                        oldOtherAccount.balance = oldOtherBalance.subtract(oldOtherTransaction.amount)
-                        mDatabase.accountDao.update(oldOtherAccount)
+                    if (oldOtherTransaction.accountId != mOtherAccount?.id) {
+                        mDatabase.accountDao[oldOtherTransaction.accountId]?.let {
+                            it.balance = mDatabase.accountDao.getBalance(it.id).subtract(oldOtherTransaction.amount)
+                            mDatabase.accountDao.update(it)
+                        }
+                    } else {
+                        mOtherAccount?.balance = mOtherAccount?.balance?.subtract(oldOtherTransaction.amount)
                     }
                     if (mOtherAccount == null) {
                         //removing transaction when changing transfer to transaction
@@ -894,8 +896,12 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         mDatabase.accountDao.update(mAccount!!)
         var otherTransaction: Transaction? = null
         if (mOtherAccount != null) {
-            otherTransaction = if (mTransactionId > 0 && !mEditAndExecute) mDatabase.transactionDao.getOther(mTransactionId) else Transaction()
-            if (otherTransaction == null) otherTransaction = Transaction()
+            otherTransaction = (
+                    if (mTransactionId > 0 && !mEditAndExecute)
+                        mDatabase.transactionDao.getOther(mTransactionId)
+                    else
+                        Transaction()
+                    ) ?: Transaction()
             //            otherTransaction.setReceiverId(null);
             otherTransaction.receiverId = if (mReceiver != null) mReceiver!!.id else null
             otherTransaction.date = mDate
