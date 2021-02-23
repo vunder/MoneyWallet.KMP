@@ -306,6 +306,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         }
                     }
                 }
+                .addOnFailureListener { e -> CrashesHelper.logError(e, "SynchronizationPreferenceFragment.launchHuaweiBilling.createPurchaseIntent") }
     }
 
     private fun payComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
