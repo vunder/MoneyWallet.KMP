@@ -35,10 +35,10 @@ class PurchaseServiceImpl : PurchaseService {
         return service.huaweiPurchase(authHeader, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
     }
 
-    override suspend fun googlePurchase(authHeader: String, purchaseToken: String, subscriptionId: String, isFree: Boolean): DataResponse<GooglePurchaseResponse> {
-        val payload = "{\"purchaseToken\": \"$purchaseToken\", \"subscriptionId\": \"$subscriptionId\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
+    override suspend fun googlePurchase(authHeader: String, orderId: String, isAutoRenewal: Boolean, purchaseToken: String, signature: String, sku: String, purchaseTime: Long, originJson: String, purchaseState: Int, developerPayload: String): DataResponse<GooglePurchaseResponse> {
+        val payload = "{\"orderId\": \"$orderId\", \"isAutoRenewal\": \"${if (isAutoRenewal) "true" else "false"}\", \"purchaseToken\": \"$purchaseToken\", \"signature\": \"$signature\", \"sku\": \"$sku\", \"purchaseTime\": \"$purchaseTime\", \"originJson\": \"$originJson\", \"purchaseState\": \"$purchaseState\", \"developerPayload\": \"$developerPayload\"}"
         Log.d(TAG, payload)
-        return service.googlePurchase(authHeader, GooglePurchaseModel(purchaseToken, subscriptionId, isFree))
+        return service.googlePurchase(authHeader, GooglePurchaseModel(orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload))
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =

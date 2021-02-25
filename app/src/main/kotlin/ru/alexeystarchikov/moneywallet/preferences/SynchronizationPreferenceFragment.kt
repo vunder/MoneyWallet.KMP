@@ -239,11 +239,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build(), object :AcknowledgePurchaseResponseListener{
                                 override fun onAcknowledgePurchaseResponse(p0: BillingResult) {
                                     if (p0.responseCode == BillingClient.BillingResponseCode.OK)
-                                        googlePayComplete(subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.orderId, false)
+                                        googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
                                 }
                             })
                         } else
-                            googlePayComplete(subscriptionPurchase.purchaseToken, subscriptionPurchase.orderId, false)
+                            googlePayComplete(subscriptionPurchase.orderId, subscriptionPurchase.isAutoRenewing, subscriptionPurchase.purchaseToken, subscriptionPurchase.signature, subscriptionPurchase.sku, subscriptionPurchase.purchaseTime, subscriptionPurchase.originalJson, subscriptionPurchase.purchaseState, subscriptionPurchase.developerPayload)
                     } else {
                         destroyGoogleBillingClient()
                     }
@@ -267,14 +267,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     if (subscriptionPurchase != null)
                         if (!subscriptionPurchase!!.isAcknowledged) {
                             val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase!!.purchaseToken)
-                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build(), object : AcknowledgePurchaseResponseListener {
-                                override fun onAcknowledgePurchaseResponse(p0: BillingResult) {
-                                    if (p0.responseCode == BillingClient.BillingResponseCode.OK)
-                                        googlePayComplete(subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.orderId, false)
-                                }
-                            })
+                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+                                if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                                    googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
+                            }
                         } else
-                            googlePayComplete(subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.orderId, false)
+                            googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
                     else
                         querySkuDetails()
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
@@ -317,11 +315,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun googlePayComplete(purchaseToken: String, subscriptionId: String, isFree: Boolean) {
+    private fun googlePayComplete(orderId: String, isAutoRenewal: Boolean, purchaseToken: String, signature: String, sku: String, purchaseTime: Long, originJson: String, purchaseState: Int, developerPayload: String) {
         Toast.makeText(requireContext(), "Google pay complete", Toast.LENGTH_LONG).show()
 
         lifecycleScope.launch {
-            val response = purchaseService.googlePurchase(msalWrapper.authHeader, purchaseToken, subscriptionId, isFree)
+            val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
         }
     }

@@ -1,7 +1,13 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
 data class GooglePurchaseModel(
+        val orderId: String,
+        val isAutoRenewal: Boolean,
         val purchaseToken: String,
-        val subscriptionId: String,
-        val isFree: Boolean
+        val signature: String,
+        val sku: String,
+        val purchaseTime: Long,
+        val originJson: String,
+        val purchaseState: Int,
+        val developerPayload: String
 )
