@@ -255,9 +255,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var subscriptionPurchase: Purchase? = null
                     val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
-                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        val purchases = purchasesResult.purchasesList
-                        for (p in purchases!!) {
+                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
+                        for (p in purchasesResult.purchasesList!!) {
                             if (p.sku == "test_week_subscription") {
                                 subscriptionPurchase = p
                                 break
@@ -316,12 +315,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun googlePayComplete(orderId: String, isAutoRenewal: Boolean, purchaseToken: String, signature: String, sku: String, purchaseTime: Long, originJson: String, purchaseState: Int, developerPayload: String) {
-        Toast.makeText(requireContext(), "Google pay complete", Toast.LENGTH_LONG).show()
-
-        lifecycleScope.launch {
-            val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
-            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
-        }
+//        Toast.makeText(requireContext(), "Google pay complete", Toast.LENGTH_LONG).show()
+//
+//        lifecycleScope.launch {
+//            val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
+//            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
+//        }
     }
 
     private fun destroyGoogleBillingClient() {
