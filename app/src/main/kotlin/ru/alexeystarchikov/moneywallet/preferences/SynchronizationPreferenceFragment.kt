@@ -118,6 +118,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         })
                 return true
             }
+            "license_status" -> {
+                if (preference.summary.contains("401")) {
+                    msalWrapper.initialize(requireActivity(), true)
+                }
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
