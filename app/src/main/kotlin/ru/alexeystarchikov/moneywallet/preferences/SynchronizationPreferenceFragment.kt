@@ -241,12 +241,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     if (subscriptionPurchase != null) {
                         if (!subscriptionPurchase.isAcknowledged) {
                             val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
-                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build(), object :AcknowledgePurchaseResponseListener{
-                                override fun onAcknowledgePurchaseResponse(p0: BillingResult) {
-                                    if (p0.responseCode == BillingClient.BillingResponseCode.OK)
-                                        googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
-                                }
-                            })
+                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) {
+                                if (it.responseCode == BillingClient.BillingResponseCode.OK)
+                                    googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
+                            }
                         } else
                             googlePayComplete(subscriptionPurchase.orderId, subscriptionPurchase.isAutoRenewing, subscriptionPurchase.purchaseToken, subscriptionPurchase.signature, subscriptionPurchase.sku, subscriptionPurchase.purchaseTime, subscriptionPurchase.originalJson, subscriptionPurchase.purchaseState, subscriptionPurchase.developerPayload)
                     } else {
