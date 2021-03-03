@@ -28,12 +28,10 @@ import java.util.*
 import kotlin.random.Random
 
 class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
-    private val dataStore: DataStore<Preferences> by lazy {
-        applicationContext.createDataStore(
-                name = PREFS_NAME,
-                migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
-        )
-    }
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+            name = PREFS_NAME,
+            migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+    )
     private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
@@ -236,7 +234,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 .build()
 
     private suspend fun notifyStatus(progress: Boolean) {
-        dataStore.edit {
+        applicationContext.dataStore.edit {
             it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
             it[booleanPreferencesKey(IS_PROGRESS)] = progress
             it[booleanPreferencesKey(IS_SUCCESS)] = true

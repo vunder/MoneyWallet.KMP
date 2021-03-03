@@ -39,12 +39,10 @@ import kotlin.math.min
 import kotlin.random.Random
 
 class BackupWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
-    private val dataStore: DataStore<Preferences> by lazy {
-        applicationContext.createDataStore(
-                name = PREFS_NAME,
-                migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
-        )
-    }
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+            name = PREFS_NAME,
+            migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+    )
 
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
@@ -238,7 +236,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 if (info.nextExpectedRanges.isEmpty()) {
                     position += SESSION_PART_SIZE
                 } else {
-                    val chunks = info.nextExpectedRanges[0].split("-".toRegex()).map { it.toIntOrNull() ?: -1 }
+                    val chunks = info.nextExpectedRanges[0].split("-".toRegex()).map {
+                        it.toIntOrNull() ?: -1
+                    }
                     position = chunks[0]
                 }
                 progressNotification(position, bytes.size)
@@ -366,7 +366,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .build()
 
     private suspend fun notifyStatus(progress: Boolean, success: Boolean) {
-        dataStore.edit {
+        applicationContext.dataStore.edit {
             it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
             it[booleanPreferencesKey(IS_PROGRESS)] = progress
             it[booleanPreferencesKey(IS_SUCCESS)] = success
