@@ -324,6 +324,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
         }
+        getLicenseStatus()
     }
 
     private fun destroyGoogleBillingClient() {
@@ -434,6 +435,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             val response = purchaseService.huaweiPurchase(msalWrapper.authHeader, purchaseData, purchaseSignature, isFree)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
         }
+        getLicenseStatus()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
