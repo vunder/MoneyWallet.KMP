@@ -18,7 +18,9 @@ import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.*
 import com.huawei.hms.iap.entity.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -120,7 +122,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
             "license_status" -> {
                 if (preference.summary.contains("401")) {
-                    msalWrapper.initialize(requireActivity(), true)
+                    lifecycleScope.launch {
+                        msalWrapper.signOut().filter { it }.collect { msalWrapper.initialize(requireActivity(), true) }
+                    }
                 } else {
                     getLicenseStatus()
                 }
@@ -145,8 +149,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible = true
         }
         findPreference<Preference>("purchase_subscription")?.apply {
-            isEnabled = true
-            isVisible = true
+            isVisible = false
         }
         findPreference<Preference>("sync_enabled")?.apply {
             isEnabled = false
@@ -164,7 +167,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible = false
         }
         findPreference<Preference>("purchase_subscription")?.apply {
-            isEnabled = true
             isVisible = false
         }
         findPreference<Preference>("sync_enabled")?.apply {
@@ -194,6 +196,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         lifecycleScope.launch {
             showProgress("Getting license information")
             licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
+            if (licenseData.data != null)
+                Log.d("SyncFragment", "${licenseData.data!!}")
             hideProgress()
             updateLicenseStatus()
         }
@@ -201,10 +205,15 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")
-        if (!::licenseData.isInitialized || (licenseData.succeed && licenseData.data == null))
+        if (!::licenseData.isInitialized || (licenseData.succeed && licenseData.data == null)) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
-        else if (licenseData.succeed) {
+            findPreference<Preference>("purchase_subscription")?.isVisible = false
+        } else if (licenseData.succeed) {
             preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData.data!!.purchaseStore)
+            findPreference<Preference>("purchase_subscription")?.apply {
+                isEnabled = true
+                isVisible = !licenseData.data!!.isValid
+            }
             if (licenseData.data!!.isValid) {
                 preference?.title = getString(
                         if (licenseData.data!!.isFree)
@@ -224,6 +233,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         } else {
             preference?.title = "Error while getting license"
             preference?.summary = licenseData.error
+            findPreference<Preference>("purchase_subscription")?.apply {
+                isVisible = licenseData.statusCode == "OK" || licenseData.statusCode == "NotFound" || licenseData.statusCode == "200"
+                isEnabled = true
+            }
         }
     }
 
@@ -325,8 +338,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         lifecycleScope.launch {
             val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
+            delay(1000)
+            getLicenseStatus()
         }
-        getLicenseStatus()
     }
 
     private fun destroyGoogleBillingClient() {

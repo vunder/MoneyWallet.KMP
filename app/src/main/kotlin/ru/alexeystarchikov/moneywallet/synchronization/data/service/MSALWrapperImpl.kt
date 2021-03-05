@@ -4,6 +4,7 @@ import android.app.Activity
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -39,12 +40,14 @@ class MSALWrapperImpl : MSALWrapper {
         return states.peek() == AuthState.SignedIn
     }
 
-    override fun signOut() {
+    override fun signOut(): Flow<Boolean> {
         if (msalApp == null)
-            return
+            return flow { emit(false) }
 
         updateState(AuthState.SigningOut)
-        msalApp?.signOut(signOutListener)
+        val channel = Channel<Boolean>()
+        msalApp?.signOut(getSignOutListener(channel))
+        return channel.consumeAsFlow()
     }
 
     private fun signIn(activity: Activity) {
@@ -143,20 +146,21 @@ class MSALWrapperImpl : MSALWrapper {
             }
         }
 
-    private val signOutListener: ISingleAccountPublicClientApplication.SignOutCallback
-        get() = object : ISingleAccountPublicClientApplication.SignOutCallback {
-            override fun onSignOut() {
-                msalApp = null
-                authenticationResult = null
-                commitState(AuthState.SignedOut)
-            }
-
-            override fun onError(exception: MsalException) {
-                exception.log()
-                revertState()
-//                error("Sign-out error\n${exception.message}")
-            }
+    private fun getSignOutListener(channel: Channel<Boolean>): ISingleAccountPublicClientApplication.SignOutCallback = object : ISingleAccountPublicClientApplication.SignOutCallback {
+        override fun onSignOut() {
+            msalApp = null
+            authenticationResult = null
+            commitState(AuthState.SignedOut)
+            channel.offer(true)
         }
+
+        override fun onError(exception: MsalException) {
+            exception.log()
+            revertState()
+            channel.offer(false)
+//                error("Sign-out error\n${exception.message}")
+        }
+    }
 
     private fun updateState(value: AuthState) {
         states.push(value)
