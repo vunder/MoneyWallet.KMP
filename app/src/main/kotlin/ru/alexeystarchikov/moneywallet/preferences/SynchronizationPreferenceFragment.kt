@@ -450,8 +450,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         lifecycleScope.launch {
             val response = purchaseService.huaweiPurchase(msalWrapper.authHeader, purchaseData, purchaseSignature, isFree)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
+            delay(1000)
+            getLicenseStatus()
         }
-        getLicenseStatus()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
