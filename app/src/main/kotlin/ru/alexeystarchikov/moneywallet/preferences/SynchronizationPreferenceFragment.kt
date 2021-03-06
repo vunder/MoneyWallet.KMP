@@ -31,16 +31,14 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
 import java.util.ArrayList
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val subscriptionId = "sync_test_subscription_week"
-    private lateinit var licenseData: DataResponse<LicenseStatusResponse>
+    private var licenseData: LicenseStatusResponse? = null
     private var googleBillingClient: BillingClient? = null
 
     @Inject
@@ -52,12 +50,15 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
 
+    @Inject
+    lateinit var licenseService: LicenseService
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
 
         updateLicenseStatus()
-        msalWrapper.initialize(requireActivity(), false)
+//        msalWrapper.initialize(requireActivity(), false)
         lifecycleScope.launchWhenStarted {
             msalWrapper.state.collect {
                 Log.d("Synchronization", "CurrentState=${it.name}")
@@ -77,13 +78,29 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     it == AuthState.SignedIn -> {
                         signedInState()
                         hideProgress()
-                        getLicenseStatus()
+                        //getLicenseStatus()
                     }
                     it == AuthState.SignedOut -> {
                         signedOutState()
                         hideProgress()
                     }
                 }
+            }
+            licenseService.status.collect {
+                Log.d("Synchronization", "LicenseCheckState=${it.name}")
+                when (it) {
+                    in LicenseCheckState.SigningIn..LicenseCheckState.RegettingServerLicense -> {
+                        showProgress("Getting license information")
+                    }
+                    LicenseCheckState.Done -> {
+                        hideProgress()
+                    }
+                    else -> {
+                    }
+                }
+            }
+            licenseService.licenseStatus.collect {
+                updateLicenseStatus()
             }
         }
     }
@@ -126,7 +143,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         msalWrapper.signOut().filter { it }.collect { msalWrapper.initialize(requireActivity(), true) }
                     }
                 } else {
-                    getLicenseStatus()
+                    lifecycleScope.launch {
+                        licenseService.refreshLicenceStatus(requireContext())
+                    }
+                    //getLicenseStatus()
                 }
             }
         }
@@ -192,51 +212,51 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         progress = null
     }
 
-    private fun getLicenseStatus() {
-        lifecycleScope.launch {
-            showProgress("Getting license information")
-            licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
-            if (licenseData.data != null)
-                Log.d("SyncFragment", "${licenseData.data!!}")
-            hideProgress()
-            updateLicenseStatus()
-        }
-    }
+//    private fun getLicenseStatus() {
+//        lifecycleScope.launch {
+//            showProgress("Getting license information")
+//            licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
+//            if (licenseData.data != null)
+//                Log.d("SyncFragment", "${licenseData.data!!}")
+//            hideProgress()
+//            updateLicenseStatus()
+//        }
+//    }
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")
-        if (!::licenseData.isInitialized || (licenseData.succeed && licenseData.data == null)) {
+        if (licenseData == null) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             findPreference<Preference>("purchase_subscription")?.isVisible = false
-        } else if (licenseData.succeed) {
-            preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData.data!!.purchaseStore)
+        } else {
+            preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData!!.purchaseStore)
             findPreference<Preference>("purchase_subscription")?.apply {
                 isEnabled = true
-                isVisible = !licenseData.data!!.isValid
+                isVisible = !licenseData!!.isValid
             }
-            if (licenseData.data!!.isValid) {
+            if (licenseData!!.isValid) {
                 preference?.title = getString(
-                        if (licenseData.data!!.isFree)
+                        if (licenseData!!.isFree)
                             R.string.prefs_sync_license_free_license
                         else
                             R.string.prefs_sync_license_purchased_license,
-                        DateFormat.getDateInstance(DateFormat.LONG).format(licenseData.data!!.expiresOn)
+                        DateFormat.getDateInstance(DateFormat.LONG).format(licenseData!!.expiresOn)
                 )
             } else {
                 preference?.title = getString(
-                        if (licenseData.data!!.validity < Validity.Valid)
+                        if (licenseData!!.validity < Validity.Valid)
                             R.string.prefs_sync_license_not_approved
                         else
                             R.string.prefs_sync_license_expired
                 )
             }
-        } else {
-            preference?.title = "Error while getting license"
-            preference?.summary = licenseData.error
-            findPreference<Preference>("purchase_subscription")?.apply {
-                isVisible = licenseData.statusCode == "OK" || licenseData.statusCode == "NotFound" || licenseData.statusCode == "200"
-                isEnabled = true
-            }
+//        } else {
+//            preference?.title = "Error while getting license"
+//            preference?.summary = licenseData.error
+//            findPreference<Preference>("purchase_subscription")?.apply {
+//                isVisible = licenseData.statusCode == "OK" || licenseData.statusCode == "NotFound" || licenseData.statusCode == "200"
+//                isEnabled = true
+//            }
         }
     }
 
@@ -339,7 +359,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
             delay(1000)
-            getLicenseStatus()
+//            getLicenseStatus()
+            licenseService.refreshLicenceStatus(requireContext())
         }
     }
 
@@ -451,7 +472,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             val response = purchaseService.huaweiPurchase(msalWrapper.authHeader, purchaseData, purchaseSignature, isFree)
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
             delay(1000)
-            getLicenseStatus()
+//            getLicenseStatus()
+            licenseService.refreshLicenceStatus(requireContext())
         }
     }
 
