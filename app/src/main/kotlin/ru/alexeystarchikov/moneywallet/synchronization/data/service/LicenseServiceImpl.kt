@@ -120,6 +120,7 @@ class LicenseServiceImpl(
             destroyGoogleBillingClient()
             googleBillingClient = BillingClient.newBuilder(context)
                     .enablePendingPurchases()
+                    .setListener { _, _ ->  }
                     .build()
             googleBillingClient?.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
