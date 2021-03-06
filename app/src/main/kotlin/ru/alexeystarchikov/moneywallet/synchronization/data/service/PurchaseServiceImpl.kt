@@ -29,16 +29,14 @@ class PurchaseServiceImpl : PurchaseService {
 
     private var service: BackendPurchaseService
 
-    override suspend fun huaweiPurchase(authHeader: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse> {
-        val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
-        Log.d(TAG, payload)
-        return service.huaweiPurchase(authHeader, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
+    override suspend fun huaweiPurchase(authHeader: String, model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse> {
+        Log.d(TAG, model.toString())
+        return service.huaweiPurchase(authHeader, model)
     }
 
-    override suspend fun googlePurchase(authHeader: String, orderId: String, isAutoRenewal: Boolean, purchaseToken: String, signature: String, sku: String, purchaseTime: Long, originJson: String, purchaseState: Int, developerPayload: String): DataResponse<GooglePurchaseResponse> {
-        val payload = "{\"orderId\": \"$orderId\", \"isAutoRenewal\": \"${if (isAutoRenewal) "true" else "false"}\", \"purchaseToken\": \"$purchaseToken\", \"signature\": \"$signature\", \"sku\": \"$sku\", \"purchaseTime\": \"$purchaseTime\", \"originJson\": \"$originJson\", \"purchaseState\": \"$purchaseState\", \"developerPayload\": \"$developerPayload\"}"
-        Log.d(TAG, payload)
-        return service.googlePurchase(authHeader, GooglePurchaseModel(orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload))
+    override suspend fun googlePurchase(authHeader: String, model: GooglePurchaseModel): DataResponse<GooglePurchaseResponse> {
+        Log.d(TAG, model.toString())
+        return service.googlePurchase(authHeader, model)
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
