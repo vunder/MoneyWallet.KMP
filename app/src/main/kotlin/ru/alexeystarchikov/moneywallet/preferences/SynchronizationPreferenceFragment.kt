@@ -28,9 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
 import java.util.ArrayList
@@ -38,6 +36,7 @@ import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private val subscriptionId = "sync_test_subscription_week"
+    private var hasLicense: Boolean = false
     private var licenseData: LicenseStatusResponse? = null
     private var googleBillingClient: BillingClient? = null
 
@@ -86,20 +85,27 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     }
                 }
             }
+        }
+        lifecycleScope.launchWhenStarted {
             licenseService.status.collect {
                 Log.d("Synchronization", "LicenseCheckState=${it.name}")
                 when (it) {
-                    in LicenseCheckState.SigningIn..LicenseCheckState.RegettingServerLicense -> {
+                    in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
                         showProgress("Getting license information")
                     }
                     LicenseCheckState.Done -> {
                         hideProgress()
                     }
                     else -> {
+                        hasLicense = false
                     }
                 }
             }
+        }
+        lifecycleScope.launchWhenStarted {
             licenseService.licenseStatus.collect {
+                hasLicense = true
+                licenseData = it
                 updateLicenseStatus()
             }
         }
@@ -225,10 +231,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")
-        if (licenseData == null) {
+        if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             findPreference<Preference>("purchase_subscription")?.isVisible = false
-        } else {
+        } else if (licenseData != null) {
             preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData!!.purchaseStore)
             findPreference<Preference>("purchase_subscription")?.apply {
                 isEnabled = true
@@ -250,13 +256,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             R.string.prefs_sync_license_expired
                 )
             }
-//        } else {
-//            preference?.title = "Error while getting license"
-//            preference?.summary = licenseData.error
-//            findPreference<Preference>("purchase_subscription")?.apply {
-//                isVisible = licenseData.statusCode == "OK" || licenseData.statusCode == "NotFound" || licenseData.statusCode == "200"
-//                isEnabled = true
-//            }
+        } else {
+            preference?.setTitle(R.string.prefs_sync_license_no_data)
+            findPreference<Preference>("purchase_subscription")?.apply {
+                isVisible = true
+                isEnabled = true
+            }
         }
     }
 
@@ -356,7 +361,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         Toast.makeText(requireContext(), "Google pay complete", Toast.LENGTH_LONG).show()
 
         lifecycleScope.launch {
-            val response = purchaseService.googlePurchase(msalWrapper.authHeader, orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
+            val response = purchaseService.googlePurchase(
+                    msalWrapper.authHeader,
+                    GooglePurchaseModel(orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
+            )
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
             delay(1000)
 //            getLicenseStatus()
@@ -469,7 +477,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         Toast.makeText(requireContext(), "Huawei pay complete", Toast.LENGTH_LONG).show()
 
         lifecycleScope.launch {
-            val response = purchaseService.huaweiPurchase(msalWrapper.authHeader, purchaseData, purchaseSignature, isFree)
+            val response = purchaseService.huaweiPurchase(
+                    msalWrapper.authHeader,
+                    HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree)
+            )
             Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
             delay(1000)
 //            getLicenseStatus()
