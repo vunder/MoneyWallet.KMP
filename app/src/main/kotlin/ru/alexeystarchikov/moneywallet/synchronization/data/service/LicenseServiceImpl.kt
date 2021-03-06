@@ -15,13 +15,14 @@ import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.InAppPurchaseData
 import com.huawei.hms.iap.entity.OwnedPurchasesReq
 import com.huawei.hms.iap.entity.OwnedPurchasesResult
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
@@ -34,21 +35,25 @@ class LicenseServiceImpl(
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
             name = PREFS_NAME,
     )
-    private val _licenseStatus = MutableStateFlow<LicenseStatusResponse?>(null)
-    private val _status = MutableStateFlow(LicenseCheckState.Unknown)
+    private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>()
+    private val _status = MutableSharedFlow<LicenseCheckState>()
     private var googleBillingClient: BillingClient? = null
 
-    override val licenseStatus: StateFlow<LicenseStatusResponse?>
-        get() = _licenseStatus.asStateFlow()
+    override val licenseStatus: SharedFlow<LicenseStatusResponse?>
+        get() = _licenseStatus.asSharedFlow()
 
-    override val status: StateFlow<LicenseCheckState>
-        get() = _status.asStateFlow()
+    override val status: SharedFlow<LicenseCheckState>
+        get() = _status.asSharedFlow()
 
     override suspend fun refreshLicenceStatus(context: Context) {
         _status.emit(LicenseCheckState.SigningIn)
         var state = AuthState.Unknown
         if (!msalWrapper.initialize(context)) {
-            state = msalWrapper.state.filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }.first()
+            while (msalWrapper.state.filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }.firstOrNull() == null) {
+                Log.d(TAG, "Awaiting for MSAL state")
+                delay(100)
+            }
+            state = msalWrapper.state.first()
         }
         if (state == AuthState.SignedIn) {
             //Checking server license
@@ -60,15 +65,27 @@ class LicenseServiceImpl(
                 _status.emit(LicenseCheckState.GettingLocalLicense)
                 val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
                 if (serviceType == MobileServiceType.Google) {
-                    val purchase = createGoogleBilling(context).first()
+                    val purchase = try {
+                        val googleFlow = createGoogleBilling(context)
+                        while (googleFlow.firstOrNull() == null) {
+                            Log.d(TAG, "Awaiting for Google purchase")
+                            delay(100)
+                        }
+                        googleFlow.first()
+                    } catch (e: Exception) {
+                        null
+                    }
                     //Notifying about purchase
-                    if (purchase != null)
-                        purchaseService.googlePurchase(msalWrapper.authHeader, purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload)
+                    if (purchase != null && purchase.orderId.isNotBlank())
+                        purchaseService.googlePurchase(
+                                msalWrapper.authHeader,
+                                GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload)
+                        )
                 } else if (serviceType == MobileServiceType.Huawei) {
                     val purchase = createHuaweiBilling(context).first()
                     //Notifying about purchase
                     if (purchase != null)
-                        purchaseService.huaweiPurchase(msalWrapper.authHeader, purchase.first, purchase.second, purchase.third)
+                        purchaseService.huaweiPurchase(msalWrapper.authHeader, HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third))
                 }
                 _status.emit(LicenseCheckState.RegettingServerLicense)
                 checkServerLicense(context)
@@ -115,57 +132,63 @@ class LicenseServiceImpl(
                     null
             }.firstOrNull()
 
-    private fun createGoogleBilling(context: Context): Flow<Purchase?> {
-        return flow {
-            destroyGoogleBillingClient()
-            googleBillingClient = BillingClient.newBuilder(context)
-                    .enablePendingPurchases()
-                    .setListener { _, _ ->  }
-                    .build()
-            googleBillingClient?.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(billingResult: BillingResult) {
-                    if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        var subscriptionPurchase: Purchase? = null
-                        val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
-                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
-                            for (p in purchasesResult.purchasesList!!) {
-                                if (p.sku == SUBSCRIPTION_ID) {
-                                    subscriptionPurchase = p
-                                    break
-                                }
+    private suspend fun createGoogleBilling(context: Context): StateFlow<Purchase?> {
+        val stateFlow = MutableStateFlow<Purchase?>(null)
+        val emptyResult = Purchase("{}", "")
+        destroyGoogleBillingClient()
+        googleBillingClient = BillingClient.newBuilder(context)
+                .enablePendingPurchases()
+                .setListener { _, _ -> }
+                .build()
+        googleBillingClient?.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(billingResult: BillingResult) {
+                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    var subscriptionPurchase: Purchase? = null
+                    val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
+                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
+                        for (p in purchasesResult.purchasesList!!) {
+                            if (p.sku == SUBSCRIPTION_ID) {
+                                subscriptionPurchase = p
+                                break
                             }
                         }
-                        if (subscriptionPurchase != null)
-                            if (!subscriptionPurchase.isAcknowledged) {
-                                val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
-                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
-                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                        GlobalScope.launch {
-                                            this@flow.emit(subscriptionPurchase)
-                                        }
-                                }
-                            } else
-                                GlobalScope.launch {
-                                    this@flow.emit(subscriptionPurchase)
-                                }
-                    } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                        destroyGoogleBillingClient()
-                        GlobalScope.launch {
-                            this@flow.emit(null)
-                        }
+                    }
+                    if (subscriptionPurchase != null) {
+                        if (!subscriptionPurchase.isAcknowledged) {
+                            val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
+                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+                                if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                                    GlobalScope.launch {
+                                        stateFlow.emit(subscriptionPurchase)
+                                    }
+                            }
+                        } else
+                            GlobalScope.launch {
+                                stateFlow.emit(subscriptionPurchase)
+                            }
                     } else {
                         GlobalScope.launch {
-                            this@flow.emit(null)
+                            stateFlow.emit(emptyResult)
                         }
-                        error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                     }
-                }
-
-                override fun onBillingServiceDisconnected() {
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     destroyGoogleBillingClient()
+                    GlobalScope.launch {
+                        stateFlow.emit(emptyResult)
+                    }
+                } else {
+                    GlobalScope.launch {
+                        stateFlow.emit(emptyResult)
+                    }
+                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                 }
-            })
-        }
+            }
+
+            override fun onBillingServiceDisconnected() {
+                destroyGoogleBillingClient()
+            }
+        })
+        return stateFlow
     }
 
     private fun destroyGoogleBillingClient() {
