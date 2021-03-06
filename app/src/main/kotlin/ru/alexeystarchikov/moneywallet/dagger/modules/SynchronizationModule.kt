@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import dagger.Module
 import dagger.Provides
+import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.PurchaseServiceImpl
@@ -26,7 +27,7 @@ class SynchronizationModule {
 
     @Provides
     @Singleton
-    fun provideLicenseService(): LicenseService {
-        return LicenseServiceImpl()
+    fun provideLicenseService(msalWrapper: MSALWrapper, purchaseService: PurchaseService, selectMobileServiceType: SelectMobileServiceType): LicenseService {
+        return LicenseServiceImpl(msalWrapper, purchaseService, selectMobileServiceType)
     }
 }
