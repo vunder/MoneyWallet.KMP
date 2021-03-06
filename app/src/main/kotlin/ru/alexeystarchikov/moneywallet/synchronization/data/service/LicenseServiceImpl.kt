@@ -23,36 +23,41 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
 
 class LicenseServiceImpl(
         private val msalWrapper: MSALWrapper,
         private val purchaseService: PurchaseService,
-        private val selectMobileServiceType: SelectMobileServiceType) : LicenseService {
+        private val selectMobileServiceType: SelectMobileServiceType
+) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
             name = PREFS_NAME,
     )
     private val _licenseStatus = MutableStateFlow<LicenseStatusResponse?>(null)
+    private val _status = MutableStateFlow(LicenseCheckState.Unknown)
     private var googleBillingClient: BillingClient? = null
 
     override val licenseStatus: StateFlow<LicenseStatusResponse?>
         get() = _licenseStatus.asStateFlow()
 
+    override val status: StateFlow<LicenseCheckState>
+        get() = _status.asStateFlow()
+
     override suspend fun refreshLicenceStatus(context: Context) {
+        _status.emit(LicenseCheckState.SigningIn)
         var state = AuthState.Unknown
         if (!msalWrapper.initialize(context)) {
             state = msalWrapper.state.filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }.first()
         }
         if (state == AuthState.SignedIn) {
             //Checking server license
+            _status.emit(LicenseCheckState.GettingServerLicense)
             checkServerLicense(context)
             val license = loadLicense(context)
             if (license == null) {
                 //Checking local purchases
+                _status.emit(LicenseCheckState.GettingLocalLicense)
                 val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
                 if (serviceType == MobileServiceType.Google) {
                     val purchase = createGoogleBilling(context).first()
@@ -65,10 +70,13 @@ class LicenseServiceImpl(
                     if (purchase != null)
                         purchaseService.huaweiPurchase(msalWrapper.authHeader, purchase.first, purchase.second, purchase.third)
                 }
+                _status.emit(LicenseCheckState.RegettingServerLicense)
                 checkServerLicense(context)
             }
+            _status.emit(LicenseCheckState.Done)
             _licenseStatus.emit(loadLicense(context))
         } else {
+            _status.emit(LicenseCheckState.Done)
             _licenseStatus.emit(null)
         }
     }
