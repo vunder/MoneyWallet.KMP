@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.app.Activity
+import android.content.Context
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
@@ -40,6 +41,17 @@ class MSALWrapperImpl : MSALWrapper {
         return states.peek() == AuthState.SignedIn
     }
 
+    override fun initialize(context: Context): Boolean {
+        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+            updateState(AuthState.GettingApp)
+            PublicClientApplication.createSingleAccountPublicClientApplication(
+                    context,
+                    R.raw.auth_config_single_account,
+                    getAppCreatedListener())
+        }
+        return states.peek() == AuthState.SignedIn
+    }
+
     override fun signOut(): Flow<Boolean> {
         if (msalApp == null)
             return flow { emit(false) }
@@ -55,7 +67,7 @@ class MSALWrapperImpl : MSALWrapper {
         msalApp?.signIn(activity, null, scopes, authenticationListener)
     }
 
-    private fun getAppCreatedListener(activity: Activity, canUseInteractiveFlow: Boolean): IPublicClientApplication.ISingleAccountApplicationCreatedListener =
+    private fun getAppCreatedListener(activity: Activity? = null, canUseInteractiveFlow: Boolean = false): IPublicClientApplication.ISingleAccountApplicationCreatedListener =
             object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
                 override fun onCreated(app: ISingleAccountPublicClientApplication) {
                     msalApp = app
@@ -71,12 +83,12 @@ class MSALWrapperImpl : MSALWrapper {
                 }
             }
 
-    private fun getCurrentAccountListener(activity: Activity, canUseInteractiveFlow: Boolean): ISingleAccountPublicClientApplication.CurrentAccountCallback =
+    private fun getCurrentAccountListener(activity: Activity? = null, canUseInteractiveFlow: Boolean = false): ISingleAccountPublicClientApplication.CurrentAccountCallback =
             object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
                 override fun onAccountLoaded(account: IAccount?) {
                     commitState(AuthState.GotAccount)
                     if (account == null) {
-                        if (canUseInteractiveFlow) {
+                        if (canUseInteractiveFlow && activity != null) {
                             signIn(activity)
                         } else {
                             updateState(AuthState.NeedToSignIn)
@@ -90,7 +102,7 @@ class MSALWrapperImpl : MSALWrapper {
                 override fun onAccountChanged(priorAccount: IAccount?, currentAccount: IAccount?) {
                     commitState(AuthState.GotAccount)
                     if (currentAccount == null) {
-                        if (canUseInteractiveFlow) {
+                        if (canUseInteractiveFlow && activity != null) {
                             signIn(activity)
                         } else {
                             updateState(AuthState.NeedToSignIn)
@@ -108,7 +120,7 @@ class MSALWrapperImpl : MSALWrapper {
                 }
             }
 
-    private fun getSilentTokenListener(activity: Activity, canUseInteractiveFlow: Boolean): SilentAuthenticationCallback =
+    private fun getSilentTokenListener(activity: Activity? = null, canUseInteractiveFlow: Boolean = false): SilentAuthenticationCallback =
             object : SilentAuthenticationCallback {
                 override fun onSuccess(authenticationResult: IAuthenticationResult) {
                     this@MSALWrapperImpl.authenticationResult = authenticationResult
@@ -118,7 +130,7 @@ class MSALWrapperImpl : MSALWrapper {
                 override fun onError(exception: MsalException) {
                     if (exception is MsalUiRequiredException) {
                         commitState(AuthState.NeedToSignIn)
-                        if (canUseInteractiveFlow) {
+                        if (canUseInteractiveFlow && activity != null) {
                             signIn(activity)
                         }
                     } else {
