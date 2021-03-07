@@ -10,4 +10,5 @@ interface LicenseService {
     val status: SharedFlow<LicenseCheckState>
     suspend fun init(context: Context)
     suspend fun refreshLicenceStatus(context: Context)
+    suspend fun savedLicense(context: Context): LicenseStatusResponse?
 }

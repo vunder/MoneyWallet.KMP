@@ -57,56 +57,64 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         (activity?.application as App).appComponent.inject(this)
 
         updateLicenseStatus()
-//        msalWrapper.initialize(requireActivity(), false)
         lifecycleScope.launchWhenStarted {
-            msalWrapper.state.collect {
-                Log.d("Synchronization", "CurrentState=${it.name}")
-                when {
-                    it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
-                        hideProgress()
-                        findPreference<Preference>("sign_in")?.isEnabled = true
-                    }
-                    (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
-                        findPreference<Preference>("sign_in")?.isEnabled = false
-                        showProgress(getString(R.string.prefs_sync_signing_in))
-                    }
-                    it == AuthState.SigningOut -> {
-                        findPreference<Preference>("sign_out")?.isEnabled = false
-                        showProgress(getString(R.string.prefs_sync_signing_out))
-                    }
-                    it == AuthState.SignedIn -> {
-                        signedInState()
-                        hideProgress()
-                        //getLicenseStatus()
-                    }
-                    it == AuthState.SignedOut -> {
-                        signedOutState()
-                        hideProgress()
+            launch {
+                msalWrapper.state.collect {
+                    Log.d("Synchronization", "CurrentState=${it.name}")
+                    when {
+                        it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
+                            hideProgress()
+                            findPreference<Preference>("sign_in")?.isEnabled = true
+                        }
+                        (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
+                            findPreference<Preference>("sign_in")?.isEnabled = false
+                            showProgress(getString(R.string.prefs_sync_signing_in))
+                        }
+                        it == AuthState.SigningOut -> {
+                            findPreference<Preference>("sign_out")?.isEnabled = false
+                            showProgress(getString(R.string.prefs_sync_signing_out))
+                        }
+                        it == AuthState.SignedIn -> {
+                            signedInState()
+                            hideProgress()
+                            //getLicenseStatus()
+                        }
+                        it == AuthState.SignedOut -> {
+                            signedOutState()
+                            hideProgress()
+                        }
                     }
                 }
             }
-        }
-        lifecycleScope.launchWhenStarted {
-            licenseService.status.collect {
-                Log.d("Synchronization", "LicenseCheckState=${it.name}")
-                when (it) {
-                    in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
-                        showProgress("Getting license information")
-                    }
-                    LicenseCheckState.Done -> {
-                        hideProgress()
-                    }
-                    else -> {
-                        hasLicense = false
+            launch {
+                licenseService.status.collect {
+                    Log.d("Synchronization", "LicenseCheckState=${it.name}")
+                    when (it) {
+                        in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
+                            showProgress("Getting license information")
+                        }
+                        LicenseCheckState.Done -> {
+                            hideProgress()
+//                        if (!PreferencesHelper.getSyncEnabled(requireContext()))
+//                            msalWrapper.initialize(requireActivity(), false)
+                        }
+                        else -> {
+                            hasLicense = false
+                        }
                     }
                 }
             }
-        }
-        lifecycleScope.launchWhenStarted {
-            licenseService.licenseStatus.collect {
-                hasLicense = true
-                licenseData = it
-                updateLicenseStatus()
+            launch {
+                licenseService.licenseStatus.collect {
+                    hasLicense = true
+                    licenseData = it
+                    updateLicenseStatus()
+                }
+            }
+            launch {
+                if (licenseService.savedLicense(requireContext()) == null) {
+                    licenseService.refreshLicenceStatus(requireContext())
+                }
             }
         }
     }
@@ -217,17 +225,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         progress?.dismiss()
         progress = null
     }
-
-//    private fun getLicenseStatus() {
-//        lifecycleScope.launch {
-//            showProgress("Getting license information")
-//            licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
-//            if (licenseData.data != null)
-//                Log.d("SyncFragment", "${licenseData.data!!}")
-//            hideProgress()
-//            updateLicenseStatus()
-//        }
-//    }
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")

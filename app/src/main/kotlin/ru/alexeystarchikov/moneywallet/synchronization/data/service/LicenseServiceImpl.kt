@@ -55,6 +55,9 @@ class LicenseServiceImpl(
     override suspend fun refreshLicenceStatus(context: Context) =
             doRefreshLicenseStatus(context, true)
 
+    override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
+        loadLicense(context)
+
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
             return
