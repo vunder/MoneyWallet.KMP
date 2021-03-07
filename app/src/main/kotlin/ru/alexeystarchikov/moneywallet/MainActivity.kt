@@ -152,9 +152,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
 
-        startActivity(Intent(this, SettingsActivity::class.java).apply {
-            putExtra("navigateTo", "sync_preferences")
-        })
+//        startActivity(Intent(this, SettingsActivity::class.java).apply {
+//            putExtra("navigateTo", "sync_preferences")
+//        })
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
