@@ -14,7 +14,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import java.util.*
 
 class MSALWrapperImpl : MSALWrapper {
-    private val _state = MutableStateFlow(AuthState.Unknown)
+    private var _currentState = AuthState.Unknown
+    private val _state = MutableStateFlow(_currentState)
     private val scopes = arrayOf("api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync", "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases")
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
@@ -26,6 +27,9 @@ class MSALWrapperImpl : MSALWrapper {
 
     override val state: StateFlow<AuthState>
         get() = _state.asStateFlow()
+
+    override val currentState: AuthState
+        get() = _currentState
 
     override val authHeader: String
         get() = authenticationResult?.authorizationHeader ?: ""
@@ -185,7 +189,8 @@ class MSALWrapperImpl : MSALWrapper {
 
     private fun updateState(value: AuthState) {
         states.push(value)
-        _state.value = value
+        _currentState = value
+        _state.value = _currentState
     }
 
     private fun commitState(value: AuthState) {
@@ -195,18 +200,21 @@ class MSALWrapperImpl : MSALWrapper {
         states.push(value)
         while (states.size > 2)
             states.removeAt(0)
-        _state.value = value
+        _currentState = value
+        _state.value = _currentState
     }
 
     private fun revertState() {
         states.pop()
-        _state.value = states.peek()
+        _currentState = states.peek()
+        _state.value = _currentState
     }
 
     private fun resetState() {
         states.clear()
         states.push(AuthState.Unknown)
-        _state.value = AuthState.Unknown
+        _currentState = AuthState.Unknown
+        _state.value = _currentState
     }
 
     private fun MsalException.log() {

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface MSALWrapper {
     val state: StateFlow<AuthState>
+    val currentState: AuthState
     val authHeader: String
 
     /**
