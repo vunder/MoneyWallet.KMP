@@ -331,7 +331,10 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                 }
             }
         } catch (e: Exception) {
-            logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
+            if (e is FileNotFoundException)
+                Toast.makeText(requireContext(), "Cannot file file from uri: $uri", Toast.LENGTH_LONG).show()
+            else
+                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
         } finally {
             try {
                 `is`?.close()
