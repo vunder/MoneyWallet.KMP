@@ -54,8 +54,8 @@ class CategoriesViewModel @Inject internal constructor(private val mDatabase: Mo
     }
 
     fun delete(category: Category) {
-        val dbCategory = mDatabase.categoryDao[category.id]
-        val parent = if (dbCategory!!.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
+        val dbCategory = mDatabase.categoryDao[category.id] ?: return
+        val parent = if (dbCategory.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
         updateFullNameOnDelete(dbCategory, parent)
         //Удаляем категорию из базы
         mDatabase.categoryDao.delete(dbCategory)

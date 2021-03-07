@@ -152,7 +152,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 return true
             }
             "license_status" -> {
-                if (preference.summary.contains("401")) {
+                if ((preference.summary ?: "").contains("401")) {
                     lifecycleScope.launch {
                         msalWrapper.signOut().filter { it }.collect { msalWrapper.initialize(requireActivity(), true) }
                     }
