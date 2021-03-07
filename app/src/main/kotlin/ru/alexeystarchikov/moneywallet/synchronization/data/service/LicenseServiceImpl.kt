@@ -19,6 +19,7 @@ import com.huawei.hms.iap.entity.InAppPurchaseData
 import com.huawei.hms.iap.entity.OwnedPurchasesReq
 import com.huawei.hms.iap.entity.OwnedPurchasesResult
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -61,15 +62,21 @@ class LicenseServiceImpl(
             doRefreshLicenseStatus(context, true)
 
     override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
-        loadLicense(context)
+            loadLicense(context)
 
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
             return
 
-        val lastCheck = context.dataStore.data.map {
-            it[longPreferencesKey(LICENSE_LAST_CHECK)]
-        }.firstOrNull()
+        val lastCheckChannel = Channel<Long?>()
+        GlobalScope.launch {
+            context.dataStore.data
+                    .collect {
+                        lastCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_CHECK)])
+                        this.cancel()
+                    }
+        }
+        val lastCheck = lastCheckChannel.receive()
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -3)
@@ -79,9 +86,15 @@ class LicenseServiceImpl(
         val tenDaysAgo = calendar.timeInMillis
 
         if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && loadLicense(context)?.isValid != true) {
-            val lastPositiveCheck = context.dataStore.data.map {
-                it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
-            }.firstOrNull()
+            val lastPositiveCheckChannel = Channel<Long?>()
+            GlobalScope.launch {
+                context.dataStore.data
+                        .collect {
+                            lastPositiveCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)])
+                            this.cancel()
+                        }
+            }
+            val lastPositiveCheck = lastPositiveCheckChannel.receive()
             if (lastPositiveCheck == null) {
                 context.dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
@@ -177,14 +190,24 @@ class LicenseServiceImpl(
         }
     }
 
-    private suspend fun loadLicense(context: Context): LicenseStatusResponse? =
-            context.dataStore.data.map {
-                val string = it[stringPreferencesKey(LICENSE_STATUS)] ?: ""
-                if (string.isNotBlank())
-                    GsonBuilder().create().fromJson(string, LicenseStatusResponse::class.java)
-                else
-                    null
-            }.firstOrNull()
+    private suspend fun loadLicense(context: Context): LicenseStatusResponse? {
+        val channel = Channel<LicenseStatusResponse?>()
+        GlobalScope.launch {
+            context.dataStore.data
+                    .collect {
+                        val string = if (it.contains(stringPreferencesKey(LICENSE_STATUS)))
+                            it[stringPreferencesKey(LICENSE_STATUS)] ?: ""
+                        else
+                            ""
+                        if (string.isNotBlank())
+                            channel.send(GsonBuilder().create().fromJson(string, LicenseStatusResponse::class.java))
+                        else
+                            channel.send(null)
+                        this.cancel()
+                    }
+        }
+        return channel.receive()
+    }
 
     private suspend fun createGoogleBilling(context: Context): StateFlow<Purchase?> {
         val stateFlow = MutableStateFlow<Purchase?>(null)
