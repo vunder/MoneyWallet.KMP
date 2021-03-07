@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -40,11 +41,15 @@ class LicenseServiceImpl(
             name = PREFS_NAME,
     )
     private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>()
+    private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
     private val _status = MutableSharedFlow<LicenseCheckState>()
     private var googleBillingClient: BillingClient? = null
 
     override val licenseStatus: SharedFlow<LicenseStatusResponse?>
         get() = _licenseStatus.asSharedFlow()
+
+    override val licenseDataStatus: SharedFlow<DataResponse<LicenseStatusResponse>>
+        get() = _licenseDataStatus.asSharedFlow()
 
     override val status: SharedFlow<LicenseCheckState>
         get() = _status.asSharedFlow()
@@ -147,13 +152,14 @@ class LicenseServiceImpl(
     }
 
     private suspend fun checkServerLicense(context: Context) {
-        val license = purchaseService.licenseStatus(msalWrapper.authHeader)
+        val licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
+        _licenseDataStatus.emit(licenseData)
         context.dataStore.edit {
             it[longPreferencesKey(LICENSE_LAST_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
         }
-        if (license.succeed) {
-            saveLicense(context, license.data!!)
-            if (license.data.isValid)
+        if (licenseData.succeed) {
+            saveLicense(context, licenseData.data!!)
+            if (licenseData.data.isValid)
                 context.dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
