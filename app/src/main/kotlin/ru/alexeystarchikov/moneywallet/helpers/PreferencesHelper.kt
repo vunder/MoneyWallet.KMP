@@ -33,6 +33,7 @@ import com.huawei.agconnect.crash.AGConnectCrash
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.File
@@ -950,8 +951,16 @@ object PreferencesHelper {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
         }
         // HMS
-        HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
-        AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
+        try {
+            HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
+        } catch (e: Throwable) {
+            CrashesHelper.logError(e, "PreferencesHelper.configureAnalytics.HiAnalytics", hashMapOf<String, String>().apply { fillOSProperties(context)})
+        }
+        try {
+            AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
+        } catch (e: Throwable) {
+            CrashesHelper.logError(e, "PreferencesHelper.configureAnalytics.AGConnectCrash", hashMapOf<String, String>().apply { fillOSProperties(context)})
+        }
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
