@@ -6,5 +6,6 @@ enum class LicenseCheckState {
     GettingServerLicense,
     GettingLocalLicense,
     RegettingServerLicense,
-    Done
+    Done,
+    NothingToDo
 }

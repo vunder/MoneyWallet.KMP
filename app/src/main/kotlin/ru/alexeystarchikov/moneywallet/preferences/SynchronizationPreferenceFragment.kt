@@ -77,7 +77,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         it == AuthState.SignedIn -> {
                             signedInState()
                             hideProgress()
-                            //getLicenseStatus()
+                            if (licenseService.currentStatus == LicenseCheckState.NothingToDo) {
+                                findPreference<Preference>("purchase_subscription")?.apply {
+                                    isVisible = true
+                                    isEnabled = true
+                                }
+                            }
                         }
                         it == AuthState.SignedOut -> {
                             signedOutState()
@@ -97,6 +102,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             hideProgress()
 //                        if (!PreferencesHelper.getSyncEnabled(requireContext()))
 //                            msalWrapper.initialize(requireActivity(), false)
+                        }
+                        LicenseCheckState.NothingToDo -> {
+                            msalWrapper.initialize(requireActivity(), false)
                         }
                         else -> {
                             hasLicense = false
@@ -253,7 +261,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             R.string.prefs_sync_license_expired
                 )
             }
-        } else {
+        } else if (msalWrapper.currentState == AuthState.SignedIn) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             findPreference<Preference>("purchase_subscription")?.apply {
                 isVisible = true

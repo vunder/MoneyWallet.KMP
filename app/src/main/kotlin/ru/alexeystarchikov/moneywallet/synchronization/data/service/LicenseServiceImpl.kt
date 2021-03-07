@@ -43,6 +43,7 @@ class LicenseServiceImpl(
     )
     private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>()
     private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
+    private var _currentStatus = LicenseCheckState.Unknown
     private val _status = MutableSharedFlow<LicenseCheckState>()
     private var googleBillingClient: BillingClient? = null
 
@@ -54,6 +55,9 @@ class LicenseServiceImpl(
 
     override val status: SharedFlow<LicenseCheckState>
         get() = _status.asSharedFlow()
+
+    override val currentStatus: LicenseCheckState
+        get() = _currentStatus
 
     override suspend fun init(context: Context) =
             doRefreshLicenseStatus(context, false)
@@ -108,7 +112,7 @@ class LicenseServiceImpl(
         }
 
         if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && (lastCheck == null || lastCheck < threeDaysAgo)) {
-            _status.emit(LicenseCheckState.SigningIn)
+            setCurrentStatus(LicenseCheckState.SigningIn)
             var state = AuthState.Unknown
             if (!msalWrapper.initialize(context)) {
                 while (msalWrapper.state.filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }.firstOrNull() == null) {
@@ -119,12 +123,12 @@ class LicenseServiceImpl(
             }
             if (state == AuthState.SignedIn) {
                 //Checking server license
-                _status.emit(LicenseCheckState.GettingServerLicense)
+                setCurrentStatus(LicenseCheckState.GettingServerLicense)
                 checkServerLicense(context)
                 val license = loadLicense(context)
                 if (license == null) {
                     //Checking local purchases
-                    _status.emit(LicenseCheckState.GettingLocalLicense)
+                    setCurrentStatus(LicenseCheckState.GettingLocalLicense)
                     val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
                     if (serviceType == MobileServiceType.Google) {
                         val purchase = try {
@@ -149,19 +153,24 @@ class LicenseServiceImpl(
                         if (purchase != null)
                             purchaseService.huaweiPurchase(msalWrapper.authHeader, HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third))
                     }
-                    _status.emit(LicenseCheckState.RegettingServerLicense)
+                    setCurrentStatus(LicenseCheckState.RegettingServerLicense)
                     checkServerLicense(context)
                 }
-                _status.emit(LicenseCheckState.Done)
+                setCurrentStatus(LicenseCheckState.Done)
                 _licenseStatus.emit(loadLicense(context))
             } else {
-                _status.emit(LicenseCheckState.Done)
+                setCurrentStatus(LicenseCheckState.Done)
                 _licenseStatus.emit(null)
             }
         } else {
-            _status.emit(LicenseCheckState.Done)
+            setCurrentStatus(LicenseCheckState.NothingToDo)
             _licenseStatus.emit(null)
         }
+    }
+
+    private suspend fun setCurrentStatus(value: LicenseCheckState) {
+        _currentStatus = value
+        _status.emit(_currentStatus)
     }
 
     private suspend fun checkServerLicense(context: Context) {
