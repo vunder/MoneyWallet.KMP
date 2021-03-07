@@ -185,7 +185,7 @@ class LicenseServiceImpl(
                 context.dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
-        } else {
+        } else if (licenseData.statusCode == "404" || licenseData.statusCode == "NotFound") {
             saveLicense(context, null)
         }
     }
