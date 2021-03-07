@@ -8,5 +8,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStat
 interface LicenseService {
     val licenseStatus: SharedFlow<LicenseStatusResponse?>
     val status: SharedFlow<LicenseCheckState>
+    suspend fun init(context: Context)
     suspend fun refreshLicenceStatus(context: Context)
 }

@@ -749,6 +749,12 @@ object PreferencesHelper {
     fun getSyncEnabled(context: Context?): Boolean =
             PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
 
+    fun setSyncEnabled(context: Context?, value: Boolean) =
+            PreferenceManager.getDefaultSharedPreferences(context)
+                    .edit()
+                    .putBoolean(SYNC_ENABLED, value)
+                    .apply()
+
 //    fun getAutoSync(context: Context?): Boolean =
 //            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
 

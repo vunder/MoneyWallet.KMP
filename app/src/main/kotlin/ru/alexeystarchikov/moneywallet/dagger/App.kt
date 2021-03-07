@@ -69,7 +69,7 @@ class App : Application(), ActivityLifecycleCallbacks {
 
         _appComponent?.inject(this)
         GlobalScope.launch {
-            licenseService.refreshLicenceStatus(this@App)
+            licenseService.init(this@App)
         }
     }
 

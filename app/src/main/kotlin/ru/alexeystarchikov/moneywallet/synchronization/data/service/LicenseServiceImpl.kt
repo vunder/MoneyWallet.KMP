@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -21,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -45,53 +49,94 @@ class LicenseServiceImpl(
     override val status: SharedFlow<LicenseCheckState>
         get() = _status.asSharedFlow()
 
-    override suspend fun refreshLicenceStatus(context: Context) {
-        _status.emit(LicenseCheckState.SigningIn)
-        var state = AuthState.Unknown
-        if (!msalWrapper.initialize(context)) {
-            while (msalWrapper.state.filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }.firstOrNull() == null) {
-                Log.d(TAG, "Awaiting for MSAL state")
-                delay(100)
-            }
-            state = msalWrapper.state.first()
-        }
-        if (state == AuthState.SignedIn) {
-            //Checking server license
-            _status.emit(LicenseCheckState.GettingServerLicense)
-            checkServerLicense(context)
-            val license = loadLicense(context)
-            if (license == null) {
-                //Checking local purchases
-                _status.emit(LicenseCheckState.GettingLocalLicense)
-                val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
-                if (serviceType == MobileServiceType.Google) {
-                    val purchase = try {
-                        val googleFlow = createGoogleBilling(context)
-                        while (googleFlow.firstOrNull() == null) {
-                            Log.d(TAG, "Awaiting for Google purchase")
-                            delay(100)
-                        }
-                        googleFlow.first()
-                    } catch (e: Exception) {
-                        null
-                    }
-                    //Notifying about purchase
-                    if (purchase != null && purchase.orderId.isNotBlank())
-                        purchaseService.googlePurchase(
-                                msalWrapper.authHeader,
-                                GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload)
-                        )
-                } else if (serviceType == MobileServiceType.Huawei) {
-                    val purchase = createHuaweiBilling(context).first()
-                    //Notifying about purchase
-                    if (purchase != null)
-                        purchaseService.huaweiPurchase(msalWrapper.authHeader, HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third))
+    override suspend fun init(context: Context) =
+            doRefreshLicenseStatus(context, false)
+
+    override suspend fun refreshLicenceStatus(context: Context) =
+            doRefreshLicenseStatus(context, true)
+
+    private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
+        if (!isNetworkEnabled(context))
+            return
+
+        val lastCheck = context.dataStore.data.map {
+            it[longPreferencesKey(LICENSE_LAST_CHECK)]
+        }.firstOrNull()
+
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.add(Calendar.DATE, -3)
+        val threeDaysAgo = calendar.timeInMillis
+
+        calendar.add(Calendar.DATE, -7)
+        val tenDaysAgo = calendar.timeInMillis
+
+        if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && loadLicense(context)?.isValid != true) {
+            val lastPositiveCheck = context.dataStore.data.map {
+                it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
+            }.firstOrNull()
+            if (lastPositiveCheck == null) {
+                context.dataStore.edit {
+                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
-                _status.emit(LicenseCheckState.RegettingServerLicense)
-                checkServerLicense(context)
+            } else {
+                if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
+                    // If more than 10 days license is invalid and last time checked it recently - disabling sync
+                    PreferencesHelper.setSyncEnabled(context, false)
+                }
             }
-            _status.emit(LicenseCheckState.Done)
-            _licenseStatus.emit(loadLicense(context))
+        }
+
+        if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && (lastCheck == null || lastCheck < threeDaysAgo)) {
+            _status.emit(LicenseCheckState.SigningIn)
+            var state = AuthState.Unknown
+            if (!msalWrapper.initialize(context)) {
+                while (msalWrapper.state.filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }.firstOrNull() == null) {
+                    Log.d(TAG, "Awaiting for MSAL state")
+                    delay(100)
+                }
+                state = msalWrapper.state.first()
+            }
+            if (state == AuthState.SignedIn) {
+                //Checking server license
+                _status.emit(LicenseCheckState.GettingServerLicense)
+                checkServerLicense(context)
+                val license = loadLicense(context)
+                if (license == null) {
+                    //Checking local purchases
+                    _status.emit(LicenseCheckState.GettingLocalLicense)
+                    val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
+                    if (serviceType == MobileServiceType.Google) {
+                        val purchase = try {
+                            val googleFlow = createGoogleBilling(context)
+                            while (googleFlow.firstOrNull() == null) {
+                                Log.d(TAG, "Awaiting for Google purchase")
+                                delay(100)
+                            }
+                            googleFlow.first()
+                        } catch (e: Exception) {
+                            null
+                        }
+                        //Notifying about purchase
+                        if (purchase != null && purchase.orderId.isNotBlank())
+                            purchaseService.googlePurchase(
+                                    msalWrapper.authHeader,
+                                    GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload)
+                            )
+                    } else if (serviceType == MobileServiceType.Huawei) {
+                        val purchase = createHuaweiBilling(context).first()
+                        //Notifying about purchase
+                        if (purchase != null)
+                            purchaseService.huaweiPurchase(msalWrapper.authHeader, HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third))
+                    }
+                    _status.emit(LicenseCheckState.RegettingServerLicense)
+                    checkServerLicense(context)
+                }
+                _status.emit(LicenseCheckState.Done)
+                _licenseStatus.emit(loadLicense(context))
+            } else {
+                _status.emit(LicenseCheckState.Done)
+                _licenseStatus.emit(null)
+            }
         } else {
             _status.emit(LicenseCheckState.Done)
             _licenseStatus.emit(null)
@@ -240,6 +285,24 @@ class LicenseServiceImpl(
     private fun error(message: String) {
         Log.e(TAG, message)
         //Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun isNetworkEnabled(context: Context): Boolean {
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        if (connectivityManager != null) {
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val currentNetwork = connectivityManager.activeNetwork
+                val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
+                        ?: return false
+                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
+
+            val activeNetwork = connectivityManager.activeNetworkInfo
+            return activeNetwork != null && activeNetwork.isConnected
+        }
+        return false
     }
 
     companion object {
