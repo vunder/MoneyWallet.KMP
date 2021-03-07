@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 
 import android.app.Activity
+import android.content.Context
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface MSALWrapper {
@@ -11,6 +13,7 @@ interface MSALWrapper {
      * Returns true when already signed-in
      */
     fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean
+    fun initialize(context: Context): Boolean
 
-    fun signOut()
+    fun signOut(): Flow<Boolean>
 }

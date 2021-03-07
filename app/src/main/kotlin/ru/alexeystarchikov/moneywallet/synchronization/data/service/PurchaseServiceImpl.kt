@@ -12,10 +12,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 class PurchaseServiceImpl : PurchaseService {
@@ -23,16 +20,23 @@ class PurchaseServiceImpl : PurchaseService {
         @POST("purchase/huawei")
         suspend fun huaweiPurchase(@Header("AuthHeader") authHeader: String, @Body model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
 
+        @POST("purchase/google")
+        suspend fun googlePurchase(@Header("AuthHeader") authHeader: String, @Body model: GooglePurchaseModel): DataResponse<GooglePurchaseResponse>
+
         @GET("purchase/license-status")
         suspend fun licenseStatus(@Header("AuthHeader") authHeader: String): DataResponse<LicenseStatusResponse>
     }
 
     private var service: BackendPurchaseService
 
-    override suspend fun huaweiPurchase(authHeader: String, purchaseData: String, purchaseSignature: String, isFree: Boolean): DataResponse<HuaweiPurchaseResponse> {
-        val payload = "{\"purchaseData\": \"$purchaseData\", \"dataSignature\": \"$purchaseSignature\", \"isFree\": \"${if (isFree) "true" else "false"}\"}"
-        Log.d(TAG, payload)
-        return service.huaweiPurchase(authHeader, HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree))
+    override suspend fun huaweiPurchase(authHeader: String, model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse> {
+        Log.d(TAG, model.toString())
+        return service.huaweiPurchase(authHeader, model)
+    }
+
+    override suspend fun googlePurchase(authHeader: String, model: GooglePurchaseModel): DataResponse<GooglePurchaseResponse> {
+        Log.d(TAG, model.toString())
+        return service.googlePurchase(authHeader, model)
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =

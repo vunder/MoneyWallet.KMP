@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.map.MapFragment
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
@@ -100,4 +101,5 @@ interface AppComponent {
     fun inject(fragment: BudgetCategorySelectionDialogFragment?)
     fun inject(fragment: BudgetAccountSelectionDialogFragment?)
     fun inject(fragment: SynchronizationPreferenceFragment?)
+    fun inject(app: App?)
 }

@@ -15,6 +15,8 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
@@ -28,7 +30,9 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
+import javax.inject.Inject
 
 class App : Application(), ActivityLifecycleCallbacks {
     private var _appComponent: AppComponent? = null
@@ -40,6 +44,9 @@ class App : Application(), ActivityLifecycleCallbacks {
     private var restart = false
     private var activitiesRunning = 0
 
+    @Inject
+    lateinit var licenseService: LicenseService
+
     override fun onCreate() {
         super.onCreate()
 
@@ -48,15 +55,22 @@ class App : Application(), ActivityLifecycleCallbacks {
         AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics::class.java, Crashes::class.java)
         // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this)
+        val msm = MobileServicesModule()
+        val sm = SynchronizationModule()
         _appComponent = DaggerAppComponent.builder()
                 .appModule(AppModule(this))
                 .databaseModule(DatabaseModule())
                 .internalInfrastructureModule(InternalInfrastructureModule())
-                .mobileServicesModule(MobileServicesModule())
-                .synchronizationModule(SynchronizationModule())
+                .mobileServicesModule(msm)
+                .synchronizationModule(sm)
                 .build()
         registerActivityLifecycleCallbacks(this)
         RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }
+
+        _appComponent?.inject(this)
+        GlobalScope.launch {
+            licenseService.init(this@App)
+        }
     }
 
     override fun onTerminate() {
