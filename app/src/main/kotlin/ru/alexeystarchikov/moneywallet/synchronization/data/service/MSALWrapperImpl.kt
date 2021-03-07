@@ -31,6 +31,7 @@ class MSALWrapperImpl : MSALWrapper {
         get() = authenticationResult?.authorizationHeader ?: ""
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
+        checkTokenExpiration()
         if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
@@ -42,6 +43,7 @@ class MSALWrapperImpl : MSALWrapper {
     }
 
     override fun initialize(context: Context): Boolean {
+        checkTokenExpiration()
         if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
@@ -60,6 +62,13 @@ class MSALWrapperImpl : MSALWrapper {
         val channel = Channel<Boolean>()
         msalApp?.signOut(getSignOutListener(channel))
         return channel.consumeAsFlow()
+    }
+
+    private fun checkTokenExpiration() {
+        if (authenticationResult != null && Calendar.getInstance(Locale.getDefault()).after(authenticationResult!!.expiresOn)) {
+            authenticationResult = null
+            resetState()
+        }
     }
 
     private fun signIn(activity: Activity) {
