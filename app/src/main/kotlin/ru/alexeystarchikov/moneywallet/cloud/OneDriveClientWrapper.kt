@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.preference.PreferenceManager
+import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import com.onedrive.sdk.authentication.AuthorizationInterceptor
 import com.onedrive.sdk.authentication.ClientAuthenticatorException
@@ -20,6 +21,7 @@ import com.onedrive.sdk.core.DefaultClientConfig
 import com.onedrive.sdk.core.OneDriveErrorCodes
 import com.onedrive.sdk.extensions.*
 import com.onedrive.sdk.http.DefaultHttpProvider
+import com.onedrive.sdk.http.OneDriveServiceException
 import com.onedrive.sdk.logger.DefaultLogger
 import com.onedrive.sdk.logger.ILogger
 import com.onedrive.sdk.serializer.DefaultSerializer
@@ -853,6 +855,10 @@ class OneDriveClientWrapper(app: App) {
                 map["Code int"] = code.ordinal.toString()
                 break
             }
+        }
+        if (exception is OneDriveServiceException) {
+            map["OneDriveServiceException.message"] = exception.getMessage(true)
+            map["OneDriveServiceException.serviceError"] = GsonBuilder().create().toJson(exception.serviceError)
         }
         logClientException(exception, source, map)
     }
