@@ -259,18 +259,18 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             val fragmentName = "f" + viewPager.currentItem
             var fragment = supportFragmentManager.findFragmentByTag(fragmentName)
             if (fragment is OnBackPressed) {
-                if (!(fragment as OnBackPressed).onBackPressed()) return true
+                if (!fragment.onBackPressed()) return true
             }
             for (fmFragment in supportFragmentManager.fragments) {
                 if (fmFragment.isInLayout) {
                     if (fmFragment is OnBackPressed) {
-                        if (!(fmFragment as OnBackPressed).onBackPressed()) return true
+                        if (!fmFragment.onBackPressed()) return true
                     }
                 }
             }
             fragment = supportFragmentManager.findFragmentById(R.id.fragment_container_main)
             if (fragment is OnBackPressed) {
-                if (!(fragment as OnBackPressed).onBackPressed()) return true
+                if (!fragment.onBackPressed()) return true
             }
         }
         return super.onKeyDown(keyCode, event)
