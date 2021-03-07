@@ -24,7 +24,7 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
     private val mSubscribers = ArrayList<String>()
     private var mCheckedItems: SparseBooleanArray? = null
     private var _binding: DialogPrefSharedDataBinding? = null
-    private val binding get() = _binding!!
+//    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,7 +53,7 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
                             _binding?.syncDialogProgressBar?.visibility = View.GONE
                         },
                         {
-                            binding.syncDialogSubscribersList.adapter = adapter
+                            _binding?.syncDialogSubscribersList?.adapter = adapter
                             for (item in items) {
                                 val pos = mSubscribers.indexOf(item)
                                 if (pos > -1) {
