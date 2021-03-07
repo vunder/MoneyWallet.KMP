@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
-import android.annotation.SuppressLint
+import android.Manifest
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.app.ActivityCompat
 import androidx.fragment.app.DialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogLocationSelectionBinding
@@ -92,13 +94,14 @@ class LocationSelectionDialogFragment : DialogFragment(),
         }
     }
 
-    @SuppressLint("MissingPermission")
     override fun onMapReady(map: com.google.android.gms.maps.GoogleMap) {
         gMap = map
 
         map.uiSettings.isZoomControlsEnabled = true
         map.uiSettings.isMyLocationButtonEnabled = true
-        map.isMyLocationEnabled = true
+        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+            map.isMyLocationEnabled = true
 
         if (mLatitude != null && mLongitude != null) {
             val gLatLng = com.google.android.gms.maps.model.LatLng(mLatitude!!, mLongitude!!)
