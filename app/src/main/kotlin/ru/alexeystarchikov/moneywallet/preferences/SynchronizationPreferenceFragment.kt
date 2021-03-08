@@ -280,7 +280,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         when {
                             licenseData!!.validity == Validity.NotChecked ->
                                 R.string.prefs_sync_license_not_approved
-                            Calendar.getInstance(Locale.getDefault()).after(licenseData!!.expiresOn) ->
+                            Calendar.getInstance(Locale.getDefault()).timeInMillis > licenseData!!.expiresOn.time ->
                                 R.string.prefs_sync_license_expired
                             !licenseData!!.isActive ->
                                 R.string.prefs_sync_license_not_active

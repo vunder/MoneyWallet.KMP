@@ -113,7 +113,7 @@ class LicenseServiceImpl(
 
         var license = loadLicense(context)
         // Re-checking when force or have license that is Valid but date expired
-        if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(Locale.getDefault()).after(license.expiresOn))))) {
+        if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(Locale.getDefault()).timeInMillis > license.expiresOn.time)))) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!msalWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
