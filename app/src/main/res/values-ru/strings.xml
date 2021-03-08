@@ -205,6 +205,7 @@
     <string name="prefs_sync_license_not_approved">Серверная лицензия недействительна: лицензия не подтверждена</string>
     <string name="prefs_sync_license_expired">Срок действия подписки истек</string>
     <string name="prefs_sync_license_error">Ошибка при получении данных о подписке</string>
+    <string name="prefs_sync_license_getting_data">Получение информации о лицензии…</string>
     <string name="prefs_sync_enabled">Включить синхронизацию</string>
     <string name="prefs_sync_auto">Автоматическая синхронизация</string>
     <string name="prefs_sync_auto_period">Период синхронизации</string>

@@ -104,8 +104,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         }
                         LicenseCheckState.Done -> {
                             hideProgress()
-//                        if (!PreferencesHelper.getSyncEnabled(requireContext()))
-//                            msalWrapper.initialize(requireActivity(), false)
                         }
                         LicenseCheckState.NothingToDo -> {
                             msalWrapper.initialize(requireActivity(), false)
@@ -176,7 +174,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     lifecycleScope.launch {
                         licenseService.refreshLicenceStatus(requireContext())
                     }
-                    //getLicenseStatus()
                 }
             }
             "support_request" -> {
@@ -386,16 +383,16 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun googlePayComplete(orderId: String, isAutoRenewal: Boolean, purchaseToken: String, signature: String, sku: String, purchaseTime: Long, originJson: String, purchaseState: Int, developerPayload: String) {
-        Toast.makeText(requireContext(), "Google pay complete", Toast.LENGTH_LONG).show()
-
+        showProgress(getString(R.string.prefs_sync_license_finishing_google_purchase))
         lifecycleScope.launch {
             val response = purchaseService.googlePurchase(
                     msalWrapper.authHeader,
                     GooglePurchaseModel(orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
             )
-            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
             delay(1000)
-//            getLicenseStatus()
+            hideProgress()
+            if (response.succeed)
+                findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
             licenseService.refreshLicenceStatus(requireContext())
         }
     }
@@ -502,16 +499,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun huaweiPayComplete(purchaseData: String, purchaseSignature: String, isFree: Boolean) {
-        Toast.makeText(requireContext(), "Huawei pay complete", Toast.LENGTH_LONG).show()
+        showProgress(getString(R.string.prefs_sync_license_finishing_huawei_purchase))
 
         lifecycleScope.launch {
             val response = purchaseService.huaweiPurchase(
                     msalWrapper.authHeader,
                     HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree)
             )
-            Toast.makeText(requireContext(), response.toString(), Toast.LENGTH_LONG).show()
             delay(1000)
-//            getLicenseStatus()
+            hideProgress()
+            if (response.succeed)
+                findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
             licenseService.refreshLicenceStatus(requireContext())
         }
     }
@@ -537,7 +535,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 //                OrderStatusCode.ORDER_STATE_FAILED -> {
 //                }
                 OrderStatusCode.ORDER_PRODUCT_OWNED, OrderStatusCode.ORDER_STATE_SUCCESS -> {
-                    // pay success.
+                    // pay success
                     huaweiPayComplete(inAppPurchaseData, inAppPurchaseDataSignature, true)
                 }
                 OrderStatusCode.ORDER_STATE_CANCEL -> {

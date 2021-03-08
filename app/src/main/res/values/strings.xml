@@ -299,6 +299,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_license_not_approved">Server license is invalid: license was not approved</string>
     <string name="prefs_sync_license_expired">Subscription expired</string>
     <string name="prefs_sync_license_error">Error while getting license</string>
+    <string name="prefs_sync_license_getting_data">Getting license information…</string>
+    <string name="prefs_sync_license_finishing_google_purchase">Getting license information…</string>
+    <string name="prefs_sync_license_finishing_huawei_purchase">Getting license information…</string>
     <string name="prefs_sync_enabled">Sync enabled</string>
     <string name="prefs_sync_auto">Automatic synchronization</string>
     <string name="prefs_sync_auto_period">Sync period</string>
