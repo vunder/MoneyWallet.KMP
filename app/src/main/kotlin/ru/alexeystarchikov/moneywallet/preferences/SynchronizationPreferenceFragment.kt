@@ -100,7 +100,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     Log.d("Synchronization", "LicenseCheckState=${it.name}")
                     when (it) {
                         in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
-                            showProgress("Getting license information")
+                            showProgress(getString(R.string.prefs_sync_license_getting_data))
                         }
                         LicenseCheckState.Done -> {
                             hideProgress()
