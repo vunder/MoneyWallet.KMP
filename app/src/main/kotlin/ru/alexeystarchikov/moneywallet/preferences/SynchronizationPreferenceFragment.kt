@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.IntentSender
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -22,16 +23,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
-import java.util.ArrayList
+import java.util.*
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
@@ -120,7 +123,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
             }
             launch {
-                if (licenseService.savedLicense(requireContext()) == null) {
+                licenseService.savedLicense(requireContext())?.let {
+                    licenseData = it
+                    hasLicense = true
+                    updateLicenseStatus()
+//                    if (msalWrapper.currentState == AuthState.Unknown) {
+//                        msalWrapper.initialize(requireContext())
+//                    }
+                } ?: run {
                     licenseService.refreshLicenceStatus(requireContext())
                 }
             }
@@ -171,6 +181,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     //getLicenseStatus()
                 }
             }
+            "support_request" -> {
+                val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                    type = "plain/text"
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
+                    putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s sync license support request", BuildConfig.VERSION_NAME))
+                    putExtra(Intent.EXTRA_TEXT, "DO NOT DELETE FOLLOWING DATA!!!\n\nLicense validity is ${licenseData?.validity} (id is ${licenseData?.id})\nUserId=${licenseData?.userId}\n" +
+                            "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
+                            if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
+                }
+                startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -182,6 +203,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signedInState() {
+        findPreference<Preference>("support_request")?.isVisible = true
         findPreference<Preference>("sign_in")?.apply {
             isEnabled = true
             isVisible = false
@@ -191,7 +213,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible = true
         }
         findPreference<Preference>("purchase_subscription")?.apply {
-            isVisible = false
+            isEnabled = true
+            isVisible = msalWrapper.currentState == AuthState.SignedIn && !licenseData!!.isValid
         }
         findPreference<Preference>("sync_enabled")?.apply {
             isEnabled = false
@@ -200,6 +223,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signedOutState() {
+        findPreference<Preference>("support_request")?.isVisible = false
         findPreference<Preference>("sign_in")?.apply {
             isEnabled = true
             isVisible = true
@@ -238,12 +262,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         val preference = findPreference<Preference>("license_status")
         if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
+            preference?.summary = null
             findPreference<Preference>("purchase_subscription")?.isVisible = false
         } else if (licenseData != null) {
             preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData!!.purchaseStore)
             findPreference<Preference>("purchase_subscription")?.apply {
                 isEnabled = true
-                isVisible = !licenseData!!.isValid
+                isVisible = msalWrapper.currentState == AuthState.SignedIn && !licenseData!!.isValid
             }
             if (licenseData!!.isValid) {
                 preference?.title = getString(
