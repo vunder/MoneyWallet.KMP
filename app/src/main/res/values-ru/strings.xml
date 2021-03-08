@@ -189,6 +189,13 @@
 	<string name="prefs_database_check_title">Запустить проверку БД</string>
 	<string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к еженедельному автоматическому выполнению</string>
     <string name="prefs_sync">Синхронизация</string>
+    <string name="prefs_sync_sign_in">Войти</string>
+    <string name="prefs_sync_sign_out">Выйти</string>
+    <string name="prefs_sync_support_request">Обратиться в поддержку</string>
+    <string name="prefs_sync_buy">Купить</string>
+    <string name="prefs_sync_buy_description">Купить подписку</string>
+    <string name="prefs_sync_get_free">Купить</string>
+    <string name="prefs_sync_get_free_description">Купить подписку</string>
     <string name="prefs_sync_signing_in">Вход в учетную запись Microsoft…</string>
     <string name="prefs_sync_signing_out">Выход из учетной записи Microsoft…</string>
     <string name="prefs_sync_license_no_data">Нет данных о подписке</string>
@@ -198,6 +205,9 @@
     <string name="prefs_sync_license_not_approved">Серверная лицензия недействительна: лицензия не подтверждена</string>
     <string name="prefs_sync_license_expired">Срок действия подписки истек</string>
     <string name="prefs_sync_license_error">Ошибка при получении данных о подписке</string>
+    <string name="prefs_sync_enabled">Включить синхронизацию</string>
+    <string name="prefs_sync_auto">Автоматическая синхронизация</string>
+    <string name="prefs_sync_auto_period">Период синхронизации</string>
     <string name="title_schedule">План</string>
 	<string name="schedule_transaction_create_title">Создать план</string>
 	<string name="schedule_group_expired">Просрочены</string>

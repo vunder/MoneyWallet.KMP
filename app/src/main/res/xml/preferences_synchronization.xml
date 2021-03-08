@@ -9,38 +9,38 @@
         app:icon="@drawable/ic_support_black_24"
         app:isPreferenceVisible="false"
         app:key="support_request"
-        app:title="Support request" />
+        app:title="@string/prefs_sync_support_request" />
 
     <PreferenceCategory>
         <Preference
             app:icon="@drawable/ic_baseline_login_black_24"
             app:key="sign_in"
-            app:title="Sign in" />
+            app:title="@string/prefs_sync_sign_in" />
         <Preference
             app:icon="@drawable/ic_baseline_logout_black_24"
             app:isPreferenceVisible="false"
             app:key="sign_out"
-            app:title="Sign out" />
+            app:title="@string/prefs_sync_sign_out" />
     </PreferenceCategory>
 
     <Preference
         app:icon="@drawable/ic_shopping_cart_black_24dp"
         app:isPreferenceVisible="false"
         app:key="purchase_subscription"
-        app:title="Buy"
-        app:summary="Buy subscription"/>
+        app:title="@string/prefs_sync_buy"
+        app:summary="@string/prefs_sync_buy_description"/>
     <Preference
         app:iconSpaceReserved="false"
         app:isPreferenceVisible="false"
         app:key="purchase_free_subscription"
-        app:title="Get free"
-        app:summary="Get free month"/>
+        app:title="@string/prefs_sync_get_free"
+        app:summary="@string/prefs_sync_get_free_description"/>
 
     <SwitchPreference
         app:iconSpaceReserved="false"
         app:isPreferenceVisible="false"
         app:key="sync_enabled"
-        app:title="Sync enabled" />
+        app:title="@string/prefs_sync_enabled" />
 
     <PreferenceCategory
         app:isPreferenceVisible="false"
@@ -49,12 +49,12 @@
             app:enabled="false"
             app:iconSpaceReserved="false"
             app:key="auto_sync"
-            app:title="Auto sync" />
+            app:title="@string/prefs_sync_auto" />
         <ListPreference
             app:dependency="auto_sync"
             app:iconSpaceReserved="false"
             app:key="auto_sync_period"
-            app:title="Period" />
+            app:title="@string/prefs_sync_auto_period" />
     </PreferenceCategory>
 
 </PreferenceScreen>
