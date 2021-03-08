@@ -275,10 +275,16 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 )
             } else {
                 preference?.title = getString(
-                        if (licenseData!!.validity < Validity.Valid)
-                            R.string.prefs_sync_license_not_approved
-                        else
-                            R.string.prefs_sync_license_expired
+                        when {
+                            licenseData!!.validity == Validity.NotChecked ->
+                                R.string.prefs_sync_license_not_approved
+                            !licenseData!!.isActive ->
+                                R.string.prefs_sync_license_not_active
+                            Calendar.getInstance(Locale.getDefault()).after(licenseData!!.expiresOn) ->
+                                R.string.prefs_sync_license_expired
+                            else ->
+                                R.string.prefs_sync_license_invalid
+                        }
                 )
             }
         } else if (msalWrapper.currentState == AuthState.SignedIn) {
