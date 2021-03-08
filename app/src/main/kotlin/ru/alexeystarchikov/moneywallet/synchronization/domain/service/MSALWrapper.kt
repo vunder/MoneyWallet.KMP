@@ -9,6 +9,7 @@ interface MSALWrapper {
     val state: StateFlow<AuthState>
     val currentState: AuthState
     val authHeader: String
+    val userId: String
 
     /**
      * Returns true when already signed-in

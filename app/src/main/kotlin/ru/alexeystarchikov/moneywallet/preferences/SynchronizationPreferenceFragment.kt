@@ -59,6 +59,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
 
+        msalWrapper.initialize(requireContext())
         updateLicenseStatus()
         lifecycleScope.launchWhenStarted {
             launch {
@@ -127,9 +128,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     licenseData = it
                     hasLicense = true
                     updateLicenseStatus()
-//                    if (msalWrapper.currentState == AuthState.Unknown) {
-//                        msalWrapper.initialize(requireContext())
-//                    }
                 } ?: run {
                     licenseService.refreshLicenceStatus(requireContext())
                 }
@@ -186,7 +184,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     type = "plain/text"
                     putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                     putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s sync license support request", BuildConfig.VERSION_NAME))
-                    putExtra(Intent.EXTRA_TEXT, "DO NOT DELETE FOLLOWING DATA!!!\n\nLicense validity is ${licenseData?.validity} (id is ${licenseData?.id})\nUserId=${licenseData?.userId}\n" +
+                    putExtra(Intent.EXTRA_TEXT, "DO NOT DELETE FOLLOWING DATA!!!\n\nLicense validity is ${licenseData?.validity} (id is ${licenseData?.id})\nUserId=${msalWrapper.userId}\n" +
                             "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
                             if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
                 }

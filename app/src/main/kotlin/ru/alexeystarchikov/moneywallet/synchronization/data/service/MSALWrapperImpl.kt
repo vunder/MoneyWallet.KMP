@@ -34,6 +34,9 @@ class MSALWrapperImpl : MSALWrapper {
     override val authHeader: String
         get() = authenticationResult?.authorizationHeader ?: ""
 
+    override val userId: String
+        get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: "<Not Signed-In>"
+
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
         checkTokenExpiration()
         if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
