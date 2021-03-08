@@ -75,7 +75,8 @@ class AppAboutFragment : Fragment() {
             type = "plain/text"
             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
             putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
-            putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL))
+            putExtra(Intent.EXTRA_TEXT, "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
+                    if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
         }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
