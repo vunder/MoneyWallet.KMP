@@ -111,7 +111,7 @@ class LicenseServiceImpl(
             }
         }
 
-        if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && (lastCheck == null || lastCheck < threeDaysAgo)) {
+        if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo))) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             var state = AuthState.Unknown
             if (!msalWrapper.initialize(context)) {
