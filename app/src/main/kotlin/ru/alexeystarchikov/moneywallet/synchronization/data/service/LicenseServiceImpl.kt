@@ -113,8 +113,7 @@ class LicenseServiceImpl(
 
         if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo))) {
             setCurrentStatus(LicenseCheckState.SigningIn)
-            var state = AuthState.Unknown
-            if (!msalWrapper.initialize(context)) {
+            val state: AuthState = if (!msalWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
                 GlobalScope.launch {
                     msalWrapper.state
@@ -124,7 +123,9 @@ class LicenseServiceImpl(
                                 this.cancel()
                             }
                 }
-                state = stateChannel.receive()
+                stateChannel.receive()
+            } else {
+                AuthState.SignedIn
             }
             if (state == AuthState.SignedIn) {
                 //Checking server license
@@ -167,15 +168,13 @@ class LicenseServiceImpl(
                     checkServerLicense(context)
                 }
                 setCurrentStatus(LicenseCheckState.Done)
-                _licenseStatus.emit(loadLicense(context))
             } else {
                 setCurrentStatus(LicenseCheckState.Done)
-                _licenseStatus.emit(null)
             }
         } else {
             setCurrentStatus(LicenseCheckState.NothingToDo)
-            _licenseStatus.emit(null)
         }
+        _licenseStatus.emit(loadLicense(context))
     }
 
     private suspend fun setCurrentStatus(value: LicenseCheckState) {
