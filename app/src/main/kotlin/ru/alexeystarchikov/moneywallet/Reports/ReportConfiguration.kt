@@ -51,6 +51,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 value != null -> {
                     for (type in value.javaClass.genericInterfaces) {
                         if (type.toString() == "java.util.Set<E>") {
+                            @Suppress("UNCHECKED_CAST")
                             editor.putStringSet(key, value as Set<String?>?)
                         }
                     }
@@ -79,7 +80,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""))
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""))
             } catch (e: ParseException) {
-                val properties = mutableMapOf<String, String>(
+                val properties = mutableMapOf(
                         "Source" to "ReportConfiguration.getDateRange",
                         "defaultRange" to defaultRange.toString(),
                         "range" to range.toString(),

@@ -22,6 +22,7 @@ class InMemorySharedPreferences private constructor() : SharedPreferences {
 
     override fun getStringSet(key: String, defValues: Set<String>?): Set<String>? {
         val value = map[key]
+        @Suppress("UNCHECKED_CAST")
         return if (value != null) value as Set<String>? else defValues
     }
 
