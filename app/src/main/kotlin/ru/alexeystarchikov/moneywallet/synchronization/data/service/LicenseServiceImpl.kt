@@ -137,29 +137,20 @@ class LicenseServiceImpl(
                     setCurrentStatus(LicenseCheckState.GettingLocalLicense)
                     val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
                     if (serviceType == MobileServiceType.Google) {
-                        val googlePurchaseChannel = Channel<Purchase?>()
-                        GlobalScope.launch {
-                            createGoogleBilling(context).collect {
-                                googlePurchaseChannel.send(it)
-                                this.cancel()
-                            }
-                        }
-                        val purchase = googlePurchaseChannel.receive()
+                        val googlePurchaseChannel = createGoogleBilling(context)
+                        val purchase = createGoogleBilling(context).receive()
+                        googlePurchaseChannel.close()
+                        destroyGoogleBillingClient()
                         //Notifying about purchase
-                        if (purchase != null && purchase.orderId.isNotBlank())
+                        if (purchase != null)
                             purchaseService.googlePurchase(
                                     msalWrapper.authHeader,
                                     GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload)
                             )
                     } else if (serviceType == MobileServiceType.Huawei) {
-                        val huaweiPurchaseChannel = Channel<Triple<String, String, Boolean>?>()
-                        GlobalScope.launch {
-                            createHuaweiBilling(context).collect {
-                                huaweiPurchaseChannel.send(it)
-                                this.cancel()
-                            }
-                        }
+                        val huaweiPurchaseChannel = createHuaweiBilling(context)
                         val purchase = huaweiPurchaseChannel.receive()
+                        huaweiPurchaseChannel.close()
                         //Notifying about purchase
                         if (purchase != null)
                             purchaseService.huaweiPurchase(msalWrapper.authHeader, HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third))
@@ -227,66 +218,67 @@ class LicenseServiceImpl(
         return channel.receive()
     }
 
-    private suspend fun createGoogleBilling(context: Context): Flow<Purchase?> {
-        return flow {
-            val emptyResult = Purchase("{}", "")
-            destroyGoogleBillingClient()
-            googleBillingClient = BillingClient.newBuilder(context)
-                    .enablePendingPurchases()
-                    .setListener { _, _ -> }
-                    .build()
-            googleBillingClient?.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(billingResult: BillingResult) {
-                    if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        var subscriptionPurchase: Purchase? = null
-                        val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
-                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
-                            for (p in purchasesResult.purchasesList!!) {
-                                if (p.sku == SUBSCRIPTION_ID) {
-                                    subscriptionPurchase = p
-                                    break
-                                }
+    private suspend fun createGoogleBilling(context: Context): Channel<Purchase?> {
+        val channel = Channel<Purchase?>()
+
+        destroyGoogleBillingClient()
+        googleBillingClient = BillingClient.newBuilder(context)
+                .enablePendingPurchases()
+                .setListener { _, _ -> }
+                .build()
+        googleBillingClient?.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(billingResult: BillingResult) {
+                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    var subscriptionPurchase: Purchase? = null
+                    val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
+                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
+                        for (p in purchasesResult.purchasesList!!) {
+                            if (p.sku == SUBSCRIPTION_ID) {
+                                subscriptionPurchase = p
+                                break
                             }
                         }
-                        if (subscriptionPurchase != null) {
-                            if (!subscriptionPurchase.isAcknowledged) {
-                                val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
-                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
-                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                        GlobalScope.launch {
-                                            this@flow.emit(subscriptionPurchase)
-                                        }
-                                }
-                            } else
-                                GlobalScope.launch {
-                                    this@flow.emit(subscriptionPurchase)
-                                }
-                        } else {
+                    }
+                    if (subscriptionPurchase != null) {
+                        if (!subscriptionPurchase.isAcknowledged) {
+                            val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
+                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+                                if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                                    GlobalScope.launch {
+                                        channel.send(subscriptionPurchase)
+                                    }
+                            }
+                        } else
                             GlobalScope.launch {
-                                this@flow.emit(emptyResult)
+                                channel.send(subscriptionPurchase)
                             }
-                        }
-                    } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                        destroyGoogleBillingClient()
-                        GlobalScope.launch {
-                            this@flow.emit(emptyResult)
-                        }
                     } else {
                         GlobalScope.launch {
-                            this@flow.emit(emptyResult)
+                            channel.send(null)
                         }
-                        error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                     }
-                }
-
-                override fun onBillingServiceDisconnected() {
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     destroyGoogleBillingClient()
                     GlobalScope.launch {
-                        this@flow.emit(emptyResult)
+                        channel.send(null)
                     }
+                } else {
+                    GlobalScope.launch {
+                        channel.send(null)
+                    }
+                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                 }
-            })
-        }
+            }
+
+            override fun onBillingServiceDisconnected() {
+                destroyGoogleBillingClient()
+                GlobalScope.launch {
+                    channel.send(null)
+                }
+            }
+        })
+
+        return channel
     }
 
     private fun destroyGoogleBillingClient() {
@@ -294,45 +286,46 @@ class LicenseServiceImpl(
         googleBillingClient = null
     }
 
-    private fun createHuaweiBilling(context: Context): Flow<Triple<String, String, Boolean>?> {
-        return flow {
-            Iap.getIapClient(context)
-                    .isEnvReady
-                    .addOnSuccessListener {
-                        val req = OwnedPurchasesReq().apply {
-                            priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
-                        }
-                        Iap.getIapClient(context).obtainOwnedPurchases(req)
-                                .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                                    if (pr.status.isSuccess && pr.itemList.contains(SUBSCRIPTION_ID)) {
-                                        val index = pr.itemList.indexOf(SUBSCRIPTION_ID)
-                                        val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                                        GlobalScope.launch {
-                                            if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
-                                                this@flow.emit(Triple(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L))
-                                            else
-                                                this@flow.emit(null)
-                                        }
-                                    }
-                                }
-                                .addOnFailureListener {
-                                    error("Error getting current purchases")
-                                    val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
-                                    CrashesHelper.logError(it, "LicenseServiceImpl.getIapClient.obtainOwnedPurchases", properties)
+    private fun createHuaweiBilling(context: Context): Channel<Triple<String, String, Boolean>?> {
+        val channel = Channel<Triple<String, String, Boolean>?>()
+        Iap.getIapClient(context)
+                .isEnvReady
+                .addOnSuccessListener {
+                    val req = OwnedPurchasesReq().apply {
+                        priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
+                    }
+                    Iap.getIapClient(context).obtainOwnedPurchases(req)
+                            .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                                if (pr.status.isSuccess && pr.itemList.contains(SUBSCRIPTION_ID)) {
+                                    val index = pr.itemList.indexOf(SUBSCRIPTION_ID)
+                                    val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
                                     GlobalScope.launch {
-                                        this@flow.emit(null)
+                                        if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
+                                            channel.send(Triple(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L))
+                                        else
+                                            channel.send(null)
                                     }
                                 }
+                            }
+                            .addOnFailureListener {
+                                error("Error getting current purchases")
+                                val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
+                                CrashesHelper.logError(it, "LicenseServiceImpl.getIapClient.obtainOwnedPurchases", properties)
+                                GlobalScope.launch {
+                                    channel.send(null)
+                                }
+                            }
+                }
+                .addOnFailureListener { e ->
+                    error("Cannot access AppGallery (${e.message})")
+                    val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
+                    CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
+                    GlobalScope.launch {
+                        channel.send(null)
                     }
-                    .addOnFailureListener { e ->
-                        error("Cannot access AppGallery (${e.message})")
-                        val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
-                        CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
-                        GlobalScope.launch {
-                            this@flow.emit(null)
-                        }
-                    }
-        }
+                }
+
+        return channel
     }
 
     private fun error(message: String) {
