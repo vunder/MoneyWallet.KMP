@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
@@ -38,7 +39,7 @@ import java.util.*
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
-    private val subscriptionId = "sync_test_subscription_week"
+    private val huaweiSubscriptionId = "sync_test_subscription_week"
     private var hasLicense: Boolean = false
     private var licenseData: LicenseStatusResponse? = null
     private var googleBillingClient: BillingClient? = null
@@ -305,7 +306,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     var subscriptionPurchase: Purchase? = null
                     if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {
                         for (p in purchases) {
-                            if (p.sku == "test_week_subscription") {
+                            if (p.sku == SyncInfo.SUBSCRIPTION_ID) {
                                 subscriptionPurchase = p
                                 break
                             }
@@ -333,7 +334,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
                     if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
                         for (p in purchasesResult.purchasesList!!) {
-                            if (p.sku == "test_week_subscription") {
+                            if (p.sku == SyncInfo.SUBSCRIPTION_ID) {
                                 subscriptionPurchase = p
                                 break
                             }
@@ -376,12 +377,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private fun querySkuDetails() {
         val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
         val skuList: MutableList<String> = ArrayList()
-        skuList.add("test_week_subscription")
+        skuList.add(SyncInfo.SUBSCRIPTION_ID)
         skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.SUBS)
         googleBillingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 val billingFlowParams = BillingFlowParams.newBuilder()
-                        .setSkuDetails(list!!.first { it.sku == "test_week_subscription" })
+                        .setSkuDetails(list!!.first { it.sku == SyncInfo.SUBSCRIPTION_ID })
                         .build()
                 googleBillingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
             } else {
@@ -420,8 +421,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     Iap.getIapClient(activity).obtainOwnedPurchases(req)
                             .addOnSuccessListener { pr: OwnedPurchasesResult ->
                                 var purchased = false
-                                if (pr.status.isSuccess && pr.itemList.contains(subscriptionId)) {
-                                    val index = pr.itemList.indexOf(subscriptionId)
+                                if (pr.status.isSuccess && pr.itemList.contains(huaweiSubscriptionId)) {
+                                    val index = pr.itemList.indexOf(huaweiSubscriptionId)
                                     val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
                                     purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
 
@@ -483,7 +484,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun launchHuaweiBilling() {
         val req = PurchaseIntentReq().apply {
-            productId = subscriptionId
+            productId = huaweiSubscriptionId
             priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
         }
         Iap.getIapClient(activity).createPurchaseIntent(req)

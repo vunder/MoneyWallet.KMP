@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
@@ -235,7 +236,7 @@ class LicenseServiceImpl(
                     val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
                     if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
                         for (p in purchasesResult.purchasesList!!) {
-                            if (p.sku == SUBSCRIPTION_ID) {
+                            if (p.sku == SyncInfo.SUBSCRIPTION_ID) {
                                 subscriptionPurchase = p
                                 break
                             }
@@ -298,8 +299,8 @@ class LicenseServiceImpl(
                     }
                     Iap.getIapClient(context).obtainOwnedPurchases(req)
                             .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                                if (pr.status.isSuccess && pr.itemList.contains(SUBSCRIPTION_ID)) {
-                                    val index = pr.itemList.indexOf(SUBSCRIPTION_ID)
+                                if (pr.status.isSuccess && pr.itemList.contains(SyncInfo.SUBSCRIPTION_ID)) {
+                                    val index = pr.itemList.indexOf(SyncInfo.SUBSCRIPTION_ID)
                                     val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
                                     GlobalScope.launch {
                                         if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
@@ -356,7 +357,6 @@ class LicenseServiceImpl(
     companion object {
         val TAG = LicenseService::class.simpleName!!
         val PREFS_NAME = LicenseService::class.simpleName!!
-        const val SUBSCRIPTION_ID = "test_week_subscription"
         const val LICENSE_STATUS = "LicenseStatus"
         const val LICENSE_LAST_CHECK = "LicenseLastCheck"
         const val LICENSE_LAST_POSITIVE_CHECK = "LicenseLastPositiveCheck"
