@@ -212,7 +212,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
         findPreference<Preference>("purchase_subscription")?.apply {
             isEnabled = true
-            isVisible = msalWrapper.currentState == AuthState.SignedIn && !licenseData!!.isValid
+            isVisible = msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid == false
         }
         findPreference<Preference>("sync_enabled")?.apply {
             isEnabled = false
