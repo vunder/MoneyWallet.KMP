@@ -231,6 +231,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible = false
         }
         findPreference<Preference>("sync_enabled")?.apply {
+            isEnabled = false
             isVisible = false
         }
     }
@@ -255,6 +256,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")
+        findPreference<Preference>("sync_enabled")?.isEnabled = hasLicense && licenseData?.isValid == true
         if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             preference?.summary = null
