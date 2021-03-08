@@ -53,7 +53,7 @@ android {
     buildToolsVersion '30.0.3'
     defaultConfig {
         applicationId 'ru.alexeystarchikov.moneywallet'
-        minSdkVersion 19
+        minSdkVersion 21
         targetSdkVersion 30
         multiDexEnabled true
         versionCode getVersionCode()
@@ -208,7 +208,7 @@ dependencies {
     implementation 'com.google.dagger:dagger:2.33'
     kapt 'com.google.dagger:dagger-compiler:2.33'
 
-    implementation 'io.reactivex.rxjava3:rxjava:3.0.10'
+    implementation 'io.reactivex.rxjava3:rxjava:3.0.11'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
 
     //Unit tests
@@ -238,7 +238,7 @@ dependencies {
     }
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.microsoft.services.msa:msa-auth:0.8.6'
-    implementation 'com.microsoft.identity.client:msal:2.0.6'
+    implementation 'com.microsoft.identity.client:msal:2.0.8'
 
     //Third-party
     implementation 'de.hdodenhof:circleimageview:3.1.0'
@@ -256,8 +256,8 @@ dependencies {
 //    implementation 'com.squareup.okhttp3:logging-interceptor:4.2.1' //Logging features HttpLoggingInterceptor()
 
     //AppCenter
-    implementation 'com.microsoft.appcenter:appcenter-analytics:3.3.0'
-    implementation 'com.microsoft.appcenter:appcenter-crashes:3.3.0'
+    implementation 'com.microsoft.appcenter:appcenter-analytics:4.1.0'
+    implementation 'com.microsoft.appcenter:appcenter-crashes:4.1.0'
     implementation 'com.huawei.hms:hianalytics:5.1.0.300'
     implementation 'com.huawei.agconnect:agconnect-crash:1.4.2.301'
     implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.305' //APM SDK (app launch performance data and app screen rendering performance data)
