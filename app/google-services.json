@@ -1,42 +1,41 @@
 {
   "project_info": {
     "project_number": "601339078171",
-    "firebase_url": "https://money-wallet.firebaseio.com",
     "project_id": "money-wallet",
     "storage_bucket": "money-wallet.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:601339078171:android:cf6e0ada122928a6f4fabe",
+        "mobilesdk_app_id": "1:601339078171:android:865fbcb04a4b0e7bf4fabe",
         "android_client_info": {
           "package_name": "ru.alexeystarchikov.moneywallet"
         }
       },
       "oauth_client": [
         {
-          "client_id": "601339078171-eask0967f4pnt6srcrpefubl32a4hsh4.apps.googleusercontent.com",
+          "client_id": "601339078171-3gksdfj2bgqqumo8jin1fg5q1lmab80d.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "ru.alexeystarchikov.moneywallet",
-            "certificate_hash": "6cf6033abfb1a334f10632664fb951d513079ae1"
+            "certificate_hash": "cc4ac79e153f15db84a5eff9b9f9cbb4cb270e69"
           }
         },
         {
-          "client_id": "101832548505779760830",
+          "client_id": "601339078171-as2q8kt2bn1h4pit59i6p1eurej5uqfj.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAg0fGVse35DxHzGB-Xq85i55p9Ih6xgLM"
+          "current_key": "AIzaSyA3WHsmdiNCTgwcRFalOxrDgub-j3Xa8Tk"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "101832548505779760830",
+              "client_id": "601339078171-as2q8kt2bn1h4pit59i6p1eurej5uqfj.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
