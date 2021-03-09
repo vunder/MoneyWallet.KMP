@@ -30,6 +30,7 @@ import com.google.android.play.core.ktx.AppUpdateResult
 import com.google.android.play.core.ktx.requestUpdateFlow
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.windowsazure.messaging.notificationhubs.NotificationHub
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -151,6 +152,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
+
+        NotificationHub.setListener(CustomNotificationListener());
+        NotificationHub.start(this.application, "MoneyWallet", "Endpoint=sb://money-wallet.servicebus.windows.net/;SharedAccessKeyName=DefaultListenSharedAccessSignature;SharedAccessKey=vQwH6IFnNH/tNURhfPEm2W00XKXEluNFOO1qTxnmEpY=");
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
