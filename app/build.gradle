@@ -82,6 +82,8 @@ android {
             buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
             buildConfigField 'String', "ShortVersion", getVersionTag()
             buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
+            buildConfigField 'String', "AzureHubName", AzureHubName
+            buildConfigField 'String', "AzureHubConnectionString", AzureHubConnectionString
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
@@ -239,6 +241,7 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.microsoft.services.msa:msa-auth:0.8.6'
     implementation 'com.microsoft.identity.client:msal:2.0.8'
+    implementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.4'
 
     //Third-party
     implementation 'de.hdodenhof:circleimageview:3.1.0'
@@ -265,6 +268,6 @@ dependencies {
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
 
-//apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.huawei.agconnect'
 apply plugin: 'com.huawei.agconnect.apms'

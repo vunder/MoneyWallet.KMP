@@ -14,10 +14,12 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
+import com.microsoft.windowsazure.messaging.notificationhubs.NotificationHub
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.CustomNotificationListener
 import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
@@ -71,6 +73,10 @@ class App : Application(), ActivityLifecycleCallbacks {
         GlobalScope.launch {
             licenseService.init(this@App)
         }
+
+        // Initializing notifications
+        NotificationHub.setListener(CustomNotificationListener())
+        NotificationHub.start(this, BuildConfig.AzureHubName, BuildConfig.AzureHubConnectionString)
     }
 
     override fun onTerminate() {
@@ -121,8 +127,7 @@ class App : Application(), ActivityLifecycleCallbacks {
                                 .subscribe()
                     }
                 }
-            }
-            else {
+            } else {
                 runReviewCheck = true
             }
         }
