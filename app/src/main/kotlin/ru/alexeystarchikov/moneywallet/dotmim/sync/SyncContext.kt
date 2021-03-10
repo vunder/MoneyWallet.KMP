@@ -1,0 +1,37 @@
+package ru.alexeystarchikov.moneywallet.dotmim.sync
+
+import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
+import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
+import java.util.*
+
+class SyncContext(
+        @SerializedName("id")
+        var sessionId: UUID,
+
+        @SerializedName("csid")
+        var clientScopeId: UUID,
+
+        @SerializedName("sn")
+        var scopeName: String,
+
+        @SerializedName("typ")
+        var syncType: SyncType,
+
+        @SerializedName("way")
+        var syncWay: SyncWay,
+
+        @SerializedName("stage")
+        var syncStage: SyncStage,
+
+        @SerializedName("ps")
+        var parameters: SyncParameters,
+
+        @SerializedName("ap")
+        var additionalProperties: Map<String, String>,
+
+        @SerializedName("pp")
+        var progressPercentage: Double
+)
