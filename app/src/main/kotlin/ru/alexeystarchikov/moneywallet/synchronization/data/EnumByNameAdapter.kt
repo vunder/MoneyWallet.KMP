@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.synchronization.data.service
+package ru.alexeystarchikov.moneywallet.synchronization.data
 
 import com.google.gson.*
 import java.lang.reflect.Type

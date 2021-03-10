@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
 import com.google.gson.annotations.JsonAdapter
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.EnumByNameAdapter
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByNameAdapter
 
 @JsonAdapter(EnumByNameAdapter::class)
 enum class Validity {
