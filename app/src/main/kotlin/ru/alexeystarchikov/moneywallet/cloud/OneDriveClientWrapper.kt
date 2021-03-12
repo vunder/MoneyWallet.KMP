@@ -739,7 +739,7 @@ class OneDriveClientWrapper(app: App) {
     val isNetworkEnabled: Boolean
         get() {
             if (mApp?.get()?.activity == null) return false
-            val connectivityManager = mApp.get()!!.activity!!.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val connectivityManager = mApp.get()?.activity?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             if (connectivityManager != null) {
                 val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity).getBoolean("sync_use_wifi_only", false)
 
