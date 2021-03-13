@@ -2,9 +2,10 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations
 
 import com.google.gson.annotations.JsonAdapter
 import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByNameAdapter
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumWithValue
 
 @JsonAdapter(EnumByNameAdapter::class)
-enum class SyncWay(val value: Int) {
+enum class SyncWay(override val value: Int) : EnumWithValue {
     /// <summary>
     /// No sync engaged
     /// </summary>
