@@ -27,11 +27,11 @@ class SyncContext(
         var syncStage: SyncStage,
 
         @SerializedName("ps")
-        var parameters: SyncParameters,
+        var parameters: SyncParameters? = null,
 
         @SerializedName("ap")
-        var additionalProperties: Map<String, String>,
+        var additionalProperties: Map<String, String>? = null,
 
         @SerializedName("pp")
-        var progressPercentage: Double
+        var progressPercentage: Double = 0.0
 )
