@@ -27,7 +27,7 @@ class SyncContext(
         var syncStage: SyncStage,
 
         @SerializedName("ps")
-        var parameters: SyncParameters? = null,
+        var parameters: SyncParameters,
 
         @SerializedName("ap")
         var additionalProperties: Map<String, String>? = null,
