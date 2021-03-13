@@ -1,0 +1,69 @@
+package ru.alexeystarchikov.moneywallet.synchronization.data.service
+
+import com.google.gson.GsonBuilder
+import okhttp3.Interceptor
+import okhttp3.MediaType
+import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
+import okio.Buffer
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Body
+import retrofit2.http.Header
+import retrofit2.http.POST
+import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpMessageEnsureSchemaResponse
+import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpMessageEnsureScopesRequest
+import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpStep
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
+
+class DotmimServiceImpl : DotmimService {
+    private interface DotmimServiceInternal {
+        @POST("/sync")
+        suspend fun post(
+                @Header("dotmim-sync-session-id")
+                sessionId: String,
+
+                @Header("dotmim-sync-scope-name")
+                scopeName: String,
+
+                @Header("dotmim-sync-step")
+                step: Int,
+
+                @Body
+                args: Any
+        ): HttpMessageEnsureSchemaResponse
+    }
+
+    private var service: DotmimServiceInternal
+
+    override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse =
+            service.post(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+
+    init {
+        val gson = GsonBuilder().create()
+        val okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain: Interceptor.Chain ->
+                    val buffer = Buffer()
+                    chain.request().body()?.writeTo(buffer)
+                    val bodyHash = buffer.sha256().base64()
+                    val request = chain.request().newBuilder()
+                            .addHeader("dotmim-sync-serialization-format", "{\"f\":\"json\"}")
+                            .addHeader("dotmim-sync-hash", bodyHash)
+                            .build()
+                    val response = chain.proceed(request)
+                    if (!response.isSuccessful)
+                        return@addInterceptor response.newBuilder()
+                                .code(200)
+                                .body(ResponseBody.create(MediaType.parse("application/json"), "{ \"succeed\": \"false\", \"statusCode\": \"${response.code()}\", \"error\": \"Request error ${response.code()}\"}"))
+                                .build()
+                    return@addInterceptor response
+                }
+                .build()
+        val retrofit = Retrofit.Builder()
+                .baseUrl("http://192.168.0.59:6000")
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .build()
+        service = retrofit.create(DotmimServiceInternal::class.java)
+    }
+}
