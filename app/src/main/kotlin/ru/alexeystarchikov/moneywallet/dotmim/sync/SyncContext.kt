@@ -11,20 +11,20 @@ class SyncContext(
         @SerializedName("id")
         var sessionId: UUID,
 
-        @SerializedName("csid")
-        var clientScopeId: UUID,
-
         @SerializedName("sn")
         var scopeName: String,
 
+        @SerializedName("csid")
+        var clientScopeId: UUID? = null,
+
         @SerializedName("typ")
-        var syncType: SyncType,
+        var syncType: SyncType = SyncType.Normal,
 
         @SerializedName("way")
-        var syncWay: SyncWay,
+        var syncWay: SyncWay = SyncWay.None,
 
         @SerializedName("stage")
-        var syncStage: SyncStage,
+        var syncStage: SyncStage = SyncStage.None,
 
         @SerializedName("ps")
         var parameters: SyncParameters,

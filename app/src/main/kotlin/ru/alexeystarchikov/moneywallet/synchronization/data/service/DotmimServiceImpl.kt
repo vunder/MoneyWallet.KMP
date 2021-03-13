@@ -11,6 +11,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpMessageEnsureSchemaResponse
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpMessageEnsureScopesRequest
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpStep
@@ -36,8 +37,10 @@ class DotmimServiceImpl : DotmimService {
 
     private var service: DotmimServiceInternal
 
-    override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse =
-            service.post(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+    override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse {
+        args.syncContext.syncStage = SyncStage.ScopeLoading
+        return service.post(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+    }
 
     init {
         val gson = GsonBuilder().create()
