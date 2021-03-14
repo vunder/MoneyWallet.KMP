@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
+import android.util.Log
 import com.google.gson.GsonBuilder
 import okhttp3.Interceptor
-import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -97,7 +98,7 @@ class DotmimServiceImpl : DotmimService {
         val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
                     val buffer = Buffer()
-                    chain.request().body()?.writeTo(buffer)
+                    chain.request().body?.writeTo(buffer)
                     val bodyHash = buffer.sha256().base64()
                     val request = chain.request().newBuilder()
                             .addHeader("dotmim-sync-serialization-format", "{\"f\":\"json\"}")
@@ -107,7 +108,7 @@ class DotmimServiceImpl : DotmimService {
                     if (!response.isSuccessful)
                         return@addInterceptor response.newBuilder()
                                 .code(200)
-                                .body(ResponseBody.create(MediaType.parse("application/json"), "{ \"succeed\": \"false\", \"statusCode\": \"${response.code()}\", \"error\": \"Request error ${response.code()}\"}"))
+                                .body("{ \"succeed\": \"false\", \"statusCode\": \"${response.code}\", \"error\": \"Request error ${response.code}\"}".toResponseBody("application/json".toMediaType()))
                                 .build()
                     return@addInterceptor response
                 }

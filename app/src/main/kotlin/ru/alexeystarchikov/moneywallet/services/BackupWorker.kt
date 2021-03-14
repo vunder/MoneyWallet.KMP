@@ -16,6 +16,8 @@ import androidx.work.WorkerParameters
 import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
@@ -88,13 +90,13 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
         val token: Token
         try {
             val tokenResponse = client.newCall(tokenRequest).execute()
-            if (tokenResponse.code() != 200 || tokenResponse.body() == null) {
+            if (tokenResponse.code != 200 || tokenResponse.body == null) {
                 errorNotification(R.string.notifications_backup_error_sign_in_error)
                 CrashesHelper.logError(tokenResponse, "Getting token error")
                 notifyStatus(progress = false, success = false)
                 return Result.retry()
             }
-            token = gson.fromJson(tokenResponse.body()!!.charStream(), Token::class.java)
+            token = gson.fromJson(tokenResponse.body!!.charStream(), Token::class.java)
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
         } catch (e: IOException) {
             errorNotification(R.string.notifications_backup_error_sign_in_request_error)
@@ -111,16 +113,16 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
         val sessionRequest = Request.Builder()
                 .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/$filename:/createUploadSession")
                 .addHeader("Authorization", "bearer " + token.accessToken)
-                .post(RequestBody.create(MediaType.get("application/json"), "{\"item\": {\"name\": \"$filename\", \"@microsoft.graph.conflictBehavior\": \"rename\"}}"))
+                .post("{\"item\": {\"name\": \"$filename\", \"@microsoft.graph.conflictBehavior\": \"rename\"}}".toRequestBody("application/json".toMediaType()))
                 .build()
         val sessionResponse: Response
         try {
             sessionResponse = client.newCall(sessionRequest).execute()
             if (!sessionResponse.isSuccessful) {
-                if (sessionResponse.body() != null) {
+                if (sessionResponse.body != null) {
                     Log.e(TAG, """
      Session create error:
-     ${sessionResponse.body()!!}
+     ${sessionResponse.body!!}
      """.trimIndent())
                 }
                 errorNotification(R.string.notifications_backup_error_session_response_error)
@@ -136,13 +138,13 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
             notifyStatus(progress = false, success = false)
             return Result.retry()
         }
-        if (sessionResponse.body() == null) {
+        if (sessionResponse.body == null) {
             errorNotification(R.string.notifications_backup_error_session_response_error)
             CrashesHelper.logError(sessionResponse, "Create session body null")
             notifyStatus(progress = false, success = false)
             return Result.retry()
         }
-        val uploadSession = gson.fromJson(sessionResponse.body()!!.charStream(), UploadSession::class.java)
+        val uploadSession = gson.fromJson(sessionResponse.body!!.charStream(), UploadSession::class.java)
         val bytes = prepareDatabaseBackup()
         //Uploading data by SESSION_PART_SIZE
         var position = 0
@@ -162,7 +164,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                     .addHeader("Authorization", "bearer " + token.accessToken)
                     .addHeader("Content-Length", part.size.toString())
                     .addHeader("Content-Range", rangeHeader)
-                    .put(RequestBody.create(MediaType.get("application/x-binary"), part))
+                    .put(part.toRequestBody("application/x-binary".toMediaType()))
                     .build()
             var partResponse: Response
             try {
@@ -198,9 +200,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                     continue
                 }
             }
-            if (!partResponse.isSuccessful && partResponse.code() != 416) {
+            if (!partResponse.isSuccessful && partResponse.code != 416) {
                 ++sendErrorCount
-                if (partResponse.code() == 507) {
+                if (partResponse.code == 507) {
                     errorNotification(R.string.notifications_backup_error_no_free_space)
                 } else {
                     if (sendErrorCount < 4) {
@@ -219,7 +221,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 return Result.retry()
             } else {
                 var info: UploadProgress
-                if (partResponse.code() == 416) {
+                if (partResponse.code == 416) {
                     val infoRequest = Request.Builder()
                             .url(uploadSession.uploadUrl)
                             .addHeader("Authorization", "bearer " + token.accessToken)
@@ -228,10 +230,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                             .get()
                             .build()
                     val infoResponse: Response = client.newCall(infoRequest).execute()
-                    info = gson.fromJson(infoResponse.body()!!.charStream(), UploadProgress::class.java)
+                    info = gson.fromJson(infoResponse.body!!.charStream(), UploadProgress::class.java)
                 } else {
                     sendErrorCount = 0
-                    info = gson.fromJson(partResponse.body()!!.charStream(), UploadProgress::class.java)
+                    info = gson.fromJson(partResponse.body!!.charStream(), UploadProgress::class.java)
                 }
                 if (info.nextExpectedRanges.isEmpty()) {
                     position += SESSION_PART_SIZE

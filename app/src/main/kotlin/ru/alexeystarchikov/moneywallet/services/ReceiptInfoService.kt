@@ -18,7 +18,6 @@ import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
-import java.io.IOException
 
 class LoginException(cause: Throwable?) : Throwable(cause)
 class TicketException(cause: Throwable?) : Throwable(cause)
@@ -182,11 +181,11 @@ class ReceiptInfoService {
                     if (!response.isSuccessful) {
                         val reqCopy = request.newBuilder().build()
                         val buffer = Buffer()
-                        reqCopy.body()?.writeTo(buffer)
+                        reqCopy.body?.writeTo(buffer)
                         val requestJson = buffer.readUtf8()
                         val respCopy = response.newBuilder().build()
                         buffer.clear()
-                        val responseJson = respCopy.body()?.toString()
+                        val responseJson = respCopy.body?.toString()
                         logError(response, "ReceiptInfoService -> Interceptor", ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"), ErrorAttachmentLog.attachmentWithText(responseJson, "response.json"))
                     }
                     response
