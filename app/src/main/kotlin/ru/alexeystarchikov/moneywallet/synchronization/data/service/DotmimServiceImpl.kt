@@ -12,18 +12,13 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
-import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpMessageEnsureSchemaResponse
-import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpMessageEnsureScopesRequest
-import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.HttpStep
+import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
-        /**
-         * Used for both Schema and Scope info
-         */
         @POST("/sync")
-        suspend fun ensureSchemaOrScope(
+        suspend fun ensureSchema(
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -36,13 +31,65 @@ class DotmimServiceImpl : DotmimService {
                 @Body
                 args: HttpMessageEnsureScopesRequest
         ): HttpMessageEnsureSchemaResponse
+
+        @POST("/sync")
+        suspend fun ensureScope(
+                @Header("dotmim-sync-session-id")
+                sessionId: String,
+
+                @Header("dotmim-sync-scope-name")
+                scopeName: String,
+
+                @Header("dotmim-sync-step")
+                step: Int,
+
+                @Body
+                args: HttpMessageEnsureScopesRequest
+        ): HttpMessageEnsureScopesResponse
+
+        /**
+         * Used for both SendChanges and GetChanges
+         * @see HttpStep.SendChanges
+         * @see HttpStep.GetChanges
+         * @see HttpStep.GetSnapshot
+         * @see HttpStep.GetEstimatedChangesCount
+         */
+        @POST("/sync")
+        suspend fun changes(
+                @Header("dotmim-sync-session-id")
+                sessionId: String,
+
+                @Header("dotmim-sync-scope-name")
+                scopeName: String,
+
+                @Header("dotmim-sync-step")
+                step: Int,
+
+                @Body
+                args: HttpMessageSendChangesRequest
+        ): HttpMessageSendChangesResponse
+
+        @POST("/sync")
+        suspend fun sendMoreChanges(
+                @Header("dotmim-sync-session-id")
+                sessionId: String,
+
+                @Header("dotmim-sync-scope-name")
+                scopeName: String,
+
+                @Header("dotmim-sync-step")
+                step: Int,
+
+                @Body
+                args: HttpMessageGetMoreChangesRequest
+        ): HttpMessageSendChangesResponse
     }
 
     private var service: DotmimServiceInternal
 
     override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse {
         args.syncContext.syncStage = SyncStage.ScopeLoading
-        return service.ensureSchemaOrScope(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+        return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
     }
 
     init {
