@@ -19,8 +19,11 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimServ
 
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
+        /**
+         * Used for both Schema and Scope info
+         */
         @POST("/sync")
-        suspend fun ensureSchema(
+        suspend fun ensureSchemaOrScope(
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -39,7 +42,7 @@ class DotmimServiceImpl : DotmimService {
 
     override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse {
         args.syncContext.syncStage = SyncStage.ScopeLoading
-        return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+        return service.ensureSchemaOrScope(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
     }
 
     init {
