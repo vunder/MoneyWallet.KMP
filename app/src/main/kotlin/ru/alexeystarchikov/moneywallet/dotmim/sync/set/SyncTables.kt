@@ -1,8 +1,3 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
-
-data class SyncTables(
-        @SerializedName("c")
-        var innerCollection: List<SyncTable> = ArrayList()
-)
+class SyncTables : ArrayList<SyncTable>()
