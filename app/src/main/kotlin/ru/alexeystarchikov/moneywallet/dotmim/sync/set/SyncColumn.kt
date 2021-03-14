@@ -46,7 +46,7 @@ data class SyncColumn(
         var precisionSpecified: Boolean,
 
         @SerializedName("p1")
-        var precision: Boolean,
+        var precision: Byte,
 
         @SerializedName("ss")
         var scaleSpecified: Boolean,
