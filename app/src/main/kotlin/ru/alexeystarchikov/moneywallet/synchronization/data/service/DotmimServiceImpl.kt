@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimServ
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
         @POST("/sync")
-        suspend fun post(
+        suspend fun ensureSchema(
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -31,7 +31,7 @@ class DotmimServiceImpl : DotmimService {
                 step: Int,
 
                 @Body
-                args: Any
+                args: HttpMessageEnsureScopesRequest
         ): HttpMessageEnsureSchemaResponse
     }
 
@@ -39,7 +39,7 @@ class DotmimServiceImpl : DotmimService {
 
     override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse {
         args.syncContext.syncStage = SyncStage.ScopeLoading
-        return service.post(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+        return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
     }
 
     init {

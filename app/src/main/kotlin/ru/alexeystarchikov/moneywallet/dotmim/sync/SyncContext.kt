@@ -15,7 +15,7 @@ class SyncContext(
         var scopeName: String,
 
         @SerializedName("csid")
-        var clientScopeId: UUID? = null,
+        var clientScopeId: UUID,
 
         @SerializedName("typ")
         var syncType: SyncType = SyncType.Normal,
