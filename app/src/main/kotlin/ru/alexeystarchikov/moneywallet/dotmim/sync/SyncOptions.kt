@@ -7,13 +7,13 @@ data class SyncOptions(
          * Gets or Sets the directory used for batch mode.
          * Default value is [User Temp Path]/[DotmimSync]
          */
-        var batchDirectory: String,
+        var batchDirectory: String =  "DotmimSync",
 
         /**
          * Gets or Sets the directory where snapshots are stored.
          * This value could be overwritten by server is used in an http mode
          */
-        var snapshotsDirectory: String,
+        var snapshotsDirectory: String = "",
 
         /**
          * Gets or Sets the size used (approximatively in kb, depending on the serializer) for each batch file, in batch mode.
@@ -45,7 +45,7 @@ data class SyncOptions(
         /**
          * Gets or Sets if we should disable constraints before making apply changes
          * Default value is false
-         * @see trying false by default : https://github.com/Mimetis/Dotmim.Sync/discussions/453#discussioncomment-380530
+         * trying false by default : https://github.com/Mimetis/Dotmim.Sync/discussions/453#discussioncomment-380530
          */
         var disableConstraintsOnApplyChanges: Boolean = false,
 
@@ -53,12 +53,12 @@ data class SyncOptions(
          * Gets or Sets the scope_info table name. Default is scope_info
          * On the server side, server scope table is prefixed with _server and history table with _history
          */
-        var scopeInfoTableName: String,
+        var scopeInfoTableName: String = DefaultScopeInfoTableName,
 
         /**
          * Gets or Sets the default conflict resolution policy. This value could potentially be ovewritten and replaced by the server
          */
-        var conflictResolutionPolicy: ConflictResolutionPolicy
+        var conflictResolutionPolicy: ConflictResolutionPolicy = ConflictResolutionPolicy.ServerWins
 ) {
     companion object {
         /**

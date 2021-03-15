@@ -7,53 +7,53 @@ data class SyncSetup(
          * Gets or Sets the tables involved in the sync
          */
         @SerializedName("tbls")
-        var tables: SetupTables,
+        var tables: SetupTables = SetupTables(),
 
         /**
          * Gets or Sets the filters involved in the sync
          */
         @SerializedName("fils")
-        var filters: SetupFilters,
+        var filters: SetupFilters = SetupFilters(),
 
         /**
          * Specify a prefix for naming stored procedure. Default is empty string
          */
         @SerializedName("spp")
-        var storedProceduresPrefix: String,
+        var storedProceduresPrefix: String = "",
 
         /**
          * Specify a suffix for naming stored procedures. Default is empty string
          */
         @SerializedName("sps")
-        var storedProceduresSuffix: String,
+        var storedProceduresSuffix: String = "",
 
         /**
          *  Specify a prefix for naming stored procedure. Default is empty string
          */
         @SerializedName("tf")
-        var triggersPrefix: String,
+        var triggersPrefix: String = "",
 
         /**
          * Specify a suffix for naming stored procedures. Default is empty string
          */
         @SerializedName("ts")
-        var triggersSuffix: String,
+        var triggersSuffix: String = "",
 
         /**
          * Specify a prefix for naming tracking tables. Default is empty string
          */
         @SerializedName("ttp")
-        var trackingTablesPrefix: String,
+        var trackingTablesPrefix: String = "",
 
         /**
          * Specify a suffix for naming tracking tables.
          */
         @SerializedName("tts")
-        var trackingTablesSuffix: String,
+        var trackingTablesSuffix: String = "",
 
         /**
          * Gets or Sets the current Setup version.
          */
         @SerializedName("v")
-        var version: String
+        var version: String = "0.6.2"
 )
