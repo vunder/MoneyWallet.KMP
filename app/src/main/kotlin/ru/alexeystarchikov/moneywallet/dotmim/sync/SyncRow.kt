@@ -1,0 +1,38 @@
+package ru.alexeystarchikov.moneywallet.dotmim.sync
+
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
+
+class SyncRow(length: Int) {
+    private var buffer: Array<Any?> = Array(length) {}
+
+    lateinit var table: SyncTable
+    lateinit var rowState: DataRowState
+    val length: Int
+        get() = buffer.size
+
+    constructor(table: SyncTable, row: Array<Any?>, state: DataRowState = DataRowState.Unchanged) : this(0) {
+        buffer = row
+        this.table = table
+        this.rowState = state
+    }
+
+    operator fun get(columnName: String): Any? {
+        val column = table.columns[columnName]
+        val index = table.columns.indexOf(column)
+        return this[index]
+    }
+
+    operator fun set(columnName: String, value: Any?) {
+        val column = table.columns[columnName]
+        val index = table.columns.indexOf(column)
+        this[index] = value
+    }
+
+    operator fun get(index: Int): Any? {
+        return buffer[index]
+    }
+
+    operator fun set(index: Int, value: Any?) {
+        buffer[index] = value
+    }
+}
