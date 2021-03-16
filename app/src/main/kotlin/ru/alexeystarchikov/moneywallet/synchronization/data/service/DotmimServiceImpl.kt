@@ -15,6 +15,7 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
+import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import ru.alexeystarchikov.moneywallet.synchronization.data.ExcludeStrategy
@@ -34,7 +35,10 @@ class DotmimServiceImpl : DotmimService {
                 step: Int,
 
                 @Body
-                args: HttpMessageEnsureScopesRequest
+                args: HttpMessageEnsureScopesRequest,
+
+                @Header("dotmim-sync-converter")
+                converterKey: String? = null
         ): HttpMessageEnsureSchemaResponse
 
         @POST("/sync")
@@ -49,7 +53,10 @@ class DotmimServiceImpl : DotmimService {
                 step: Int,
 
                 @Body
-                args: HttpMessageEnsureScopesRequest
+                args: HttpMessageEnsureScopesRequest,
+
+                @Header("dotmim-sync-converter")
+                converterKey: String? = null
         ): HttpMessageEnsureScopesResponse
 
         /**
@@ -71,7 +78,10 @@ class DotmimServiceImpl : DotmimService {
                 step: Int,
 
                 @Body
-                args: HttpMessageSendChangesRequest
+                args: HttpMessageSendChangesRequest,
+
+                @Header("dotmim-sync-converter")
+                converterKey: String? = null
         ): HttpMessageSendChangesResponse
 
         @POST("/sync")
@@ -86,15 +96,18 @@ class DotmimServiceImpl : DotmimService {
                 step: Int,
 
                 @Body
-                args: HttpMessageGetMoreChangesRequest
+                args: HttpMessageGetMoreChangesRequest,
+
+                @Header("dotmim-sync-converter")
+                converterKey: String? = null
         ): HttpMessageSendChangesResponse
     }
 
     private var service: DotmimServiceInternal
 
-    override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest): HttpMessageEnsureSchemaResponse {
+    override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse {
         args.syncContext.syncStage = SyncStage.ScopeLoading
-        return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args)
+        return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
     }
 
     init {
