@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.util.Log
+import com.google.gson.ExclusionStrategy
+import com.google.gson.FieldAttributes
 import com.google.gson.GsonBuilder
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -14,6 +16,7 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
+import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 
 class DotmimServiceImpl : DotmimService {
@@ -94,7 +97,15 @@ class DotmimServiceImpl : DotmimService {
     }
 
     init {
-        val gson = GsonBuilder().create()
+        val gson = GsonBuilder()
+                .setExclusionStrategies(object : ExclusionStrategy{
+                    override fun shouldSkipField(f: FieldAttributes?): Boolean =
+                            f?.getAnnotation(Exclude::class.java) != null
+
+                    override fun shouldSkipClass(clazz: Class<*>?): Boolean =
+                            false
+                })
+                .create()
         val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
                     val buffer = Buffer()
