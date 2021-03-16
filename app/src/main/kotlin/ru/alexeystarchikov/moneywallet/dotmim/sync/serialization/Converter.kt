@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.serialization
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncRow
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 
 interface Converter {
     /**

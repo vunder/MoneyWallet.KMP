@@ -49,6 +49,7 @@ class LocalOrchestrator(
         scopes.forEach { scope ->
             scope.isNewScope = scope.lastSync == null
         }
+        localScope.schema?.ensureSchema()
 
         return localScope
     }

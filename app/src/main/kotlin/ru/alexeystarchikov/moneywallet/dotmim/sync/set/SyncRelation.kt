@@ -20,4 +20,16 @@ data class SyncRelation(
          */
         @SerializedName("cks")
         var keys: List<SyncColumnIdentifier> = ArrayList()
-)
+) {
+    /**
+     * Gets the ShemaFilter's SyncSchema
+     */
+    var schema: SyncSet? = null
+
+    /**
+     * Ensure this relation has correct Schema reference
+     */
+    fun ensureRelation(schema: SyncSet) {
+        this.schema = schema
+    }
+}

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
 /**
  * Design a filter clause on Dmtable
@@ -34,5 +35,23 @@ data class SyncFilter(
          * Gets or Sets customs where
          */
         @SerializedName("cw")
-        var customWheres: List<String> = ArrayList()
-)
+        var customWheres: List<String> = ArrayList(),
+
+        /**
+         * Gets the ShemaFilter's SyncSchema
+         */
+        @Exclude
+        var schema: SyncSet? = null
+) {
+
+    /**
+     * Ensure filter has the correct schema (since the property is not serialized
+     */
+    fun ensureFilter(schema: SyncSet) {
+        this.schema = schema
+
+        this.parameters.ensureFilters(schema);
+        this.wheres.ensureFilters(schema);
+        this.joins.ensureFilters(schema);
+    }
+}

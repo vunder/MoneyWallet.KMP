@@ -20,5 +20,19 @@ data class SyncSet(
          */
         @SerializedName("f")
         var filters: SyncFilters
-)
+) {
+    val hasTables: Boolean
+        get() = tables.isNotEmpty()
 
+    val hasColumns: Boolean
+        get() = tables.flatMap { it.columns }.isNotEmpty()
+
+    /**
+     * Ensure all tables, filters and relations has the correct reference to this schema
+     */
+    fun ensureSchema() {
+        this.tables.ensureTables(this)
+        this.relations.ensureRelations(this)
+        this.filters.ensureFilters(this)
+    }
+}

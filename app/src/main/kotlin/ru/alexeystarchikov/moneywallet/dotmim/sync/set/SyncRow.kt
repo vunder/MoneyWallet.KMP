@@ -1,6 +1,6 @@
-package ru.alexeystarchikov.moneywallet.dotmim.sync
+package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
+import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 
 class SyncRow(length: Int) {
     private var buffer: Array<Any?> = Array(length) {}

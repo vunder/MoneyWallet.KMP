@@ -63,7 +63,7 @@ data class ScopeInfo(
          * Setup. stored locally on the client
          */
         @Exclude
-        val setup: SyncSetup? = null,
+        var setup: SyncSetup? = null,
 
         /**
          * Gets or Sets the last duration a sync has occured.

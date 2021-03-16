@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
 data class SyncFilterWhereSideItem(
         @SerializedName("c")
@@ -14,4 +15,17 @@ data class SyncFilterWhereSideItem(
 
         @SerializedName("p")
         var parameterName: String
-)
+) {
+    /**
+     * Gets the ShemaTable's SyncSchema
+     */
+    @Exclude
+    var schema: SyncSet? = null
+
+    /**
+     * Ensure filter parameter as the correct schema (since the property is not serialized)
+     */
+    fun ensureFilterWhereSideItem(schema: SyncSet) {
+        this.schema = schema
+    }
+}
