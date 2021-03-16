@@ -15,7 +15,7 @@ class SyncContext(
         var scopeName: String,
 
         @SerializedName("csid")
-        var clientScopeId: UUID,
+        var clientScopeId: UUID? = null,
 
         @SerializedName("typ")
         var syncType: SyncType = SyncType.Normal,
@@ -27,7 +27,7 @@ class SyncContext(
         var syncStage: SyncStage = SyncStage.None,
 
         @SerializedName("ps")
-        var parameters: SyncParameters,
+        var parameters: SyncParameters? = null,
 
         @SerializedName("ap")
         var additionalProperties: Map<String, String>? = null,

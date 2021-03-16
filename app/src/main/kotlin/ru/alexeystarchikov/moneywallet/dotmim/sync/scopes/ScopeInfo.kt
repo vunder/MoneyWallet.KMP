@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.scopes
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.util.*
 
 /**
@@ -36,11 +39,35 @@ data class ScopeInfo(
          * Gets or Sets the last timestamp a sync has occured. This timestamp is set just 'before' sync start.
          */
         @SerializedName("lst")
-        var lastCleanupTimestamp: Long?,
+        var lastSyncTimestamp: Long?,
 
         /**
          * Gets or Sets the last server timestamp a sync has occured for this scope client.
          */
         @SerializedName("lsst")
-        var lastServerSyncTimestamp: Long?
+        var lastServerSyncTimestamp: Long?,
+
+        /**
+         * Gets or Sets the last datetime when a sync has successfully ended.
+         */
+        @Exclude
+        val lastSync: Long? = null,
+
+        /**
+         * Scope schema. stored locally on the client
+         */
+        @Exclude
+        var schema: SyncSet? = null,
+
+        /**
+         * Setup. stored locally on the client
+         */
+        @Exclude
+        val setup: SyncSetup? = null,
+
+        /**
+         * Gets or Sets the last duration a sync has occured.
+         */
+        @Exclude
+        val lastSyncDuration: Long = 0
 )

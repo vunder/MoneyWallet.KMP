@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion
 
 data class SyncSetup(
         /**
@@ -55,5 +56,5 @@ data class SyncSetup(
          * Gets or Sets the current Setup version.
          */
         @SerializedName("v")
-        var version: String = "0.6.2"
+        var version: String = SyncVersion.current
 )
