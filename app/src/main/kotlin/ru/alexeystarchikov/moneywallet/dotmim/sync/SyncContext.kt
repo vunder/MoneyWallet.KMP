@@ -34,4 +34,22 @@ class SyncContext(
 
         @SerializedName("pp")
         var progressPercentage: Double = 0.0
-)
+) {
+
+    fun copyTo(otherSyncContext: SyncContext) {
+        otherSyncContext.parameters = this.parameters;
+        otherSyncContext.scopeName = this.scopeName;
+        otherSyncContext.sessionId = this.sessionId;
+        otherSyncContext.syncStage = this.syncStage;
+        otherSyncContext.syncType = this.syncType;
+        otherSyncContext.syncWay = this.syncWay;
+        otherSyncContext.progressPercentage = this.progressPercentage;
+
+        if (this.additionalProperties != null)
+        {
+            otherSyncContext.additionalProperties = hashMapOf<String, String>().apply {
+                this@SyncContext.additionalProperties!!.forEach { put(it.key, it.value) }
+            }
+        }
+    }
+}

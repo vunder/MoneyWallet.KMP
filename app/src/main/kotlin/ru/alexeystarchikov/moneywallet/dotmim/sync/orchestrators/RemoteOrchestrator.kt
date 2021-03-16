@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 
 abstract class RemoteOrchestrator(
@@ -10,4 +11,5 @@ abstract class RemoteOrchestrator(
         setup: SyncSetup,
         scopeName: String = SyncOptions.DefaultScopeName
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
+    abstract suspend fun ensureSchema(): ServerScopeInfo
 }
