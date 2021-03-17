@@ -24,7 +24,7 @@ data class SyncTable(
          * Gets or Sets the original provider (SqlServer, MySql, Sqlite, Oracle, PostgreSQL)
          */
         @SerializedName("op")
-        var originalProvider: String,
+        var originalProvider: String? = null,
 
         /**
          * Gets or Sets the Sync direction (may be Bidirectional, DownloadOnly, UploadOnly)
@@ -37,7 +37,7 @@ data class SyncTable(
          * Gets or Sets the table columns
          */
         @SerializedName("c")
-        var columns: SyncColumns,
+        var columns: SyncColumns? = null,
 
         /**
          * Gets or Sets the table primary keys
@@ -62,7 +62,7 @@ data class SyncTable(
      */
     fun ensureTable(schema: SyncSet) {
         this.schema = schema
-        this.columns.ensureColumns(this)
+        this.columns?.ensureColumns(this)
         this.rows.ensureRows(this)
     }
 }

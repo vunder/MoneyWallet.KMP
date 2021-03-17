@@ -7,6 +7,9 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 
 class SqliteSyncProvider(context: Context, databaseName: String, version: Int) : CoreProvider() {
@@ -23,6 +26,27 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
 
     override fun getDatabaseBuilder(): DbBuilder =
             SqliteBuilder()
+
+    override fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup): DbTableBuilder {
+        val pair = getParsers(tableDescription, setup)
+        val tableBuilder = SqliteTableBuilder(tableDescription, pair.first, pair.second, setup)
+        return tableBuilder
+    }
+
+    private fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
+        val tableAndPrefixName = tableDescription.tableName
+        val originalTableName = ParserName.parse(tableDescription)
+
+        val pref = if (setup.trackingTablesPrefix.isNotBlank()) setup.trackingTablesPrefix else ""
+        var suf = if (setup.trackingTablesSuffix.isNotBlank()) setup.trackingTablesSuffix else ""
+
+        if (pref.isBlank() && suf.isBlank())
+            suf = "_tracking"
+
+        val trackingTableName = ParserName.parse("$pref$tableAndPrefixName$suf")
+
+        return Pair(originalTableName, trackingTableName)
+    }
 
     internal class DbHelper(context: Context?, name: String?, factory: SQLiteDatabase.CursorFactory?, version: Int) : SQLiteOpenHelper(context, name, factory, version) {
         override fun onCreate(db: SQLiteDatabase) {}

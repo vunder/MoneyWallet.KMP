@@ -6,10 +6,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncFilters
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRelations
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTables
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
 
@@ -32,21 +30,24 @@ abstract class BaseOrchestrator(
     fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder =
             this.provider.getScopeBuilder(scopeInfoTableName)
 
-    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet =
-            InternalProvision(getContext(), schema, provision, overwrite)
+    fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup) =
+            this.provider.getTableBuilder(tableDescription, setup)
 
-    fun InternalProvision(ctx: SyncContext, schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet {
+    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet =
+            internalProvision(getContext(), schema, provision, overwrite)
+
+    fun internalProvision(ctx: SyncContext, schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet {
         val builder = this.provider.getDatabaseBuilder()
 
         builder.ensureDatabase()
 
-        var schema = schema
-        if (schema.hasTables && !schema.hasColumns)
-            schema = internalGetSchema(ctx)
+        var localSchema = schema
+        if (localSchema.hasTables && !localSchema.hasColumns)
+            localSchema = internalGetSchema(ctx)
 
         val scopeBuilder = getScopeBuilder(options.scopeInfoTableName)
 
-        return schema
+        return localSchema
     }
 
     private fun internalGetSchema(context: SyncContext): SyncSet {
@@ -57,8 +58,16 @@ abstract class BaseOrchestrator(
         }
         this.setup.filters.forEach { schema.filters.add(it) }
         val relations = ArrayList<DbRelationDefinition>(20)
-        this.setup.tables.forEach { setupTable-> }
+        this.setup.tables.forEach { setupTable->
+            internalGetTableSchema(context, setupTable)
+        }
 
         return schema
+    }
+
+    private fun internalGetTableSchema(context: SyncContext, setupTable: SetupTable) {
+        val syncTable = this.provider.getDatabaseBuilder().ensureTable(setupTable.tableName, setupTable.schemaName)
+
+        val tableBuilder = getTableBuilder(syncTable, this.setup)
     }
 }
