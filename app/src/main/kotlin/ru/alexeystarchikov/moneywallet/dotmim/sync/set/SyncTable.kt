@@ -1,7 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
+import android.database.Cursor
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDataType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDbType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
 /**
@@ -64,5 +70,37 @@ data class SyncTable(
         this.schema = schema
         this.columns?.ensureColumns(this)
         this.rows.ensureRows(this)
+    }
+
+    fun load(cursor: Cursor) {
+        val readerFieldCount = cursor.columnCount
+        if (readerFieldCount == 0 || cursor.count == 0)
+            return
+
+        if (this.columns?.isEmpty() == true) {
+            for (i in 0 until readerFieldCount) {
+                val columnName = cursor.getColumnName(i)
+                val columnType = cursor.getType(i).getDataType()
+                val dbColumnType = cursor.getType(i).getDbType()
+                this.columns?.add(SyncColumn(columnName, dataType = columnType, dbType = dbColumnType.value))
+            }
+        }
+
+        while (cursor.moveToNext()) {
+            val row = newRow()
+            for (i in 0 until readerFieldCount) {
+                val columnName = cursor.getColumnName(i)
+                row[columnName] = cursor.getValue(i)
+            }
+            this.rows.add(row)
+        }
+    }
+
+    fun newRow(state: DataRowState = DataRowState.Unchanged): SyncRow {
+        val row = SyncRow(this.columns?.size ?: 0).apply {
+            rowState = state
+            table = this@SyncTable
+        }
+        return row
     }
 }

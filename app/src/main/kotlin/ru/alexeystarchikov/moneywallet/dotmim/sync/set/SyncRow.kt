@@ -17,14 +17,14 @@ class SyncRow(length: Int) {
     }
 
     operator fun get(columnName: String): Any? {
-        val column = table.columns[columnName]
-        val index = table.columns.indexOf(column)
+        val column = table.columns!![columnName]
+        val index = table.columns!!.indexOf(column)
         return this[index]
     }
 
     operator fun set(columnName: String, value: Any?) {
-        val column = table.columns[columnName]
-        val index = table.columns.indexOf(column)
+        val column = table.columns!![columnName]
+        val index = table.columns!!.indexOf(column)
         this[index] = value
     }
 
