@@ -10,4 +10,5 @@ abstract class CoreProvider {
     abstract fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder
     abstract fun getDatabaseBuilder(): DbBuilder
     abstract fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup): DbTableBuilder
+    abstract fun getProviderTypeName(): String
 }

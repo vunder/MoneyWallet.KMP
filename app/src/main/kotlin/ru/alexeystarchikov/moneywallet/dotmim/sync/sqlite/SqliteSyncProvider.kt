@@ -29,9 +29,12 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
 
     override fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup): DbTableBuilder {
         val pair = getParsers(tableDescription, setup)
-        val tableBuilder = SqliteTableBuilder(tableDescription, pair.first, pair.second, setup)
+        val tableBuilder = SqliteTableBuilder(tableDescription, pair.first, pair.second, setup, database)
         return tableBuilder
     }
+
+    override fun getProviderTypeName(): String =
+            "SqliteSyncProvider, Dotmim.Sync.Sqlite.SqliteSyncProvider"
 
     private fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
         val tableAndPrefixName = tableDescription.tableName
