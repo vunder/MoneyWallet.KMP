@@ -4,7 +4,6 @@ import android.database.Cursor
 import com.google.gson.annotations.SerializedName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
-import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDataType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
@@ -49,7 +48,7 @@ data class SyncTable(
          * Gets or Sets the table primary keys
          */
         @SerializedName("pk")
-        var primaryKeys: List<String> = ArrayList()
+        var primaryKeys: ArrayList<String> = ArrayList()
 ) {
     /**
      * Gets the ShemaTable's rows
