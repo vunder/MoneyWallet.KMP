@@ -40,10 +40,13 @@ abstract class BaseOrchestrator(
 
         builder.ensureDatabase()
 
+        var schema = schema
         if (schema.hasTables && !schema.hasColumns)
             schema = internalGetSchema(ctx)
 
         val scopeBuilder = getScopeBuilder(options.scopeInfoTableName)
+
+        return schema
     }
 
     private fun internalGetSchema(context: SyncContext): SyncSet {
@@ -55,5 +58,7 @@ abstract class BaseOrchestrator(
         this.setup.filters.forEach { schema.filters.add(it) }
         val relations = ArrayList<DbRelationDefinition>(20)
         this.setup.tables.forEach { setupTable-> }
+
+        return schema
     }
 }
