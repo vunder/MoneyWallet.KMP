@@ -4,8 +4,10 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import java.util.*
 
 abstract class DbScopeBuilder(
-        protected val scopeInfoTableName: String
+        scopeInfoTableName: String
 ) {
+    val scopeInfoTableName = ParserName.parse(scopeInfoTableName)
+    
     abstract fun existsScopeInfoTable(): Boolean
     abstract fun createScopeInfoTable()
     abstract fun getAllScopes(scopeName: String): MutableList<ScopeInfo>

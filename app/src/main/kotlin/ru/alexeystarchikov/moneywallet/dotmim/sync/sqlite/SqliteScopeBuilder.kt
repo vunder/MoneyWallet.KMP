@@ -23,14 +23,14 @@ class SqliteScopeBuilder(
 
 
     override fun existsScopeInfoTable(): Boolean {
-        database.rawQuery("Select count(sync_scope_id) from $scopeInfoTableName", null).use { cursor ->
+        database.rawQuery("Select count(sync_scope_id) from ${scopeInfoTableName.unquoted()}", null).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
 
     override fun createScopeInfoTable() {
         database.execSQL(
-                "CREATE TABLE `$scopeInfoTableName`(" +
+                "CREATE TABLE `${scopeInfoTableName.unquoted()}`(" +
                         " sync_scope_id blob NOT NULL PRIMARY KEY," +
                         " sync_scope_name text NOT NULL," +
                         " sync_scope_schema text NULL," +
@@ -55,7 +55,7 @@ class SqliteScopeBuilder(
                         ", scope_last_server_sync_timestamp" +
                         ", scope_last_sync_timestamp" +
                         ", scope_last_sync_duration" +
-                        "FROM $scopeInfoTableName" +
+                        "FROM ${scopeInfoTableName.unquoted()}" +
                         "WHERE sync_scope_name = ?",
                 arrayOf(scopeName)
         ).use { cursor ->
@@ -68,14 +68,14 @@ class SqliteScopeBuilder(
     }
 
     override fun existsScopeInfo(scopeId: UUID): Boolean {
-        database.rawQuery("Select count(sync_scope_id) from $scopeInfoTableName where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
+        database.rawQuery("Select count(sync_scope_id) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
             return cursor.moveToNext()
         }
     }
 
     override fun insertScope(scopeInfo: ScopeInfo):ScopeInfo {
         database.execSQL(
-                "Insert into `$scopeInfoTableName` (sync_scope_name, sync_scope_schema, sync_scope_setup, sync_scope_version, scope_last_sync, scope_last_sync_duration, scope_last_server_sync_timestamp, scope_last_sync_timestamp, sync_scope_id) values(?,?,?,?,?,?,?,?,?)",
+                "Insert into ${scopeInfoTableName.unquoted()} (sync_scope_name, sync_scope_schema, sync_scope_setup, sync_scope_version, scope_last_sync, scope_last_sync_duration, scope_last_server_sync_timestamp, scope_last_sync_timestamp, sync_scope_id) values(?,?,?,?,?,?,?,?,?)",
                 arrayOf(
                         scopeInfo.name,
                         if (scopeInfo.schema != null) gson.toJson(scopeInfo.schema) else null,
@@ -93,7 +93,7 @@ class SqliteScopeBuilder(
 
     override fun updateScope(scopeInfo: ScopeInfo): ScopeInfo {
         database.execSQL(
-                "Update `$scopeInfoTableName` set set sync_scope_name=?, sync_scope_schema=?, sync_scope_setup=?, sync_scope_version=?, scope_last_sync=?, scope_last_server_sync_timestamp=?, scope_last_sync_timestamp=?, scope_last_sync_duration=? where sync_scope_id=?",
+                "Update ${scopeInfoTableName.unquoted()} set set sync_scope_name=?, sync_scope_schema=?, sync_scope_setup=?, sync_scope_version=?, scope_last_sync=?, scope_last_server_sync_timestamp=?, scope_last_sync_timestamp=?, scope_last_sync_duration=? where sync_scope_id=?",
                 arrayOf(
                         scopeInfo.name,
                         if (scopeInfo.schema != null) gson.toJson(scopeInfo.schema) else null,
