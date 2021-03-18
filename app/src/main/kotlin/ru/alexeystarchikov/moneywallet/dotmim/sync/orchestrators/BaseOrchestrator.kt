@@ -131,8 +131,7 @@ abstract class BaseOrchestrator(
         }
 
 
-        for (column in lstColumns.sortedBy { c -> c.ordinal})
-        {
+        for (column in lstColumns.sortedBy { c -> c.ordinal }) {
             // First of all validate if the column is currently supported
             if (!this.provider.getMetadata().isValid(column))
                 throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
@@ -180,15 +179,15 @@ abstract class BaseOrchestrator(
             // Validate the precision and scale properties
             if (this.provider.getMetadata().isNumericType(column.originalTypeName)) {
                 if (this.provider.getMetadata().supportScale(column.originalTypeName)) {
-                    var (p, s) = this.provider.getMetadata().validatePrecisionAndScale(column);
-                    column.precision = p;
-                    column.precisionSpecified = true;
-                    column.scale = s;
-                    column.scaleSpecified = true;
+                    val (p, s) = this.provider.getMetadata().validatePrecisionAndScale(column)
+                    column.precision = p
+                    column.precisionSpecified = true
+                    column.scale = s
+                    column.scaleSpecified = true
                 } else {
-                    column.precision = this.provider.getMetadata().validatePrecision(column);
-                    column.precisionSpecified = true;
-                    column.scaleSpecified = false;
+                    column.precision = this.provider.getMetadata().validatePrecision(column)
+                    column.precisionSpecified = true
+                    column.scaleSpecified = false
                 }
 
             }
@@ -196,12 +195,11 @@ abstract class BaseOrchestrator(
             // if setup table has no columns, we add all columns from db
             // otherwise check if columns exist in the data source
             if (setupTable.columns.isEmpty() || setupTable.columns.contains(column.columnName))
-                schemaTable.columns?.add(column);
+                schemaTable.columns?.add(column)
             // If column does not allow null value and is not compute
             // We will not be able to insert a row, so raise an error
             else if (!column.allowDBNull && !column.isCompute && !column.isReadOnly && column.defaultValue.isNullOrBlank())
-                throw Exception("Column ${column.columnName} is not part of your setup. But it seems this columns is mandatory in your data source.");
-
+                throw Exception("Column ${column.columnName} is not part of your setup. But it seems this columns is mandatory in your data source.")
         }
     }
 }

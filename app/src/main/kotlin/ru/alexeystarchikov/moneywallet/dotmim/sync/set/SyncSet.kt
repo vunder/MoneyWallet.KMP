@@ -25,7 +25,7 @@ data class SyncSet(
         get() = tables.isNotEmpty()
 
     val hasColumns: Boolean
-        get() = tables.flatMap { it.columns }.isNotEmpty()
+        get() = tables.flatMap { it.columns ?: emptyList() }.isNotEmpty()
 
     /**
      * Ensure all tables, filters and relations has the correct reference to this schema
