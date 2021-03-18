@@ -29,23 +29,24 @@ class SqliteTableBuilder(
         val columns = ArrayList<SyncColumn>()
         val columnsList = getColumnsForTable(this.tableName.unquoted().toString())
 
+        val sqlDbMetadata = SqliteDbMetadata()
         for (c in columnsList.rows.sortedBy { r -> r["cid"] as Int }) {
             val typeName = c["type"].toString()
             val name = c["name"].toString()
 
             // Gets the datastore owner dbType
             // Gets the datastore owner dbType
-//            val datastoreDbType = sqlDbMetadata.ValidateOwnerDbType(typeName, false, false, 0) as SqliteType
+            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(typeName, false, false, 0) as SqliteType
 
             // once we have the datastore type, we can have the managed type
 
             // once we have the datastore type, we can have the managed type
-//            val columnType = sqlDbMetadata.ValidateType(datastoreDbType)
+            val columnType = sqlDbMetadata.validateType(datastoreDbType) as String
 
             val sColumn = SyncColumn(
                     name,
-                    dataType = typeName,
-                    dbType = typeName.fromDataType().getDbType().ordinal
+                    dataType = columnType,
+                    dbType = columnType.fromDataType().getDbType().ordinal
             )
             sColumn.originalDbType = typeName.fromDataType().toOriginalTypeName()
             sColumn.ordinal = c["cid"] as Int

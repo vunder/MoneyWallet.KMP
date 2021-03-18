@@ -33,4 +33,29 @@ class SqliteDbMetadata : DbMetadata() {
                 Int.MAX_VALUE
             else
                 maxLength.toInt()
+
+    override fun validateOwnerDbType(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Long): Any {
+        var tn = typeName
+        if (tn.contains("("))
+            tn = tn.substring(0, typeName.indexOf("("));
+
+        when (tn.toLowerCase(Locale.getDefault())) {
+            "bit",
+            "integer",
+            "bigint" ->
+                return SqliteType.Integer
+            "numeric",
+            "decimal",
+            "real" ->
+                return SqliteType.Real
+            "blob",
+            "image" ->
+                return SqliteType.Blob
+            "datetime",
+            "text" ->
+                return SqliteType.Text
+
+        }
+        throw Exception("this type name $tn is not supported")
+    }
 }
