@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
-import ru.alexeystarchikov.moneywallet.dotmim.sync.MissingTableException
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
@@ -103,7 +100,7 @@ abstract class BaseOrchestrator(
         var ordinal = 0
 
         // Eventually, do not raise exception here, just we don't have any columns
-        if (columns == null || columns.Any() == false)
+        if (columns.isEmpty())
             return
 
         // Delete all existing columns
@@ -114,37 +111,33 @@ abstract class BaseOrchestrator(
             schemaTable.columns!!.clear()
 
 
-        IEnumerable<SyncColumn> lstColumns
+        val lstColumns: List<SyncColumn>
 
         // Validate columns list from setup table if any
-        if (setupTable.columns != null && setupTable.columns.Count > 1)
-        {
-            lstColumns = new List<SyncColumn>();
+        if (setupTable.columns.isNotEmpty()) {
+            lstColumns = ArrayList<SyncColumn>()
 
-            foreach (var setupColumn in setupTable.Columns)
-            {
+            for (setupColumn in setupTable.columns) {
                 // Check if the columns list contains the column name we specified in the setup
-                var column = columns.firstOrNull(c => c.ColumnName.Equals(setupColumn, SyncGlobalization.DataSourceStringComparison));
+                val column = columns.firstOrNull { c -> c.columnName.equals(setupColumn, true) }
 
                 if (column == null)
-                    throw MissingColumnException(setupColumn, schemaTable.TableName);
+                    throw MissingColumnException(setupColumn, schemaTable.tableName)
                 else
-                ((List<SyncColumn>)lstColumns).Add(column);
+                    lstColumns.add(column)
             }
-        }
-        else
-        {
+        } else {
             lstColumns = columns
         }
 
 
-        foreach (var column in lstColumns.OrderBy(c => c.Ordinal))
+        for (column in lstColumns.sortedBy { c -> c.ordinal})
         {
             // First of all validate if the column is currently supported
-            if (!this.provider.GetMetadata().IsValid(column))
-                throw UnsupportedColumnTypeException(column.ColumnName, column.OriginalTypeName, this.Provider.GetProviderTypeName());
+            if (!this.provider.getMetadata().isValid(column))
+                throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
 
-            var columnNameLower = column.columnName.ToLowerInvariant();
+            val columnNameLower = column.columnName.toLowerCase(Locale.getDefault())
             if (columnNameLower == "sync_scope_name"
                     || columnNameLower == "scope_timestamp"
                     || columnNameLower == "scope_is_local"
@@ -159,59 +152,55 @@ abstract class BaseOrchestrator(
                     || columnNameLower == "sync_scope_name"
                     || columnNameLower == "sync_scope_name"
             )
-                throw new UnsupportedColumnTypeException(column.ColumnName, column.OriginalTypeName, this.Provider.GetProviderTypeName());
+                throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
 
             // Validate max length
-            column.maxLength = this.provider.GetMetadata().ValidateMaxLength(column.OriginalTypeName, column.IsUnsigned, column.IsUnicode, column.MaxLength);
+            column.maxLength = this.provider.getMetadata().ValidateMaxLength(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
 
             // Gets the datastore owner dbType (could be SqlDbtype, MySqlDbType, SqliteDbType, NpgsqlDbType & so on ...)
-            var datastoreDbType = this.provider.GetMetadata().ValidateOwnerDbType(column.OriginalTypeName, column.IsUnsigned, column.IsUnicode, column.MaxLength);
+            val datastoreDbType = this.provider.getMetadata().ValidateOwnerDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
 
             // once we have the datastore type, we can have the managed type
-            var columnType = this.provider.GetMetadata().ValidateType(datastoreDbType);
+            var columnType = this.provider.getMetadata().ValidateType(datastoreDbType)
 
             // and the DbType
-            column.DbType = (int)this.provider.GetMetadata().ValidateDbType(column.OriginalTypeName, column.IsUnsigned, column.IsUnicode, column.MaxLength);
+            column.dbType = (int)this.provider.getMetadata().ValidateDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
 
             // Gets the owner dbtype (SqlDbType, OracleDbType, MySqlDbType, NpsqlDbType & so on ...)
             // Sqlite does not have it's own type, so it's DbType too
-            column.OriginalDbType = datastoreDbType.ToString();
+            column.originalDbType = datastoreDbType.ToString()
 
             // Validate if column should be readonly
-            column.IsReadOnly = this.provider.GetMetadata().ValidateIsReadonly(column);
+            column.isReadOnly = this.provider.getMetadata().ValidateIsReadonly(column)
 
             // set position ordinal
-            column.Ordinal = ordinal;
-            ordinal++;
+            column.ordinal = ordinal
+            ordinal++
 
             // Validate the precision and scale properties
-            if (this.provider.GetMetadata().IsNumericType(column.OriginalTypeName))
-            {
-                if (this.provider.GetMetadata().SupportScale(column.OriginalTypeName))
-                {
-                    var (p, s) = this.Provider.GetMetadata().ValidatePrecisionAndScale(column);
-                    column.Precision = p;
-                    column.PrecisionSpecified = true;
-                    column.Scale = s;
-                    column.ScaleSpecified = true;
-                }
-                else
-                {
-                    column.Precision = this.Provider.GetMetadata().ValidatePrecision(column);
-                    column.PrecisionSpecified = true;
-                    column.ScaleSpecified = false;
+            if (this.provider.getMetadata().IsNumericType(column.originalTypeName)) {
+                if (this.provider.getMetadata().SupportScale(column.originalTypeName)) {
+                    var (p, s) = this.provider.getMetadata().ValidatePrecisionAndScale(column);
+                    column.precision = p;
+                    column.precisionSpecified = true;
+                    column.scale = s;
+                    column.scaleSpecified = true;
+                } else {
+                    column.precision = this.provider.getMetadata().ValidatePrecision(column);
+                    column.precisionSpecified = true;
+                    column.scaleSpecified = false;
                 }
 
             }
 
             // if setup table has no columns, we add all columns from db
             // otherwise check if columns exist in the data source
-            if (setupTable.columns == null || setupTable.columns.isEmpty() || setupTable.columns.contains(column.columnName))
-                schemaTable.columns.Add(column);
+            if (setupTable.columns.isEmpty() || setupTable.columns.contains(column.columnName))
+                schemaTable.columns?.add(column);
             // If column does not allow null value and is not compute
             // We will not be able to insert a row, so raise an error
-            else if (!column.allowDBNull && !column.isCompute && !column.isReadOnly && string.IsNullOrEmpty(column.defaultValue))
-                throw Exception("Column ${column.ColumnName} is not part of your setup. But it seems this columns is mandatory in your data source.");
+            else if (!column.allowDBNull && !column.isCompute && !column.isReadOnly && column.defaultValue.isNullOrBlank())
+                throw Exception("Column ${column.columnName} is not part of your setup. But it seems this columns is mandatory in your data source.");
 
         }
     }

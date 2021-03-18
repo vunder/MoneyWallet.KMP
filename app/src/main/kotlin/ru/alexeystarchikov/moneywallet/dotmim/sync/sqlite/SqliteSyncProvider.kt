@@ -4,17 +4,15 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 
 class SqliteSyncProvider(context: Context, databaseName: String, version: Int) : CoreProvider() {
-    private val helper = DatabaseHelper.DbHelper(context, databaseName, null, version)
+    private val helper = DbHelper(context, databaseName, null, version)
     private val database = helper.writableDatabase
+    private lateinit var metadata: DbMetadata
 
     fun done() {
         database.close()
@@ -35,6 +33,12 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
 
     override fun getProviderTypeName(): String =
             "SqliteSyncProvider, Dotmim.Sync.Sqlite.SqliteSyncProvider"
+
+    override fun getMetadata(): DbMetadata {
+        if (!::metadata.isInitialized)
+            metadata = SqliteDbMetadata()
+        return metadata
+    }
 
     private fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
         val tableAndPrefixName = tableDescription.tableName

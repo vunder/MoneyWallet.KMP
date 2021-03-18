@@ -64,5 +64,5 @@ data class SyncColumn(
         var dbType: Int,
 
         @SerializedName("dv")
-        var defaultValue: String = ""
+        var defaultValue: String? = null
 )
