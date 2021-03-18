@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbMetadata
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import java.util.*
 
 class SqliteDbMetadata : DbMetadata() {
@@ -28,16 +29,16 @@ class SqliteDbMetadata : DbMetadata() {
         }
     }
 
-    override fun validateMaxLength(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Long): Int =
+    override fun validateMaxLength(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Int): Int =
             if (maxLength > Int.MAX_VALUE)
                 Int.MAX_VALUE
             else
-                maxLength.toInt()
+                maxLength
 
-    override fun validateOwnerDbType(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Long): Any {
+    override fun validateOwnerDbType(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Int): Any {
         var tn = typeName
         if (tn.contains("("))
-            tn = tn.substring(0, typeName.indexOf("("));
+            tn = tn.substring(0, typeName.indexOf("("))
 
         when (tn.toLowerCase(Locale.getDefault())) {
             "bit",
@@ -58,4 +59,69 @@ class SqliteDbMetadata : DbMetadata() {
         }
         throw Exception("this type name $tn is not supported")
     }
+
+    override fun validateType(ownerType: Any): Any {
+        return when (ownerType as SqliteType) {
+            SqliteType.Integer ->
+                "7"
+            SqliteType.Real ->
+                "4"
+            SqliteType.Text ->
+                "17"
+            SqliteType.Blob ->
+                "12"
+            else ->
+                throw Exception("this DbType $ownerType is not supported")
+        }
+    }
+
+    override fun validateDbType(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Int): DbType {
+        var tn = typeName
+        if (tn.contains("("))
+            tn = tn.substring(0, typeName.indexOf("("))
+
+        when (tn.toLowerCase(Locale.getDefault())) {
+            "bit" ->
+                return DbType.Boolean
+            "integer",
+            "bigint" ->
+                return DbType.Int64
+            "numeric",
+            "real" ->
+                return DbType.Double
+            "decimal" ->
+                return DbType.Decimal
+            "blob",
+            "image" ->
+                return DbType.Binary
+            "datetime" ->
+                return DbType.DateTime
+            "text" ->
+                return DbType.String
+        }
+        throw Exception("this type name $tn is not supported")
+    }
+
+    override fun validateIsReadonly(columnDefinition: SyncColumn): Boolean =
+            false
+
+    override fun isNumericType(typeName: String): Boolean {
+        var tn = typeName.toLowerCase(Locale.getDefault())
+
+        if (tn.contains("("))
+            tn = typeName.substring(0, tn.indexOf("("))
+
+        return tn == "numeric" || tn == "decimal" || tn == "real"
+    }
+
+    override fun supportScale(typeName: String): Boolean {
+        val tn = typeName.toLowerCase(Locale.getDefault())
+        return tn == "numeric" || tn == "decimal" || tn == "real"
+    }
+
+    override fun validatePrecisionAndScale(columnDefinition: SyncColumn): Pair<Byte, Byte> =
+            Pair(columnDefinition.precision, columnDefinition.scale)
+
+    override fun validatePrecision(columnDefinition: SyncColumn): Byte =
+            columnDefinition.precision
 }

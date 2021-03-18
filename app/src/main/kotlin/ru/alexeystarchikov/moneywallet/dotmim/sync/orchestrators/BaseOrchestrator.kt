@@ -155,38 +155,38 @@ abstract class BaseOrchestrator(
                 throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
 
             // Validate max length
-            column.maxLength = this.provider.getMetadata().ValidateMaxLength(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
+            column.maxLength = this.provider.getMetadata().validateMaxLength(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
 
             // Gets the datastore owner dbType (could be SqlDbtype, MySqlDbType, SqliteDbType, NpgsqlDbType & so on ...)
-            val datastoreDbType = this.provider.getMetadata().ValidateOwnerDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
+            val datastoreDbType = this.provider.getMetadata().validateOwnerDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
 
             // once we have the datastore type, we can have the managed type
-            var columnType = this.provider.getMetadata().ValidateType(datastoreDbType)
+            var columnType = this.provider.getMetadata().validateType(datastoreDbType)
 
             // and the DbType
-            column.dbType = (int)this.provider.getMetadata().ValidateDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
+            column.dbType = this.provider.getMetadata().validateDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength).ordinal
 
             // Gets the owner dbtype (SqlDbType, OracleDbType, MySqlDbType, NpsqlDbType & so on ...)
             // Sqlite does not have it's own type, so it's DbType too
-            column.originalDbType = datastoreDbType.ToString()
+            column.originalDbType = datastoreDbType.toString()
 
             // Validate if column should be readonly
-            column.isReadOnly = this.provider.getMetadata().ValidateIsReadonly(column)
+            column.isReadOnly = this.provider.getMetadata().validateIsReadonly(column)
 
             // set position ordinal
             column.ordinal = ordinal
             ordinal++
 
             // Validate the precision and scale properties
-            if (this.provider.getMetadata().IsNumericType(column.originalTypeName)) {
-                if (this.provider.getMetadata().SupportScale(column.originalTypeName)) {
-                    var (p, s) = this.provider.getMetadata().ValidatePrecisionAndScale(column);
+            if (this.provider.getMetadata().isNumericType(column.originalTypeName)) {
+                if (this.provider.getMetadata().supportScale(column.originalTypeName)) {
+                    var (p, s) = this.provider.getMetadata().validatePrecisionAndScale(column);
                     column.precision = p;
                     column.precisionSpecified = true;
                     column.scale = s;
                     column.scaleSpecified = true;
                 } else {
-                    column.precision = this.provider.getMetadata().ValidatePrecision(column);
+                    column.precision = this.provider.getMetadata().validatePrecision(column);
                     column.precisionSpecified = true;
                     column.scaleSpecified = false;
                 }
