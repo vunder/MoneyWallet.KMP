@@ -13,11 +13,13 @@ class SyncColumns() : ArrayList<SyncColumn>() {
         this.table = table
     }
 
-    operator fun get(columnName: String): SyncColumn {
-        return this.first { it.columnName == columnName }
-    }
-
     fun ensureColumns(table: SyncTable) {
         this.table = table
     }
+
+    /**
+     * Get a Column by its name
+     */
+    operator fun get(columnName: String): SyncColumn? =
+            this.firstOrNull { c -> c.columnName.equals(columnName, true) }
 }

@@ -5,7 +5,6 @@ import com.google.gson.annotations.SerializedName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDataType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
@@ -61,6 +60,8 @@ data class SyncTable(
      */
     @Exclude
     var schema: SyncSet? = null
+
+    constructor(tableName: String) : this(tableName, "")
 
     /**
      * Since we don't serializer the reference to the schema, this method will reaffect the correct schema

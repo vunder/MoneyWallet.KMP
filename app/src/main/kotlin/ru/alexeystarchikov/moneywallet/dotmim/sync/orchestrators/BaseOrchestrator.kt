@@ -58,9 +58,19 @@ abstract class BaseOrchestrator(
         this.setup.filters.forEach { schema.filters.add(it) }
         val relations = ArrayList<DbRelationDefinition>(20)
         this.setup.tables.forEach { setupTable ->
-            internalGetTableSchema(context, setupTable)
-            schema.tables.add()
+            val (syncTable, tableRelations) = internalGetTableSchema(context, setupTable)
+            // Add this table to schema
+            schema.tables.add(syncTable)
+            // Since we are not sure of the order of reading tables
+            // create a tmp relations list
+            relations.addAll(tableRelations)
         }
+
+        // Parse and affect relations to schema
+        setRelations(relations, schema)
+
+        // Ensure all objects have correct relations to schema
+        schema.ensureSchema()
 
         return schema
     }
@@ -200,6 +210,80 @@ abstract class BaseOrchestrator(
             // We will not be able to insert a row, so raise an error
             else if (!column.allowDBNull && !column.isCompute && !column.isReadOnly && column.defaultValue.isNullOrBlank())
                 throw Exception("Column ${column.columnName} is not part of your setup. But it seems this columns is mandatory in your data source.")
+        }
+    }
+
+    private fun setPrimaryKeys(schemaTable: SyncTable, tableBuilder: DbTableBuilder) {
+        val schemaPrimaryKeys = tableBuilder.getPrimaryKeys()
+        if (schemaPrimaryKeys.isEmpty())
+            throw MissingPrimaryKeyException(schemaTable.tableName)
+
+        // Set the primary Key
+        for (rowColumn in schemaPrimaryKeys.sortedBy { r -> r.ordinal }) {
+            // Find the column in the schema columns
+            val columnKey = schemaTable.columns!!.firstOrNull { sc -> sc.columnName.equals(rowColumn.columnName, true) }
+
+            if (columnKey == null)
+                throw MissingPrimaryKeyColumnException(rowColumn.columnName, schemaTable.tableName)
+
+            schemaTable.primaryKeys.add(columnKey.columnName);
+        }
+    }
+
+    /**
+     * For all relations founded, create the SyncRelation and add it to schema
+     */
+    private fun setRelations(relations: List<DbRelationDefinition>, schema: SyncSet) {
+        if (relations.isEmpty())
+            return
+
+        for (r in relations) {
+            // Get table from the relation where we need to work on
+            val schemaTable = schema.tables[r.tableName, r.schemaName]!!
+
+            // get SchemaColumn from SchemaTable, based on the columns from relations
+            val schemaColumns = r.columns
+                    .sortedBy { kc -> kc.order }
+                    .map { kc ->
+                        val schemaColumn = schemaTable.columns!![kc.keyColumnName]
+
+                        if (schemaColumn == null)
+                            return@map null
+
+                        return@map SyncColumnIdentifier(schemaColumn.columnName, schemaTable.tableName, schemaTable.schemaName)
+                    }
+                    .filterNotNull()
+                    .toList()
+
+            // if we don't find the column, maybe we just dont have this column in our setup def
+            if (schemaColumns.isEmpty())
+                continue
+
+            // then Get the foreign table as well
+            val foreignTable = schemaTable.schema!!.tables[r.referenceTableName, r.referenceSchemaName]
+
+            // Since we can have a table with a foreign key but not the parent table
+            // It's not a problem, just forget it
+            if (foreignTable?.columns.isNullOrEmpty())
+                continue
+
+            val foreignColumns = r.columns
+                    .sortedBy { kc -> kc.order }
+                    .map { fc ->
+                        val schemaColumn = foreignTable!!.columns!![fc.referenceColumnName]
+                        if (schemaColumn == null)
+                            return@map null
+                        return@map SyncColumnIdentifier(schemaColumn.columnName, foreignTable.tableName, foreignTable.schemaName)
+                    }
+                    .filterNotNull()
+                    .toList()
+
+            if (foreignColumns.isEmpty())
+                continue
+
+            val schemaRelation = SyncRelation(r.foreignKey, schemaColumns, foreignColumns)
+
+            schema.relations.add(schemaRelation)
         }
     }
 }

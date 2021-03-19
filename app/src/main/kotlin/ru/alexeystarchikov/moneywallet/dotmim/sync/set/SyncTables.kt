@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
 class SyncTables : ArrayList<SyncTable>() {
@@ -15,5 +17,24 @@ class SyncTables : ArrayList<SyncTable>() {
     fun ensureTables(schema: SyncSet) {
         this.schema = schema
         this.forEach { it.ensureTable(schema) }
+    }
+
+    /**
+     * Get a table by its name
+     */
+    operator fun get(tableName: String, schemaName: String): SyncTable? {
+        if (tableName.isBlank())
+            throw Exception("`tableName' parameter in empty ($tableName)")
+
+        val parser = ParserName.parse(tableName)
+        val tblName = parser.objectName
+
+        val scn = if (schemaName.isBlank()) "" else schemaName
+        val table = this.firstOrNull { innerTable ->
+            val innerTableSchemaName = if (innerTable.schemaName.isBlank()) "" else innerTable.schemaName
+            return@firstOrNull innerTable.tableName.equals(tblName, true) && innerTableSchemaName.equals(scn, true)
+
+        }
+        return table
     }
 }

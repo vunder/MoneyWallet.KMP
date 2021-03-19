@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 import android.database.sqlite.SQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationColumnDefinition
+import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
@@ -77,6 +79,50 @@ class SqliteTableBuilder(
 
         return lstKeys
     }
+
+    override fun getRelations(): List<DbRelationDefinition> {
+        val relations = ArrayList<DbRelationDefinition>()
+
+        val unquotedTableName = this.tableName.unquoted().toString()
+        val relationsTable = database.rawQuery("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')", null).use { cursor ->
+            SyncTable(unquotedTableName).apply {
+                load(cursor)
+            }
+        }
+
+        if (relationsTable.rows.isNotEmpty()) {
+            for (fk in relationsTable.rows.groupBy { row ->
+                GroupKey(
+                        name = row["id"].toString(),
+                        tableName = this.tableName.quoted().toString(),
+                        referenceTableName = row["table"] as String
+                )
+            }) {
+                val relationDefinition = DbRelationDefinition().apply {
+                    foreignKey = fk.key.name
+                    tableName = fk.key.tableName
+                    referenceTableName = fk.key.referenceTableName
+                }
+                relationDefinition.columns.addAll(fk.value.map { dmRow ->
+                    DbRelationColumnDefinition().apply {
+                        keyColumnName = dmRow["from"].toString()
+                        referenceColumnName = dmRow["to"].toString()
+                        order = dmRow["seq"] as Int
+                    }
+                })
+
+                relations.add(relationDefinition)
+            }
+        }
+
+        return relations.sortedBy { t -> t.foreignKey }
+    }
+
+    private data class GroupKey(
+            val name: String,
+            val tableName: String,
+            val referenceTableName: String
+    )
 
     private fun getColumnsForTable(unquotedTableName: String): SyncTable {
         val commandColumn = "SELECT * FROM pragma_table_info('$unquotedTableName');"
