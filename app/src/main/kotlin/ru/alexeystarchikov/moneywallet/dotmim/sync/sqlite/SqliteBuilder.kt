@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 
 class SqliteBuilder: DbBuilder() {

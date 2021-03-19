@@ -80,8 +80,7 @@ data class SyncTable(
             for (i in 0 until readerFieldCount) {
                 val columnName = cursor.getColumnName(i)
                 val columnType = cursor.getType(i).getDataType()
-                val dbColumnType = cursor.getType(i).getDbType()
-                this.columns?.add(SyncColumn(columnName, dataType = columnType, dbType = dbColumnType.value))
+                this.columns?.add(SyncColumn(columnName, columnType))
             }
         }
 

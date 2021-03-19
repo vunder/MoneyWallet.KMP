@@ -60,16 +60,16 @@ class SqliteDbMetadata : DbMetadata() {
         throw Exception("this type name $tn is not supported")
     }
 
-    override fun validateType(ownerType: Any): Any {
+    override fun validateType(ownerType: Any): Class<*> {
         return when (ownerType as SqliteType) {
             SqliteType.Integer ->
-                "7"
+                Long::class.java
             SqliteType.Real ->
-                "4"
+                Double::class.java
             SqliteType.Text ->
-                "17"
+                String::class.java
             SqliteType.Blob ->
-                "12"
+                Any::class.java
             else ->
                 throw Exception("this DbType $ownerType is not supported")
         }

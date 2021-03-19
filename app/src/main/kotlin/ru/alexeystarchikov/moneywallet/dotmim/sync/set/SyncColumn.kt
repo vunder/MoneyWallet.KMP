@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
+import java.math.BigDecimal
+import java.util.*
 
 data class SyncColumn(
         @SerializedName("n")
@@ -65,4 +68,114 @@ data class SyncColumn(
 
         @SerializedName("dv")
         var defaultValue: String? = null
-)
+) {
+    constructor(columnName: String, type: Class<*>) : this(columnName, dataType = "", dbType = 0) {
+        dataType = getAssemblyQualifiedName(type)
+        dbType = coerceDbType().ordinal
+    }
+
+    /**
+     * Compress string representation of the DataType to be more concise in the serialized stream
+     */
+    fun getAssemblyQualifiedName(valueType: Class<*>): String =
+            when (valueType) {
+                Boolean::class.java ->
+                    "1"
+                Byte::class.java ->
+                    "2"
+                Char::class.java ->
+                    "3"
+                Double::class.java ->
+                    "4"
+                Float::class.java ->
+                    "5"
+                Int::class.java ->
+                    "6"
+                Long::class.java ->
+                    "7"
+                Short::class.java ->
+                    "8"
+                UInt::class.java ->
+                    "9"
+                ULong::class.java ->
+                    "10"
+                UShort::class.java ->
+                    "11"
+                ByteArray::class.java ->
+                    "12"
+                Date::class.java ->
+                    "13"
+//                 DateTimeOffset::class.java ->
+//                    "14"
+                BigDecimal::class.java ->
+                    "15"
+                UUID::class.java ->
+                    "16"
+                String::class.java ->
+                    "17"
+//                    SByte::class.java ->
+//                        "18"
+//                    TimeSpan::class.java ->
+//                        "19"
+                CharArray::class.java ->
+                    "20"
+                else ->
+                    valueType.name
+            }
+
+    /**
+     * Evaluate DbType, if needed
+     */
+    fun coerceDbType(): DbType =
+            when {
+                dataType == "1" ->
+                    DbType.Boolean
+                dataType == "2" ->
+                    DbType.Byte
+                dataType == "3" ->
+                    DbType.StringFixedLength
+                dataType == "4" ->
+                    DbType.Double
+                dataType == "5" ->
+                    DbType.Single
+                dataType == "6" ->
+                    DbType.Int32
+                dataType == "7" ->
+                    DbType.Int64
+                dataType == "8" ->
+                    DbType.Int16
+                dataType == "9" ->
+                    DbType.UInt32
+                dataType == "10" ->
+                    DbType.UInt64
+                dataType == "11" ->
+                    DbType.UInt16
+                dataType == "12" ->
+                    DbType.Binary
+                dataType == "13" ->
+                    DbType.DateTime
+                dataType == "14" ->
+                    DbType.DateTimeOffset
+                dataType == "15" ->
+                    DbType.Decimal
+                dataType == "16" ->
+                    DbType.Guid
+                dataType == "17" && maxLength <= 0 ->
+                    DbType.String
+                dataType == "17" && maxLength > 0 ->
+                    DbType.StringFixedLength
+                dataType == "18" ->
+                    DbType.SByte
+                dataType == "19" ->
+                    DbType.Time
+                dataType == "20" ->
+                    DbType.Binary
+                else ->
+                    DbType.Object
+            }
+
+    companion object {
+        inline fun <reified T : Any> create(columnName: String): SyncColumn =
+                SyncColumn(columnName, T::class.java)
+    }
+}

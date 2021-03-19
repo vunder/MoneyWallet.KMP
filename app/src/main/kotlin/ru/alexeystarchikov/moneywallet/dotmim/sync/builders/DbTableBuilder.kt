@@ -12,4 +12,5 @@ abstract class DbTableBuilder(
 ) {
     abstract fun getExistsTable(): Boolean
     abstract fun getColumns(): List<SyncColumn>
+    abstract fun getPrimaryKeys(): List<SyncColumn>
 }

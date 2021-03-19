@@ -22,7 +22,7 @@ abstract class DbMetadata {
     /**
      * Get a managed type from a datastore dbType
      */
-    abstract fun validateType(ownerType: Any): Any
+    abstract fun validateType(ownerType: Any): Class<*>
 
     /**
      * Get a DbType from a datastore type name

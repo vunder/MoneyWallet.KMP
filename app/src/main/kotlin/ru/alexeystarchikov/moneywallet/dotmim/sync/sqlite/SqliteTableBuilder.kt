@@ -6,10 +6,6 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.fromDataType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDbType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.toOriginalTypeName
-
 
 class SqliteTableBuilder(
         tableDescription: SyncTable,
@@ -36,19 +32,18 @@ class SqliteTableBuilder(
 
             // Gets the datastore owner dbType
             // Gets the datastore owner dbType
-            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(typeName, false, false, 0) as SqliteType
+            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(typeName, isUnsigned = false, isUnicode = false, maxLength = 0) as SqliteType
 
             // once we have the datastore type, we can have the managed type
 
             // once we have the datastore type, we can have the managed type
-            val columnType = sqlDbMetadata.validateType(datastoreDbType) as String
+            val columnType = sqlDbMetadata.validateType(datastoreDbType)
 
             val sColumn = SyncColumn(
                     name,
-                    dataType = columnType,
-                    dbType = columnType.fromDataType().getDbType().ordinal
+                    columnType
             )
-            sColumn.originalDbType = typeName.fromDataType().toOriginalTypeName()
+            sColumn.originalDbType = datastoreDbType.toString()
             sColumn.ordinal = c["cid"] as Int
             sColumn.originalTypeName = c["type"].toString()
             sColumn.allowDBNull = c["notnull"] as Boolean
@@ -63,6 +58,24 @@ class SqliteTableBuilder(
         }
 
         return columns
+    }
+
+    override fun getPrimaryKeys(): List<SyncColumn> {
+        val unquotedTableName = this.tableName.unquoted().toString()
+        val keys = SyncTable(unquotedTableName, "")
+        database.rawQuery("SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;", null).use { cursor ->
+            keys.load(cursor)
+        }
+
+        val lstKeys = ArrayList<SyncColumn>()
+
+        for (key in keys.rows) {
+            val keyColumn = SyncColumn.create<String>(key["name"] as String)
+            keyColumn.ordinal = key["cid"] as Int
+            lstKeys.add(keyColumn)
+        }
+
+        return lstKeys
     }
 
     private fun getColumnsForTable(unquotedTableName: String): SyncTable {
