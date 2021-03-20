@@ -6,12 +6,12 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 
 abstract class DbTableBuilder(
-        protected val tableDescription: SyncTable,
+        val tableDescription: SyncTable,
         protected val tableName: ParserName,
         protected val trackingTableName: ParserName,
         protected val setup: SyncSetup
 ) {
-    abstract fun getExistsTable(): Boolean
+    abstract fun existsTable(): Boolean
 
     /**
      * Gets a columns list from the datastore
@@ -27,4 +27,6 @@ abstract class DbTableBuilder(
      * Gets all relations from a current table. If composite, must be ordered
      */
     abstract fun getRelations(): List<DbRelationDefinition>
+
+    abstract fun createTable()
 }

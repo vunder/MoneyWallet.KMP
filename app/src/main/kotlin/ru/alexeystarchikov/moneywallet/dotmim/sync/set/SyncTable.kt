@@ -48,7 +48,7 @@ data class SyncTable(
          */
         @SerializedName("pk")
         var primaryKeys: ArrayList<String> = ArrayList()
-) {
+) : SyncNamedItem<SyncTable>() {
     /**
      * Gets the ShemaTable's rows
      */
@@ -101,5 +101,92 @@ data class SyncTable(
             table = this@SyncTable
         }
         return row
+    }
+
+    fun getRelations(): List<SyncRelation> {
+        if (this.schema == null)
+            return emptyList()
+        return schema!!.relations.filter { r -> r.getTable()!!.equalsByName(this) }
+    }
+
+    /**
+     * Gets the full name of the table, based on schema name + "." + table name (if schema name exists)
+     */
+    fun getFullName(): String =
+            if (this.schemaName.isBlank()) this.tableName else "$schemaName.$tableName"
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(this.tableName, this.schemaName)
+
+    override fun equalsByProperties(otherInstance: SyncTable?): Boolean {
+        if (otherInstance == null)
+            return false;
+
+        if (!this.equalsByName(otherInstance))
+            return false
+
+        // checking properties
+        if (this.syncDirection != otherInstance.syncDirection)
+            return false;
+
+        if (!this.originalProvider.equals(otherInstance.originalProvider, true))
+            return false;
+
+        // Check list
+        if (!this.columns.compareWith(otherInstance.columns))
+            return false
+
+        if (!this.primaryKeys.compareWith(otherInstance.primaryKeys))
+            return false
+
+        return true
+    }
+}
+
+private fun <E> ArrayList<E>?.compareWith(other: ArrayList<E>?): Boolean {
+    // checking null ref
+    if ((this == null && other != null) || (this != null && other == null))
+        return false
+
+    // If both are null, return true
+    if (this == null && other == null)
+        return true
+
+    if (this!!.size != other!!.size)
+        return false;
+
+    // Check all items are identical
+    return this.all { sourceItem ->
+        other.any { otherItem ->
+            val cSourceItem = sourceItem as SyncNamedItem<E>
+            return cSourceItem.equalsByProperties(otherItem)
+        }
+    }
+}
+
+private fun SyncColumns?.compareWith(other: SyncColumns?): Boolean {
+    // checking null ref
+    if ((this == null && other != null) || (this != null && other == null))
+        return false
+
+    // If both are null, return true
+    if (this == null && other == null)
+        return true
+
+    if (this!!.size != other!!.size)
+        return false;
+
+    // Check all items are identical
+    return this.all { sourceItem ->
+        other.any { otherItem ->
+            val cSourceItem = sourceItem as? SyncNamedItem<SyncColumn>
+            val cOtherItem = otherItem as? SyncNamedItem<SyncColumn>
+
+            if (cSourceItem != null && cOtherItem != null)
+                return cSourceItem.equalsByProperties(otherItem);
+            else
+                return sourceItem.equals(otherItem);
+
+        }
     }
 }

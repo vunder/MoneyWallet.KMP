@@ -32,4 +32,28 @@ data class SyncRelation(
     fun ensureRelation(schema: SyncSet) {
         this.schema = schema
     }
+
+    /// <summary>
+    /// Get child table
+    /// </summary>
+    fun getTable(): SyncTable? {
+        if (this.schema == null || this.keys.isEmpty())
+            return null;
+
+        val id = this.keys.first()
+
+        return this.schema!!.tables[id.tableName, id.schemaName]
+    }
+
+    /**
+     * Get parent table
+     */
+    fun getParentTable(): SyncTable? {
+        if (this.schema == null || this.parentKeys.isEmpty())
+            return null
+
+        val id = this.parentKeys.first()
+
+        return this.schema!!.tables[id.tableName, id.schemaName]
+    }
 }

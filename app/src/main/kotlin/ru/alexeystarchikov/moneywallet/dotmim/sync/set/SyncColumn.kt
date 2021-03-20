@@ -174,6 +174,9 @@ data class SyncColumn(
                     DbType.Object
             }
 
+    fun getDbType(): DbType =
+            DbType.values()[this.dbType]
+
     companion object {
         inline fun <reified T : Any> create(columnName: String): SyncColumn =
                 SyncColumn(columnName, T::class.java)

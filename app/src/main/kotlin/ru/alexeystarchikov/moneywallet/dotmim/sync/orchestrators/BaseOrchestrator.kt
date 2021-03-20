@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
+import kotlin.collections.HashSet
 
 abstract class BaseOrchestrator(
         protected var provider: CoreProvider,
@@ -33,9 +34,9 @@ abstract class BaseOrchestrator(
             this.provider.getTableBuilder(tableDescription, setup)
 
     fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet =
-            internalProvision(getContext(), schema, provision, overwrite)
+            internalProvision(getContext(), overwrite, schema, provision)
 
-    fun internalProvision(ctx: SyncContext, schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet {
+    fun internalProvision(ctx: SyncContext, overwrite: Boolean, schema: SyncSet, provision: EnumSet<SyncProvision>): SyncSet {
         val builder = this.provider.getDatabaseBuilder()
 
         builder.ensureDatabase()
@@ -45,6 +46,44 @@ abstract class BaseOrchestrator(
             localSchema = internalGetSchema(ctx)
 
         val scopeBuilder = getScopeBuilder(options.scopeInfoTableName)
+
+        // Shoudl we create scope
+        if (provision.contains(SyncProvision.ClientScope)) {
+            val exists = scopeBuilder.existsScopeInfoTable()
+
+            if (!exists)
+                scopeBuilder.createScopeInfoTable()
+        }
+
+        // Sorting tables based on dependencies between them
+        val schemaTables = schema.tables
+                .sortByDependencies({ tab: SyncTable -> tab.getRelations().map { r -> r.getParentTable() }.filterNotNull() })
+
+        for (schemaTable in schemaTables) {
+            val tableBuilder = this.getTableBuilder(schemaTable, this.setup)
+
+            if (provision.contains(SyncProvision.Table))
+            {
+                val tableExistst = this.internalExistsTable(ctx, tableBuilder)
+
+                if (!tableExistst)
+                    this.internalCreateTable(ctx, tableBuilder)
+            }
+
+            if (provision.contains(SyncProvision.TrackingTable))
+            {
+                val trackingTableExistst = this.internalExistsTrackingTable(ctx, tableBuilder)
+
+                if (!trackingTableExistst)
+                    this.internalCreateTrackingTable(ctx, tableBuilder)
+            }
+
+            if (provision.contains(SyncProvision.Triggers))
+                this.internalCreateTriggers(ctx, overwrite, tableBuilder)
+
+            if (provision.contains(SyncProvision.StoredProcedures))
+                this.internalCreateStoredProcedures(ctx, overwrite, tableBuilder)
+        }
 
         return localSchema
     }
@@ -101,7 +140,7 @@ abstract class BaseOrchestrator(
     }
 
     private fun internalExistsTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean =
-            tableBuilder.getExistsTable()
+            tableBuilder.existsTable()
 
     private fun fillSyncTableWithColumns(setupTable: SetupTable, schemaTable: SyncTable, columns: List<SyncColumn>) {
         schemaTable.originalProvider = this.provider.getProviderTypeName()
@@ -285,5 +324,62 @@ abstract class BaseOrchestrator(
 
             schema.relations.add(schemaRelation)
         }
+    }
+
+    /**
+     * Internal create table routine
+     */
+    private fun internalCreateTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean {
+        if (tableBuilder.tableDescription.columns!!.isEmpty())
+            throw MissingsColumnException(tableBuilder.tableDescription.getFullName())
+
+        if (tableBuilder.tableDescription.primaryKeys.isEmpty())
+            throw MissingPrimaryKeyException(tableBuilder.tableDescription.getFullName())
+
+        tableBuilder.createTable()
+
+        return true
+    }
+}
+
+/**
+ * Sorts an enumeration based on dependency
+ * @param dependencies dependencies
+ * @param throwOnCycle if true throw exception if Cyclic dependency found
+ * @param defaultCapacity default capacity of sorterd buffer
+ */
+private fun List<SyncTable>.sortByDependencies(
+        dependencies: (SyncTable) -> List<SyncTable>,
+        throwOnCycle: Boolean = false,
+        //defaultCapacity: Int = 10
+): List<SyncTable> {
+    val defaultCapacity = this.size + 1
+    val sorted = ArrayList<SyncTable>(defaultCapacity)
+    val visited = HashSet<SyncTable>()
+
+    for (item in this) {
+        visit(item, visited, sorted, dependencies, throwOnCycle)
+    }
+
+    return sorted
+}
+
+private fun visit(
+        item: SyncTable,
+        visited: HashSet<SyncTable>,
+        sorted: MutableList<SyncTable>,
+        dependencies: (SyncTable) -> List<SyncTable>,
+        throwOnCycle: Boolean
+) {
+    if (!visited.contains(item)) {
+        visited.add(item);
+
+        for (dep in dependencies.invoke(item))
+            visit(dep, visited, sorted, dependencies, throwOnCycle);
+
+        sorted.add(item);
+    } else {
+        if (throwOnCycle && !sorted.contains(item))
+            throw Exception("Cyclic dependency found");
     }
 }

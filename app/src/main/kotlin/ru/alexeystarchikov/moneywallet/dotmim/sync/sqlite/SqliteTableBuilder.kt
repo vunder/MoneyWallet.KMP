@@ -8,6 +8,9 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import java.util.*
+import kotlin.collections.ArrayList
+import kotlin.collections.HashMap
 
 class SqliteTableBuilder(
         tableDescription: SyncTable,
@@ -16,7 +19,7 @@ class SqliteTableBuilder(
         setup: SyncSetup,
         private val database: SQLiteDatabase
 ) : DbTableBuilder(tableDescription, tableName, trackingTableName, setup) {
-    override fun getExistsTable(): Boolean {
+    override fun existsTable(): Boolean {
         val tbl = this.tableName.unquoted().toString()
         database.rawQuery("select count(name) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
@@ -118,6 +121,99 @@ class SqliteTableBuilder(
         return relations.sortedBy { t -> t.foreignKey }
     }
 
+    override fun createTable() {
+        val stringBuilder = StringBuilder("CREATE TABLE IF NOT EXISTS ${this.tableName.quoted()} (")
+        var empty = ""
+        stringBuilder.appendLine()
+        for (column in this.tableDescription.columns!!) {
+            val columnName = ParserName.parse(column).quoted().toString()
+
+            val columnTypeString = this.sqliteDbMetadata.TryGetOwnerDbTypeString(column.originalDbType, column.getDbType(), false, false, column.maxLength, this.tableDescription.originalProvider, SqliteSyncProvider.providerType)
+            val columnPrecisionString = this.sqliteDbMetadata.TryGetOwnerDbTypePrecision(column.originalDbType, column.getDbType(), false, false, column.maxLength, column.precision, column.scale, this.tableDescription.originalProvider, SqliteSyncProvider.ProviderType)
+            val columnType = "$columnTypeString $columnPrecisionString";
+
+            // check case
+            var casesensitive = ""
+            if (this.sqliteDbMetadata.IsTextType(column.getDbType())) {
+                casesensitive = ""//SyncGlobalization.IsCaseSensitive() ? "" : "COLLATE NOCASE";
+
+                //check if it's a primary key, then, even if it's case sensitive, we turn on case insensitive
+//                if (SyncGlobalization.IsCaseSensitive())
+//                {
+//                    if (this.TableDescription.PrimaryKeys.Contains(column.ColumnName))
+//                        casesensitive = "COLLATE NOCASE";
+//                }
+            }
+
+            var identity = ""
+
+            if (column.isAutoIncrement) {
+                val (step, seed) = column.getAutoIncrementSeedAndStep()
+                if (seed > 1 || step > 1)
+                    throw NotSupportedException("can't establish a seed / step in Sqlite autoinc value")
+
+                //identity = $"AUTOINCREMENT"
+                // Actually no need to set AutoIncrement, if we insert a null value
+                identity = ""
+            }
+            var nullString = if (column.allowDBNull) "NULL" else "NOT NULL"
+
+            // if auto inc, don't specify NOT NULL option, since we need to insert a null value to make it auto inc.
+            if (column.isAutoIncrement)
+                nullString = ""
+            // if it's a readonly column, it could be a computed column, so we need to allow null
+            else if (column.isReadOnly)
+                nullString = "NULL"
+
+            stringBuilder.appendLine("\t${empty}${columnName} $columnType $identity $nullString $casesensitive")
+            empty = ","
+        }
+        stringBuilder.append("\t,PRIMARY KEY (")
+        for (i in 0 until this.tableDescription.primaryKeys.size) {
+            val pkColumn = this.tableDescription.primaryKeys[i]
+            val quotedColumnName = ParserName.parse(pkColumn).quoted().toString()
+
+            stringBuilder.append(quotedColumnName)
+
+            if (i < this.tableDescription.primaryKeys.size - 1)
+                stringBuilder.append(", ")
+        }
+        stringBuilder.append(")")
+
+        // Constraints
+        for (constraint in this.tableDescription.getRelations()) {
+            // Don't want foreign key on same table since it could be a problem on first
+            // sync. We are not sure that parent row will be inserted in first position
+            if (constraint.getParentTable()!!.equalsByName(constraint.getTable()))
+                continue
+
+            val parentTable = constraint.getParentTable()!!
+            val parentTableName = ParserName.parse(parentTable.tableName).quoted().toString()
+
+            stringBuilder.appendLine()
+            stringBuilder.append("\tFOREIGN KEY (")
+            empty = ""
+            for (column in constraint.keys) {
+                val columnName = ParserName.parse(column.columnName).quoted().toString()
+                stringBuilder.append("$empty $columnName")
+                empty = ", "
+            }
+            stringBuilder.append(") ")
+            stringBuilder.append("REFERENCES $parentTableName(")
+            empty = ""
+            for (column in constraint.parentKeys) {
+                val columnName = ParserName.parse(column.columnName).quoted().toString();
+                stringBuilder.append("$empty $columnName")
+                empty = ", "
+            }
+            stringBuilder.appendLine(" )")
+        }
+        stringBuilder.append(")")
+        val createTableCommandString = stringBuilder.toString()
+
+        database.execSQL(createTableCommandString)
+    }
+
     private data class GroupKey(
             val name: String,
             val tableName: String,
@@ -129,5 +225,27 @@ class SqliteTableBuilder(
         val syncTable = SyncTable(unquotedTableName, "")
         database.rawQuery(commandColumn, null).use { cursor -> syncTable.load(cursor) }
         return syncTable
+    }
+
+    private val createdRelationNames = HashMap<String, String>()
+
+    /**
+     * Ensure the relation name is correct to be created in MySql
+     */
+    private fun normalizeRelationName(relation: String): String {
+        if (createdRelationNames.containsKey(relation))
+            return createdRelationNames[relation]!!
+
+        var name = relation
+
+        if (relation.length > 128)
+            name = "${relation.substring(0, 110)}_${UUID.randomUUID()}"
+
+        // MySql could have a special character in its relation names
+        name = name.replace("~", "").replace("#", "")
+
+        createdRelationNames[relation] = name
+
+        return name
     }
 }
