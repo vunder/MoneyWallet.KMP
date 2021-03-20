@@ -212,7 +212,7 @@ abstract class BaseOrchestrator(
             var columnType = this.provider.getMetadata().validateType(datastoreDbType)
 
             // and the DbType
-            column.dbType = this.provider.getMetadata().validateDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength).ordinal
+            column.dbType = this.provider.getMetadata().validateDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength).value
 
             // Gets the owner dbtype (SqlDbType, OracleDbType, MySqlDbType, NpsqlDbType & so on ...)
             // Sqlite does not have it's own type, so it's DbType too

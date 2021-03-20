@@ -25,7 +25,7 @@ data class SyncColumn(
         var isAutoIncrement: Boolean = false,
 
         @SerializedName("seed")
-        var autoIncrementSeed: Boolean = false,
+        var autoIncrementSeed: Int = 0,
 
         @SerializedName("step")
         var autoIncrementStep: Int = 0,
@@ -71,7 +71,7 @@ data class SyncColumn(
 ) {
     constructor(columnName: String, type: Class<*>) : this(columnName, dataType = "", dbType = 0) {
         dataType = getAssemblyQualifiedName(type)
-        dbType = coerceDbType().ordinal
+        dbType = coerceDbType().value
     }
 
     /**
@@ -176,6 +176,16 @@ data class SyncColumn(
 
     fun getDbType(): DbType =
             DbType.values()[this.dbType]
+
+    /**
+     * Get auto inc values, coercing Step
+     */
+    fun getAutoIncrementSeedAndStep(): Pair<Int, Int> {
+        val seed = this.autoIncrementSeed
+        val step = if (this.autoIncrementStep <= 0) 1 else this.autoIncrementStep
+
+        return Pair(seed, step)
+    }
 
     companion object {
         inline fun <reified T : Any> create(columnName: String): SyncColumn =

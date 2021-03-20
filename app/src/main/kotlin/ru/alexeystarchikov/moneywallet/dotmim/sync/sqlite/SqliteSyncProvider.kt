@@ -32,7 +32,7 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
     }
 
     override fun getProviderTypeName(): String =
-            "SqliteSyncProvider, Dotmim.Sync.Sqlite.SqliteSyncProvider"
+            ProviderType
 
     override fun getMetadata(): DbMetadata {
         if (!::metadata.isInitialized)
@@ -58,5 +58,10 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
     internal class DbHelper(context: Context?, name: String?, factory: SQLiteDatabase.CursorFactory?, version: Int) : SQLiteOpenHelper(context, name, factory, version) {
         override fun onCreate(db: SQLiteDatabase) {}
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    }
+
+    companion object {
+        val ProviderType: String
+            get() = "SqliteSyncProvider, Dotmim.Sync.Sqlite.SqliteSyncProvider"
     }
 }

@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationColumnDefin
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
 import kotlin.collections.ArrayList
@@ -128,13 +129,13 @@ class SqliteTableBuilder(
         for (column in this.tableDescription.columns!!) {
             val columnName = ParserName.parse(column).quoted().toString()
 
-            val columnTypeString = this.sqliteDbMetadata.TryGetOwnerDbTypeString(column.originalDbType, column.getDbType(), false, false, column.maxLength, this.tableDescription.originalProvider, SqliteSyncProvider.providerType)
-            val columnPrecisionString = this.sqliteDbMetadata.TryGetOwnerDbTypePrecision(column.originalDbType, column.getDbType(), false, false, column.maxLength, column.precision, column.scale, this.tableDescription.originalProvider, SqliteSyncProvider.ProviderType)
+            val columnTypeString = this.tryGetOwnerDbTypeString(column.originalDbType, column.getDbType(), false, false, column.maxLength, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
+            val columnPrecisionString = this.tryGetOwnerDbTypePrecision(column.originalDbType, column.getDbType(), false, false, column.maxLength, column.precision, column.scale, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
             val columnType = "$columnTypeString $columnPrecisionString";
 
             // check case
             var casesensitive = ""
-            if (this.sqliteDbMetadata.IsTextType(column.getDbType())) {
+            if (this.isTextType(column.getDbType())) {
                 casesensitive = ""//SyncGlobalization.IsCaseSensitive() ? "" : "COLLATE NOCASE";
 
                 //check if it's a primary key, then, even if it's case sensitive, we turn on case insensitive
@@ -150,7 +151,7 @@ class SqliteTableBuilder(
             if (column.isAutoIncrement) {
                 val (step, seed) = column.getAutoIncrementSeedAndStep()
                 if (seed > 1 || step > 1)
-                    throw NotSupportedException("can't establish a seed / step in Sqlite autoinc value")
+                    throw Exception("NotSupportedException: can't establish a seed / step in Sqlite autoinc value")
 
                 //identity = $"AUTOINCREMENT"
                 // Actually no need to set AutoIncrement, if we insert a null value
@@ -202,7 +203,7 @@ class SqliteTableBuilder(
             stringBuilder.append("REFERENCES $parentTableName(")
             empty = ""
             for (column in constraint.parentKeys) {
-                val columnName = ParserName.parse(column.columnName).quoted().toString();
+                val columnName = ParserName.parse(column.columnName).quoted().toString()
                 stringBuilder.append("$empty $columnName")
                 empty = ", "
             }
@@ -227,25 +228,103 @@ class SqliteTableBuilder(
         return syncTable
     }
 
-    private val createdRelationNames = HashMap<String, String>()
+    private fun isTextType(dbType: DbType): Boolean =
+            dbType == DbType.AnsiString || dbType == DbType.AnsiStringFixedLength ||
+                    dbType == DbType.String || dbType == DbType.StringFixedLength ||
+                    dbType == DbType.Xml
 
-    /**
-     * Ensure the relation name is correct to be created in MySql
-     */
-    private fun normalizeRelationName(relation: String): String {
-        if (createdRelationNames.containsKey(relation))
-            return createdRelationNames[relation]!!
+    private fun tryGetOwnerDbTypeString(originalDbType: String, fallbackDbType: DbType, isUnsigned: Boolean,
+                                        isUnicode: Boolean, maxLength: Int, fromProviderType: String, ownerProviderType: String): String {
+        // We MUST check if we are from the same provider (if it's mysql or oracle, we fallback on dbtype
+        if (originalDbType.isNotBlank() && fromProviderType == ownerProviderType) {
+            val ownedDbType = validateOwnerDbType(originalDbType, isUnsigned, isUnicode, maxLength)
+            return getStringFromOwnerDbType(DbType.values()[ownedDbType.ordinal])
+        }
 
-        var name = relation
-
-        if (relation.length > 128)
-            name = "${relation.substring(0, 110)}_${UUID.randomUUID()}"
-
-        // MySql could have a special character in its relation names
-        name = name.replace("~", "").replace("#", "")
-
-        createdRelationNames[relation] = name
-
-        return name
+        // if it's not the same provider, fallback on DbType instead.
+        return getStringFromDbType(fallbackDbType)
     }
+
+    private fun tryGetOwnerDbTypePrecision(originalDbType: String, fallbackDbType: DbType, isUnsigned: Boolean,
+                                           isUnicode: Boolean, maxLength: Int, precision: Byte, scale: Byte, fromProviderType: String, ownerProviderType: String): String {
+        // We MUST check if we are from the same provider (if it's mysql or oracle, we fallback on dbtype
+        if (originalDbType.isNotBlank() && fromProviderType == ownerProviderType) {
+            val ownedDbType = validateOwnerDbType(originalDbType, isUnsigned, isUnicode, maxLength)
+            return getPrecisionStringFromOwnerDbType(ownedDbType, maxLength, precision, scale)
+        }
+
+        // if it's not the same provider, fallback on DbType instead.
+        return getPrecisionStringFromDbType(fallbackDbType, maxLength, precision, scale)
+    }
+
+    private fun getStringFromDbType(dbType: DbType): String =
+            when (dbType) {
+                DbType.AnsiString,
+                DbType.AnsiStringFixedLength,
+                DbType.String,
+                DbType.StringFixedLength,
+                DbType.Xml,
+                DbType.Time,
+                DbType.DateTimeOffset ->
+                    "text"
+                DbType.Guid,
+                DbType.Binary,
+                DbType.Object ->
+                    "blob"
+                DbType.Boolean,
+                DbType.Byte,
+                DbType.Int16,
+                DbType.Int32,
+                DbType.UInt16,
+                DbType.Int64,
+                DbType.UInt32,
+                DbType.UInt64,
+                DbType.SByte ->
+                    "integer"
+                DbType.Date,
+                DbType.DateTime,
+                DbType.DateTime2 ->
+                    "datetime"
+                DbType.Decimal,
+                DbType.Double,
+                DbType.Single,
+                DbType.Currency,
+                DbType.VarNumeric ->
+                    "real"
+                else ->
+                    throw  Exception("this DbType ${dbType} is not supported")
+            }
+
+    private fun getStringFromOwnerDbType(ownerType: Any): String =
+            this.getStringFromDbType(ownerType as DbType)
+
+    private fun validateOwnerDbType(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Int): SqliteType {
+        var tn = typeName
+        if (tn.contains("("))
+            tn = tn.substring(0, tn.indexOf("("));
+
+        when (tn.toLowerCase(Locale.getDefault())) {
+            "bit",
+            "integer",
+            "bigint" ->
+                return SqliteType.Integer
+            "numeric",
+            "decimal",
+            "real" ->
+                return SqliteType.Real
+            "blob",
+            "image" ->
+                return SqliteType.Blob
+            "datetime",
+            "text" ->
+                return SqliteType.Text
+
+        }
+        throw Exception("this type name $typeName is not supported")
+    }
+
+    private fun getPrecisionStringFromDbType(dbType: Any, maxLength: Int, precision: Byte, scale: Byte): String =
+            ""
+
+    private fun getPrecisionStringFromOwnerDbType(dbType: Any, maxLength: Int, precision: Byte, scale: Byte): String = getPrecisionStringFromDbType(dbType as DbType, maxLength, precision, scale)
 }
