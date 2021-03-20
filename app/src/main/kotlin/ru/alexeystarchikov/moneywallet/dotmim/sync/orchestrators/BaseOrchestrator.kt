@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
@@ -62,16 +63,14 @@ abstract class BaseOrchestrator(
         for (schemaTable in schemaTables) {
             val tableBuilder = this.getTableBuilder(schemaTable, this.setup)
 
-            if (provision.contains(SyncProvision.Table))
-            {
+            if (provision.contains(SyncProvision.Table)) {
                 val tableExistst = this.internalExistsTable(ctx, tableBuilder)
 
                 if (!tableExistst)
                     this.internalCreateTable(ctx, tableBuilder)
             }
 
-            if (provision.contains(SyncProvision.TrackingTable))
-            {
+            if (provision.contains(SyncProvision.TrackingTable)) {
                 val trackingTableExistst = this.internalExistsTrackingTable(ctx, tableBuilder)
 
                 if (!trackingTableExistst)
@@ -80,9 +79,6 @@ abstract class BaseOrchestrator(
 
             if (provision.contains(SyncProvision.Triggers))
                 this.internalCreateTriggers(ctx, overwrite, tableBuilder)
-
-            if (provision.contains(SyncProvision.StoredProcedures))
-                this.internalCreateStoredProcedures(ctx, overwrite, tableBuilder)
         }
 
         return localSchema
@@ -337,6 +333,57 @@ abstract class BaseOrchestrator(
             throw MissingPrimaryKeyException(tableBuilder.tableDescription.getFullName())
 
         tableBuilder.createTable()
+
+        return true
+    }
+
+    private fun internalExistsTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean =
+            tableBuilder.existsTrackingTable()
+
+    private fun internalCreateTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean {
+        if (tableBuilder.tableDescription.columns!!.isEmpty())
+            throw  MissingsColumnException(tableBuilder.tableDescription.getFullName())
+
+        if (tableBuilder.tableDescription.primaryKeys.isEmpty())
+            throw  MissingPrimaryKeyException(tableBuilder.tableDescription.getFullName())
+
+        return tableBuilder.createTrackingTable()
+    }
+
+    private fun internalCreateTriggers(ctx: SyncContext, overwrite: Boolean, tableBuilder: DbTableBuilder): Boolean {
+        var hasCreatedAtLeastOneTrigger = false
+
+        val listTriggerType = DbTriggerType.values()
+
+        for (triggerType in listTriggerType) {
+            val exists = tableBuilder.existsTrigger(triggerType)
+
+            // Drop trigger if already exists
+            if (exists && overwrite)
+                tableBuilder.dropTrigger(triggerType)
+
+            val shouldCreate = !exists || overwrite
+
+            if (!shouldCreate)
+                continue
+
+            val hasBeenCreated = internalCreateTrigger(ctx, tableBuilder, triggerType)
+
+            if (hasBeenCreated)
+                hasCreatedAtLeastOneTrigger = true
+        }
+
+        return hasCreatedAtLeastOneTrigger
+    }
+
+    private fun internalCreateTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder, triggerType: DbTriggerType): Boolean {
+        if (tableBuilder.tableDescription.columns!!.isEmpty())
+            throw  MissingsColumnException(tableBuilder.tableDescription.getFullName());
+
+        if (tableBuilder.tableDescription.primaryKeys.isEmpty())
+            throw  MissingPrimaryKeyException(tableBuilder.tableDescription.getFullName());
+
+        tableBuilder.createTrigger(triggerType)
 
         return true
     }

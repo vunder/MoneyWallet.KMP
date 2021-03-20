@@ -29,4 +29,14 @@ abstract class DbTableBuilder(
     abstract fun getRelations(): List<DbRelationDefinition>
 
     abstract fun createTable()
+
+    abstract fun existsTrackingTable(): Boolean
+
+    abstract fun createTrackingTable(): Boolean
+
+    abstract fun existsTrigger(triggerType: DbTriggerType): Boolean
+
+    abstract fun dropTrigger(triggerType: DbTriggerType)
+
+    abstract fun createTrigger(triggerType: DbTriggerType)
 }

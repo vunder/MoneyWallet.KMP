@@ -115,6 +115,26 @@ data class SyncTable(
     fun getFullName(): String =
             if (this.schemaName.isBlank()) this.tableName else "$schemaName.$tableName"
 
+    /**
+     * Get all columns that are Primary keys, based on the names we have in PrimariKeys property
+     */
+    fun getPrimaryKeysColumns(): List<SyncColumn> =
+            this.columns!!.sortedBy { c -> c.ordinal }
+                    .filter { column ->
+                        this.primaryKeys.any { pkey -> column.columnName.equals(pkey, true) }
+                    }
+
+    /**
+     * Get all columns that can be updated
+     */
+    fun getMutableColumns(includeAutoIncrement: Boolean = true, includePrimaryKeys: Boolean = false): List<SyncColumn> =
+            this.columns!!.sortedBy { c -> c.ordinal }
+                    .filter { column -> column.isCompute && !column.isReadOnly }
+                    .filter { column ->
+                        val isPrimaryKey = this.primaryKeys.any { pkey -> column.columnName.equals(pkey, true) }
+                        return@filter (includePrimaryKeys && isPrimaryKey) || (!isPrimaryKey && (includeAutoIncrement || (!includeAutoIncrement && !column.isAutoIncrement)))
+                    }
+
     override fun getAllNamesProperties(): List<String> =
             listOf(this.tableName, this.schemaName)
 

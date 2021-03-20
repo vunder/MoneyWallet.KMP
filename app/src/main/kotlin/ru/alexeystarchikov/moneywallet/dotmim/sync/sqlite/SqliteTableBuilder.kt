@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.sqlite.SQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationColumnDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
@@ -11,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
 import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 
 class SqliteTableBuilder(
         tableDescription: SyncTable,
@@ -215,6 +215,114 @@ class SqliteTableBuilder(
         database.execSQL(createTableCommandString)
     }
 
+    override fun existsTrackingTable(): Boolean {
+        val tbl = this.trackingTableName.unquoted().toString()
+        database.rawQuery("select count(*) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
+            return cursor.moveToNext() && cursor.getInt(0) > 0
+        }
+    }
+
+    override fun createTrackingTable(): Boolean {
+        val stringBuilder = StringBuilder()
+        stringBuilder.appendLine("CREATE TABLE IF NOT EXISTS ${this.trackingTableName.quoted()} (")
+
+        // Adding the primary key
+        for (pkColumn in this.tableDescription.getPrimaryKeysColumns()) {
+            val quotedColumnName = ParserName.parse(pkColumn).quoted().toString()
+
+            val columnTypeString = this.tryGetOwnerDbTypeString(pkColumn.originalDbType, pkColumn.getDbType(), false, false, pkColumn.maxLength, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
+            val columnPrecisionString = this.tryGetOwnerDbTypePrecision(pkColumn.originalDbType, pkColumn.getDbType(), false, false, pkColumn.maxLength, pkColumn.precision, pkColumn.scale, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
+            var quotedColumnType = ParserName.parse(columnTypeString).quoted().toString()
+            quotedColumnType += columnPrecisionString
+
+            stringBuilder.appendLine("$quotedColumnName $quotedColumnType NOT NULL COLLATE NOCASE, ")
+        }
+
+        // adding the tracking columns
+        stringBuilder.appendLine("[update_scope_id] [text] NULL COLLATE NOCASE, ")
+        stringBuilder.appendLine("[timestamp] [integer] NULL, ")
+        stringBuilder.appendLine("[sync_row_is_tombstone] [integer] NOT NULL default(0), ")
+        stringBuilder.appendLine("[last_change_datetime] [datetime] NULL, ")
+
+        stringBuilder.append(" PRIMARY KEY (")
+        for (i in 0 until this.tableDescription.primaryKeys.size) {
+            val pkColumn = this.tableDescription.primaryKeys[i]
+            val quotedColumnName = ParserName.parse(pkColumn).quoted().toString()
+
+            stringBuilder.append(quotedColumnName)
+
+            if (i < this.tableDescription.primaryKeys.size - 1)
+                stringBuilder.append(", ")
+        }
+        stringBuilder.append(")")
+
+
+        stringBuilder.append(");")
+
+        stringBuilder.appendLine("CREATE INDEX IF NOT EXISTS [${this.trackingTableName.schema().unquoted().normalized()}_timestamp_index] ON ${this.trackingTableName.schema().quoted()} (")
+        stringBuilder.appendLine("\t [timestamp] ASC")
+        stringBuilder.appendLine("\t,[update_scope_id] ASC")
+        stringBuilder.appendLine("\t,[sync_row_is_tombstone] ASC")
+        for (pkColumn in this.tableDescription.getPrimaryKeysColumns()) {
+            val columnName = ParserName.parse(pkColumn).quoted().toString()
+            stringBuilder.appendLine("\t,$columnName ASC")
+        }
+        stringBuilder.append(");")
+
+        database.execSQL(stringBuilder.toString())
+
+        return true
+    }
+
+    override fun existsTrigger(triggerType: DbTriggerType): Boolean {
+        val commandTriggerName = this.getTriggerCommandName(triggerType)
+        val triggerName = ParserName.parse(commandTriggerName).toString()
+
+        database.rawQuery("select count(*) from sqlite_master where name = ? AND type='trigger'", arrayOf(triggerName)).use { cursor ->
+            return cursor.moveToNext() && cursor.getInt(0) > 0
+        }
+    }
+
+    override fun dropTrigger(triggerType: DbTriggerType) {
+        val commandTriggerName = this.getTriggerCommandName(triggerType)
+        val triggerName = ParserName.parse(commandTriggerName).toString()
+
+        database.execSQL("drop trigger if exists $triggerName")
+    }
+
+    override fun createTrigger(triggerType: DbTriggerType) =
+            when (triggerType) {
+                DbTriggerType.Insert -> createInsertTrigger()
+                DbTriggerType.Update -> createUpdateTrigger()
+                DbTriggerType.Delete -> createDeleteTrigger()
+            }
+
+    private lateinit var triggersNames: Map<DbTriggerType, String>
+
+    private fun initTriggerNames() {
+        val tpref = if (this.setup.triggersPrefix.isNotBlank()) this.setup.triggersPrefix else ""
+        val tsuf = if (this.setup.triggersSuffix.isNotBlank()) this.setup.triggersSuffix else ""
+
+        triggersNames = hashMapOf(
+                DbTriggerType.Insert to String.format("[%s_insert_trigger]", "${tpref}${tableName.unquoted().normalized()}${tsuf}"),
+                DbTriggerType.Update to String.format("[%s_update_trigger]", "${tpref}${tableName.unquoted().normalized()}${tsuf}"),
+                DbTriggerType.Delete to String.format("[%s_delete_trigger]", "${tpref}${tableName.unquoted().normalized()}${tsuf}")
+        )
+    }
+
+    private fun getTriggerCommandName(objectType: DbTriggerType): String {
+        if (!triggersNames.containsKey(objectType))
+            throw Exception("Yous should provide a value for all DbCommandName")
+
+        val commandName = triggersNames[objectType]!!
+
+        //// concat filter name
+        //if (filter != null)
+        //    commandName = string.Format(commandName, filter.GetFilterName());
+
+        return commandName
+    }
+
     private data class GroupKey(
             val name: String,
             val tableName: String,
@@ -327,4 +435,256 @@ class SqliteTableBuilder(
             ""
 
     private fun getPrecisionStringFromOwnerDbType(dbType: Any, maxLength: Int, precision: Byte, scale: Byte): String = getPrecisionStringFromDbType(dbType as DbType, maxLength, precision, scale)
+
+    private fun createInsertTrigger() {
+        val insTriggerName = getTriggerCommandName(DbTriggerType.Insert)
+        val createTrigger = StringBuilder("CREATE TRIGGER IF NOT EXISTS $insTriggerName AFTER INSERT ON ${tableName.quoted()} ")
+        createTrigger.appendLine()
+
+        val stringBuilderArguments = StringBuilder()
+        val stringBuilderArguments2 = StringBuilder()
+        val stringPkAreNull = StringBuilder()
+        var argComma = ""
+        var argAnd = ""
+
+        createTrigger.appendLine()
+        createTrigger.appendLine("BEGIN")
+        createTrigger.appendLine("-- If row was deleted before, it already exists, so just make an update")
+
+        createTrigger.appendLine("\tINSERT OR REPLACE INTO ${this.trackingTableName.quoted()} (")
+        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+            val columnName = ParserName.parse(mutableColumn).quoted().toString()
+
+            stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")
+            stringBuilderArguments2.appendLine("\t\t${argComma}new.${columnName}")
+            stringPkAreNull.append("${argAnd}${trackingTableName.quoted()}.$columnName IS NULL")
+            argComma = ","
+            argAnd = " AND "
+        }
+
+        createTrigger.append(stringBuilderArguments.toString())
+        createTrigger.appendLine("\t\t,[update_scope_id]")
+        createTrigger.appendLine("\t\t,[timestamp]")
+        createTrigger.appendLine("\t\t,[sync_row_is_tombstone]")
+        createTrigger.appendLine("\t\t,[last_change_datetime]")
+
+        createTrigger.appendLine("\t) ")
+        createTrigger.appendLine("\tVALUES (")
+        createTrigger.append(stringBuilderArguments2.toString())
+        createTrigger.appendLine("\t\t,NULL")
+        createTrigger.appendLine("\t\t,$TimestampValue")
+        createTrigger.appendLine("\t\t,0")
+        createTrigger.appendLine("\t\t,datetime('now')")
+        createTrigger.appendLine("\t);")
+        createTrigger.appendLine("END;")
+
+        database.execSQL(createTrigger.toString())
+    }
+
+    private fun createUpdateTrigger() {
+        val updTriggerName = getTriggerCommandName(DbTriggerType.Update)
+
+        val createTrigger = StringBuilder("CREATE TRIGGER IF NOT EXISTS $updTriggerName AFTER UPDATE ON ${tableName.quoted()} ")
+        createTrigger.appendLine()
+
+
+        createTrigger.appendLine()
+        createTrigger.appendLine("Begin ")
+
+        createTrigger.appendLine("\tUPDATE ${trackingTableName.quoted()} ")
+        createTrigger.appendLine("\tSET [update_scope_id] = NULL -- scope id is always NULL when update is made locally")
+        createTrigger.appendLine("\t\t,[timestamp] = ${TimestampValue}")
+        createTrigger.appendLine("\t\t,[last_change_datetime] = datetime('now')")
+
+        createTrigger.append("\tWhere ")
+        createTrigger.append(joinTwoTablesOnClause(this.tableDescription.primaryKeys, trackingTableName.quoted().toString(), "new"))
+
+        if (this.tableDescription.getMutableColumns().isNotEmpty()) {
+            createTrigger.appendLine()
+            createTrigger.appendLine("\t AND (")
+            var or = "    "
+            for( column in this.tableDescription.getMutableColumns())
+            {
+                val quotedColumn = ParserName.parse(column).quoted().toString()
+
+                createTrigger.append("\t")
+                createTrigger.append(or)
+                createTrigger.append("IFNULL(")
+                createTrigger.append("NULLIF(")
+                createTrigger.append("[old].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(", ")
+                createTrigger.append("[new].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(")")
+                createTrigger.append(", ")
+                createTrigger.append("NULLIF(")
+                createTrigger.append("[new].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(", ")
+                createTrigger.append("[old].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(")")
+                createTrigger.appendLine(") IS NOT NULL")
+
+                or = " OR "
+            }
+            createTrigger.appendLine("\t ) ")
+        }
+
+        createTrigger.appendLine("; ")
+
+
+        val stringBuilderArguments = StringBuilder()
+        val stringBuilderArguments2 = StringBuilder()
+        val stringPkAreNull = StringBuilder()
+        var argComma = ""
+        var argAnd = ""
+
+        createTrigger.appendLine("\tINSERT OR IGNORE INTO ${trackingTableName.quoted()} (")
+        for( mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter{c -> !c.isReadOnly})
+        {
+            val columnName = ParserName.parse(mutableColumn).quoted().toString()
+
+            stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")
+            stringBuilderArguments2.appendLine("\t\t${argComma}new.${columnName}")
+            stringPkAreNull.append("${argAnd}${trackingTableName.quoted()}.${columnName} IS NULL")
+            argComma = ","
+            argAnd = " AND "
+        }
+
+        createTrigger.append(stringBuilderArguments.toString())
+        createTrigger.appendLine("\t\t,[update_scope_id]")
+        createTrigger.appendLine("\t\t,[timestamp]")
+        createTrigger.appendLine("\t\t,[sync_row_is_tombstone]")
+        createTrigger.appendLine("\t\t,[last_change_datetime]")
+
+        createTrigger.appendLine("\t) ")
+        createTrigger.appendLine("\tSELECT ")
+        createTrigger.append(stringBuilderArguments2.toString())
+        createTrigger.appendLine("\t\t,NULL")
+        createTrigger.appendLine("\t\t,${TimestampValue}")
+        createTrigger.appendLine("\t\t,0")
+        createTrigger.appendLine("\t\t,datetime('now')")
+
+        createTrigger.append("\tWHERE (SELECT COUNT(*) FROM ${trackingTableName.quoted()} WHERE ")
+        val pkeys = this.tableDescription.getPrimaryKeysColumns()
+        var str1 = ""
+        for( pkey in pkeys)
+        {
+            val quotedColumn = ParserName.parse(pkey).quoted().toString()
+            createTrigger.append("${str1}${quotedColumn}=new.${quotedColumn}")
+            str1 = " AND "
+        }
+        createTrigger.appendLine(")=0")
+        if (this.tableDescription.getMutableColumns().isNotEmpty()) {
+            createTrigger.appendLine("\t AND (")
+            var or = "    "
+            for (column in this.tableDescription.getMutableColumns()) {
+                val quotedColumn = ParserName.parse(column).quoted().toString()
+
+                createTrigger.append("\t")
+                createTrigger.append(or)
+                createTrigger.append("IFNULL(")
+                createTrigger.append("NULLIF(")
+                createTrigger.append("[old].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(", ")
+                createTrigger.append("[new].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(")")
+                createTrigger.append(", ")
+                createTrigger.append("NULLIF(")
+                createTrigger.append("[new].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(", ")
+                createTrigger.append("[old].")
+                createTrigger.append(quotedColumn)
+                createTrigger.append(")")
+                createTrigger.appendLine(") IS NOT NULL")
+
+                or = " OR "
+            }
+            createTrigger.appendLine("\t ) ")
+        }
+
+        createTrigger.appendLine("; ")
+
+        createTrigger.appendLine("End; ")
+
+        database.execSQL(createTrigger.toString())
+    }
+
+    private fun createDeleteTrigger() {
+        val delTriggerName = getTriggerCommandName(DbTriggerType.Delete)
+
+        val createTrigger = StringBuilder("CREATE TRIGGER IF NOT EXISTS ${delTriggerName} AFTER DELETE ON ${tableName.quoted()} ")
+        createTrigger.appendLine()
+
+        val stringBuilderArguments = StringBuilder()
+        val stringBuilderArguments2 = StringBuilder()
+        val stringPkAreNull = StringBuilder()
+        var argComma = ""
+        var argAnd = ""
+
+        createTrigger.appendLine()
+        createTrigger.appendLine("BEGIN")
+
+        createTrigger.appendLine("\tINSERT OR REPLACE INTO ${trackingTableName.quoted()} (")
+        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+            val columnName = ParserName.parse(mutableColumn).quoted().toString()
+
+            stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")
+            stringBuilderArguments2.appendLine("\t\t${argComma}old.${columnName}")
+            stringPkAreNull.append("${argAnd}${trackingTableName.quoted()}.${columnName} IS NULL")
+            argComma = ","
+            argAnd = " AND "
+        }
+
+        createTrigger.append(stringBuilderArguments.toString())
+        createTrigger.appendLine("\t\t,[update_scope_id]")
+        createTrigger.appendLine("\t\t,[timestamp]")
+        createTrigger.appendLine("\t\t,[sync_row_is_tombstone]")
+        createTrigger.appendLine("\t\t,[last_change_datetime]")
+
+        createTrigger.appendLine("\t) ")
+        createTrigger.appendLine("\tVALUES (")
+        createTrigger.append(stringBuilderArguments2.toString())
+        createTrigger.appendLine("\t\t,NULL")
+        createTrigger.appendLine("\t\t,${TimestampValue}")
+        createTrigger.appendLine("\t\t,1")
+        createTrigger.appendLine("\t\t,datetime('now')")
+        createTrigger.appendLine("\t);")
+        createTrigger.appendLine("END;")
+
+        database.execSQL(createTrigger.toString())
+    }
+
+    private fun joinTwoTablesOnClause(columns: List<String>, leftName: String, rightName: String): String {
+        val stringBuilder = StringBuilder()
+        val strRightName = if (rightName.isBlank()) "" else "$rightName."
+        val strLeftName = if (leftName.isBlank()) "" else "$leftName."
+
+        var str = ""
+        for( column in columns)
+        {
+            val quotedColumn = ParserName.parse(column).quoted().toString()
+
+            stringBuilder.append(str)
+            stringBuilder.append(strLeftName)
+            stringBuilder.append(quotedColumn)
+            stringBuilder.append(" = ")
+            stringBuilder.append(strRightName)
+            stringBuilder.append(quotedColumn)
+
+            str = " AND "
+        }
+        return stringBuilder.toString()
+    }
+
+    private val TimestampValue = "replace(strftime('%Y%m%d%H%M%f', 'now'), '.', '')"
+
+    init {
+        initTriggerNames()
+    }
 }
