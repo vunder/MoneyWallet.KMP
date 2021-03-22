@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 /**
  * Represents a filter parameters
@@ -51,4 +52,7 @@ data class SetupFilterParameter(
          */
         @SerializedName("ml")
         var maxLength: Int
-)
+):SyncNamedItem<SetupFilterParameter>() {
+    override fun getAllNamesProperties(): List<String> =
+            listOf(tableName, schemaName, name)
+}

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 data class SetupFilterJoin(
         @SerializedName("je")
@@ -20,4 +21,14 @@ data class SetupFilterJoin(
 
         @SerializedName("rcn")
         var rightColumnName: String
-)
+) : SyncNamedItem<SetupFilterJoin>() {
+    override fun getAllNamesProperties(): List<String> =
+            listOf(
+                    joinEnum.toString(),
+                    tableName,
+                    leftColumnName,
+                    leftTableName,
+                    rightColumnName,
+                    rightTableName
+            )
+}

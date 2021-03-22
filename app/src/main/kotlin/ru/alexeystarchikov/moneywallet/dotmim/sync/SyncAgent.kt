@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
+import android.util.Log
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.RemoteOrchestrator
@@ -51,7 +52,7 @@ class SyncAgent(
                 clientScopeInfo.setup = serverScopeInfo.setup
 
                 // Provision local database
-                val provision = EnumSet.of(SyncProvision.Table,SyncProvision.TrackingTable, SyncProvision.StoredProcedures, SyncProvision.Triggers)
+                val provision = EnumSet.of(SyncProvision.Table, SyncProvision.TrackingTable, SyncProvision.StoredProcedures, SyncProvision.Triggers)
                 this.localOrchestrator.provision(serverScopeInfo.schema!!, provision, false)
 
                 // Set schema for agent, just to let the opportunity to user to use it.
@@ -75,17 +76,14 @@ class SyncAgent(
                 // compare local setup strucutre with remote structure
                 val hasSameStructure = clientScopeInfo.setup!!.hasSameStructure(serverScopeInfo.setup)
 
-                if (hasSameStructure)
-                {
+                if (hasSameStructure) {
                     // Sett schema & setup
                     this.schema = clientScopeInfo.schema!!
 
                     //schema could be null if from web server
                     if (serverScopeInfo.schema == null)
                         serverScopeInfo.schema = clientScopeInfo.schema
-                }
-                else
-                {
+                } else {
                     // Get full schema from server
                     serverScopeInfo = this.remoteOrchestrator.ensureSchema()
 
@@ -99,8 +97,7 @@ class SyncAgent(
                 //this.LocalOrchestrator.Setup.Version = serverScopeInfo.Setup.Version
 
                 // If one of the comparison is false, we make a migration
-                if (!hasSameOptions || !hasSameStructure)
-                {
+                if (!hasSameOptions || !hasSameStructure) {
                     this.localOrchestrator.migration(clientScopeInfo.setup!!, serverScopeInfo.schema!!)
                     clientScopeInfo.setup = this.setup
                     clientScopeInfo.schema = serverScopeInfo.schema
@@ -110,13 +107,27 @@ class SyncAgent(
                 clientScopeInfo.schema = serverScopeInfo.schema
                 clientScopeInfo.setup = serverScopeInfo.setup
             }
-        } catch (ex: Throwable) {}
 
+            // Before call the changes from localorchestrator, check if we are outdated
+            if (context.syncType != SyncType.Reinitialize && context.syncType != SyncType.ReinitializeWithUpload) {
+                val isOutDated = this.localOrchestrator.isOutDated(clientScopeInfo, serverScopeInfo)
+
+                // if client does not change SyncType to Reinitialize / ReinitializeWithUpload on SyncInterceptor, we raise an error
+                // otherwise, we are outdated, but we can continue, because we have a new mode.
+                if (isOutDated)
+                    Log.w(TAG, "Client id outdated, but we change mode to ${context.syncType}")
+            }
+        } catch (ex: Throwable) {
+        }
     }
 
     init {
         remoteOrchestrator.options = options
         remoteOrchestrator.setup = setup
         remoteOrchestrator.scopeName = scopeName
+    }
+
+    companion object {
+        private val TAG = SyncAgent::class.java.simpleName
     }
 }

@@ -6,6 +6,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
+import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
+import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
@@ -82,6 +84,46 @@ abstract class BaseOrchestrator(
         }
 
         return localSchema
+    }
+
+    /**
+     * Check if the orchestrator database is outdated
+     */
+    fun isOutDated(clientScopeInfo: ScopeInfo, serverScopeInfo: ServerScopeInfo): Boolean {
+        if (this.startTime == null)
+            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        var isOutdated = false
+
+        // Get context or create a new one
+        val ctx = this.getContext()
+
+        // if we have a new client, obviously the last server sync is < to server stored last clean up (means OutDated !)
+        // so far we return directly false
+        if (clientScopeInfo.isNewScope)
+            return false
+
+        // Check if the provider is not outdated
+        // We can have negative value where we want to compare anyway
+        if (clientScopeInfo.lastServerSyncTimestamp != 0L || serverScopeInfo.lastCleanupTimestamp != 0L)
+            isOutdated = clientScopeInfo.lastServerSyncTimestamp!! < serverScopeInfo.lastCleanupTimestamp
+
+        // Get a chance to make the sync even if it's outdated
+//        if (isOutdated)
+//        {
+//            var outdatedArgs = new OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo);
+//
+//            // Interceptor
+//            await this.InterceptAsync(outdatedArgs, cancellationToken).ConfigureAwait(false);
+//
+//            if (outdatedArgs.Action != OutdatedAction.Rollback)
+//                ctx.SyncType = outdatedArgs.Action == OutdatedAction.Reinitialize ? SyncType.Reinitialize : SyncType.ReinitializeWithUpload;
+//
+//            if (outdatedArgs.Action == OutdatedAction.Rollback)
+//                throw new OutOfDateException(clientScopeInfo.LastServerSyncTimestamp, serverScopeInfo.LastCleanupTimestamp);
+//        }
+
+        return isOutdated;
     }
 
     protected fun internalGetSchema(context: SyncContext): SyncSet {
