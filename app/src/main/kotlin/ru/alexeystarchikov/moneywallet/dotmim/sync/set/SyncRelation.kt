@@ -7,7 +7,7 @@ data class SyncRelation(
          * Gets or Sets the relation name
          */
         @SerializedName("n")
-        var RelationName: String,
+        var relationName: String,
 
         /**
          * Gets or Sets a list of columns that represent the parent key.
@@ -20,7 +20,7 @@ data class SyncRelation(
          */
         @SerializedName("cks")
         var keys: List<SyncColumnIdentifier> = ArrayList()
-) {
+) : SyncNamedItem<SyncRelation>() {
     /**
      * Gets the ShemaFilter's SyncSchema
      */
@@ -56,4 +56,7 @@ data class SyncRelation(
 
         return this.schema!!.tables[id.tableName, id.schemaName]
     }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(this.relationName)
 }

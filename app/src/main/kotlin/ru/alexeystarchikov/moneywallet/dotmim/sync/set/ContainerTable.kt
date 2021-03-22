@@ -11,4 +11,7 @@ data class ContainerTable(
 
         @SerializedName("r")
         var rows: List<Any>
-)
+) : SyncNamedItem<ContainerTable>() {
+    override fun getAllNamesProperties(): List<String> =
+            listOf(tableName, schemaName)
+}

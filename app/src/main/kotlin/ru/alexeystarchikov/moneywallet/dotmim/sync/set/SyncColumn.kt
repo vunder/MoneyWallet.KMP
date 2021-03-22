@@ -68,7 +68,7 @@ data class SyncColumn(
 
         @SerializedName("dv")
         var defaultValue: String? = null
-) {
+) : SyncNamedItem<SyncColumn>() {
     constructor(columnName: String, type: Class<*>) : this(columnName, dataType = "", dbType = 0) {
         dataType = getAssemblyQualifiedName(type)
         dbType = coerceDbType().value
@@ -191,4 +191,7 @@ data class SyncColumn(
         inline fun <reified T : Any> create(columnName: String): SyncColumn =
                 SyncColumn(columnName, T::class.java)
     }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(this.columnName)
 }

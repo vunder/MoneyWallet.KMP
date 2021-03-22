@@ -21,16 +21,26 @@ data class SyncFilterJoin(
 
         @SerializedName("rcol")
         var rightColumnName: String
-) {
+) : SyncNamedItem<SyncFilterJoin>() {
     /**
      * Gets the ShemaTable's SyncSchema
      */
     var schema: SyncSet? = null
-    
+
     /**
      * Ensure filter parameter as the correct schema (since the property is not serialized)
      */
     fun ensureFilterJoin(schema: SyncSet) {
         this.schema = schema
     }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(
+                    this.joinEnum.toString(),
+                    tableName,
+                    leftColumnName,
+                    leftTableName,
+                    rightColumnName,
+                    rightTableName
+            )
 }

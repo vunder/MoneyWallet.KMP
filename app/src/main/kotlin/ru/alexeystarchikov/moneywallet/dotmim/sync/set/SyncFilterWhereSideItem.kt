@@ -15,7 +15,7 @@ data class SyncFilterWhereSideItem(
 
         @SerializedName("p")
         var parameterName: String
-) {
+):SyncNamedItem<SyncFilterWhereSideItem>() {
     /**
      * Gets the ShemaTable's SyncSchema
      */
@@ -28,4 +28,12 @@ data class SyncFilterWhereSideItem(
     fun ensureFilterWhereSideItem(schema: SyncSet) {
         this.schema = schema
     }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(
+                    tableName,
+                    schemaName,
+                    columnName,
+                    parameterName
+            )
 }

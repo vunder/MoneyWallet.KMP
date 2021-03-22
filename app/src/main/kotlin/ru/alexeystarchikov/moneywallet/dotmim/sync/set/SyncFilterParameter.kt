@@ -53,7 +53,7 @@ data class SyncFilterParameter(
          */
         @SerializedName("ml")
         var maxLength: Int
-) {
+) : SyncNamedItem<SyncFilterParameter>() {
     /**
      * Gets the ShemaTable's SyncSchema
      */
@@ -66,4 +66,11 @@ data class SyncFilterParameter(
     fun ensureFilterParameter(schema: SyncSet) {
         this.schema = schema
     }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(
+                    tableName,
+                    schemaName,
+                    name
+            )
 }

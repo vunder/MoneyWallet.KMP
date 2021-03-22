@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 /**
  *  Design a filter clause on Dmtable
@@ -41,4 +42,7 @@ data class SetupFilter(
          */
         @SerializedName("w")
         var wheres: List<SetupFilterWhere> = ArrayList()
-)
+): SyncNamedItem<SetupFilter>() {
+    override fun getAllNamesProperties(): List<String> =
+            listOf(this.tableName, this.schemaName)
+}

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
 import com.google.gson.annotations.SerializedName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 data class SetupTable(
         /**
@@ -28,4 +29,7 @@ data class SetupTable(
          */
         @SerializedName("sd")
         var syncDirection: SyncDirection = SyncDirection.Bidirectional
-)
+) : SyncNamedItem<SetupFilter>() {
+    override fun getAllNamesProperties(): List<String> =
+            listOf(this.tableName, this.schemaName)
+}

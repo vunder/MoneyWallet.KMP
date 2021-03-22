@@ -42,7 +42,7 @@ data class SyncFilter(
          */
         @Exclude
         var schema: SyncSet? = null
-) {
+) : SyncNamedItem<SyncFilter>() {
 
     /**
      * Ensure filter has the correct schema (since the property is not serialized
@@ -54,4 +54,7 @@ data class SyncFilter(
         this.wheres.ensureFilters(schema);
         this.joins.ensureFilters(schema);
     }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(tableName, schemaName)
 }
