@@ -30,6 +30,28 @@ class WebClientOrchestrator(
         return ensureScopesResponse.serverScopeInfo
     }
 
+    /**
+     * Get server scope from server, by sending an http request to the server
+     */
+    override suspend fun getServerScope(): ServerScopeInfo {
+        val ctx = getContext()
+        ctx.syncStage = SyncStage.ScopeLoading
+
+        if (this.startTime == null)
+            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        val args = HttpMessageEnsureScopesRequest(ctx)
+        val ensureScopesResponse = service.ensureScope(args, this.converter)
+
+        // Affect local setup
+        this.setup = ensureScopesResponse.serverScopeInfo.setup
+        // Reaffect context
+        this.setContext(ensureScopesResponse.syncContext)
+
+        // Return scopes and new shema
+        return ensureScopesResponse.serverScopeInfo
+    }
+
     private fun setContext(context: SyncContext) {
         val ctx = getContext()
         context.copyTo(ctx)

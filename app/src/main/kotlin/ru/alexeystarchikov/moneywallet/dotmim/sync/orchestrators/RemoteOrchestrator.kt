@@ -12,4 +12,5 @@ abstract class RemoteOrchestrator(
         scopeName: String = SyncOptions.DefaultScopeName
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
     abstract suspend fun ensureSchema(): ServerScopeInfo
+    abstract suspend fun getServerScope(): ServerScopeInfo
 }

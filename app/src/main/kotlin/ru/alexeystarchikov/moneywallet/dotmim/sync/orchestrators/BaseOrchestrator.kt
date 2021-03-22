@@ -84,7 +84,7 @@ abstract class BaseOrchestrator(
         return localSchema
     }
 
-    private fun internalGetSchema(context: SyncContext): SyncSet {
+    protected fun internalGetSchema(context: SyncContext): SyncSet {
         val schema = SyncSet(SyncTables(), SyncRelations(), SyncFilters()).apply {
             tables.schema = this
             relations.schema = this
@@ -108,6 +108,10 @@ abstract class BaseOrchestrator(
         schema.ensureSchema()
 
         return schema
+    }
+
+    internal fun internalMigration(context: SyncContext, schema: SyncSet, oldSetup: SyncSetup, newSetup: SyncSetup) {
+        throw NotImplementedError("Migration not implemented")
     }
 
     private fun internalGetTableSchema(context: SyncContext, setupTable: SetupTable): Pair<SyncTable, List<DbRelationDefinition>> {

@@ -41,14 +41,14 @@ class SyncAgent(
 
             localOrchestrator.beginSession()
 
-            val clientScopeInfo = localOrchestrator.getClientScope()
+            var clientScopeInfo = localOrchestrator.getClientScope()
 
             context.clientScopeId = clientScopeInfo.id
 
             if (clientScopeInfo.isNewScope || clientScopeInfo.schema == null) {
                 serverScopeInfo = remoteOrchestrator.ensureSchema()
-                clientScopeInfo.schema = serverScopeInfo.schema;
-                clientScopeInfo.setup = serverScopeInfo.setup;
+                clientScopeInfo.schema = serverScopeInfo.schema
+                clientScopeInfo.setup = serverScopeInfo.setup
 
                 // Provision local database
                 val provision = EnumSet.of(SyncProvision.Table,SyncProvision.TrackingTable, SyncProvision.StoredProcedures, SyncProvision.Triggers)
@@ -57,7 +57,58 @@ class SyncAgent(
                 // Set schema for agent, just to let the opportunity to user to use it.
                 this.schema = serverScopeInfo.schema!!
             } else {
+                // Do we need to upgrade ?
+                if (localOrchestrator.internalNeedsToUpgrade(context, clientScopeInfo)) {
+                    val newScope = this.localOrchestrator.upgrade()
+                    if (newScope != null)
+                        clientScopeInfo = newScope
+                }
 
+                // on remote orchestrator get scope info as well
+                // if setup is different, it will be migrated.
+                // so serverScopeInfo.Setup MUST be equal to this.Setup
+                serverScopeInfo = this.remoteOrchestrator.getServerScope()
+
+                // compare local setup options with setup provided on SyncAgent constructor (check if pref / suf have changed)
+                val hasSameOptions = clientScopeInfo.setup!!.hasSameOptions(this.setup)
+
+                // compare local setup strucutre with remote structure
+                val hasSameStructure = clientScopeInfo.setup!!.hasSameStructure(serverScopeInfo.setup)
+
+                if (hasSameStructure)
+                {
+                    // Sett schema & setup
+                    this.schema = clientScopeInfo.schema!!
+
+                    //schema could be null if from web server
+                    if (serverScopeInfo.schema == null)
+                        serverScopeInfo.schema = clientScopeInfo.schema
+                }
+                else
+                {
+                    // Get full schema from server
+                    serverScopeInfo = this.remoteOrchestrator.ensureSchema()
+
+                    // Set the correct schema
+                    this.schema = serverScopeInfo.schema!!
+                }
+
+                // Affect local setup (equivalent to this.Setup)
+                this.localOrchestrator.setup.filters = serverScopeInfo.setup.filters
+                this.localOrchestrator.setup.tables = serverScopeInfo.setup.tables
+                //this.LocalOrchestrator.Setup.Version = serverScopeInfo.Setup.Version
+
+                // If one of the comparison is false, we make a migration
+                if (!hasSameOptions || !hasSameStructure)
+                {
+                    this.localOrchestrator.migration(clientScopeInfo.setup!!, serverScopeInfo.schema!!)
+                    clientScopeInfo.setup = this.setup
+                    clientScopeInfo.schema = serverScopeInfo.schema
+                }
+
+                // get scope again
+                clientScopeInfo.schema = serverScopeInfo.schema
+                clientScopeInfo.setup = serverScopeInfo.setup
             }
         } catch (ex: Throwable) {}
 
