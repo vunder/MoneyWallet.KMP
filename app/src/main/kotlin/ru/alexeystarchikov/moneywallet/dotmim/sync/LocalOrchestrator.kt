@@ -82,38 +82,6 @@ class LocalOrchestrator(
         this.internalSaveScope(localScope, scopeBuilder)
     }
 
-    private fun internalGetClientScope(ctx: SyncContext, scopeName: String, scopeBuilder: DbScopeBuilder): ScopeInfo {
-        val scopes = scopeBuilder.getAllScopes(scopeName)
-        if (scopes.isEmpty()) {
-            var scope = ScopeInfo(
-                    id = UUID.randomUUID(),
-                    name = scopeName,
-                    isNewScope = true,
-                    lastSync = null,
-                    lastServerSyncTimestamp = null,
-                    lastSyncTimestamp = null,
-                    version = SyncVersion.current
-            )
-            scope = internalSaveScope(scope, scopeBuilder)
-            scopes.add(scope)
-        }
-
-        val localScope = scopes.first()
-        scopes.forEach { scope ->
-            scope.isNewScope = scope.lastSync == null
-        }
-        localScope.schema?.ensureSchema()
-
-        return localScope
-    }
-
-    private fun internalSaveScope(scope: ScopeInfo, scopeBuilder: DbScopeBuilder): ScopeInfo {
-        val scopeExists = scopeBuilder.existsScopeInfo(scope.id)
-        return if (scopeExists)
-            scopeBuilder.updateScope(scope)
-        else
-            scopeBuilder.insertScope(scope)
-    }
 
     private fun internalUpgrade(context: SyncContext, schema: SyncSet, scopeInfo: ScopeInfo, builder: DbScopeBuilder): ScopeInfo {
         var version = SyncVersion.ensureVersion(scopeInfo.version)
