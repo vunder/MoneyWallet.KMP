@@ -117,6 +117,12 @@ class SyncAgent(
                 if (isOutDated)
                     Log.w(TAG, "Client id outdated, but we change mode to ${context.syncType}")
             }
+
+            context.progressPercentage = 0.1
+
+            // On local orchestrator, get local changes
+            val clientChanges = this.localOrchestrator.getChanges(clientScopeInfo)
+
         } catch (ex: Throwable) {
         }
     }

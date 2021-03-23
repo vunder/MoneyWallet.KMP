@@ -12,6 +12,13 @@ data class SyncColumnIdentifier(
         @SerializedName("s")
         var schemaName: String
 ) : SyncNamedItem<SyncColumnIdentifier>() {
+    fun clone(): SyncColumnIdentifier =
+            SyncColumnIdentifier(
+                    this.columnName,
+                    this.tableName,
+                    this.schemaName
+            )
+
     override fun getAllNamesProperties(): List<String> =
             listOf(tableName, schemaName, columnName)
 }

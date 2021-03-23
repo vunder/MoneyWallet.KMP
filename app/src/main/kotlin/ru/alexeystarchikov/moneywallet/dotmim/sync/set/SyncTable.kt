@@ -135,6 +135,27 @@ data class SyncTable(
                         return@filter (includePrimaryKeys && isPrimaryKey) || (!isPrimaryKey && (includeAutoIncrement || (!includeAutoIncrement && !column.isAutoIncrement)))
                     }
 
+    /**
+     * Get all columns that can be queried
+     */
+    fun getMutableColumnsWithPrimaryKeys(): List<SyncColumn> =
+            this.columns!!
+                    .sortedBy { c -> c.ordinal }
+                    .filter { column -> !column.isCompute && !column.isReadOnly }
+
+    /**
+     * Clone the table structure (without rows)
+     */
+    fun clone(): SyncTable =
+            SyncTable(
+                    this.tableName,
+                    this.schemaName,
+                    this.originalProvider,
+                    this.syncDirection,
+                    SyncColumns(this).apply { addAll(this@SyncTable.columns!!) },
+                    ArrayList(this.primaryKeys)
+            )
+
     override fun getAllNamesProperties(): List<String> =
             listOf(this.tableName, this.schemaName)
 
@@ -160,5 +181,10 @@ data class SyncTable(
             return false
 
         return true
+    }
+
+    init {
+        if (columns == null)
+            columns = SyncColumns(this)
     }
 }

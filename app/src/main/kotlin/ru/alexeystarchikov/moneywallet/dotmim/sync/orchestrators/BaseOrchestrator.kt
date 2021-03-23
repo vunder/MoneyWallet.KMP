@@ -466,6 +466,11 @@ abstract class BaseOrchestrator(
 
         return true
     }
+
+    internal fun internalGetLocalTimestamp(): Long {
+        val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
+        return scopeBuilder.getLocalTimestamp()
+    }
 }
 
 /**

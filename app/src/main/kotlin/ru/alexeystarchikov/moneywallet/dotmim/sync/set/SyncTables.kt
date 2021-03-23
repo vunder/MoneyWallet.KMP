@@ -4,12 +4,16 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
-class SyncTables : ArrayList<SyncTable>() {
+class SyncTables() : ArrayList<SyncTable>() {
     /**
      * Table's schema
      */
     @Exclude
     var schema: SyncSet? = null
+
+    constructor(schema: SyncSet):this(){
+        this.schema = schema
+    }
 
     /**
      * Since we don't serializer the reference to the schema, this method will reaffect the correct schema

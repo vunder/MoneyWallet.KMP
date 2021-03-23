@@ -57,6 +57,13 @@ data class SyncRelation(
         return this.schema!!.tables[id.tableName, id.schemaName]
     }
 
+    fun clone(): SyncRelation =
+            SyncRelation(
+                    this.relationName,
+                    this.parentKeys.map { pk -> pk.clone() }.toList(),
+                    this.keys.map { ck -> ck.clone() }.toList(),
+            )
+
     override fun getAllNamesProperties(): List<String> =
             listOf(this.relationName)
 }

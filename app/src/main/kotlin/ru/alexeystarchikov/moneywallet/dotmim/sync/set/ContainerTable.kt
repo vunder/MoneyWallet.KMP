@@ -10,7 +10,7 @@ data class ContainerTable(
         var schemaName: String,
 
         @SerializedName("r")
-        var rows: List<Any>
+        var rows: List<Array<Any?>>
 ) : SyncNamedItem<ContainerTable>() {
     override fun getAllNamesProperties(): List<String> =
             listOf(tableName, schemaName)

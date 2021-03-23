@@ -187,11 +187,66 @@ data class SyncColumn(
         return Pair(seed, step)
     }
 
+    /**
+     * Clone a SyncColumn
+     */
+    fun clone(): SyncColumn =
+            copy()
+
+    /**
+     * Get DataType from compressed string type
+     */
+    fun getDataType(): Class<*> =
+            when (this.dataType) {
+                "1" ->
+                    Boolean::class.java
+                "2" ->
+                    Byte::class.java
+                "3" ->
+                    Char::class.java
+                "4" ->
+                    Double::class.java
+                "5" ->
+                    Float::class.java
+                "6" ->
+                    Int::class.java
+                "7" ->
+                    Long::class.java
+                "8" ->
+                    Short::class.java
+                "9" ->
+                    UInt::class.java
+                "10" ->
+                    ULong::class.java
+                "11" ->
+                    UShort::class.java
+                "12" ->
+                    ByteArray::class.java
+                "13" ->
+                    Date::class.java
+//                "14"->
+//                    DateTimeOffset::class.java
+                "15" ->
+                    BigDecimal::class.java
+                "16" ->
+                    UUID::class.java
+                "17" ->
+                    String::class.java
+//                "18"->
+//                    SByte::class.java
+//                "19"->
+//                    TimeSpan::class.java
+                "20" ->
+                    CharArray::class.java
+                else ->
+                    Class.forName(this.dataType)
+            }
+
+    override fun getAllNamesProperties(): List<String> =
+            listOf(this.columnName)
+
     companion object {
         inline fun <reified T : Any> create(columnName: String): SyncColumn =
                 SyncColumn(columnName, T::class.java)
     }
-
-    override fun getAllNamesProperties(): List<String> =
-            listOf(this.columnName)
 }

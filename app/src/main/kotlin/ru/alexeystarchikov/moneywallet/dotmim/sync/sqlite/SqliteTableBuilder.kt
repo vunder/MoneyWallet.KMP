@@ -682,9 +682,11 @@ class SqliteTableBuilder(
         return stringBuilder.toString()
     }
 
-    private val TimestampValue = "replace(strftime('%Y%m%d%H%M%f', 'now'), '.', '')"
-
     init {
         initTriggerNames()
+    }
+
+    companion object {
+        val TimestampValue = "replace(strftime('%Y%m%d%H%M%f', 'now'), '.', '')"
     }
 }

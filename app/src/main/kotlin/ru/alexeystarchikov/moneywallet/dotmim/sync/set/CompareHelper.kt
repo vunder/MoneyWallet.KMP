@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-fun <E> ArrayList<E>?.compareWith(other: ArrayList<E>?): Boolean {
+fun <E> List<E>?.compareWith(other: List<E>?): Boolean {
     // checking null ref
     if ((this == null && other != null) || (this != null && other == null))
         return false

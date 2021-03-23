@@ -73,7 +73,7 @@ class SqliteScopeBuilder(
         }
     }
 
-    override fun insertScope(scopeInfo: ScopeInfo):ScopeInfo {
+    override fun insertScope(scopeInfo: ScopeInfo): ScopeInfo {
         database.execSQL(
                 "Insert into ${scopeInfoTableName.unquoted()} (sync_scope_name, sync_scope_schema, sync_scope_setup, sync_scope_version, scope_last_sync, scope_last_sync_duration, scope_last_server_sync_timestamp, scope_last_sync_timestamp, sync_scope_id) values(?,?,?,?,?,?,?,?,?)",
                 arrayOf(
@@ -107,6 +107,15 @@ class SqliteScopeBuilder(
                 )
         )
         return getAllScopes(scopeInfo.name).first()
+    }
+
+    override fun getLocalTimestamp(): Long {
+        database.rawQuery("Select ${SqliteTableBuilder.TimestampValue}", null).use { cursor ->
+            return if (cursor.moveToNext())
+                cursor.getLong(0)
+            else
+                0L
+        }
     }
 
     private fun readScope(cursor: Cursor, gson: Gson) =

@@ -55,6 +55,12 @@ data class SyncFilter(
         this.joins.ensureFilters(schema);
     }
 
+    /**
+     * Clone the SyncFilter
+     */
+    fun clone(): SyncFilter =
+            SyncFilter(this.tableName, this.schemaName)
+
     override fun getAllNamesProperties(): List<String> =
             listOf(tableName, schemaName)
 }
