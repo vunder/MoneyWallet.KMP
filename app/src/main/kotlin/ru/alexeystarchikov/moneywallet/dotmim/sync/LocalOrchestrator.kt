@@ -1,16 +1,18 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.build
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.major
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.minor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.toVersionInt
+import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelected
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
+
 
 class LocalOrchestrator(
         provider: CoreProvider,
@@ -82,6 +84,58 @@ class LocalOrchestrator(
         this.internalSaveScope(localScope, scopeBuilder)
     }
 
+    /**
+     * Get changes from local database
+     */
+    fun getChanges(localScopeInfo: ScopeInfo? = null): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
+        val ctx = getContext()
+        var localScopeInfo = localScopeInfo
+
+        // Output
+        // Output
+        var clientTimestamp = 0L
+        var clientBatchInfo: BatchInfo? = null
+        var clientChangesSelected: DatabaseChangesSelected? = null
+
+        // Get local scope, if not provided
+        if (localScopeInfo == null)
+        {
+            val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
+
+            val exists =  scopeBuilder.existsScopeInfoTable()
+
+            if (!exists)
+                scopeBuilder.createScopeInfoTable()
+
+            localScopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder)
+        }
+
+        // If no schema in the client scope. Maybe the client scope table does not exists, or we never get the schema from server
+        if (localScopeInfo.schema == null)
+            throw MissingLocalOrchestratorSchemaException()
+
+        // On local, we don't want to chase rows from "others"
+        // We just want our local rows, so we dont exclude any remote scope id, by setting scope id to NULL
+        var remoteScopeId:UUID? = null
+        // lastSyncTS : get lines inserted / updated / deteleted after the last sync commited
+        var lastSyncTS = localScopeInfo.lastSyncTimestamp
+        // isNew : If isNew, lasttimestamp is not correct, so grab all
+        val isNew = localScopeInfo.isNewScope
+        //Direction set to Upload
+        ctx.syncWay = SyncWay.Upload
+
+        // JUST before the whole process, get the timestamp, to be sure to
+        // get rows inserted / updated elsewhere since the sync is not over
+        clientTimestamp = this.internalGetLocalTimestamp()
+
+        // Locally, if we are new, no need to get changes
+        if (isNew)
+            (clientBatchInfo, clientChangesSelected) = this.internalGetEmptyChanges(localScopeInfo.schema!!, this.options.batchSize, this.options.batchDirectory)
+        else
+        ( clientBatchInfo, clientChangesSelected)  = this.internalGetChanges(ctx, localScopeInfo.schema, this.options.batchSize, this.options.batchDirectory)
+
+        return (clientTimestamp, clientBatchInfo, clientChangesSelected)
+    }
 
     private fun internalUpgrade(context: SyncContext, schema: SyncSet, scopeInfo: ScopeInfo, builder: DbScopeBuilder): ScopeInfo {
         var version = SyncVersion.ensureVersion(scopeInfo.version)
@@ -108,5 +162,28 @@ class LocalOrchestrator(
             si = this.internalSaveScope(scopeInfo, builder)
         }
         return si
+    }
+
+    /**
+     * Generate an empty BatchInfo
+     */
+    private fun internalGetEmptyChanges(schema: SyncSet, batchSize: Int, batchDirectory: String):Pair<BatchInfo?, DatabaseChangesSelected?> {
+        // Get config
+        val isBatched = batchSize > 0;
+
+        // Create the batch info, in memory
+        val batchInfo = BatchInfo(!isBatched, schema, batchDirectory)
+
+        // Create a new empty in-memory batch info
+        return Pair(batchInfo, DatabaseChangesSelected())
+    }
+
+    /**
+     * Gets a batch of changes to synchronize when given batch size,
+     * destination knowledge, and change data retriever parameters.
+     * @return A @see DbSyncContext object that will be used to retrieve the modified data.
+     */
+    private fun internalGetChanges(context: SyncContext, schema: SyncSet, batchSize: Int, batchDirectory: String):Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
+
     }
 }
