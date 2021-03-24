@@ -73,7 +73,7 @@ class LocalOrchestrator(
         // Get Scope Builder
         val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
 
-        var localScope: ScopeInfo? = null
+        val localScope: ScopeInfo?
 
         val exists = scopeBuilder.existsScopeInfoTable()
 
@@ -93,16 +93,16 @@ class LocalOrchestrator(
      */
     fun getChanges(localScopeInfo: ScopeInfo? = null): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
         val ctx = getContext()
-        var localScopeInfo = localScopeInfo
+        var scopeInfo = localScopeInfo
 
         // Output
         // Output
-        var clientTimestamp = 0L
-        var clientBatchInfo: BatchInfo? = null
-        var clientChangesSelected: DatabaseChangesSelected? = null
+        val clientTimestamp: Long
+        val clientBatchInfo: BatchInfo?
+        val clientChangesSelected: DatabaseChangesSelected?
 
         // Get local scope, if not provided
-        if (localScopeInfo == null) {
+        if (scopeInfo == null) {
             val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
 
             val exists = scopeBuilder.existsScopeInfoTable()
@@ -110,20 +110,20 @@ class LocalOrchestrator(
             if (!exists)
                 scopeBuilder.createScopeInfoTable()
 
-            localScopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder)
+            scopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder)
         }
 
         // If no schema in the client scope. Maybe the client scope table does not exists, or we never get the schema from server
-        if (localScopeInfo.schema == null)
+        if (scopeInfo.schema == null)
             throw MissingLocalOrchestratorSchemaException()
 
         // On local, we don't want to chase rows from "others"
         // We just want our local rows, so we dont exclude any remote scope id, by setting scope id to NULL
-        var remoteScopeId: UUID? = null
+        val remoteScopeId: UUID? = null
         // lastSyncTS : get lines inserted / updated / deteleted after the last sync commited
-        var lastSyncTS = localScopeInfo.lastSyncTimestamp
+        val lastSyncTS = scopeInfo.lastSyncTimestamp
         // isNew : If isNew, lasttimestamp is not correct, so grab all
-        val isNew = localScopeInfo.isNewScope
+        val isNew = scopeInfo.isNewScope
         //Direction set to Upload
         ctx.syncWay = SyncWay.Upload
 
@@ -134,10 +134,10 @@ class LocalOrchestrator(
         // Creating the message
         val message = MessageGetChangesBatch(
                 remoteScopeId,
-                localScopeInfo.id,
+                scopeInfo.id,
                 isNew,
                 lastSyncTS,
-                localScopeInfo.schema!!,
+                scopeInfo.schema!!,
                 this.setup,
                 this.options.batchSize,
                 this.options.batchDirectory
@@ -158,7 +158,7 @@ class LocalOrchestrator(
     }
 
     private fun internalUpgrade(context: SyncContext, schema: SyncSet, scopeInfo: ScopeInfo, builder: DbScopeBuilder): ScopeInfo {
-        var version = SyncVersion.ensureVersion(scopeInfo.version)
+        val version = SyncVersion.ensureVersion(scopeInfo.version)
         val oldVersion = version
 
         if (version.major() == 0) { //Major==0
