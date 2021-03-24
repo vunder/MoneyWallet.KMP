@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.batch
 
 import com.google.gson.annotations.SerializedName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
+import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
@@ -54,7 +56,7 @@ class BatchInfo() {
      * List of batch parts if not in memory
      */
     @SerializedName("parts")
-    var batchPartsInfo: List<BatchPartInfo>? = null
+    var batchPartsInfo: ArrayList<BatchPartInfo>? = null
 
     /**
      * Gets or Sets the rows count contained in the batch info
@@ -65,7 +67,7 @@ class BatchInfo() {
     /**
      * Create a new BatchInfo, containing all BatchPartInfo
      */
-    constructor(inMemory: Boolean, inSchema: SyncSet, rootDirectory: String = "", directoryName: String = ""):this() {
+    constructor(inMemory: Boolean, inSchema: SyncSet, rootDirectory: String = "", directoryName: String = "") : this() {
         this.inMemory = inMemory
 
         // We need to create a change table set, containing table with columns not readonly
@@ -73,14 +75,68 @@ class BatchInfo() {
             DbSyncAdapter.createChangesTable(inSchema.tables[table.tableName, table.schemaName]!!, this.sanitizedSchema)
 
         // If not in memory, generate a directory name and initialize batch parts list
-        if (!this.inMemory)
-        {
+        if (!this.inMemory) {
             this.directoryRoot = rootDirectory
             this.batchPartsInfo = ArrayList()
-            this.directoryName = if(directoryName.isNotBlank())
+            this.directoryName = if (directoryName.isNotBlank())
                 SimpleDateFormat("yyyy_MM_dd_ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time)
             else
                 directoryName
         }
+    }
+
+    /**
+     * Add changes to batch info.
+     */
+    fun addChanges(changes: SyncSet, batchIndex: Int = 0, isLastBatch: Boolean = true, orchestrator: BaseOrchestrator? = null) {
+        if (this.inMemory) {
+            this.inMemoryData = changes
+        } else {
+            val bpId = this.generateNewFileName(batchIndex.toString())
+            //var fileName = Path.Combine(this.GetDirectoryFullPath(), bpId)
+            val bpi = BatchPartInfo.createBatchPartInfo(batchIndex, changes, bpId, getDirectoryFullPath(), isLastBatch, orchestrator)
+
+            // add the batchpartinfo tp the current batchinfo
+            this.batchPartsInfo?.add(bpi)
+        }
+    }
+
+    /**
+     * Get the full path of the Batch directory
+     */
+    fun getDirectoryFullPath(): String =
+            if (inMemory) "" else File(directoryRoot, directoryName).absolutePath
+
+    /**
+     * Ensure the last batch part (if not in memory) has the correct IsLastBatch flag
+     */
+    fun ensureLastBatch() {
+        if (this.inMemory)
+            return
+
+        if (this.batchPartsInfo!!.isEmpty())
+            return
+
+        // get last index
+        val maxIndex = this.batchPartsInfo!!.maxOf { tBpi -> tBpi.index }
+
+        // Set corret last batch
+        this.batchPartsInfo!!.forEach { bpi -> bpi.isLastBatch = bpi.index == maxIndex }
+    }
+
+    /**
+     * generate a batch file name
+     */
+    private fun generateNewFileName(batchIndex: String): String {
+        var index = batchIndex
+        when (index.length) {
+            1 -> index = "000$batchIndex"
+            2 -> index = "00${batchIndex}"
+            3 -> index = "0${batchIndex}"
+            //4 -> index = index
+            else -> throw Exception("OverflowException: too much batches !!!")
+        }
+
+        return "${index}_${UUID.randomUUID().toString().replace(".", "_")}.batch"
     }
 }

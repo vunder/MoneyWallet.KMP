@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.io.File
 import java.io.FileReader
+import java.io.FileWriter
 
 /**
  * Info about a BatchPart
@@ -73,6 +74,41 @@ class BatchPartInfo {
     }
 
     companion object {
+        /**
+         * Serialize a container set instance
+         */
+        fun serialize(set:ContainerSet?,fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
+            if (set == null)
+                return
+
+            val dir = File(directoryFullPath)
+
+            if (!dir.exists())
+                dir.mkdir()
+
+            val file = File(directoryFullPath, fileName)
+
+//            byte[] serializedBytes = null;
+
+//            if (orchestrator != null)
+//            {
+//                var interceptorArgs = new SerializingSetArgs(orchestrator.GetContext(), set, fileName, directoryFullPath);
+//                await orchestrator.InterceptAsync(interceptorArgs, default);
+//                serializedBytes = interceptorArgs.Result;
+//            }
+
+//            if (serializedBytes == null)
+//                serializedBytes = await jsonConverter.SerializeAsync(set);
+//
+//
+//            f.Write(serializedBytes, 0, serializedBytes.Length);
+
+            FileWriter(file).use {
+                it.write(GsonBuilder().create().toJson(set, ContainerSet::class.java))
+                it.flush()
+            }
+        }
+
         fun deserialize(fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null): ContainerSet {
             val file = File(directoryFullPath, fileName)
             //val fullPath = Path.Combine(directoryFullPath, fileName)
@@ -95,6 +131,32 @@ class BatchPartInfo {
                 set = GsonBuilder().create().fromJson(FileReader(file), ContainerSet::class.java)
 
             return set!!
+        }
+
+        /**
+         * Create a new BPI, and serialize the changeset if not in memory
+         */
+        internal fun createBatchPartInfo(batchIndex: Int, set: SyncSet?, fileName: String, directoryFullPath: String, isLastBatch: Boolean, orchestrator: BaseOrchestrator? = null): BatchPartInfo {
+            val bpi: BatchPartInfo
+
+            // Create a batch part
+            // The batch part creation process will serialize the changesSet to the disk
+
+            // Serialize the file !
+            serialize(set?.getContainerSet(), fileName, directoryFullPath, orchestrator)
+
+            bpi = BatchPartInfo().apply { this.fileName = fileName }
+
+            bpi.index = batchIndex
+            bpi.isLastBatch = isLastBatch
+
+            // Even if the set is empty (serialized on disk), we should retain the tables names
+            if (set != null) {
+                bpi.tables = set.tables.map { t -> BatchPartTableInfo(t.tableName, t.schemaName, t.rows.size) }.toList()
+                bpi.rowsCount = set.tables.sumBy { t -> t.rows.size }
+            }
+
+            return bpi
         }
     }
 }

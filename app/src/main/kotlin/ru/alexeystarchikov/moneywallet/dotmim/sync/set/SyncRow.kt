@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
+import java.util.*
 
 class SyncRow(length: Int) {
     private var buffer: Array<Any?> = Array(length) {}
@@ -34,5 +35,13 @@ class SyncRow(length: Int) {
 
     operator fun set(index: Int, value: Any?) {
         buffer[index] = value
+    }
+
+    fun toArray(): Array<Any?> =
+            this.buffer
+
+    fun clear() {
+        Arrays.fill(buffer, null)
+        //this.table = null
     }
 }

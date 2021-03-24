@@ -17,4 +17,9 @@ class SyncRelations() : ArrayList<SyncRelation>() {
         this.schema = schema
         this.forEach { it.ensureRelation(schema) }
     }
+
+    override fun clear() {
+        this.forEach { it.clear() }
+        super.clear()
+    }
 }

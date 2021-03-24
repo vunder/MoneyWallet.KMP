@@ -23,7 +23,7 @@ class SyncRows() : ArrayList<SyncRow>() {
      * Import a containerTable
      */
     fun importContainerTable(containerTable: ContainerTable, checkType: Boolean) {
-        for (row in containerTable.rows) {
+        for (row in containerTable.rows!!) {
             val length = table!!.columns!!.size
             val itemArray = Array<Any?>(length) {}
 
@@ -54,5 +54,16 @@ class SyncRows() : ArrayList<SyncRow>() {
             val schemaRow = SyncRow(this.table!!, itemArray, state)
             this.rows.add(schemaRow)
         }
+    }
+
+    /**
+     * Gets the inner rows for serialization
+     */
+    fun exportToContainerTable(): List<Array<Any?>> =
+            this.rows.map { row -> row.toArray() }
+
+    override fun clear() {
+        this.forEach { it.clear() }
+        super.clear()
     }
 }

@@ -23,6 +23,11 @@ class SyncTables() : ArrayList<SyncTable>() {
         this.forEach { it.ensureTable(schema) }
     }
 
+    override fun clear() {
+        this.forEach { it.clear() }
+        super.clear()
+    }
+
     /**
      * Get a table by its name
      */

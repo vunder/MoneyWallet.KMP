@@ -22,4 +22,9 @@ class SyncColumns() : ArrayList<SyncColumn>() {
      */
     operator fun get(columnName: String): SyncColumn? =
             this.firstOrNull { c -> c.columnName.equals(columnName, true) }
+
+    override fun clear() {
+        //this.forEach { it.clear() }
+        super.clear()
+    }
 }

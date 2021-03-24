@@ -61,6 +61,10 @@ data class SyncFilter(
     fun clone(): SyncFilter =
             SyncFilter(this.tableName, this.schemaName)
 
+    fun clear() {
+        this.schema = null
+    }
+
     override fun getAllNamesProperties(): List<String> =
             listOf(tableName, schemaName)
 }

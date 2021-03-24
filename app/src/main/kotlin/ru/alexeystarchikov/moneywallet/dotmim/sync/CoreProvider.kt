@@ -10,4 +10,5 @@ abstract class CoreProvider {
     abstract fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup): DbTableBuilder
     abstract fun getProviderTypeName(): String
     abstract fun getMetadata(): DbMetadata
+    abstract fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter
 }

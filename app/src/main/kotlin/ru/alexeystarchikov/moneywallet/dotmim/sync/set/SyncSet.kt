@@ -21,7 +21,7 @@ data class SyncSet(
         @SerializedName("f")
         var filters: SyncFilters
 ) {
-    constructor():this(SyncTables(), SyncRelations(), SyncFilters()) {
+    constructor() : this(SyncTables(), SyncRelations(), SyncFilters()) {
         this.tables.schema = this
         this.relations.schema = this
         this.filters.schema = this
@@ -32,6 +32,9 @@ data class SyncSet(
 
     val hasColumns: Boolean
         get() = tables.flatMap { it.columns ?: emptyList() }.isNotEmpty()
+
+    val hasRows: Boolean
+        get() = this.hasTables && this.tables.any { t -> t.rows.isNotEmpty() }
 
     /**
      * Ensure all tables, filters and relations has the correct reference to this schema
@@ -77,5 +80,29 @@ data class SyncSet(
 
             syncTable.rows.importContainerTable(table, checkType)
         }
+    }
+
+    /**
+     * Get the rows inside a container.
+     * ContainerSet is a serialization container for rows
+     */
+    fun getContainerSet(): ContainerSet {
+        val containerSet = ContainerSet()
+        for (table in this.tables) {
+            val containerTable = ContainerTable(table).apply {
+                rows = table.rows.exportToContainerTable()
+            }
+
+            if (containerTable.rows?.isNotEmpty() == true)
+                containerSet.tables.add(containerTable)
+        }
+
+        return containerSet;
+    }
+
+    fun clear() {
+        this.tables.clear()
+        this.relations.clear()
+        this.filters.clear()
     }
 }

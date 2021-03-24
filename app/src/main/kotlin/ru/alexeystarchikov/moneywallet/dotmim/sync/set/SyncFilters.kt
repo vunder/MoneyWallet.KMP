@@ -54,4 +54,9 @@ class SyncFilters() : ArrayList<SyncFilter>() {
         this.schema = schema
         this.forEach { it.ensureFilter(schema) }
     }
+
+    override fun clear() {
+        this.forEach { it.clear() }
+        super.clear()
+    }
 }

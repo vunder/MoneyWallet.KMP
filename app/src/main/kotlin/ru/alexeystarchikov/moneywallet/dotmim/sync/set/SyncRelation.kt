@@ -13,13 +13,13 @@ data class SyncRelation(
          * Gets or Sets a list of columns that represent the parent key.
          */
         @SerializedName("pks")
-        var parentKeys: List<SyncColumnIdentifier> = ArrayList(),
+        var parentKeys: ArrayList<SyncColumnIdentifier> = ArrayList(),
 
         /**
          * Gets or Sets a list of columns that represent the parent key.
          */
         @SerializedName("cks")
-        var keys: List<SyncColumnIdentifier> = ArrayList()
+        var keys: ArrayList<SyncColumnIdentifier> = ArrayList()
 ) : SyncNamedItem<SyncRelation>() {
     /**
      * Gets the ShemaFilter's SyncSchema
@@ -38,7 +38,7 @@ data class SyncRelation(
     /// </summary>
     fun getTable(): SyncTable? {
         if (this.schema == null || this.keys.isEmpty())
-            return null;
+            return null
 
         val id = this.keys.first()
 
@@ -60,9 +60,15 @@ data class SyncRelation(
     fun clone(): SyncRelation =
             SyncRelation(
                     this.relationName,
-                    this.parentKeys.map { pk -> pk.clone() }.toList(),
-                    this.keys.map { ck -> ck.clone() }.toList(),
+                    ArrayList(this.parentKeys.map { pk -> pk.clone() }),
+                    ArrayList(this.keys.map { ck -> ck.clone() }),
             )
+
+    fun clear() {
+        this.keys.clear()
+        this.parentKeys.clear()
+        this.schema = null
+    }
 
     override fun getAllNamesProperties(): List<String> =
             listOf(this.relationName)

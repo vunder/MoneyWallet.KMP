@@ -156,6 +156,11 @@ data class SyncTable(
                     ArrayList(this.primaryKeys)
             )
 
+    fun clear() {
+        this.rows.clear()
+        this.columns?.clear()
+    }
+
     override fun getAllNamesProperties(): List<String> =
             listOf(this.tableName, this.schemaName)
 

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
+import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
@@ -11,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
 import java.util.*
 import kotlin.collections.HashSet
 
@@ -470,6 +472,95 @@ abstract class BaseOrchestrator(
     internal fun internalGetLocalTimestamp(): Long {
         val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
         return scopeBuilder.getLocalTimestamp()
+    }
+
+    /**
+     * Get the correct Select changes command
+     * Can be either
+     * - SelectInitializedChanges              : All changes for first sync
+     * - SelectChanges                         : All changes filtered by timestamp
+     * - SelectInitializedChangesWithFilters   : All changes for first sync with filters
+     * - SelectChangesWithFilters              : All changes filtered by timestamp with filters
+     */
+    protected fun getSelectChangesCursor(context: SyncContext, syncTable: SyncTable, setup: SyncSetup, isNew: Boolean, lastTimestamp: Long?): Cursor {
+        val tableFilter: SyncFilter?
+
+        val syncAdapter = this.getSyncAdapter(syncTable, setup)
+
+        // Check if we have parameters specified
+
+        val hasFilters = false//tableFilter != null
+
+        // Sqlite does not have any filter, since he can't be server side
+//        if (this.provider.canBeServerProvider)
+//            tableFilter = syncTable.getFilter()
+
+        // Determing the correct DbCommandType
+        return when {
+            isNew && hasFilters ->
+                syncAdapter.getSelectInitializedChangesWithFilters()
+            isNew && !hasFilters ->
+                syncAdapter.getSelectInitializedChanges()
+            !isNew && hasFilters ->
+                syncAdapter.getSelectChangesWithFilters(lastTimestamp)
+            else ->
+                syncAdapter.getSelectChanges(lastTimestamp)
+        }
+    }
+
+    /**
+     * Create a new SyncRow from a dataReader.
+     */
+    internal fun createSyncRowFromReader(cursor: Cursor, table: SyncTable): SyncRow {
+        // Create a new row, based on table structure
+        val row = table.newRow()
+
+        var isTombstone = false
+
+        for (i in 0 until cursor.columnCount) {
+            val columnName = cursor.getColumnName(i)
+
+            // if we have the tombstone value, do not add it to the table
+            if (columnName == "sync_row_is_tombstone") {
+                isTombstone = cursor.getInt(i) > 0 // Convert.ToInt64(dataReader.GetValue(i)) > 0;
+                continue;
+            }
+            if (columnName == "update_scope_id") {
+                //var readerScopeId = dataReader.GetValue(i);
+
+                //// if update_scope_id is null, so the row owner is the local database
+                //// if update_scope_id is not null, the row owner is someone else
+                //if (readerScopeId == DBNull.Value || readerScopeId == null)
+                //    row.UpdateScopeId = localScopeId;
+                //else if (SyncTypeConverter.TryConvertTo<Guid>(readerScopeId, out var updateScopeIdObject))
+                //    row.UpdateScopeId = (Guid)updateScopeIdObject;
+                //else
+                //    throw new Exception("Impossible to parse row['update_scope_id']");
+
+                continue;
+            }
+
+            val columnValue = cursor.getValue(i)
+
+            row[columnName] = columnValue
+
+        }
+
+        //// during initialization, row["update_scope_id"] is not part of the data reader
+        //// so we affect the local scope id owner manually
+        //if (!row.UpdateScopeId.HasValue)
+        //    row.UpdateScopeId = localScopeId;
+
+        row.rowState = if (isTombstone) DataRowState.Deleted else DataRowState.Modified
+
+        return row
+    }
+
+    /**
+     * Get the provider sync adapter
+     */
+    fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
+        return this.provider.getSyncAdapter(tableDescription, setup);
     }
 }
 

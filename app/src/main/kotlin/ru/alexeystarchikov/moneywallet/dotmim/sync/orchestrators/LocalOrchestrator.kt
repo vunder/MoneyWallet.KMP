@@ -1,5 +1,6 @@
-package ru.alexeystarchikov.moneywallet.dotmim.sync
+package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
+import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.major
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.toVersionInt
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
@@ -10,8 +11,9 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelected
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageGetChangesBatch
-import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesSelected
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.io.File
@@ -208,7 +210,7 @@ class LocalOrchestrator(
         var batchInfo: BatchInfo
 
         // Statistics about changes that are selected
-        var changesSelected: DatabaseChangesSelected
+        val changesSelected: DatabaseChangesSelected
 
         if (context.syncWay == SyncWay.Upload && context.syncType == SyncType.Reinitialize) {
             val (batch, changes) = this.internalGetEmptyChanges(message)
@@ -219,6 +221,8 @@ class LocalOrchestrator(
         if (message.batchSize > 0 && message.batchDirectory.isNotBlank() && !File(message.batchDirectory).exists()) {
             File(message.batchDirectory).mkdir()
         }
+
+        changesSelected = DatabaseChangesSelected()
 
         // numbers of batch files generated
         var batchIndex = 0
@@ -234,10 +238,10 @@ class LocalOrchestrator(
         var changesSet = SyncSet()
 
         var cptSyncTable = 0
-        var currentProgress = context.progressPercentage
+        val currentProgress = context.progressPercentage
         for (syncTable in message.schema.tables) {
             // tmp count of table for report progress pct
-            cptSyncTable++;
+            cptSyncTable++
 
             // if we are in upload stage, so check if table is not download only
             if (context.syncWay == SyncWay.Upload && syncTable.syncDirection == SyncDirection.DownloadOnly)
@@ -248,7 +252,109 @@ class LocalOrchestrator(
                 continue
 
             // Get Command
-            var selectIncrementalChangesCommand = this.getSelectChangesCommand(context, syncTable, message.setup, message.isNew)
+            //var selectIncrementalChangesCommand = this.getSelectChangesCommand(context, syncTable, message.setup, message.isNew)
+
+            // Statistics
+            val tableChangesSelected = TableChangesSelected(syncTable.tableName, syncTable.schemaName)
+
+            // Create a chnages table with scope columns
+            var changesSetTable = DbSyncAdapter.createChangesTable(message.schema.tables[syncTable.tableName, syncTable.schemaName]!!, changesSet)
+
+            val cursor = this.getSelectChangesCursor(context, syncTable, message.setup, message.isNew, message.lastTimestamp)
+
+            // memory size total
+            var rowsMemorySize = 0.0
+
+            while (cursor.moveToNext()) {
+                // Create a row from dataReader
+                val row = createSyncRowFromReader(cursor, changesSetTable)
+
+                // Add the row to the changes set
+                changesSetTable.rows.add(row)
+
+                // Set the correct state to be applied
+                if (row.rowState == DataRowState.Deleted)
+                    tableChangesSelected.deletes++
+                else if (row.rowState == DataRowState.Modified)
+                    tableChangesSelected.upserts++
+
+                // calculate row size if in batch mode
+                if (isBatch)
+                {
+                    val fieldsSize = ContainerTable.getRowSizeFromDataRow(row.toArray())
+                    val finalFieldSize = fieldsSize / 1024.0
+
+                    if (finalFieldSize > message.batchSize)
+                        throw RowOverSizedException(finalFieldSize.toString())
+
+                    // Calculate the new memory size
+                    rowsMemorySize += finalFieldSize
+
+                    // Next line if we don't reach the batch size yet.
+                    if (rowsMemorySize <= message.batchSize)
+                        continue
+
+                    // Check interceptor
+//                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected, connection, transaction);
+//                    await this.InterceptAsync(batchTableChangesSelectedArgs, cancellationToken).ConfigureAwait(false);
+
+                    // add changes to batchinfo
+                    batchInfo.addChanges(changesSet, batchIndex, false, this)
+
+                    // increment batch index
+                    batchIndex++
+
+                    // we know the datas are serialized here, so we can flush  the set
+                    changesSet.clear()
+
+                    // Recreate an empty ContainerSet and a ContainerTable
+                    changesSet = SyncSet()
+
+                    changesSetTable = DbSyncAdapter.createChangesTable(message.schema.tables[syncTable.tableName, syncTable.schemaName]!!, changesSet)
+
+                    // Init the row memory size
+                    rowsMemorySize = 0.0
+                }
+            }
+
+            cursor.close()
+
+            // We don't report progress if no table changes is empty, to limit verbosity
+            if (tableChangesSelected.deletes > 0 || tableChangesSelected.upserts > 0)
+                changesSelected.tableChangesSelected.add(tableChangesSelected)
+
+            // even if no rows raise the interceptor
+//            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
+//            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false);
+
+            context.progressPercentage = currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
+
+            // only raise report progress if we have something
+//            if (tableChangesSelectedArgs.TableChangesSelected.TotalChanges > 0)
+//                this.ReportProgress(context, progress, tableChangesSelectedArgs);
         }
+
+        // We are in batch mode, and we are at the last batchpart info
+        // Even if we don't have rows inside, we return the changesSet, since it contains at least schema
+        if (changesSet != null && changesSet.hasTables && changesSet.hasRows)
+        {
+            batchInfo.addChanges(changesSet, batchIndex, true, this)
+        }
+
+        //Set the total rows count contained in the batch info
+        batchInfo.rowsCount = changesSelected.totalChangesSelected
+
+        // Check the last index as the last batch
+        batchInfo.ensureLastBatch()
+
+        // Raise database changes selected
+//        if (changesSelected.totalChangesSelected > 0 || changesSelected.totalChangesSelectedDeletes > 0 || changesSelected.totalChangesSelectedUpdates > 0)
+//        {
+//            val databaseChangesSelectedArgs =  DatabaseChangesSelectedArgs(context, message.lastTimestamp, batchInfo, changesSelected)
+//            this.ReportProgress(context, progress, databaseChangesSelectedArgs);
+//            await this.InterceptAsync(databaseChangesSelectedArgs, cancellationToken).ConfigureAwait(false);
+//        }
+
+        return Triple(context, batchInfo, changesSelected)
     }
 }

@@ -4,5 +4,5 @@ import com.google.gson.annotations.SerializedName
 
 data class ContainerSet(
         @SerializedName("t")
-        var tables: List<ContainerTable>
+        var tables: ArrayList<ContainerTable> = ArrayList()
 )

@@ -4,5 +4,5 @@ import java.lang.annotation.ElementType
 import java.lang.annotation.RetentionPolicy
 
 @Retention(AnnotationRetention.RUNTIME)
-@Target(AnnotationTarget.FIELD)
+@Target(AnnotationTarget.FIELD, AnnotationTarget.PROPERTY)
 annotation class Exclude

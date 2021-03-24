@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
+import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
@@ -38,6 +39,12 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
         if (!::metadata.isInitialized)
             metadata = SqliteDbMetadata()
         return metadata
+    }
+
+    override fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
+        val (tableName, trackingTable) = getParsers(tableDescription, setup)
+        val adapter = SqliteSyncAdapter(tableDescription, tableName, trackingTable, setup)
+        return adapter
     }
 
     private fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
