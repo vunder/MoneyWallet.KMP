@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
 import java.util.*
+import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
 
 abstract class BaseOrchestrator(
@@ -369,7 +370,7 @@ abstract class BaseOrchestrator(
                         return@map SyncColumnIdentifier(schemaColumn.columnName, schemaTable.tableName, schemaTable.schemaName)
                     }
                     .filterNotNull()
-                    .toList()
+            //.toList()
 
             // if we don't find the column, maybe we just dont have this column in our setup def
             if (schemaColumns.isEmpty())
@@ -392,12 +393,12 @@ abstract class BaseOrchestrator(
                         return@map SyncColumnIdentifier(schemaColumn.columnName, foreignTable.tableName, foreignTable.schemaName)
                     }
                     .filterNotNull()
-                    .toList()
+            //.toList()
 
             if (foreignColumns.isEmpty())
                 continue
 
-            val schemaRelation = SyncRelation(r.foreignKey, schemaColumns, foreignColumns)
+            val schemaRelation = SyncRelation(r.foreignKey, ArrayList(schemaColumns), ArrayList(foreignColumns))
 
             schema.relations.add(schemaRelation)
         }

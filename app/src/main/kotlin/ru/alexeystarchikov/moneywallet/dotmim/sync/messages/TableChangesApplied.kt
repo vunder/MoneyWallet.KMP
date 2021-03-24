@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.messages
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 
 /**
  * Summary of table changes applied on a source

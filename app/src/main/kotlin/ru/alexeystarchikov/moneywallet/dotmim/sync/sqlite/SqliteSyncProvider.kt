@@ -43,7 +43,7 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
 
     override fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
         val (tableName, trackingTable) = getParsers(tableDescription, setup)
-        val adapter = SqliteSyncAdapter(tableDescription, tableName, trackingTable, setup)
+        val adapter = SqliteSyncAdapter(tableDescription, tableName, trackingTable, setup, this.database)
         return adapter
     }
 

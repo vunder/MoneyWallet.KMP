@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
+import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbMetadata
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
@@ -26,6 +27,10 @@ class FancyCoreProvider : CoreProvider() {
     }
 
     override fun getMetadata(): DbMetadata {
+        TODO("Not yet implemented")
+    }
+
+    override fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
         TODO("Not yet implemented")
     }
 }
