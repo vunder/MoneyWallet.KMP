@@ -33,6 +33,13 @@ class SyncAgent(
                 syncType = syncType
         )
 
+        // Result, with sync results stats.
+        val result = SyncResult(
+            context.sessionId,
+             startTime,
+             completeTime,
+        )
+
         try {
             var serverScopeInfo: ServerScopeInfo? = null
 
@@ -123,6 +130,25 @@ class SyncAgent(
 
             // On local orchestrator, get local changes
             val clientChanges = this.localOrchestrator.getChanges(clientScopeInfo)
+
+            // Reinitialize timestamp is in Reinit Mode
+            if (context.syncType == SyncType.Reinitialize || context.syncType == SyncType.ReinitializeWithUpload)
+                clientScopeInfo.lastServerSyncTimestamp = null
+
+            // Get if we need to get all rows from the datasource
+            val fromScratch = clientScopeInfo.isNewScope || context.syncType == SyncType.Reinitialize || context.syncType == SyncType.ReinitializeWithUpload;
+
+            // IF is new and we have a snapshot directory, try to apply a snapshot
+//            if (fromScratch) {
+//                // Get snapshot files
+//                val serverSnapshotChanges = this.remoteOrchestrator.getSnapshot(this.schema)
+//
+//                // Apply snapshot
+//                if (serverSnapshotChanges.ServerBatchInfo != null) {
+//                    (result.snapshotChangesAppliedOnClient, clientScopeInfo) = this.localOrchestrator.applySnapshot(
+//                    clientScopeInfo, serverSnapshotChanges.ServerBatchInfo, clientChanges.ClientTimestamp, serverSnapshotChanges.RemoteClientTimestamp, cancellationToken, progress).ConfigureAwait(false);
+//                }
+//            }
 
         } catch (ex: Throwable) {
         }
