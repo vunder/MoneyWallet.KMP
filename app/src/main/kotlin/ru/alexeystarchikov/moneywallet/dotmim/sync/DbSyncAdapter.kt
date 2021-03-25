@@ -39,9 +39,9 @@ abstract class DbSyncAdapter(
             for (c in orderedNames)
                 changesTable.columns!!.add(c.clone())
 
-            owner.tables.add(changesTable);
+            owner.tables.add(changesTable)
 
-            return changesTable;
+            return changesTable
         }
     }
 }

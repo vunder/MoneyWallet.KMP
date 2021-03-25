@@ -27,13 +27,13 @@ data class HttpMessageSendChangesResponse(
         var remoteClientTimestamp: Long,
 
         @SerializedName("changes")
-        var changes: ContainerSet,
+        var changes: ContainerSet?,
 
         @SerializedName("scs")
-        var serverChangesSelected: DatabaseChangesSelected,
+        var serverChangesSelected: DatabaseChangesSelected?,
 
         @SerializedName("cca")
-        var clientChangesApplied: DatabaseChangesApplied,
+        var clientChangesApplied: DatabaseChangesApplied?,
 
         @SerializedName("policy")
         var conflictResolutionPolicy: ConflictResolutionPolicy

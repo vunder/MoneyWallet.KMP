@@ -14,10 +14,13 @@ data class ContainerTable(
         var schemaName: String,
 
         @SerializedName("r")
-        var rows: List<Array<Any?>>? = null
+        var rows: MutableList<Array<Any?>>? = null
 ) : SyncNamedItem<ContainerTable>() {
 
     constructor(table: SyncTable) : this(table.tableName, table.schemaName)
+
+    fun clear() =
+            this.rows?.clear()
 
     override fun getAllNamesProperties(): List<String> =
             listOf(tableName, schemaName)

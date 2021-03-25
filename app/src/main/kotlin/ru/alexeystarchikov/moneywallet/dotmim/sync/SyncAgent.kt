@@ -139,16 +139,17 @@ class SyncAgent(
             val fromScratch = clientScopeInfo.isNewScope || context.syncType == SyncType.Reinitialize || context.syncType == SyncType.ReinitializeWithUpload;
 
             // IF is new and we have a snapshot directory, try to apply a snapshot
-//            if (fromScratch) {
-//                // Get snapshot files
-//                val serverSnapshotChanges = this.remoteOrchestrator.getSnapshot(this.schema)
-//
-//                // Apply snapshot
-//                if (serverSnapshotChanges.ServerBatchInfo != null) {
-//                    (result.snapshotChangesAppliedOnClient, clientScopeInfo) = this.localOrchestrator.applySnapshot(
-//                    clientScopeInfo, serverSnapshotChanges.ServerBatchInfo, clientChanges.ClientTimestamp, serverSnapshotChanges.RemoteClientTimestamp, cancellationToken, progress).ConfigureAwait(false);
-//                }
-//            }
+            if (fromScratch) {
+                // Get snapshot files
+                val serverSnapshotChanges = this.remoteOrchestrator.getSnapshot(this.schema)
+
+                // Apply snapshot
+                if (serverSnapshotChanges.second != null) {
+//                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first)
+//                    result.snapshotChangesAppliedOnClient = snapshotChangesAppliedOnClient
+//                    clientScopeInfo = clientSI
+                }
+            }
 
         } catch (ex: Throwable) {
         }

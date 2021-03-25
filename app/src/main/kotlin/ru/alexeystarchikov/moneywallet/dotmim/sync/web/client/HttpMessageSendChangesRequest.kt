@@ -13,7 +13,7 @@ data class HttpMessageSendChangesRequest(
         var syncContext: SyncContext,
 
         @SerializedName("scope")
-        var scope: ScopeInfo,
+        var scope: ScopeInfo?,
 
         @SerializedName("bi")
         var batchIndex: Int,
@@ -25,5 +25,5 @@ data class HttpMessageSendChangesRequest(
         var isLastBatch: Boolean,
 
         @SerializedName("changes")
-        var changes: ContainerSet
+        var changes: ContainerSet?
 )

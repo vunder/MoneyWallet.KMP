@@ -110,6 +110,14 @@ class DotmimServiceImpl : DotmimService {
         return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
     }
 
+    override suspend fun changes(args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+        return service.changes(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
+    }
+
+    override suspend fun moreChanges(args: HttpMessageGetMoreChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+        return service.sendMoreChanges(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.ordinal, args, converter?.key)
+    }
+
     init {
         val gson = GsonBuilder()
                 .setExclusionStrategies(ExcludeStrategy())
