@@ -72,6 +72,20 @@ class SqliteSyncAdapter(
         return database.rawQuery(stringBuilder.toString(), arrayOf((lastTimestamp ?: 0).toString()))
     }
 
+    override fun enableConstraints() =
+        database.execSQL("Select 0")
+
+    override fun disableConstraints() =
+        database.execSQL("Select 0")
+
+    override fun reset() {
+        val stringBuilder = StringBuilder()
+        stringBuilder.appendLine()
+        stringBuilder.appendLine("DELETE FROM ${tableName.quoted()};")
+        stringBuilder.appendLine("DELETE FROM ${trackingName.quoted()};")
+        database.execSQL(stringBuilder.toString())
+    }
+
     override fun getSelectInitializedChangesWithFilters(): Cursor =
             getSelectInitializedChanges()
 

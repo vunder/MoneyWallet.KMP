@@ -5,13 +5,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.major
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.toVersionInt
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelected
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageGetChangesBatch
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesSelected
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
@@ -279,8 +274,7 @@ class LocalOrchestrator(
                     tableChangesSelected.upserts++
 
                 // calculate row size if in batch mode
-                if (isBatch)
-                {
+                if (isBatch) {
                     val fieldsSize = ContainerTable.getRowSizeFromDataRow(row.toArray())
                     val finalFieldSize = fieldsSize / 1024.0
 
@@ -336,8 +330,7 @@ class LocalOrchestrator(
 
         // We are in batch mode, and we are at the last batchpart info
         // Even if we don't have rows inside, we return the changesSet, since it contains at least schema
-        if (changesSet != null && changesSet.hasTables && changesSet.hasRows)
-        {
+        if (changesSet != null && changesSet.hasTables && changesSet.hasRows) {
             batchInfo.addChanges(changesSet, batchIndex, true, this)
         }
 
@@ -356,5 +349,55 @@ class LocalOrchestrator(
 //        }
 
         return Triple(context, batchInfo, changesSelected)
+    }
+
+    /**
+     * Apply a snapshot locally
+     */
+    internal fun applySnapshot(clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?, clientTimestamp: Long, remoteClientTimestamp: Long): Pair<DatabaseChangesApplied, ScopeInfo> {
+        if (serverBatchInfo == null)
+            return Pair(DatabaseChangesApplied(), clientScopeInfo)
+
+        // Get context or create a new one
+        val ctx = this.getContext()
+
+        // store value
+        val isNew = clientScopeInfo.isNewScope
+
+        ctx.syncStage = SyncStage.SnapshotApplying
+
+        // Applying changes and getting the new client scope info
+        val (changesApplied, newClientScopeInfo) = this.applyChanges(clientScopeInfo, clientScopeInfo.schema!!, serverBatchInfo,
+                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, DatabaseChangesSelected())
+
+        // re-apply scope is new flag
+        newClientScopeInfo.isNewScope = isNew
+
+        return Pair(changesApplied, newClientScopeInfo)
+    }
+
+    /**
+     * Apply changes locally
+     */
+    internal fun applyChanges(scope: ScopeInfo, schema: SyncSet, serverBatchInfo: BatchInfo, clientTimestamp: Long, remoteClientTimestamp: Long, policy: ConflictResolutionPolicy, snapshotApplied: Boolean, allChangesSelected: DatabaseChangesSelected): Pair<DatabaseChangesApplied, ScopeInfo> {
+        val ctx = getContext()
+
+        var clientChangesApplied: DatabaseChangesApplied? = null
+
+        // lastSyncTS : apply lines only if they are not modified since last client sync
+        val lastSyncTS = scope.lastSyncTimestamp
+        // isNew : if IsNew, don't apply deleted rows from server
+        val isNew = scope.isNewScope
+        // We are in downloading mode
+        ctx.syncWay = SyncWay.Download
+
+        // Create the message containing everything needed to apply changes
+        var applyChanges = MessageApplyChanges(scope.id, UUID.fromString("00000000-0000-0000-0000-000000000000"), isNew, lastSyncTS, schema, this.setup, policy,
+                this.options.disableConstraintsOnApplyChanges,
+                this.options.useBulkOperations, this.options.cleanMetadatas, this.options.cleanFolder, snapshotApplied,
+                serverBatchInfo)
+
+        // Call apply changes on provider
+        (ctx, clientChangesApplied) = this.internalApplyChanges(ctx, applyChanges)
     }
 }

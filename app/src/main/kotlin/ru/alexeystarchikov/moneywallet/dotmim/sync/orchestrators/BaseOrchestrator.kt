@@ -6,7 +6,11 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageApplyChanges
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
@@ -563,6 +567,84 @@ abstract class BaseOrchestrator(
     fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
         return this.provider.getSyncAdapter(tableDescription, setup);
     }
+
+    internal fun internalApplyChanges(context: SyncContext, message: MessageApplyChanges): Pair<SyncContext, DatabaseChangesApplied> {
+        val changesApplied = DatabaseChangesApplied()
+
+        // Check if we have some data available
+        val hasChanges = message.changes.hasData()
+
+        // if we have changes or if we are in re init mode
+        if (hasChanges || context.syncType != SyncType.Normal) {
+
+            val schemaTables = message.schema.tables.sortByDependencies({ tab -> tab.getRelations().mapNotNull { r -> r.getParentTable() } })
+
+            // Disable check constraints
+            // Because Sqlite does not support "PRAGMA foreign_keys=OFF" Inside a transaction
+            // Report this disabling constraints brefore opening a transaction
+            if (message.disableConstraintsOnApplyChanges)
+                schemaTables.forEach { table -> this.internalDisableConstraints(context, this.getSyncAdapter(table, message.setup)) }
+
+            // -----------------------------------------------------
+            // 0) Check if we are in a reinit mode (Check also SyncWay to be sure we don't reset tables on server, then check if we don't have already applied a snapshot)
+            // -----------------------------------------------------
+            if (context.syncWay == SyncWay.Download && context.syncType != SyncType.Normal && !message.snapshoteApplied)
+                schemaTables.reversed().forEach { table -> this.internalResetTable(context, this.getSyncAdapter(table, message.setup)) }
+
+            // Trying to change order (from deletes-upserts to upserts-deletes)
+            // see https://github.com/Mimetis/Dotmim.Sync/discussions/453#discussioncomment-380530
+
+            // -----------------------------------------------------
+            // 1) Applying Inserts and Updates. Apply in table order
+            // -----------------------------------------------------
+            if (hasChanges)
+                schemaTables.forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Modified, changesApplied) }
+
+            // -----------------------------------------------------
+            // 2) Applying Deletes. Do not apply deletes if we are in a new database
+            // -----------------------------------------------------
+            if (!message.isNew && hasChanges)
+                schemaTables.reversed().forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Deleted, changesApplied) }
+
+            // Re enable check constraints
+            if (message.disableConstraintsOnApplyChanges)
+                schemaTables.forEach { table -> this.internalEnableConstraints(context, this.getSyncAdapter(table, message.setup)) }
+        }
+
+
+        // Before cleaning, check if we are not applying changes from a snapshotdirectory
+        var cleanFolder = message.cleanFolder
+
+        if (cleanFolder)
+            cleanFolder = this.internalCanCleanFolder(context, message.changes)
+
+        // clear the changes because we don't need them anymore
+        message.changes.clear(cleanFolder)
+
+//        val databaseChangesAppliedArgs = DatabaseChangesAppliedArgs (context, changesApplied)
+//        await this.InterceptAsync(databaseChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
+//        this.ReportProgress(context, progress, databaseChangesAppliedArgs)
+
+        return Pair(context, changesApplied)
+    }
+
+    /**
+     * Disabling all constraints on synced tables
+     */
+    internal fun internalDisableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter)=
+        syncAdapter.disableConstraints()
+
+    /**
+     * Enabling all constraints on synced tables
+     */
+    internal fun internalEnableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter)=
+        syncAdapter.enableConstraints()
+
+    /**
+     * Reset a table, deleting rows from table and tracking_table
+     */
+    internal fun internalResetTable(context: SyncContext, syncAdapter: DbSyncAdapter)=
+        syncAdapter.reset()
 }
 
 /**

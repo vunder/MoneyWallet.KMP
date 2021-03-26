@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrato
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.io.File
+import java.lang.NullPointerException
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
@@ -122,6 +123,25 @@ class BatchInfo() {
 
         // Set corret last batch
         this.batchPartsInfo!!.forEach { bpi -> bpi.isLastBatch = bpi.index == maxIndex }
+    }
+
+    /**
+     * Check if this batchinfo has some data (in memory or not)
+     */
+    fun hasData(): Boolean {
+        if (this.sanitizedSchema == null)
+            throw NullPointerException("Batch info schema should not be null")
+
+        if (inMemory && inMemoryData != null && inMemoryData!!.hasTables && inMemoryData!!.hasRows)
+            return true
+
+        if (!inMemory && batchPartsInfo != null && batchPartsInfo!!.isNotEmpty()) {
+            val rowsCount = batchPartsInfo!!.sumBy { bpi -> bpi.rowsCount }
+
+            return rowsCount > 0
+        }
+
+        return false
     }
 
     /**
