@@ -4,6 +4,7 @@ import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.DatabaseChangesAppliedArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SchemaLoadedArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.TableChangesBatchAppliedArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
@@ -27,13 +28,34 @@ import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
 
 abstract class BaseOrchestrator(
+        /**
+         * Gets or Sets the provider used by this local orchestrator
+         */
         protected var provider: CoreProvider,
+        /**
+         * Gets the options used by this local orchestrator
+         */
         var options: SyncOptions,
+        /**
+         * Gets the Setup used by this local orchestrator
+         */
         var setup: SyncSetup,
+        /**
+         * Gets the scope name used by this local orchestrator
+         */
         var scopeName: String = SyncOptions.DefaultScopeName
 ) {
     var syncContext: SyncContext? = null
+
+    /**
+     * Gets or Sets the start time for this orchestrator
+     */
     var startTime: Long? = null
+
+    /**
+     * Gets or Sets the end time for this orchestrator
+     */
+    var completeTime: Long? = null
 
     protected fun getContext(): SyncContext {
         return syncContext ?: SyncContext(
@@ -48,17 +70,17 @@ abstract class BaseOrchestrator(
     fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup) =
             this.provider.getTableBuilder(tableDescription, setup)
 
-    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false): SyncSet =
-            internalProvision(getContext(), overwrite, schema, provision)
+    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false, progress: Progress<ProgressArgs>?): SyncSet =
+            internalProvision(getContext(), overwrite, schema, provision, progress)
 
-    fun internalProvision(ctx: SyncContext, overwrite: Boolean, schema: SyncSet, provision: EnumSet<SyncProvision>): SyncSet {
+    fun internalProvision(ctx: SyncContext, overwrite: Boolean, schema: SyncSet, provision: EnumSet<SyncProvision>, progress: Progress<ProgressArgs>?): SyncSet {
         val builder = this.provider.getDatabaseBuilder()
 
         builder.ensureDatabase()
 
         var localSchema = schema
         if (localSchema.hasTables && !localSchema.hasColumns)
-            localSchema = internalGetSchema(ctx)
+            localSchema = internalGetSchema(ctx, progress)
 
         val scopeBuilder = getScopeBuilder(options.scopeInfoTableName)
 
@@ -78,21 +100,21 @@ abstract class BaseOrchestrator(
             val tableBuilder = this.getTableBuilder(schemaTable, this.setup)
 
             if (provision.contains(SyncProvision.Table)) {
-                val tableExistst = this.internalExistsTable(ctx, tableBuilder)
+                val tableExistst = this.internalExistsTable(ctx, tableBuilder, progress)
 
                 if (!tableExistst)
-                    this.internalCreateTable(ctx, tableBuilder)
+                    this.internalCreateTable(ctx, tableBuilder, progress)
             }
 
             if (provision.contains(SyncProvision.TrackingTable)) {
-                val trackingTableExistst = this.internalExistsTrackingTable(ctx, tableBuilder)
+                val trackingTableExistst = this.internalExistsTrackingTable(ctx, tableBuilder, progress)
 
                 if (!trackingTableExistst)
-                    this.internalCreateTrackingTable(ctx, tableBuilder)
+                    this.internalCreateTrackingTable(ctx, tableBuilder, progress)
             }
 
             if (provision.contains(SyncProvision.Triggers))
-                this.internalCreateTriggers(ctx, overwrite, tableBuilder)
+                this.internalCreateTriggers(ctx, overwrite, tableBuilder, progress)
         }
 
         return localSchema
@@ -123,22 +145,22 @@ abstract class BaseOrchestrator(
         // Get a chance to make the sync even if it's outdated
 //        if (isOutdated)
 //        {
-//            var outdatedArgs = new OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo);
+//            var outdatedArgs = new OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo)
 //
 //            // Interceptor
-//            await this.InterceptAsync(outdatedArgs, cancellationToken).ConfigureAwait(false);
+//            await this.InterceptAsync(outdatedArgs, cancellationToken).ConfigureAwait(false)
 //
 //            if (outdatedArgs.Action != OutdatedAction.Rollback)
-//                ctx.SyncType = outdatedArgs.Action == OutdatedAction.Reinitialize ? SyncType.Reinitialize : SyncType.ReinitializeWithUpload;
+//                ctx.SyncType = outdatedArgs.Action == OutdatedAction.Reinitialize ? SyncType.Reinitialize : SyncType.ReinitializeWithUpload
 //
 //            if (outdatedArgs.Action == OutdatedAction.Rollback)
-//                throw new OutOfDateException(clientScopeInfo.LastServerSyncTimestamp, serverScopeInfo.LastCleanupTimestamp);
+//                throw new OutOfDateException(clientScopeInfo.LastServerSyncTimestamp, serverScopeInfo.LastCleanupTimestamp)
 //        }
 
-        return isOutdated;
+        return isOutdated
     }
 
-    protected fun internalGetSchema(context: SyncContext): SyncSet {
+    protected fun internalGetSchema(context: SyncContext, progress: Progress<ProgressArgs>?): SyncSet {
         val schema = SyncSet(SyncTables(), SyncRelations(), SyncFilters()).apply {
             tables.schema = this
             relations.schema = this
@@ -147,7 +169,7 @@ abstract class BaseOrchestrator(
         this.setup.filters.forEach { schema.filters.add(it) }
         val relations = ArrayList<DbRelationDefinition>(20)
         this.setup.tables.forEach { setupTable ->
-            val (syncTable, tableRelations) = internalGetTableSchema(context, setupTable)
+            val (syncTable, tableRelations) = internalGetTableSchema(context, setupTable, progress)
             // Add this table to schema
             schema.tables.add(syncTable)
             // Since we are not sure of the order of reading tables
@@ -161,6 +183,10 @@ abstract class BaseOrchestrator(
         // Ensure all objects have correct relations to schema
         schema.ensureSchema()
 
+        val schemaArgs = SchemaLoadedArgs(context, schema)
+//        await this.InterceptAsync(schemaArgs, cancellationToken).ConfigureAwait(false)
+        this.reportProgress(context, progress, schemaArgs)
+
         return schema
     }
 
@@ -168,7 +194,7 @@ abstract class BaseOrchestrator(
         throw NotImplementedError("Migration not implemented")
     }
 
-    internal fun internalGetClientScope(ctx: SyncContext, scopeName: String, scopeBuilder: DbScopeBuilder): ScopeInfo {
+    internal fun internalGetClientScope(ctx: SyncContext, scopeName: String, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
         val scopes = scopeBuilder.getAllScopes(scopeName)
         if (scopes.isEmpty()) {
             var scope = ScopeInfo(
@@ -180,7 +206,7 @@ abstract class BaseOrchestrator(
                     lastSyncTimestamp = null,
                     version = SyncVersion.current
             )
-            scope = internalSaveScope(scope, scopeBuilder)
+            scope = internalSaveScope(scope, scopeBuilder, progress)
             scopes.add(scope)
         }
 
@@ -193,7 +219,7 @@ abstract class BaseOrchestrator(
         return localScope
     }
 
-    internal fun internalSaveScope(scope: ScopeInfo, scopeBuilder: DbScopeBuilder): ScopeInfo {
+    internal fun internalSaveScope(scope: ScopeInfo, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
         val scopeExists = scopeBuilder.existsScopeInfo(scope.id)
         return if (scopeExists)
             scopeBuilder.updateScope(scope)
@@ -201,12 +227,12 @@ abstract class BaseOrchestrator(
             scopeBuilder.insertScope(scope)
     }
 
-    private fun internalGetTableSchema(context: SyncContext, setupTable: SetupTable): Pair<SyncTable, List<DbRelationDefinition>> {
+    private fun internalGetTableSchema(context: SyncContext, setupTable: SetupTable, progress: Progress<ProgressArgs>?): Pair<SyncTable, List<DbRelationDefinition>> {
         val syncTable = this.provider.getDatabaseBuilder().ensureTable(setupTable.tableName, setupTable.schemaName)
 
         val tableBuilder = getTableBuilder(syncTable, this.setup)
 
-        val exists = internalExistsTable(context, tableBuilder)
+        val exists = internalExistsTable(context, tableBuilder, progress)
 
         if (!exists)
             throw MissingTableException(if (setupTable.schemaName.isBlank()) setupTable.tableName else "${setupTable.schemaName}.${setupTable.tableName}")
@@ -226,7 +252,7 @@ abstract class BaseOrchestrator(
         return Pair(syncTable, tableRelations)
     }
 
-    private fun internalExistsTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean =
+    private fun internalExistsTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean =
             tableBuilder.existsTable()
 
     private fun fillSyncTableWithColumns(setupTable: SetupTable, schemaTable: SyncTable, columns: List<SyncColumn>) {
@@ -352,7 +378,7 @@ abstract class BaseOrchestrator(
             if (columnKey == null)
                 throw MissingPrimaryKeyColumnException(rowColumn.columnName, schemaTable.tableName)
 
-            schemaTable.primaryKeys.add(columnKey.columnName);
+            schemaTable.primaryKeys.add(columnKey.columnName)
         }
     }
 
@@ -416,7 +442,7 @@ abstract class BaseOrchestrator(
     /**
      * Internal create table routine
      */
-    private fun internalCreateTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean {
+    private fun internalCreateTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean {
         if (tableBuilder.tableDescription.columns!!.isEmpty())
             throw MissingsColumnException(tableBuilder.tableDescription.getFullName())
 
@@ -428,10 +454,10 @@ abstract class BaseOrchestrator(
         return true
     }
 
-    private fun internalExistsTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean =
+    private fun internalExistsTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean =
             tableBuilder.existsTrackingTable()
 
-    private fun internalCreateTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder): Boolean {
+    private fun internalCreateTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean {
         if (tableBuilder.tableDescription.columns!!.isEmpty())
             throw  MissingsColumnException(tableBuilder.tableDescription.getFullName())
 
@@ -441,7 +467,7 @@ abstract class BaseOrchestrator(
         return tableBuilder.createTrackingTable()
     }
 
-    private fun internalCreateTriggers(ctx: SyncContext, overwrite: Boolean, tableBuilder: DbTableBuilder): Boolean {
+    private fun internalCreateTriggers(ctx: SyncContext, overwrite: Boolean, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean {
         var hasCreatedAtLeastOneTrigger = false
 
         val listTriggerType = DbTriggerType.values()
@@ -469,10 +495,10 @@ abstract class BaseOrchestrator(
 
     private fun internalCreateTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder, triggerType: DbTriggerType): Boolean {
         if (tableBuilder.tableDescription.columns!!.isEmpty())
-            throw  MissingsColumnException(tableBuilder.tableDescription.getFullName());
+            throw  MissingsColumnException(tableBuilder.tableDescription.getFullName())
 
         if (tableBuilder.tableDescription.primaryKeys.isEmpty())
-            throw  MissingPrimaryKeyException(tableBuilder.tableDescription.getFullName());
+            throw  MissingPrimaryKeyException(tableBuilder.tableDescription.getFullName())
 
         tableBuilder.createTrigger(triggerType)
 
@@ -532,22 +558,22 @@ abstract class BaseOrchestrator(
 
             // if we have the tombstone value, do not add it to the table
             if (columnName == "sync_row_is_tombstone") {
-                isTombstone = cursor.getInt(i) > 0 // Convert.ToInt64(dataReader.GetValue(i)) > 0;
-                continue;
+                isTombstone = cursor.getInt(i) > 0 // Convert.ToInt64(dataReader.GetValue(i)) > 0
+                continue
             }
             if (columnName == "update_scope_id") {
-                //var readerScopeId = dataReader.GetValue(i);
+                //var readerScopeId = dataReader.GetValue(i)
 
                 //// if update_scope_id is null, so the row owner is the local database
                 //// if update_scope_id is not null, the row owner is someone else
                 //if (readerScopeId == DBNull.Value || readerScopeId == null)
-                //    row.UpdateScopeId = localScopeId;
+                //    row.UpdateScopeId = localScopeId
                 //else if (SyncTypeConverter.TryConvertTo<Guid>(readerScopeId, out var updateScopeIdObject))
-                //    row.UpdateScopeId = (Guid)updateScopeIdObject;
+                //    row.UpdateScopeId = (Guid)updateScopeIdObject
                 //else
-                //    throw new Exception("Impossible to parse row['update_scope_id']");
+                //    throw new Exception("Impossible to parse row['update_scope_id']")
 
-                continue;
+                continue
             }
 
             val columnValue = cursor.getValue(i)
@@ -559,7 +585,7 @@ abstract class BaseOrchestrator(
         //// during initialization, row["update_scope_id"] is not part of the data reader
         //// so we affect the local scope id owner manually
         //if (!row.UpdateScopeId.HasValue)
-        //    row.UpdateScopeId = localScopeId;
+        //    row.UpdateScopeId = localScopeId
 
         row.rowState = if (isTombstone) DataRowState.Deleted else DataRowState.Modified
 
@@ -570,7 +596,7 @@ abstract class BaseOrchestrator(
      * Get the provider sync adapter
      */
     fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
-        return this.provider.getSyncAdapter(tableDescription, setup);
+        return this.provider.getSyncAdapter(tableDescription, setup)
     }
 
     /**
@@ -760,7 +786,7 @@ abstract class BaseOrchestrator(
             for (syncTable in enumerableOfTables) {
 
                 if (syncTable?.rows == null || syncTable.rows.isEmpty())
-                    continue;
+                    continue
 
                 // Creating a filtered view of my rows with the correct applyType
                 val filteredRows = syncTable.rows.filter { r -> r.rowState == applyType }
@@ -825,18 +851,18 @@ abstract class BaseOrchestrator(
                 // Report the batch changes applied
                 // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
                 if (tableChangesBatchAppliedArgs.tableChangesApplied.applied > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.failed > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.resolvedConflicts > 0) {
-                    //await this.InterceptAsync(tableChangesBatchAppliedArgs, cancellationToken).ConfigureAwait(false);
+                    //await this.InterceptAsync(tableChangesBatchAppliedArgs, cancellationToken).ConfigureAwait(false)
                     this.reportProgress(context, progress, tableChangesBatchAppliedArgs)
                 }
             }
 
             // Report the overall changes applied for the current table
 //            if (tableChangesApplied != null) {
-//                var tableChangesAppliedArgs = new TableChangesAppliedArgs (context, tableChangesApplied, connection, transaction);
+//                var tableChangesAppliedArgs = new TableChangesAppliedArgs (context, tableChangesApplied, connection, transaction)
 //
 //                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
 //                if (tableChangesAppliedArgs.TableChangesApplied.Applied > 0 || tableChangesAppliedArgs.TableChangesApplied.Failed > 0 || tableChangesAppliedArgs.TableChangesApplied.ResolvedConflicts > 0)
-//                    await this.InterceptAsync(tableChangesAppliedArgs, cancellationToken).ConfigureAwait(false);
+//                    await this.InterceptAsync(tableChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
 //            }
         }
     }
@@ -857,20 +883,20 @@ abstract class BaseOrchestrator(
 //                    DataRowState.Deleted -> if (useBulkOperation) DbCommandType.BulkDeleteRows : DbCommandType.DeleteRow,
 //                    DataRowState.Modified -> if (useBulkOperation) DbCommandType.BulkUpdateRows : DbCommandType.UpdateRow,
 //                    _ => throw new UnknownException("RowState not valid during ApplyBulkChanges operation"),
-//                };
+//                }
 //
 //        // Get command
-//        var command = await syncAdapter.GetCommandAsync(dbCommandType, connection, transaction);
+//        var command = await syncAdapter.GetCommandAsync(dbCommandType, connection, transaction)
 
 //        // Launch any interceptor if available
-//        var args = new TableChangesBatchApplyingArgs(context, changesTable, applyType, command, connection, transaction);
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+//        var args = new TableChangesBatchApplyingArgs(context, changesTable, applyType, command, connection, transaction)
+//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false)
 //
 //        if (args.Cancel || args.Command == null)
-//            return (0, 0);
+//            return (0, 0)
 //
 //        // get the correct pointer to the command from the interceptor in case user change the whole instance
-//        command = args.Command;
+//        command = args.Command
 
         // get the items count
         val itemsArrayCount = changesTable.rows.size
@@ -895,7 +921,7 @@ abstract class BaseOrchestrator(
 //                    for (failedRow in failedPrimaryKeysTable!!.rows) {
 //                        // Get the row that caused the problem, from the opposite side (usually client)
 //                        val remoteConflictRow = changesTable.rows.getRowByPrimaryKeys(failedRow)
-//                        conflictRows.add(remoteConflictRow);
+//                        conflictRows.add(remoteConflictRow)
 //                    }
 //
 //                    //rows minus failed rows
@@ -905,7 +931,7 @@ abstract class BaseOrchestrator(
                         val rowAppliedCount = when (applyType) {
                             DataRowState.Deleted -> syncAdapter.deleteRows(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
                             DataRowState.Modified -> syncAdapter.updateRows(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
-                            else -> throw Exception("UnknownException: RowState not valid during ApplyBulkChanges operation")
+                            else -> throw UnknownException("RowState not valid during ApplyBulkChanges operation")
                         }
 
                         if (rowAppliedCount > 0)
@@ -950,48 +976,43 @@ abstract class BaseOrchestrator(
      * Handle a conflict
      * The int returned is the conflict count I need
      */
-    private fun handleConflict(localScopeId: UUID, senderScopeId: UUID, syncAdapter: DbSyncAdapter,
-                               context: SyncContext, conflictRow: SyncRow, schemaChangesTable: SyncTable,
-                               policy: ConflictResolutionPolicy, lastTimestamp: Long?): Triple<Int, SyncRow, Int> {
-        SyncRow finalRow;
-        SyncRow localRow;
-        ConflictType conflictType;
-        ApplyAction conflictApplyAction;
-        int rowAppliedCount = 0;
-        Guid? nullableSenderScopeId;
+    private fun handleConflict(localScopeId: UUID, senderScopeId: UUID?, syncAdapter: DbSyncAdapter,
+                               context: SyncContext, conflictRow: SyncRow?, schemaChangesTable: SyncTable,
+                               policy: ConflictResolutionPolicy, lastTimestamp: Long?): Triple<Int, SyncRow?, Int> {
+        var rowAppliedCount = 0
 
-        (conflictApplyAction, conflictType, localRow, finalRow, nullableSenderScopeId) = await this.GetConflictActionAsync(context, localScopeId, syncAdapter, conflictRow, schemaChangesTable,
-        policy, senderScopeId, connection, transaction).ConfigureAwait(false);
+        var (conflictApplyAction, conflictType, localRow, finalRow, nullableSenderScopeId) = this.getConflictAction(context, localScopeId, syncAdapter, conflictRow, schemaChangesTable,
+                policy, senderScopeId)
 
         // Conflict rollbacked by user
         if (conflictApplyAction == ApplyAction.Rollback)
-            throw new RollbackException ("Rollback action taken on conflict");
+            throw RollbackException("Rollback action taken on conflict")
 
         // Local provider wins, update metadata
         if (conflictApplyAction == ApplyAction.Continue) {
-            var isMergeAction = finalRow != null;
-            var row = isMergeAction ? finalRow : localRow;
+            val isMergeAction = finalRow != null
+            val row = if (isMergeAction) finalRow else localRow
 
             // Conflict on a line that is not present on the datasource
             if (row == null)
-                return (conflictResolvedCount: 1, finalRow, rowAppliedCount: 0);
+                return Triple(1, finalRow, 0)
 
             // if we have a merge action, we apply the row on the server
             if (isMergeAction) {
                 // if merge, we update locally the row and let the update_scope_id set to null
-                var isUpdated = await this.InternalApplyConflictUpdateAsync(context, syncAdapter, row, lastTimestamp, null, true, connection, transaction).ConfigureAwait(false);
+                val isUpdated = this.internalApplyConflictUpdate(context, syncAdapter, row, lastTimestamp, null, true)
                 // We don't update metadatas so the row is updated (on server side)
                 // and is mark as updated locally.
                 // and will be returned back to sender, since it's a merge, and we need it on the client
 
                 if (!isUpdated)
-                    throw new Exception ("Can't update the merge row.");
+                    throw Exception("Can't update the merge row.")
             }
 
-            finalRow = isMergeAction ? row : localRow;
+            finalRow = if (isMergeAction) row else localRow
 
             // We don't do anything, since we let the original row. so we resolved one conflict but applied no rows
-            return (conflictResolvedCount: 1, finalRow, rowAppliedCount: 0);
+            return Triple(1, finalRow, 0)
 
         }
 
@@ -999,62 +1020,64 @@ abstract class BaseOrchestrator(
         if (conflictApplyAction == ApplyAction.RetryWithForceWrite) {
             // TODO : Should Raise an error ?
             if (conflictRow == null)
-                return (0, finalRow, 0);
+                return Triple(0, finalRow, 0)
 
-            bool operationComplete = false;
+            var operationComplete = false
 
-            switch(conflictType)
-            {
+            when (conflictType) {
                 // Remote source has row, Local don't have the row, so insert it
-                case ConflictType . RemoteExistsLocalExists :
-                operationComplete = await this.InternalApplyConflictUpdateAsync(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true, connection, transaction).ConfigureAwait(false);
-                rowAppliedCount = 1;
-                break;
+                ConflictType.RemoteExistsLocalExists -> {
+                    operationComplete = this.internalApplyConflictUpdate(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true)
+                    rowAppliedCount = 1
+                }
 
-                case ConflictType . RemoteExistsLocalNotExists :
-                case ConflictType . RemoteExistsLocalIsDeleted :
-                case ConflictType . UniqueKeyConstraint :
-                operationComplete = await this.InternalApplyConflictUpdateAsync(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true, connection, transaction).ConfigureAwait(false);
-                rowAppliedCount = 1;
-                break;
+                ConflictType.RemoteExistsLocalNotExists,
+                ConflictType.RemoteExistsLocalIsDeleted,
+                ConflictType.UniqueKeyConstraint -> {
+                    operationComplete = this.internalApplyConflictUpdate(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true)
+                    rowAppliedCount = 1
+                }
 
                 // Conflict, but both have delete the row, so just update the metadata to the right winner
-                case ConflictType . RemoteIsDeletedLocalIsDeleted :
-                operationComplete = await this.InternalUpdateMetadatasAsync(context, syncAdapter, conflictRow, nullableSenderScopeId, true, connection, transaction).ConfigureAwait(false);
-                rowAppliedCount = 0;
-                break;
+                ConflictType.RemoteIsDeletedLocalIsDeleted -> {
+                    operationComplete = this.internalUpdateMetadatas(context, syncAdapter, conflictRow, nullableSenderScopeId, true)
+                    rowAppliedCount = 0
+                }
 
                 // The row does not exists locally, and since it's coming from a deleted state, we can forget it
-                case ConflictType . RemoteIsDeletedLocalNotExists :
-                operationComplete = true;
-                rowAppliedCount = 0;
-                break;
+                ConflictType.RemoteIsDeletedLocalNotExists -> {
+                    operationComplete = true
+                    rowAppliedCount = 0
+                }
 
                 // The remote has delete the row, and local has insert or update it
                 // So delete the local row
-                case ConflictType . RemoteIsDeletedLocalExists :
-                operationComplete = await this.InternalApplyConflictDeleteAsync(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true, connection, transaction);
+                ConflictType.RemoteIsDeletedLocalExists -> {
+                    operationComplete = this.internalApplyConflictDelete(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true)
 
-                // Conflict, but both have delete the row, so just update the metadata to the right winner
-                if (!operationComplete) {
-                    operationComplete = await this.InternalUpdateMetadatasAsync(context, syncAdapter, conflictRow, nullableSenderScopeId, true, connection, transaction);
-                    rowAppliedCount = 0;
+                    // Conflict, but both have delete the row, so just update the metadata to the right winner
+                    if (!operationComplete) {
+                        operationComplete = this.internalUpdateMetadatas(context, syncAdapter, conflictRow, nullableSenderScopeId, true)
+                        rowAppliedCount = 0
 
-                } else {
-                    rowAppliedCount = 1;
+                    } else {
+                        rowAppliedCount = 1
+                    }
+
                 }
 
-                break;
+                ConflictType.ErrorsOccurred ->
+                    return Triple(0, finalRow, 0)
 
-                case ConflictType . ErrorsOccurred :
-                return Triple(0, finalRow, 0);
+                else -> {
+                }
             }
 
-            finalRow = conflictRow;
+            finalRow = conflictRow
 
             //After a force update, there is a problem, so raise exception
             if (!operationComplete)
-                throw Exception("UnknownException: Force update should always work.. contact the author :)")
+                throw UnknownException("Force update should always work.. contact the author :)")
 
             return Triple(1, finalRow, rowAppliedCount)
         }
@@ -1066,9 +1089,9 @@ abstract class BaseOrchestrator(
      * A conflict has occured, we try to ask for the solution to the user
      */
     private fun getConflictAction(
-            context: SyncContext, localScopeId: UUID, syncAdapter: DbSyncAdapter,
-            conflictRow: SyncRow, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
-            senderScopeId: UUID
+            context: SyncContext, localScopeId: UUID?, syncAdapter: DbSyncAdapter,
+            conflictRow: SyncRow?, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
+            senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
         var resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
@@ -1096,29 +1119,29 @@ abstract class BaseOrchestrator(
 //
 //            // Interceptor
 //            var arg =  ApplyChangesFailedArgs(context, conflict, resolution, senderScopeId)
-//            this.InterceptAsync(arg, cancellationToken).ConfigureAwait(false);
+//            this.InterceptAsync(arg, cancellationToken).ConfigureAwait(false)
 //
 //            resolution = arg.resolution
 //            finalRow = if(arg.resolution == ConflictResolution.MergeRow) arg.FinalRow else null
-//            finalSenderScopeId = arg.SenderScopeId;
-//            conflictType = arg.Conflict.Type;
+//            finalSenderScopeId = arg.SenderScopeId
+//            conflictType = arg.Conflict.Type
 //        }
 //        else
 //        {
 //            // Check logger, because we make some reflection here
 //            if (this.Logger.IsEnabled(LogLevel.Debug))
 //            {
-//                var args = new { Row = conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction };
-//                this.Logger.LogDebug(new EventId(SyncEventsId.ApplyChangesFailed.Id, "ApplyChangesFailed"), args);
+//                var args = new { Row = conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction }
+//                this.Logger.LogDebug(new EventId(SyncEventsId.ApplyChangesFailed.Id, "ApplyChangesFailed"), args)
 //            }
 //        }
 
         // Change action only if we choose ClientWins or Rollback.
         // for ServerWins or MergeRow, action is Continue
         if (resolution == ConflictResolution.ClientWins)
-            action = ApplyAction.RetryWithForceWrite;
+            action = ApplyAction.RetryWithForceWrite
         else if (resolution == ConflictResolution.Rollback)
-            action = ApplyAction.Rollback;
+            action = ApplyAction.Rollback
 
         // returning the action to take, and actually the finalRow if action is set to Merge
         return Tuple(action, conflictType, localRow, finalRow, finalSenderScopeId)
@@ -1131,11 +1154,11 @@ abstract class BaseOrchestrator(
         // Check logger, because we make some reflection here
 //        if (this.Logger.IsEnabled(LogLevel.Information))
 //        {
-//            var argsTypeName = args.GetType().Name.Replace("Args", ""); ;
+//            var argsTypeName = args.GetType().Name.Replace("Args", "")
 //            if (this.Logger.IsEnabled(LogLevel.Debug))
-//                this.Logger.LogDebug(new EventId(args.EventId, argsTypeName), args.Context);
+//                this.Logger.LogDebug(new EventId(args.EventId, argsTypeName), args.Context)
 //            else
-//            this.Logger.LogInformation(new EventId(args.EventId, argsTypeName), args);
+//            this.Logger.LogInformation(new EventId(args.EventId, argsTypeName), args)
 //        }
 
         progress?.report(args)
@@ -1151,7 +1174,7 @@ abstract class BaseOrchestrator(
 private fun List<SyncTable>.sortByDependencies(
         dependencies: (SyncTable) -> List<SyncTable>,
         throwOnCycle: Boolean = false,
-        //defaultCapacity: Int = 10
+        defaultCapacity: Int = 10
 ): List<SyncTable> {
     val defaultCapacity = this.size + 1
     val sorted = ArrayList<SyncTable>(defaultCapacity)
@@ -1172,14 +1195,14 @@ private fun visit(
         throwOnCycle: Boolean
 ) {
     if (!visited.contains(item)) {
-        visited.add(item);
+        visited.add(item)
 
         for (dep in dependencies.invoke(item))
-            visit(dep, visited, sorted, dependencies, throwOnCycle);
+            visit(dep, visited, sorted, dependencies, throwOnCycle)
 
-        sorted.add(item);
+        sorted.add(item)
     } else {
         if (throwOnCycle && !sorted.contains(item))
-            throw Exception("Cyclic dependency found");
+            throw Exception("Cyclic dependency found")
     }
 }

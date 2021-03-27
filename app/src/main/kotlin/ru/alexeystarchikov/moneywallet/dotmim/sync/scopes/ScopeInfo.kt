@@ -51,7 +51,7 @@ data class ScopeInfo(
          * Gets or Sets the last datetime when a sync has successfully ended.
          */
         @Exclude
-        val lastSync: Long? = null,
+        var lastSync: Long? = null,
 
         /**
          * Scope schema. stored locally on the client
@@ -69,5 +69,5 @@ data class ScopeInfo(
          * Gets or Sets the last duration a sync has occured.
          */
         @Exclude
-        val lastSyncDuration: Long = 0
+        var lastSyncDuration: Long = 0
 )

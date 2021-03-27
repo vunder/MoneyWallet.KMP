@@ -30,12 +30,12 @@ class LocalOrchestrator(
         ctx.syncStage = SyncStage.BeginSession
     }
 
-    fun getClientScope(): ScopeInfo {
+    fun getClientScope(progress: Progress<ProgressArgs>?): ScopeInfo {
         val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
         val exists = scopeBuilder.existsScopeInfoTable()
         if (!exists)
             scopeBuilder.createScopeInfoTable()
-        return internalGetClientScope(this.getContext(), scopeName, scopeBuilder)
+        return internalGetClientScope(this.getContext(), scopeName, scopeBuilder, progress)
     }
 
     fun internalNeedsToUpgrade(context: SyncContext, scopeInfo: ScopeInfo): Boolean {
@@ -43,11 +43,11 @@ class LocalOrchestrator(
         return version.toVersionInt() < SyncVersion.current.toVersionInt()
     }
 
-    fun upgrade(): ScopeInfo? {
+    fun upgrade(progress: Progress<ProgressArgs>?): ScopeInfo? {
         val ctx = getContext()
         val dbBuilder = provider.getDatabaseBuilder()
         dbBuilder.ensureDatabase()
-        val schema = this.internalGetSchema(ctx)
+        val schema = this.internalGetSchema(ctx, progress)
         if (!schema.hasTables)
             throw MissingTablesException()
 
@@ -56,14 +56,14 @@ class LocalOrchestrator(
         if (!exists)
             return null
 
-        val scope = this.internalGetClientScope(ctx, this.scopeName, builder)
+        val scope = this.internalGetClientScope(ctx, this.scopeName, builder, progress)
         return internalUpgrade(ctx, scope.schema!!, scope, builder)
     }
 
     /**
      * Migrate an old setup configuration to a new one. This method is usefull if you are changing your SyncSetup when a database has been already configured previously
      */
-    fun migration(oldSetup: SyncSetup, schema: SyncSet) {
+    fun migration(oldSetup: SyncSetup, schema: SyncSet,progress: Progress<ProgressArgs>?) {
         val ctx = getContext()
         // Migrate the db structure
         this.internalMigration(ctx, schema, oldSetup, this.setup)
@@ -78,12 +78,12 @@ class LocalOrchestrator(
         if (!exists)
             scopeBuilder.createScopeInfoTable()
 
-        localScope = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder)
+        localScope = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
 
         localScope.setup = this.setup
         localScope.schema = schema
 
-        this.internalSaveScope(localScope, scopeBuilder)
+        this.internalSaveScope(localScope, scopeBuilder, progress)
     }
 
     /**
@@ -290,8 +290,8 @@ class LocalOrchestrator(
                         continue
 
                     // Check interceptor
-//                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected, connection, transaction);
-//                    await this.InterceptAsync(batchTableChangesSelectedArgs, cancellationToken).ConfigureAwait(false);
+//                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected, connection, transaction)
+//                    await this.InterceptAsync(batchTableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
 
                     // add changes to batchinfo
                     batchInfo.addChanges(changesSet, batchIndex, false, this)
@@ -320,13 +320,13 @@ class LocalOrchestrator(
 
             // even if no rows raise the interceptor
 //            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
-//            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false);
+//            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
 
             context.progressPercentage = currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
 
             // only raise report progress if we have something
 //            if (tableChangesSelectedArgs.TableChangesSelected.TotalChanges > 0)
-//                this.ReportProgress(context, progress, tableChangesSelectedArgs);
+//                this.ReportProgress(context, progress, tableChangesSelectedArgs)
         }
 
         // We are in batch mode, and we are at the last batchpart info
@@ -345,8 +345,8 @@ class LocalOrchestrator(
 //        if (changesSelected.totalChangesSelected > 0 || changesSelected.totalChangesSelectedDeletes > 0 || changesSelected.totalChangesSelectedUpdates > 0)
 //        {
 //            val databaseChangesSelectedArgs =  DatabaseChangesSelectedArgs(context, message.lastTimestamp, batchInfo, changesSelected)
-//            this.ReportProgress(context, progress, databaseChangesSelectedArgs);
-//            await this.InterceptAsync(databaseChangesSelectedArgs, cancellationToken).ConfigureAwait(false);
+//            this.ReportProgress(context, progress, databaseChangesSelectedArgs)
+//            await this.InterceptAsync(databaseChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
 //        }
 
         return Triple(context, batchInfo, changesSelected)
@@ -408,5 +408,27 @@ class LocalOrchestrator(
         val (ctxNew, clientChangesAppliedNew) = this.internalApplyChanges(ctx, applyChanges, progress)
         ctx = ctxNew
         clientChangesApplied = clientChangesAppliedNew
+
+        // check if we need to delete metadatas
+        if (this.options.cleanMetadatas && clientChangesApplied.totalAppliedChanges > 0 && lastSyncTS != null)
+            this.internalDeleteMetadatas(ctx, schema, this.setup, lastSyncTS, progress)
+
+        // now the sync is complete, remember the time
+        this.completeTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        // generate the new scope item
+        scope.isNewScope = false
+        scope.lastSync = this.completeTime
+        scope.lastSyncTimestamp = clientTimestamp
+        scope.lastServerSyncTimestamp = remoteClientTimestamp
+        scope.lastSyncDuration = this.completeTime!! - this.startTime!!
+        scope.setup = this.setup
+
+        // Write scopes locally
+        val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
+
+        this.internalSaveScope(scope, scopeBuilder, progress)
+
+        return (clientChangesApplied, scope)
     }
 }
