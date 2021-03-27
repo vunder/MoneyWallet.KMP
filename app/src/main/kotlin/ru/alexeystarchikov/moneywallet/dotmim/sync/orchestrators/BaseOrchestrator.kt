@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
@@ -11,15 +12,18 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageApplyChanges
+import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
+import java.io.File
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
+import kotlin.io.path.Path
 
 abstract class BaseOrchestrator(
         protected var provider: CoreProvider,
@@ -631,20 +635,91 @@ abstract class BaseOrchestrator(
     /**
      * Disabling all constraints on synced tables
      */
-    internal fun internalDisableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter)=
-        syncAdapter.disableConstraints()
+    internal fun internalDisableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter) =
+            syncAdapter.disableConstraints()
 
     /**
      * Enabling all constraints on synced tables
      */
-    internal fun internalEnableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter)=
-        syncAdapter.enableConstraints()
+    internal fun internalEnableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter) =
+            syncAdapter.enableConstraints()
 
     /**
      * Reset a table, deleting rows from table and tracking_table
      */
-    internal fun internalResetTable(context: SyncContext, syncAdapter: DbSyncAdapter)=
-        syncAdapter.reset()
+    internal fun internalResetTable(context: SyncContext, syncAdapter: DbSyncAdapter) =
+            syncAdapter.reset()
+
+    /**
+     * Internal routine to clean tmp folders. MUST be compare also with Options.CleanFolder
+     */
+    internal fun internalCanCleanFolder(context: SyncContext, batchInfo: BatchInfo): Boolean {
+        // if in memory, the batch file is not actually serialized on disk
+        if (batchInfo.inMemory)
+            return false
+
+        val batchInfoDirectoryFullPath = File(batchInfo.getDirectoryFullPath())
+
+        val (snapshotRootDirectory, snapshotNameDirectory) = this.getSnapshotDirectory()
+
+        // if we don't have any snapshot configuration, we are sure that the current batchinfo is actually stored into a temp folder
+        if (snapshotRootDirectory.isBlank())
+            return true
+
+        val snapInfo = File(snapshotRootDirectory, snapshotNameDirectory).absolutePath
+        val snapshotDirectoryFullPath = File(snapInfo)
+
+        // check if the batch dir IS NOT the snapshot directory
+        val canCleanFolder = batchInfoDirectoryFullPath.absolutePath != snapshotDirectoryFullPath.absolutePath
+
+        return canCleanFolder
+    }
+
+    /**
+     *  Get a snapshot root directory name and folder directory name
+     */
+    fun getSnapshotDirectory(syncParameters: SyncParameters? = null): Pair<String, String> {
+        // Get context or create a new one
+        val ctx = this.getContext()
+
+        // check parameters
+        // If context has no parameters specified, and user specifies a parameter collection we switch them
+        if ((ctx.parameters == null || ctx.parameters!!.size <= 0) && syncParameters != null && syncParameters.size > 0)
+            ctx.parameters = syncParameters
+
+        return this.internalGetSnapshotDirectory(ctx)
+    }
+
+    /**
+     * Internal routine to get the snapshot root directory and batch directory name
+     */
+    internal fun internalGetSnapshotDirectory(context: SyncContext): Pair<String, String> {
+        if (this.options.snapshotsDirectory.isBlank())
+            return Pair("", "")
+
+        // cleansing scope name
+        val directoryScopeName = context.scopeName.filter { it.isLetterOrDigit() }
+
+        val directoryFullPath = File(this.options.snapshotsDirectory, directoryScopeName).absolutePath
+
+        val sb = StringBuilder()
+        var underscore = ""
+
+        if (context.parameters != null) {
+            for (p in context.parameters!!.sortedBy { p -> p.name }) {
+                val cleanValue = p.value.toString().filter { it.isLetterOrDigit() }
+                val cleanName = p.name.filter { it.isLetterOrDigit() }
+
+                sb.append("${underscore}${cleanName}_${cleanValue}")
+                underscore = "_"
+            }
+        }
+
+        var directoryName = sb.toString()
+        directoryName = if (directoryName.isBlank()) "ALL" else directoryName
+
+        return Pair(directoryFullPath, directoryName)
+    }
 }
 
 /**

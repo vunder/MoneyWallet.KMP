@@ -4,7 +4,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.toVersionInt
 import kotlin.math.pow
 
 object SyncVersion {
-    const val current: String = "0.7.0"
+    const val current: String = "0.7.3"
     fun ensureVersion(v: String): String =
             if (v == "1") "0.5.7" else v
 
