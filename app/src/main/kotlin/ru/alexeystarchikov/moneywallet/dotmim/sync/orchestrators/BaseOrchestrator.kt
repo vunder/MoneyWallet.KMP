@@ -2,16 +2,18 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.DatabaseChangesAppliedArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.TableChangesBatchAppliedArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageApplyChanges
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
@@ -23,7 +25,6 @@ import java.io.File
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
-import kotlin.io.path.Path
 
 abstract class BaseOrchestrator(
         protected var provider: CoreProvider,
@@ -572,7 +573,12 @@ abstract class BaseOrchestrator(
         return this.provider.getSyncAdapter(tableDescription, setup);
     }
 
-    internal fun internalApplyChanges(context: SyncContext, message: MessageApplyChanges): Pair<SyncContext, DatabaseChangesApplied> {
+    /**
+     * Apply changes : Delete / Insert / Update
+     * the fromScope is local client scope when this method is called from server
+     * the fromScope is server scope when this method is called from client
+     */
+    internal fun internalApplyChanges(context: SyncContext, message: MessageApplyChanges, progress: Progress<ProgressArgs>?): Pair<SyncContext, DatabaseChangesApplied> {
         val changesApplied = DatabaseChangesApplied()
 
         // Check if we have some data available
@@ -602,13 +608,13 @@ abstract class BaseOrchestrator(
             // 1) Applying Inserts and Updates. Apply in table order
             // -----------------------------------------------------
             if (hasChanges)
-                schemaTables.forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Modified, changesApplied) }
+                schemaTables.forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Modified, changesApplied, progress) }
 
             // -----------------------------------------------------
             // 2) Applying Deletes. Do not apply deletes if we are in a new database
             // -----------------------------------------------------
             if (!message.isNew && hasChanges)
-                schemaTables.reversed().forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Deleted, changesApplied) }
+                schemaTables.reversed().forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Deleted, changesApplied, progress) }
 
             // Re enable check constraints
             if (message.disableConstraintsOnApplyChanges)
@@ -620,14 +626,14 @@ abstract class BaseOrchestrator(
         var cleanFolder = message.cleanFolder
 
         if (cleanFolder)
-            cleanFolder = this.internalCanCleanFolder(context, message.changes)
+            cleanFolder = this.internalCanCleanFolder(context, message.changes, progress)
 
         // clear the changes because we don't need them anymore
         message.changes.clear(cleanFolder)
 
-//        val databaseChangesAppliedArgs = DatabaseChangesAppliedArgs (context, changesApplied)
+        val databaseChangesAppliedArgs = DatabaseChangesAppliedArgs(context, changesApplied)
 //        await this.InterceptAsync(databaseChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
-//        this.ReportProgress(context, progress, databaseChangesAppliedArgs)
+        this.reportProgress(context, progress, databaseChangesAppliedArgs)
 
         return Pair(context, changesApplied)
     }
@@ -653,7 +659,7 @@ abstract class BaseOrchestrator(
     /**
      * Internal routine to clean tmp folders. MUST be compare also with Options.CleanFolder
      */
-    internal fun internalCanCleanFolder(context: SyncContext, batchInfo: BatchInfo): Boolean {
+    internal fun internalCanCleanFolder(context: SyncContext, batchInfo: BatchInfo, progress: Progress<ProgressArgs>?): Boolean {
         // if in memory, the batch file is not actually serialized on disk
         if (batchInfo.inMemory)
             return false
@@ -719,6 +725,420 @@ abstract class BaseOrchestrator(
         directoryName = if (directoryName.isBlank()) "ALL" else directoryName
 
         return Pair(directoryFullPath, directoryName)
+    }
+
+    /**
+     * Apply changes internal method for one type of query: Insert, Update or Delete for every batch from a table
+     */
+    private fun internalApplyTableChanges(context: SyncContext, schemaTable: SyncTable, message: MessageApplyChanges, applyType: DataRowState, changesApplied: DatabaseChangesApplied, progress: Progress<ProgressArgs>?) {
+        // if we are in upload stage, so check if table is not download only
+        if (context.syncWay == SyncWay.Upload && schemaTable.syncDirection == SyncDirection.DownloadOnly)
+            return
+
+        // if we are in download stage, so check if table is not download only
+        if (context.syncWay == SyncWay.Download && schemaTable.syncDirection == SyncDirection.UploadOnly)
+            return
+
+        val hasChanges = message.changes.hasData(schemaTable.tableName, schemaTable.schemaName)
+
+        // Each table in the messages contains scope columns. Don't forget it
+        if (hasChanges) {
+            // launch interceptor if any
+//            var args = new TableChangesApplyingArgs (context, schemaTable, applyType, connection, transaction)
+//            await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false)
+//
+//            if (args.Cancel)
+//                return
+
+            var tableChangesApplied: TableChangesApplied?
+
+            val enumerableOfTables = message.changes.getTable(schemaTable.tableName, schemaTable.schemaName, this)
+
+            // getting the table to be applied
+            // we may have multiple batch files, so we can have multipe sync tables with the same name
+            // We can say that dmTable may be contained in several files
+            for (syncTable in enumerableOfTables) {
+
+                if (syncTable?.rows == null || syncTable.rows.isEmpty())
+                    continue;
+
+                // Creating a filtered view of my rows with the correct applyType
+                val filteredRows = syncTable.rows.filter { r -> r.rowState == applyType }
+
+                // no filtered rows, go next container table
+                if (filteredRows.isEmpty())
+                    continue
+
+                // Create an empty Set that wil contains filtered rows to apply
+                // Need Schema for culture & case sensitive properties
+                val changesSet = syncTable.schema?.clone(false)
+                val schemaChangesTable = syncTable.clone()
+                changesSet?.tables?.add(schemaChangesTable)
+                schemaChangesTable.rows.addAll(filteredRows)
+
+                // Should we use bulk operations ?
+                val usBulk = message.useBulkOperations && false//this.provider.supportBulkOperations
+
+                // Apply the changes batch
+                val (rowsApplied, conflictsResolvedCount) = this.internalApplyChangesBatch(context, usBulk, schemaChangesTable, message, applyType)
+
+                // Any failure ?
+                val changedFailed = filteredRows.size - conflictsResolvedCount - rowsApplied
+
+                // We may have multiple batch files, so we can have multipe sync tables with the same name
+                // We can say that a syncTable may be contained in several files
+                // That's why we should get an applied changes instance if already exists from a previous batch file
+                tableChangesApplied = changesApplied.tableChangesApplied.firstOrNull { tca ->
+                    val sn = tca.schemaName
+                    val otherSn = schemaTable.schemaName
+
+                    return@firstOrNull tca.tableName.equals(schemaTable.tableName, true) &&
+                            sn.equals(otherSn, true) &&
+                            tca.state == applyType
+                }
+
+                if (tableChangesApplied == null) {
+                    tableChangesApplied = TableChangesApplied(
+                            tableName = schemaTable.tableName,
+                            schemaName = schemaTable.schemaName,
+                            applied = rowsApplied,
+                            resolvedConflicts = conflictsResolvedCount,
+                            failed = changedFailed,
+                            state = applyType,
+                            totalRowsCount = message.changes.rowsCount,
+                            totalAppliedCount = changesApplied.totalAppliedChanges + rowsApplied
+                    )
+                    changesApplied.tableChangesApplied.add(tableChangesApplied)
+                } else {
+                    tableChangesApplied.applied += rowsApplied
+                    tableChangesApplied.totalAppliedCount = changesApplied.totalAppliedChanges
+                    tableChangesApplied.resolvedConflicts += conflictsResolvedCount
+                    tableChangesApplied.failed += changedFailed
+                }
+
+                // we've got 0.25% to fill here
+                val progresspct = rowsApplied * 0.25 / tableChangesApplied.totalRowsCount
+                context.progressPercentage += progresspct
+
+                val tableChangesBatchAppliedArgs = TableChangesBatchAppliedArgs(context, tableChangesApplied)
+
+                // Report the batch changes applied
+                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
+                if (tableChangesBatchAppliedArgs.tableChangesApplied.applied > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.failed > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.resolvedConflicts > 0) {
+                    //await this.InterceptAsync(tableChangesBatchAppliedArgs, cancellationToken).ConfigureAwait(false);
+                    this.reportProgress(context, progress, tableChangesBatchAppliedArgs)
+                }
+            }
+
+            // Report the overall changes applied for the current table
+//            if (tableChangesApplied != null) {
+//                var tableChangesAppliedArgs = new TableChangesAppliedArgs (context, tableChangesApplied, connection, transaction);
+//
+//                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
+//                if (tableChangesAppliedArgs.TableChangesApplied.Applied > 0 || tableChangesAppliedArgs.TableChangesApplied.Failed > 0 || tableChangesAppliedArgs.TableChangesApplied.ResolvedConflicts > 0)
+//                    await this.InterceptAsync(tableChangesAppliedArgs, cancellationToken).ConfigureAwait(false);
+//            }
+        }
+    }
+
+    /**
+     * Internally apply a batch changes from a table
+     */
+    private fun internalApplyChangesBatch(context: SyncContext, useBulkOperation: Boolean, changesTable: SyncTable, message: MessageApplyChanges, applyType: DataRowState): Pair<Int, Int> {
+        // Conflicts occured when trying to apply rows
+        var conflictRows = ArrayList<SyncRow>()
+
+        // get executioning adapter
+        val syncAdapter = this.getSyncAdapter(changesTable, message.setup)
+        syncAdapter.applyType = applyType
+
+        // Get correct command type
+//        var dbCommandType = when(applyType)                {
+//                    DataRowState.Deleted -> if (useBulkOperation) DbCommandType.BulkDeleteRows : DbCommandType.DeleteRow,
+//                    DataRowState.Modified -> if (useBulkOperation) DbCommandType.BulkUpdateRows : DbCommandType.UpdateRow,
+//                    _ => throw new UnknownException("RowState not valid during ApplyBulkChanges operation"),
+//                };
+//
+//        // Get command
+//        var command = await syncAdapter.GetCommandAsync(dbCommandType, connection, transaction);
+
+//        // Launch any interceptor if available
+//        var args = new TableChangesBatchApplyingArgs(context, changesTable, applyType, command, connection, transaction);
+//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+//
+//        if (args.Cancel || args.Command == null)
+//            return (0, 0);
+//
+//        // get the correct pointer to the command from the interceptor in case user change the whole instance
+//        command = args.Command;
+
+        // get the items count
+        val itemsArrayCount = changesTable.rows.size
+
+        // Make some parts of BATCH_SIZE
+        var appliedRows = run {
+            var appliedRowsTmp = 0
+
+            for (step in 0 until itemsArrayCount step DbSyncAdapter.BATCH_SIZE) {
+                // get upper bound max value
+                val taken = step + (if (DbSyncAdapter.BATCH_SIZE >= itemsArrayCount) itemsArrayCount - step else DbSyncAdapter.BATCH_SIZE)
+
+                val arrayStepChanges = changesTable.rows.drop(step).take(taken)
+
+                if (useBulkOperation) {
+//                    val failedPrimaryKeysTable = changesTable.schema.clone().tables[changesTable.tableName, changesTable.schemaName]
+//
+//                    // execute the batch, through the provider
+//                    syncAdapter.ExecuteBatchCommandAsync(command, message.senderScopeId, arrayStepChanges, changesTable, failedPrimaryKeysTable, message.lastTimestamp)
+//
+//                    // Get local and remote row and create the conflict object
+//                    for (failedRow in failedPrimaryKeysTable!!.rows) {
+//                        // Get the row that caused the problem, from the opposite side (usually client)
+//                        val remoteConflictRow = changesTable.rows.getRowByPrimaryKeys(failedRow)
+//                        conflictRows.add(remoteConflictRow);
+//                    }
+//
+//                    //rows minus failed rows
+//                    appliedRowsTmp += taken - failedPrimaryKeysTable.rows.size
+                } else {
+                    for (row in arrayStepChanges) {
+                        val rowAppliedCount = when (applyType) {
+                            DataRowState.Deleted -> syncAdapter.deleteRows(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                            DataRowState.Modified -> syncAdapter.updateRows(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                            else -> throw Exception("UnknownException: RowState not valid during ApplyBulkChanges operation")
+                        }
+
+                        if (rowAppliedCount > 0)
+                            appliedRowsTmp++
+                        else
+                            conflictRows.add(row)
+                    }
+                }
+
+            }
+
+            return@run appliedRowsTmp
+        }
+
+        // If conflicts occured
+        if (conflictRows.isEmpty())
+            return Pair(appliedRows, 0)
+
+        // conflict rows applied
+        var rowsAppliedCount = 0
+        // conflict resolved count
+        var conflictsResolvedCount = 0
+
+        for (conflictRow in conflictRows) {
+            val fromScopeLocalTimeStamp = message.lastTimestamp
+
+            val (conflictResolvedCount, resolvedRow, rowAppliedCount) =
+                    this.handleConflict(message.localScopeId, message.senderScopeId, syncAdapter, context, conflictRow, changesTable,
+                            message.policy, fromScopeLocalTimeStamp)
+
+            conflictsResolvedCount += conflictResolvedCount
+            rowsAppliedCount += rowAppliedCount
+
+        }
+
+        appliedRows += rowsAppliedCount
+
+        return Pair(appliedRows, conflictsResolvedCount)
+    }
+
+    /**
+     * Handle a conflict
+     * The int returned is the conflict count I need
+     */
+    private fun handleConflict(localScopeId: UUID, senderScopeId: UUID, syncAdapter: DbSyncAdapter,
+                               context: SyncContext, conflictRow: SyncRow, schemaChangesTable: SyncTable,
+                               policy: ConflictResolutionPolicy, lastTimestamp: Long?): Triple<Int, SyncRow, Int> {
+        SyncRow finalRow;
+        SyncRow localRow;
+        ConflictType conflictType;
+        ApplyAction conflictApplyAction;
+        int rowAppliedCount = 0;
+        Guid? nullableSenderScopeId;
+
+        (conflictApplyAction, conflictType, localRow, finalRow, nullableSenderScopeId) = await this.GetConflictActionAsync(context, localScopeId, syncAdapter, conflictRow, schemaChangesTable,
+        policy, senderScopeId, connection, transaction).ConfigureAwait(false);
+
+        // Conflict rollbacked by user
+        if (conflictApplyAction == ApplyAction.Rollback)
+            throw new RollbackException ("Rollback action taken on conflict");
+
+        // Local provider wins, update metadata
+        if (conflictApplyAction == ApplyAction.Continue) {
+            var isMergeAction = finalRow != null;
+            var row = isMergeAction ? finalRow : localRow;
+
+            // Conflict on a line that is not present on the datasource
+            if (row == null)
+                return (conflictResolvedCount: 1, finalRow, rowAppliedCount: 0);
+
+            // if we have a merge action, we apply the row on the server
+            if (isMergeAction) {
+                // if merge, we update locally the row and let the update_scope_id set to null
+                var isUpdated = await this.InternalApplyConflictUpdateAsync(context, syncAdapter, row, lastTimestamp, null, true, connection, transaction).ConfigureAwait(false);
+                // We don't update metadatas so the row is updated (on server side)
+                // and is mark as updated locally.
+                // and will be returned back to sender, since it's a merge, and we need it on the client
+
+                if (!isUpdated)
+                    throw new Exception ("Can't update the merge row.");
+            }
+
+            finalRow = isMergeAction ? row : localRow;
+
+            // We don't do anything, since we let the original row. so we resolved one conflict but applied no rows
+            return (conflictResolvedCount: 1, finalRow, rowAppliedCount: 0);
+
+        }
+
+        // We gonna apply with force the line
+        if (conflictApplyAction == ApplyAction.RetryWithForceWrite) {
+            // TODO : Should Raise an error ?
+            if (conflictRow == null)
+                return (0, finalRow, 0);
+
+            bool operationComplete = false;
+
+            switch(conflictType)
+            {
+                // Remote source has row, Local don't have the row, so insert it
+                case ConflictType . RemoteExistsLocalExists :
+                operationComplete = await this.InternalApplyConflictUpdateAsync(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true, connection, transaction).ConfigureAwait(false);
+                rowAppliedCount = 1;
+                break;
+
+                case ConflictType . RemoteExistsLocalNotExists :
+                case ConflictType . RemoteExistsLocalIsDeleted :
+                case ConflictType . UniqueKeyConstraint :
+                operationComplete = await this.InternalApplyConflictUpdateAsync(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true, connection, transaction).ConfigureAwait(false);
+                rowAppliedCount = 1;
+                break;
+
+                // Conflict, but both have delete the row, so just update the metadata to the right winner
+                case ConflictType . RemoteIsDeletedLocalIsDeleted :
+                operationComplete = await this.InternalUpdateMetadatasAsync(context, syncAdapter, conflictRow, nullableSenderScopeId, true, connection, transaction).ConfigureAwait(false);
+                rowAppliedCount = 0;
+                break;
+
+                // The row does not exists locally, and since it's coming from a deleted state, we can forget it
+                case ConflictType . RemoteIsDeletedLocalNotExists :
+                operationComplete = true;
+                rowAppliedCount = 0;
+                break;
+
+                // The remote has delete the row, and local has insert or update it
+                // So delete the local row
+                case ConflictType . RemoteIsDeletedLocalExists :
+                operationComplete = await this.InternalApplyConflictDeleteAsync(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true, connection, transaction);
+
+                // Conflict, but both have delete the row, so just update the metadata to the right winner
+                if (!operationComplete) {
+                    operationComplete = await this.InternalUpdateMetadatasAsync(context, syncAdapter, conflictRow, nullableSenderScopeId, true, connection, transaction);
+                    rowAppliedCount = 0;
+
+                } else {
+                    rowAppliedCount = 1;
+                }
+
+                break;
+
+                case ConflictType . ErrorsOccurred :
+                return Triple(0, finalRow, 0);
+            }
+
+            finalRow = conflictRow;
+
+            //After a force update, there is a problem, so raise exception
+            if (!operationComplete)
+                throw Exception("UnknownException: Force update should always work.. contact the author :)")
+
+            return Triple(1, finalRow, rowAppliedCount)
+        }
+
+        return Triple(0, finalRow, 0)
+    }
+
+    /**
+     * A conflict has occured, we try to ask for the solution to the user
+     */
+    private fun getConflictAction(
+            context: SyncContext, localScopeId: UUID, syncAdapter: DbSyncAdapter,
+            conflictRow: SyncRow, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
+            senderScopeId: UUID
+    ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
+        // default action
+        var resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
+
+        // if ConflictAction is ServerWins or MergeRow it's Ok to set to Continue
+        var action = ApplyAction.Continue
+
+        // check the interceptor
+//        var interceptor = this.interceptors.GetInterceptor<ApplyChangesFailedArgs>()
+
+        val finalRow: SyncRow? = null
+        val localRow: SyncRow? = null
+        val finalSenderScopeId: UUID? = senderScopeId
+
+        // default conflict type
+        val conflictType = if (conflictRow.rowState == DataRowState.Deleted) ConflictType.RemoteIsDeletedLocalExists else ConflictType.RemoteExistsLocalExists
+
+        // if is not empty, get the conflict and intercept
+//        if (!interceptor.IsEmpty)
+//        {
+//            // Get the localRow
+//            localRow = this.internalGetConflictRow(context, syncAdapter, localScopeId, conflictRow, schemaChangesTable)
+//            // Get the conflict
+//            var conflict = this.getConflict(conflictRow, localRow)
+//
+//            // Interceptor
+//            var arg =  ApplyChangesFailedArgs(context, conflict, resolution, senderScopeId)
+//            this.InterceptAsync(arg, cancellationToken).ConfigureAwait(false);
+//
+//            resolution = arg.resolution
+//            finalRow = if(arg.resolution == ConflictResolution.MergeRow) arg.FinalRow else null
+//            finalSenderScopeId = arg.SenderScopeId;
+//            conflictType = arg.Conflict.Type;
+//        }
+//        else
+//        {
+//            // Check logger, because we make some reflection here
+//            if (this.Logger.IsEnabled(LogLevel.Debug))
+//            {
+//                var args = new { Row = conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction };
+//                this.Logger.LogDebug(new EventId(SyncEventsId.ApplyChangesFailed.Id, "ApplyChangesFailed"), args);
+//            }
+//        }
+
+        // Change action only if we choose ClientWins or Rollback.
+        // for ServerWins or MergeRow, action is Continue
+        if (resolution == ConflictResolution.ClientWins)
+            action = ApplyAction.RetryWithForceWrite;
+        else if (resolution == ConflictResolution.Rollback)
+            action = ApplyAction.Rollback;
+
+        // returning the action to take, and actually the finalRow if action is set to Merge
+        return Tuple(action, conflictType, localRow, finalRow, finalSenderScopeId)
+    }
+
+    /**
+     * Try to report progress
+     */
+    internal fun reportProgress(context: SyncContext, progress: Progress<ProgressArgs>?, args: ProgressArgs) {
+        // Check logger, because we make some reflection here
+//        if (this.Logger.IsEnabled(LogLevel.Information))
+//        {
+//            var argsTypeName = args.GetType().Name.Replace("Args", ""); ;
+//            if (this.Logger.IsEnabled(LogLevel.Debug))
+//                this.Logger.LogDebug(new EventId(args.EventId, argsTypeName), args.Context);
+//            else
+//            this.Logger.LogInformation(new EventId(args.EventId, argsTypeName), args);
+//        }
+
+        progress?.report(args)
     }
 }
 

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.major
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.toVersionInt
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
@@ -354,7 +355,9 @@ class LocalOrchestrator(
     /**
      * Apply a snapshot locally
      */
-    internal fun applySnapshot(clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?, clientTimestamp: Long, remoteClientTimestamp: Long): Pair<DatabaseChangesApplied, ScopeInfo> {
+    internal fun applySnapshot(clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?,
+                               clientTimestamp: Long, remoteClientTimestamp: Long,
+                               progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
         if (serverBatchInfo == null)
             return Pair(DatabaseChangesApplied(), clientScopeInfo)
 
@@ -368,7 +371,7 @@ class LocalOrchestrator(
 
         // Applying changes and getting the new client scope info
         val (changesApplied, newClientScopeInfo) = this.applyChanges(clientScopeInfo, clientScopeInfo.schema!!, serverBatchInfo,
-                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, DatabaseChangesSelected())
+                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, DatabaseChangesSelected(), progress)
 
         // re-apply scope is new flag
         newClientScopeInfo.isNewScope = isNew
@@ -379,8 +382,12 @@ class LocalOrchestrator(
     /**
      * Apply changes locally
      */
-    internal fun applyChanges(scope: ScopeInfo, schema: SyncSet, serverBatchInfo: BatchInfo, clientTimestamp: Long, remoteClientTimestamp: Long, policy: ConflictResolutionPolicy, snapshotApplied: Boolean, allChangesSelected: DatabaseChangesSelected): Pair<DatabaseChangesApplied, ScopeInfo> {
-        val ctx = getContext()
+    internal fun applyChanges(scope: ScopeInfo, schema: SyncSet, serverBatchInfo: BatchInfo,
+                              clientTimestamp: Long, remoteClientTimestamp: Long,
+                              policy: ConflictResolutionPolicy, snapshotApplied: Boolean,
+                              allChangesSelected: DatabaseChangesSelected,
+                              progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
+        var ctx = getContext()
 
         var clientChangesApplied: DatabaseChangesApplied? = null
 
@@ -392,12 +399,14 @@ class LocalOrchestrator(
         ctx.syncWay = SyncWay.Download
 
         // Create the message containing everything needed to apply changes
-        var applyChanges = MessageApplyChanges(scope.id, UUID.fromString("00000000-0000-0000-0000-000000000000"), isNew, lastSyncTS, schema, this.setup, policy,
+        val applyChanges = MessageApplyChanges(scope.id, UUID.fromString("00000000-0000-0000-0000-000000000000"), isNew, lastSyncTS, schema, this.setup, policy,
                 this.options.disableConstraintsOnApplyChanges,
                 this.options.useBulkOperations, this.options.cleanMetadatas, this.options.cleanFolder, snapshotApplied,
                 serverBatchInfo)
 
         // Call apply changes on provider
-        (ctx, clientChangesApplied) = this.internalApplyChanges(ctx, applyChanges)
+        val (ctxNew, clientChangesAppliedNew) = this.internalApplyChanges(ctx, applyChanges, progress)
+        ctx = ctxNew
+        clientChangesApplied = clientChangesAppliedNew
     }
 }

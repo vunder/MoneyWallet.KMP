@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
+import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
@@ -15,5 +17,5 @@ abstract class RemoteOrchestrator(
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
     abstract suspend fun ensureSchema(): ServerScopeInfo
     abstract suspend fun getServerScope(): ServerScopeInfo
-    abstract suspend fun getSnapshot(schema: SyncSet? = null): Pair<Long, BatchInfo?>
+    abstract suspend fun getSnapshot(schema: SyncSet? = null, progress: Progress<ProgressArgs>? = null): Pair<Long, BatchInfo?>
 }
