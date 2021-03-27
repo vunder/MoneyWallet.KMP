@@ -977,7 +977,7 @@ abstract class BaseOrchestrator(
      * The int returned is the conflict count I need
      */
     private fun handleConflict(localScopeId: UUID, senderScopeId: UUID?, syncAdapter: DbSyncAdapter,
-                               context: SyncContext, conflictRow: SyncRow?, schemaChangesTable: SyncTable,
+                               context: SyncContext, conflictRow: SyncRow, schemaChangesTable: SyncTable,
                                policy: ConflictResolutionPolicy, lastTimestamp: Long?): Triple<Int, SyncRow?, Int> {
         var rowAppliedCount = 0
 
@@ -1090,7 +1090,7 @@ abstract class BaseOrchestrator(
      */
     private fun getConflictAction(
             context: SyncContext, localScopeId: UUID?, syncAdapter: DbSyncAdapter,
-            conflictRow: SyncRow?, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
+            conflictRow: SyncRow, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
             senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
