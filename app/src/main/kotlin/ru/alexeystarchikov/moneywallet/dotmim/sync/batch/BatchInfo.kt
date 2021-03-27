@@ -145,6 +145,46 @@ class BatchInfo() {
     }
 
     /**
+     * Clear all batch parts info and try to delete tmp folder if needed
+     */
+    fun clear(deleteFolder: Boolean) {
+        if (this.inMemory && this.inMemoryData != null) {
+            this.inMemoryData?.clear()
+            return
+        }
+
+        // Delete folders before deleting batch parts
+        if (deleteFolder)
+            this.tryRemoveDirectory()
+
+        if (this.batchPartsInfo != null) {
+            this.batchPartsInfo?.forEach { it.clear() }
+
+            this.batchPartsInfo?.clear()
+        }
+    }
+
+    /**
+     * try to delete the Batch tmp directory and all the files stored in it
+     */
+    fun tryRemoveDirectory() {
+        // Once we have applied all the batch, we can safely remove the temp dir and all it's files
+        if (!this.inMemory && this.directoryRoot.isNotBlank() && this.directoryName.isBlank()) {
+            val tmpDirectory = File(this.getDirectoryFullPath())
+
+            if (!tmpDirectory.exists())
+                return
+
+            try {
+                tmpDirectory.deleteRecursively()
+            }
+            // do nothing here
+            catch (e: Exception) {
+            }
+        }
+    }
+
+    /**
      * generate a batch file name
      */
     private fun generateNewFileName(batchIndex: String): String {
