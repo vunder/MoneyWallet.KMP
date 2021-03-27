@@ -14,6 +14,7 @@ class SqliteDbMetadata : DbMetadata() {
 
         return when (typeName) {
             "integer",
+            "float",
             "decimal",
             "bit",
             "bigint",
@@ -21,7 +22,9 @@ class SqliteDbMetadata : DbMetadata() {
             "blob",
             "image",
             "datetime",
+            "time",
             "text",
+            "varchar",
             "real" ->
                 true
             else ->
@@ -47,12 +50,15 @@ class SqliteDbMetadata : DbMetadata() {
                 return SqliteType.Integer
             "numeric",
             "decimal",
-            "real" ->
+            "real",
+            "float" ->
                 return SqliteType.Real
             "blob",
             "image" ->
                 return SqliteType.Blob
             "datetime",
+            "time",
+            "varchar",
             "text" ->
                 return SqliteType.Text
 
@@ -87,7 +93,8 @@ class SqliteDbMetadata : DbMetadata() {
             "bigint" ->
                 return DbType.Int64
             "numeric",
-            "real" ->
+            "real",
+            "float" ->
                 return DbType.Double
             "decimal" ->
                 return DbType.Decimal
@@ -96,7 +103,10 @@ class SqliteDbMetadata : DbMetadata() {
                 return DbType.Binary
             "datetime" ->
                 return DbType.DateTime
-            "text" ->
+            "time" ->
+                return DbType.Time
+            "text",
+            "varchar" ->
                 return DbType.String
         }
         throw Exception("this type name $tn is not supported")
@@ -112,11 +122,17 @@ class SqliteDbMetadata : DbMetadata() {
             tn = typeName.substring(0, tn.indexOf("("))
 
         return tn == "numeric" || tn == "decimal" || tn == "real"
+                || tn == "integer" || tn == "bigint"
+    }
+
+    override fun isTextType(typeName: String): Boolean {
+        val tn = typeName.toLowerCase(Locale.getDefault())
+        return tn == "text"
     }
 
     override fun supportScale(typeName: String): Boolean {
         val tn = typeName.toLowerCase(Locale.getDefault())
-        return tn == "numeric" || tn == "decimal" || tn == "real"
+        return tn == "numeric" || tn == "decimal" || tn == "real" || tn == "flot"
     }
 
     override fun validatePrecisionAndScale(columnDefinition: SyncColumn): Pair<Byte, Byte> =

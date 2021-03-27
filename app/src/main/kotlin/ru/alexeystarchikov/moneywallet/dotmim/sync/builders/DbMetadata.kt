@@ -40,6 +40,11 @@ abstract class DbMetadata {
     abstract fun isNumericType(typeName: String): Boolean
 
     /**
+     * Check if a type name is a text type
+     */
+    abstract fun isTextType(typeName: String): Boolean
+
+    /**
      * Check if a type name support scale
      */
     abstract fun supportScale(typeName: String): Boolean
