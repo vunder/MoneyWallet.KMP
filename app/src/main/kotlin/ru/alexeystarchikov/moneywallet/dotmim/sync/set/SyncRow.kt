@@ -23,6 +23,12 @@ class SyncRow(length: Int) {
         return this[index]
     }
 
+    /**
+     * Get the value in the array that correspond to the SchemaColumn instance given
+     */
+    operator fun get(column: SyncColumn): Any? =
+            this[column.columnName]
+
     operator fun set(columnName: String, value: Any?) {
         val column = table.columns!![columnName]
         val index = table.columns!!.indexOf(column)

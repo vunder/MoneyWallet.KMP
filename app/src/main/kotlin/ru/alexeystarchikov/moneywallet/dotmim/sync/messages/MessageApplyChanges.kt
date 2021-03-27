@@ -18,7 +18,7 @@ data class MessageApplyChanges(
         /**
          * Gets the sender Scope Id
          */
-        val senderScopeId: UUID,
+        val senderScopeId: UUID?,
 
         /**
          * Gets or Sets if the sync is a first sync. In this case, the last sync timestamp is ignored

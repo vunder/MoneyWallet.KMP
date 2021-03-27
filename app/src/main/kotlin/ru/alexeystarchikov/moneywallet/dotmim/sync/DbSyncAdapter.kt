@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import android.database.Cursor
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import java.util.*
 
 abstract class DbSyncAdapter(
         protected val tableDescription: SyncTable,
@@ -16,8 +18,17 @@ abstract class DbSyncAdapter(
     abstract fun enableConstraints()
     abstract fun disableConstraints()
     abstract fun reset()
+    abstract fun deleteRows(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
+    abstract fun updateRows(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
+
+    /**
+     * Get or Set the current step (could be only Added, Modified, Deleted)
+     */
+    internal var applyType: DataRowState = DataRowState.Detached
 
     companion object {
+        internal const val BATCH_SIZE = 1000
+
         /**
          * Create a change table with scope columns and tombstone column
          */

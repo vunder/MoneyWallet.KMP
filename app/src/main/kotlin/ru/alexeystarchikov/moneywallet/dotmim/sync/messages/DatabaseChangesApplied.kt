@@ -8,7 +8,7 @@ data class DatabaseChangesApplied(
          * Get the view to be applied
          */
         @SerializedName("tca")
-        var tableChangesApplied: List<TableChangesApplied> = ArrayList()
+        var tableChangesApplied: MutableList<TableChangesApplied> = ArrayList()
 ) {
     /**
      * Gets the total number of conflicts that have been applied resolved during the synchronization session.

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import android.util.Log
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.LocalOrchestrator
@@ -22,7 +23,7 @@ class SyncAgent(
     private lateinit var schema: SyncSet
     val parameters: SyncParameters = SyncParameters()
 
-    suspend fun synchronize(syncType: SyncType = SyncType.Normal) {
+    suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null) {
         val startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
         var completeTime = startTime
 
@@ -35,9 +36,9 @@ class SyncAgent(
 
         // Result, with sync results stats.
         val result = SyncResult(
-            context.sessionId,
-             startTime,
-             completeTime,
+                context.sessionId,
+                startTime,
+                completeTime,
         )
 
         try {
@@ -141,11 +142,11 @@ class SyncAgent(
             // IF is new and we have a snapshot directory, try to apply a snapshot
             if (fromScratch) {
                 // Get snapshot files
-                val serverSnapshotChanges = this.remoteOrchestrator.getSnapshot(this.schema)
+                val serverSnapshotChanges = this.remoteOrchestrator.getSnapshot(this.schema, progress)
 
                 // Apply snapshot
                 if (serverSnapshotChanges.second != null) {
-                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first)
+                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first, progress)
                     result.snapshotChangesAppliedOnClient = snapshotChangesAppliedOnClient
                     clientScopeInfo = clientSI
                 }

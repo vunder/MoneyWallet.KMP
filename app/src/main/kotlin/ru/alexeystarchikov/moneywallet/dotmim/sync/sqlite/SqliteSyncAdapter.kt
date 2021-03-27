@@ -4,8 +4,11 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import java.util.*
+import kotlin.collections.ArrayList
 
 class SqliteSyncAdapter(
         tableDescription: SyncTable,
@@ -59,10 +62,10 @@ class SqliteSyncAdapter(
             empty = " AND "
         }
         stringBuilder.appendLine()
-        //stringBuilder.AppendLine("WHERE (");
-        //stringBuilder.AppendLine("\t[side].[timestamp] > @sync_min_timestamp");
-        //stringBuilder.AppendLine("\tAND ([side].[update_scope_id] <> @sync_scope_id OR [side].[update_scope_id] IS NULL)");
-        //stringBuilder.AppendLine(")");
+        //stringBuilder.appendLine("WHERE (");
+        //stringBuilder.appendLine("\t[side].[timestamp] > @sync_min_timestamp");
+        //stringBuilder.appendLine("\tAND ([side].[update_scope_id] <> @sync_scope_id OR [side].[update_scope_id] IS NULL)");
+        //stringBuilder.appendLine(")");
 
         // Looking at discussion https://github.com/Mimetis/Dotmim.Sync/discussions/453, trying to remove ([side].[update_scope_id] <> @sync_scope_id)
         // since we are sure that sqlite will never be a server side database
@@ -73,10 +76,10 @@ class SqliteSyncAdapter(
     }
 
     override fun enableConstraints() =
-        database.execSQL("Select 0")
+            database.execSQL("Select 0")
 
     override fun disableConstraints() =
-        database.execSQL("Select 0")
+            database.execSQL("Select 0")
 
     override fun reset() {
         val stringBuilder = StringBuilder()
@@ -84,6 +87,173 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("DELETE FROM ${tableName.quoted()};")
         stringBuilder.appendLine("DELETE FROM ${trackingName.quoted()};")
         database.execSQL(stringBuilder.toString())
+    }
+
+    override fun deleteRows(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+        val stringBuilder = StringBuilder()
+        val str1 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
+        val str7 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[p]", "[side]")
+
+        stringBuilder.appendLine(";WITH [c] AS (")
+        stringBuilder.append("\tSELECT ")
+        for (c in this.tableDescription.getPrimaryKeysColumns()) {
+            val columnName = ParserName.parse(c).quoted().toString()
+            stringBuilder.append("[p].${columnName}, ")
+        }
+        stringBuilder.appendLine("[side].[update_scope_id], [side].[timestamp], [side].[sync_row_is_tombstone]")
+        stringBuilder.append("\tFROM (SELECT ")
+        var comma = ""
+        for (c in this.tableDescription.getPrimaryKeysColumns()) {
+            val columnName = ParserName.parse(c).quoted().toString()
+            val columnParameterName = ParserName.parse(c).unquoted().normalized().toString()
+
+            stringBuilder.append("${comma}@${columnParameterName} as $columnName")
+            comma = ", ";
+        }
+        stringBuilder.appendLine(") AS [p]")
+        stringBuilder.append("\tLEFT JOIN ${trackingName.quoted()} [side] ON ")
+        stringBuilder.appendLine("\t${str7}")
+        stringBuilder.appendLine("\t)")
+
+        stringBuilder.appendLine("DELETE FROM ${tableName.quoted()} ")
+        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine("AND (EXISTS (")
+        stringBuilder.appendLine("     SELECT * FROM [c] ")
+        stringBuilder.appendLine("     WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[c]")}")
+        stringBuilder.appendLine("     AND (timestamp < @sync_min_timestamp OR timestamp IS NULL OR update_scope_id = @sync_scope_id))")
+        stringBuilder.appendLine("  OR @sync_force_write = 1")
+        stringBuilder.appendLine(" );")
+        stringBuilder.appendLine()
+        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted().toString()} SET ")
+        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
+        stringBuilder.appendLine("[sync_row_is_tombstone] = 1,")
+        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
+        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine(" AND (select changes()) > 0")
+
+        val parameters = ArrayList<String?>()
+        val schemaTable = row.table
+        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                parameters.add(row[col]?.toString())
+            }
+//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+//            parameters.add(unquotedColumn)
+        }
+
+//        p.ParameterName = "@sync_force_write";
+        parameters.add(if (forceWrite) "1" else "0")
+
+//        p.ParameterName = "@sync_min_timestamp";
+        parameters.add(syncTimeStamp?.toString())
+
+//        p.ParameterName = "@sync_scope_id";
+        parameters.add(scopeId?.toString())
+
+
+        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+            cursor.moveToNext()
+            return cursor.getInt(0)
+        }
+    }
+
+    override fun updateRows(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+        val hasMutableColumns = tableDescription.getMutableColumns(false).any()
+
+        val stringBuilderArguments = StringBuilder()
+        val stringBuilderParameters = StringBuilder()
+        val stringBuilderParametersValues = StringBuilder()
+        var empty = ""
+
+        val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[side]")
+        val str2 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
+
+        // Generate Update command
+        val stringBuilder = StringBuilder()
+
+        for (mutableColumn in this.tableDescription.getMutableColumns(false, true)) {
+            val columnName = ParserName.parse(mutableColumn).quoted().toString()
+            val columnParameterName = ParserName.parse(mutableColumn).unquoted().normalized().toString()
+
+            stringBuilderParametersValues.append("${empty}@${columnParameterName} as ${columnName}")
+            stringBuilderArguments.append("${empty}${columnName}")
+            stringBuilderParameters.append("${empty}[c].${columnName}")
+            empty = "\n, ";
+        }
+
+        // create update statement without PK
+        var emptyUpdate = ""
+        var columnsToUpdate = false
+        val stringBuilderUpdateSet = StringBuilder()
+        for (mutableColumn in this.tableDescription.getMutableColumns(false, false)) {
+            val columnName = ParserName.parse(mutableColumn).quoted().toString()
+            stringBuilderUpdateSet.append("${emptyUpdate}${columnName}=excluded.${columnName}")
+            emptyUpdate = "\n, "
+
+            columnsToUpdate = true
+        }
+
+        val primaryKeys = this.tableDescription.primaryKeys.map { name -> ParserName.parse(name).quoted().toString() }.joinToString(",")
+
+        // add CTE
+        stringBuilder.appendLine("WITH CHANGESET as (SELECT $stringBuilderParameters ")
+        stringBuilder.appendLine("FROM (SELECT ${stringBuilderParametersValues}) as [c]")
+        stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON {str1}")
+        stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON {str2}")
+        stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
+        stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
+        stringBuilder.append("OR (${SqliteManagementUtils.whereColumnIsNull(this.tableDescription.primaryKeys, "[base]")} ")
+        stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
+        stringBuilder.appendLine("OR @sync_force_write = 1)")
+
+        stringBuilder.appendLine("INSERT INTO ${tableName.quoted()}")
+        stringBuilder.appendLine("(${stringBuilderArguments})")
+        // use CTE here. The CTE is required in order to make the "ON CONFLICT" statement work. Otherwise SQLite cannot parse it
+        // Note, that we have to add the pseudo WHERE TRUE clause here, as otherwise the SQLite parser may confuse the following ON
+        // with a join clause, thus, throwing a parsing error
+        // See a detailed explanation here at the official SQLite documentation: "Parsing Ambiguity" on page https://www.sqlite.org/lang_UPSERT.html
+        stringBuilder.appendLine(" SELECT * from CHANGESET WHERE TRUE")
+        if (columnsToUpdate) {
+            stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO UPDATE SET ")
+            stringBuilder.append(stringBuilderUpdateSet).appendLine(";")
+        } else
+            stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO NOTHING; ")
+
+        stringBuilder.appendLine()
+        stringBuilder.appendLine()
+        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
+        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
+        stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
+        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
+        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine(" AND (select changes()) > 0;")
+
+        val parameters = ArrayList<String?>()
+        val schemaTable = row.table
+        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                parameters.add(row[col]?.toString())
+            }
+//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+//            parameters.add(unquotedColumn)
+        }
+
+//        p.ParameterName = "@sync_force_write";
+        parameters.add(if (forceWrite) "1" else "0")
+
+//        p.ParameterName = "@sync_min_timestamp";
+        parameters.add(syncTimeStamp?.toString())
+
+//        p.ParameterName = "@sync_scope_id";
+        parameters.add(scopeId?.toString())
+
+
+        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+            cursor.moveToNext()
+            return cursor.getInt(0)
+        }
     }
 
     override fun getSelectInitializedChangesWithFilters(): Cursor =

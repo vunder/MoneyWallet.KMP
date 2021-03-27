@@ -4,9 +4,9 @@ import com.google.gson.annotations.SerializedName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.io.File
-import java.lang.NullPointerException
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
@@ -145,6 +145,38 @@ class BatchInfo() {
     }
 
     /**
+     * Check if this batchinfo has some data (in memory or not)
+     */
+    fun hasData(tableName: String, schemaName: String): Boolean {
+        if (this.sanitizedSchema == null)
+            throw NullPointerException("Batch info schema should not be null");
+
+        if (inMemory && inMemoryData != null && inMemoryData!!.hasTables) {
+            val table = inMemoryData!!.tables[tableName, schemaName]
+            if (table == null)
+                return false
+
+            return table.hasRows
+        }
+
+        if (!inMemory && batchPartsInfo != null && batchPartsInfo!!.isNotEmpty()) {
+            val tableInfo = BatchPartTableInfo(tableName, schemaName)
+
+            val bptis = batchPartsInfo?.map { bpi ->
+                bpi.tables?.filter { t -> t.equalsByName(tableInfo) } ?: emptyList()
+            }?.flatten()
+
+            if (bptis == null)
+                return false
+
+
+            return bptis.sumBy { bpti -> bpti.rowsCount } > 0
+        }
+
+        return false
+    }
+
+    /**
      * Clear all batch parts info and try to delete tmp folder if needed
      */
     fun clear(deleteFolder: Boolean) {
@@ -182,6 +214,45 @@ class BatchInfo() {
             catch (e: Exception) {
             }
         }
+    }
+
+    fun getTable(tableName: String, schemaName: String, orchestrator: BaseOrchestrator? = null): List<SyncTable?> {
+        if (this.sanitizedSchema == null)
+            throw NullPointerException("Batch info schema should not be null");
+
+        val tableInfo = BatchPartTableInfo(tableName, schemaName)
+
+        if (inMemory) {
+            if (this.inMemoryData != null && this.inMemoryData!!.hasTables)
+                return listOf(this.inMemoryData!!.tables[tableName, schemaName]!!)
+        } else {
+            val bpiTables = batchPartsInfo
+                    ?.filter { bpi -> bpi.rowsCount > 0 && bpi.tables!!.any { t -> t.equalsByName(tableInfo) } }
+                    ?.sortedBy { t -> t.index }
+
+            if (bpiTables != null) {
+                return bpiTables.mapNotNull { batchPartinInfo ->
+                    // load only if not already loaded in memory
+                    if (batchPartinInfo.data == null)
+                        batchPartinInfo.loadBatch(this.sanitizedSchema, getDirectoryFullPath(), orchestrator)
+
+                    // Get the table from the batchPartInfo
+                    // generate a tmp SyncTable for
+                    val batchTable = batchPartinInfo.data?.tables?.firstOrNull { bt -> bt.equalsByName(SyncTable(tableName, schemaName)) }
+
+                    if (batchTable != null) {
+
+                        // once loaded and yield, can dispose
+                        batchPartinInfo.data?.clear()
+                        batchPartinInfo.data = null
+
+                    }
+
+                    return@mapNotNull batchTable
+                }
+            }
+        }
+        return emptyList()
     }
 
     /**

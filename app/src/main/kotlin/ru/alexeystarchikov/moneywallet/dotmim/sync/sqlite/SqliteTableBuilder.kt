@@ -660,28 +660,6 @@ class SqliteTableBuilder(
         database.execSQL(createTrigger.toString())
     }
 
-    private fun joinTwoTablesOnClause(columns: List<String>, leftName: String, rightName: String): String {
-        val stringBuilder = StringBuilder()
-        val strRightName = if (rightName.isBlank()) "" else "$rightName."
-        val strLeftName = if (leftName.isBlank()) "" else "$leftName."
-
-        var str = ""
-        for( column in columns)
-        {
-            val quotedColumn = ParserName.parse(column).quoted().toString()
-
-            stringBuilder.append(str)
-            stringBuilder.append(strLeftName)
-            stringBuilder.append(quotedColumn)
-            stringBuilder.append(" = ")
-            stringBuilder.append(strRightName)
-            stringBuilder.append(quotedColumn)
-
-            str = " AND "
-        }
-        return stringBuilder.toString()
-    }
-
     init {
         initTriggerNames()
     }

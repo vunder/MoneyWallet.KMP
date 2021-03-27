@@ -61,6 +61,13 @@ data class SyncTable(
     @Exclude
     var schema: SyncSet? = null
 
+    /**
+     * Gets a value indicating if the synctable has rows
+     */
+    @Exclude
+    val hasRows
+        get() = this.rows.isNotEmpty()
+
     constructor(tableName: String) : this(tableName, "")
 
     /**
