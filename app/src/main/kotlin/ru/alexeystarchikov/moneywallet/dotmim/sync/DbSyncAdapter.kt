@@ -21,6 +21,7 @@ abstract class DbSyncAdapter(
     abstract fun deleteRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
     abstract fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
     abstract fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
+    abstract fun deleteMetadata(timestamp: Long): Int
 
     /**
      * Get or Set the current step (could be only Added, Modified, Deleted)

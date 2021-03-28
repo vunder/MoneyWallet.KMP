@@ -12,10 +12,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseMetadatasCleaned
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageApplyChanges
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesApplied
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
@@ -1208,8 +1205,32 @@ abstract class BaseOrchestrator(
      * Get the rows count cleaned for all tables, during a DeleteMetadatasAsync call
      */
     internal fun internalDeleteMetadatas(context: SyncContext, schema: SyncSet, setup: SyncSetup,
-                                        timestampLimit: Long, progress: Progress<ProgressArgs>?): DatabaseMetadatasCleaned {
-        //
+                                         timestampLimit: Long, progress: Progress<ProgressArgs>?): DatabaseMetadatasCleaned {
+//        this.intercept(MetadataCleaningArgs(context, this.Setup, timestampLimit, connection, transaction), cancellationToken).ConfigureAwait(false);
+
+        val databaseMetadatasCleaned = DatabaseMetadatasCleaned(timestampLimit = timestampLimit)
+
+        for (syncTable in schema.tables) {
+            // Create sync adapter
+            val syncAdapter = this.getSyncAdapter(syncTable, setup)
+
+            val rowsCleanedCount = syncAdapter.deleteMetadata(timestampLimit)
+
+            // Only add a new table metadata stats object, if we have, at least, purged 1 or more rows
+            if (rowsCleanedCount > 0) {
+                val tableMetadatasCleaned = TableMetadatasCleaned(
+                        syncTable.tableName,
+                        syncTable.schemaName,
+                        timestampLimit,
+                        rowsCleanedCount)
+
+                databaseMetadatasCleaned.tables.add(tableMetadatasCleaned)
+            }
+
+        }
+
+//        this.intercept(MetadataCleanedArgs(context, databaseMetadatasCleaned, connection), cancellationToken).ConfigureAwait(false);
+        return databaseMetadatasCleaned
     }
 }
 

@@ -23,9 +23,9 @@ class SyncAgent(
     private lateinit var schema: SyncSet
     val parameters: SyncParameters = SyncParameters()
 
-    suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null) {
+    suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null): SyncResult {
         val startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
-        var completeTime = startTime
+        val completeTime = startTime
 
         val context = SyncContext(
                 sessionId = UUID.randomUUID(),
@@ -51,7 +51,7 @@ class SyncAgent(
 
             localOrchestrator.beginSession()
 
-            var clientScopeInfo = localOrchestrator.getClientScope()
+            var clientScopeInfo = localOrchestrator.getClientScope(progress)
 
             context.clientScopeId = clientScopeInfo.id
 
@@ -62,14 +62,14 @@ class SyncAgent(
 
                 // Provision local database
                 val provision = EnumSet.of(SyncProvision.Table, SyncProvision.TrackingTable, SyncProvision.StoredProcedures, SyncProvision.Triggers)
-                this.localOrchestrator.provision(serverScopeInfo.schema!!, provision, false)
+                this.localOrchestrator.provision(serverScopeInfo.schema!!, provision, false, progress)
 
                 // Set schema for agent, just to let the opportunity to user to use it.
                 this.schema = serverScopeInfo.schema!!
             } else {
                 // Do we need to upgrade ?
                 if (localOrchestrator.internalNeedsToUpgrade(context, clientScopeInfo)) {
-                    val newScope = this.localOrchestrator.upgrade()
+                    val newScope = this.localOrchestrator.upgrade(progress)
                     if (newScope != null)
                         clientScopeInfo = newScope
                 }
@@ -107,7 +107,7 @@ class SyncAgent(
 
                 // If one of the comparison is false, we make a migration
                 if (!hasSameOptions || !hasSameStructure) {
-                    this.localOrchestrator.migration(clientScopeInfo.setup!!, serverScopeInfo.schema!!)
+                    this.localOrchestrator.migration(clientScopeInfo.setup!!, serverScopeInfo.schema!!, progress)
                     clientScopeInfo.setup = this.setup
                     clientScopeInfo.schema = serverScopeInfo.schema
                 }
@@ -130,7 +130,7 @@ class SyncAgent(
             context.progressPercentage = 0.1
 
             // On local orchestrator, get local changes
-            val clientChanges = this.localOrchestrator.getChanges(clientScopeInfo)
+            val clientChanges = this.localOrchestrator.getChanges(clientScopeInfo, progress)
 
             // Reinitialize timestamp is in Reinit Mode
             if (context.syncType == SyncType.Reinitialize || context.syncType == SyncType.ReinitializeWithUpload)
@@ -153,7 +153,10 @@ class SyncAgent(
             }
 
         } catch (ex: Throwable) {
+        } finally {
         }
+
+        return result
     }
 
     init {

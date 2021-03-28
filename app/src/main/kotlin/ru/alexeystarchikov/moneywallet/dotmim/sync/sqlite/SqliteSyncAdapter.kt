@@ -319,6 +319,13 @@ class SqliteSyncAdapter(
         }
     }
 
+    override fun deleteMetadata(timestamp: Long): Int {
+        database.rawQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;", null).use { cursor ->
+            cursor.moveToNext()
+            return cursor.getInt(0)
+        }
+    }
+
     override fun getSelectInitializedChangesWithFilters(): Cursor =
             getSelectInitializedChanges()
 
