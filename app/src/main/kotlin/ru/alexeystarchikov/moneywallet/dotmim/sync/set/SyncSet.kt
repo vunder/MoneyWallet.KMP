@@ -90,7 +90,7 @@ data class SyncSet(
         val containerSet = ContainerSet()
         for (table in this.tables) {
             val containerTable = ContainerTable(table).apply {
-                rows = table.rows.exportToContainerTable()
+                rows = table.rows.exportToContainerTable().toMutableList()
             }
 
             if (containerTable.rows?.isNotEmpty() == true)
