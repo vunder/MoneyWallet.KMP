@@ -112,8 +112,12 @@ class DotmimServiceImpl : DotmimService {
         return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
     }
 
-    override suspend fun changes(args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+    override suspend fun getSnapshot(args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
         return service.changes(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
+    }
+
+    override suspend fun sendChanges(args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+        return service.changes(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChanges.ordinal, args, converter?.key)
     }
 
     override suspend fun moreChanges(args: HttpMessageGetMoreChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {

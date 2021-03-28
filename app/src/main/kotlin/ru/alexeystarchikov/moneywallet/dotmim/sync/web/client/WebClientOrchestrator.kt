@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingSchemaRequestArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingScopeRequestArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingServerChangesRequestArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
@@ -14,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.RemoteOrchestra
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
@@ -104,7 +102,7 @@ class WebClientOrchestrator(
 //        await this.InterceptAsync(requestArgs, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, requestArgs)
 
-        var httpMessageContent = service.changes(changesToSend, this.converter)
+        var httpMessageContent = service.sendChanges(changesToSend, this.converter)
 
         // if no snapshot available, return empty response
         if (httpMessageContent.changes == null)
@@ -161,15 +159,16 @@ class WebClientOrchestrator(
     }
 
     override suspend fun applyThenGetChanges(scope: ScopeInfo, clientBatchInfo: BatchInfo?,
-                                     progress: Progress<ProgressArgs>?
+                                             progress: Progress<ProgressArgs>?
     ): Tuple<Long, BatchInfo, ConflictResolutionPolicy, DatabaseChangesApplied, DatabaseChangesSelected> {
         val schema: SyncSet?
         // Get context or create a new one
-        var ctx = this.getContext()
+        val ctx = this.getContext()
 
         if (this.startTime == null)
             this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
 
+        // is it something that could happens ?
         if (scope.schema == null) {
             // Make a remote call to get Schema from remote provider
             val serverScopeInfo = this.ensureSchema(progress)
@@ -178,7 +177,104 @@ class WebClientOrchestrator(
             schema = scope.schema
         }
 
-        // is it something that could happens ?
+        schema?.ensureSchema()
+
+        ctx.syncStage = SyncStage.ChangesApplying
+
+        // if we don't have any BatchPartsInfo, just generate a new one to get, at least, something to send to the server
+        // and get a response with new data from server
+
+        var clientBatchInfo = clientBatchInfo
+        if (clientBatchInfo == null)
+            clientBatchInfo = BatchInfo(true, schema!!)
+
+        // Get sanitized schema, without readonly columns
+        val sanitizedSchema = clientBatchInfo.sanitizedSchema
+
+        // --------------------------------------------------------------
+        // STEP 1 : Send everything to the server side
+        // --------------------------------------------------------------
+
+        // response
+        var httpMessageContent: HttpMessageSendChangesResponse
+
+
+        // If not in memory and BatchPartsInfo.Count == 0, nothing to send.
+        // But we need to send something, so generate a little batch part
+        if (clientBatchInfo.inMemory || (!clientBatchInfo.inMemory && clientBatchInfo.batchPartsInfo!!.isEmpty())) {
+            val changesToSend = HttpMessageSendChangesRequest(ctx, scope)
+
+            if (this.converter != null && clientBatchInfo.inMemoryData != null && clientBatchInfo.inMemoryData!!.hasRows)
+                this.beforeSerializeRows(clientBatchInfo.inMemoryData!!)
+
+            val containerSet = if (clientBatchInfo.inMemoryData == null) ContainerSet() else clientBatchInfo.inMemoryData!!.getContainerSet()
+            changesToSend.changes = containerSet
+            changesToSend.isLastBatch = true
+            changesToSend.batchIndex = 0
+            changesToSend.batchCount = if (clientBatchInfo.inMemoryData == null)
+                0
+            else if (clientBatchInfo.batchPartsInfo == null)
+                0
+            else clientBatchInfo.batchPartsInfo!!.size
+            val rowsCount = changesToSend.changes!!.rowsCount()
+
+            ctx.progressPercentage += 0.125
+
+            val args2 = HttpSendingClientChangesRequestArgs(changesToSend, rowsCount, rowsCount, this.getServiceHost())
+//            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
+            this.reportProgress(ctx, progress, args2)
+
+            httpMessageContent = service.sendChanges(changesToSend, this.converter)
+
+        } else {
+            var tmpRowsSendedCount = 0
+
+            // Foreach part, will have to send them to the remote
+            // once finished, return context
+            val initialPctProgress1 = ctx.progressPercentage;
+            for (bpi in clientBatchInfo.batchPartsInfo!!.sortedBy { bpi -> bpi.index }) {
+                // If BPI is InMempory, no need to deserialize from disk
+                // othewise load it
+                bpi.loadBatch(sanitizedSchema, clientBatchInfo.getDirectoryFullPath(), this)
+
+                val changesToSend = HttpMessageSendChangesRequest(ctx, scope)
+
+                if (this.converter != null && bpi.data!!.hasRows)
+                    beforeSerializeRows(bpi.data!!)
+
+                // Set the change request properties
+                changesToSend.changes = bpi.data!!.getContainerSet()
+                changesToSend.isLastBatch = bpi.isLastBatch
+                changesToSend.batchIndex = bpi.index
+                changesToSend.batchCount = clientBatchInfo.batchPartsInfo!!.size
+
+                tmpRowsSendedCount += changesToSend.changes!!.rowsCount()
+
+                ctx.progressPercentage = initialPctProgress1 + ((changesToSend.batchIndex + 1) * 0.2 / changesToSend.batchCount)
+                val args2 =  HttpSendingClientChangesRequestArgs (changesToSend, tmpRowsSendedCount, clientBatchInfo.rowsCount, this.getServiceHost())
+//                await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
+                this.reportProgress(ctx, progress, args2)
+
+                // serialize message
+//                var serializer = this.SerializerFactory.GetSerializer<HttpMessageSendChangesRequest>();
+//                var binaryData = await serializer . SerializeAsync (changesToSend);
+
+
+                httpMessageContent = service.sendChanges(changesToSend, this.converter)
+
+                // for some reasons, if server don't want to wait for more, just break
+                // That should never happened, actually
+                if (httpMessageContent.serverStep != HttpStep.SendChangesInProgress)
+                    break
+
+            }
+
+        }
+
+        // --------------------------------------------------------------
+        // STEP 2 : Receive everything from the server side
+        // --------------------------------------------------------------
+
     }
 
     private fun setContext(context: SyncContext) {
@@ -191,4 +287,12 @@ class WebClientOrchestrator(
 
     private fun getServiceHost() =
             URL(service.serviceAddress).host
+
+    private fun beforeSerializeRows(data: SyncSet) {
+        data.tables
+                .filter { table -> table.rows.isNotEmpty() }
+                .forEach { table ->
+                    table.rows.forEach { row -> this.converter?.beforeSerialize(row) }
+                }
+    }
 }

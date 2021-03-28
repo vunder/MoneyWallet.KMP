@@ -16,14 +16,14 @@ data class HttpMessageSendChangesRequest(
         var scope: ScopeInfo?,
 
         @SerializedName("bi")
-        var batchIndex: Int,
+        var batchIndex: Int = 0,
 
         @SerializedName("bc")
-        var batchCount: Int,
+        var batchCount: Int = 0,
 
         @SerializedName("islb")
-        var isLastBatch: Boolean,
+        var isLastBatch: Boolean = false,
 
         @SerializedName("changes")
-        var changes: ContainerSet?
+        var changes: ContainerSet? = null
 )
