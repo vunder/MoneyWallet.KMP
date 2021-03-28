@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseMetadatasCleaned
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.MessageApplyChanges
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
@@ -929,8 +930,8 @@ abstract class BaseOrchestrator(
                 } else {
                     for (row in arrayStepChanges) {
                         val rowAppliedCount = when (applyType) {
-                            DataRowState.Deleted -> syncAdapter.deleteRows(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
-                            DataRowState.Modified -> syncAdapter.updateRows(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                            DataRowState.Deleted -> syncAdapter.deleteRow(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                            DataRowState.Modified -> syncAdapter.updateRow(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
                             else -> throw UnknownException("RowState not valid during ApplyBulkChanges operation")
                         }
 
@@ -1162,6 +1163,53 @@ abstract class BaseOrchestrator(
 //        }
 
         progress?.report(args)
+    }
+
+    /**
+     * Apply a single update in the current datasource. if forceWrite, override conflict situation and force the update
+     */
+    private fun internalApplyConflictUpdate(context: SyncContext, syncAdapter: DbSyncAdapter,
+                                            row: SyncRow, lastTimestamp: Long?, senderScopeId: UUID?,
+                                            forceWrite: Boolean): Boolean {
+        if (row.table == null)
+            throw  Exception("ArgumentException: Schema table is not present in the row")
+
+        val rowUpdatedCount = syncAdapter.updateRow(senderScopeId, lastTimestamp, false, forceWrite, row)
+
+        return rowUpdatedCount > 0
+    }
+
+    /**
+     * Apply a delete on a row
+     */
+    private fun internalApplyConflictDelete(context: SyncContext, syncAdapter: DbSyncAdapter,
+                                            row: SyncRow, lastTimestamp: Long?, senderScopeId: UUID?,
+                                            forceWrite: Boolean): Boolean {
+        if (row.table == null)
+            throw Exception("ArgumentException: Schema table is not present in the row")
+
+        // Check if we have a return value instead
+        val rowDeletedCount = syncAdapter.deleteRow(senderScopeId, lastTimestamp, true, forceWrite, row)
+
+        return rowDeletedCount > 0
+    }
+
+    /**
+     * Update a metadata row
+     */
+    private fun internalUpdateMetadatas(context: SyncContext, syncAdapter: DbSyncAdapter,
+                                        row: SyncRow, senderScopeId: UUID?, forceWrite: Boolean): Boolean {
+        val metadataUpdatedRowsCount = syncAdapter.updateMetadata(senderScopeId, row.rowState == DataRowState.Deleted, forceWrite, row)
+
+        return metadataUpdatedRowsCount > 0
+    }
+
+    /**
+     * Get the rows count cleaned for all tables, during a DeleteMetadatasAsync call
+     */
+    internal fun internalDeleteMetadatas(context: SyncContext, schema: SyncSet, setup: SyncSetup,
+                                        timestampLimit: Long, progress: Progress<ProgressArgs>?): DatabaseMetadatasCleaned {
+        //
     }
 }
 

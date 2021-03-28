@@ -89,7 +89,7 @@ class SqliteSyncAdapter(
         database.execSQL(stringBuilder.toString())
     }
 
-    override fun deleteRows(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+    override fun deleteRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
         val stringBuilder = StringBuilder()
         val str1 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
         val str7 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[p]", "[side]")
@@ -158,7 +158,7 @@ class SqliteSyncAdapter(
         }
     }
 
-    override fun updateRows(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+    override fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
         val hasMutableColumns = tableDescription.getMutableColumns(false).any()
 
         val stringBuilderArguments = StringBuilder()
@@ -248,6 +248,69 @@ class SqliteSyncAdapter(
 
 //        p.ParameterName = "@sync_scope_id";
         parameters.add(scopeId?.toString())
+
+
+        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+            cursor.moveToNext()
+            return cursor.getInt(0)
+        }
+    }
+
+    override fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+        val stringBuilder = StringBuilder();
+
+        val pkeySelectForInsert = StringBuilder()
+        val pkeyISelectForInsert = StringBuilder()
+        val pkeyAliasSelectForInsert = StringBuilder()
+        val pkeysLeftJoinForInsert = StringBuilder()
+        val pkeysIsNullForInsert = StringBuilder()
+
+        var and = ""
+        var comma = ""
+        for (pkColumn in tableDescription.getPrimaryKeysColumns()) {
+            val columnName = ParserName.parse(pkColumn).quoted().toString()
+            val parameterName = ParserName.parse(pkColumn).unquoted().normalized().toString()
+
+            pkeySelectForInsert.append("${comma}${columnName}")
+            pkeyISelectForInsert.append("${comma}[i].${columnName}")
+            pkeyAliasSelectForInsert.append("{comma}@${parameterName} as ${columnName}")
+            pkeysLeftJoinForInsert.append("${and}[side].${columnName} = [i].${columnName}")
+            pkeysIsNullForInsert.append("${and}[side].${columnName} IS NULL")
+            and = " AND "
+            comma = ", "
+        }
+
+        stringBuilder.appendLine("INSERT OR REPLACE INTO ${trackingName.schema().quoted()} (")
+        stringBuilder.appendLine(pkeySelectForInsert)
+        stringBuilder.appendLine(",[update_scope_id], [sync_row_is_tombstone], [timestamp], [last_change_datetime] )")
+        stringBuilder.appendLine("SELECT $pkeyISelectForInsert ")
+        stringBuilder.appendLine("   , i.sync_scope_id, i.sync_row_is_tombstone, i.sync_timestamp, i.UtcDate")
+        stringBuilder.appendLine("FROM (")
+        stringBuilder.appendLine("  SELECT $pkeyAliasSelectForInsert")
+        stringBuilder.appendLine("          ,@sync_scope_id as sync_scope_id, @sync_row_is_tombstone as sync_row_is_tombstone, ${SqliteTableBuilder.TimestampValue} as sync_timestamp, datetime('now') as UtcDate) as i;")
+
+        val parameters = ArrayList<String?>()
+        val schemaTable = row.table
+        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                parameters.add(row[col]?.toString())
+            }
+//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+//            parameters.add(unquotedColumn)
+        }
+
+//        p.ParameterName = "@sync_force_write";
+        parameters.add(if (forceWrite) "1" else "0")
+
+//        p.ParameterName = "@sync_min_timestamp";
+//        parameters.add(syncTimeStamp?.toString())
+
+//        p.ParameterName = "@sync_scope_id";
+        parameters.add(scopeId?.toString())
+
+        // sync_row_is_tombstone
+        parameters.add(if (isDeleted) "1" else "0")
 
 
         database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->

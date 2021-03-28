@@ -57,13 +57,13 @@ class LocalOrchestrator(
             return null
 
         val scope = this.internalGetClientScope(ctx, this.scopeName, builder, progress)
-        return internalUpgrade(ctx, scope.schema!!, scope, builder)
+        return internalUpgrade(ctx, scope.schema!!, scope, builder, progress)
     }
 
     /**
      * Migrate an old setup configuration to a new one. This method is usefull if you are changing your SyncSetup when a database has been already configured previously
      */
-    fun migration(oldSetup: SyncSetup, schema: SyncSet,progress: Progress<ProgressArgs>?) {
+    fun migration(oldSetup: SyncSetup, schema: SyncSet, progress: Progress<ProgressArgs>?) {
         val ctx = getContext()
         // Migrate the db structure
         this.internalMigration(ctx, schema, oldSetup, this.setup)
@@ -89,7 +89,7 @@ class LocalOrchestrator(
     /**
      * Get changes from local database
      */
-    fun getChanges(localScopeInfo: ScopeInfo? = null): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
+    fun getChanges(localScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>?): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
         val ctx = getContext()
         var scopeInfo = localScopeInfo
 
@@ -108,7 +108,7 @@ class LocalOrchestrator(
             if (!exists)
                 scopeBuilder.createScopeInfoTable()
 
-            scopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder)
+            scopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
         }
 
         // If no schema in the client scope. Maybe the client scope table does not exists, or we never get the schema from server
@@ -155,7 +155,8 @@ class LocalOrchestrator(
         return Triple(clientTimestamp, clientBatchInfo, clientChangesSelected)
     }
 
-    private fun internalUpgrade(context: SyncContext, schema: SyncSet, scopeInfo: ScopeInfo, builder: DbScopeBuilder): ScopeInfo {
+    private fun internalUpgrade(context: SyncContext, schema: SyncSet, scopeInfo: ScopeInfo,
+                                builder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
         val version = SyncVersion.ensureVersion(scopeInfo.version)
         val oldVersion = version
 
@@ -177,7 +178,7 @@ class LocalOrchestrator(
         var si = scopeInfo
         if (oldVersion.toVersionInt() != version.toVersionInt()) {
             si.version = version
-            si = this.internalSaveScope(scopeInfo, builder)
+            si = this.internalSaveScope(scopeInfo, builder, progress)
         }
         return si
     }
@@ -429,6 +430,6 @@ class LocalOrchestrator(
 
         this.internalSaveScope(scope, scopeBuilder, progress)
 
-        return (clientChangesApplied, scope)
+        return Pair(clientChangesApplied, scope)
     }
 }
