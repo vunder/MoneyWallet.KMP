@@ -210,16 +210,12 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     }
 
     override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
-        val categories: IntArray
-        if (configuration.splitCategories()) {
-            categories = intArrayOf(chartItem.Id)
+        val categories: IntArray = if (configuration.splitCategories()) {
+            intArrayOf(chartItem.Id)
         } else {
             val ids: MutableList<Int> = ArrayList()
             fillCategories(chartItem.Id, ids)
-            categories = IntArray(ids.size)
-            for (i in ids.indices) {
-                categories[i] = ids[i]
-            }
+            ids.toIntArray()
         }
         val formatted = categories.joinToString(",")
         val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID IN ($formatted))")
@@ -262,8 +258,9 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     private fun fillCategories(parentId: Int, ids: MutableList<Int>) {
         ids.add(parentId)
         val categories = database.categoryDao.getSubcategories(parentId)
-        for ((id) in categories) {
-            fillCategories(id, ids)
+        val acceptable = configuration.categories
+        for (item in categories.filter { acceptable == null || acceptable.contains(it.id) }) {
+            fillCategories(item.id, ids)
         }
     }
 }
