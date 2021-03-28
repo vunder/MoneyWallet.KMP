@@ -124,7 +124,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
         }
         return SimpleSQLiteQuery(
                 transactionsQuery,
-                arrayOf<Any>(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
+                arrayOf(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
         )
     }
 }
