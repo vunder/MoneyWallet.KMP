@@ -29,5 +29,5 @@ abstract class RemoteOrchestrator(
      */
     abstract suspend fun applyThenGetChanges(scope: ScopeInfo, clientBatchInfo: BatchInfo?,
                                      progress: Progress<ProgressArgs>?
-    ): Tuple<Long, BatchInfo, ConflictResolutionPolicy, DatabaseChangesApplied, DatabaseChangesSelected>
+    ): Tuple<Long, BatchInfo, ConflictResolutionPolicy, DatabaseChangesApplied?, DatabaseChangesSelected?>
 }
