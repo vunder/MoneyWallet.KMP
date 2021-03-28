@@ -103,6 +103,8 @@ class DotmimServiceImpl : DotmimService {
         ): HttpMessageSendChangesResponse
     }
 
+    override val serviceAddress: String
+        get() = "http://192.168.0.59:6000"
     private var service: DotmimServiceInternal
 
     override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse {
@@ -141,7 +143,7 @@ class DotmimServiceImpl : DotmimService {
                 }
                 .build()
         val retrofit = Retrofit.Builder()
-                .baseUrl("http://192.168.0.59:6000")
+                .baseUrl(serviceAddress)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .build()

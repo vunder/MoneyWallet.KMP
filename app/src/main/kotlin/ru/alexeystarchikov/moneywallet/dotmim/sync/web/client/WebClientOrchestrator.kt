@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingSchemaRequestArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
@@ -14,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
+import java.net.URL
 import java.util.*
 
 class WebClientOrchestrator(
@@ -165,6 +167,7 @@ class WebClientOrchestrator(
 
         if (this.startTime == null)
             this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
         if (scope.schema == null) {
             // Make a remote call to get Schema from remote provider
             val serverScopeInfo = this.ensureSchema(progress)
@@ -183,4 +186,7 @@ class WebClientOrchestrator(
 
     private fun afterDeserializedRows(data: SyncSet) =
             data.tables.forEach { table -> table.rows.forEach { row -> this.converter?.afterDeserialized(row) } }
+
+    private fun getServiceHost() =
+            URL(service.serviceAddress).host
 }
