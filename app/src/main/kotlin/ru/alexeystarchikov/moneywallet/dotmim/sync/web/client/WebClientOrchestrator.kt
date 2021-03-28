@@ -1,13 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
-import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelected
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.RemoteOrchestrator
+import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
@@ -19,11 +20,16 @@ class WebClientOrchestrator(
         private val service: DotmimService,
         private val converter: Converter? = null
 ) : RemoteOrchestrator(FancyCoreProvider(), SyncOptions(), SyncSetup()) {
-    override suspend fun ensureSchema(): ServerScopeInfo {
+    override suspend fun ensureSchema(progress: Progress<ProgressArgs>?): ServerScopeInfo {
         val ctx = getContext()
         ctx.syncStage = SyncStage.SchemaReading
         if (startTime == null)
             startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        // Raise progress for sending request and waiting server response
+        val sendingRequestArgs = HttpGettingSchemaRequestArgs(ctx, this.getServiceHost())
+//        await this.InterceptAsync(sendingRequestArgs, cancellationToken).ConfigureAwait(false);
+        this.reportProgress(ctx, progress, sendingRequestArgs);
 
         val httpMessage = HttpMessageEnsureScopesRequest(ctx)
         val ensureScopesResponse = service.ensureScope(httpMessage, converter)
@@ -38,12 +44,17 @@ class WebClientOrchestrator(
     /**
      * Get server scope from server, by sending an http request to the server
      */
-    override suspend fun getServerScope(): ServerScopeInfo {
+    override suspend fun getServerScope(progress: Progress<ProgressArgs>?): ServerScopeInfo {
         val ctx = getContext()
         ctx.syncStage = SyncStage.ScopeLoading
 
         if (this.startTime == null)
             this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        // Raise progress for sending request and waiting server response
+        val sendingRequestArgs = HttpGettingScopeRequestArgs(ctx, this.getServiceHost())
+//        await this.InterceptAsync(sendingRequestArgs, cancellationToken).ConfigureAwait(false)
+        this.reportProgress(ctx, progress, sendingRequestArgs)
 
         val args = HttpMessageEnsureScopesRequest(ctx)
         val ensureScopesResponse = service.ensureScope(args, this.converter)
@@ -66,7 +77,7 @@ class WebClientOrchestrator(
 
         // Make a remote call to get Schema from remote provider
         if (schema == null) {
-            val serverScopeInfo = this.ensureSchema()
+            val serverScopeInfo = this.ensureSchema(progress)
             schema = serverScopeInfo.schema
             schema?.ensureSchema()
         }
@@ -83,6 +94,11 @@ class WebClientOrchestrator(
 
         // generate a message to send
         val changesToSend = HttpMessageSendChangesRequest(ctx, null, 0, 0, true, null)
+
+        // Raise progress for sending request and waiting server response
+        val requestArgs = HttpGettingServerChangesRequestArgs(0, 0, 0, ctx, this.getServiceHost())
+//        await this.InterceptAsync(requestArgs, cancellationToken).ConfigureAwait(false)
+        this.reportProgress(ctx, progress, requestArgs)
 
         var httpMessageContent = service.changes(changesToSend, this.converter)
 
@@ -138,6 +154,26 @@ class WebClientOrchestrator(
         this.setContext(httpMessageContent.syncContext)
 
         return Pair(remoteClientTimestamp, serverBatchInfo)
+    }
+
+    override suspend fun applyThenGetChanges(scope: ScopeInfo, clientBatchInfo: BatchInfo?,
+                                     progress: Progress<ProgressArgs>?
+    ): Tuple<Long, BatchInfo, ConflictResolutionPolicy, DatabaseChangesApplied, DatabaseChangesSelected> {
+        val schema: SyncSet?
+        // Get context or create a new one
+        var ctx = this.getContext()
+
+        if (this.startTime == null)
+            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        if (scope.schema == null) {
+            // Make a remote call to get Schema from remote provider
+            val serverScopeInfo = this.ensureSchema(progress)
+            schema = serverScopeInfo.schema
+        } else {
+            schema = scope.schema
+        }
+
+        // is it something that could happens ?
     }
 
     private fun setContext(context: SyncContext) {

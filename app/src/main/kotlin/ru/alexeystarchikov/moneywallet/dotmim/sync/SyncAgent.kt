@@ -56,7 +56,7 @@ class SyncAgent(
             context.clientScopeId = clientScopeInfo.id
 
             if (clientScopeInfo.isNewScope || clientScopeInfo.schema == null) {
-                serverScopeInfo = remoteOrchestrator.ensureSchema()
+                serverScopeInfo = remoteOrchestrator.ensureSchema(progress)
                 clientScopeInfo.schema = serverScopeInfo.schema
                 clientScopeInfo.setup = serverScopeInfo.setup
 
@@ -77,7 +77,7 @@ class SyncAgent(
                 // on remote orchestrator get scope info as well
                 // if setup is different, it will be migrated.
                 // so serverScopeInfo.Setup MUST be equal to this.Setup
-                serverScopeInfo = this.remoteOrchestrator.getServerScope()
+                serverScopeInfo = this.remoteOrchestrator.getServerScope(progress)
 
                 // compare local setup options with setup provided on SyncAgent constructor (check if pref / suf have changed)
                 val hasSameOptions = clientScopeInfo.setup!!.hasSameOptions(this.setup)
@@ -94,7 +94,7 @@ class SyncAgent(
                         serverScopeInfo.schema = clientScopeInfo.schema
                 } else {
                     // Get full schema from server
-                    serverScopeInfo = this.remoteOrchestrator.ensureSchema()
+                    serverScopeInfo = this.remoteOrchestrator.ensureSchema(progress)
 
                     // Set the correct schema
                     this.schema = serverScopeInfo.schema!!
@@ -151,6 +151,10 @@ class SyncAgent(
                     clientScopeInfo = clientSI
                 }
             }
+
+            context.progressPercentage = 0.3
+            // apply is 25%, get changes is 20%
+            val serverChanges = this.remoteOrchestrator.applyThenGetChanges(clientScopeInfo, clientChanges.second, progress)
 
         } catch (ex: Throwable) {
         } finally {

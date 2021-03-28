@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.io.File
 import java.util.*
 
-
 class LocalOrchestrator(
         provider: CoreProvider,
         options: SyncOptions,
