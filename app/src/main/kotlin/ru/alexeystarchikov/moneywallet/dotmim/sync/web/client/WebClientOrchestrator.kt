@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
+import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.RemoteOrchestrator
@@ -55,7 +57,7 @@ class WebClientOrchestrator(
         return ensureScopesResponse.serverScopeInfo
     }
 
-    override suspend fun getSnapshot(schema: SyncSet?): Pair<Long, BatchInfo?> {
+    override suspend fun getSnapshot(schema: SyncSet?, progress: Progress<ProgressArgs>?): Pair<Long, BatchInfo?> {
         var ctx = getContext()
         var schema = schema
 
