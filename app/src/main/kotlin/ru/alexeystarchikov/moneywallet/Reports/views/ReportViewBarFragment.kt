@@ -19,7 +19,7 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewBarBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReportViewBarBinding.inflate(inflater, container, false)
         setupBarChart()
         return binding.root
@@ -53,8 +53,11 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
         binding.barChart.axisRight.isEnabled = false
         binding.barChart.axisLeft.valueFormatter = LargeValueFormatter()
         binding.barChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
-            val index = value.toInt()
-            binding.barChart.barData.getDataSetByIndex(0).getEntryForIndex(index).data as String
+            if (binding.barChart.barData.entryCount > 0) {
+                val index = value.toInt()
+                binding.barChart.barData.getDataSetByIndex(0).getEntryForIndex(index).data as String
+            } else
+                ""
         }
         binding.barChart.legend.isEnabled = false
         binding.barChart.description.isEnabled = false
