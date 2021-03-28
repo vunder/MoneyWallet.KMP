@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingSchemaRequestArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingScopeRequestArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.HttpGettingServerChangesRequestArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
