@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import android.util.Log
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.LocalOrchestrator
@@ -25,7 +26,7 @@ class SyncAgent(
 
     suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null): SyncResult {
         val startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
-        val completeTime = startTime
+        var completeTime = startTime
 
         val context = SyncContext(
                 sessionId = UUID.randomUUID(),
@@ -42,14 +43,14 @@ class SyncAgent(
         )
 
         try {
-            var serverScopeInfo: ServerScopeInfo? = null
+            var serverScopeInfo: ServerScopeInfo?
 
             this.localOrchestrator.syncContext = context
             this.remoteOrchestrator.syncContext = context
             this.localOrchestrator.startTime = startTime
             this.remoteOrchestrator.startTime = startTime
 
-            localOrchestrator.beginSession()
+            localOrchestrator.beginSession(progress)
 
             var clientScopeInfo = localOrchestrator.getClientScope(progress)
 
@@ -137,7 +138,7 @@ class SyncAgent(
                 clientScopeInfo.lastServerSyncTimestamp = null
 
             // Get if we need to get all rows from the datasource
-            val fromScratch = clientScopeInfo.isNewScope || context.syncType == SyncType.Reinitialize || context.syncType == SyncType.ReinitializeWithUpload;
+            val fromScratch = clientScopeInfo.isNewScope || context.syncType == SyncType.Reinitialize || context.syncType == SyncType.ReinitializeWithUpload
 
             // IF is new and we have a snapshot directory, try to apply a snapshot
             if (fromScratch) {
@@ -155,6 +156,35 @@ class SyncAgent(
             context.progressPercentage = 0.3
             // apply is 25%, get changes is 20%
             val serverChanges = this.remoteOrchestrator.applyThenGetChanges(clientScopeInfo, clientChanges.second, progress)
+
+            // Policy is always Server policy, so reverse this policy to get the client policy
+            val reverseConflictResolutionPolicy = if (serverChanges.value3 == ConflictResolutionPolicy.ServerWins) ConflictResolutionPolicy.ClientWins else ConflictResolutionPolicy.ServerWins
+
+            // Get if we have already applied a snapshot, so far we don't need to reset table even if we are i Reinitialize Mode
+            val snapshotApplied = result.snapshotChangesAppliedOnClient != null
+
+            // apply is 25%
+            context.progressPercentage = 0.75
+            val clientChangesApplied = this.localOrchestrator.applyChanges(
+                    clientScopeInfo, this.schema, serverChanges.value2,
+                    clientChanges.first, serverChanges.value1, reverseConflictResolutionPolicy, snapshotApplied,
+                    serverChanges.value5!!, progress)
+
+            completeTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            this.localOrchestrator.completeTime = completeTime
+            this.remoteOrchestrator.completeTime = completeTime
+
+            result.completeTime = completeTime
+
+            // All clients changes selected
+            result.clientChangesSelected = clientChanges.third
+            result.serverChangesSelected = serverChanges.value5
+            result.changesAppliedOnClient = clientChangesApplied.first
+            result.changesAppliedOnServer = serverChanges.value4!!
+
+            // Begin session
+            context.progressPercentage = 1.0
+            this.localOrchestrator.endSession(progress)
 
         } catch (ex: Throwable) {
         } finally {

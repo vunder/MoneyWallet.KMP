@@ -4,6 +4,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.major
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion.toVersionInt
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SessionBeginArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SessionEndArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
@@ -21,12 +23,33 @@ class LocalOrchestrator(
         setup: SyncSetup,
         scopeName: String = SyncOptions.DefaultScopeName
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
-    fun beginSession() {
+    fun beginSession(progress: Progress<ProgressArgs>?) {
         if (startTime == null)
             startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
 
         val ctx = getContext()
         ctx.syncStage = SyncStage.BeginSession
+
+        // Progress & interceptor
+        val sessionArgs = SessionBeginArgs(ctx)
+//        await this.InterceptAsync(sessionArgs, cancellationToken)
+        this.reportProgress(ctx, progress, sessionArgs)
+    }
+
+    /**
+     * Called when the sync is over
+     */
+    fun endSession(progress: Progress<ProgressArgs>?) {
+        if (startTime == null)
+            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        val ctx = getContext()
+        ctx.syncStage = SyncStage.EndSession
+
+        // Progress & interceptor
+        val sessionArgs = SessionEndArgs(ctx)
+//        await this.InterceptAsync(sessionArgs, cancellationToken)
+        this.reportProgress(ctx, progress, sessionArgs)
     }
 
     fun getClientScope(progress: Progress<ProgressArgs>?): ScopeInfo {
