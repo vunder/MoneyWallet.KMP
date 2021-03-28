@@ -497,7 +497,7 @@ class SqliteTableBuilder(
         createTrigger.appendLine("\t\t,[last_change_datetime] = datetime('now')")
 
         createTrigger.append("\tWhere ")
-        createTrigger.append(joinTwoTablesOnClause(this.tableDescription.primaryKeys, trackingTableName.quoted().toString(), "new"))
+        createTrigger.append(SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, trackingTableName.quoted().toString(), "new"))
 
         if (this.tableDescription.getMutableColumns().isNotEmpty()) {
             createTrigger.appendLine()
