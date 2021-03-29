@@ -97,6 +97,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 return Result.retry()
             }
             token = gson.fromJson(tokenResponse.body!!.charStream(), Token::class.java)
+            tokenResponse.close()
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
         } catch (e: IOException) {
             errorNotification(R.string.notifications_backup_error_sign_in_request_error)
@@ -128,6 +129,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 errorNotification(R.string.notifications_backup_error_session_response_error)
                 CrashesHelper.logError(sessionResponse, "Create session error")
                 notifyStatus(progress = false, success = false)
+                sessionResponse.close()
                 return Result.retry()
             }
         } catch (e: IOException) {
@@ -142,9 +144,11 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
             errorNotification(R.string.notifications_backup_error_session_response_error)
             CrashesHelper.logError(sessionResponse, "Create session body null")
             notifyStatus(progress = false, success = false)
+            sessionResponse.close()
             return Result.retry()
         }
         val uploadSession = gson.fromJson(sessionResponse.body!!.charStream(), UploadSession::class.java)
+        sessionResponse.close()
         val bytes = prepareDatabaseBackup()
         //Uploading data by SESSION_PART_SIZE
         var position = 0
@@ -218,6 +222,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 }
                 removeSession(client, uploadSession.uploadUrl, token.accessToken)
                 notifyStatus(progress = false, success = false)
+                partResponse.close()
                 return Result.retry()
             } else {
                 var info: UploadProgress
@@ -235,6 +240,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                     sendErrorCount = 0
                     info = gson.fromJson(partResponse.body!!.charStream(), UploadProgress::class.java)
                 }
+                partResponse.close()
                 if (info.nextExpectedRanges.isEmpty()) {
                     position += SESSION_PART_SIZE
                 } else {
