@@ -108,8 +108,9 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
                             BigDecimal.ZERO
                     })
                 }
-                //Creating chart item
-                if (sum.compareTo(BigDecimal.ZERO) != 0) {
+                // Creating chart item
+                // Do not adding zero values, except chart already have some data
+                if (sum.compareTo(BigDecimal.ZERO) != 0 || chartItem.data.isNotEmpty()) {
                     val item = ChartItem()
                     item.Date = dates[0]!!
                     item.Value = sum
@@ -118,7 +119,8 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
                     chartItem.data.add(item)
                     val index = chartItem.data.size - 3
                     if (index > 0 && chartItem.data[index].Value.compareTo(chartItem.data[index + 1].Value) == 0 && chartItem.data[index + 1].Value.compareTo(chartItem.data[index + 2].Value) == 0) {
-                        chartItem.data.removeAt(index)
+                        // If three last point in a row have the same values - removing middle one
+                        chartItem.data.removeAt(index + 1)
                     }
                 }
                 setProgress(100 - ((dates[1]!!.time - date.time) / total / accounts.size * 100).toInt())
