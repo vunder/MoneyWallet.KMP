@@ -74,16 +74,16 @@ object CrashesHelper {
     }
 
     private fun logResponse(response: Response, properties: MutableMap<String, String>): ErrorAttachmentLog? {
-        properties["Url"] = response.request().url().toString()
-        for (headerName in response.request().headers().names()) {
-            properties["Header \"$headerName\""] = response.request().headers()[headerName] ?: ""
+        properties["Url"] = response.request.url.toString()
+        for (headerName in response.request.headers.names()) {
+            properties["Header \"$headerName\""] = response.request.headers[headerName] ?: ""
         }
-        properties["Response code"] = response.code().toString()
+        properties["Response code"] = response.code.toString()
 
         var body = ""
-        if (response.body() != null) {
+        if (response.body != null) {
             try {
-                body = response.body()?.string() ?: "<null body>"
+                body = response.body?.string() ?: "<null body>"
                 properties["Response body"] = body
             } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"

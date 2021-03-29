@@ -3,9 +3,9 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.util.Log
 import com.google.gson.GsonBuilder
 import okhttp3.Interceptor
-import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
@@ -56,7 +56,7 @@ class PurchaseServiceImpl : PurchaseService {
                     if (!response.isSuccessful) {
                         return@addInterceptor response.newBuilder()
                                 .code(200)
-                                .body(ResponseBody.create(MediaType.parse("application/json"), "{ \"succeed\": \"false\", \"statusCode\": \"${response.code()}\", \"error\": \"Request error ${response.code()}\"}"))
+                                .body("{ \"succeed\": \"false\", \"statusCode\": \"${response.code}\", \"error\": \"Request error ${response.code}\"}".toResponseBody("application/json".toMediaType()))
                                 .build()
                     }
                     return@addInterceptor response

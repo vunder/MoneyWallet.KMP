@@ -1,0 +1,49 @@
+package ru.alexeystarchikov.moneywallet.dotmim.sync.set
+
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
+import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+
+class SyncTables() : ArrayList<SyncTable>() {
+    /**
+     * Table's schema
+     */
+    @Exclude
+    var schema: SyncSet? = null
+
+    constructor(schema: SyncSet):this(){
+        this.schema = schema
+    }
+
+    /**
+     * Since we don't serializer the reference to the schema, this method will reaffect the correct schema
+     */
+    fun ensureTables(schema: SyncSet) {
+        this.schema = schema
+        this.forEach { it.ensureTable(schema) }
+    }
+
+    override fun clear() {
+        this.forEach { it.clear() }
+        super.clear()
+    }
+
+    /**
+     * Get a table by its name
+     */
+    operator fun get(tableName: String, schemaName: String): SyncTable? {
+        if (tableName.isBlank())
+            throw Exception("`tableName' parameter in empty ($tableName)")
+
+        val parser = ParserName.parse(tableName)
+        val tblName = parser.objectName
+
+        val scn = if (schemaName.isBlank()) "" else schemaName
+        val table = this.firstOrNull { innerTable ->
+            val innerTableSchemaName = if (innerTable.schemaName.isBlank()) "" else innerTable.schemaName
+            return@firstOrNull innerTable.tableName.equals(tblName, true) && innerTableSchemaName.equals(scn, true)
+
+        }
+        return table
+    }
+}

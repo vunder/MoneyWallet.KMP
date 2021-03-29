@@ -59,13 +59,13 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
                 .addInterceptor { chain: Interceptor.Chain ->
                     val request = chain.request()
                     val response = chain.proceed(request)
-                    if (response.code() == 400) {
+                    if (response.code == 400) {
                         return@addInterceptor okhttp3.Response.Builder()
                                 .code(200)
                                 .request(request)
-                                .protocol(response.protocol())
-                                .message(response.message())
-                                .body(response.body())
+                                .protocol(response.protocol)
+                                .message(response.message)
+                                .body(response.body)
                                 .build()
                     }
                     response
