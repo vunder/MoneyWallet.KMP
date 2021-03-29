@@ -43,7 +43,7 @@ import kotlin.random.Random
 class BackupWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
             name = PREFS_NAME,
-            migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, PREFS_NAME)) }
     )
 
     private var builder: Notification.Builder? = null

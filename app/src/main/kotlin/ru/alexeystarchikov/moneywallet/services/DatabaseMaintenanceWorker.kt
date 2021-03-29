@@ -30,7 +30,7 @@ import kotlin.random.Random
 class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
             name = PREFS_NAME,
-            migrations = listOf(SharedPreferencesMigration(applicationContext, PREFS_NAME))
+            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, PREFS_NAME)) }
     )
     private val notificationId = Random.nextInt()
 
