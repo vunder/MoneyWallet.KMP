@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
-import androidx.work.Data
 import androidx.work.WorkerParameters
 import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
@@ -20,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.models.Token
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadSession
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadProgress
@@ -357,23 +355,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         }
     }
 
-    private fun getString(stringId: Int): String {
-        return applicationContext.getString(stringId)
-    }
-
-    private val resultData: Data
-        get() = Data.Builder()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .build()
-
     companion object {
         const val JOB_UNIQUE_NAME = "autoBackup"
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
         private val TAG = BackupWorker::class.java.simpleName
-    }
-
-    init {
-        AppLanguageHelper.changeLanguage(context)
     }
 }

@@ -8,14 +8,12 @@ import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.work.Data
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.RoundingMode
@@ -60,10 +58,6 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
             val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
-    }
-
-    private fun getString(stringId: Int): String {
-        return applicationContext.getString(stringId)
     }
 
     private fun checkCategoriesFullName(database: SupportSQLiteDatabase) {
@@ -221,11 +215,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         notificationManager.notify(transaction.id, builder.build())
     }
 
-    private val resultData: Data
-        get() = Data.Builder()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .build()
-
     private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
         database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1").use { cursor ->
             while (cursor.moveToNext()) {
@@ -252,9 +241,5 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
         const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
         private const val CHANNEL_ID = "splits_sum_check_channel"
-    }
-
-    init {
-        AppLanguageHelper.changeLanguage(context)
     }
 }

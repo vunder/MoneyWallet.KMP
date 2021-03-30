@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.WorkerParameters
 import java.util.*
 
@@ -21,6 +22,11 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     private val prefsName: String
         get() = this::class.java.simpleName
 
+    protected val resultData: Data
+        get() = Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+                .build()
+
     protected suspend fun notifyStatus(progress: Boolean, success: Boolean) {
         applicationContext.dataStore.edit {
             it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
@@ -28,6 +34,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             it[booleanPreferencesKey(IS_SUCCESS)] = success
         }
     }
+
+    protected fun getString(stringId: Int): String =
+            applicationContext.getString(stringId)
 
     companion object {
         const val LAST_EXECUTED_TIME = "last_executed_time"

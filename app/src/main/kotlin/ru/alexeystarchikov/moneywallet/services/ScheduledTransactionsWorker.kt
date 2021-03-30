@@ -9,7 +9,6 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
-import androidx.work.Data
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
@@ -155,21 +154,8 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         }
     }
 
-    private fun getString(stringId: Int): String {
-        return applicationContext.getString(stringId)
-    }
-
-    private val resultData: Data
-        get() = Data.Builder()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .build()
-
     companion object {
         const val JOB_UNIQUE_NAME = "ScheduledTransactions"
         private const val CHANNEL_ID = "schedule_execution_channel"
-    }
-
-    init {
-        AppLanguageHelper.changeLanguage(context)
     }
 }
