@@ -1,0 +1,64 @@
+package ru.alexeystarchikov.moneywallet
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import java.util.*
+
+abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+            name = prefsName,
+            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, prefsName)) }
+    )
+
+    private val prefsName: String
+        get() = this::class.java.simpleName
+
+    protected val resultData: Data
+        get() = Data.Builder()
+                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+                .build()
+
+    protected suspend fun notifyStatus(progress: Boolean, success: Boolean) {
+        applicationContext.dataStore.edit {
+            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[booleanPreferencesKey(IS_PROGRESS)] = progress
+            it[booleanPreferencesKey(IS_SUCCESS)] = success
+        }
+    }
+
+    protected fun getString(stringId: Int): String =
+            applicationContext.getString(stringId)
+
+    companion object {
+        const val LAST_EXECUTED_TIME = "last_executed_time"
+        const val IS_PROGRESS = "is_progress"
+        const val IS_SUCCESS = "is_success"
+
+        suspend fun getResults(dataStore: DataStore<Preferences>): Triple<Long, Boolean, Boolean> {
+            val dataChannel = Channel<Triple<Long, Boolean, Boolean>>()
+            GlobalScope.launch {
+                dataStore.data
+                        .collect {
+                            dataChannel.send(Triple(
+                                    it[longPreferencesKey(LAST_EXECUTED_TIME)] ?: -1,
+                                    it[booleanPreferencesKey(IS_PROGRESS)] ?: false,
+                                    it[booleanPreferencesKey(IS_SUCCESS)] ?: false
+                            ))
+                            this.cancel()
+                        }
+            }
+            return dataChannel.receive()
+        }
+    }
+}

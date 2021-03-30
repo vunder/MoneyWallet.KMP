@@ -35,13 +35,13 @@ data class SetupFilter(
          * Gets the parameters list, used as input in the stored procedure
          */
         @SerializedName("p")
-        var parameters: List<SetupFilterParameter> = ArrayList(),
+        var parameters: MutableList<SetupFilterParameter> = ArrayList(),
 
         /**
          * Side where filters list
          */
         @SerializedName("w")
-        var wheres: List<SetupFilterWhere> = ArrayList()
+        var wheres: MutableList<SetupFilterWhere> = ArrayList()
 ): SyncNamedItem<SetupFilter>() {
     override fun getAllNamesProperties(): List<String> =
             listOf(this.tableName, this.schemaName)

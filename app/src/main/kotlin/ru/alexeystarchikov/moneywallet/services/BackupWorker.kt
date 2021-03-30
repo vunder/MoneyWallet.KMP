@@ -7,26 +7,22 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
-import androidx.datastore.core.*
-import androidx.datastore.preferences.*
-import androidx.datastore.preferences.core.*
-import androidx.work.CoroutineWorker
-import androidx.work.Data
 import androidx.work.WorkerParameters
 import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.models.Token
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadSession
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadProgress
+import ru.gildor.coroutines.okhttp.await
 import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -40,12 +36,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
-class BackupWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-            name = PREFS_NAME,
-            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, PREFS_NAME)) }
-    )
-
+class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
@@ -89,7 +80,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .build()
         val token: Token
         try {
-            val tokenResponse = client.newCall(tokenRequest).execute()
+            val tokenResponse = client.newCall(tokenRequest).await()
             if (tokenResponse.code != 200 || tokenResponse.body == null) {
                 errorNotification(R.string.notifications_backup_error_sign_in_error)
                 CrashesHelper.logError(tokenResponse, "Getting token error")
@@ -118,7 +109,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                 .build()
         val sessionResponse: Response
         try {
-            sessionResponse = client.newCall(sessionRequest).execute()
+            sessionResponse = client.newCall(sessionRequest).await()
             if (!sessionResponse.isSuccessful) {
                 if (sessionResponse.body != null) {
                     Log.e(TAG, """
@@ -172,7 +163,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                     .build()
             var partResponse: Response
             try {
-                partResponse = client.newCall(partRequest).execute()
+                partResponse = client.newCall(partRequest).await()
             } catch (e: SocketTimeoutException) {
                 ++sendErrorCount
                 return if (sendErrorCount >= 4) {
@@ -234,7 +225,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
                             .addHeader("Content-Range", rangeHeader)
                             .get()
                             .build()
-                    val infoResponse: Response = client.newCall(infoRequest).execute()
+                    val infoResponse: Response = client.newCall(infoRequest).await()
                     info = gson.fromJson(infoResponse.body!!.charStream(), UploadProgress::class.java)
                 } else {
                     sendErrorCount = 0
@@ -364,35 +355,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : Coroutine
         }
     }
 
-    private fun getString(stringId: Int): String {
-        return applicationContext.getString(stringId)
-    }
-
-    private val resultData: Data
-        get() = Data.Builder()
-                .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .build()
-
-    private suspend fun notifyStatus(progress: Boolean, success: Boolean) {
-        applicationContext.dataStore.edit {
-            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[booleanPreferencesKey(IS_PROGRESS)] = progress
-            it[booleanPreferencesKey(IS_SUCCESS)] = success
-        }
-    }
-
     companion object {
         const val JOB_UNIQUE_NAME = "autoBackup"
-        val PREFS_NAME = BackupWorker::class.simpleName!!
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
         private val TAG = BackupWorker::class.java.simpleName
-        const val LAST_EXECUTED_TIME = "last_executed_time"
-        const val IS_PROGRESS = "is_progress"
-        const val IS_SUCCESS = "is_success"
-    }
-
-    init {
-        AppLanguageHelper.changeLanguage(context)
     }
 }

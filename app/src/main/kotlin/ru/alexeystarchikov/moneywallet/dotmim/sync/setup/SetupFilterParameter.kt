@@ -39,7 +39,7 @@ data class SetupFilterParameter(
          * Be careful, must be expresse in data source language
          */
         @SerializedName("dv")
-        var defaultValue: String,
+        var defaultValue: String? = null,
 
         /**
          * Gets or Sets if the parameter is default null
@@ -51,7 +51,7 @@ data class SetupFilterParameter(
          * Gets or Sets the parameter max length (if needed)
          */
         @SerializedName("ml")
-        var maxLength: Int
+        var maxLength: Int = 0
 ):SyncNamedItem<SetupFilterParameter>() {
     override fun getAllNamesProperties(): List<String> =
             listOf(tableName, schemaName, name)

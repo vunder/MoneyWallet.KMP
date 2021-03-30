@@ -15,13 +15,18 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.work.*
 import io.reactivex.rxjava3.disposables.Disposable
+import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -197,7 +202,9 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onResume() {
         super.onResume()
-        refreshLastAutoBackup()
+        lifecycleScope.launchWhenCreated {
+            refreshLastAutoBackup()
+        }
         refreshShrink()
     }
 
@@ -403,7 +410,11 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         if (preference != null && activity != null) preference.summary = getString(R.string.prefs_database_shrink_description, requireActivity().getDatabasePath("moneywallet.sqlite").length() / 1024.0)
     }
 
-    private fun refreshLastAutoBackup() {
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+            name = BackupWorker::class.java.simpleName
+    )
+
+    private suspend fun refreshLastAutoBackup() {
         if (context == null) return
         val preference = findPreference<SwitchPreference>(PreferencesHelper.DATABASE_AUTO_BACKUP)
                 ?: return
@@ -414,11 +425,11 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         try {
             val info = WorkManager.getInstance(requireContext()).getWorkInfosForUniqueWork(BackupWorker.JOB_UNIQUE_NAME).get()
             if (info.isNotEmpty()) {
-                var timeStamp = info[0].outputData.getLong(BackupWorker.LAST_EXECUTED_TIME, -1)
+                var timeStamp = info[0].outputData.getLong(BasicCoroutineWorker.LAST_EXECUTED_TIME, -1)
                 if (timeStamp <= 0) {
-                    val preferences = requireContext().getSharedPreferences(BackupWorker::class.java.simpleName, Context.MODE_PRIVATE)
-                    if (!preferences.getBoolean(BackupWorker.IS_PROGRESS, false) && preferences.getBoolean(BackupWorker.IS_SUCCESS, false)) {
-                        timeStamp = preferences.getLong(BackupWorker.LAST_EXECUTED_TIME, -1)
+                    val workerResults = BasicCoroutineWorker.getResults(requireContext().dataStore)
+                    if (!workerResults.second && workerResults.third) {
+                        timeStamp = workerResults.first
                     }
                 }
                 if (timeStamp <= 0) {

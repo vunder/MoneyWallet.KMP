@@ -52,7 +52,7 @@ class LocalOrchestrator(
         this.reportProgress(ctx, progress, sessionArgs)
     }
 
-    fun getClientScope(progress: Progress<ProgressArgs>?): ScopeInfo {
+    fun getClientScope(progress: Progress<ProgressArgs>? = null): ScopeInfo {
         val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
         val exists = scopeBuilder.existsScopeInfoTable()
         if (!exists)
@@ -64,6 +64,9 @@ class LocalOrchestrator(
         val version = SyncVersion.ensureVersion(scopeInfo.version)
         return version.toVersionInt() < SyncVersion.current.toVersionInt()
     }
+
+    fun getSchema(progress: Progress<ProgressArgs>? = null): SyncSet =
+            this.internalGetSchema(this.getContext(), progress)
 
     fun upgrade(progress: Progress<ProgressArgs>?): ScopeInfo? {
         val ctx = getContext()
@@ -454,4 +457,27 @@ class LocalOrchestrator(
 
         return Pair(clientChangesApplied, scope)
     }
+
+    /**
+     * Update all untracked rows from the client database
+     */
+    fun updateUntrackedRows(schema: SyncSet, progress: Progress<ProgressArgs>? = null): Boolean {
+        // If schema does not have any table, just return
+        if (!schema.hasTables)
+            throw MissingTablesException()
+
+        // Update untracked rows
+        for (table in schema.tables) {
+            val syncAdapter = this.getSyncAdapter(table, this.setup)
+            this.internalUpdateUntrackedRows(this.getContext(), syncAdapter)
+        }
+
+        return true
+    }
+
+    /**
+     * Internal update untracked rows routine
+     */
+    private fun internalUpdateUntrackedRows(ctx: SyncContext, syncAdapter: DbSyncAdapter): Int =
+            syncAdapter.updateUntrackedRows()
 }

@@ -108,7 +108,7 @@ class SqliteSyncAdapter(
             val columnParameterName = ParserName.parse(c).unquoted().normalized().toString()
 
             stringBuilder.append("${comma}@${columnParameterName} as $columnName")
-            comma = ", ";
+            comma = ", "
         }
         stringBuilder.appendLine(") AS [p]")
         stringBuilder.append("\tLEFT JOIN ${trackingName.quoted()} [side] ON ")
@@ -124,7 +124,7 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("  OR @sync_force_write = 1")
         stringBuilder.appendLine(" );")
         stringBuilder.appendLine()
-        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted().toString()} SET ")
+        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
         stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
         stringBuilder.appendLine("[sync_row_is_tombstone] = 1,")
         stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
@@ -194,13 +194,13 @@ class SqliteSyncAdapter(
             columnsToUpdate = true
         }
 
-        val primaryKeys = this.tableDescription.primaryKeys.map { name -> ParserName.parse(name).quoted().toString() }.joinToString(",")
+        val primaryKeys = this.tableDescription.primaryKeys.joinToString(",") { name -> ParserName.parse(name).quoted().toString() }
 
         // add CTE
         stringBuilder.appendLine("WITH CHANGESET as (SELECT $stringBuilderParameters ")
         stringBuilder.appendLine("FROM (SELECT ${stringBuilderParametersValues}) as [c]")
-        stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON {str1}")
-        stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON {str2}")
+        stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
+        stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
         stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
         stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
         stringBuilder.append("OR (${SqliteManagementUtils.whereColumnIsNull(this.tableDescription.primaryKeys, "[base]")} ")
@@ -257,7 +257,7 @@ class SqliteSyncAdapter(
     }
 
     override fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
-        val stringBuilder = StringBuilder();
+        val stringBuilder = StringBuilder()
 
         val pkeySelectForInsert = StringBuilder()
         val pkeyISelectForInsert = StringBuilder()
@@ -273,7 +273,7 @@ class SqliteSyncAdapter(
 
             pkeySelectForInsert.append("${comma}${columnName}")
             pkeyISelectForInsert.append("${comma}[i].${columnName}")
-            pkeyAliasSelectForInsert.append("{comma}@${parameterName} as ${columnName}")
+            pkeyAliasSelectForInsert.append("{comma}@${parameterName} as $columnName")
             pkeysLeftJoinForInsert.append("${and}[side].${columnName} = [i].${columnName}")
             pkeysIsNullForInsert.append("${and}[side].${columnName} IS NULL")
             and = " AND "
@@ -321,6 +321,44 @@ class SqliteSyncAdapter(
 
     override fun deleteMetadata(timestamp: Long): Int {
         database.rawQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;", null).use { cursor ->
+            cursor.moveToNext()
+            return cursor.getInt(0)
+        }
+    }
+
+    override fun updateUntrackedRows(): Int {
+        val stringBuilder = StringBuilder()
+        val str1 = StringBuilder()
+        val str2 = StringBuilder()
+        val str3 = StringBuilder()
+        val str4 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[side]", "[base]")
+
+        stringBuilder.appendLine("INSERT INTO ${trackingName.schema().quoted()} (")
+
+
+        var comma = ""
+        for (pkeyColumn in tableDescription.getPrimaryKeysColumns()) {
+            val pkeyColumnName = ParserName.parse(pkeyColumn).quoted().toString()
+
+            str1.append("${comma}${pkeyColumnName}")
+            str2.append("${comma}[base].${pkeyColumnName}")
+            str3.append("${comma}[side].${pkeyColumnName}")
+
+            comma = ", "
+        }
+        stringBuilder.append(str1)
+        stringBuilder.appendLine(", [update_scope_id], [sync_row_is_tombstone], [timestamp], [last_change_datetime]")
+        stringBuilder.appendLine(")")
+        stringBuilder.append("SELECT ")
+        stringBuilder.append(str2)
+        stringBuilder.appendLine(", NULL, 0, ${SqliteTableBuilder.TimestampValue}, datetime('now')")
+        stringBuilder.appendLine("FROM ${tableName.schema().quoted()} as [base] WHERE NOT EXISTS")
+        stringBuilder.append("(SELECT ")
+        stringBuilder.append(str3)
+        stringBuilder.appendLine(" FROM ${trackingName.schema().quoted()} as [side] ")
+        stringBuilder.appendLine("WHERE ${str4})")
+
+        database.rawQuery(stringBuilder.toString(), null).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }
