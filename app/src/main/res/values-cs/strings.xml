@@ -814,6 +814,11 @@ Are you sure to restore this backup?</string>
     <string name="notifications_database_check_transaction_account_message_details">Transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
 	<string name="notifications_database_check_no_error">No error found</string>
 
+    <!-- Sync notifications -->
+    <string name="notifications_sync_channel_name">Database synchronization</string>
+    <string name="notifications_sync_channel_description">Database synchronization notifications</string>
+    <string name="notifications_sync_title">Synchronizing database</string>
+
     <!-- Calendar view -->
     <string name="calendar_view_title">Kalendář</string>
     <string name="material_calendar_monday">Po</string>

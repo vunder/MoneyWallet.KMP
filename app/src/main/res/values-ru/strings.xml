@@ -815,6 +815,11 @@
     <string name="notifications_database_check_transaction_account_message_details">Транзакция от %1$s с суммой %2$s указывает на несуществующий счет</string>
 	<string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
 
+    <!-- Sync notifications -->
+    <string name="notifications_sync_channel_name">Синхронизация базы данных</string>
+    <string name="notifications_sync_channel_description">Уведомления о синхронизации базы данных</string>
+    <string name="notifications_sync_title">Синхронизация базы банных</string>
+
 	<!-- Calendar view -->
 	<string name="calendar_view_title">Календарь</string>
 	<string name="material_calendar_monday">Пн</string>
