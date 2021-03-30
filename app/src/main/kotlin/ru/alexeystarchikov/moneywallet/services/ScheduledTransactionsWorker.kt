@@ -9,12 +9,9 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
-import androidx.datastore.core.*
-import androidx.datastore.preferences.*
-import androidx.datastore.preferences.core.*
-import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
+import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -29,22 +26,18 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-            name = PREFS_NAME,
-            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, PREFS_NAME)) }
-    )
+class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
-        notifyStatus(true)
+        notifyStatus(progress = true, success = true)
         setProgress(resultData)
         createNotificationChannel()
         val database = createInstance(applicationContext)
         processAutoExecution(database)
         processScheduleNotifications(database)
         database.close()
-        notifyStatus(false)
+        notifyStatus(progress = false, success = true)
         return Result.success(resultData)
     }
 
@@ -171,21 +164,9 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
                 .build()
 
-    private suspend fun notifyStatus(progress: Boolean) {
-        applicationContext.dataStore.edit {
-            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[booleanPreferencesKey(IS_PROGRESS)] = progress
-            it[booleanPreferencesKey(IS_SUCCESS)] = true
-        }
-    }
-
     companion object {
         const val JOB_UNIQUE_NAME = "ScheduledTransactions"
-        val PREFS_NAME = ScheduledTransactionsWorker::class.simpleName!!
         private const val CHANNEL_ID = "schedule_execution_channel"
-        private const val LAST_EXECUTED_TIME = "last_executed_time"
-        private const val IS_PROGRESS = "is_progress"
-        private const val IS_SUCCESS = "is_success"
     }
 
     init {

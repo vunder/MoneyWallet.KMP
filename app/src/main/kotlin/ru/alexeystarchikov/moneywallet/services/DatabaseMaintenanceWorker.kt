@@ -7,13 +7,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
-import androidx.datastore.core.*
-import androidx.datastore.preferences.*
-import androidx.datastore.preferences.core.*
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
+import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.R
@@ -27,15 +24,11 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-            name = PREFS_NAME,
-            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, PREFS_NAME)) }
-    )
+class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
-        notifyStatus(true)
+        notifyStatus(progress = true, success = true)
         //Creating notification
         createNotificationChannel()
         val database = createInstance(applicationContext)
@@ -48,7 +41,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         checkBudgetCategoriesDuplicates(helper)
         helper.execSQL("VACUUM;")
         database.close()
-        notifyStatus(false)
+        notifyStatus(progress = false, success = true)
         if (!hasError && inputData.getBoolean(IS_MANUAL_LAUNCH, false)) {
             notifySuccessCheck()
         }
@@ -233,14 +226,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
                 .build()
 
-    private suspend fun notifyStatus(progress: Boolean) {
-        applicationContext.dataStore.edit {
-            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[booleanPreferencesKey(IS_PROGRESS)] = progress
-            it[booleanPreferencesKey(IS_SUCCESS)] = true
-        }
-    }
-
     private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
         database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1").use { cursor ->
             while (cursor.moveToNext()) {
@@ -265,12 +250,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
 
     companion object {
         const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
-        val PREFS_NAME = DatabaseMaintenanceWorker::class.simpleName!!
         const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
         private const val CHANNEL_ID = "splits_sum_check_channel"
-        private const val LAST_EXECUTED_TIME = "last_executed_time"
-        private const val IS_PROGRESS = "is_progress"
-        private const val IS_SUCCESS = "is_success"
     }
 
     init {
