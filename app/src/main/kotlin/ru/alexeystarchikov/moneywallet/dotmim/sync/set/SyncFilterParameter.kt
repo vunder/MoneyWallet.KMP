@@ -40,7 +40,7 @@ data class SyncFilterParameter(
          * Be careful, must be expresse in data source language
          */
         @SerializedName("dv")
-        var defaultValue: String,
+        var defaultValue: String?,
 
         /**
          * Gets or Sets if the parameter is default null
