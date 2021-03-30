@@ -9,6 +9,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
+import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
+import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.DotmimServiceImpl
 import kotlin.random.Random
 
 class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
@@ -28,7 +36,39 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
 
+        val serverOrchestrator = WebClientOrchestrator(DotmimServiceImpl(), object : Converter {
+            override val key: String
+                get() = "UserId"
 
+            override fun beforeSerialize(row: SyncRow) {
+                row["UserId"] = "TestUser"
+            }
+
+            override fun afterDeserialized(row: SyncRow) {
+                row["UserId"] = null
+            }
+        })
+        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet", 10)
+        val syncSetup = SyncSetup()
+        val syncOptions = SyncOptions(useVerboseErrors = true)
+        val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
+        val scope = agent.localOrchestrator.getClientScope()
+
+        var s1 = agent.synchronize()
+        if (scope.isNewScope) {
+            // Get local schema
+            val schema = agent.localOrchestrator.getSchema()
+            // Resetting primary keys to force to use SyncId as primary key
+            for (t in schema.tables) {
+                t.primaryKeys.clear()
+                t.primaryKeys.add("SyncId")
+            }
+            // Update all rows on the client side that does not have any tracking rows
+            agent.localOrchestrator.updateUntrackedRows(schema)
+            s1 = agent.synchronize()
+        }
+
+//        finishNotification()
 
         notifyStatus(progress = true, success = true)
         return Result.success(resultData)
