@@ -48,6 +48,43 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         }
     }
 
+    private fun updateNotification(messageId: Int) {
+        builder
+                .setContentText(getString(messageId))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun progressNotification(progress: Int, max: Int) {
+        builder
+                .setProgress(max, progress, false)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun finishNotification(filename: String, size: Int) {
+        builder
+                .setSubText(getString(R.string.notifications_sync_done))
+                .setContentText(applicationContext.getString(R.string.notifications_sync_done_status, size / (1024 * 1024).toFloat(), filename))
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(true)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun errorNotification(messageId: Int) {
+        builder
+                .setContentText(getString(messageId))
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(true)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
     companion object {
         const val JOB_UNIQUE_NAME = "databaseFullSync"
         private const val CHANNEL_ID = "database_full_sync_channel"
