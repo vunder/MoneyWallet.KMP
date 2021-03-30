@@ -371,9 +371,6 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
         private val TAG = BackupWorker::class.java.simpleName
-        const val LAST_EXECUTED_TIME = "last_executed_time"
-        const val IS_PROGRESS = "is_progress"
-        const val IS_SUCCESS = "is_success"
     }
 
     init {

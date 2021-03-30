@@ -24,9 +24,15 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
 
     protected suspend fun notifyStatus(progress: Boolean, success: Boolean) {
         applicationContext.dataStore.edit {
-            it[longPreferencesKey(BackupWorker.LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[booleanPreferencesKey(BackupWorker.IS_PROGRESS)] = progress
-            it[booleanPreferencesKey(BackupWorker.IS_SUCCESS)] = success
+            it[longPreferencesKey(LAST_EXECUTED_TIME)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[booleanPreferencesKey(IS_PROGRESS)] = progress
+            it[booleanPreferencesKey(IS_SUCCESS)] = success
         }
+    }
+
+    companion object {
+        const val LAST_EXECUTED_TIME = "last_executed_time"
+        const val IS_PROGRESS = "is_progress"
+        const val IS_SUCCESS = "is_success"
     }
 }
