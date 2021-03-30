@@ -19,5 +19,11 @@ enum class SyncDirection(val value: Int) {
      * Table will be sync from client to server only
      * All changes from server won't be downloaded to client
      */
-    UploadOnly(4)
+    UploadOnly(4),
+
+    /**
+     * Table structure is replicated, but not the datas
+     * Note : The value should be 0, but for compatibility issue with previous version, we go for a new value
+     */
+    None(8)
 }
