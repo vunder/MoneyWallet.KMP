@@ -9,8 +9,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
@@ -36,12 +38,14 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
 
+        val userId = this.inputData.getString("UserId")
+
         val serverOrchestrator = WebClientOrchestrator(DotmimServiceImpl(), object : Converter {
             override val key: String
                 get() = "UserId"
 
             override fun beforeSerialize(row: SyncRow) {
-                row["UserId"] = "TestUser"
+                row["UserId"] = userId
             }
 
             override fun afterDeserialized(row: SyncRow) {
@@ -54,21 +58,27 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
         val scope = agent.localOrchestrator.getClientScope()
 
-        var s1 = agent.synchronize()
+        val progress = object : Progress<ProgressArgs> {
+            override fun report(value: ProgressArgs) {
+                progressNotification((value.progressPercentage * 100).toInt())
+            }
+        }
+
+        var s1 = agent.synchronize(progress = progress)
         if (scope.isNewScope) {
             // Get local schema
-            val schema = agent.localOrchestrator.getSchema()
+            val schema = agent.localOrchestrator.getSchema(progress)
             // Resetting primary keys to force to use SyncId as primary key
             for (t in schema.tables) {
                 t.primaryKeys.clear()
                 t.primaryKeys.add("SyncId")
             }
             // Update all rows on the client side that does not have any tracking rows
-            agent.localOrchestrator.updateUntrackedRows(schema)
-            s1 = agent.synchronize()
+            agent.localOrchestrator.updateUntrackedRows(schema, progress)
+            s1 = agent.synchronize(progress = progress)
         }
 
-//        finishNotification()
+        finishNotification(s1.toString())
 
         notifyStatus(progress = true, success = true)
         return Result.success(resultData)
@@ -96,18 +106,18 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun progressNotification(progress: Int, max: Int) {
+    private fun progressNotification(progress: Int) {
         builder
-                .setProgress(max, progress, false)
+                .setProgress(100, progress, false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun finishNotification(filename: String, size: Int) {
+    private fun finishNotification(status: String) {
         builder
                 .setSubText(getString(R.string.notifications_sync_done))
-                .setContentText(applicationContext.getString(R.string.notifications_sync_done_status, size / (1024 * 1024).toFloat(), filename))
+                .setContentText(status)
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)

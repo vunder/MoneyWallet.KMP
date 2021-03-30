@@ -820,7 +820,6 @@
     <string name="notifications_sync_channel_description">Уведомления о синхронизации базы данных</string>
     <string name="notifications_sync_title">Синхронизация базы банных</string>
     <string name="notifications_sync_done">Синхронизация успешно завершена</string>
-    <string name="notifications_sync_done_status">Uploaded %1$.2fMb to "%2$s" file</string>
 
 	<!-- Calendar view -->
 	<string name="calendar_view_title">Календарь</string>
