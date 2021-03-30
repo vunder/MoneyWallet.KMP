@@ -15,12 +15,12 @@ import java.util.*
 
 class SyncAgent(
         clientProvider: CoreProvider,
-        private val remoteOrchestrator: RemoteOrchestrator,
+        val remoteOrchestrator: RemoteOrchestrator,
         val options: SyncOptions,
         val setup: SyncSetup,
         private val scopeName: String = SyncOptions.DefaultScopeName
 ) {
-    private var localOrchestrator: LocalOrchestrator = LocalOrchestrator(clientProvider, options, setup, scopeName)
+    val localOrchestrator: LocalOrchestrator = LocalOrchestrator(clientProvider, options, setup, scopeName)
     private lateinit var schema: SyncSet
     val parameters: SyncParameters = SyncParameters()
 
