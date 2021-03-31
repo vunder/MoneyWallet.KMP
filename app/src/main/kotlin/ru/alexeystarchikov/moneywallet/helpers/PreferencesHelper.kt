@@ -8,6 +8,7 @@ import android.app.Activity
 import android.content.Context
 import android.provider.Settings
 import android.util.Log
+import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.Crashes
@@ -747,14 +748,17 @@ object PreferencesHelper {
         return if (!value.isNullOrBlank()) decrypt(value) else value!!
     }
 
+    fun getSharedDataEnabled(context: Context?): Boolean =
+            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SHARED_DATA_ENABLED, false)
+
     fun getSyncEnabled(context: Context?): Boolean =
             PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
 
     fun setSyncEnabled(context: Context?, value: Boolean) =
             PreferenceManager.getDefaultSharedPreferences(context)
-                    .edit()
-                    .putBoolean(SYNC_ENABLED, value)
-                    .apply()
+                    .edit {
+                        putBoolean(SYNC_ENABLED, value)
+                    }
 
 //    fun getAutoSync(context: Context?): Boolean =
 //            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
@@ -954,12 +958,12 @@ object PreferencesHelper {
         try {
             HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "PreferencesHelper.configureAnalytics.HiAnalytics", hashMapOf<String, String>().apply { fillOSProperties(context)})
+            CrashesHelper.logError(e, "PreferencesHelper.configureAnalytics.HiAnalytics", hashMapOf<String, String>().apply { fillOSProperties(context) })
         }
         try {
             AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "PreferencesHelper.configureAnalytics.AGConnectCrash", hashMapOf<String, String>().apply { fillOSProperties(context)})
+            CrashesHelper.logError(e, "PreferencesHelper.configureAnalytics.AGConnectCrash", hashMapOf<String, String>().apply { fillOSProperties(context) })
         }
     }
 

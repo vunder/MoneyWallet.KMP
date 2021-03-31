@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreference
 import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.*
@@ -189,6 +190,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 startActivity(Intent.createChooser(emailIntent, "Send email..."))
             }
+            "sync_enabled" ->
+                if ((preference as? SwitchPreference)?.isChecked == true && licenseData?.isValid == true) {
+                    // Check auto-sync
+                    // Checking conflict with SharedData
+                    if (PreferencesHelper.getSharedDataEnabled(requireContext())) {
+                        //
+                    }
+                }
         }
         return super.onPreferenceTreeClick(preference)
     }
