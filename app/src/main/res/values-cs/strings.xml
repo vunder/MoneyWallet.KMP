@@ -286,6 +286,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_buy_description">Buy subscription</string>
     <string name="prefs_sync_get_free">Get free</string>
     <string name="prefs_sync_get_free_description">Get month of subscription for free</string>
+    <string name="prefs_sync_free_message">You have Pro Version purchased. You can get synchronization feature for 30 days for Free</string>
+    <string name="prefs_sync_free_title">Free synchronization available</string>
+    <string name="prefs_sync_free_agree">Get Free 30 days</string>
     <string name="prefs_sync_support_request">Support request</string>
     <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
     <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
