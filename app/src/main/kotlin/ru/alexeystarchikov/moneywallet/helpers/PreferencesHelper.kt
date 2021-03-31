@@ -751,6 +751,12 @@ object PreferencesHelper {
     fun getSharedDataEnabled(context: Context?): Boolean =
             PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SHARED_DATA_ENABLED, false)
 
+    fun setSharedDataEnabled(context: Context?, value: Boolean) =
+            PreferenceManager.getDefaultSharedPreferences(context)
+                    .edit {
+                        putBoolean(SHARED_DATA_ENABLED, value)
+                    }
+
     fun getSyncEnabled(context: Context?): Boolean =
             PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
 

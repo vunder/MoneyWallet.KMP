@@ -195,7 +195,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     // Check auto-sync
                     // Checking conflict with SharedData
                     if (PreferencesHelper.getSharedDataEnabled(requireContext())) {
-                        //
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.prefs_sync_shared_data_warning_title)
+                                .setMessage(R.string.prefs_sync_shared_data_warning_message)
+                                .setNeutralButton(R.string.prefs_sync_shared_data_warning_disable) { _, _ -> PreferencesHelper.setSharedDataEnabled(requireContext(), false) }
+                                .setNegativeButton(R.string.prefs_sync_shared_data_warning_leave, null)
+                                .setPositiveButton(R.string.prefs_sync_shared_data_warning_reconfigure) { _, _ ->
+                                    requireActivity().intent.putExtra("navigateTo", "shared_data_preferences")
+                                    requireActivity().onBackPressed()
+                                }
+                                .setCancelable(true)
+                                .show()
                     }
                 }
         }
@@ -623,5 +633,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             })
                 }
                 .setCancelable(false)
+                .show()
     }
 }
