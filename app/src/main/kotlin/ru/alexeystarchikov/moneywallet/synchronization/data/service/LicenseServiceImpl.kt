@@ -69,6 +69,23 @@ class LicenseServiceImpl(
     override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
             loadLicense(context)
 
+    override suspend fun getGooglePurchase(context: Context, productId: String): Purchase? {
+        val googlePurchaseChannel = createGoogleBilling(context, productId, productId == SyncInfo.SUBSCRIPTION_ID)
+        val purchase = googlePurchaseChannel.receive()
+        googlePurchaseChannel.close()
+        destroyGoogleBillingClient()
+
+        return purchase
+    }
+
+    override suspend fun getHuaweiPurchase(context: Context, productId: String): Pair<String, String>? {
+        val huaweiPurchaseChannel = createHuaweiBilling(context, productId, productId == SyncInfo.HUAWEI_SUBSCRIPTION_ID)
+        val purchase = huaweiPurchaseChannel.receive()
+        huaweiPurchaseChannel.close()
+
+        return if (purchase?.first.isNullOrBlank()) null else Pair(purchase!!.first, purchase.second)
+    }
+
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
             return
@@ -140,18 +157,18 @@ class LicenseServiceImpl(
                     setCurrentStatus(LicenseCheckState.GettingLocalLicense)
                     val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
                     if (serviceType == MobileServiceType.Google) {
-                        val googlePurchaseChannel = createGoogleBilling(context)
-                        val purchase = createGoogleBilling(context).receive()
+                        val googlePurchaseChannel = createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
+                        val purchase = googlePurchaseChannel.receive()
                         googlePurchaseChannel.close()
                         destroyGoogleBillingClient()
                         //Notifying about purchase
                         if (purchase != null)
                             purchaseService.googlePurchase(
                                     msalWrapper.authHeader,
-                                    GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload)
+                                    GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload, isFree = false)
                             )
                     } else if (serviceType == MobileServiceType.Huawei) {
-                        val huaweiPurchaseChannel = createHuaweiBilling(context)
+                        val huaweiPurchaseChannel = createHuaweiBilling(context, SyncInfo.HUAWEI_SUBSCRIPTION_ID, true)
                         val purchase = huaweiPurchaseChannel.receive()
                         huaweiPurchaseChannel.close()
                         //Notifying about purchase
@@ -221,7 +238,7 @@ class LicenseServiceImpl(
         return channel.receive()
     }
 
-    private suspend fun createGoogleBilling(context: Context): Channel<Purchase?> {
+    private suspend fun createGoogleBilling(context: Context, productId: String, isSubscription: Boolean): Channel<Purchase?> {
         val channel = Channel<Purchase?>()
 
         destroyGoogleBillingClient()
@@ -233,10 +250,10 @@ class LicenseServiceImpl(
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var subscriptionPurchase: Purchase? = null
-                    val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
+                    val purchasesResult = googleBillingClient!!.queryPurchases(if (isSubscription) BillingClient.SkuType.SUBS else BillingClient.SkuType.INAPP)
                     if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
                         for (p in purchasesResult.purchasesList!!) {
-                            if (p.sku == SyncInfo.SUBSCRIPTION_ID) {
+                            if (p.sku == productId) {
                                 subscriptionPurchase = p
                                 break
                             }
@@ -289,22 +306,22 @@ class LicenseServiceImpl(
         googleBillingClient = null
     }
 
-    private fun createHuaweiBilling(context: Context): Channel<Triple<String, String, Boolean>?> {
+    private fun createHuaweiBilling(context: Context, productId: String, isSubscription: Boolean): Channel<Triple<String, String, Boolean>?> {
         val channel = Channel<Triple<String, String, Boolean>?>()
         Iap.getIapClient(context)
                 .isEnvReady
                 .addOnSuccessListener {
                     val req = OwnedPurchasesReq().apply {
-                        priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
+                        priceType = if (isSubscription) IapClient.PriceType.IN_APP_SUBSCRIPTION else IapClient.PriceType.IN_APP_NONCONSUMABLE
                     }
                     Iap.getIapClient(context).obtainOwnedPurchases(req)
                             .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                                if (pr.status.isSuccess && pr.itemList.contains(SyncInfo.SUBSCRIPTION_ID)) {
-                                    val index = pr.itemList.indexOf(SyncInfo.SUBSCRIPTION_ID)
+                                if (pr.status.isSuccess && pr.itemList.contains(productId)) {
+                                    val index = pr.itemList.indexOf(productId)
                                     val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
                                     GlobalScope.launch {
                                         if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
-                                            channel.send(Triple(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L))
+                                            channel.send(Triple(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS))
                                         else
                                             channel.send(null)
                                     }
@@ -355,8 +372,8 @@ class LicenseServiceImpl(
     }
 
     companion object {
-        val TAG = LicenseService::class.simpleName!!
-        val PREFS_NAME = LicenseService::class.simpleName!!
+        private val TAG = LicenseService::class.java.simpleName
+        private val PREFS_NAME = LicenseService::class.java.simpleName
         const val LICENSE_STATUS = "LicenseStatus"
         const val LICENSE_LAST_CHECK = "LicenseLastCheck"
         const val LICENSE_LAST_POSITIVE_CHECK = "LicenseLastPositiveCheck"
