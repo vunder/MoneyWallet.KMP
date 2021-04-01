@@ -86,15 +86,16 @@ object DatabaseHelper {
 
     private fun runMigration(migration: Migration, database: SupportSQLiteDatabase): Boolean {
         database.beginTransaction()
-        val result: Boolean = try {
+        return try {
             migration.migrate(database)
             database.setTransactionSuccessful()
             true
-        } catch (ignored: Exception) {
+        } catch (error: Exception) {
+            CrashesHelper.logError(error, "runMigration", hashMapOf("migration" to "${migration.startVersion}-${migration.endVersion}"))
             false
+        } finally {
+            database.endTransaction()
         }
-        database.endTransaction()
-        return result
     }
 
     internal class DbHelper(context: Context?, name: String?, factory: CursorFactory?, version: Int) : SQLiteOpenHelper(context, name, factory, version) {
