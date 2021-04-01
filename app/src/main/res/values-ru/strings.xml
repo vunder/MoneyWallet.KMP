@@ -417,6 +417,11 @@
 	<string name="prefs_shared_data_sending_and_receiving_data">Отправка и Получение…</string>
 	<string name="prefs_shared_data_sending_data">Отправка…</string>
 	<string name="prefs_shared_data_receiving_data">Получение…</string>
+    <string name="prefs_shared_data_sync_warning_message">Функция Синхронизация включена. Если списков подписчиков Обмена Данными будет содержать устройство с включенной Синхронизацией, то это может привести к дублированию данных на данном устройстве. Чтобы избежать этой проблемы, вам необходимо либо отключить функцию Синхронизаци, или не использовать функцию Обмен Данными, либо убедиться, что список подписчиков не содержит устройства с включенной синхронизацией</string>
+    <string name="prefs_shared_data_sync_warning_title">Функция Синхронизация включена</string>
+    <string name="prefs_shared_data_sync_warning_leave">Продолжить настройку</string>
+    <string name="prefs_shared_data_sync_warning_go_back">Не использовать Обмен Данными</string>
+    <string name="prefs_shared_data_sync_warning_reconfigure">Перенастроить Синхронизацию</string>
 	<!-- Scanning receipts settings -->
 	<string name="prefs_trn_scan_receipt_category">Сканирование чеков</string>
 	<string name="prefs_trn_fill_in_split">Заполнять сплиты</string>

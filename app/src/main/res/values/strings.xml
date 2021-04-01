@@ -426,6 +426,11 @@ Are you sure to restore this backup?</string>
     <string name="prefs_shared_data_sending_and_receiving_data">Sending and Receiving…</string>
     <string name="prefs_shared_data_sending_data">Sending…</string>
     <string name="prefs_shared_data_receiving_data">Receiving…</string>
+    <string name="prefs_shared_data_sync_warning_message">You have Synchronization feature enabled. In case one of Shared Data subscribers will synchronize with this device then you may have data duplication. To avoid that you need either disable Synchronization, or do not use Shared Data or make sure that the list of subscribers will not contains any device with enable Synchronization feature</string>
+    <string name="prefs_shared_data_sync_warning_title">Synchronization feature is enabled</string>
+    <string name="prefs_shared_data_sync_warning_leave">Continue with Shared Data</string>
+    <string name="prefs_shared_data_sync_warning_go_back">Do not use Shared Data</string>
+    <string name="prefs_shared_data_sync_warning_reconfigure">Reconfigure Synchronization</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
     <string name="prefs_trn_fill_in_split">Fill in split</string>

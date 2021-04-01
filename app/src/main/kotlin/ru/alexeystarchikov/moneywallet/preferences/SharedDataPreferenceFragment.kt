@@ -60,6 +60,26 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
 
     override fun onResume() {
         super.onResume()
+
+        // Starting "sync enabled check" dialog
+        if (activity?.intent?.extras?.getBoolean("fromSync") != true && PreferencesHelper.getSyncEnabled(context)) {
+            AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.prefs_shared_data_sync_warning_title)
+                    .setMessage(R.string.prefs_shared_data_sync_warning_message)
+                    .setPositiveButton(R.string.prefs_shared_data_sync_warning_reconfigure){_,_ ->
+                        activity?.intent?.apply {
+                            putExtra("navigateTo", "sync_preferences")
+                        }
+                        activity?.onBackPressed()
+                    }
+                    .setNegativeButton(R.string.prefs_shared_data_sync_warning_go_back) { _, _ ->
+                        PreferencesHelper.setSharedDataEnabled(context, false)
+                        activity?.onBackPressed()
+                    }
+                    .setNeutralButton(R.string.prefs_shared_data_sync_warning_leave, null)
+                    .show()
+        }
+
         preferenceScreen.sharedPreferences.registerOnSharedPreferenceChangeListener(this)
         updateAvailability()
     }

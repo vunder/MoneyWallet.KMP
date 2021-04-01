@@ -198,10 +198,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.prefs_sync_shared_data_warning_title)
                                 .setMessage(R.string.prefs_sync_shared_data_warning_message)
-                                .setNeutralButton(R.string.prefs_sync_shared_data_warning_disable) { _, _ -> PreferencesHelper.setSharedDataEnabled(requireContext(), false) }
+                                .setPositiveButton(R.string.prefs_sync_shared_data_warning_disable) { _, _ -> PreferencesHelper.setSharedDataEnabled(requireContext(), false) }
                                 .setNegativeButton(R.string.prefs_sync_shared_data_warning_leave, null)
-                                .setPositiveButton(R.string.prefs_sync_shared_data_warning_reconfigure) { _, _ ->
-                                    requireActivity().intent.putExtra("navigateTo", "shared_data_preferences")
+                                .setNeutralButton(R.string.prefs_sync_shared_data_warning_reconfigure) { _, _ ->
+                                    requireActivity().intent.apply {
+                                        putExtra("navigateTo", "shared_data_preferences")
+                                        // Additional flag to disable "sync enabled check" dialog
+                                        putExtra("fromSync", true)
+                                    }
                                     requireActivity().onBackPressed()
                                 }
                                 .setCancelable(true)
