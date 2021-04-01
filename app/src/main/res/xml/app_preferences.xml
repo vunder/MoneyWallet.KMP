@@ -44,6 +44,7 @@
         app:title="@string/prefs_database" />
 
     <Preference
+        app:key="shared_data_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.SharedDataPreferenceFragment"
         app:icon="@drawable/ic_share_black_24dp"
         app:summary="@string/prefs_shared_data_description"

@@ -5,8 +5,6 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
@@ -27,7 +25,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private var billingHelper: BillingHelper? = null
 
-    @SuppressLint("RestrictedApi")
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         (requireActivity().application as App).appComponent.inject(this)
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
@@ -43,19 +40,23 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 createBillingClient(false)
             }
         }
-
-        val extras = activity?.intent?.extras
-        if (extras?.containsKey("navigateTo") == true) {
-            lifecycleScope.launch {
-                delay(200)
-                findPreference<Preference>(extras.getString("navigateTo", ""))?.performClick()
-            }
-        }
     }
 
+    @SuppressLint("RestrictedApi")
     override fun onResume() {
         super.onResume()
         activity?.setTitle(R.string.prefs_activity_title)
+
+        val extras = activity?.intent?.extras
+        if (extras?.containsKey("navigateTo") == true) {
+            val destination = extras.getString("navigateTo", "")
+            // Removing navigation key
+            activity?.intent?.removeExtra("navigateTo")
+            lifecycleScope.launch {
+                delay(200)
+                findPreference<Preference>(destination)?.performClick()
+            }
+        }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {

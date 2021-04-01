@@ -286,6 +286,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_buy_description">Buy subscription</string>
     <string name="prefs_sync_get_free">Get free</string>
     <string name="prefs_sync_get_free_description">Get month of subscription for free</string>
+    <string name="prefs_sync_free_message">You have Pro Version purchased. You can get synchronization feature for 30 days for Free</string>
+    <string name="prefs_sync_free_title">Free synchronization available</string>
+    <string name="prefs_sync_free_agree">Get Free 30 days</string>
     <string name="prefs_sync_support_request">Support request</string>
     <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
     <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
@@ -304,6 +307,11 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_enabled">Sync enabled</string>
     <string name="prefs_sync_auto">Automatic synchronization</string>
     <string name="prefs_sync_auto_period">Sync period</string>
+    <string name="prefs_sync_shared_data_warning_message">You have Shared Data feature enabled. In case one of Shared Data subscribers is synchronizing with this device then you may have data duplication. To avoid that you need either disable Shared Data feature or reconfigure it to remove device from the list of subscribers</string>
+    <string name="prefs_sync_shared_data_warning_title">Shared Data feature is enabled</string>
+    <string name="prefs_sync_shared_data_warning_disable">Disable Shared Data</string>
+    <string name="prefs_sync_shared_data_warning_leave">Leave as is</string>
+    <string name="prefs_sync_shared_data_warning_reconfigure">Open configuration</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>
@@ -409,6 +417,11 @@ Are you sure to restore this backup?</string>
     <string name="prefs_shared_data_sending_and_receiving_data">Sending and Receiving…</string>
     <string name="prefs_shared_data_sending_data">Sending…</string>
     <string name="prefs_shared_data_receiving_data">Receiving…</string>
+    <string name="prefs_shared_data_sync_warning_message">You have Synchronization feature enabled. In case one of Shared Data subscribers will synchronize with this device then you may have data duplication. To avoid that you need either disable Synchronization, or do not use Shared Data or make sure that the list of subscribers will not contains any device with enable Synchronization feature</string>
+    <string name="prefs_shared_data_sync_warning_title">Synchronization feature is enabled</string>
+    <string name="prefs_shared_data_sync_warning_leave">Continue with Shared Data</string>
+    <string name="prefs_shared_data_sync_warning_go_back">Do not use Shared Data</string>
+    <string name="prefs_shared_data_sync_warning_reconfigure">Reconfigure Synchronization</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
     <string name="prefs_trn_fill_in_split">Fill in split</string>

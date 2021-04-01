@@ -20,10 +20,14 @@ class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefe
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_transactions, rootKey)
 
-        if (activity?.intent?.extras?.containsKey("scrollTo") == true) {
+        val extras = activity?.intent?.extras
+        if (extras?.containsKey("scrollTo") == true) {
+            val destination = extras.getString("scrollTo", "")
+            // Removing navigation key
+            activity?.intent?.removeExtra("scrollTo")
             lifecycleScope.launch {
                 delay(200)
-                scrollToPreference(activity?.intent?.extras?.getString("scrollTo", ""))
+                scrollToPreference(destination)
             }
         }
     }

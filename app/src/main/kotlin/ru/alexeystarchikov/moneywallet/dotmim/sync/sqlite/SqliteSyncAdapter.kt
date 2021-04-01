@@ -158,16 +158,99 @@ class SqliteSyncAdapter(
         }
     }
 
-    override fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
-        val hasMutableColumns = tableDescription.getMutableColumns(false).any()
+    override fun initializeRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+        val stringBuilderArguments = StringBuilder()
+        val stringBuilderParameters = StringBuilder()
+        val stringBuilderParametersValues = StringBuilder()
+        val stringBuilderParametersValues2 = StringBuilder()
+        var empty = ""
 
+        val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[side]")
+        val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[base]")
+        val str7 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[p]", "[side]")
+
+        // Generate Update command
+        val stringBuilder = StringBuilder()
+
+        for (mutableColumn in this.tableDescription.getMutableColumns(false, true)) {
+            val columnName = ParserName.parse(mutableColumn).quoted().toString()
+            val columnParameterName = ParserName.parse(mutableColumn).unquoted().normalized().toString()
+            stringBuilderParametersValues.append("${empty}@${columnParameterName} as $columnName")
+            stringBuilderParametersValues2.append("${empty}@${columnParameterName}")
+            stringBuilderArguments.append("${empty}${columnName}")
+            stringBuilderParameters.append("${empty}[c].${columnName}")
+            empty = ", "
+        }
+
+        stringBuilder.appendLine("INSERT OR IGNORE INTO ${tableName.quoted()}")
+        stringBuilder.appendLine("(${stringBuilderArguments})")
+        stringBuilder.append("VALUES (${stringBuilderParametersValues2}) ")
+        stringBuilder.appendLine(";")
+
+        //stringBuilder.AppendLine($"INSERT OR REPLACE INTO {tableName.Quoted().ToString()}");
+        //stringBuilder.AppendLine($"({stringBuilderArguments.ToString()})");
+        //stringBuilder.AppendLine($"SELECT {stringBuilderParameters.ToString()} ");
+        //stringBuilder.AppendLine($"FROM (SELECT {stringBuilderParametersValues.ToString()}) as [c]");
+        //stringBuilder.AppendLine($"LEFT JOIN {trackingName.Quoted().ToString()} AS [side] ON {str1}");
+        //stringBuilder.AppendLine($"LEFT JOIN {tableName.Quoted().ToString()} AS [base] ON {str2}");
+        //stringBuilder.Append($"WHERE ({SqliteManagementUtils.WhereColumnAndParameters(this.TableDescription.PrimaryKeys, "[base]")} ");
+        //stringBuilder.AppendLine($"AND ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ");
+        //stringBuilder.Append($"OR ({SqliteManagementUtils.WhereColumnIsNull(this.TableDescription.PrimaryKeys, "[base]")} ");
+        //stringBuilder.AppendLine($"AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ");
+        //stringBuilder.Append($"OR @sync_force_write = 1");
+        //stringBuilder.AppendLine($";");
+
+
+        //stringBuilder.AppendLine($"INSERT OR REPLACE INTO {tableName.Quoted().ToString()}");
+        //stringBuilder.AppendLine($"({stringBuilderArguments.ToString()})");
+        //stringBuilder.AppendLine($"SELECT {stringBuilderParameters.ToString()} ");
+        //stringBuilder.AppendLine($"FROM (SELECT {stringBuilderParametersValues.ToString()}) as [c]");
+        //stringBuilder.AppendLine($"LEFT JOIN {trackingName.Quoted().ToString()} AS [side] ON {str1}");
+
+        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
+        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
+        stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
+        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
+        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.append(" AND (select changes()) > 0")
+        stringBuilder.appendLine(";")
+
+        val parameters = ArrayList<String?>()
+        val schemaTable = row.table
+        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                parameters.add(row[col]?.toString())
+            }
+//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+//            parameters.add(unquotedColumn)
+        }
+
+//        p.ParameterName = "@sync_force_write";
+        parameters.add(if (forceWrite) "1" else "0")
+
+//        p.ParameterName = "@sync_min_timestamp";
+        parameters.add(syncTimeStamp?.toString())
+
+//        p.ParameterName = "@sync_scope_id";
+        parameters.add(scopeId?.toString())
+
+
+        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+            cursor.moveToNext()
+            return cursor.getInt(0)
+        }
+    }
+
+    override fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
         val stringBuilderArguments = StringBuilder()
         val stringBuilderParameters = StringBuilder()
         val stringBuilderParametersValues = StringBuilder()
         var empty = ""
 
         val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[side]")
-        val str2 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
+//        val str2 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
+        val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[base]");
 
         // Generate Update command
         val stringBuilder = StringBuilder()
@@ -201,11 +284,12 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("FROM (SELECT ${stringBuilderParametersValues}) as [c]")
         stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
         stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
-        stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
-        stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
+//        stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
+        stringBuilder.appendLine("WHERE ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
         stringBuilder.append("OR (${SqliteManagementUtils.whereColumnIsNull(this.tableDescription.primaryKeys, "[base]")} ")
         stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
-        stringBuilder.appendLine("OR @sync_force_write = 1)")
+        stringBuilder.append("OR @sync_force_write = 1")
+        stringBuilder.appendLine(")")
 
         stringBuilder.appendLine("INSERT INTO ${tableName.quoted()}")
         stringBuilder.appendLine("(${stringBuilderArguments})")

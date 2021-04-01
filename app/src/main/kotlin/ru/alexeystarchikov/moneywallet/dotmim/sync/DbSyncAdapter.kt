@@ -19,6 +19,7 @@ abstract class DbSyncAdapter(
     abstract fun disableConstraints()
     abstract fun reset()
     abstract fun deleteRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
+    abstract fun initializeRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
     abstract fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
     abstract fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
     abstract fun deleteMetadata(timestamp: Long): Int
@@ -30,7 +31,7 @@ abstract class DbSyncAdapter(
     internal var applyType: DataRowState = DataRowState.Detached
 
     companion object {
-        internal const val BATCH_SIZE = 1000
+        internal const val BATCH_SIZE = 10000
 
         /**
          * Create a change table with scope columns and tombstone column

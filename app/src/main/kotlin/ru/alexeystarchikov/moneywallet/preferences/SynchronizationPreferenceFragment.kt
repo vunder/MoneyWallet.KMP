@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreference
 import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.*
@@ -39,7 +40,6 @@ import java.util.*
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
-    private val huaweiSubscriptionId = "sync_test_subscription_week"
     private var hasLicense: Boolean = false
     private var licenseData: LicenseStatusResponse? = null
     private var googleBillingClient: BillingClient? = null
@@ -88,6 +88,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     isEnabled = true
                                 }
                             }
+                            freeMonthDialog()
                         }
                         it == AuthState.SignedOut -> {
                             signedOutState()
@@ -120,6 +121,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     hasLicense = true
                     licenseData = it
                     updateLicenseStatus()
+                    freeMonthDialog()
                 }
             }
             launch {
@@ -188,6 +190,28 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 startActivity(Intent.createChooser(emailIntent, "Send email..."))
             }
+            "sync_enabled" ->
+                if ((preference as? SwitchPreference)?.isChecked == true && licenseData?.isValid == true) {
+                    // Check auto-sync
+                    // Checking conflict with SharedData
+                    if (PreferencesHelper.getSharedDataEnabled(requireContext())) {
+                        AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.prefs_sync_shared_data_warning_title)
+                                .setMessage(R.string.prefs_sync_shared_data_warning_message)
+                                .setPositiveButton(R.string.prefs_sync_shared_data_warning_disable) { _, _ -> PreferencesHelper.setSharedDataEnabled(requireContext(), false) }
+                                .setNegativeButton(R.string.prefs_sync_shared_data_warning_leave, null)
+                                .setNeutralButton(R.string.prefs_sync_shared_data_warning_reconfigure) { _, _ ->
+                                    requireActivity().intent.apply {
+                                        putExtra("navigateTo", "shared_data_preferences")
+                                        // Additional flag to disable "sync enabled check" dialog
+                                        putExtra("fromSync", true)
+                                    }
+                                    requireActivity().onBackPressed()
+                                }
+                                .setCancelable(true)
+                                .show()
+                    }
+                }
         }
         return super.onPreferenceTreeClick(preference)
     }
@@ -396,7 +420,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         lifecycleScope.launch {
             val response = purchaseService.googlePurchase(
                     msalWrapper.authHeader,
-                    GooglePurchaseModel(orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload)
+                    GooglePurchaseModel(orderId, isAutoRenewal, purchaseToken, signature, sku, purchaseTime, originJson, purchaseState, developerPayload, false)
             )
             delay(1000)
             hideProgress()
@@ -421,13 +445,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     Iap.getIapClient(activity).obtainOwnedPurchases(req)
                             .addOnSuccessListener { pr: OwnedPurchasesResult ->
                                 var purchased = false
-                                if (pr.status.isSuccess && pr.itemList.contains(huaweiSubscriptionId)) {
-                                    val index = pr.itemList.indexOf(huaweiSubscriptionId)
+                                if (pr.status.isSuccess && pr.itemList.contains(SyncInfo.HUAWEI_SUBSCRIPTION_ID)) {
+                                    val index = pr.itemList.indexOf(SyncInfo.HUAWEI_SUBSCRIPTION_ID)
                                     val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
                                     purchased = iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
 
                                     if (purchased)
-                                        huaweiPayComplete(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L)
+                                        huaweiPayComplete(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS)
                                 }
                                 if (!purchased) {
                                     launchHuaweiBilling()
@@ -484,7 +508,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun launchHuaweiBilling() {
         val req = PurchaseIntentReq().apply {
-            productId = huaweiSubscriptionId
+            productId = SyncInfo.HUAWEI_SUBSCRIPTION_ID
             priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
         }
         Iap.getIapClient(activity).createPurchaseIntent(req)
@@ -545,7 +569,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 //                }
                 OrderStatusCode.ORDER_PRODUCT_OWNED, OrderStatusCode.ORDER_STATE_SUCCESS -> {
                     // pay success
-                    huaweiPayComplete(inAppPurchaseData, inAppPurchaseDataSignature, true)
+                    val iapData = InAppPurchaseData(inAppPurchaseData)
+                    huaweiPayComplete(inAppPurchaseData, inAppPurchaseDataSignature, iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS)
                 }
                 OrderStatusCode.ORDER_STATE_CANCEL -> {
                     // Cancelled purchase
@@ -563,5 +588,55 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun error(message: String) {
         Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun freeMonthDialog() {
+        if (PreferencesHelper.proVersionStatus(requireContext()) != PreferencesHelper.PurchaseStatus.Purchased
+                || licenseData?.hadFree != false
+                || msalWrapper.currentState != AuthState.SignedIn)
+            return
+
+        AlertDialog.Builder(requireContext())
+                .setTitle(R.string.prefs_sync_free_title)
+                .setMessage(R.string.prefs_sync_free_message)
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .setPositiveButton(R.string.prefs_sync_free_agree) { _, _ ->
+                    selectMobileServiceType(SelectMobileServiceType.Case.Store)
+                            .toSingle()
+                            .subscribe({
+                                lifecycleScope.launch {
+                                    // Purchase
+                                    if (it == MobileServiceType.Google) {
+                                        licenseService.getGooglePurchase(requireContext(), PreferencesHelper.PRO_VERSION)?.let { purchase ->
+                                            purchaseService.googlePurchase(
+                                                    msalWrapper.authHeader,
+                                                    GooglePurchaseModel(
+                                                            purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload, isFree = true
+                                                    )
+                                            )
+                                        }
+                                    } else if (it == MobileServiceType.Huawei) {
+                                        licenseService.getHuaweiPurchase(requireContext(), PreferencesHelper.PRO_VERSION_HMS)?.let { purchase ->
+                                            purchaseService.huaweiPurchase(
+                                                    msalWrapper.authHeader,
+                                                    HuaweiPurchaseModel(purchaseData = purchase.first, dataSignature = purchase.second, isFree = true)
+                                            )
+                                        }
+                                    }
+                                    // Update license
+                                    licenseService.refreshLicenceStatus(requireContext())
+                                }
+
+                            }, {
+                                CrashesHelper.logError(it, "SynchronizationPreferenceFragment.checkPurchase.selectMobileServiceType")
+                                AlertDialog.Builder(requireContext())
+                                        .setTitle(R.string.transaction_set_location)
+                                        .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.mobile_services_store)))
+                                        .setPositiveButton(R.string.dialog_ok, null)
+                                        .show()
+                            })
+                }
+                .setCancelable(false)
+                .show()
     }
 }

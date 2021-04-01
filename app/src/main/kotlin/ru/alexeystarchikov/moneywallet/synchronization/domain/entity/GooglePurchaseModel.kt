@@ -9,5 +9,6 @@ data class GooglePurchaseModel(
         val purchaseTime: Long,
         val originJson: String,
         val purchaseState: Int,
-        val developerPayload: String
+        val developerPayload: String,
+        val isFree: Boolean
 )
