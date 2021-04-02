@@ -49,7 +49,7 @@ class PurchaseServiceImpl : PurchaseService {
                 .addInterceptor { chain: Interceptor.Chain ->
                     val authHeader = chain.request().header("AuthHeader") ?: ""
                     val request = chain.request().newBuilder()
-                            .removeHeader("Token")
+                            .removeHeader("AuthHeader")
                             .addHeader("Authorization", authHeader)
                             .build()
                     val response = chain.proceed(request)
