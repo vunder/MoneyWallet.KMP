@@ -217,8 +217,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             "sync_button" -> {
                 try {
                     val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
-                    if (info.isNotEmpty() || info.first().state == WorkInfo.State.RUNNING)
+                    if (info.isNotEmpty() || info.first().state == WorkInfo.State.RUNNING) {
+                        Snackbar.make(requireView(), "Already running sync", Snackbar.LENGTH_LONG).show()
                         return super.onPreferenceTreeClick(preference)
+                    }
                 } catch (ignored: ExecutionException) {
                 }
                 val constraints = Constraints.Builder()
