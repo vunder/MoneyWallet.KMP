@@ -12,7 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
@@ -22,7 +22,6 @@ import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.*
 
-
 fun String.parseReceipt(): ReceiptInfo {
     if (!this.contains("&")) {
         val properties = mutableMapOf(
@@ -31,7 +30,7 @@ fun String.parseReceipt(): ReceiptInfo {
         )
         val exception = Exception("Wrong info")
         exception.stackTrace = Thread.currentThread().stackTrace
-        Crashes.trackError(exception, properties, null)
+        CrashesHelper.logError(exception, properties, ErrorAttachmentLog.attachmentWithText(this, "scan-data.txt"))
         return ReceiptInfo(R.string.qrcode_error_wrong_data)
     }
     val tokens = StringTokenizer(this, "&")
