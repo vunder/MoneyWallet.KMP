@@ -34,26 +34,37 @@ object DatabaseHelper {
             while (cursor.moveToNext())
                 hasAndroidVersionColumn = hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
         }
-        val version = if (hasAndroidVersionColumn)
+        var version = if (hasAndroidVersionColumn)
             database.rawQuery("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1", null).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
-        else 0
+        else
+            0
+        if (version == 0) {
+            // Trying to detect database version
+            try {
+                val db = MoneyWalletDatabase.createInstance(context, databaseName)
+                version = db.openHelper.readableDatabase.version
+                db.close()
+            } catch (exception: Exception) {
+                CrashesHelper.logError(exception, "DatabaseHelper.checkDatabase.getting_version")
+            }
+        }
         if (version > 10)
             error = Error.IncompatibleVersion
         if (error.hasNoError() && !isAndroidDb) {
             database.execSQL("pragma user_version=0")
             val wrapper = SupportSQLiteDatabaseWrapper(database)
             val migrations = arrayOf(
-                Migration2.MIGRATION,
-                Migration3.MIGRATION,
-                Migration4.MIGRATION,
-                Migration5.MIGRATION,
-                Migration6.MIGRATION,
-                Migration7.MIGRATION,
-                Migration8.MIGRATION,
-                Migration9.MIGRATION,
-                Migration10.MIGRATION
+                    Migration2.MIGRATION,
+                    Migration3.MIGRATION,
+                    Migration4.MIGRATION,
+                    Migration5.MIGRATION,
+                    Migration6.MIGRATION,
+                    Migration7.MIGRATION,
+                    Migration8.MIGRATION,
+                    Migration9.MIGRATION,
+                    Migration10.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             for (migration in migrations) {
                 if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {
