@@ -20,6 +20,7 @@ import java.util.*
 
 class WebClientOrchestrator(
         private val service: DotmimService,
+        private val authHeader: String,
         private val converter: Converter? = null
 ) : RemoteOrchestrator(FancyCoreProvider(), SyncOptions(), SyncSetup()) {
     override suspend fun ensureSchema(progress: Progress<ProgressArgs>?): ServerScopeInfo {
@@ -34,7 +35,7 @@ class WebClientOrchestrator(
         this.reportProgress(ctx, progress, sendingRequestArgs)
 
         val httpMessage = HttpMessageEnsureScopesRequest(ctx)
-        val ensureScopesResponse = service.ensureScope(httpMessage, converter)
+        val ensureScopesResponse = service.ensureSchema(authHeader, httpMessage, converter)
 
         ensureScopesResponse.serverScopeInfo.schema = ensureScopesResponse.schema
         this.setup = ensureScopesResponse.serverScopeInfo.setup
@@ -59,7 +60,7 @@ class WebClientOrchestrator(
         this.reportProgress(ctx, progress, sendingRequestArgs)
 
         val args = HttpMessageEnsureScopesRequest(ctx)
-        val ensureScopesResponse = service.ensureScope(args, this.converter)
+        val ensureScopesResponse = service.ensureScope(authHeader, args, this.converter)
 
         // Affect local setup
         this.setup = ensureScopesResponse.serverScopeInfo.setup
@@ -102,7 +103,7 @@ class WebClientOrchestrator(
 //        await this.InterceptAsync(requestArgs, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, requestArgs)
 
-        var httpMessageContent = service.sendChanges(changesToSend, this.converter)
+        var httpMessageContent = service.sendChanges(authHeader, changesToSend, this.converter)
 
         // if no snapshot available, return empty response
         if (httpMessageContent.changes == null)
@@ -147,7 +148,7 @@ class WebClientOrchestrator(
                 // Create the message enveloppe
                 val httpMessage = HttpMessageGetMoreChangesRequest(ctx, requestBatchIndex)
 
-                httpMessageContent = service.moreChanges(httpMessage, this.converter)
+                httpMessageContent = service.moreChanges(authHeader, httpMessage, this.converter)
             }
 
         } while (!isLastBatch)
@@ -227,7 +228,7 @@ class WebClientOrchestrator(
 //            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
             this.reportProgress(ctx, progress, args2)
 
-            httpMessageContent = service.sendChanges(changesToSend, this.converter)
+            httpMessageContent = service.sendChanges(authHeader, changesToSend, this.converter)
 
         } else {
             var tmpRowsSendedCount = 0
@@ -263,7 +264,7 @@ class WebClientOrchestrator(
 //                var binaryData = await serializer . SerializeAsync (changesToSend);
 
 
-                httpMessageContent = service.sendChanges(changesToSend, this.converter)
+                httpMessageContent = service.sendChanges(authHeader, changesToSend, this.converter)
 
                 // for some reasons, if server don't want to wait for more, just break
                 // That should never happened, actually
@@ -357,7 +358,7 @@ class WebClientOrchestrator(
 //                await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
                 this.reportProgress(ctx, progress, args2)
 
-                httpMessageContent = service.moreChanges(httpMessage, this.converter)
+                httpMessageContent = service.moreChanges(authHeader, httpMessage, this.converter)
 
                 // Raise response from server containing a batch changes
 //                val args3 = HttpGettingServerChangesResponseArgs (httpMessageContent, this.GetServiceHost())

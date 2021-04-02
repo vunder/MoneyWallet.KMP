@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import android.util.Log
-import com.google.gson.ExclusionStrategy
-import com.google.gson.FieldAttributes
 import com.google.gson.GsonBuilder
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -14,10 +11,8 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import ru.alexeystarchikov.moneywallet.synchronization.data.ExcludeStrategy
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 
@@ -25,6 +20,9 @@ class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
         @POST("/sync")
         suspend fun ensureSchema(
+                @Header("AuthHeader")
+                authHeader: String,
+
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -43,6 +41,9 @@ class DotmimServiceImpl : DotmimService {
 
         @POST("/sync")
         suspend fun ensureScope(
+                @Header("AuthHeader")
+                authHeader: String,
+
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -68,6 +69,9 @@ class DotmimServiceImpl : DotmimService {
          */
         @POST("/sync")
         suspend fun changes(
+                @Header("AuthHeader")
+                authHeader: String,
+
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -86,6 +90,9 @@ class DotmimServiceImpl : DotmimService {
 
         @POST("/sync")
         suspend fun sendMoreChanges(
+                @Header("AuthHeader")
+                authHeader: String,
+
                 @Header("dotmim-sync-session-id")
                 sessionId: String,
 
@@ -107,21 +114,24 @@ class DotmimServiceImpl : DotmimService {
         get() = "http://192.168.0.59:6000"
     private var service: DotmimServiceInternal
 
-    override suspend fun ensureScope(args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse {
-        args.syncContext.syncStage = SyncStage.ScopeLoading
-        return service.ensureSchema(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
+    override suspend fun ensureScope(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureScopesResponse {
+        return service.ensureScope(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureScopes.ordinal, args, converter?.key)
     }
 
-    override suspend fun getSnapshot(args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.changes(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
+    override suspend fun ensureSchema(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse {
+        return service.ensureSchema(authHeader,args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
     }
 
-    override suspend fun sendChanges(args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.changes(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChanges.ordinal, args, converter?.key)
+    override suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+        return service.changes(authHeader,args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
     }
 
-    override suspend fun moreChanges(args: HttpMessageGetMoreChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.sendMoreChanges(args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.ordinal, args, converter?.key)
+    override suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+        return service.changes(authHeader,args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChanges.ordinal, args, converter?.key)
+    }
+
+    override suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
+        return service.sendMoreChanges(authHeader,  args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.ordinal, args, converter?.key)
     }
 
     init {
@@ -133,7 +143,10 @@ class DotmimServiceImpl : DotmimService {
                     val buffer = Buffer()
                     chain.request().body?.writeTo(buffer)
                     val bodyHash = buffer.sha256().base64()
+                    val authHeader = chain.request().header("AuthHeader") ?: ""
                     val request = chain.request().newBuilder()
+                            .removeHeader("AuthHeader")
+                            .addHeader("Authorization", authHeader)
                             .addHeader("dotmim-sync-serialization-format", "{\"f\":\"json\"}")
                             .addHeader("dotmim-sync-hash", bodyHash)
                             .build()
