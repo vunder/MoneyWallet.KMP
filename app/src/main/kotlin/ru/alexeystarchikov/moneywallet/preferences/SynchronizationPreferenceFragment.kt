@@ -136,9 +136,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) =
         setPreferencesFromResource(R.xml.preferences_synchronization, rootKey)
-    }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
@@ -240,6 +239,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isEnabled = false
             isVisible = true
         }
+        findPreference<Preference>("sync_manually")?.isVisible = true
     }
 
     private fun signedOutState() {
@@ -259,6 +259,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isEnabled = false
             isVisible = false
         }
+        findPreference<Preference>("sync_manually")?.isVisible = false
     }
 
     private var progress: Snackbar? = null

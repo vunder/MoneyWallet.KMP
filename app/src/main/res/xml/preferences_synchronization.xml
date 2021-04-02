@@ -27,14 +27,14 @@
         app:icon="@drawable/ic_shopping_cart_black_24dp"
         app:isPreferenceVisible="false"
         app:key="purchase_subscription"
-        app:title="@string/prefs_sync_buy"
-        app:summary="@string/prefs_sync_buy_description"/>
+        app:summary="@string/prefs_sync_buy_description"
+        app:title="@string/prefs_sync_buy" />
     <Preference
         app:iconSpaceReserved="false"
         app:isPreferenceVisible="false"
         app:key="purchase_free_subscription"
-        app:title="@string/prefs_sync_get_free"
-        app:summary="@string/prefs_sync_get_free_description"/>
+        app:summary="@string/prefs_sync_get_free_description"
+        app:title="@string/prefs_sync_get_free" />
 
     <SwitchPreference
         app:iconSpaceReserved="false"
@@ -55,6 +55,16 @@
             app:iconSpaceReserved="false"
             app:key="auto_sync_period"
             app:title="@string/prefs_sync_auto_period" />
+    </PreferenceCategory>
+
+    <PreferenceCategory>
+        <Preference
+            app:dependency="sync_enabled"
+            app:icon="@drawable/ic_sync_black_24dp"
+            app:isPreferenceVisible="false"
+            app:key="sync_button"
+            app:summary="Start synchronization"
+            app:title="sync" />
     </PreferenceCategory>
 
 </PreferenceScreen>
