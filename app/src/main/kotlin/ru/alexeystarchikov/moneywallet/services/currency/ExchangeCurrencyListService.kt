@@ -11,6 +11,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
 import java.lang.reflect.Type
 import java.util.*
@@ -59,6 +60,9 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
                 .addInterceptor { chain: Interceptor.Chain ->
                     val request = chain.request()
                     val response = chain.proceed(request)
+                    if (!response.isSuccessful) {
+                        CrashesHelper.logError(response, "ExchangeCurrencyListService")
+                    }
                     if (response.code == 400) {
                         return@addInterceptor okhttp3.Response.Builder()
                                 .code(200)
