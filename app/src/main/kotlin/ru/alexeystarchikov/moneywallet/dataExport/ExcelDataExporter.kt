@@ -21,13 +21,24 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
     override fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream) {
         try {
             XSSFWorkbook().use { workbook ->
-                val sheet: Sheet = workbook.createSheet("All accounts")
+                val names = mutableListOf("All accounts")
+                val sheet: Sheet = workbook.createSheet(names.first())
                 exportTransactions(
                         workbook,
                         sheet,
                         "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)))
-                for ((id, name) in database.accountDao.all()) {
-                    val accountSheet: Sheet = workbook.createSheet(name.replace("/", "<slash>").replace("\\", "<backslash>"))
+                for ((id, name, type) in database.accountDao.all()) {
+                    var sheetName = "${name.replace("/", "<slash>").replace("\\", "<backslash>")} (${type})"
+                    if (names.contains(sheetName)) {
+                        var index = 1
+                        var newName: String
+                        do {
+                            newName = "$sheetName (${index++})"
+                        } while (names.contains(sheetName))
+                        sheetName = newName
+                    }
+                    names.add(sheetName)
+                    val accountSheet: Sheet = workbook.createSheet(sheetName)
                     exportTransactions(
                             workbook,
                             accountSheet,
