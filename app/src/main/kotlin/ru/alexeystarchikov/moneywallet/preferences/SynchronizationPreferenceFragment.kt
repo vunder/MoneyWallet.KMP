@@ -33,14 +33,13 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
@@ -141,7 +140,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) =
-        setPreferencesFromResource(R.xml.preferences_synchronization, rootKey)
+            setPreferencesFromResource(R.xml.preferences_synchronization, rootKey)
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
@@ -215,7 +214,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 .show()
                     }
                 }
-            "sync_button"-> {
+            "sync_button" -> {
+                try {
+                    val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
+                    if (info.isNotEmpty() || info.first().state == WorkInfo.State.RUNNING)
+                        return super.onPreferenceTreeClick(preference)
+                } catch (ignored: ExecutionException) {
+                }
                 val constraints = Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build()
