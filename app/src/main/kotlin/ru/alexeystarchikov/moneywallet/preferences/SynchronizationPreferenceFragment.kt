@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
+import androidx.work.*
 import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.*
@@ -32,11 +33,14 @@ import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
 import java.util.*
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
@@ -211,6 +215,22 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 .show()
                     }
                 }
+            "sync_button"-> {
+                val constraints = Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build()
+                val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
+                        .setConstraints(constraints)
+                        .addTag(SynchronizationWorker.JOB_UNIQUE_NAME)
+                        .setInputData(
+                                Data.Builder()
+                                        .putString("UserId", msalWrapper.userId)
+                                        .putString("AuthHeader", msalWrapper.authHeader)
+                                        .build()
+                        )
+                        .build()
+                WorkManager.getInstance(requireContext()).enqueue(syncRequest)
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }

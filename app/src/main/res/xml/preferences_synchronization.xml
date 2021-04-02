@@ -59,12 +59,12 @@
 
     <PreferenceCategory>
         <Preference
-            app:dependency="sync_enabled"
+            app:key="sync_button"
             app:icon="@drawable/ic_sync_black_24dp"
             app:isPreferenceVisible="false"
-            app:key="sync_button"
             app:summary="Start synchronization"
-            app:title="sync" />
+            app:title="sync"
+            app:dependency="sync_enabled" />
     </PreferenceCategory>
 
 </PreferenceScreen>
