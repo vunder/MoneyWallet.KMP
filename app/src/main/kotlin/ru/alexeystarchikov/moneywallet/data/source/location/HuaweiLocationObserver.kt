@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.data.source.location
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.os.Looper
+import androidx.core.content.ContextCompat
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
@@ -38,6 +41,9 @@ class HuaweiLocationObserver(
     }
 
     override fun startLocationTracking() {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED)
+            return
+
         val settingsClient = LocationServices.getSettingsClient(context)
         val locationRequest = LocationRequest().apply {
             interval = 1000
