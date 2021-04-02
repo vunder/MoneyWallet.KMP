@@ -56,21 +56,31 @@ class SyncAgent(
 
             context.clientScopeId = clientScopeInfo.id
 
+            // if client is new or else schema does not exists
+            // We need to get it from server
             if (clientScopeInfo.isNewScope || clientScopeInfo.schema == null) {
-                serverScopeInfo = remoteOrchestrator.ensureSchema(progress)
-                clientScopeInfo.schema = serverScopeInfo.schema
-                clientScopeInfo.setup = serverScopeInfo.setup
+                // Ensure schema is defined on remote side
+                // This action will create schema on server if needed
+                // if schema already exists on server, then the server setup will be compared with this one
+                // if setup is different, it will be migrated.
+                // so serverScopeInfo.Setup MUST be equal to this.Setup
+                serverScopeInfo = this.remoteOrchestrator.ensureSchema(progress)
+
+                // Affect local setup since the setup could potentially comes from Web server
+                // Affect local setup (equivalent to this.Setup)
+                if (!this.setup.equalsByProperties(serverScopeInfo.setup) && !this.setup.hasTables)
+                    this.localOrchestrator.setup = serverScopeInfo.setup
 
                 // Provision local database
                 val provision = EnumSet.of(SyncProvision.Table, SyncProvision.TrackingTable, SyncProvision.StoredProcedures, SyncProvision.Triggers)
-                this.localOrchestrator.provision(serverScopeInfo.schema!!, provision, false, progress)
+                this.localOrchestrator.provision(serverScopeInfo.schema!!, provision, false, clientScopeInfo, progress)
 
                 // Set schema for agent, just to let the opportunity to user to use it.
                 this.schema = serverScopeInfo.schema!!
             } else {
                 // Do we need to upgrade ?
                 if (localOrchestrator.internalNeedsToUpgrade(context, clientScopeInfo)) {
-                    val newScope = this.localOrchestrator.upgrade(progress)
+                    val newScope = this.localOrchestrator.upgrade(clientScopeInfo, progress)
                     if (newScope != null)
                         clientScopeInfo = newScope
                 }

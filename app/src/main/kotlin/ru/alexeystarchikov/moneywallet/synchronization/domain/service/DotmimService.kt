@@ -5,8 +5,9 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
 
 interface DotmimService {
     val serviceAddress: String
-    suspend fun ensureScope(args: HttpMessageEnsureScopesRequest, converter: Converter? = null): HttpMessageEnsureSchemaResponse
-    suspend fun getSnapshot(args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
-    suspend fun sendChanges(args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
-    suspend fun moreChanges(args: HttpMessageGetMoreChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
+    suspend fun ensureScope(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter? = null): HttpMessageEnsureScopesResponse
+    suspend fun ensureSchema(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter? = null): HttpMessageEnsureSchemaResponse
+    suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
+    suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
+    suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
 }

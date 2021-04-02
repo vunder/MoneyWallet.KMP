@@ -2,10 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.DatabaseChangesAppliedArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SchemaLoadedArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.TableChangesBatchAppliedArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
@@ -24,6 +21,7 @@ import java.io.File
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
+
 
 abstract class BaseOrchestrator(
         /**
@@ -62,32 +60,49 @@ abstract class BaseOrchestrator(
         )
     }
 
+    /**
+     * Read the schema stored from the orchestrator database, through the provider.
+     * @return Schema containing tables, columns, relations, primary keys
+     */
+    fun getSchema(progress: Progress<ProgressArgs>? = null): SyncSet =
+            this.internalGetSchema(this.getContext(), this.setup, progress)
+
     fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder =
             this.provider.getScopeBuilder(scopeInfoTableName)
 
     fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup) =
             this.provider.getTableBuilder(tableDescription, setup)
 
-    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false, progress: Progress<ProgressArgs>?): SyncSet =
-            internalProvision(getContext(), overwrite, schema, provision, progress)
+    fun internalProvision(ctx: SyncContext, overwrite: Boolean, schema: SyncSet, setup: SyncSetup, provision: EnumSet<SyncProvision>, scope: Any?, progress: Progress<ProgressArgs>?): SyncSet {
+        // If schema does not have any table, raise an exception
+        if (schema?.tables == null || !schema.hasTables)
+            throw MissingTablesException()
 
-    fun internalProvision(ctx: SyncContext, overwrite: Boolean, schema: SyncSet, provision: EnumSet<SyncProvision>, progress: Progress<ProgressArgs>?): SyncSet {
+//        await this.InterceptAsync(new ProvisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
+
         val builder = this.provider.getDatabaseBuilder()
 
+        // Initialize database if needed
         builder.ensureDatabase()
 
-        var localSchema = schema
-        if (localSchema.hasTables && !localSchema.hasColumns)
-            localSchema = internalGetSchema(ctx, progress)
+        var schema = schema
+        // Check if we have tables AND columns
+        // If we don't have any columns it's most probably because user called method with the Setup only
+        // So far we have only tables names, it's enough to get the schema
+        if (schema.hasTables && !schema.hasColumns)
+            schema = internalGetSchema(ctx, setup, progress)
 
-        val scopeBuilder = getScopeBuilder(options.scopeInfoTableName)
+        val scopeBuilder = this.getScopeBuilder(options.scopeInfoTableName)
 
         // Shoudl we create scope
-        if (provision.contains(SyncProvision.ClientScope)) {
+        var scope = scope
+        if (provision.contains(SyncProvision.ClientScope) && scope == null) {
             val exists = scopeBuilder.existsScopeInfoTable()
 
             if (!exists)
                 scopeBuilder.createScopeInfoTable()
+
+            scope = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
         }
 
         // Sorting tables based on dependencies between them
@@ -115,7 +130,20 @@ abstract class BaseOrchestrator(
                 this.internalCreateTriggers(ctx, overwrite, tableBuilder, progress)
         }
 
-        return localSchema
+        // save scope
+        if (this is LocalOrchestrator && scope != null) {
+            val clientScopeInfo = scope as ScopeInfo
+            clientScopeInfo.schema = schema
+            clientScopeInfo.setup = setup
+
+            this.internalSaveScope(clientScopeInfo, scopeBuilder, progress)
+        }
+
+        val args = ProvisionedArgs(ctx, provision, schema)
+//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        this.reportProgress(ctx, progress, args)
+
+        return schema
     }
 
     /**
@@ -158,14 +186,23 @@ abstract class BaseOrchestrator(
         return isOutdated
     }
 
-    protected fun internalGetSchema(context: SyncContext, progress: Progress<ProgressArgs>?): SyncSet {
-        val schema = SyncSet(SyncTables(), SyncRelations(), SyncFilters()).apply {
-            tables.schema = this
-            relations.schema = this
-            filters.schema = this
-        }
+    /**
+     * update configuration object with tables desc from server database
+     */
+    internal fun internalGetSchema(context: SyncContext, setup: SyncSetup?, progress: Progress<ProgressArgs>?): SyncSet {
+        if (setup == null || setup.tables.size <= 0)
+            throw MissingTablesException()
+
+//        await this.InterceptAsync(new SchemaLoadingArgs(context, setup, connection, transaction), cancellationToken).ConfigureAwait(false);
+
+        // Create the schema
+        val schema = SyncSet()
+
+        // copy filters from setup
         this.setup.filters.forEach { schema.filters.add(it) }
+
         val relations = ArrayList<DbRelationDefinition>(20)
+
         this.setup.tables.forEach { setupTable ->
             val (syncTable, tableRelations) = internalGetTableSchema(context, setupTable, progress)
             // Add this table to schema

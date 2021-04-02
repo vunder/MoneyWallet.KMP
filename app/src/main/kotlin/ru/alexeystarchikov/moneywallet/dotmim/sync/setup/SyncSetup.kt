@@ -60,16 +60,22 @@ data class SyncSetup(
         var version: String = SyncVersion.current
 ) {
     /**
+     * Check if Setup has tables
+     */
+    val hasTables: Boolean
+        get() = this.tables.size > 0
+
+    /**
      * Check if two setups have the same local options
      */
     fun hasSameOptions(otherSetup: SyncSetup?) =
             otherSetup != null
                     && this.storedProceduresPrefix.equals(otherSetup.storedProceduresPrefix, true)
                     && this.storedProceduresSuffix.equals(otherSetup.storedProceduresSuffix, true)
-                    && this.trackingTablesPrefix.equals(otherSetup.trackingTablesPrefix)
-                    && this.trackingTablesSuffix.equals(otherSetup.trackingTablesSuffix)
-                    && this.triggersPrefix.equals(otherSetup.triggersPrefix)
-                    && this.triggersSuffix.equals(otherSetup.triggersSuffix)
+                    && this.trackingTablesPrefix.equals(otherSetup.trackingTablesPrefix, true)
+                    && this.trackingTablesSuffix.equals(otherSetup.trackingTablesSuffix, true)
+                    && this.triggersPrefix.equals(otherSetup.triggersPrefix, true)
+                    && this.triggersSuffix.equals(otherSetup.triggersSuffix, true)
 
     /**
      * Check if two setups have the same tables / filters structure
@@ -78,4 +84,17 @@ data class SyncSetup(
             otherSetup != null
                     && this.tables.compareWith(otherSetup.tables)
                     && this.filters.compareWith(otherSetup.filters)
+
+    fun equalsByProperties(otherSetup: SyncSetup?): Boolean {
+        if (otherSetup == null)
+            return false
+
+        if (!hasSameOptions(otherSetup))
+            return false
+
+        if (!hasSameStructure(otherSetup))
+            return false
+
+        return true
+    }
 }

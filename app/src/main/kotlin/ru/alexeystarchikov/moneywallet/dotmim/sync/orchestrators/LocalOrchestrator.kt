@@ -52,7 +52,12 @@ class LocalOrchestrator(
         this.reportProgress(ctx, progress, sessionArgs)
     }
 
+    /**
+     * Get the local configuration, ensures the local scope is created
+     * @return current context, the local scope info created or get from the database and the configuration from the client if changed
+     */
     fun getClientScope(progress: Progress<ProgressArgs>? = null): ScopeInfo {
+        getContext().syncStage = SyncStage.ScopeLoading
         val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
         val exists = scopeBuilder.existsScopeInfoTable()
         if (!exists)
@@ -65,24 +70,40 @@ class LocalOrchestrator(
         return version.toVersionInt() < SyncVersion.current.toVersionInt()
     }
 
-    fun getSchema(progress: Progress<ProgressArgs>? = null): SyncSet =
-            this.internalGetSchema(this.getContext(), progress)
-
-    fun upgrade(progress: Progress<ProgressArgs>?): ScopeInfo? {
+    /**
+     * Upgrade the database structure to reach the last DMS version
+     */
+    fun upgrade(scopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>?): ScopeInfo? {
         val ctx = getContext()
+        ctx.syncStage = SyncStage.Provisioning
+
         val dbBuilder = provider.getDatabaseBuilder()
+
+        // Initialize database if needed
         dbBuilder.ensureDatabase()
-        val schema = this.internalGetSchema(ctx, progress)
-        if (!schema.hasTables)
-            throw MissingTablesException()
 
-        val builder = getScopeBuilder(this.options.scopeInfoTableName)
-        val exists = builder.existsScopeInfoTable()
-        if (!exists)
-            return null
+        val builder = this.getScopeBuilder(this.options.scopeInfoTableName)
 
-        val scope = this.internalGetClientScope(ctx, this.scopeName, builder, progress)
-        return internalUpgrade(ctx, scope.schema!!, scope, builder, progress)
+        var scopeInfo = scopeInfo
+        if (scopeInfo == null || !scopeInfo.schema!!.hasTables) {
+            val exists = builder.existsScopeInfoTable()
+
+            if (exists)
+                scopeInfo = this.internalGetClientScope(ctx, this.scopeName, builder, progress)
+
+            if (scopeInfo == null)
+                throw MissingClientScopeInfoException()
+        }
+
+        val setup = scopeInfo.setup ?: this.setup
+        // Get schema
+        val schema = scopeInfo.schema ?: this.internalGetSchema(ctx, setup, progress)
+
+        // If schema does not have any table, raise an exception
+        if (schema?.tables == null || !schema.hasTables)
+            throw  MissingTablesException()
+
+        return internalUpgrade(ctx, schema, setup, scopeInfo, builder, progress)
     }
 
     /**
@@ -90,6 +111,7 @@ class LocalOrchestrator(
      */
     fun migration(oldSetup: SyncSetup, schema: SyncSet, progress: Progress<ProgressArgs>?) {
         val ctx = getContext()
+        ctx.syncStage = SyncStage.Migrating
         // Migrate the db structure
         this.internalMigration(ctx, schema, oldSetup, this.setup)
 
@@ -116,6 +138,7 @@ class LocalOrchestrator(
      */
     fun getChanges(localScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>?): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
         val ctx = getContext()
+        ctx.syncStage = SyncStage.ChangesSelecting
         var scopeInfo = localScopeInfo
 
         // Output
@@ -180,8 +203,9 @@ class LocalOrchestrator(
         return Triple(clientTimestamp, clientBatchInfo, clientChangesSelected)
     }
 
-    private fun internalUpgrade(context: SyncContext, schema: SyncSet, scopeInfo: ScopeInfo,
-                                builder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
+    private fun internalUpgrade(context: SyncContext, schema: SyncSet, setup: SyncSetup,
+                                scopeInfo: ScopeInfo, builder: DbScopeBuilder,
+                                progress: Progress<ProgressArgs>?): ScopeInfo {
         val version = SyncVersion.ensureVersion(scopeInfo.version)
         val oldVersion = version
 
@@ -244,6 +268,7 @@ class LocalOrchestrator(
                               allChangesSelected: DatabaseChangesSelected,
                               progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
         var ctx = getContext()
+        ctx.syncStage = SyncStage.ChangesApplying
 
         var clientChangesApplied: DatabaseChangesApplied? = null
 
@@ -296,6 +321,8 @@ class LocalOrchestrator(
         if (!schema.hasTables)
             throw MissingTablesException()
 
+        getContext().syncStage = SyncStage.ChangesApplying
+
         // Update untracked rows
         for (table in schema.tables) {
             val syncAdapter = this.getSyncAdapter(table, this.setup)
@@ -310,4 +337,25 @@ class LocalOrchestrator(
      */
     private fun internalUpdateUntrackedRows(ctx: SyncContext, syncAdapter: DbSyncAdapter): Int =
             syncAdapter.updateUntrackedRows()
+
+    /**
+     * Provision the local database based on the schema parameter, and the provision enumeration
+     */
+    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false, clientScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>?): SyncSet {
+        val ctx = getContext()
+        ctx.syncStage = SyncStage.Provisioning
+
+        var clientSI = clientScopeInfo
+        // Get server scope if not supplied
+        if (clientSI == null) {
+            val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
+
+            val exists = scopeBuilder.existsScopeInfoTable()
+
+            if (exists)
+                clientSI = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
+        }
+
+        return internalProvision(ctx, overwrite, schema, this.setup, provision, clientSI, progress)
+    }
 }
