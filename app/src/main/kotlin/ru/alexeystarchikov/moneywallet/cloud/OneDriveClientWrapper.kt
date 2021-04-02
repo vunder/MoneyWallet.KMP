@@ -552,7 +552,10 @@ class OneDriveClientWrapper(app: App) {
                             sendTransaction(subscriber, filename, content)
                                     .subscribe(
                                             { o.onComplete() },
-                                            { t -> o.onError(t) }
+                                            { t ->
+                                                CrashesHelper.logError(t, mutableMapOf("source" to "sendTransaction.ClientAuthenticatorException.sendTransaction"))
+                                                o.onError(t)
+                                            }
                                     )
                         } else {
                             debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (error)")
