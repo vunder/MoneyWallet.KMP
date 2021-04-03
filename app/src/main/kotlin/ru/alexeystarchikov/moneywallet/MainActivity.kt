@@ -64,6 +64,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var eventBus: EventBus
 
+    @Inject
+    lateinit var msalWrapper: MSALWrapper
+
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
 
@@ -88,8 +91,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
         return false
     }
-
-    private lateinit var msalWrapper: MSALWrapper
 
     //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -200,8 +200,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 startActivity(Intent.createChooser(emailIntent, "Send email..."))
             }
-            "sync_enabled" ->
-                if ((preference as? SwitchPreference)?.isChecked == true && licenseData?.isValid == true) {
+            "sync_enabled" -> {
+                val checked = (preference as? SwitchPreference)?.isChecked == true
+                if (checked && licenseData?.isValid == true) {
                     // Check auto-sync
                     // Checking conflict with SharedData
                     if (PreferencesHelper.getSharedDataEnabled(requireContext())) {
@@ -222,6 +223,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 .show()
                     }
                 }
+                findPreference<Preference>("auto_sync_section")?.isVisible = checked
+                findPreference<Preference>("sync_button")?.isVisible = checked
+            }
             "sync_button" -> {
                 try {
                     val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
@@ -271,10 +275,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible = msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid == false
         }
         findPreference<Preference>("sync_enabled")?.apply {
-            isEnabled = false
+            isEnabled = hasLicense && licenseData?.isValid == true
             isVisible = true
         }
         findPreference<Preference>("sync_manually")?.isVisible = true
+        findPreference<Preference>("auto_sync")?.isEnabled = true
+        val syncEnabled = PreferencesHelper.getSyncEnabled(context)
+        findPreference<Preference>("auto_sync_section")?.isVisible = syncEnabled
+        findPreference<Preference>("sync_button")?.isVisible = syncEnabled
     }
 
     private fun signedOutState() {
@@ -295,6 +303,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible = false
         }
         findPreference<Preference>("sync_manually")?.isVisible = false
+        findPreference<Preference>("auto_sync")?.isEnabled = false
     }
 
     private var progress: Snackbar? = null
