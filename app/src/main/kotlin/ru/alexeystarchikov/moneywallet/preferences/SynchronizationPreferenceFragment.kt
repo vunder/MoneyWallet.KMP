@@ -128,6 +128,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
             }
             launch {
+                licenseService.licenseDataStatus.filter { !it.succeed }.collect {
+                    error(it.error ?: "")
+                }
+            }
+            launch {
                 licenseService.savedLicense(requireContext())?.let {
                     licenseData = it
                     hasLicense = true
