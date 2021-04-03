@@ -57,11 +57,12 @@ class LocalOrchestrator(
      * @return current context, the local scope info created or get from the database and the configuration from the client if changed
      */
     fun getClientScope(progress: Progress<ProgressArgs>? = null): ScopeInfo {
-        getContext().syncStage = SyncStage.ScopeLoading
+        val ctx = getContext()
+        ctx.syncStage = SyncStage.ScopeLoading
         val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
         val exists = scopeBuilder.existsScopeInfoTable()
         if (!exists)
-            scopeBuilder.createScopeInfoTable()
+            internalCreateScopeInfoTable(ctx, scopeBuilder, progress)
         return internalGetClientScope(this.getContext(), scopeName, scopeBuilder, progress)
     }
 

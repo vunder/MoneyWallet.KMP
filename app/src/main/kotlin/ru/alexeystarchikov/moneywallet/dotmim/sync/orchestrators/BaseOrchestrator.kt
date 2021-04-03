@@ -187,6 +187,17 @@ abstract class BaseOrchestrator(
     }
 
     /**
+     * Internal create scope info table routine
+     */
+    internal fun internalCreateScopeInfoTable(ctx: SyncContext, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>? = null): Boolean {
+//        var action = new ScopeTableCreatingArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, command, connection, transaction);
+//        await this.InterceptAsync(action, cancellationToken).ConfigureAwait(false);
+        scopeBuilder.createScopeInfoTable()
+//        await this.InterceptAsync(new ScopeTableCreatedArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, connection, transaction), cancellationToken).ConfigureAwait(false);
+        return true
+    }
+
+    /**
      * update configuration object with tables desc from server database
      */
     internal fun internalGetSchema(context: SyncContext, setup: SyncSetup?, progress: Progress<ProgressArgs>?): SyncSet {
