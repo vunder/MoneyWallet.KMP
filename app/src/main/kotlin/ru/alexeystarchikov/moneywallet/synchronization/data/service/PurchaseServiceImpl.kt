@@ -14,6 +14,8 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.net.SocketTimeoutException
+import java.util.concurrent.TimeUnit
 
 class PurchaseServiceImpl : PurchaseService {
     private interface BackendPurchaseService {
@@ -40,12 +42,18 @@ class PurchaseServiceImpl : PurchaseService {
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
-            service.licenseStatus(authHeader)
+            try {
+                service.licenseStatus(authHeader)
+            } catch (exception: SocketTimeoutException) {
+                DataResponse(false, "408", "Request timeout error ${exception.message}", null)
+            }
 
     init {
         val gson = GsonBuilder()
                 .create()
         val okHttpClient = OkHttpClient.Builder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor { chain: Interceptor.Chain ->
                     val authHeader = chain.request().header("AuthHeader") ?: ""
                     val request = chain.request().newBuilder()

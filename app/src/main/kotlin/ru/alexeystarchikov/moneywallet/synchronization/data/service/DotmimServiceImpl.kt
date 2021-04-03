@@ -112,6 +112,7 @@ class DotmimServiceImpl : DotmimService {
 
     override val serviceAddress: String
         get() = "http://192.168.0.59:6000"
+
     private var service: DotmimServiceInternal
 
     override suspend fun ensureScope(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureScopesResponse {
