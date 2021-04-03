@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.map.MapFragment
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
 import javax.inject.Singleton
@@ -102,4 +103,5 @@ interface AppComponent {
     fun inject(fragment: BudgetAccountSelectionDialogFragment?)
     fun inject(fragment: SynchronizationPreferenceFragment?)
     fun inject(app: App?)
+    fun inject(worker: SynchronizationWorker?)
 }

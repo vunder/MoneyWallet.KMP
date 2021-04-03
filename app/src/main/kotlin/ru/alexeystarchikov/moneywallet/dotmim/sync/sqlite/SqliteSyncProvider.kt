@@ -8,17 +8,12 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import java.io.Closeable
 
-class SqliteSyncProvider(context: Context, databaseName: String, version: Int) : CoreProvider() {
+class SqliteSyncProvider(context: Context, databaseName: String, version: Int) : CoreProvider(), Closeable {
     private val helper = DbHelper(context, databaseName, null, version)
     private val database = helper.writableDatabase
     private lateinit var metadata: DbMetadata
-
-    fun done() {
-        database.close()
-        helper.close()
-    }
 
     override fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder =
             SqliteScopeBuilder(scopeInfoTableName, helper.writableDatabase)
@@ -28,8 +23,7 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
 
     override fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup): DbTableBuilder {
         val pair = getParsers(tableDescription, setup)
-        val tableBuilder = SqliteTableBuilder(tableDescription, pair.first, pair.second, setup, database)
-        return tableBuilder
+        return SqliteTableBuilder(tableDescription, pair.first, pair.second, setup, database)
     }
 
     override fun getProviderTypeName(): String =
@@ -43,8 +37,7 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
 
     override fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
         val (tableName, trackingTable) = getParsers(tableDescription, setup)
-        val adapter = SqliteSyncAdapter(tableDescription, tableName, trackingTable, setup, this.database)
-        return adapter
+        return SqliteSyncAdapter(tableDescription, tableName, trackingTable, setup, database)
     }
 
     private fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
@@ -70,5 +63,10 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
     companion object {
         val ProviderType: String
             get() = "SqliteSyncProvider, Dotmim.Sync.Sqlite.SqliteSyncProvider"
+    }
+
+    override fun close() {
+        database.close()
+        helper.close()
     }
 }

@@ -9,6 +9,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
@@ -19,6 +20,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.DotmimServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
+import javax.inject.Inject
 import kotlin.random.Random
 
 class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
@@ -26,7 +29,12 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
 
+    @Inject
+    lateinit var dotmimService: DotmimService
+
     override suspend fun doWork(): Result {
+        (applicationContext as? App)?.appComponent?.inject(this)
+
         notifyStatus(progress = true, success = true)
         setProgress(resultData)
         //Creating notification
@@ -40,7 +48,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
         val userId = this.inputData.getString("UserId")
 
-        val serverOrchestrator = WebClientOrchestrator(DotmimServiceImpl(), this.inputData.getString("AuthHeader")
+        val serverOrchestrator = WebClientOrchestrator(dotmimService, this.inputData.getString("AuthHeader")
                 ?: "", object : Converter {
             override val key: String
                 get() = "UserId"
@@ -79,6 +87,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             agent.localOrchestrator.updateUntrackedRows(schema, progress)
             s1 = agent.synchronize(progress = progress)
         }
+        clientProvider.close()
 
         finishNotification(s1.toString())
 
