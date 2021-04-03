@@ -57,14 +57,12 @@
             app:title="@string/prefs_sync_auto_period" />
     </PreferenceCategory>
 
-    <PreferenceCategory>
-        <Preference
-            app:key="sync_button"
-            app:icon="@drawable/ic_sync_black_24dp"
-            app:isPreferenceVisible="false"
-            app:summary="Start synchronization"
-            app:title="sync"
-            app:dependency="sync_enabled" />
-    </PreferenceCategory>
+    <Preference
+        app:key="sync_button"
+        app:icon="@drawable/ic_sync_black_24dp"
+        app:isPreferenceVisible="false"
+        app:title="@string/prefs_sync_button"
+        app:summary="@string/prefs_sync_button_description"
+        app:allowDividerAbove="true"/>
 
 </PreferenceScreen>
