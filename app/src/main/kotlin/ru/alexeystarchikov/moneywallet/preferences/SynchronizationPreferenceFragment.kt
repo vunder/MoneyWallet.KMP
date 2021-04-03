@@ -130,6 +130,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             launch {
                 licenseService.licenseDataStatus.filter { !it.succeed }.collect {
                     error(it.error ?: "")
+                    if (it.statusCode == "401") {
+                        msalWrapper.initialize(requireActivity(), true)
+                    }
                 }
             }
             launch {
