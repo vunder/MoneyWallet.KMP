@@ -22,56 +22,54 @@ class SqliteScopeBuilder(
             .create()
 
 
-    override fun existsScopeInfoTable(): Boolean {
-        database.rawQuery("Select count(sync_scope_id) from ${scopeInfoTableName.unquoted()}", null).use { cursor ->
-            return cursor.moveToNext() && cursor.getInt(0) > 0
-        }
-    }
+    override fun existsScopeInfoTable(): Boolean =
+            database.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='${scopeInfoTableName.unquoted()}'", null).use { cursor ->
+                cursor.moveToNext() && cursor.getInt(0) > 0
+            }
+
 
     override fun createScopeInfoTable() {
         database.execSQL(
-                "CREATE TABLE `${scopeInfoTableName.unquoted()}`(" +
-                        " sync_scope_id blob NOT NULL PRIMARY KEY," +
-                        " sync_scope_name text NOT NULL," +
-                        " sync_scope_schema text NULL," +
-                        " sync_scope_setup text NULL," +
-                        " sync_scope_version text NULL," +
-                        " scope_last_server_sync_timestamp integer NULL," +
-                        " scope_last_sync_timestamp integer NULL," +
-                        " scope_last_sync_duration integer NULL," +
-                        " scope_last_sync datetime NULL" +
-                        ")"
+                """CREATE TABLE ${scopeInfoTableName.unquoted()}(
+                         sync_scope_id blob NOT NULL PRIMARY KEY,
+                         sync_scope_name text NOT NULL,
+                         sync_scope_schema text NULL,
+                         sync_scope_setup text NULL,
+                         sync_scope_version text NULL,
+                         scope_last_server_sync_timestamp integer NULL,
+                         scope_last_sync_timestamp integer NULL,
+                         scope_last_sync_duration integer NULL,
+                         scope_last_sync datetime NULL
+                        )"""
         )
     }
 
-    override fun getAllScopes(scopeName: String): MutableList<ScopeInfo> {
-        database.rawQuery(
-                "SELECT sync_scope_id" +
-                        ", sync_scope_name" +
-                        ", sync_scope_schema" +
-                        ", sync_scope_setup" +
-                        ", sync_scope_version" +
-                        ", scope_last_sync" +
-                        ", scope_last_server_sync_timestamp" +
-                        ", scope_last_sync_timestamp" +
-                        ", scope_last_sync_duration" +
-                        "FROM ${scopeInfoTableName.unquoted()}" +
-                        "WHERE sync_scope_name = ?",
-                arrayOf(scopeName)
-        ).use { cursor ->
-            return ArrayList<ScopeInfo>().apply {
-                while (cursor.moveToNext()) {
-                    add(readScope(cursor, gson))
+    override fun getAllScopes(scopeName: String): MutableList<ScopeInfo> =
+            database.rawQuery(
+                    """SELECT sync_scope_id
+                            , sync_scope_name
+                            , sync_scope_schema
+                            , sync_scope_setup
+                            , sync_scope_version
+                            , scope_last_sync
+                            , scope_last_server_sync_timestamp
+                            , scope_last_sync_timestamp
+                            , scope_last_sync_duration
+                            FROM ${scopeInfoTableName.unquoted()}
+                            WHERE sync_scope_name = ?""",
+                    arrayOf(scopeName)
+            ).use { cursor ->
+                ArrayList<ScopeInfo>().apply {
+                    while (cursor.moveToNext()) {
+                        add(readScope(cursor, gson))
+                    }
                 }
             }
-        }
-    }
 
-    override fun existsScopeInfo(scopeId: UUID): Boolean {
-        database.rawQuery("Select count(sync_scope_id) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
-            return cursor.moveToNext()
-        }
-    }
+    override fun existsScopeInfo(scopeId: UUID): Boolean =
+            database.rawQuery("Select count(*) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
+                cursor.moveToNext() && cursor.getInt(0) > 0
+            }
 
     override fun insertScope(scopeInfo: ScopeInfo): ScopeInfo {
         database.execSQL(
@@ -93,7 +91,7 @@ class SqliteScopeBuilder(
 
     override fun updateScope(scopeInfo: ScopeInfo): ScopeInfo {
         database.execSQL(
-                "Update ${scopeInfoTableName.unquoted()} set set sync_scope_name=?, sync_scope_schema=?, sync_scope_setup=?, sync_scope_version=?, scope_last_sync=?, scope_last_server_sync_timestamp=?, scope_last_sync_timestamp=?, scope_last_sync_duration=? where sync_scope_id=?",
+                "Update ${scopeInfoTableName.unquoted()} set sync_scope_name=?, sync_scope_schema=?, sync_scope_setup=?, sync_scope_version=?, scope_last_sync=?, scope_last_server_sync_timestamp=?, scope_last_sync_timestamp=?, scope_last_sync_duration=? where sync_scope_id=?",
                 arrayOf(
                         scopeInfo.name,
                         if (scopeInfo.schema != null) gson.toJson(scopeInfo.schema) else null,
@@ -109,14 +107,13 @@ class SqliteScopeBuilder(
         return getAllScopes(scopeInfo.name).first()
     }
 
-    override fun getLocalTimestamp(): Long {
-        database.rawQuery("Select ${SqliteTableBuilder.TimestampValue}", null).use { cursor ->
-            return if (cursor.moveToNext())
-                cursor.getLong(0)
-            else
-                0L
-        }
-    }
+    override fun getLocalTimestamp(): Long =
+            database.rawQuery("Select " + SqliteTableBuilder.TimestampValue, null).use { cursor ->
+                if (cursor.moveToNext())
+                    cursor.getLong(0)
+                else
+                    0L
+            }
 
     private fun readScope(cursor: Cursor, gson: Gson) =
             ScopeInfo(
