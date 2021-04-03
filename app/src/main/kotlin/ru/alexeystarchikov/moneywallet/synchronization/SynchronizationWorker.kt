@@ -19,8 +19,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.DotmimServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -31,6 +31,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     @Inject
     lateinit var dotmimService: DotmimService
+
+    @Inject
+    lateinit var purchaseService: PurchaseService
 
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
