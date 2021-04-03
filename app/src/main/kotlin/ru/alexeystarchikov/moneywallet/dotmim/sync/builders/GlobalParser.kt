@@ -42,7 +42,7 @@ object GlobalParser {
         if (rightQuote.isNotBlank())
             parserString.quoteSuffix = rightQuote
 
-        val regexExpression = "(?<quoted>\\w[^\\\\${parserString.quotePrefix}\\\\${parserString.quoteSuffix}\\\\.]*)"
+        val regexExpression = "(?<quoted>\\w[^\\" + parserString.quotePrefix + "\\" + parserString.quoteSuffix + "\\.]*)"
         val regex = Regex(regexExpression, RegexOption.IGNORE_CASE)
 
         val matchCollections = regex.findAll(input)
@@ -55,7 +55,9 @@ object GlobalParser {
             if (match.value.isBlank())
                 continue
 
-            val quotedGroup = (match.groups as MatchNamedGroupCollection)["quoted"]
+            //val quotedGroup = match.groups["quoted"]
+            // Named groups are not supported, taking first item
+            val quotedGroup = match.groups[0]
             if (quotedGroup == null || quotedGroup.value.isBlank())
                 continue
 

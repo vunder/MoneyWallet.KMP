@@ -71,8 +71,16 @@ class ParserName private constructor() {
      *      "dbo.client === > dbo client "
      *      "Fabrikam.[dbo].[client] === > Fabrikam dbo client "
      */
-    private fun parseString(input: String, leftQuote: String? = null, rightQuote: String? = null) {
+    private fun parseString(input: String?, leftQuote: String? = null, rightQuote: String? = null) {
+        val input1 = input?.trim() ?: ""
+        this.key = input1
 
+        if (!leftQuote.isNullOrBlank() && !rightQuote.isNullOrBlank())
+            this.key = "${leftQuote}^${rightQuote}^${input}"
+        else if (!leftQuote.isNullOrBlank())
+            this.key = "${leftQuote}^${leftQuote}^${input}"
+
+        GlobalParser.getParserString(this.key)
     }
 
     override fun toString(): String {
