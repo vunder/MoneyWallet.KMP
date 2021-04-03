@@ -53,7 +53,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 row["UserId"] = null
             }
         })
-        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet", 10)
+        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", 10)
         val syncSetup = SyncSetup()
         fillSyncSetup(syncSetup)
         val syncOptions = SyncOptions(useVerboseErrors = true)
