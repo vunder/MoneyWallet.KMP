@@ -87,7 +87,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             hideProgress()
                             if (licenseService.currentStatus == LicenseCheckState.NothingToDo) {
                                 findPreference<Preference>("purchase_subscription")?.apply {
-                                    isVisible = true
+                                    isVisible = msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
                                     isEnabled = true
                                 }
                             }
@@ -229,7 +229,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             "sync_button" -> {
                 try {
                     val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
-                    if (info.isNotEmpty() || info.first().state == WorkInfo.State.RUNNING) {
+                    if (info?.any { it.state == WorkInfo.State.RUNNING } == true) {
                         Snackbar.make(requireView(), "Already running sync", Snackbar.LENGTH_LONG).show()
                         return super.onPreferenceTreeClick(preference)
                     }
@@ -272,7 +272,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
         findPreference<Preference>("purchase_subscription")?.apply {
             isEnabled = true
-            isVisible = msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid == false
+            isVisible = msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
         }
         findPreference<Preference>("sync_enabled")?.apply {
             isEnabled = hasLicense && licenseData?.isValid == true
@@ -330,7 +330,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             preference?.summary = null
-            findPreference<Preference>("purchase_subscription")?.isVisible = false
+            findPreference<Preference>("purchase_subscription")?.isVisible = true
         } else if (licenseData != null) {
             preference?.summary = getString(R.string.prefs_sync_license_purchased_from, licenseData!!.purchaseStore)
             findPreference<Preference>("purchase_subscription")?.apply {
@@ -362,7 +362,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         } else if (msalWrapper.currentState == AuthState.SignedIn) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             findPreference<Preference>("purchase_subscription")?.apply {
-                isVisible = true
+                isVisible = msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
                 isEnabled = true
             }
         }
