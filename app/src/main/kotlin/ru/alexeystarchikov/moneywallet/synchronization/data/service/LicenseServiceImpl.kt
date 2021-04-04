@@ -86,6 +86,9 @@ class LicenseServiceImpl(
         return if (purchase?.first.isNullOrBlank()) null else Pair(purchase!!.first, purchase.second)
     }
 
+    override suspend fun resetSavedLicense(context: Context) =
+            saveLicense(context, null)
+
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
             return

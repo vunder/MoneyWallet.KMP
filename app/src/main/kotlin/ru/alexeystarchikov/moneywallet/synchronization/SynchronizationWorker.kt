@@ -28,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
+import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -94,6 +96,36 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             }
             userId = msalWrapper.userId
             authHeader = msalWrapper.authHeader
+        }
+
+        updateNotification(R.string.prefs_sync_license_getting_data)
+        try {
+            val licenseData = purchaseService.licenseStatus(authHeader)
+            if (!licenseData.succeed || !licenseData.data!!.isValid) {
+                if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data!!.validity < Validity.Valid) {
+                    licenseErrorNotification(userId, licenseData.error
+                            ?: "", licenseData.data.validity)
+                } else {
+                    noLicenseErrorNotification(userId, licenseData.error
+                            ?: "", licenseData.statusCode != "404" && licenseData.statusCode != "NotFound")
+                }
+
+                notifyStatus(progress = false, success = false)
+                return Result.failure(resultData)
+            }
+        } catch (exception: Throwable) {
+            builder
+                    .setContentTitle(getString(R.string.notifications_sync_failed))
+                    .setContentText(getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
+                    .setSubText(exception.localizedMessage)
+                    .setProgress(0, 0, false)
+                    .setOngoing(false)
+                    .setOnlyAlertOnce(false)
+                    .setAutoCancel(false)
+            notificationManager.notify(notificationId, builder.build())
+
+            notifyStatus(progress = false, success = false)
+            return Result.failure(resultData)
         }
 
         val serverOrchestrator = WebClientOrchestrator(dotmimService, authHeader, object : Converter {
@@ -228,8 +260,69 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
-                .setAutoCancel(true)
+                .setAutoCancel(false)
                 .setContentIntent(resultPendingIntent)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun licenseErrorNotification(userId: String, error: String, validity: Validity) {
+        // Create an Intent for the activity you want to start
+        val resultIntent = Intent(applicationContext, MainActivity::class.java).apply {
+            putExtra(MainActivity.SUPPORT_REQUEST_ID, "LicenseInvalid")
+            putExtra("UserId", userId)
+            putExtra("Error", "$error. License validity is $validity")
+        }
+        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+        val stackBuilder = TaskStackBuilder.create(applicationContext)
+        stackBuilder.addNextIntentWithParentStack(resultIntent)
+        // Get the PendingIntent containing the entire back stack
+        val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+
+        builder
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setContentText(getString(R.string.notifications_sync_failed_license_check))
+                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), resultPendingIntent)
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(false)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun noLicenseErrorNotification(userId: String, error: String, hasLicense: Boolean) {
+        // Create an Intent for the activity you want to start
+        val resultIntent = Intent(applicationContext, MainActivity::class.java).apply {
+            putExtra(MainActivity.SUPPORT_REQUEST_ID, "BackgroundSync")
+            putExtra("UserId", userId)
+            putExtra("Error", error)
+        }
+        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+        val stackBuilder = TaskStackBuilder.create(applicationContext)
+        stackBuilder.addNextIntentWithParentStack(resultIntent)
+        // Get the PendingIntent containing the entire back stack
+        val supportPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+
+        val purchaseIntent = Intent(applicationContext, SettingsActivity::class.java).apply {
+            putExtra("navigateTo", "sync_preferences")
+            putExtra("action", "ResetLicense")
+        }
+        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+        val purchaseStackBuilder = TaskStackBuilder.create(applicationContext)
+        purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
+        // Get the PendingIntent containing the entire back stack
+        val purchasePendingIntent = purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+
+        builder
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setContentText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
+                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                .addAction(R.drawable.ic_shopping_cart_black_24dp, getString(R.string.prefs_sync_buy_description), purchasePendingIntent)
+                .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), supportPendingIntent)
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(false)
         notificationManager.notify(notificationId, builder.build())
     }
 

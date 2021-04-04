@@ -16,6 +16,7 @@ interface LicenseService {
     suspend fun init(context: Context)
     suspend fun refreshLicenceStatus(context: Context)
     suspend fun savedLicense(context: Context): LicenseStatusResponse?
+    suspend fun resetSavedLicense(context: Context)
 
     suspend fun getGooglePurchase(context: Context, productId: String): Purchase?
     suspend fun getHuaweiPurchase(context: Context, productId: String): Pair<String, String>?

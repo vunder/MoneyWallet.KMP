@@ -25,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -62,6 +63,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
+
+        if (activity?.intent?.extras?.getString("action") == "ResetLicense")
+            runBlocking {
+                licenseService.resetSavedLicense(requireContext())
+            }
 
         msalWrapper.initialize(requireContext())
         updateLicenseStatus()

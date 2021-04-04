@@ -8,6 +8,7 @@ import android.content.IntentSender.SendIntentException
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Resources
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
@@ -181,6 +182,38 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             }
         } else if (PreferencesHelper.getSyncEnabled(this))
             msalWrapper.initialize(this, false)
+
+        if (intent?.extras?.containsKey(SUPPORT_REQUEST_ID) == true) {
+            val messageBuilder = StringBuilder()
+            when (intent?.extras?.getString(SUPPORT_REQUEST_ID)) {
+                "BackgroundSync" -> {
+                    messageBuilder
+                            .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
+                            .appendLine("Error while checking server license")
+                            .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
+                            .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine().appendLine()
+                }
+                "LicenseInvalid" -> {
+                    messageBuilder
+                            .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
+                            .appendLine("License was not approved")
+                            .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
+                            .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine().appendLine()
+                }
+            }
+            messageBuilder
+                    .appendLine("App ${BuildConfig.VERSION_NAME}")
+                    .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
+                    .append(if (PreferencesHelper.isProVersion(this@MainActivity)) "Pro" else "(NoPro)")
+
+            val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                type = "plain/text"
+                putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
+                putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
+                putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
+            }
+            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+        }
 
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
@@ -438,5 +471,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     companion object {
         const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
         const val SIGN_IN_ID = "SIGN-IN"
+        const val SUPPORT_REQUEST_ID = "SupportRequest"
     }
 }
