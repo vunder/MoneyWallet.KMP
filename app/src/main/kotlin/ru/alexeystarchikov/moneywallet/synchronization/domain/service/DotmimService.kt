@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
+import java.util.*
 
 interface DotmimService {
     val serviceAddress: String
@@ -10,4 +12,5 @@ interface DotmimService {
     suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
     suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
     suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
+    suspend fun getUserData(authHeader: String, userId: String, scopeId: UUID?): UserDataInformation
 }

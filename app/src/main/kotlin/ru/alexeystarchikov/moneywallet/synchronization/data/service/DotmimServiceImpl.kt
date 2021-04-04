@@ -14,7 +14,10 @@ import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
 import ru.alexeystarchikov.moneywallet.synchronization.data.ExcludeStrategy
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
+import java.util.*
 
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
@@ -108,6 +111,15 @@ class DotmimServiceImpl : DotmimService {
                 @Header("dotmim-sync-converter")
                 converterKey: String? = null
         ): HttpMessageSendChangesResponse
+
+        @POST("/user-data")
+        suspend fun getUserData(
+                @Header("AuthHeader")
+                authHeader: String,
+
+                @Body
+                model: UserDataRequest
+        ): UserDataInformation
     }
 
     override val serviceAddress: String
@@ -120,20 +132,23 @@ class DotmimServiceImpl : DotmimService {
     }
 
     override suspend fun ensureSchema(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse {
-        return service.ensureSchema(authHeader,args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
+        return service.ensureSchema(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
     }
 
     override suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.changes(authHeader,args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
+        return service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
     }
 
     override suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.changes(authHeader,args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChanges.ordinal, args, converter?.key)
+        return service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChanges.ordinal, args, converter?.key)
     }
 
     override suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.sendMoreChanges(authHeader,  args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.ordinal, args, converter?.key)
+        return service.sendMoreChanges(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.ordinal, args, converter?.key)
     }
+
+    override suspend fun getUserData(authHeader: String, userId: String, scopeId: UUID?): UserDataInformation =
+            service.getUserData(authHeader, UserDataRequest(userId, scopeId))
 
     init {
         val gson = GsonBuilder()
