@@ -175,20 +175,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 }
                 GlobalScope.launch {
                     if (msalChannel.receive() == AuthState.SignedIn) {
-                        val constraints = Constraints.Builder()
-                                .setRequiredNetworkType(NetworkType.CONNECTED)
-                                .build()
-                        val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
-                                .setConstraints(constraints)
-                                .addTag(SynchronizationWorker.JOB_UNIQUE_NAME)
-                                .setInputData(
-                                        Data.Builder()
-                                                .putString("UserId", msalWrapper.userId)
-                                                .putString("AuthHeader", msalWrapper.authHeader)
-                                                .build()
-                                )
-                                .build()
-                        WorkManager.getInstance(this@MainActivity).enqueue(syncRequest)
+                        SynchronizationWorker.launchOnce(this@MainActivity, msalWrapper.userId, msalWrapper.authHeader)
                     }
                 }
             }

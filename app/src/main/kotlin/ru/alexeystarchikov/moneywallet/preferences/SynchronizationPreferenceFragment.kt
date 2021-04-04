@@ -235,20 +235,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     }
                 } catch (ignored: ExecutionException) {
                 }
-                val constraints = Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
-                val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
-                        .setConstraints(constraints)
-                        .addTag(SynchronizationWorker.JOB_UNIQUE_NAME)
-                        .setInputData(
-                                Data.Builder()
-                                        .putString("UserId", msalWrapper.userId)
-                                        .putString("AuthHeader", msalWrapper.authHeader)
-                                        .build()
-                        )
-                        .build()
-                WorkManager.getInstance(requireContext()).enqueue(syncRequest)
+
+                SynchronizationWorker.launchOnce(requireContext(), msalWrapper.userId, msalWrapper.authHeader)
             }
         }
         return super.onPreferenceTreeClick(preference)

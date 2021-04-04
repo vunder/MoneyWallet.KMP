@@ -9,7 +9,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
-import androidx.work.WorkerParameters
+import androidx.work.*
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
@@ -237,5 +237,22 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         const val JOB_UNIQUE_NAME = "databaseFullSync"
         private const val CHANNEL_ID = "database_full_sync_channel"
         private val TAG = SynchronizationWorker::class.java.simpleName
+
+        fun launchOnce(context: Context, userId: String = "", authHeader: String = "") {
+            val constraints = Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
+                    .setConstraints(constraints)
+                    .addTag(SynchronizationWorker.JOB_UNIQUE_NAME)
+                    .setInputData(
+                            Data.Builder()
+                                    .putString("UserId", userId)
+                                    .putString("AuthHeader", authHeader)
+                                    .build()
+                    )
+                    .build()
+            WorkManager.getInstance(context).enqueue(syncRequest)
+        }
     }
 }
