@@ -835,6 +835,9 @@
     <string name="notifications_sync_channel_description">Уведомления о синхронизации базы данных</string>
     <string name="notifications_sync_title">Синхронизация базы банных</string>
     <string name="notifications_sync_done">Синхронизация успешно завершена</string>
+    <string name="notifications_sync_failed">Ошибка синхронизации</string>
+    <string name="notifications_sync_failed_auth">Для выполнения синхронизации необходимо выполнить вход в учетную запись Microsoft</string>
+    <string name="notifications_sync_failed_auth_click">Нажмите для входа</string>
 
 	<!-- Calendar view -->
 	<string name="calendar_view_title">Календарь</string>

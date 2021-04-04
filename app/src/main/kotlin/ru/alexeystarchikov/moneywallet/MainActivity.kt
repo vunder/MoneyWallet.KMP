@@ -30,6 +30,9 @@ import com.google.android.play.core.ktx.AppUpdateResult
 import com.google.android.play.core.ktx.requestUpdateFlow
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -51,6 +54,8 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -97,9 +102,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         super.onCreate(savedInstanceState)
 
         (application as App).appComponent.inject(this)
-
-        if (PreferencesHelper.getSyncEnabled(this))
-            msalWrapper.initialize(this, false)
 
         eventBus.consumeReplayQueue(EventQueue.SYNC_SEND_EVENT).doOnNext(::onSyncSendingNotification).subscribe()
         eventBus.consumeReplayQueue(EventQueue.SYNC_RECEIVE_EVENT).doOnNext(::onSyncReceivingNotification).subscribe()
@@ -150,6 +152,49 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         } else if (intent?.extras?.containsKey(SELECTED_TAB_ID) == true) {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
+
+        if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
+            if (!msalWrapper.initialize(this, true)) {
+                val msalChannel = Channel<AuthState>()
+                GlobalScope.launch {
+                    var unknownCounter = 0
+                    msalWrapper.state
+                            .filter { state ->
+                                if (state == AuthState.Unknown && unknownCounter == 0) {
+                                    // Skipping first Unknown as an  initial state
+                                    // Next one could be an error
+                                    ++unknownCounter
+                                    false
+                                } else
+                                    state == AuthState.NeedToSignIn || state == AuthState.SignedIn
+                            }
+                            .collect { state ->
+                                msalChannel.send(state)
+                                this.cancel()
+                            }
+                }
+                GlobalScope.launch {
+                    if (msalChannel.receive() == AuthState.SignedIn) {
+                        val constraints = Constraints.Builder()
+                                .setRequiredNetworkType(NetworkType.CONNECTED)
+                                .build()
+                        val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
+                                .setConstraints(constraints)
+                                .addTag(SynchronizationWorker.JOB_UNIQUE_NAME)
+                                .setInputData(
+                                        Data.Builder()
+                                                .putString("UserId", msalWrapper.userId)
+                                                .putString("AuthHeader", msalWrapper.authHeader)
+                                                .build()
+                                )
+                                .build()
+                        WorkManager.getInstance(this@MainActivity).enqueue(syncRequest)
+                    }
+                }
+            }
+        } else if (PreferencesHelper.getSyncEnabled(this))
+            msalWrapper.initialize(this, false)
+
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
 
@@ -405,5 +450,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     companion object {
         const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
+        const val SIGN_IN_ID = "SIGN-IN"
     }
 }

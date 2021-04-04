@@ -3,11 +3,20 @@ package ru.alexeystarchikov.moneywallet.synchronization
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.TaskStackBuilder
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
@@ -19,7 +28,9 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Inject
 import kotlin.random.Random
@@ -31,6 +42,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     @Inject
     lateinit var dotmimService: DotmimService
+
+    @Inject
+    lateinit var msalWrapper: MSALWrapper
 
     @Inject
     lateinit var purchaseService: PurchaseService
@@ -49,10 +63,40 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
 
-        val userId = this.inputData.getString("UserId")
+        var userId = this.inputData.getString("UserId")
+        var authHeader = this.inputData.getString("AuthHeader")
 
-        val serverOrchestrator = WebClientOrchestrator(dotmimService, this.inputData.getString("AuthHeader")
-                ?: "", object : Converter {
+        if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
+            updateNotification(R.string.prefs_sync_signing_in)
+            if (!msalWrapper.initialize(applicationContext)) {
+                val msalChannel = Channel<AuthState>()
+                GlobalScope.launch {
+                    var unknownCounter = 0
+                    msalWrapper.state
+                            .filter { state ->
+                                if (state == AuthState.Unknown && unknownCounter == 0) {
+                                    // Skipping first Unknown as an  initial state
+                                    // Next one could be an error
+                                    ++unknownCounter
+                                    false
+                                } else
+                                    state == AuthState.NeedToSignIn || state == AuthState.SignedIn
+                            }
+                            .collect { state ->
+                                msalChannel.send(state)
+                            }
+                }
+                if (msalChannel.receive() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
+                    authErrorNotification()
+                    notifyStatus(progress = false, success = false)
+                    return Result.failure(resultData)
+                }
+            }
+            userId = msalWrapper.userId
+            authHeader = msalWrapper.authHeader
+        }
+
+        val serverOrchestrator = WebClientOrchestrator(dotmimService, authHeader, object : Converter {
             override val key: String
                 get() = "UserId"
 
@@ -166,13 +210,26 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun errorNotification(messageId: Int) {
+    private fun authErrorNotification() {
+        // Create an Intent for the activity you want to start
+        val resultIntent = Intent(applicationContext, MainActivity::class.java).apply {
+            putExtra(MainActivity.SIGN_IN_ID, true)
+        }
+        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+        val stackBuilder = TaskStackBuilder.create(applicationContext)
+        stackBuilder.addNextIntentWithParentStack(resultIntent)
+        // Get the PendingIntent containing the entire back stack
+        val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+
         builder
-                .setContentText(getString(messageId))
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setContentText(getString(R.string.notifications_sync_failed_auth))
+                .setSubText(getString(R.string.notifications_sync_failed_auth_click))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
+                .setContentIntent(resultPendingIntent)
         notificationManager.notify(notificationId, builder.build())
     }
 

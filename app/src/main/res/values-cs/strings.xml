@@ -834,6 +834,9 @@ Are you sure to restore this backup?</string>
     <string name="notifications_sync_channel_description">Database synchronization notifications</string>
     <string name="notifications_sync_title">Synchronizing database</string>
     <string name="notifications_sync_done">Synchronization successfully complete</string>
+    <string name="notifications_sync_failed">Synchronization failed</string>
+    <string name="notifications_sync_failed_auth">Synchronization requires to sign-in to Microsoft account</string>
+    <string name="notifications_sync_failed_auth_click">Click to sign-in</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Kalendář</string>
