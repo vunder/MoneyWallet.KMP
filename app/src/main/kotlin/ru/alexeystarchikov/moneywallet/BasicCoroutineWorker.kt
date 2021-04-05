@@ -37,8 +37,8 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         }
     }
 
-    protected fun getString(stringId: Int): String =
-            applicationContext.getString(stringId)
+    protected fun getString(stringId: Int, vararg formatArgs: Any): String =
+            applicationContext.getString(stringId, formatArgs)
 
     companion object {
         const val LAST_EXECUTED_TIME = "last_executed_time"

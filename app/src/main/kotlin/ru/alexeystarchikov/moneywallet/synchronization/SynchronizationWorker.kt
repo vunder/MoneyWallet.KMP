@@ -22,11 +22,14 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
+import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
-import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupColumns
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -119,8 +122,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             }
         } catch (exception: Throwable) {
             builder
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setContentText(getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
+                    .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
                     .setSubText(exception.localizedMessage)
                     .setProgress(0, 0, false)
                     .setOngoing(false)
@@ -155,8 +157,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                     dotmimService.getUserData(authHeader, userId, scopeId)
                 } catch (exception: Throwable) {
                     builder
-                            .setContentTitle(getString(R.string.notifications_sync_failed))
-                            .setContentText(getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
+                            .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
                             .setSubText(exception.localizedMessage)
                             .setProgress(0, 0, false)
                             .setOngoing(false)
@@ -223,7 +224,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             }
         }
 
-        var s1 = agent.synchronize(progress = progress)
+        var s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
         if (scope.isNewScope) {
             // Get local schema
             val schema = agent.localOrchestrator.getSchema(progress)
@@ -238,7 +239,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         }
         clientProvider.close()
 
-        finishNotification(s1.toString())
+        finishNotification(s1)
 
         notifyStatus(progress = true, success = true)
         return Result.success(resultData)
@@ -297,7 +298,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     private fun progressNotification(progress: Int, messageId: Int = 0) {
         builder
-                .setContentTitle(getString(R.string.notifications_sync_progress))
+                .setContentText(getString(R.string.notifications_sync_progress))
                 .setProgress(100, progress, false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -306,10 +307,26 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun finishNotification(status: String) {
+    private fun finishNotification(syncResult: SyncResult) {
+        val strBuilder = StringBuilder()
+                .appendLine("Total changes uploaded: ${syncResult.totalChangesUploaded}")
+                .appendLine("Total changes downloaded: ${syncResult.totalChangesDownloaded}")
+                .appendLine("Total changes applied: ${syncResult.totalChangesApplied}")
+                .appendLine("Total resolved conflicts: ${syncResult.totalResolvedConflicts}")
+
         builder
-                .setSubText(getString(R.string.notifications_sync_done))
-                .setContentText(status)
+                .setContentText(getString(R.string.notifications_sync_done))
+                .setStyle(
+                        Notification.BigTextStyle()
+                                .bigText(getString(
+                                        R.string.notifications_sync_changes,
+                                        syncResult.totalChangesUploaded,
+                                        syncResult.totalChangesDownloaded,
+                                        syncResult.totalChangesApplied,
+                                        syncResult.totalResolvedConflicts
+                                ))
+                )
+                .setSubText(getString(R.string.notifications_sync_duration, syncResult.durationString))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
@@ -329,8 +346,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentTitle(getString(R.string.notifications_sync_failed))
-                .setContentText(getString(R.string.notifications_sync_failed_auth))
+                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_auth))
                 .setSubText(getString(R.string.notifications_sync_failed_auth_click))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
@@ -354,8 +370,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentTitle(getString(R.string.notifications_sync_failed))
-                .setContentText(getString(R.string.notifications_sync_failed_license_check))
+                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_license_check))
                 .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), resultPendingIntent)
                 .setProgress(0, 0, false)
@@ -389,8 +404,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val purchasePendingIntent = purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentTitle(getString(R.string.notifications_sync_failed))
-                .setContentText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
+                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
                 .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_shopping_cart_black_24dp, getString(R.string.prefs_sync_buy_description), purchasePendingIntent)
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), supportPendingIntent)

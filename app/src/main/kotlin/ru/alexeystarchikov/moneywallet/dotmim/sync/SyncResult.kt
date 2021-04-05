@@ -78,12 +78,66 @@ data class SyncResult(
     /**
      * Gets the number of change uploaded to the server
      */
-    val totalChangesUploaded: Int?
-        get() = this.clientChangesSelected?.totalChangesSelected
+    val totalChangesUploaded: Int
+        get() = this.clientChangesSelected?.totalChangesSelected ?:0
 
     /**
      * Gets the number of conflicts resolved
      */
     val totalResolvedConflicts: Int
         get() = max(this.changesAppliedOnClient.totalResolvedConflicts, this.changesAppliedOnServer.totalResolvedConflicts)
+
+    val durationString: String
+        get() = getVConfDuration(startTime, completeTime)
+
+    /**
+     * Get the result if sync session is ended
+     */
+    override fun toString(): String {
+        if (this.completeTime != this.startTime && this.completeTime > this.startTime) {
+//            var tsEnded = completeTime.toDuration(DurationUnit.MILLISECONDS)
+//            var tsStarted = startTime.toDuration(DurationUnit.MILLISECONDS)
+//
+//            val durationTs = tsEnded.minus(tsStarted)
+//            val durationstr = "${durationTs.hours}:${durationTs.Minutes}:${durationTs.Seconds}.${durationTs.Milliseconds}"
+
+            return "Synchronization done. \n" +
+                    "\tTotal changes  uploaded: ${totalChangesUploaded}\n" +
+                    "\tTotal changes  downloaded: ${totalChangesDownloaded}\n" +
+                    "\tTotal changes  applied: ${totalChangesApplied}\n" +
+                    "\tTotal resolved conflicts: ${totalResolvedConflicts}\n" +
+                    "\tTotal duration :${durationString} "
+
+        }
+
+        return super.toString()
+    }
+
+    private fun getVConfDuration(startTime: Long, endTime: Long): String {
+        val duration = endTime - startTime
+        if (duration <= 0) {
+            return "00:00:00"
+        } /*from ww w.j a v  a2 s  .  co  m*/
+        val h = duration / 60 / 60 / 1000
+        val moH = duration % (60 * 60 * 1000)
+        val m = moH / 60 / 1000
+        val moM = moH % (60 * 1000)
+        val s = moM / 1000
+        val sb = StringBuffer()
+        if (h < 10) {
+            sb.append(0)
+        }
+        sb.append(h)
+        sb.append(":")
+        if (m < 10) {
+            sb.append(0)
+        }
+        sb.append(m)
+        sb.append(":")
+        if (s < 10) {
+            sb.append(0)
+        }
+        sb.append(s)
+        return sb.toString()
+    }
 }
