@@ -28,12 +28,14 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.util.*
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -128,6 +130,43 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             return Result.failure(resultData)
         }
 
+        val syncSetup = SyncSetup()
+        fillSyncSetup(syncSetup)
+
+        updateNotification(R.string.notifications_sync_getting_user_data)
+        var scopeId: UUID? = null
+        DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, 10).use { dbHelper ->
+            dbHelper.readableDatabase.use { database ->
+                val hasScopeTable = database.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';", null).use { cursor ->
+                    cursor.moveToNext()
+                }
+                if (hasScopeTable) {
+                    scopeId = database.rawQuery("SELECT sync_scope_id FROM scope_info", null).use { cursor ->
+                        cursor.moveToNext()
+                        UUID.fromString(cursor.getString(0))
+                    }
+                }
+            }
+        }
+        val userData = try {
+            dotmimService.getUserData(authHeader, userId, scopeId)
+        } catch (exception: Throwable) {
+            builder
+                    .setContentTitle(getString(R.string.notifications_sync_failed))
+                    .setContentText(getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
+                    .setSubText(exception.localizedMessage)
+                    .setProgress(0, 0, false)
+                    .setOngoing(false)
+                    .setOnlyAlertOnce(false)
+                    .setAutoCancel(false)
+            notificationManager.notify(notificationId, builder.build())
+
+            notifyStatus(progress = false, success = false)
+            return Result.failure(resultData)
+        }
+
+
+        updateNotification(R.string.notifications_sync_progress, R.string.notifications_sync_progress_preparing_changes)
         val serverOrchestrator = WebClientOrchestrator(dotmimService, authHeader, object : Converter {
             override val key: String
                 get() = "UserId"
@@ -141,8 +180,6 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             }
         })
         val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", 10)
-        val syncSetup = SyncSetup()
-        fillSyncSetup(syncSetup)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
         val scope = agent.localOrchestrator.getClientScope()
@@ -215,19 +252,24 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         }
     }
 
-    private fun updateNotification(messageId: Int) {
+    private fun updateNotification(messageId: Int, subId: Int = 0) {
         builder
                 .setContentText(getString(messageId))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+        if (subId != 0)
+            builder.setSubText(getString(subId))
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun progressNotification(progress: Int) {
+    private fun progressNotification(progress: Int, messageId: Int = 0) {
         builder
+                .setContentTitle(getString(R.string.notifications_sync_progress))
                 .setProgress(100, progress, false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+        if (messageId != 0)
+            builder.setContentText(getString(messageId))
         notificationManager.notify(notificationId, builder.build())
     }
 
@@ -337,7 +379,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                     .build()
             val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
                     .setConstraints(constraints)
-                    .addTag(SynchronizationWorker.JOB_UNIQUE_NAME)
+                    .addTag(JOB_UNIQUE_NAME)
                     .setInputData(
                             Data.Builder()
                                     .putString("UserId", userId)
