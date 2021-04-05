@@ -14,7 +14,7 @@ data class DatabaseMetadatasCleaned(
          * Gets or Sets the last timestamp used as the limit to clean the table metadatas. All rows below this limit have beed cleaned.
          */
         @SerializedName("ttl")
-        var timestampLimit: Long
+        var timestampLimit: Long = 0
 ) {
     /**
      * Gets the total number of rows cleaned

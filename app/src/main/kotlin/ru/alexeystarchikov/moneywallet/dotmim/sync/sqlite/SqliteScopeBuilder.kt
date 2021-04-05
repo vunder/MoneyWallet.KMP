@@ -115,6 +115,10 @@ class SqliteScopeBuilder(
                     0L
             }
 
+    override fun dropScopeInfoTable() {
+        database.execSQL("DROP Table ${scopeInfoTableName.unquoted()}")
+    }
+
     private fun readScope(cursor: Cursor, gson: Gson) =
             ScopeInfo(
                     id = UUID.fromString(cursor.getString(cursor.getColumnIndex("sync_scope_id"))),

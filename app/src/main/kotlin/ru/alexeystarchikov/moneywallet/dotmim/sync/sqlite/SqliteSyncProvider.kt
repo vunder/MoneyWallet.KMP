@@ -14,6 +14,8 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
     private val helper = DbHelper(context, databaseName, null, version)
     private val database = helper.writableDatabase
     private lateinit var metadata: DbMetadata
+    override val supportBulkOperations: Boolean
+        get() = false
 
     override fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder =
             SqliteScopeBuilder(scopeInfoTableName, helper.writableDatabase)
@@ -40,7 +42,7 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
         return SqliteSyncAdapter(tableDescription, tableName, trackingTable, setup, database)
     }
 
-    private fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
+    override fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
         val tableAndPrefixName = tableDescription.tableName
         val originalTableName = ParserName.parse(tableDescription)
 

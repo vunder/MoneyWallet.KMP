@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.*
@@ -31,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestra
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -135,6 +137,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
+        var deleteMetaData = false
         DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, 10).use { dbHelper ->
             dbHelper.readableDatabase.use { database ->
                 val hasScopeTable = database.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';", null).use { cursor ->
@@ -142,29 +145,53 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 }
                 if (hasScopeTable) {
                     scopeId = database.rawQuery("SELECT sync_scope_id FROM scope_info", null).use { cursor ->
-                        cursor.moveToNext()
-                        UUID.fromString(cursor.getString(0))
+                        if (cursor.moveToNext())
+                            UUID.fromString(cursor.getString(0))
+                        else
+                            null
                     }
+                }
+                val userData = try {
+                    dotmimService.getUserData(authHeader, userId, scopeId)
+                } catch (exception: Throwable) {
+                    builder
+                            .setContentTitle(getString(R.string.notifications_sync_failed))
+                            .setContentText(getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
+                            .setSubText(exception.localizedMessage)
+                            .setProgress(0, 0, false)
+                            .setOngoing(false)
+                            .setOnlyAlertOnce(false)
+                            .setAutoCancel(false)
+                    notificationManager.notify(notificationId, builder.build())
+
+                    notifyStatus(progress = false, success = false)
+                    return Result.failure(resultData)
+                }
+
+                val hasServerData = userData.data.hasAnyData()
+                //No sync on client -> checking for unique SyncId
+                if (scopeId == null)// && !hasServerData)
+                {
+                    for (table in syncSetup.tables) {
+                        // Executing query to update all duplicated SyncId values
+                        // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
+                        database.execSQL("UPDATE [${table.tableName}] SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM [${table.tableName}] GROUP BY SyncId HAVING COUNT(*)>1)")
+                    }
+                }
+                if (scopeId == null && hasServerData) {
+                    //Takes a lot of time
+                    //Options:
+                    // -get server changes
+                    // -replace server with local data
+                    // -process sync (may take several minutes)
+                } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
+                    //No data on server!!!
+                    //Forcing sync to server
+                    //Need to remove tracking and then sync. Otherwise "looks like there are no changes and nothing to send to server"
+                    deleteMetaData = true
                 }
             }
         }
-        val userData = try {
-            dotmimService.getUserData(authHeader, userId, scopeId)
-        } catch (exception: Throwable) {
-            builder
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setContentText(getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
-                    .setSubText(exception.localizedMessage)
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
-            notificationManager.notify(notificationId, builder.build())
-
-            notifyStatus(progress = false, success = false)
-            return Result.failure(resultData)
-        }
-
 
         updateNotification(R.string.notifications_sync_progress, R.string.notifications_sync_progress_preparing_changes)
         val serverOrchestrator = WebClientOrchestrator(dotmimService, authHeader, object : Converter {
@@ -182,6 +209,12 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", 10)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
+
+        if (deleteMetaData) {
+            agent.localOrchestrator.deleteMetadatas()
+            agent.localOrchestrator.deprovision(EnumSet.of(SyncProvision.TrackingTable, SyncProvision.StoredProcedures, SyncProvision.Triggers, SyncProvision.ClientScope))
+        }
+
         val scope = agent.localOrchestrator.getClientScope()
 
         val progress = object : Progress<ProgressArgs> {

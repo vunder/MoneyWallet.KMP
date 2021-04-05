@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.io.File
 import java.util.*
@@ -358,5 +359,64 @@ class LocalOrchestrator(
         }
 
         return internalProvision(ctx, overwrite, schema, this.setup, provision, clientSI, progress)
+    }
+
+    /**
+     * Delete all metadatas from tracking tables, based on min timestamp from scope info table
+     */
+    fun deleteMetadatas(progress: Progress<ProgressArgs>? = null): DatabaseMetadatasCleaned? {
+        if (this.startTime == null)
+            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+
+        // Get the min timestamp, where we can without any problem, delete metadatas
+        val clientScopeInfo = this.getClientScope(progress)
+
+        if (clientScopeInfo.lastSyncTimestamp == 0L)
+            return DatabaseMetadatasCleaned()
+
+        return deleteMetadatas(clientScopeInfo.lastSyncTimestamp, progress)
+    }
+
+    /**
+     * Deprovision the orchestrator database based on the provision enumeration
+     */
+    open fun deprovision(provision: EnumSet<SyncProvision>, clientScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>? = null) {
+        // Create a temporary SyncSet for attaching to the schemaTable
+        val tmpSchema = SyncSet()
+
+        // Add this table to schema
+        for (table in this.setup.tables)
+            tmpSchema.tables.add(SyncTable(table.tableName, table.schemaName))
+
+        tmpSchema.ensureSchema()
+
+        // copy filters from old setup
+        for (filter in this.setup.filters)
+            tmpSchema.filters.add(filter)
+
+        this.deprovision(tmpSchema, provision, clientScopeInfo, progress)
+    }
+
+    /**
+     * Deprovision the orchestrator database based on the schema argument, and the provision enumeration
+     */
+    fun deprovision(schema: SyncSet, provision: EnumSet<SyncProvision>, clientScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>? = null) {
+        val ctx = getContext()
+        ctx.syncStage = SyncStage.Deprovisioning
+
+        var clientScopeInfo = clientScopeInfo
+        // Get server scope if not supplied
+        if (clientScopeInfo == null) {
+            val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
+
+            val exists = scopeBuilder.existsScopeInfoTable()
+
+            if (exists)
+                clientScopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
+        }
+
+        val isDeprovisioned = internalDeprovision(ctx, schema, this.setup, provision, clientScopeInfo, progress)
+
+//        return isDeprovisioned
     }
 }

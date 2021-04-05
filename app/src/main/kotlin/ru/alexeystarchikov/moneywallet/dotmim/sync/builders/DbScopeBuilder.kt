@@ -15,4 +15,5 @@ abstract class DbScopeBuilder(
     abstract fun insertScope(scopeInfo: ScopeInfo): ScopeInfo
     abstract fun updateScope(scopeInfo: ScopeInfo): ScopeInfo
     abstract fun getLocalTimestamp(): Long
+    abstract fun dropScopeInfoTable()
 }

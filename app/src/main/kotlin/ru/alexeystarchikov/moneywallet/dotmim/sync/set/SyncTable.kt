@@ -168,6 +168,21 @@ data class SyncTable(
         this.columns?.clear()
     }
 
+    /**
+     * Get all filters for a selected sync table
+     */
+    fun getFilter(): SyncFilter? {
+        if (this.schema == null || this.schema?.filters == null || this.schema!!.filters.isEmpty())
+            return null
+
+        return this.schema!!.filters.firstOrNull { sf ->
+            val sn = if (sf.schemaName.isNullOrBlank()) "" else sf.schemaName
+            val otherSn = if (this.schemaName.isNullOrBlank()) "" else this.schemaName
+
+            return@firstOrNull this.tableName.equals(sf.tableName, true) && sn.equals(otherSn, true)
+        }
+    }
+
     override fun getAllNamesProperties(): List<String> =
             listOf(this.tableName, this.schemaName)
 

@@ -2,14 +2,14 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbMetadata
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 
 class FancyCoreProvider : CoreProvider() {
+    override val supportBulkOperations: Boolean
+        get() = TODO("Not yet implemented")
+
     override fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder {
         TODO("Not yet implemented")
     }
@@ -31,6 +31,10 @@ class FancyCoreProvider : CoreProvider() {
     }
 
     override fun getSyncAdapter(tableDescription: SyncTable, setup: SyncSetup): DbSyncAdapter {
+        TODO("Not yet implemented")
+    }
+
+    override fun getParsers(tableDescription: SyncTable, setup: SyncSetup): Pair<ParserName, ParserName> {
         TODO("Not yet implemented")
     }
 }

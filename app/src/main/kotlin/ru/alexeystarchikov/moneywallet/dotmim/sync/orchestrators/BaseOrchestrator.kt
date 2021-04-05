@@ -5,6 +5,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbStoredProcedureType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
@@ -1459,6 +1460,263 @@ abstract class BaseOrchestrator(
 
         // Create a new empty in-memory batch info
         return Pair(batchInfo, DatabaseChangesSelected())
+    }
+
+    /**
+     * Delete metadatas items from tracking tables
+     */
+    open fun deleteMetadatas(timeStampStart: Long?, progress: Progress<ProgressArgs>? = null): DatabaseMetadatasCleaned? {
+        val ctx = getContext()
+        ctx.syncStage = SyncStage.MetadataCleaning
+
+        if (timeStampStart == null)
+            return null
+
+        // Create a dummy schema to be able to call the DeprovisionAsync method on the provider
+        // No need columns or primary keys to be able to deprovision a table
+        val schema = SyncSet(this.setup)
+
+        return internalDeleteMetadatas(ctx, schema, setup, timeStampStart, progress);
+    }
+
+    internal fun internalDeprovision(ctx: SyncContext, schema: SyncSet, setup: SyncSetup, provision: EnumSet<SyncProvision>, scope: Any?, progress: Progress<ProgressArgs>? = null): Boolean {
+//        await this.InterceptAsync(new DeprovisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
+
+        // get Database builder
+        var builder = this.provider.getDatabaseBuilder()
+
+        // Sorting tables based on dependencies between them
+        val schemaTables = schema.tables
+                .sortByDependencies({ tab ->
+                    tab.getRelations()
+                            .map { r -> r.getParentTable()!! }
+                })
+
+        // Disable check constraints
+        if (this.options.disableConstraintsOnApplyChanges)
+            for (table in schemaTables.reversed())
+                this.internalDisableConstraints(ctx, this.getSyncAdapter(table, setup))
+
+
+        // Checking if we have to deprovision tables
+        val hasDeprovisionTableFlag = provision.contains(SyncProvision.Table)
+
+        // Firstly, removing the flag from the provision, because we need to drop everything in correct order, then drop tables in reverse side
+        if (hasDeprovisionTableFlag)
+            provision.remove(SyncProvision.Table)
+
+        for (schemaTable in schemaTables) {
+            val tableBuilder = this.getTableBuilder(schemaTable, setup)
+
+            if (provision.contains(SyncProvision.StoredProcedures)) {
+                val allStoredProcedures = DbStoredProcedureType.values()
+
+                allStoredProcedures.reverse()
+
+                for (storedProcedureType in allStoredProcedures) {
+                    // if we are iterating on bulk, but provider do not support it, just loop through and continue
+                    if ((storedProcedureType == DbStoredProcedureType.BulkTableType || storedProcedureType == DbStoredProcedureType.BulkUpdateRows || storedProcedureType == DbStoredProcedureType.BulkDeleteRows)
+                            && !this.provider.supportBulkOperations)
+                        continue;
+
+                    val exists = internalExistsStoredProcedure(ctx, tableBuilder, storedProcedureType, progress)
+
+                    // Drop storedProcedure if already exists
+                    if (exists)
+                        internalDropStoredProcedure(ctx, tableBuilder, storedProcedureType, progress)
+                }
+
+                // Removing cached commands
+//                val syncAdapter = this.getSyncAdapter(schemaTable, setup)
+//                syncAdapter.removeCommands()
+            }
+
+            if (provision.contains(SyncProvision.Triggers)) {
+                for (triggerType in DbTriggerType.values()) {
+                    val exists = internalExistsTrigger(ctx, tableBuilder, triggerType, progress)
+
+                    // Drop trigger if already exists
+                    if (exists)
+                        internalDropTrigger(ctx, tableBuilder, triggerType, progress)
+                }
+            }
+
+            if (provision.contains(SyncProvision.TrackingTable)) {
+                val exists = internalExistsTrackingTable(ctx, tableBuilder, progress)
+
+                if (exists)
+                    this.internalDropTrackingTable(ctx, setup, tableBuilder, progress)
+            }
+        }
+
+        // Eventually if we have the "Table" flag, then drop the table
+        if (hasDeprovisionTableFlag) {
+            for (schemaTable in schemaTables.reversed()) {
+                val tableBuilder = this.getTableBuilder(schemaTable, setup)
+
+                val exists = internalExistsTable(ctx, tableBuilder, progress)
+
+                if (exists)
+                    this.internalDropTable(ctx, setup, tableBuilder, progress)
+            }
+        }
+
+        // Get Scope Builder
+        val scopeBuilder = this.getScopeBuilder(this.options.scopeInfoTableName)
+
+        var hasDeleteClientScopeTable = false
+        var hasDeleteServerScopeTable = false
+        if (provision.contains(SyncProvision.ClientScope)) {
+            val exists = scopeBuilder.existsScopeInfoTable()
+
+            if (exists) {
+                this.internalDropScopeInfoTable(ctx, scopeBuilder, progress)
+                hasDeleteClientScopeTable = true
+            }
+        }
+
+//        if (provision.contains(SyncProvision.ServerScope)) {
+//            val exists = this.internalExistsScopeInfoTable(ctx, DbScopeType.Server, scopeBuilder, progress)
+//
+//            if (exists) {
+//                this.internalDropScopeInfoTable(ctx, DbScopeType.Server, scopeBuilder, progress)
+//                hasDeleteServerScopeTable = true
+//            }
+//        }
+
+//        if (provision.contains(SyncProvision.ServerHistoryScope)) {
+//            val exists = this.internalExistsScopeInfoTable(ctx, DbScopeType.ServerHistory, scopeBuilder, progress).ConfigureAwait(false);
+//
+//            if (exists)
+//                this.internalDropScopeInfoTable(ctx, DbScopeType.ServerHistory, scopeBuilder, progress)
+//        }
+
+        // save scope
+        if (this is LocalOrchestrator && !hasDeleteClientScopeTable && scope != null) {
+            var clientScopeInfo = scope as ScopeInfo
+            clientScopeInfo.schema = null
+            clientScopeInfo.setup = null
+
+            val exists = scopeBuilder.existsScopeInfoTable()
+
+            if (exists)
+                this.internalSaveScope(clientScopeInfo, scopeBuilder, progress)
+        } else if (this is RemoteOrchestrator && !hasDeleteServerScopeTable && scope != null) {
+//            var serverScopeInfo = scope as ServerScopeInfo
+//            serverScopeInfo.schema = schema
+//            serverScopeInfo.setup = setup
+//
+//            val exists = this.internalExistsScopeInfoTable(ctx, DbScopeType.Server, scopeBuilder, progress)
+//
+//            if (exists)
+//                this.internalSaveScope(ctx, DbScopeType.Server, serverScopeInfo, scopeBuilder, progress)
+        }
+
+        val args = DeprovisionedArgs(ctx, provision, schema)
+//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        this.reportProgress(ctx, progress, args);
+
+        return true
+    }
+
+    /**
+     * Internal exists storedProcedure procedure routine
+     */
+    internal fun internalExistsStoredProcedure(ctx: SyncContext, tableBuilder: DbTableBuilder,
+                                               storedProcedureType: DbStoredProcedureType,
+                                               progress: Progress<ProgressArgs>?): Boolean {
+        val filter = tableBuilder.tableDescription.getFilter()
+
+        // Do not processing with because Sqlite does not support this
+        return false
+
+//        val existsCommand = tableBuilder.getExistsStoredProcedureCommandAsync(storedProcedureType, filter, connection, transaction).ConfigureAwait(false);
+//
+//        if (existsCommand == null)
+//            return false
+//
+//        var existsResultObject = await existsCommand.ExecuteScalarAsync().ConfigureAwait(false);
+//        var exists = Convert.ToInt32(existsResultObject) > 0;
+//
+//        return exists
+    }
+
+    /**
+     * Internal exists storedProcedure procedure routine
+     */
+    internal fun internalDropStoredProcedure(ctx: SyncContext, tableBuilder: DbTableBuilder,
+                                             storedProcedureType: DbStoredProcedureType,
+                                             progress: Progress<ProgressArgs>?): Boolean {
+        val filter = tableBuilder.tableDescription.getFilter()
+
+        // Do not processing with because Sqlite does not support this
+        return false
+
+//        val existsCommand = tableBuilder.getExistsStoredProcedureCommand(storedProcedureType, filter)
+//
+//        if (existsCommand == null)
+//            return false
+//
+//        var existsResultObject = await existsCommand . ExecuteScalarAsync ().ConfigureAwait(false)
+//        var exists = Convert.ToInt32(existsResultObject) > 0
+//
+//        return exists
+    }
+
+    /**
+     * Internal exists trigger procedure routine
+     */
+    internal fun internalExistsTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder,
+                                       triggerType: DbTriggerType,
+                                       progress: Progress<ProgressArgs>? = null): Boolean {
+        // Get exists command
+//        val existsCommand =  tableBuilder.getExistsTriggerCommand(triggerType)
+//
+//        if (existsCommand == null)
+//            return false
+//
+//        var existsResultObject = await existsCommand.ExecuteScalarAsync()
+//        var exists = Convert.ToInt32(existsResultObject) > 0
+        return tableBuilder.existsTrigger(triggerType)
+    }
+
+    /**
+     * Internal drop trigger routine
+     */
+    internal fun internalDropTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder,
+                                     triggerType: DbTriggerType, progress: Progress<ProgressArgs>?): Boolean {
+        tableBuilder.dropTrigger(triggerType)
+        return true
+    }
+
+    /**
+     * Internal drop tracking table routine
+     */
+    internal fun internalDropTrackingTable(ctx: SyncContext, setup: SyncSetup,
+                                           tableBuilder: DbTableBuilder,
+                                           progress: Progress<ProgressArgs>?): Boolean {
+        tableBuilder.dropTrackingTable()
+        val (_, trackingTableName) = this.provider.getParsers(tableBuilder.tableDescription, setup)
+        return true
+    }
+
+    /**
+     * Internal drop table routine
+     */
+    internal fun internalDropTable(ctx: SyncContext, setup: SyncSetup, tableBuilder: DbTableBuilder,
+                                   progress: Progress<ProgressArgs>?): Boolean {
+        tableBuilder.dropTable()
+        val (tableName, _) = this.provider.getParsers(tableBuilder.tableDescription, setup)
+        return true
+    }
+
+    /**
+     * Internal drop scope info table routine
+     */
+    internal fun internalDropScopeInfoTable(ctx: SyncContext, scopeBuilder: DbScopeBuilder,
+                                            progress: Progress<ProgressArgs>?): Boolean {
+        scopeBuilder.dropScopeInfoTable()
+        return true
     }
 }
 

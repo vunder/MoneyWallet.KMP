@@ -131,7 +131,7 @@ class SqliteTableBuilder(
 
             val columnTypeString = this.tryGetOwnerDbTypeString(column.originalDbType, column.getDbType(), false, false, column.maxLength, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
             val columnPrecisionString = this.tryGetOwnerDbTypePrecision(column.originalDbType, column.getDbType(), false, false, column.maxLength, column.precision, column.scale, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
-            val columnType = "$columnTypeString $columnPrecisionString";
+            val columnType = "$columnTypeString $columnPrecisionString"
 
             // check case
             var casesensitive = ""
@@ -296,6 +296,23 @@ class SqliteTableBuilder(
                 DbTriggerType.Update -> createUpdateTrigger()
                 DbTriggerType.Delete -> createDeleteTrigger()
             }
+
+    override fun existsTriggerCommand(triggerType: DbTriggerType): Boolean {
+        val commandTriggerName = String.format(getTriggerCommandName(triggerType), tableName.unquoted().toString())
+        val triggerName = ParserName.parse(commandTriggerName).toString()
+
+        return database.rawQuery("select count(*) from sqlite_master where name = @triggerName AND type='trigger'", arrayOf(triggerName)).use { cursor ->
+            cursor.moveToNext() && cursor.getInt(0) > 0
+        }
+    }
+
+    override fun dropTrackingTable() {
+        database.execSQL("drop table if exists ${this.trackingTableName.quoted()}")
+    }
+
+    override fun dropTable() {
+        database.execSQL("drop table if exists ${this.tableName.quoted()}")
+    }
 
     private lateinit var triggersNames: Map<DbTriggerType, String>
 
@@ -503,8 +520,7 @@ class SqliteTableBuilder(
             createTrigger.appendLine()
             createTrigger.appendLine("\t AND (")
             var or = "    "
-            for( column in this.tableDescription.getMutableColumns())
-            {
+            for (column in this.tableDescription.getMutableColumns()) {
                 val quotedColumn = ParserName.parse(column).quoted().toString()
 
                 createTrigger.append("\t")
@@ -542,8 +558,7 @@ class SqliteTableBuilder(
         var argAnd = ""
 
         createTrigger.appendLine("\tINSERT OR IGNORE INTO ${trackingTableName.quoted()} (")
-        for( mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter{c -> !c.isReadOnly})
-        {
+        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
 
             stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")
@@ -570,8 +585,7 @@ class SqliteTableBuilder(
         createTrigger.append("\tWHERE (SELECT COUNT(*) FROM ${trackingTableName.quoted()} WHERE ")
         val pkeys = this.tableDescription.getPrimaryKeysColumns()
         var str1 = ""
-        for( pkey in pkeys)
-        {
+        for (pkey in pkeys) {
             val quotedColumn = ParserName.parse(pkey).quoted().toString()
             createTrigger.append("${str1}${quotedColumn}=new.${quotedColumn}")
             str1 = " AND "

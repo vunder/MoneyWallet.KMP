@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import com.google.gson.annotations.SerializedName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 
 data class SyncSet(
         /**
@@ -21,10 +22,24 @@ data class SyncSet(
         @SerializedName("f")
         var filters: SyncFilters
 ) {
+    /**
+     * Create a new SyncSet, empty
+     */
     constructor() : this(SyncTables(), SyncRelations(), SyncFilters()) {
         this.tables.schema = this
         this.relations.schema = this
         this.filters.schema = this
+    }
+
+    /**
+     * Creates a new SyncSet based on a Sync setup (containing tables)
+     */
+    constructor(setup: SyncSetup) : this() {
+        setup.filters.forEach { filter -> this.filters.add(filter) }
+
+        setup.tables.forEach { setupTable -> this.tables.add(SyncTable(setupTable.tableName, setupTable.schemaName)) }
+
+        this.ensureSchema()
     }
 
     val hasTables: Boolean

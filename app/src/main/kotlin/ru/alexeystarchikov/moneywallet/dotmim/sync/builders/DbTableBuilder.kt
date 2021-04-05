@@ -39,4 +39,9 @@ abstract class DbTableBuilder(
     abstract fun dropTrigger(triggerType: DbTriggerType)
 
     abstract fun createTrigger(triggerType: DbTriggerType)
+
+    abstract fun existsTriggerCommand(triggerType: DbTriggerType): Boolean
+
+    abstract fun dropTrackingTable()
+    abstract fun dropTable()
 }
