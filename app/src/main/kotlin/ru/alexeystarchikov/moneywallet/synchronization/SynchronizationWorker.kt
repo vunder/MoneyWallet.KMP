@@ -220,7 +220,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
-                progressNotification((value.progressPercentage * 100).toInt())
+                progressNotification((value.progressPercentage * 100).toInt(), value.context.syncStage.toString())
             }
         }
 
@@ -296,24 +296,17 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun progressNotification(progress: Int, messageId: Int = 0) {
+    private fun progressNotification(progress: Int, subMessage: String = "") {
         builder
-                .setContentText(getString(R.string.notifications_sync_progress))
                 .setProgress(100, progress, false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-        if (messageId != 0)
-            builder.setContentText(getString(messageId))
+        if (subMessage.isNotBlank())
+            builder.setContentText(subMessage)
         notificationManager.notify(notificationId, builder.build())
     }
 
     private fun finishNotification(syncResult: SyncResult) {
-        val strBuilder = StringBuilder()
-                .appendLine("Total changes uploaded: ${syncResult.totalChangesUploaded}")
-                .appendLine("Total changes downloaded: ${syncResult.totalChangesDownloaded}")
-                .appendLine("Total changes applied: ${syncResult.totalChangesApplied}")
-                .appendLine("Total resolved conflicts: ${syncResult.totalResolvedConflicts}")
-
         builder
                 .setContentText(getString(R.string.notifications_sync_done))
                 .setStyle(
