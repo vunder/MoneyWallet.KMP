@@ -314,15 +314,16 @@ class TransactionAdapter(
     private fun processReceiver(receiverId: Int, db: MoneyWalletDatabase) {
         var receiver = mReceivers[receiverId]
         if (receiver == null) {
-            receiver = db.receiverDao[receiverId]!!.name
-            mReceivers.put(receiverId, receiver)
+            receiver = db.receiverDao[receiverId]?.name
+            if (receiver != null)
+                mReceivers.put(receiverId, receiver)
         }
     }
 
     private fun processCategory(categoryId: Int, db: MoneyWalletDatabase) {
         var category = mCategories[categoryId]
         if (category == null) {
-            category = db.categoryDao[categoryId]!!.fullName
+            category = db.categoryDao[categoryId]?.fullName
             if (category != null) {
                 mCategories.put(categoryId, category)
             }
@@ -332,7 +333,7 @@ class TransactionAdapter(
     private fun processProject(projectId: Int, db: MoneyWalletDatabase) {
         var project = mProjects[projectId]
         if (project == null) {
-            project = db.projectDao[projectId]!!.fullName
+            project = db.projectDao[projectId]?.fullName
             if (project != null) {
                 mProjects.put(projectId, project)
             }
@@ -381,13 +382,11 @@ class TransactionAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val layoutInflater = LayoutInflater.from(contextWeakReference.get())
-        val viewHolder: RecyclerView.ViewHolder
-        viewHolder = if (viewType == 1) {
+        return if (viewType == 1) {
             TransferHolder(ListItemTransactionTransferBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener)
         } else {
             TransactionHolder(ListItemTransactionBinding.inflate(layoutInflater, parent, false), dateFormat, showTime, clickListener, longClickListener)
         }
-        return viewHolder
     }
 
     override fun getItemViewType(position: Int): Int {
