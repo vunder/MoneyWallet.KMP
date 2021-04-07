@@ -11,21 +11,21 @@ import java.util.*
 
 @Parcelize
 data class TransactionModel(
-    var ID: String? = null,
-    var Account: String? = null,
-    var Date: String? = null,
-    var Receiver: String? = null,
-    var Amount: String? = null,
-    var Category: String? = null,
-    var Project: String? = null,
-    var Memo: String? = null,
-    var Number: String? = null,
-    var IsConfirmed: Boolean = false,
-    var Contact: String? = null,
-    var Splits: MutableList<SplitModel>? = null,
-    var Position: LocationModel? = null,
-    var Tags: List<String>? = null,
-    var OtherTransaction: TransactionModel? = null
+        var ID: String? = null,
+        var Account: String? = null,
+        var Date: String? = null,
+        var Receiver: String? = null,
+        var Amount: String? = null,
+        var Category: String? = null,
+        var Project: String? = null,
+        var Memo: String? = null,
+        var Number: String? = null,
+        var IsConfirmed: Boolean = false,
+        var Contact: String? = null,
+        var Splits: MutableList<SplitModel>? = null,
+        var Position: LocationModel? = null,
+        var Tags: List<String>? = null,
+        var OtherTransaction: TransactionModel? = null
 ) : Parcelable {
 
     companion object {
@@ -110,7 +110,8 @@ data class TransactionModel(
                             name.append(":").append(parts[i])
                         }
                         category.fullName = name.toString()
-                        parentId = db.categoryDao.add(category).toInt()
+                        category.id = db.categoryDao.add(category).toInt()
+                        parentId = category.id
                     } else {
                         parentId = category.id
                     }
@@ -120,12 +121,12 @@ data class TransactionModel(
             if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
+                var parentId: Int? = null
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0], null)
-                        project.id = db.projectDao.add(project).toInt()
+                        parentId = db.projectDao.add(project).toInt()
                     } else {
-                        var parentId: Int? = null
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
                             if (project == null) {
@@ -140,7 +141,7 @@ data class TransactionModel(
                         }
                     }
                 }
-                if (project != null) transaction.projectId = project.id
+                transaction.projectId = parentId
             }
             if (!model.Memo.isNullOrBlank()) {
                 transaction.memo = model.Memo
