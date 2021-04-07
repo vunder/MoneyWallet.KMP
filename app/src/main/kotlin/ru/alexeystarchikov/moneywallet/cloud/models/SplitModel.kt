@@ -11,11 +11,11 @@ import java.math.BigDecimal
 
 @Parcelize
 class SplitModel(
-    var ID: String? = null,
-    var Amount: String? = null,
-    var Category: String? = null,
-    var Project: String? = null,
-    var Memo: String? = null
+        var ID: String? = null,
+        var Amount: String? = null,
+        var Category: String? = null,
+        var Project: String? = null,
+        var Memo: String? = null
 ) : Parcelable {
 
     companion object {
@@ -66,12 +66,12 @@ class SplitModel(
             if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
+                var parentId: Int? = null
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0], null)
-                        project.id = db.projectDao.add(project).toInt()
+                        parentId = db.projectDao.add(project).toInt()
                     } else {
-                        var parentId: Int? = null
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
                             if (project == null) {
@@ -86,7 +86,7 @@ class SplitModel(
                         }
                     }
                 }
-                if (project != null) split.projectId = project.id
+                split.projectId = parentId
             }
             if (!model.Memo.isNullOrBlank()) {
                 split.memo = model.Memo
