@@ -28,7 +28,14 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                         sheet,
                         "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)))
                 for ((id, name, type) in database.accountDao.all()) {
-                    var sheetName = "${name.replace("/", "<slash>").replace("\\", "<backslash>")} (${type})"
+                    val screenedName = name
+                            .replace("/", "<slash>")
+                            .replace("\\", "<backslash>")
+                            .replace("*", "<multiply>")
+                            .replace("?", "<question-mark>")
+                            .replace("[", "<left-square-bracket>")
+                            .replace("]", "<right-square-bracket>")
+                    var sheetName = "$screenedName (${type})"
                     if (names.contains(sheetName)) {
                         var index = 1
                         var newName: String
