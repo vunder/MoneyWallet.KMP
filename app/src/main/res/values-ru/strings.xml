@@ -336,8 +336,8 @@
     <string name="prefs_about_purchase_status_true">Куплена</string>
     <string name="prefs_about_purchase_status_false">Не куплена</string>
     <string name="prefs_trn_view_category">Список платежей</string>
-    <string name="prefs_trn_view_show_time">Отображаться время</string>
-    <string name="prefs_trn_view_show_time_description">Отображаться время платежа в списке</string>
+    <string name="prefs_trn_view_show_time">Отображать время</string>
+    <string name="prefs_trn_view_show_time_description">Отображать время платежа в списке</string>
     <string name="prefs_trn_view_date_format">Формат даты</string>
     <string-array name="prefs_trn_view_date_format_titles">
         <item>День(01–31).Месяц(01–12)</item>
