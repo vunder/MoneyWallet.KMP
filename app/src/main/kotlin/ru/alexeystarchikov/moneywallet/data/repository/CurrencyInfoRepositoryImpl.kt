@@ -47,6 +47,5 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
             MapCache<CurrencyRateInfo>()
                     .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer(), expirationDays(2))
-                    .compose(FreeCurrencyRateService(code).reuseInflight(), expirationDays(2))
                     .compose(ExchangeRateService(code).reuseInflight())
 }
