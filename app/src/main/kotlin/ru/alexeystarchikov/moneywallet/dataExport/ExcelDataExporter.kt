@@ -41,7 +41,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                         var newName: String
                         do {
                             newName = "$sheetName (${index++})"
-                        } while (names.contains(sheetName))
+                        } while (names.contains(newName))
                         sheetName = newName
                     }
                     names.add(sheetName)
