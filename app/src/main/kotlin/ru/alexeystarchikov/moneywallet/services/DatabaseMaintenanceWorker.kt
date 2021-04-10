@@ -71,7 +71,7 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
 select Id, FullName_calculated from category_tree where FullName_calculated!=FullName"""
         val cursor = database.query(sql)
         while (cursor.moveToNext()) {
-            database.execSQL("UPDATE Category SET FullName=? WHERE ProjectID=?", arrayOf(cursor.getString(1), cursor.getInt(0)))
+            database.execSQL("UPDATE Category SET FullName=? WHERE CategoryID=?", arrayOf(cursor.getString(1), cursor.getInt(0)))
         }
         cursor.close()
     }
