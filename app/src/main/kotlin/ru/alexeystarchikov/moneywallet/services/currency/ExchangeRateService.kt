@@ -48,7 +48,11 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
 
     override fun getAsync(key: String): Deferred<CurrencyRateInfo?> =
             GlobalScope.async {
-                val apiResult = service.getCurrencyRateAsync("${key}_${mainCurrencyCode}")
+                val apiResult = try {
+                    service.getCurrencyRateAsync("${key}_${mainCurrencyCode}")
+                } catch (error: Exception) {
+                    null
+                }
 
                 if (apiResult == null || apiResult.code.isEmpty())
                     return@async null
