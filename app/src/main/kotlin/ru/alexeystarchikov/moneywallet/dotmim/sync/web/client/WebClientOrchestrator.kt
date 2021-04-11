@@ -21,7 +21,8 @@ import java.util.*
 class WebClientOrchestrator(
         private val service: DotmimService,
         private val authHeader: String,
-        private val converter: Converter? = null
+        private val converter: Converter? = null,
+        private val maxDownladingDegreeOfParallelism: Int = 4
 ) : RemoteOrchestrator(FancyCoreProvider(), SyncOptions(), SyncSetup()) {
     override suspend fun ensureSchema(progress: Progress<ProgressArgs>?): ServerScopeInfo {
         val ctx = getContext()
@@ -99,7 +100,7 @@ class WebClientOrchestrator(
         val changesToSend = HttpMessageSendChangesRequest(ctx, null, 0, 0, true, null)
 
         // Raise progress for sending request and waiting server response
-        val requestArgs = HttpGettingServerChangesRequestArgs(0, 0, 0, ctx, this.getServiceHost())
+        val requestArgs = HttpGettingServerChangesRequestArgs(0, 0, ctx, this.getServiceHost())
 //        await this.InterceptAsync(requestArgs, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, requestArgs)
 
@@ -220,11 +221,11 @@ class WebClientOrchestrator(
                 clientBatchInfoVar.batchPartsInfo == null -> 0
                 else -> clientBatchInfoVar.batchPartsInfo!!.size
             }
-            val rowsCount = changesToSend.changes!!.rowsCount()
+            val inMemoryRowsCount = changesToSend.changes!!.rowsCount()
 
             ctx.progressPercentage += 0.125
 
-            val args2 = HttpSendingClientChangesRequestArgs(changesToSend, rowsCount, rowsCount, this.getServiceHost())
+            val args2 = HttpSendingClientChangesRequestArgs(changesToSend, inMemoryRowsCount, inMemoryRowsCount, this.getServiceHost())
 //            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
             this.reportProgress(ctx, progress, args2)
 
@@ -289,14 +290,10 @@ class WebClientOrchestrator(
         ctx.progressPercentage = initialPctProgress
 
 
-        // While we have an other batch to process
-        var isLastBatch: Boolean
-
         // Get if we need to work in memory or serialize things
         val workInMemoryLocally = this.options.batchSize == 0
 
-        // Create the BatchInfo and SyncContext to return at the end
-        // Set InMemory by default to "true", but the real value is coming from server side
+        // Create the BatchInfo
         val serverBatchInfo = BatchInfo(workInMemoryLocally, schema!!, this.options.batchDirectory)
 
         // Set correct rows count
@@ -354,7 +351,7 @@ class WebClientOrchestrator(
                 // Raise get changes request
                 ctx.progressPercentage = initialPctProgress + ((httpMessageContent.batchIndex + 1) * 0.2 / httpMessageContent.batchCount!!)
 
-                val args2 = HttpGettingServerChangesRequestArgs(requestBatchIndex, httpMessageContent.batchIndex, httpMessageContent.batchCount!!, httpMessageContent.syncContext, this.getServiceHost())
+                val args2 = HttpGettingServerChangesRequestArgs(bpi requestBatchIndex, httpMessageContent.batchIndex, httpMessageContent.batchCount!!, httpMessageContent.syncContext, this.getServiceHost())
 //                await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
                 this.reportProgress(ctx, progress, args2)
 

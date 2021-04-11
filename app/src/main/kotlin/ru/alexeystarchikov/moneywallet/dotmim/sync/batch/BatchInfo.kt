@@ -66,6 +66,12 @@ class BatchInfo() {
     var rowsCount: Int = 0
 
     /**
+     * Gets or Sets the Serialization Factory Key used to serialize this batch info (if not in memory)
+     */
+    @SerializedName("ser")
+    var serializerFactoryKey: String? = null
+
+    /**
      * Create a new BatchInfo, containing all BatchPartInfo
      */
     constructor(inMemory: Boolean, inSchema: SyncSet, rootDirectory: String = "", directoryName: String = "") : this() {
@@ -91,9 +97,11 @@ class BatchInfo() {
      */
     fun addChanges(changes: SyncSet, batchIndex: Int = 0, isLastBatch: Boolean = true, orchestrator: BaseOrchestrator? = null) {
         if (this.inMemory) {
+            this.serializerFactoryKey = null
             this.inMemoryData = changes
         } else {
-            val bpId = this.generateNewFileName(batchIndex.toString())
+//            this.serializerFactoryKey = serializerFactoryKey.key
+            val bpId = generateNewFileName(batchIndex.toString())
             //var fileName = Path.Combine(this.GetDirectoryFullPath(), bpId)
             val bpi = BatchPartInfo.createBatchPartInfo(batchIndex, changes, bpId, getDirectoryFullPath(), isLastBatch, orchestrator)
 
@@ -149,7 +157,7 @@ class BatchInfo() {
      */
     fun hasData(tableName: String, schemaName: String): Boolean {
         if (this.sanitizedSchema == null)
-            throw NullPointerException("Batch info schema should not be null");
+            throw NullPointerException("Batch info schema should not be null")
 
         if (inMemory && inMemoryData != null && inMemoryData!!.hasTables) {
             val table = inMemoryData!!.tables[tableName, schemaName]
@@ -218,11 +226,12 @@ class BatchInfo() {
 
     fun getTable(tableName: String, schemaName: String, orchestrator: BaseOrchestrator? = null): List<SyncTable?> {
         if (this.sanitizedSchema == null)
-            throw NullPointerException("Batch info schema should not be null");
+            throw NullPointerException("Batch info schema should not be null")
 
         val tableInfo = BatchPartTableInfo(tableName, schemaName)
 
         if (inMemory) {
+            this.serializerFactoryKey = null
             if (this.inMemoryData != null && this.inMemoryData!!.hasTables)
                 return listOf(this.inMemoryData!!.tables[tableName, schemaName]!!)
         } else {
@@ -242,7 +251,9 @@ class BatchInfo() {
 
                     if (batchTable != null) {
 
-                        // once loaded and yield, can dispose
+                        // We may need this same BatchPartInfo for another table,
+                        // but we dispose it anyway, because memory can be quickly a bottleneck
+                        // if batchpartinfos are resident in memory
                         batchPartinInfo.data?.clear()
                         batchPartinInfo.data = null
 
@@ -255,19 +266,21 @@ class BatchInfo() {
         return emptyList()
     }
 
-    /**
-     * generate a batch file name
-     */
-    private fun generateNewFileName(batchIndex: String): String {
-        var index = batchIndex
-        when (index.length) {
-            1 -> index = "000$batchIndex"
-            2 -> index = "00${batchIndex}"
-            3 -> index = "0${batchIndex}"
-            //4 -> index = index
-            else -> throw Exception("OverflowException: too much batches !!!")
-        }
 
-        return "${index}_${UUID.randomUUID().toString().replace(".", "_")}.batch"
+    companion object {
+        /**
+         * generate a batch file name
+         */
+        fun generateNewFileName(batchIndex: String): String {
+            val index = when (batchIndex.length) {
+                1 -> "000$batchIndex"
+                2 -> "00${batchIndex}"
+                3 -> "0${batchIndex}"
+                //4 -> index = index
+                else -> throw Exception("OverflowException: too much batches !!!")
+            }
+
+            return "${index}_${UUID.randomUUID().toString().replace(".", "_")}.batch"
+        }
     }
 }

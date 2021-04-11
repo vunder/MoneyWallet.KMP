@@ -157,7 +157,7 @@ class SyncAgent(
 
                 // Apply snapshot
                 if (serverSnapshotChanges.second != null) {
-                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first, progress)
+                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first, serverSnapshotChanges.third, progress)
                     result.snapshotChangesAppliedOnClient = snapshotChangesAppliedOnClient
                     clientScopeInfo = clientSI
                 }

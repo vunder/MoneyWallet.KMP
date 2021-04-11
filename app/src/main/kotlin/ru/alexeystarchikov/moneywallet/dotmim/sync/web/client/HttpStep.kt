@@ -11,4 +11,6 @@ enum class HttpStep {
     GetMoreChanges,
     GetChangesInProgress,
     GetSnapshot,
+    GetSummary,
+    SendEndDownloadChanges
 }

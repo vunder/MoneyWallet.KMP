@@ -668,6 +668,9 @@ abstract class BaseOrchestrator(
             if (message.disableConstraintsOnApplyChanges)
                 schemaTables.forEach { table -> this.internalDisableConstraints(context, this.getSyncAdapter(table, message.setup)) }
 
+            // Dispose data
+            message.changes.clear(false)
+
             // -----------------------------------------------------
             // 0) Check if we are in a reinit mode (Check also SyncWay to be sure we don't reset tables on server, then check if we don't have already applied a snapshot)
             // -----------------------------------------------------

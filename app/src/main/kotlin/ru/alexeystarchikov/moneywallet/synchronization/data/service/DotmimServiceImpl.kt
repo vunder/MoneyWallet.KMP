@@ -140,7 +140,7 @@ class DotmimServiceImpl : DotmimService {
     }
 
     override suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {
-        return service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChanges.ordinal, args, converter?.key)
+        return service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChangesInProgress.ordinal, args, converter?.key)
     }
 
     override suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter?): HttpMessageSendChangesResponse {

@@ -44,6 +44,12 @@ class BatchPartInfo {
     var data: SyncSet? = null
 
     /**
+     * Gets or Sets the serialized type
+     */
+    @Exclude
+    var serializedType: Class<*>? = null
+
+    /**
      * Loads the batch file and import the rows in a SyncSet instance
      */
     fun loadBatch(sanitizedSchema: SyncSet, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
@@ -77,7 +83,7 @@ class BatchPartInfo {
         /**
          * Serialize a container set instance
          */
-        fun serialize(set:ContainerSet?,fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
+        fun serialize(set: ContainerSet?, fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
             if (set == null)
                 return
 
@@ -110,6 +116,9 @@ class BatchPartInfo {
         }
 
         fun deserialize(fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null): ContainerSet {
+            if (fileName.isBlank())
+                throw Exception("ArgumentNullException: fileName")
+
             val file = File(directoryFullPath, fileName)
             //val fullPath = Path.Combine(directoryFullPath, fileName)
 
@@ -158,5 +167,16 @@ class BatchPartInfo {
 
             return bpi
         }
+    }
+
+    /**
+     * Boiler plate for backward compatibility with HttpMessageSendChangesResponse
+     */
+    class ContainerSetBoilerPlate {
+        /**
+         * Gets the BatchParInfo send from the server
+         */
+        @SerializedName("changes")
+        var changes: ContainerSet? = null // BE CAREFUL : Order is coming from "HttpMessageSendChangesResponse"
     }
 }

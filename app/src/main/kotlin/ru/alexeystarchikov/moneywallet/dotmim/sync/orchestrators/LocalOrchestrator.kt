@@ -239,6 +239,7 @@ class LocalOrchestrator(
      */
     internal fun applySnapshot(clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?,
                                clientTimestamp: Long, remoteClientTimestamp: Long,
+                               databaseChangesSelected: DatabaseChangesSelected,
                                progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
         if (serverBatchInfo == null)
             return Pair(DatabaseChangesApplied(), clientScopeInfo)
@@ -253,7 +254,7 @@ class LocalOrchestrator(
 
         // Applying changes and getting the new client scope info
         val (changesApplied, newClientScopeInfo) = this.applyChanges(clientScopeInfo, clientScopeInfo.schema!!, serverBatchInfo,
-                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, DatabaseChangesSelected(), progress)
+                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, databaseChangesSelected, progress)
 
         // re-apply scope is new flag
         newClientScopeInfo.isNewScope = isNew

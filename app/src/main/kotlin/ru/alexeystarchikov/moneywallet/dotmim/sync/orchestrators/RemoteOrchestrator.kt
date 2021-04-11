@@ -22,7 +22,7 @@ abstract class RemoteOrchestrator(
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
     abstract suspend fun ensureSchema(progress: Progress<ProgressArgs>?): ServerScopeInfo
     abstract suspend fun getServerScope(progress: Progress<ProgressArgs>?): ServerScopeInfo
-    abstract suspend fun getSnapshot(schema: SyncSet? = null, progress: Progress<ProgressArgs>? = null): Pair<Long, BatchInfo?>
+    abstract suspend fun getSnapshot(schema: SyncSet? = null, progress: Progress<ProgressArgs>? = null): Triple<Long, BatchInfo?, DatabaseChangesSelected>
 
     /**
      * Apply changes on remote provider
