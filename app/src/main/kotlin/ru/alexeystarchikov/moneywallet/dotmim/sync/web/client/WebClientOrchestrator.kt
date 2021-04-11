@@ -72,7 +72,7 @@ class WebClientOrchestrator(
         return ensureScopesResponse.serverScopeInfo
     }
 
-    override suspend fun getSnapshot(schema: SyncSet?, progress: Progress<ProgressArgs>?): Pair<Long, BatchInfo?> {
+    override suspend fun getSnapshot(schema: SyncSet?, progress: Progress<ProgressArgs>?): Triple<Long, BatchInfo?, DatabaseChangesSelected> {
         var ctx = getContext()
         var schemaVar = schema
 
