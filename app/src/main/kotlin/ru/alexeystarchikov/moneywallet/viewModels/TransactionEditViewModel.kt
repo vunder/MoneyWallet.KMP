@@ -501,7 +501,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         set(amount) {
             if (mAmount != null && mAmount!!.compareTo(amount) != 0) {
                 mAmount = amount
-                if (mOtherAmount == null && mAmount!!.abs().compareTo(mOtherAmount!!.abs()) == 0) {
+                if (mOtherAmount == null || mAmount!!.abs().compareTo(mOtherAmount!!.abs()) == 0) {
                     mOtherAmount = amount.negate()
                 }
                 raiseAmount()
@@ -543,7 +543,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         get() = mIsScheduledTransaction && !mEditAndExecute
 
     private fun setOtherAmount(amount: BigDecimal) {
-        if (mOtherAmount!!.compareTo(amount) != 0) {
+        if (mOtherAmount == null || mOtherAmount!!.compareTo(amount) != 0) {
             mOtherAmount = amount
             raiseChanged()
         }
