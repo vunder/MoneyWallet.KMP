@@ -115,7 +115,11 @@ class CurrencyFragment : Fragment() {
                     R.array.currency_digits_values, android.R.layout.simple_spinner_item)
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             binding.currencyDigits.adapter = adapter
-            binding.currencyDigits.setSelection(max(0, mCurrency!!.digits - 1))
+            binding.currencyDigits.setSelection(max(0, when (mCurrency!!.digits) {
+                6 -> 3
+                8 -> 4
+                else -> mCurrency!!.digits - 1
+            }))
         }
         val currentRate: Double
         val model = mDatabase.currencyDao.getRate(mCurrency!!.id)
@@ -183,6 +187,8 @@ class CurrencyFragment : Fragment() {
             0 -> 0
             1 -> 2
             2 -> 3
+            3 -> 6
+            4 -> 8
             else -> 0
         }
     }

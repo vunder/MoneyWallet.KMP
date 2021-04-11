@@ -23,6 +23,8 @@
         <item>ne</item>
         <item>2 číslice</item>
         <item>3 číslice</item>
+        <item>6 číslice</item>
+        <item>8 číslice</item>
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currency_create_title">Create currency</string>

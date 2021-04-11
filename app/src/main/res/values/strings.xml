@@ -22,6 +22,8 @@
         <item>No digits</item>
         <item>Two digits</item>
         <item>Three digits</item>
+        <item>Six digits</item>
+        <item>Eight digits</item>
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currency_create_title">Create currency</string>

@@ -102,6 +102,8 @@
         <item>Нет</item>
         <item>Два знака</item>
         <item>Три знака</item>
+        <item>Шесть знака</item>
+        <item>Восемь знака</item>
     </string-array>
     <string name="currency_exchange_rate">Курс обмена</string>
     <string name="currency_iso_code">ISO-код</string>
