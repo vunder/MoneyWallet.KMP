@@ -24,6 +24,9 @@ class WebClientOrchestrator(
         private val converter: Converter? = null,
         private val maxDownladingDegreeOfParallelism: Int = 4
 ) : RemoteOrchestrator(FancyCoreProvider(), SyncOptions(), SyncSetup()) {
+    /**
+     * Send a request to remote web proxy for First step : Ensure scopes and schema
+     */
     override suspend fun ensureSchema(progress: Progress<ProgressArgs>?): ServerScopeInfo {
         val ctx = getContext()
         ctx.syncStage = SyncStage.SchemaReading
@@ -38,10 +41,23 @@ class WebClientOrchestrator(
         val httpMessage = HttpMessageEnsureScopesRequest(ctx)
         val ensureScopesResponse = service.ensureSchema(authHeader, httpMessage, converter)
 
+        if (ensureScopesResponse.serverScopeInfo == null || ensureScopesResponse.schema == null || ensureScopesResponse.schema.tables.size <= 0)
+            throw Exception("ArgumentException: Schema from EnsureScope can't be null and may contains at least one table")
+
+        ensureScopesResponse.schema.ensureSchema()
         ensureScopesResponse.serverScopeInfo.schema = ensureScopesResponse.schema
+
+        // Affect local setup
         this.setup = ensureScopesResponse.serverScopeInfo.setup
+
+        // Reaffect context
         setContext(ensureScopesResponse.syncContext)
 
+        // Report progress
+//        var args = new HttpGettingSchemaResponseArgs(ensureScopesResponse.ServerScopeInfo, ensureScopesResponse.Schema, ensureScopesResponse.SyncContext, this.GetServiceHost());
+//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+
+        // Return scopes and new shema
         return ensureScopesResponse.serverScopeInfo
     }
 
