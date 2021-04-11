@@ -9,7 +9,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dao.migrations.*
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices.createIndices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Triggers.createTriggers
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.*
+import java.io.File
+import java.lang.Exception
 
 @Database(
         entities = [
@@ -46,37 +49,47 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 
     companion object {
         @Synchronized
-        fun createInstance(context: Context?, databaseName: String?): MoneyWalletDatabaseInternal {
-            return Room.databaseBuilder(context!!, MoneyWalletDatabaseInternal::class.java, databaseName!!)
-                    .addMigrations(
-                            Migration2.MIGRATION,
-                            Migration3.MIGRATION,
-                            Migration4.MIGRATION,
-                            Migration5.MIGRATION,
-                            Migration6.MIGRATION,
-                            Migration7.MIGRATION,
-                            Migration8.MIGRATION,
-                            Migration9.MIGRATION,
-                            Migration10.MIGRATION
-                    ) //                .fallbackToDestructiveMigrationOnDowngrade()
-                    .addCallback(object : Callback() {
-                        override fun onCreate(db: SupportSQLiteDatabase) {
-                            super.onCreate(db)
-                            DatabasePopulator().populate(context, db)
-                            //                        try {
+        fun createInstance(context: Context, databaseName: String): MoneyWalletDatabaseInternal {
+            try {
+                return Room.databaseBuilder(context, MoneyWalletDatabaseInternal::class.java, databaseName)
+                        .addMigrations(
+                                Migration2.MIGRATION,
+                                Migration3.MIGRATION,
+                                Migration4.MIGRATION,
+                                Migration5.MIGRATION,
+                                Migration6.MIGRATION,
+                                Migration7.MIGRATION,
+                                Migration8.MIGRATION,
+                                Migration9.MIGRATION,
+                                Migration10.MIGRATION
+                        ) //                .fallbackToDestructiveMigrationOnDowngrade()
+                        .addCallback(object : Callback() {
+                            override fun onCreate(db: SupportSQLiteDatabase) {
+                                super.onCreate(db)
+                                DatabasePopulator().populate(context, db)
+                                //                        try {
 //                            new PopulateDbTask(context, db).execute().get();
 //                        } catch (ExecutionException | InterruptedException ignored) {
 //                        }
-                            createTriggers(db)
-                            createIndices(db)
-                        }
+                                createTriggers(db)
+                                createIndices(db)
+                            }
 
-                        override fun onOpen(db: SupportSQLiteDatabase) {
-                            super.onOpen(db)
-                        }
-                    })
-                    .allowMainThreadQueries()
-                    .build()
+                            override fun onOpen(db: SupportSQLiteDatabase) {
+                                super.onOpen(db)
+                            }
+                        })
+                        .allowMainThreadQueries()
+                        .build()
+            } catch (error: Exception) {
+                CrashesHelper.logError(error, "MoneyWalletDatabaseInternal.createInstance")
+                // Removing file
+                val dbFile = File(databaseName)
+                if (dbFile.exists())
+                    dbFile.delete()
+
+                return createInstance(context, databaseName)
+            }
         }
     }
 }
