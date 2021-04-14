@@ -91,6 +91,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             tokenResponse.close()
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
         } catch (e: IOException) {
+            CrashesHelper.logError(e, "Getting token exception")
             errorNotification(R.string.notifications_backup_error_sign_in_request_error)
             notifyStatus(progress = false, success = false)
             return Result.retry()
@@ -351,6 +352,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         try {
             client.newCall(request).execute()
         } catch (e: IOException) {
+            CrashesHelper.logError(e, "Remove session exception")
             Log.e(TAG, "removeSession error", e)
         }
     }
