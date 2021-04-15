@@ -207,8 +207,8 @@ dependencies {
     implementation 'com.android.billingclient:billing:3.0.3'
 
     //Dagger (IoC)
-    implementation 'com.google.dagger:dagger:2.34'
-    kapt 'com.google.dagger:dagger-compiler:2.34'
+    implementation 'com.google.dagger:dagger:2.34.1'
+    kapt 'com.google.dagger:dagger-compiler:2.34.1'
 
     implementation 'io.reactivex.rxjava3:rxjava:3.0.12'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
