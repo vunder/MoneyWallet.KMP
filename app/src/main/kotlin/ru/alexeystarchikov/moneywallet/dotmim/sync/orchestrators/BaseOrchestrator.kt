@@ -23,7 +23,6 @@ import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
 
-
 abstract class BaseOrchestrator(
         /**
          * Gets or Sets the provider used by this local orchestrator
@@ -152,7 +151,7 @@ abstract class BaseOrchestrator(
      */
     fun isOutDated(clientScopeInfo: ScopeInfo, serverScopeInfo: ServerScopeInfo): Boolean {
         if (this.startTime == null)
-            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            this.startTime = utcNow()
 
         var isOutdated = false
 

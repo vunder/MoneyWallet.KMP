@@ -9,8 +9,10 @@ interface DotmimService {
     val serviceAddress: String
     suspend fun ensureScope(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter? = null): HttpMessageEnsureScopesResponse
     suspend fun ensureSchema(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter? = null): HttpMessageEnsureSchemaResponse
-    suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
-    suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
-    suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null): HttpMessageSendChangesResponse
+    suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSummaryResponse
+    suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSummaryResponse
+    suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null): ByteArray
+    suspend fun endDownloadChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null)
+    suspend fun getSummary(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSummaryResponse
     suspend fun getUserData(authHeader: String, userId: String, scopeId: UUID?): UserDataInformation
 }

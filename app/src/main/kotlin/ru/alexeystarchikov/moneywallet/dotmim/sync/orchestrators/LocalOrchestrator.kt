@@ -26,7 +26,7 @@ class LocalOrchestrator(
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
     fun beginSession(progress: Progress<ProgressArgs>?) {
         if (startTime == null)
-            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            startTime = utcNow()
 
         val ctx = getContext()
         ctx.syncStage = SyncStage.BeginSession
@@ -42,7 +42,7 @@ class LocalOrchestrator(
      */
     fun endSession(progress: Progress<ProgressArgs>?) {
         if (startTime == null)
-            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            startTime = utcNow()
 
         val ctx = getContext()
         ctx.syncStage = SyncStage.EndSession
@@ -298,7 +298,7 @@ class LocalOrchestrator(
             this.internalDeleteMetadatas(ctx, schema, this.setup, lastSyncTS, progress)
 
         // now the sync is complete, remember the time
-        this.completeTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        this.completeTime = utcNow()
 
         // generate the new scope item
         scope.isNewScope = false
@@ -367,7 +367,7 @@ class LocalOrchestrator(
      */
     fun deleteMetadatas(progress: Progress<ProgressArgs>? = null): DatabaseMetadatasCleaned? {
         if (this.startTime == null)
-            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            this.startTime = utcNow()
 
         // Get the min timestamp, where we can without any problem, delete metadatas
         val clientScopeInfo = this.getClientScope(progress)

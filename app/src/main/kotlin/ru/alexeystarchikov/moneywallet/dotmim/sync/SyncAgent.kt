@@ -25,7 +25,7 @@ class SyncAgent(
     val parameters: SyncParameters = SyncParameters()
 
     suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null): SyncResult {
-        val startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        val startTime = utcNow()
         var completeTime = startTime
 
         val context = SyncContext(
@@ -180,7 +180,7 @@ class SyncAgent(
                     clientChanges.first, serverChanges.value1, reverseConflictResolutionPolicy, snapshotApplied,
                     serverChanges.value5!!, progress)
 
-            completeTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            completeTime = utcNow()
             this.localOrchestrator.completeTime = completeTime
             this.remoteOrchestrator.completeTime = completeTime
 
