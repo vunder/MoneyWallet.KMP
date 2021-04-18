@@ -8,8 +8,9 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkerParameters
-import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -65,7 +66,6 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         }
         val client = OkHttpClient.Builder()
                 .build()
-        val gson = GsonBuilder().create()
 
         //Refreshing token
         val tokenBody: RequestBody = FormBody.Builder()
@@ -87,7 +87,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 notifyStatus(progress = false, success = false)
                 return Result.retry()
             }
-            token = gson.fromJson(tokenResponse.body!!.charStream(), Token::class.java)
+            token = Json.decodeFromString(tokenResponse.body!!.string())
             tokenResponse.close()
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
         } catch (e: IOException) {
@@ -139,7 +139,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             sessionResponse.close()
             return Result.retry()
         }
-        val uploadSession = gson.fromJson(sessionResponse.body!!.charStream(), UploadSession::class.java)
+        val uploadSession: UploadSession = Json.decodeFromString(sessionResponse.body!!.string())
         sessionResponse.close()
         val bytes = prepareDatabaseBackup()
         //Uploading data by SESSION_PART_SIZE
@@ -227,10 +227,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                             .get()
                             .build()
                     val infoResponse: Response = client.newCall(infoRequest).await()
-                    info = gson.fromJson(infoResponse.body!!.charStream(), UploadProgress::class.java)
+                    info = Json.decodeFromString(infoResponse.body!!.string())
                 } else {
                     sendErrorCount = 0
-                    info = gson.fromJson(partResponse.body!!.charStream(), UploadProgress::class.java)
+                    info = Json.decodeFromString(partResponse.body!!.string())
                 }
                 partResponse.close()
                 if (info.nextExpectedRanges.isEmpty()) {

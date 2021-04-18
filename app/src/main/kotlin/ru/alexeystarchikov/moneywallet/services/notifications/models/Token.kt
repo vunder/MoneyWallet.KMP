@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.services.notifications.models
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
+@Serializable
 class Token {
     @SerializedName("token_type")
     var tokenType: String = ""
