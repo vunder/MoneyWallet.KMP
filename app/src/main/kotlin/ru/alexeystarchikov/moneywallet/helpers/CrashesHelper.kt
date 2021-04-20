@@ -89,6 +89,9 @@ object CrashesHelper {
                 properties["Response body"] = "<Cannot read body>: $e"
             }
         }
+        if (response.request.body != null) {
+            body += "\n\nREQUEST:\n${response.request.body?.toString() ?: "<null request body>"}"
+        }
         return if (body.isNotBlank())
             ErrorAttachmentLog.attachmentWithText(body, "response.txt")
         else
