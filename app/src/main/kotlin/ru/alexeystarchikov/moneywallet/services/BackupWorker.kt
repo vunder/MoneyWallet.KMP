@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadProgress
 import ru.gildor.coroutines.okhttp.await
 import java.io.FileInputStream
-import java.io.IOException
 import java.io.InputStream
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -41,6 +40,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
+    private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun doWork(): Result {
         notifyStatus(progress = true, success = true)
@@ -87,10 +87,11 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 notifyStatus(progress = false, success = false)
                 return Result.retry()
             }
-            token = Json.decodeFromString(tokenResponse.body!!.string())
+            val tokenString = tokenResponse.body!!.string()
             tokenResponse.close()
+            token = json.decodeFromString(tokenString)
             livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             CrashesHelper.logError(e, "Getting token exception")
             errorNotification(R.string.notifications_backup_error_sign_in_request_error)
             notifyStatus(progress = false, success = false)
@@ -124,7 +125,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 sessionResponse.close()
                 return Result.retry()
             }
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             errorNotification(R.string.notifications_backup_error_session_request_error)
             if (e !is UnknownHostException && e !is SocketTimeoutException) {
                 CrashesHelper.logError(e, "Create session exception")
@@ -139,8 +140,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             sessionResponse.close()
             return Result.retry()
         }
-        val uploadSession: UploadSession = Json.decodeFromString(sessionResponse.body!!.string())
+        val sessionStringResponse = sessionResponse.body!!.string()
         sessionResponse.close()
+        val uploadSession: UploadSession = json.decodeFromString(sessionStringResponse)
         val bytes = prepareDatabaseBackup()
         //Uploading data by SESSION_PART_SIZE
         var position = 0
@@ -180,7 +182,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 } else {
                     continue
                 }
-            } catch (e: IOException) {
+            } catch (e: Exception) {
                 ++sendErrorCount
                 return if (sendErrorCount >= 4) {
                     errorNotification(R.string.notifications_backup_error_send_part_request_error)
@@ -227,10 +229,12 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                             .get()
                             .build()
                     val infoResponse: Response = client.newCall(infoRequest).await()
-                    info = Json.decodeFromString(infoResponse.body!!.string())
+                    val bodyString = infoResponse.body!!.string()
+                    info = json.decodeFromString(bodyString)
+                    infoResponse.close()
                 } else {
                     sendErrorCount = 0
-                    info = Json.decodeFromString(partResponse.body!!.string())
+                    info = json.decodeFromString(partResponse.body!!.string())
                 }
                 partResponse.close()
                 if (info.nextExpectedRanges.isEmpty()) {
@@ -261,7 +265,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
 //        notifyStatus(false, false);
 //                return Result.retry();
 //            }
-//        } catch (IOException e) {
+//        } catch (Exception e) {
 //            CrashesHelper.logError(e, "BackupWorker.doWork");
 //            builder
 //                    .setContentText("Error sending uploading request")
@@ -351,7 +355,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 .build()
         try {
             client.newCall(request).execute()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             CrashesHelper.logError(e, "Remove session exception")
             Log.e(TAG, "removeSession error", e)
         }
