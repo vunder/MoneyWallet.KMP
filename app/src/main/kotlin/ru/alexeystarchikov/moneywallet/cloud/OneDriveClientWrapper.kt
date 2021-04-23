@@ -6,7 +6,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.preference.PreferenceManager
-import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import com.onedrive.sdk.authentication.AuthorizationInterceptor
 import com.onedrive.sdk.authentication.ClientAuthenticatorException
@@ -29,6 +28,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.*
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -861,7 +861,7 @@ class OneDriveClientWrapper(app: App) {
         }
         if (exception is OneDriveServiceException) {
             map["OneDriveServiceException.message"] = exception.getMessage(true)
-            map["OneDriveServiceException.serviceError"] = GsonBuilder().create().toJson(exception.serviceError)
+            map["OneDriveServiceException.serviceError"] = Json.encodeToString(exception.serviceError)
         }
         logClientException(exception, source, map)
     }
