@@ -8,6 +8,7 @@ import com.huawei.hms.api.HuaweiApiAvailability
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
+import okio.Buffer
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 
@@ -88,6 +89,11 @@ object CrashesHelper {
             } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"
             }
+        }
+        if (response.request.body != null) {
+            val buffer = Buffer()
+            response.request.body?.writeTo(buffer)
+            body += "\n\nREQUEST:\n${buffer.readUtf8()}"
         }
         return if (body.isNotBlank())
             ErrorAttachmentLog.attachmentWithText(body, "response.txt")
