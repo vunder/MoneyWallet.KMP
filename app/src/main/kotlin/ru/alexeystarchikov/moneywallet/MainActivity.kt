@@ -184,6 +184,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                     }
                 }
             }
+            intent?.removeExtra(SIGN_IN_ID)
         } else if (PreferencesHelper.getSyncEnabled(this))
             msalWrapper.initialize(this, false)
 
@@ -217,6 +218,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }
             startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            intent?.removeExtra(SUPPORT_REQUEST_ID)
         }
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
