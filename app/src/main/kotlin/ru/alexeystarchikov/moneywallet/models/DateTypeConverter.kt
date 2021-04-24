@@ -1,21 +1,26 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
 
 object DateTypeConverter {
-    private val locale = Locale.getDefault()
-    private val simpleDate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", locale)
+    private val df = TL()
+
+    private class TL : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat {
+            return SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        }
+    }
 
     @JvmStatic
     @TypeConverter
     fun toDate(value: String?): Date {
+        val sdf = df.get()!!
         return try {
-            if (value == null) Date() else simpleDate.parse(value)
+            if (value == null) Date() else sdf.parse(value)
         } catch (e: Exception) {
             val hexValue = (value ?: "")
                     .toByteArray()
@@ -29,16 +34,16 @@ object DateTypeConverter {
                     .toUpperCase(Locale.getDefault())
             val properties = mutableMapOf<String, String>(
                     "Source" to "DateTypeConverter.toDate",
-                    "value" to "\"$value\"",
+                    "value" to (value ?: ""),
                     "value.length" to "${value?.length}",
                     "value(hex)" to hexValue,
-                    "simpleDate.toLocalizedPattern" to simpleDate.toLocalizedPattern(),
-                    "simpleDate.toPattern" to simpleDate.toPattern(),
-                    "simpleDate.numberFormat" to simpleDate.numberFormat.toString(),
-                    "simpleDate.DecimalFormat" to ((simpleDate.numberFormat as? DecimalFormat)?.toLocalizedPattern()
+                    "simpleDate.toLocalizedPattern" to sdf.toLocalizedPattern(),
+                    "simpleDate.toPattern" to sdf.toPattern(),
+                    "simpleDate.numberFormat" to sdf.numberFormat.toString(),
+                    "simpleDate.DecimalFormat" to ((sdf.numberFormat as? DecimalFormat)?.toLocalizedPattern()
                             ?: ""),
-                    "Locale" to locale.toString(),
-                    "displayName" to locale.displayName
+                    "Locale" to Locale.getDefault().toString(),
+                    "displayName" to Locale.getDefault().displayName
             )
             CrashesHelper.logError(e, properties)
             Date()
@@ -48,6 +53,6 @@ object DateTypeConverter {
     @JvmStatic
     @TypeConverter
     fun toString(value: Date?): String {
-        return if (value == null) "" else simpleDate.format(value)
+        return if (value == null) "" else df.get()!!.format(value)
     }
 }
