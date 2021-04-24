@@ -799,6 +799,7 @@
     <string name="notifications_backup_sending_file">Отправка файла…</string>
     <string name="notifications_backup_error_need_to_sign_in">Необходимо выполнить вход в OneDrive</string>
     <string name="notifications_backup_error_sign_in_error">Ошибка входа в OneDrive</string>
+    <string name="notifications_backup_error_need_to_sign_in_note">Нажмите, чтобы выполнить вход в OneDrive</string>
     <string name="notifications_backup_error_sign_in_request_error">Ошибка при отправке запроса на вход в OneDrive</string>
     <string name="notifications_backup_error_session_request_error">Ошибка при отправке запроса на инициализацию выгрузки файла</string>
     <string name="notifications_backup_error_session_response_error">Ошибка инициализации выгрузки файла</string>

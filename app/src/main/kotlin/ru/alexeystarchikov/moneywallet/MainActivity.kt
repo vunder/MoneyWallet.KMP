@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
@@ -72,6 +73,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
+
+    @Inject
+    lateinit var oneDriveClientWrapper: OneDriveClientWrapper
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -213,6 +217,14 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }
             startActivity(Intent.createChooser(emailIntent, "Send email..."))
+        }
+
+        if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
+            oneDriveClientWrapper.init().subscribe(
+                    { },
+                    { }
+            )
+            intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
 
         createDatabaseCheckWorker(this)
@@ -472,5 +484,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
         const val SIGN_IN_ID = "SIGN-IN"
         const val SUPPORT_REQUEST_ID = "SupportRequest"
+        const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
     }
 }

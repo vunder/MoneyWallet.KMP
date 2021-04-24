@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet.services
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
@@ -17,6 +19,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.models.Token
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadSession
@@ -60,7 +63,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         val refreshToken = livePreferences.getString("refresh_token", "")
         if (refreshToken.isNullOrBlank()) {
             //No refresh token
-            errorNotification(R.string.notifications_backup_error_need_to_sign_in)
+            val intent = Intent(applicationContext, MainActivity::class.java)
+            intent.putExtra(MainActivity.SHARED_DATA_SIGN_IN, true)
+            errorNotification(R.string.notifications_backup_error_need_to_sign_in, R.string.notifications_backup_error_need_to_sign_in_note, intent)
             notifyStatus(progress = false, success = false)
             return Result.failure(resultData)
         }
@@ -337,13 +342,17 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
-    private fun errorNotification(messageId: Int) {
+    private fun errorNotification(messageId: Int, subMessageId: Int = 0, intent: Intent? = null) {
         builder!!
                 .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
+        if (subMessageId != 0)
+            builder?.setSubText(getString(subMessageId))
+        if (intent != null)
+            builder?.setContentIntent(PendingIntent.getActivity(applicationContext, Date().time.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT))
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
