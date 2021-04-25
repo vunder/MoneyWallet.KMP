@@ -24,7 +24,7 @@ data class SyncTable(
          * Get or Set the schema used for the DmTableSurrogate
          */
         @SerialName("s")
-        var schemaName: String,
+        var schemaName: String = "",
 
         /**
          * Gets or Sets the original provider (SqlServer, MySql, Sqlite, Oracle, PostgreSQL)

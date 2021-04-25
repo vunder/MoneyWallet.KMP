@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -23,6 +24,7 @@ import ru.gildor.coroutines.okhttp.await
 import java.util.*
 import java.util.concurrent.TimeUnit
 
+@ExperimentalSerializationApi
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
         @POST("/sync")
@@ -171,7 +173,7 @@ class DotmimServiceImpl : DotmimService {
     private val okHttpClient: OkHttpClient
     private val json = Json {
         ignoreUnknownKeys = true
-//        isLenient = true
+        isLenient = true
     }
 
     override val serviceAddress: String = "http://192.168.0.206:6000"
@@ -251,4 +253,8 @@ class DotmimServiceImpl : DotmimService {
                 .build()
         service = retrofit.create(DotmimServiceInternal::class.java)
     }
+
+//    companion object {
+//        private val TAG = DotmimServiceImpl::class.java.simpleName
+//    }
 }
