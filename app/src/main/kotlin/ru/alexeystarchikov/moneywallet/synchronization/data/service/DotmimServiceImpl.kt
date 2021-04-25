@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataReq
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.gildor.coroutines.okhttp.await
 import java.util.*
+import java.util.concurrent.TimeUnit
 
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
@@ -218,6 +219,8 @@ class DotmimServiceImpl : DotmimService {
 
     init {
         okHttpClient = OkHttpClient.Builder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor { chain: Interceptor.Chain ->
                     val buffer = Buffer()
                     chain.request().body?.writeTo(buffer)
