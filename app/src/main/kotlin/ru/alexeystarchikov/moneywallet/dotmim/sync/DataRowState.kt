@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
-import com.google.gson.annotations.JsonAdapter
-import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByValueAdapter
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByValueSerializer
 import ru.alexeystarchikov.moneywallet.synchronization.data.EnumWithValue
 
-@JsonAdapter(EnumByValueAdapter::class)
+class DataRowStateSerializer : EnumByValueSerializer<DataRowState>()
+
+@Serializable(with = DataRowStateSerializer::class)
 enum class DataRowState(override val value: Int) : EnumWithValue {
     Detached(1),
     Unchanged(2),

@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 
+@Serializable
 data class HttpMessageGetMoreChangesRequest(
-        @SerializedName("sc")
+        @SerialName("sc")
         var syncContext: SyncContext,
 
-        @SerializedName("bireq")
+        @SerialName("bireq")
         var batchIndexRequested: Int
 )

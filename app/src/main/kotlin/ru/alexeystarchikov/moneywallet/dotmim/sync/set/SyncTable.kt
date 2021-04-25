@@ -1,70 +1,72 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import android.database.Cursor
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getDataType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
 /**
  * Represents a table schema
  */
+@Serializable
 data class SyncTable(
         /**
          * Gets or sets the name of the table that the DmTableSurrogate object represents.
          */
-        @SerializedName("n")
+        @SerialName("n")
         var tableName: String,
 
         /**
          * Get or Set the schema used for the DmTableSurrogate
          */
-        @SerializedName("s")
+        @SerialName("s")
         var schemaName: String,
 
         /**
          * Gets or Sets the original provider (SqlServer, MySql, Sqlite, Oracle, PostgreSQL)
          */
-        @SerializedName("op")
+        @SerialName("op")
         var originalProvider: String? = null,
 
         /**
          * Gets or Sets the Sync direction (may be Bidirectional, DownloadOnly, UploadOnly)
          * Default is @see SyncDirection.Bidirectional
          */
-        @SerializedName("sd")
+        @SerialName("sd")
         var syncDirection: SyncDirection = SyncDirection.Bidirectional,
 
         /**
          * Gets or Sets the table columns
          */
-        @SerializedName("c")
+        @SerialName("c")
         var columns: SyncColumns? = null,
 
         /**
          * Gets or Sets the table primary keys
          */
-        @SerializedName("pk")
+        @SerialName("pk")
         var primaryKeys: ArrayList<String> = ArrayList()
 ) : SyncNamedItem<SyncTable>() {
     /**
      * Gets the ShemaTable's rows
      */
-    @Exclude
+    @Transient
     val rows = SyncRows(this)
 
     /**
      * Table's schema
      */
-    @Exclude
+    @Transient
     var schema: SyncSet? = null
 
     /**
      * Gets a value indicating if the synctable has rows
      */
-    @Exclude
+    @Transient
     val hasRows
         get() = this.rows.isNotEmpty()
 

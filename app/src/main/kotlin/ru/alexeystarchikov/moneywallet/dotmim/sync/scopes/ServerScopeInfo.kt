@@ -1,41 +1,43 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.scopes
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
 /**
  * Mapping sur la table ScopeInfo
  */
+@Serializable
 data class ServerScopeInfo(
         /**
          * Scope name. Shared by all clients and the server
          */
-        @SerializedName("n")
+        @SerialName("n")
         var name: String,
 
         /**
          * Setup. stored locally
          */
-        @SerializedName("s")
+        @SerialName("s")
         var setup: SyncSetup,
 
         /**
          * Gets or Sets the schema version
          */
-        @SerializedName("v")
+        @SerialName("v")
         var version: String,
 
         /**
          * Gets or Sets the last timestamp a sync has occured. This timestamp is set just 'before' sync start.
          */
-        @SerializedName("lst")
+        @SerialName("lst")
         var lastCleanupTimestamp: Long,
 
         /**
          * Scope schema. stored locally
          */
-        @Exclude
+        @Transient
         var schema: SyncSet? = null
 )

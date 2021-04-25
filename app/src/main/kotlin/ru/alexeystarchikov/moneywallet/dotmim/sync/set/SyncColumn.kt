@@ -1,72 +1,74 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import java.math.BigDecimal
 import java.util.*
 
+@Serializable
 data class SyncColumn(
-        @SerializedName("n")
+        @SerialName("n")
         var columnName: String,
 
-        @SerializedName("dt")
+        @SerialName("dt")
         var dataType: String,
 
-        @SerializedName("an")
+        @SerialName("an")
         var allowDBNull: Boolean = false,
 
-        @SerializedName("iu")
+        @SerialName("iu")
         var isUnique: Boolean = false,
 
-        @SerializedName("ir")
+        @SerialName("ir")
         var isReadOnly: Boolean = false,
 
-        @SerializedName("ia")
+        @SerialName("ia")
         var isAutoIncrement: Boolean = false,
 
-        @SerializedName("seed")
+        @SerialName("seed")
         var autoIncrementSeed: Int = 0,
 
-        @SerializedName("step")
+        @SerialName("step")
         var autoIncrementStep: Int = 0,
 
-        @SerializedName("ius")
+        @SerialName("ius")
         var isUnsigned: Boolean = false,
 
-        @SerializedName("iuc")
+        @SerialName("iuc")
         var isUnicode: Boolean = false,
 
-        @SerializedName("ico")
+        @SerialName("ico")
         var isCompute: Boolean = false,
 
-        @SerializedName("ml")
+        @SerialName("ml")
         var maxLength: Int = 0,
 
-        @SerializedName("o")
+        @SerialName("o")
         var ordinal: Int = 0,
 
-        @SerializedName("ps")
+        @SerialName("ps")
         var precisionSpecified: Boolean = false,
 
-        @SerializedName("p1")
+        @SerialName("p1")
         var precision: Byte = 0,
 
-        @SerializedName("ss")
+        @SerialName("ss")
         var scaleSpecified: Boolean = false,
 
-        @SerializedName("sc")
+        @SerialName("sc")
         var scale: Byte = 0,
 
-        @SerializedName("odb")
+        @SerialName("odb")
         var originalDbType: String = "",
 
-        @SerializedName("oty")
+        @SerialName("oty")
         var originalTypeName: String = "",
 
-        @SerializedName("db")
+        @SerialName("db")
         var dbType: Int,
 
-        @SerializedName("dv")
+        @SerialName("dv")
         var defaultValue: String? = null
 ) : SyncNamedItem<SyncColumn>() {
     constructor(columnName: String, type: Class<*>) : this(columnName, dataType = "", dbType = 0) {

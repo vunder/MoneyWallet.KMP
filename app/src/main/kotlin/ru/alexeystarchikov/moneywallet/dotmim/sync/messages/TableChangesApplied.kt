@@ -1,57 +1,59 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.messages
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 
 /**
  * Summary of table changes applied on a source
  */
+@Serializable
 data class TableChangesApplied(
         /**
          * Gets or sets the name of the table that the DmTableSurrogate object represents.
          */
-        @SerializedName("tn")
+        @SerialName("tn")
         var tableName: String,
 
         /**
          * Get or Set the schema used for the DmTableSurrogate
          */
-        @SerializedName("sn")
+        @SerialName("sn")
         var schemaName: String,
 
         /**
          * Gets the RowState of the applied rows
          */
-        @SerializedName("st")
+        @SerialName("st")
         var state: DataRowState,
 
         /**
          * Gets the resolved conflict rows applied count
          */
-        @SerializedName("rc")
+        @SerialName("rc")
         var resolvedConflicts: Int,
 
         /**
          * Gets the rows changes applied count. This count contains resolved conflicts count also
          */
-        @SerializedName("a")
+        @SerialName("a")
         var applied: Int,
 
         /**
          * Gets the rows changes failed count
          */
-        @SerializedName("f")
+        @SerialName("f")
         var failed: Int,
 
         /**
          * Gets the total rows count to apply for all tables
          */
-        @SerializedName("trc")
+        @SerialName("trc")
         var totalRowsCount: Int,
 
         /**
          * Gets the total rows count applied on all tables
          */
-        @SerializedName("tac")
+        @SerialName("tac")
         var totalAppliedCount: Int
 )

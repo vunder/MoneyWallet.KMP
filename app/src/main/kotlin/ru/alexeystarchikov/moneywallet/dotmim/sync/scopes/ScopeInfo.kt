@@ -1,73 +1,77 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.scopes
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.UUIDSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.util.*
 
 /**
  * Mapping sur la table ScopeInfo
  */
+@Serializable
 data class ScopeInfo(
         /**
          * Scope name. Shared by all clients and the server
          */
-        @SerializedName("n")
+        @SerialName("n")
         var name: String,
 
         /**
          * Id of the scope owner
          */
-        @SerializedName("id")
+        @SerialName("id")
+        @Serializable(with = UUIDSerializer::class)
         var id: UUID,
 
         /**
          * Gets or Sets if the current provider is newly created one in database.
          * If new, we will override timestamp for first synchronisation to be sure to get all datas from server
          */
-        @SerializedName("in")
+        @SerialName("in")
         var isNewScope: Boolean,
 
         /**
          * Gets or Sets the schema version
          */
-        @SerializedName("v")
+        @SerialName("v")
         var version: String,
 
         /**
          * Gets or Sets the last timestamp a sync has occured. This timestamp is set just 'before' sync start.
          */
-        @SerializedName("lst")
+        @SerialName("lst")
         var lastSyncTimestamp: Long?,
 
         /**
          * Gets or Sets the last server timestamp a sync has occured for this scope client.
          */
-        @SerializedName("lsst")
+        @SerialName("lsst")
         var lastServerSyncTimestamp: Long?,
 
         /**
          * Gets or Sets the last datetime when a sync has successfully ended.
          */
-        @Exclude
+        @Transient
         var lastSync: Long? = null,
 
         /**
          * Scope schema. stored locally on the client
          */
-        @Exclude
+        @Transient
         var schema: SyncSet? = null,
 
         /**
          * Setup. stored locally on the client
          */
-        @Exclude
+        @Transient
         var setup: SyncSetup? = null,
 
         /**
          * Gets or Sets the last duration a sync has occured.
          */
-        @Exclude
+        @Transient
         var lastSyncDuration: Long = 0
 )

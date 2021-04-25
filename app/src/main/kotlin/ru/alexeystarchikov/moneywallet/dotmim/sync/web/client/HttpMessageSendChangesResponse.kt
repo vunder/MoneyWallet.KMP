@@ -1,40 +1,42 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelected
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 
+@Serializable
 data class HttpMessageSendChangesResponse(
-        @SerializedName("ss")
+        @SerialName("ss")
         var serverStep: HttpStep,
 
-        @SerializedName("sc")
+        @SerialName("sc")
         var syncContext: SyncContext,
 
-        @SerializedName("bi")
+        @SerialName("bi")
         var batchIndex: Int,
 
-        @SerializedName("bc")
+        @SerialName("bc")
         var batchCount: Int?,
 
-        @SerializedName("islb")
+        @SerialName("islb")
         var isLastBatch: Boolean,
 
-        @SerializedName("rct")
+        @SerialName("rct")
         var remoteClientTimestamp: Long,
 
-        @SerializedName("changes")
+        @SerialName("changes")
         var changes: ContainerSet?,
 
-        @SerializedName("scs")
+        @SerialName("scs")
         var serverChangesSelected: DatabaseChangesSelected?,
 
-        @SerializedName("cca")
+        @SerialName("cca")
         var clientChangesApplied: DatabaseChangesApplied?,
 
-        @SerializedName("policy")
+        @SerialName("policy")
         var conflictResolutionPolicy: ConflictResolutionPolicy
 )

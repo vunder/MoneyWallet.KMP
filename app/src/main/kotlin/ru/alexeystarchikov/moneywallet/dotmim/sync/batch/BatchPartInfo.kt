@@ -1,12 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.batch
 
 import com.google.gson.GsonBuilder
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.MissingFileException
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
@@ -15,38 +16,39 @@ import java.io.FileWriter
  * Info about a BatchPart
  * Will be serialized in the BatchInfo file
  */
+@Serializable
 class BatchPartInfo {
-    @SerializedName("file")
+    @SerialName("file")
     var fileName: String = ""
 
-    @SerializedName("index")
+    @SerialName("index")
     var index: Int = 0
 
-    @SerializedName("last")
+    @SerialName("last")
     var isLastBatch: Boolean = false
 
     /**
      * Tables contained in the SyncSet (serialiazed or not)
      */
-    @SerializedName("tables")
+    @SerialName("tables")
     var tables: List<BatchPartTableInfo>? = null
 
     /**
      * Tables contained rows count
      */
-    @SerializedName("rc")
+    @SerialName("rc")
     var rowsCount: Int = 0
 
     /**
      * Get a SyncSet corresponding to this batch part info
      */
-    @Exclude
+    @Transient
     var data: SyncSet? = null
 
     /**
      * Gets or Sets the serialized type
      */
-    @Exclude
+    @Transient
     var serializedType: Class<*>? = null
 
     /**
@@ -172,11 +174,12 @@ class BatchPartInfo {
     /**
      * Boiler plate for backward compatibility with HttpMessageSendChangesResponse
      */
+    @Serializable
     class ContainerSetBoilerPlate {
         /**
          * Gets the BatchParInfo send from the server
          */
-        @SerializedName("changes")
+        @SerialName("changes")
         var changes: ContainerSet? = null // BE CAREFUL : Order is coming from "HttpMessageSendChangesResponse"
     }
 }

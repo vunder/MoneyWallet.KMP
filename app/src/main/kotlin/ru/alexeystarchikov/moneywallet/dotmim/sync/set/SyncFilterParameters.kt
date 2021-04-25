@@ -1,13 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
+@Serializable
 class SyncFilterParameters : ArrayList<SyncFilterParameter>() {
 
     /**
      * Filter's schema
      */
-    @Exclude
+    @Transient
     var schema: SyncSet? = null
 
     /**

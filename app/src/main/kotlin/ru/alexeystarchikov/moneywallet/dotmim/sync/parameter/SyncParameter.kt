@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.parameter
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Polymorphic
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SyncParameter(
-        @SerializedName("pn")
+        @SerialName("pn")
         var name: String,
 
-        @SerializedName("v")
-        var value: Any
+        @SerialName("v")
+        var value: @Polymorphic Any
 )

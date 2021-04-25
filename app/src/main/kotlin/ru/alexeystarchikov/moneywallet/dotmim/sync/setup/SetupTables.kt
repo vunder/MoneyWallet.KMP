@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
+import kotlinx.serialization.Serializable
+
 /**
  * Represents a list of tables to be added to the sync process
  */
+@Serializable
 class SetupTables : ArrayList<SetupTable>() {
     /**
      * Get a table by its name

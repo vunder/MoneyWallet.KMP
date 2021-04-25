@@ -1,29 +1,28 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesApplied
-import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelected
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 
+@Serializable
 data class HttpMessageSendChangesRequest(
-        @SerializedName("sc")
+        @SerialName("sc")
         var syncContext: SyncContext,
 
-        @SerializedName("scope")
+        @SerialName("scope")
         var scope: ScopeInfo?,
 
-        @SerializedName("bi")
+        @SerialName("bi")
         var batchIndex: Int = 0,
 
-        @SerializedName("bc")
+        @SerialName("bc")
         var batchCount: Int = 0,
 
-        @SerializedName("islb")
+        @SerialName("islb")
         var isLastBatch: Boolean = false,
 
-        @SerializedName("changes")
+        @SerialName("changes")
         var changes: ContainerSet? = null
 )

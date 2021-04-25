@@ -1,15 +1,17 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SyncColumnIdentifier(
-        @SerializedName("n")
+        @SerialName("n")
         var columnName: String,
 
-        @SerializedName("t")
+        @SerialName("t")
         var tableName: String,
 
-        @SerializedName("s")
+        @SerialName("s")
         var schemaName: String
 ) : SyncNamedItem<SyncColumnIdentifier>() {
     fun clone(): SyncColumnIdentifier =

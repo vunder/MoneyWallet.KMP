@@ -1,19 +1,21 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
+@Serializable
 data class SetupFilterWhere(
-        @SerializedName("tn")
+        @SerialName("tn")
         var tableName: String,
 
-        @SerializedName("sn")
+        @SerialName("sn")
         var schemaName: String,
 
-        @SerializedName("cn")
+        @SerialName("cn")
         var columnName: String,
 
-        @SerializedName("pn")
+        @SerialName("pn")
         var parameterName: String
 ) : SyncNamedItem<SetupFilterWhere>() {
     override fun getAllNamesProperties(): List<String> =

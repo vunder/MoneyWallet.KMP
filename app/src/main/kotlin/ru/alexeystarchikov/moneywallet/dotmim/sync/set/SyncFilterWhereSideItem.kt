@@ -1,25 +1,27 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
+@Serializable
 data class SyncFilterWhereSideItem(
-        @SerializedName("c")
+        @SerialName("c")
         var columnName: String,
 
-        @SerializedName("t")
+        @SerialName("t")
         var tableName: String,
 
-        @SerializedName("s")
+        @SerialName("s")
         var schemaName: String,
 
-        @SerializedName("p")
+        @SerialName("p")
         var parameterName: String
 ):SyncNamedItem<SyncFilterWhereSideItem>() {
     /**
      * Gets the ShemaTable's SyncSchema
      */
-    @Exclude
+    @Transient
     var schema: SyncSet? = null
 
     /**
