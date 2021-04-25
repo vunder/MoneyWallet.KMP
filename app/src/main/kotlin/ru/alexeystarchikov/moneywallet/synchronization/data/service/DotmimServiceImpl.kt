@@ -171,7 +171,7 @@ class DotmimServiceImpl : DotmimService {
     private val json = Json { ignoreUnknownKeys = true }
 
     override val serviceAddress: String
-        get() = "http://192.168.0.59:6000"
+        get() = "http://192.168.0.206:6000"
 
     private var service: DotmimServiceInternal
 
