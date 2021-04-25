@@ -1,26 +1,33 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations
 
-enum class SyncStage {
-    None,// = 0,
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByValueSerializer
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumWithValue
 
-    BeginSession,
-    EndSession,
+@Serializable(with = SyncStageSerializer::class)
+enum class SyncStage(override val value: Int) : EnumWithValue {
+    None(0),
 
-    ScopeLoading,
-    ScopeWriting,
+    BeginSession(1),
+    EndSession(2),
 
-    SnapshotCreating,
-    SnapshotApplying,
+    ScopeLoading(3),
+    ScopeWriting(4),
 
-    SchemaReading,
+    SnapshotCreating(5),
+    SnapshotApplying(6),
 
-    Provisioning,
-    Deprovisioning,
+    SchemaReading(7),
 
-    ChangesSelecting,
-    ChangesApplying,
+    Provisioning(8),
+    Deprovisioning(9),
 
-    Migrating,
+    ChangesSelecting(10),
+    ChangesApplying(11),
 
-    MetadataCleaning,
+    Migrating(12),
+
+    MetadataCleaning(13),
 }
+
+class SyncStageSerializer : EnumByValueSerializer<SyncStage>()
