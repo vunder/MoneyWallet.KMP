@@ -207,8 +207,8 @@ dependencies {
     implementation 'com.android.billingclient:billing:3.0.3'
 
     //Dagger (IoC)
-    implementation 'com.google.dagger:dagger:2.34.1'
-    kapt 'com.google.dagger:dagger-compiler:2.34.1'
+    implementation 'com.google.dagger:dagger:2.35'
+    kapt 'com.google.dagger:dagger-compiler:2.35'
 
     implementation 'io.reactivex.rxjava3:rxjava:3.0.12'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
@@ -240,7 +240,7 @@ dependencies {
     }
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.microsoft.services.msa:msa-auth:0.8.6'
-    implementation 'com.microsoft.identity.client:msal:2.0.8'
+    implementation 'com.microsoft.identity.client:msal:2.0.10'
     implementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
     //Third-party
