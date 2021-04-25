@@ -2,10 +2,13 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonTransformingSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncTypeConverter
 
-@Serializable
+@Serializable(with = SyncRowsSerializer::class)
 class SyncRows() : ArrayList<SyncRow>() {
     @Transient
     var table: SyncTable? = null
@@ -66,4 +69,12 @@ class SyncRows() : ArrayList<SyncRow>() {
         this.forEach { it.clear() }
         super.clear()
     }
+}
+
+object SyncRowsSerializer : JsonTransformingSerializer<List<SyncRow>>(ListSerializer(SyncRow.serializer())) {
+    override fun transformDeserialize(element: JsonElement): JsonElement =
+            element
+
+    override fun transformSerialize(element: JsonElement): JsonElement =
+            element
 }

@@ -2,8 +2,12 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonTransformingSerializer
 
-@Serializable
+@Serializable(with = SyncColumnsSerializer::class)
 class SyncColumns() : ArrayList<SyncColumn>() {
     /**
      * Column's schema
@@ -29,4 +33,12 @@ class SyncColumns() : ArrayList<SyncColumn>() {
         //this.forEach { it.clear() }
         super.clear()
     }
+}
+
+object SyncColumnsSerializer : JsonTransformingSerializer<List<SyncColumn>>(ListSerializer(SyncColumn.serializer())) {
+    override fun transformDeserialize(element: JsonElement): JsonElement =
+            element
+
+    override fun transformSerialize(element: JsonElement): JsonElement =
+            element
 }

@@ -169,7 +169,10 @@ class DotmimServiceImpl : DotmimService {
     }
 
     private val okHttpClient: OkHttpClient
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+//        isLenient = true
+    }
 
     override val serviceAddress: String = "http://192.168.0.206:6000"
 
