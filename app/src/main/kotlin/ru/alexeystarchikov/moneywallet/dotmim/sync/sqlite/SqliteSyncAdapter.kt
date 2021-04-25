@@ -442,7 +442,7 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine(" FROM ${trackingName.schema().quoted()} as [side] ")
         stringBuilder.appendLine("WHERE ${str4})")
 
-        database.query(stringBuilder.toString(), null).use { cursor ->
+        database.query(stringBuilder.toString()).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }

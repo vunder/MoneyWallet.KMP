@@ -52,7 +52,7 @@ class SqliteTableBuilder(
             sColumn.originalDbType = datastoreDbType.toString()
             sColumn.ordinal = c["cid"] as Int
             sColumn.originalTypeName = c["type"].toString()
-            sColumn.allowDBNull = c["notnull"] as Boolean
+            sColumn.allowDBNull = c["notnull"] != 0
             sColumn.defaultValue = c["dflt_value"].toString()
 
             // No unsigned type in SQL Server

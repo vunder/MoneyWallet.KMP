@@ -86,15 +86,15 @@ data class SyncTable(
         if (readerFieldCount == 0 || cursor.count == 0)
             return
 
-        if (this.columns?.isEmpty() == true) {
-            for (i in 0 until readerFieldCount) {
-                val columnName = cursor.getColumnName(i)
-                val columnType = cursor.getType(i).getDataType()
-                this.columns?.add(SyncColumn(columnName, columnType))
-            }
-        }
-
         while (cursor.moveToNext()) {
+            if (this.columns?.isEmpty() == true) {
+                for (i in 0 until readerFieldCount) {
+                    val columnName = cursor.getColumnName(i)
+                    val columnType = cursor.getType(i).getDataType()
+                    this.columns?.add(SyncColumn(columnName, columnType))
+                }
+            }
+
             val row = newRow()
             for (i in 0 until readerFieldCount) {
                 val columnName = cursor.getColumnName(i)
