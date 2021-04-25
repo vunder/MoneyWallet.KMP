@@ -63,7 +63,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         val refreshToken = livePreferences.getString("refresh_token", "")
         if (refreshToken.isNullOrBlank()) {
             //No refresh token
-            errorNotification(R.string.notifications_backup_error_need_to_sign_in, R.string.notifications_backup_error_need_to_sign_in_note, Intent(applicationContext, MainActivity::class.java).apply { putExtra(MainActivity.SHARED_DATA_SIGN_IN, true) })
+            signinErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
             notifyStatus(progress = false, success = false)
             return Result.failure(resultData)
         }
@@ -85,7 +85,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         try {
             val tokenResponse = client.newCall(tokenRequest).await()
             if (tokenResponse.code != 200 || tokenResponse.body == null) {
-                errorNotification(R.string.notifications_backup_error_sign_in_error, R.string.notifications_backup_error_need_to_sign_in_note, Intent(applicationContext, MainActivity::class.java).apply { putExtra(MainActivity.SHARED_DATA_SIGN_IN, true) })
+                signinErrorNotification(R.string.notifications_backup_error_sign_in_error)
                 CrashesHelper.logError(tokenResponse, "Getting token error")
                 notifyStatus(progress = false, success = false)
                 return Result.retry()
@@ -340,17 +340,32 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
-    private fun errorNotification(messageId: Int, subMessageId: Int = 0, intent: Intent? = null) {
+    private fun errorNotification(messageId: Int) {
         builder!!
                 .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
-        if (subMessageId != 0)
-            builder?.setSubText(getString(subMessageId))
-        if (intent != null)
-            builder?.setContentIntent(PendingIntent.getActivity(applicationContext, Date().time.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT))
+        notificationManager!!.notify(notificationId, builder!!.build())
+    }
+
+    private fun signinErrorNotification(messageId: Int) {
+        builder!!
+                .setContentText(getString(messageId))
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(true)
+                .addAction(0,
+                        getString(R.string.prefs_sync_sign_in),
+                        PendingIntent.getActivity(
+                                applicationContext,
+                                Date().time.toInt(),
+                                Intent(applicationContext, MainActivity::class.java).apply { putExtra(MainActivity.SHARED_DATA_SIGN_IN, true) },
+                                PendingIntent.FLAG_UPDATE_CURRENT
+                        )
+                )
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
