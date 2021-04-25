@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonTransformingSerializer
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 
 /**
  * Represents a list of tables to be added to the sync process
@@ -27,10 +25,4 @@ class SetupTables : ArrayList<SetupTable>() {
     }
 }
 
-object SetupTablesSerializer : JsonTransformingSerializer<List<SetupTable>>(ListSerializer(SetupTable.serializer())) {
-    override fun transformDeserialize(element: JsonElement): JsonElement =
-            element
-
-    override fun transformSerialize(element: JsonElement): JsonElement =
-            element
-}
+object SetupTablesSerializer : ArrayListLikeSerializer<SetupTables, SetupTable>(SetupTable.serializer())

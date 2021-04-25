@@ -2,9 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonTransformingSerializer
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 
 @Serializable(with = SyncTablesSerializer::class)
@@ -52,10 +50,4 @@ class SyncTables() : ArrayList<SyncTable>() {
     }
 }
 
-object SyncTablesSerializer : JsonTransformingSerializer<List<SyncTable>>(ListSerializer(SyncTable.serializer())) {
-    override fun transformDeserialize(element: JsonElement): JsonElement =
-            element
-
-    override fun transformSerialize(element: JsonElement): JsonElement =
-            element
-}
+object SyncTablesSerializer : ArrayListLikeSerializer<SyncTables, SyncTable>(SyncTable.serializer())

@@ -4,11 +4,12 @@ import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
+import ru.alexeystarchikov.moneywallet.dotmim.sync.PrimitivePolymorphicSerializer
 import java.util.*
 
 @Serializable
 class SyncRow(@Transient val length: Int = 0) {
-    private var buffer: Array<@Polymorphic Any?> = Array(length) {}
+    private var buffer: Array<@Polymorphic @Serializable(with = PrimitivePolymorphicSerializer::class) Any?> = Array(length) {}
 
     lateinit var table: SyncTable
     lateinit var rowState: DataRowState
