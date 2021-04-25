@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingN
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -122,7 +123,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 )
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, 4)
+                val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
                 val database = helper.writableDatabase
                 database.execSQL("pragma user_version=0")
                 database.close()

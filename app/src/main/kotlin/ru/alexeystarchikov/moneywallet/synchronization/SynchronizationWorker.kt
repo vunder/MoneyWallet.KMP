@@ -19,6 +19,8 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
@@ -57,6 +59,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     @Inject
     lateinit var purchaseService: PurchaseService
+
+    @Inject
+    lateinit var database: MoneyWalletDatabase
 
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
@@ -140,7 +145,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
         var deleteMetaData = false
-        DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, 10).use { dbHelper ->
+        DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION).use { dbHelper ->
             dbHelper.readableDatabase.use { database ->
                 val hasScopeTable = database.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';", null).use { cursor ->
                     cursor.moveToNext()
@@ -207,7 +212,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 row["UserId"] = null
             }
         })
-        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", 10)
+        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", DB_VERSION)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
 
