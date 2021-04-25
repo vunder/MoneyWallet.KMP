@@ -19,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
@@ -34,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -145,13 +143,13 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
         var deleteMetaData = false
-        DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION).use { dbHelper ->
+        database.openHelper.use { dbHelper ->
             dbHelper.readableDatabase.use { database ->
-                val hasScopeTable = database.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';", null).use { cursor ->
+                val hasScopeTable = database.query("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';").use { cursor ->
                     cursor.moveToNext()
                 }
                 if (hasScopeTable) {
-                    scopeId = database.rawQuery("SELECT sync_scope_id FROM scope_info", null).use { cursor ->
+                    scopeId = database.query("SELECT sync_scope_id FROM scope_info").use { cursor ->
                         if (cursor.moveToNext())
                             UUID.fromString(cursor.getString(0))
                         else
@@ -212,7 +210,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 row["UserId"] = null
             }
         })
-        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", DB_VERSION)
+        database.openHelper
+        val clientProvider = SqliteSyncProvider(applicationContext, database.openHelper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
 

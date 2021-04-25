@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
@@ -15,7 +15,7 @@ class SqliteSyncAdapter(
         private val tableName: ParserName,
         private val trackingName: ParserName,
         setup: SyncSetup,
-        private val database: SQLiteDatabase
+        private val database: SupportSQLiteDatabase
 ) : DbSyncAdapter(tableDescription, setup) {
     override fun getSelectInitializedChanges(): Cursor {
         val stringBuilder = StringBuilder("SELECT ")
@@ -35,7 +35,7 @@ class SqliteSyncAdapter(
         }
         stringBuilder.appendLine("FROM ${tableName.quoted()} [base]")
 
-        return database.rawQuery(stringBuilder.toString(), null)
+        return database.query(stringBuilder.toString())
     }
 
     override fun getSelectChanges(lastTimestamp: Long?): Cursor {
@@ -72,7 +72,7 @@ class SqliteSyncAdapter(
 
         stringBuilder.appendLine("WHERE ([side].[timestamp] > @sync_min_timestamp AND [side].[update_scope_id] IS NULL)")
 
-        return database.rawQuery(stringBuilder.toString(), arrayOf((lastTimestamp ?: 0).toString()))
+        return database.query(stringBuilder.toString(), arrayOf((lastTimestamp ?: 0).toString()))
     }
 
     override fun enableConstraints() =
@@ -152,7 +152,7 @@ class SqliteSyncAdapter(
         parameters.add(scopeId?.toString())
 
 
-        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }
@@ -236,7 +236,7 @@ class SqliteSyncAdapter(
         parameters.add(scopeId?.toString())
 
 
-        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }
@@ -334,7 +334,7 @@ class SqliteSyncAdapter(
         parameters.add(scopeId?.toString())
 
 
-        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }
@@ -397,14 +397,14 @@ class SqliteSyncAdapter(
         parameters.add(if (isDeleted) "1" else "0")
 
 
-        database.rawQuery(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
+        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }
     }
 
     override fun deleteMetadata(timestamp: Long): Int {
-        database.rawQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;", null).use { cursor ->
+        database.query("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;", null).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }
@@ -442,7 +442,7 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine(" FROM ${trackingName.schema().quoted()} as [side] ")
         stringBuilder.appendLine("WHERE ${str4})")
 
-        database.rawQuery(stringBuilder.toString(), null).use { cursor ->
+        database.query(stringBuilder.toString(), null).use { cursor ->
             cursor.moveToNext()
             return cursor.getInt(0)
         }

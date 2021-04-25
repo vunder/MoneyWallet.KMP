@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -14,13 +14,13 @@ import kotlin.collections.ArrayList
 
 class SqliteScopeBuilder(
         scopeInfoTableName: String,
-        private val database: SQLiteDatabase
+        private val database: SupportSQLiteDatabase
 ) : DbScopeBuilder(scopeInfoTableName) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
     override fun existsScopeInfoTable(): Boolean =
-            database.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='${scopeInfoTableName.unquoted()}'", null).use { cursor ->
+            database.query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='${scopeInfoTableName.unquoted()}'").use { cursor ->
                 cursor.moveToNext() && cursor.getInt(0) > 0
             }
 
@@ -42,7 +42,7 @@ class SqliteScopeBuilder(
     }
 
     override fun getAllScopes(scopeName: String): MutableList<ScopeInfo> =
-            database.rawQuery(
+            database.query(
                     """SELECT sync_scope_id
                             , sync_scope_name
                             , sync_scope_schema
@@ -64,7 +64,7 @@ class SqliteScopeBuilder(
             }
 
     override fun existsScopeInfo(scopeId: UUID): Boolean =
-            database.rawQuery("Select count(*) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
+            database.query("Select count(*) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
                 cursor.moveToNext() && cursor.getInt(0) > 0
             }
 
@@ -105,7 +105,7 @@ class SqliteScopeBuilder(
     }
 
     override fun getLocalTimestamp(): Long =
-            database.rawQuery("Select " + SqliteTableBuilder.TimestampValue, null).use { cursor ->
+            database.query("Select " + SqliteTableBuilder.TimestampValue, null).use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getLong(0)
                 else

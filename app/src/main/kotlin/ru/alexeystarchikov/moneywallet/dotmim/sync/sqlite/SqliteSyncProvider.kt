@@ -1,8 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
@@ -10,15 +9,14 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.io.Closeable
 
-class SqliteSyncProvider(context: Context, databaseName: String, version: Int) : CoreProvider(), Closeable {
-    private val helper = DbHelper(context, databaseName, null, version)
+class SqliteSyncProvider(context: Context, private val helper: SupportSQLiteOpenHelper) : CoreProvider(), Closeable {
     private val database = helper.writableDatabase
     private lateinit var metadata: DbMetadata
     override val supportBulkOperations: Boolean
         get() = false
 
     override fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder =
-            SqliteScopeBuilder(scopeInfoTableName, helper.writableDatabase)
+            SqliteScopeBuilder(scopeInfoTableName, database)
 
     override fun getDatabaseBuilder(): DbBuilder =
             SqliteBuilder()
@@ -57,10 +55,10 @@ class SqliteSyncProvider(context: Context, databaseName: String, version: Int) :
         return Pair(originalTableName, trackingTableName)
     }
 
-    internal class DbHelper(context: Context?, name: String?, factory: SQLiteDatabase.CursorFactory?, version: Int) : SQLiteOpenHelper(context, name, factory, version) {
-        override fun onCreate(db: SQLiteDatabase) {}
-        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
-    }
+//    internal class DbHelper(context: Context?, name: String?, factory: SQLiteDatabase.CursorFactory?, version: Int) : SQLiteOpenHelper(context, name, factory, version) {
+//        override fun onCreate(db: SQLiteDatabase) {}
+//        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+//    }
 
     companion object {
         val ProviderType: String
