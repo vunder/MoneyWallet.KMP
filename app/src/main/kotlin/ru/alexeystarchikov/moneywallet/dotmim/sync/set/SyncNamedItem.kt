@@ -4,7 +4,7 @@ abstract class SyncNamedItem<T> {
     /**
      * Get all comparable names properties to determine if two instances are identifed as "same" based on their name properties
      */
-    abstract fun getAllNamesProperties(): List<String>
+    abstract fun getAllNamesProperties(): List<String?>
 
     /**
      * Gets a true boolean if other instance has the same name, defined by properties marked as names
@@ -25,13 +25,13 @@ abstract class SyncNamedItem<T> {
             val prop1 = props1.next()
             val prop2 = props2.next()
 
-            if (prop1.isBlank() && prop2.isNotBlank())
+            if (prop1.isNullOrBlank() && !prop2.isNullOrBlank())
                 return false
 
-            if (prop1.isNotBlank() && prop2.isBlank())
+            if (!prop1.isNullOrBlank() && prop2.isNullOrBlank())
                 return false
 
-            if (prop1.isBlank() && prop2.isBlank())
+            if (prop1.isNullOrBlank() && prop2.isNullOrBlank())
                 continue
 
             if (!prop1.equals(prop2, true))

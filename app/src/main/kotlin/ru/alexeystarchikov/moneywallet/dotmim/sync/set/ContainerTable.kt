@@ -4,6 +4,7 @@ import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import okio.utf8Size
+import ru.alexeystarchikov.moneywallet.dotmim.sync.PrimitivePolymorphicSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.DmUtils
 import java.math.BigDecimal
 import java.util.*
@@ -17,7 +18,7 @@ data class ContainerTable(
         var schemaName: String,
 
         @SerialName("r")
-        var rows: MutableList<Array<@Polymorphic Any?>>? = null
+        var rows: MutableList<Array<@Polymorphic @Serializable(with = PrimitivePolymorphicSerializer::class) Any?>>? = null
 ) : SyncNamedItem<ContainerTable>() {
 
     constructor(table: SyncTable) : this(table.tableName, table.schemaName)

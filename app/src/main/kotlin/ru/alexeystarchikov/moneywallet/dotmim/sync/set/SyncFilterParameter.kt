@@ -23,13 +23,13 @@ data class SyncFilterParameter(
          * Gets of Sets the table name if parameter is a column
          */
         @SerialName("t")
-        var tableName: String,
+        var tableName: String?,
 
         /**
          * Gets of Sets the table schema name if parameter is a column
          */
         @SerialName("s")
-        var schemaName: String,
+        var schemaName: String? = null,
 
         /**
          * Gets or Sets the parameter db type
@@ -42,7 +42,7 @@ data class SyncFilterParameter(
          * Be careful, must be expresse in data source language
          */
         @SerialName("dv")
-        var defaultValue: String?,
+        var defaultValue: String? = null,
 
         /**
          * Gets or Sets if the parameter is default null
@@ -54,7 +54,7 @@ data class SyncFilterParameter(
          * Gets or Sets the parameter max length (if needed)
          */
         @SerialName("ml")
-        var maxLength: Int
+        var maxLength: Int = 0
 ) : SyncNamedItem<SyncFilterParameter>() {
     /**
      * Gets the ShemaTable's SyncSchema
@@ -69,7 +69,7 @@ data class SyncFilterParameter(
         this.schema = schema
     }
 
-    override fun getAllNamesProperties(): List<String> =
+    override fun getAllNamesProperties(): List<String?> =
             listOf(
                     tableName,
                     schemaName,

@@ -17,7 +17,7 @@ data class SetupTable(
          *  Gets or Sets the schema name
          */
         @SerialName("sn")
-        var schemaName: String,
+        var schemaName: String = "",
 
         /**
          * Gets or Sets the table columns collection

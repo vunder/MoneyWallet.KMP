@@ -10,10 +10,10 @@ import kotlinx.serialization.Transient
 @Serializable
 data class SyncFilter(
         @SerialName("t")
-        var tableName: String,
+        var tableName: String?,
 
         @SerialName("s")
-        var schemaName: String,
+        var schemaName: String = "",
 
         /**
          * Gets or Sets the parameters list, used as input in the stored procedure
@@ -67,6 +67,6 @@ data class SyncFilter(
         this.schema = null
     }
 
-    override fun getAllNamesProperties(): List<String> =
+    override fun getAllNamesProperties(): List<String?> =
             listOf(tableName, schemaName)
 }

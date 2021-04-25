@@ -27,13 +27,13 @@ data class ServerScopeInfo(
          * Gets or Sets the schema version
          */
         @SerialName("v")
-        var version: String,
+        var version: String? = null,
 
         /**
          * Gets or Sets the last timestamp a sync has occured. This timestamp is set just 'before' sync start.
          */
         @SerialName("lst")
-        var lastCleanupTimestamp: Long,
+        var lastCleanupTimestamp: Long = 0,
 
         /**
          * Scope schema. stored locally

@@ -10,7 +10,7 @@ data class SetupFilterWhere(
         var tableName: String,
 
         @SerialName("sn")
-        var schemaName: String,
+        var schemaName: String = "",
 
         @SerialName("cn")
         var columnName: String,

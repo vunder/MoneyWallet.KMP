@@ -13,11 +13,11 @@ data class SyncFilterWhereSideItem(
         var tableName: String,
 
         @SerialName("s")
-        var schemaName: String,
+        var schemaName: String = "",
 
         @SerialName("p")
         var parameterName: String
-):SyncNamedItem<SyncFilterWhereSideItem>() {
+) : SyncNamedItem<SyncFilterWhereSideItem>() {
     /**
      * Gets the ShemaTable's SyncSchema
      */

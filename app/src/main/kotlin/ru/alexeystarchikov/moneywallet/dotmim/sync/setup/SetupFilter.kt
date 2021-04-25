@@ -13,13 +13,13 @@ data class SetupFilter(
          * Gets or Sets the name of the table where the filter will be applied (and so the _Changes stored proc)
          */
         @SerialName("tn")
-        var tableName: String,
+        var tableName: String?,
 
         /**
          * Gets or Sets the schema name of the table where the filter will be applied (and so the _Changes stored proc)
          */
         @SerialName("sn")
-        var schemaName: String,
+        var schemaName: String = "",
 
         /**
          * Gets the custom joins list, used with custom wheres
@@ -44,7 +44,7 @@ data class SetupFilter(
          */
         @SerialName("w")
         var wheres: MutableList<SetupFilterWhere> = ArrayList()
-): SyncNamedItem<SetupFilter>() {
-    override fun getAllNamesProperties(): List<String> =
+) : SyncNamedItem<SetupFilter>() {
+    override fun getAllNamesProperties(): List<String?> =
             listOf(this.tableName, this.schemaName)
 }

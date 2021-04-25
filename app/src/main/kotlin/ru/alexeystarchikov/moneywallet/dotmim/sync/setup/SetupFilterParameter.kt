@@ -22,19 +22,19 @@ data class SetupFilterParameter(
          * Gets of Sets the table name if parameter is a column
          */
         @SerialName("tn")
-        var tableName: String,
+        var tableName: String? = null,
 
         /**
          * Gets of Sets the table schema name if parameter is a column
          */
         @SerialName("sn")
-        var schemaName: String,
+        var schemaName: String? = null,
 
         /**
          * Gets or Sets the parameter db type
          */
         @SerialName("dt")
-        var dbType: DbType?,
+        var dbType: DbType? = null,
 
         /**
          * Gets or Sets the parameter default value expression.
@@ -54,7 +54,7 @@ data class SetupFilterParameter(
          */
         @SerialName("ml")
         var maxLength: Int = 0
-):SyncNamedItem<SetupFilterParameter>() {
-    override fun getAllNamesProperties(): List<String> =
+) : SyncNamedItem<SetupFilterParameter>() {
+    override fun getAllNamesProperties(): List<String?> =
             listOf(tableName, schemaName, name)
 }
