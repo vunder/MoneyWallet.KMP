@@ -125,6 +125,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
+            CrashesHelper.logError(exception, "SynchronizartionWorker.license")
             builder
                     .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
                     .setSubText(exception.localizedMessage)
@@ -229,20 +230,38 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
             }
         }
 
-        var s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
-        if (scope.isNewScope) {
-            // Get local schema
-            val schema = agent.localOrchestrator.getSchema(progress)
-            // Resetting primary keys to force to use SyncId as primary key
-            for (t in schema.tables) {
-                t.primaryKeys.clear()
-                t.primaryKeys.add("SyncId")
+        var s1: SyncResult
+        try {
+            s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
+            if (scope.isNewScope) {
+                // Get local schema
+                val schema = agent.localOrchestrator.getSchema(progress)
+                // Resetting primary keys to force to use SyncId as primary key
+                for (t in schema.tables) {
+                    t.primaryKeys.clear()
+                    t.primaryKeys.add("SyncId")
+                }
+                // Update all rows on the client side that does not have any tracking rows
+                agent.localOrchestrator.updateUntrackedRows(schema, progress)
+                s1 = agent.synchronize(progress = progress)
             }
-            // Update all rows on the client side that does not have any tracking rows
-            agent.localOrchestrator.updateUntrackedRows(schema, progress)
-            s1 = agent.synchronize(progress = progress)
+        } catch (exception: Throwable) {
+            CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+
+            builder
+                    .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_sync) + "\n${exception.cause?.message}")
+                    .setSubText(exception.localizedMessage)
+                    .setProgress(0, 0, false)
+                    .setOngoing(false)
+                    .setOnlyAlertOnce(false)
+                    .setAutoCancel(false)
+            notificationManager.notify(notificationId, builder.build())
+
+            notifyStatus(progress = false, success = false)
+            return Result.failure(resultData)
+        } finally {
+            clientProvider.close()
         }
-        clientProvider.close()
 
         finishNotification(s1)
 
