@@ -6,7 +6,7 @@ import java.util.*
 
 @Serializable
 data class UserDataRequest(
-        val userId: String,
+//        val userId: String,
         @Serializable(with = UUIDSerializer::class)
         var scopeId: UUID? = null
 )

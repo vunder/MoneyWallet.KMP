@@ -14,5 +14,5 @@ interface DotmimService {
     suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null): ByteArray
     suspend fun endDownloadChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter? = null)
     suspend fun getSummary(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter? = null): HttpMessageSummaryResponse
-    suspend fun getUserData(authHeader: String, userId: String, scopeId: UUID?): UserDataInformation
+    suspend fun getUserData(authHeader: String, scopeId: UUID?): UserDataInformation
 }

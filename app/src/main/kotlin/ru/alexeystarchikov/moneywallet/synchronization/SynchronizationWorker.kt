@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -157,8 +158,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                     }
                 }
                 val userData = try {
-                    dotmimService.getUserData(authHeader, userId, scopeId)
+                    dotmimService.getUserData(authHeader, scopeId)
                 } catch (exception: Throwable) {
+                    CrashesHelper.logError(exception, "SynchronizationWorker.dotmimService.getUserData")
                     builder
                             .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
                             .setSubText(exception.localizedMessage)
@@ -210,7 +212,6 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 row["UserId"] = null
             }
         })
-        database.openHelper
         val clientProvider = SqliteSyncProvider(applicationContext, database.openHelper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
@@ -431,7 +432,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                                     .build()
                     )
                     .build()
-            WorkManager.getInstance(context).enqueue(syncRequest)
+            WorkManager.getInstance(context).enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.REPLACE, syncRequest)
         }
     }
 }

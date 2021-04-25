@@ -157,7 +157,7 @@ class DotmimServiceImpl : DotmimService {
                 converterKey: String? = null
         ): HttpMessageSummaryResponse
 
-        @POST("/user-data")
+        @POST("/sync/user-data")
         suspend fun getUserData(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -170,8 +170,7 @@ class DotmimServiceImpl : DotmimService {
     private val okHttpClient: OkHttpClient
     private val json = Json { ignoreUnknownKeys = true }
 
-    override val serviceAddress: String
-        get() = "http://192.168.0.206:6000"
+    override val serviceAddress: String = "http://192.168.0.206:6000"
 
     private var service: DotmimServiceInternal
 
@@ -214,8 +213,8 @@ class DotmimServiceImpl : DotmimService {
         return service.summary(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSummary.ordinal, args, converter?.key)
     }
 
-    override suspend fun getUserData(authHeader: String, userId: String, scopeId: UUID?): UserDataInformation =
-            service.getUserData(authHeader, UserDataRequest(userId, scopeId))
+    override suspend fun getUserData(authHeader: String, scopeId: UUID?): UserDataInformation =
+            service.getUserData(authHeader, UserDataRequest(scopeId))
 
     init {
         okHttpClient = OkHttpClient.Builder()
