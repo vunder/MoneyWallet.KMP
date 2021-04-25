@@ -63,9 +63,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         val refreshToken = livePreferences.getString("refresh_token", "")
         if (refreshToken.isNullOrBlank()) {
             //No refresh token
-            val intent = Intent(applicationContext, MainActivity::class.java)
-            intent.putExtra(MainActivity.SHARED_DATA_SIGN_IN, true)
-            errorNotification(R.string.notifications_backup_error_need_to_sign_in, R.string.notifications_backup_error_need_to_sign_in_note, intent)
+            errorNotification(R.string.notifications_backup_error_need_to_sign_in, R.string.notifications_backup_error_need_to_sign_in_note, Intent(applicationContext, MainActivity::class.java).apply { putExtra(MainActivity.SHARED_DATA_SIGN_IN, true) })
             notifyStatus(progress = false, success = false)
             return Result.failure(resultData)
         }
@@ -87,7 +85,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         try {
             val tokenResponse = client.newCall(tokenRequest).await()
             if (tokenResponse.code != 200 || tokenResponse.body == null) {
-                errorNotification(R.string.notifications_backup_error_sign_in_error)
+                errorNotification(R.string.notifications_backup_error_sign_in_error, R.string.notifications_backup_error_need_to_sign_in_note, Intent(applicationContext, MainActivity::class.java).apply { putExtra(MainActivity.SHARED_DATA_SIGN_IN, true) })
                 CrashesHelper.logError(tokenResponse, "Getting token error")
                 notifyStatus(progress = false, success = false)
                 return Result.retry()

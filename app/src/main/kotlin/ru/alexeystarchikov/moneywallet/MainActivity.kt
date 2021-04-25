@@ -222,9 +222,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
-            oneDriveClientWrapper.init().subscribe(
-                    { },
-                    { }
+            oneDriveClientWrapper.signOut().flatMap { oneDriveClientWrapper.init() }.subscribe(
+                    {},
+                    {}
             )
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
