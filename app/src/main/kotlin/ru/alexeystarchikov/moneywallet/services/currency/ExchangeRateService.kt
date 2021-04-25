@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
-import com.google.gson.*
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.services.Cache
 import java.util.*
 
+@ExperimentalSerializationApi
 class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
     @Serializable
     internal class RateResponse(

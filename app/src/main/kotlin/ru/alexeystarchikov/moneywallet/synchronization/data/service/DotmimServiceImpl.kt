@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -10,13 +11,11 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
-import ru.alexeystarchikov.moneywallet.synchronization.data.ExcludeStrategy
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
@@ -169,7 +168,7 @@ class DotmimServiceImpl : DotmimService {
     }
 
     private val okHttpClient: OkHttpClient
-    private val gson: Gson
+    private val json = Json { ignoreUnknownKeys = true }
 
     override val serviceAddress: String
         get() = "http://192.168.0.59:6000"
@@ -199,7 +198,7 @@ class DotmimServiceImpl : DotmimService {
                 .header("dotmim-sync-session-id", args.syncContext.sessionId.toString())
                 .header("dotmim-sync-scope-name", args.syncContext.scopeName)
                 .header("dotmim-sync-step", HttpStep.GetSummary.ordinal.toString())
-                .post(gson.toJson(args).toRequestBody("application/json".toMediaType()))
+                .post(json.encodeToString(args).toRequestBody("application/json".toMediaType()))
         if (converter != null)
             requestBuilder.header("dotmim-sync-converter", converter.key)
         val response = okHttpClient.newCall(requestBuilder.build()).await()
@@ -219,9 +218,6 @@ class DotmimServiceImpl : DotmimService {
             service.getUserData(authHeader, UserDataRequest(userId, scopeId))
 
     init {
-        gson = GsonBuilder()
-                .setExclusionStrategies(ExcludeStrategy())
-                .create()
         okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
                     val buffer = Buffer()
@@ -246,7 +242,7 @@ class DotmimServiceImpl : DotmimService {
         val retrofit = Retrofit.Builder()
                 .baseUrl(serviceAddress)
                 .client(okHttpClient)
-                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build()
         service = retrofit.create(DotmimServiceInternal::class.java)
     }

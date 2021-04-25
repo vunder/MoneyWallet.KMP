@@ -80,6 +80,7 @@ class PurchaseServiceImpl : PurchaseService {
 
     companion object {
         private val TAG = PurchaseServiceImpl::class.java.simpleName
-        private const val BASE_URL = "https://money-wallet.net/purchase-api/"
+//        private const val BASE_URL = "https://money-wallet.net/purchase-api/"
+        private const val BASE_URL = "http://192.168.0.206:7000/"
     }
 }
