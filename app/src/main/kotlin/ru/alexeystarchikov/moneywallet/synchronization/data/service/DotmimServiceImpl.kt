@@ -180,21 +180,17 @@ class DotmimServiceImpl : DotmimService {
 
     private var service: DotmimServiceInternal
 
-    override suspend fun ensureScope(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureScopesResponse {
-        return service.ensureScope(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureScopes.ordinal, args, converter?.key)
-    }
+    override suspend fun ensureScope(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureScopesResponse =
+            service.ensureScope(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureScopes.value, args, converter?.key)
 
-    override suspend fun ensureSchema(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse {
-        return service.ensureSchema(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.ordinal, args, converter?.key)
-    }
+    override suspend fun ensureSchema(authHeader: String, args: HttpMessageEnsureScopesRequest, converter: Converter?): HttpMessageEnsureSchemaResponse =
+            service.ensureSchema(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.EnsureSchema.value, args, converter?.key)
 
-    override suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSummaryResponse {
-        return service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.ordinal, args, converter?.key)
-    }
+    override suspend fun getSnapshot(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSummaryResponse =
+            service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSnapshot.value, args, converter?.key)
 
-    override suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSummaryResponse {
-        return service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChangesInProgress.ordinal, args, converter?.key)
-    }
+    override suspend fun sendChanges(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSummaryResponse =
+            service.changes(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendChangesInProgress.value, args, converter?.key)
 
     override suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter?): ByteArray {
         val requestBuilder = Request.Builder()
@@ -202,22 +198,21 @@ class DotmimServiceImpl : DotmimService {
                 .header("AuthHeader", authHeader)
                 .header("dotmim-sync-session-id", args.syncContext.sessionId.toString())
                 .header("dotmim-sync-scope-name", args.syncContext.scopeName)
-                .header("dotmim-sync-step", HttpStep.GetSummary.ordinal.toString())
+                .header("dotmim-sync-step", HttpStep.GetSummary.value.toString())
                 .post(json.encodeToString(args).toRequestBody("application/json".toMediaType()))
         if (converter != null)
             requestBuilder.header("dotmim-sync-converter", converter.key)
         val response = okHttpClient.newCall(requestBuilder.build()).await()
         return response.body!!.bytes()
-//        return service.sendMoreChanges(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.ordinal, args, converter?.key)
+//        return service.sendMoreChanges(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.value, args, converter?.key)
     }
 
     override suspend fun endDownloadChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter?) {
-        service.endOfDownloadChanges(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendEndDownloadChanges.ordinal, args, converter?.key)
+        service.endOfDownloadChanges(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.SendEndDownloadChanges.value, args, converter?.key)
     }
 
-    override suspend fun getSummary(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSummaryResponse {
-        return service.summary(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSummary.ordinal, args, converter?.key)
-    }
+    override suspend fun getSummary(authHeader: String, args: HttpMessageSendChangesRequest, converter: Converter?): HttpMessageSummaryResponse =
+            service.summary(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetSummary.value, args, converter?.key)
 
     override suspend fun getUserData(authHeader: String, scopeId: UUID?): UserDataInformation =
             service.getUserData(authHeader, UserDataRequest(scopeId))

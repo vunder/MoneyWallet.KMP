@@ -391,7 +391,7 @@ class SqliteSyncAdapter(
     }
 
     override fun deleteMetadata(timestamp: Long): Int =
-        database.executeNonQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;")
+            database.executeNonQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;")
 
     override fun updateUntrackedRows(): Int {
         val stringBuilder = StringBuilder()
@@ -435,7 +435,10 @@ class SqliteSyncAdapter(
             getSelectChanges(lastTimestamp)
 
     private fun SupportSQLiteDatabase.executeNonQuery(query: String, bindArgs: Array<String?>? = null): Int {
-        this.execSQL(query, bindArgs);
+        if (bindArgs?.isNotEmpty() == true)
+            this.execSQL(query, bindArgs)
+        else
+            this.execSQL(query)
         return this.query("SELECT changes()").use { cursor ->
             if (cursor.moveToNext())
                 cursor.getInt(0)
