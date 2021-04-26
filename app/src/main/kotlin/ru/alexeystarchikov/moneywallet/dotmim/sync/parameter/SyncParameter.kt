@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.parameter
 
 import kotlinx.serialization.*
-import ru.alexeystarchikov.moneywallet.dotmim.sync.PrimitivePolymorphicSerializer
+import ru.alexeystarchikov.moneywallet.dotmim.sync.PrimitiveSerializer
 
 @Serializable
 class SyncParameter(
@@ -9,8 +9,8 @@ class SyncParameter(
         var name: String,
 
         @SerialName("v")
-        @Serializable(with = PrimitivePolymorphicSerializer::class)
-        var value: @Polymorphic Any
+        @Serializable(with = PrimitiveSerializer::class)
+        var value: Any
 )
 
 
