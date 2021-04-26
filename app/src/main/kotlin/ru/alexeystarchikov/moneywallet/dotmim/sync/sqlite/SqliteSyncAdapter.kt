@@ -151,11 +151,7 @@ class SqliteSyncAdapter(
 //        p.ParameterName = "@sync_scope_id";
         parameters.add(scopeId?.toString())
 
-
-        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
-            cursor.moveToNext()
-            return cursor.getInt(0)
-        }
+        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
     override fun initializeRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
@@ -236,10 +232,7 @@ class SqliteSyncAdapter(
         parameters.add(scopeId?.toString())
 
 
-        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
-            cursor.moveToNext()
-            return cursor.getInt(0)
-        }
+        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
     override fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
@@ -334,10 +327,7 @@ class SqliteSyncAdapter(
         parameters.add(scopeId?.toString())
 
 
-        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
-            cursor.moveToNext()
-            return cursor.getInt(0)
-        }
+        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
     override fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
@@ -397,18 +387,11 @@ class SqliteSyncAdapter(
         parameters.add(if (isDeleted) "1" else "0")
 
 
-        database.query(stringBuilder.toString(), parameters.toTypedArray()).use { cursor ->
-            cursor.moveToNext()
-            return cursor.getInt(0)
-        }
+        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
-    override fun deleteMetadata(timestamp: Long): Int {
-        database.query("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;", null).use { cursor ->
-            cursor.moveToNext()
-            return cursor.getInt(0)
-        }
-    }
+    override fun deleteMetadata(timestamp: Long): Int =
+        database.executeNonQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;")
 
     override fun updateUntrackedRows(): Int {
         val stringBuilder = StringBuilder()
@@ -442,10 +425,7 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine(" FROM ${trackingName.schema().quoted()} as [side] ")
         stringBuilder.appendLine("WHERE ${str4})")
 
-        database.query(stringBuilder.toString()).use { cursor ->
-            cursor.moveToNext()
-            return cursor.getInt(0)
-        }
+        return database.executeNonQuery(stringBuilder.toString())
     }
 
     override fun getSelectInitializedChangesWithFilters(): Cursor =
@@ -453,4 +433,14 @@ class SqliteSyncAdapter(
 
     override fun getSelectChangesWithFilters(lastTimestamp: Long?): Cursor =
             getSelectChanges(lastTimestamp)
+
+    private fun SupportSQLiteDatabase.executeNonQuery(query: String, bindArgs: Array<String?>? = null): Int {
+        this.execSQL(query, bindArgs);
+        return this.query("SELECT changes()").use { cursor ->
+            if (cursor.moveToNext())
+                cursor.getInt(0)
+            else
+                0
+        }
+    }
 }

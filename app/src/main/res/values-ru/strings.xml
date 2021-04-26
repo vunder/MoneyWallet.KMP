@@ -844,6 +844,7 @@
     <string name="notifications_sync_failed_license_check_license_invalid">Серверная лицензия недействительна</string>
     <string name="notifications_sync_failed_license_check_no_license">У текущего пользователя нет лицензии</string>
     <string name="notifications_sync_failed_api_call_error">Ошибка вызова API проверки лицензии</string>
+    <string name="notifications_sync_failed_network_issue">Невозможно подключиться к серверу синхронизации</string>
     <string name="notifications_sync_failed_sync">Ошибка во время синхронизации базы данных</string>
     <string name="notifications_sync_getting_user_data">Получение данных пользователя…</string>
     <string name="notifications_sync_progress">Обработка данных…</string>

@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.net.SocketTimeoutException
 import java.util.*
 import javax.inject.Inject
 import kotlin.random.Random
@@ -125,15 +126,20 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
-            CrashesHelper.logError(exception, "SynchronizartionWorker.license")
-            builder
-                    .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
-                    .setSubText(exception.localizedMessage)
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
-            notificationManager.notify(notificationId, builder.build())
+            CrashesHelper.logError(exception, "SynchronizationWorker.license")
+
+            if (exception is SocketTimeoutException) {
+                networkErrorNotification(exception)
+            } else {
+                builder
+                        .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
+                        .setSubText(exception.localizedMessage)
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(false)
+                notificationManager.notify(notificationId, builder.build())
+            }
 
             notifyStatus(progress = false, success = false)
             return Result.failure(resultData)
@@ -162,14 +168,19 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                     dotmimService.getUserData(authHeader, scopeId)
                 } catch (exception: Throwable) {
                     CrashesHelper.logError(exception, "SynchronizationWorker.dotmimService.getUserData")
-                    builder
-                            .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
-                            .setSubText(exception.localizedMessage)
-                            .setProgress(0, 0, false)
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(false)
-                    notificationManager.notify(notificationId, builder.build())
+
+                    if (exception is SocketTimeoutException) {
+                        networkErrorNotification(exception)
+                    } else {
+                        builder
+                                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
+                                .setSubText(exception.localizedMessage)
+                                .setProgress(0, 0, false)
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(false)
+                        notificationManager.notify(notificationId, builder.build())
+                    }
 
                     notifyStatus(progress = false, success = false)
                     return Result.failure(resultData)
@@ -248,14 +259,18 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         } catch (exception: Throwable) {
             CrashesHelper.logError(exception, "SynchronizationWorker.sync")
 
-            builder
-                    .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_sync) + "\n${exception.cause?.message}")
-                    .setSubText(exception.localizedMessage)
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
-            notificationManager.notify(notificationId, builder.build())
+            if (exception is SocketTimeoutException) {
+                networkErrorNotification(exception)
+            } else {
+                builder
+                        .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_sync) + "\n${exception.cause?.message}")
+                        .setSubText(exception.localizedMessage)
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(false)
+                notificationManager.notify(notificationId, builder.build())
+            }
 
             notifyStatus(progress = false, success = false)
             return Result.failure(resultData)
@@ -425,6 +440,17 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_shopping_cart_black_24dp, getString(R.string.prefs_sync_buy_description), purchasePendingIntent)
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), supportPendingIntent)
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(false)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun networkErrorNotification(exception: Throwable) {
+        builder
+                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_network_issue))
+                .setSubText(exception.localizedMessage)
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)

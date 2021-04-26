@@ -237,7 +237,8 @@ abstract class BaseOrchestrator(
     }
 
     internal fun internalMigration(context: SyncContext, schema: SyncSet, oldSetup: SyncSetup, newSetup: SyncSetup) {
-        throw NotImplementedError("Migration not implemented")
+        // TODO: Migration not implemented
+//        throw NotImplementedError("Migration not implemented")
     }
 
     internal fun internalGetClientScope(ctx: SyncContext, scopeName: String, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
