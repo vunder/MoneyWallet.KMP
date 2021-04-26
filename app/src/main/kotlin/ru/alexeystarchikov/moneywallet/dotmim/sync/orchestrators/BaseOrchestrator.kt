@@ -626,7 +626,6 @@ abstract class BaseOrchestrator(
             val columnValue = cursor.getValue(i)
 
             row[columnName] = columnValue
-
         }
 
         //// during initialization, row["update_scope_id"] is not part of the data reader
@@ -1150,7 +1149,7 @@ abstract class BaseOrchestrator(
             senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
-        var resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
+        val resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
 
         // if ConflictAction is ServerWins or MergeRow it's Ok to set to Continue
         var action = ApplyAction.Continue
