@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
  *  Design a filter clause on Dmtable
  */
 @Serializable
-data class SetupFilter(
+class SetupFilter(
         /**
          * Gets or Sets the name of the table where the filter will be applied (and so the _Changes stored proc)
          */

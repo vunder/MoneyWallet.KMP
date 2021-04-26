@@ -10,7 +10,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Serializable
-data class ContainerTable(
+class ContainerTable(
         @SerialName("n")
         var tableName: String,
 

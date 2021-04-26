@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class DataInformation(
+class DataInformation(
         val account: Int,
         val budget: Int,
         val budgetAccount: Int,

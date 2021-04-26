@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 
 @Serializable
-data class HttpMessageSendChangesRequest(
+class HttpMessageSendChangesRequest(
         @SerialName("sc")
         var syncContext: SyncContext,
 

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 
 @Serializable
-data class HttpMessageGetMoreChangesRequest(
+class HttpMessageGetMoreChangesRequest(
         @SerialName("sc")
         var syncContext: SyncContext,
 

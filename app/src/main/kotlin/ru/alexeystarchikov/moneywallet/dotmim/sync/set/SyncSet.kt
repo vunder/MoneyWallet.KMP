@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 
 @Serializable
-data class SyncSet(
+class SyncSet(
         /**
          * Gets or Sets the sync set tables
          */

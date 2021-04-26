@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
  * @sample @CustomerID int NULL = 12
  */
 @Serializable
-data class SetupFilterParameter(
+class SetupFilterParameter(
         /**
          * Gets or sets the name of the parameter.
          * for SQL, will be named @{ParamterName}

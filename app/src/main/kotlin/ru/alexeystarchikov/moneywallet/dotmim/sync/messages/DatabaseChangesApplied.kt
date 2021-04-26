@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Serializable
-data class DatabaseChangesApplied(
+class DatabaseChangesApplied(
         /**
          * Get the view to be applied
          */

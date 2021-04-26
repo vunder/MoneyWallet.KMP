@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
  * Mapping sur la table ScopeInfo
  */
 @Serializable
-data class ServerScopeInfo(
+class ServerScopeInfo(
         /**
          * Scope name. Shared by all clients and the server
          */

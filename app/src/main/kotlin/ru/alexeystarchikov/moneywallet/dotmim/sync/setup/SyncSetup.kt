@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncVersion
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.compareWith
 
 @Serializable
-data class SyncSetup(
+class SyncSetup(
         /**
          * Gets or Sets the tables involved in the sync
          */

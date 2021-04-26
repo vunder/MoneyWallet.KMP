@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Serializable
-data class SyncRelation(
+class SyncRelation(
         /**
          * Gets or Sets the relation name
          */

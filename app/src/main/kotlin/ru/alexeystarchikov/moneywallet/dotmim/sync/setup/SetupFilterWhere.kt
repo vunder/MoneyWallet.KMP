@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 @Serializable
-data class SetupFilterWhere(
+class SetupFilterWhere(
         @SerialName("tn")
         var tableName: String,
 

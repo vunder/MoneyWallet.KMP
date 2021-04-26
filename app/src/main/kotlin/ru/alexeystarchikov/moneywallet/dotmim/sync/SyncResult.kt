@@ -9,7 +9,7 @@ import kotlin.math.max
  * Context of the current Sync session
  * Encapsulates data changes and metadata for a synchronization session.
  */
-data class SyncResult(
+class SyncResult(
         /**
          * Current Session, in progress
          */

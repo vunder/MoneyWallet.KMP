@@ -340,7 +340,7 @@ class SqliteTableBuilder(
         return commandName
     }
 
-    private data class GroupKey(
+    private class GroupKey(
             val name: String,
             val tableName: String,
             val referenceTableName: String

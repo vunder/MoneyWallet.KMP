@@ -8,7 +8,7 @@ import kotlinx.serialization.Transient
  * Get changes to be applied (contains Deletes AND Inserts AND Updates)
  */
 @Serializable
-data class TableChangesSelected(
+class TableChangesSelected(
         /**
          * Gets the table name
          */

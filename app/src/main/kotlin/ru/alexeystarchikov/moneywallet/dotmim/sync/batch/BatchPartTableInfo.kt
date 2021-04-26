@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 @Serializable
-data class BatchPartTableInfo(
+class BatchPartTableInfo(
         /**
          * Gets or sets the name of the table that the DmTableSurrogate object represents.
          */

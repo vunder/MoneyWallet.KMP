@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TableMetadatasCleaned(
+class TableMetadatasCleaned(
         /**
          * Gets or sets the name of the table that the DmTableSurrogate object represents.
          */

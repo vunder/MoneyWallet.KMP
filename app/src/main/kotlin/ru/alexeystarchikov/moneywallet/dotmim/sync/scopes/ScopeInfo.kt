@@ -12,7 +12,7 @@ import java.util.*
  * Mapping sur la table ScopeInfo
  */
 @Serializable
-data class ScopeInfo(
+class ScopeInfo(
         /**
          * Scope name. Shared by all clients and the server
          */

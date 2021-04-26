@@ -5,7 +5,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.UUIDSerializer
 import java.util.*
 
 @Serializable
-data class HuaweiPurchaseResponse(
+class HuaweiPurchaseResponse(
         @Serializable(with = UUIDSerializer::class)
         val id: UUID,
         val userId: String,

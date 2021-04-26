@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Serializable
-data class DatabaseChangesSelected(
+class DatabaseChangesSelected(
         @SerialName("tcs")
         var tableChangesSelected: ArrayList<TableChangesSelected> = ArrayList()
 ) {

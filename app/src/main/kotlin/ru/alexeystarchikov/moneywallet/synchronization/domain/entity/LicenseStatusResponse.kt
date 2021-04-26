@@ -6,7 +6,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.UUIDSerializer
 import java.util.*
 
 @Serializable
-data class LicenseStatusResponse(
+class LicenseStatusResponse(
         @Serializable(with = UUIDSerializer::class)
         val id: UUID,
         val userId: String,

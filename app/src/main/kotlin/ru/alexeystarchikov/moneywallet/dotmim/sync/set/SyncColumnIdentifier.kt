@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SyncColumnIdentifier(
+class SyncColumnIdentifier(
         @SerialName("n")
         var columnName: String,
 

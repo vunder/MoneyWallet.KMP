@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.DatabaseChangesSelec
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 
 @Serializable
-data class HttpMessageSummaryResponse(
+class HttpMessageSummaryResponse(
         /**
          * Gets or Sets the SyncContext
          */

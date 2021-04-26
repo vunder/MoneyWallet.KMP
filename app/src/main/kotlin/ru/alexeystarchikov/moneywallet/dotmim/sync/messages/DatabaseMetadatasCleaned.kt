@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Serializable
-data class DatabaseMetadatasCleaned(
+class DatabaseMetadatasCleaned(
         /**
          * Get the changes selected to be applied for a current table
          */

@@ -4,7 +4,7 @@ import kotlinx.serialization.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.PrimitivePolymorphicSerializer
 
 @Serializable
-data class SyncParameter(
+class SyncParameter(
         @SerialName("pn")
         var name: String,
 

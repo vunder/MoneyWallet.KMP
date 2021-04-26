@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
  * Summary of table changes applied on a source
  */
 @Serializable
-data class TableChangesApplied(
+class TableChangesApplied(
         /**
          * Gets or sets the name of the table that the DmTableSurrogate object represents.
          */

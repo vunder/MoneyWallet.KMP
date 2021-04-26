@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
  * @sample @CustomerID int NULL = 12
  */
 @Serializable
-data class SyncFilterParameter(
+class SyncFilterParameter(
         /**
          * Gets or sets the name of the parameter.
          * for SQL, will be named @{ParamterName}

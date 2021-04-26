@@ -8,7 +8,7 @@ import kotlinx.serialization.Transient
  * Design a filter clause on Dmtable
  */
 @Serializable
-data class SyncFilter(
+class SyncFilter(
         @SerialName("t")
         var tableName: String?,
 

@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.CursorHelper.getValue
  * Represents a table schema
  */
 @Serializable
-data class SyncTable(
+class SyncTable(
         /**
          * Gets or sets the name of the table that the DmTableSurrogate object represents.
          */
@@ -138,7 +138,7 @@ data class SyncTable(
      */
     fun getMutableColumns(includeAutoIncrement: Boolean = true, includePrimaryKeys: Boolean = false): List<SyncColumn> =
             this.columns!!.sortedBy { c -> c.ordinal }
-                    .filter { column -> column.isCompute && !column.isReadOnly }
+                    .filter { column -> !column.isCompute && !column.isReadOnly }
                     .filter { column ->
                         val isPrimaryKey = this.primaryKeys.any { pkey -> column.columnName.equals(pkey, true) }
                         return@filter (includePrimaryKeys && isPrimaryKey) || (!isPrimaryKey && (includeAutoIncrement || (!includeAutoIncrement && !column.isAutoIncrement)))

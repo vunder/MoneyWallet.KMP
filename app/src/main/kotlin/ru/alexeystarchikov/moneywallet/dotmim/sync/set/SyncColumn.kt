@@ -8,7 +8,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Serializable
-data class SyncColumn(
+class SyncColumn(
         @SerialName("n")
         var columnName: String,
 
@@ -194,7 +194,30 @@ data class SyncColumn(
      * Clone a SyncColumn
      */
     fun clone(): SyncColumn =
-            copy()
+            SyncColumn(
+                    columnName = this.columnName,
+                    dataType = this.dataType,
+                    allowDBNull = this.allowDBNull,
+                    isUnique = this.isUnique,
+                    isReadOnly = this.isReadOnly,
+                    isAutoIncrement = this.isAutoIncrement,
+                    autoIncrementSeed = this.autoIncrementSeed,
+                    autoIncrementStep = this.autoIncrementStep,
+                    isUnsigned = this.isUnsigned,
+                    isUnicode = this.isUnicode,
+                    isCompute = this.isCompute,
+                    maxLength = this.maxLength,
+                    ordinal = this.ordinal,
+                    precisionSpecified = this.precisionSpecified,
+                    precision = this.precision,
+                    scaleSpecified = this.scaleSpecified,
+                    scale = this.scale,
+                    originalDbType = this.originalDbType,
+                    originalTypeName = this.originalTypeName,
+                    dbType = this.dbType,
+                    defaultValue = this.defaultValue
+            )
+//            copy() //in data class only
 
     /**
      * Get DataType from compressed string type

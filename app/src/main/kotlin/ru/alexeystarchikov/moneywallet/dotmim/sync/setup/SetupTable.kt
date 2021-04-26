@@ -6,7 +6,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncDirection
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
 @Serializable
-data class SetupTable(
+class SetupTable(
         /**
          *  Gets or Sets the table name
          */

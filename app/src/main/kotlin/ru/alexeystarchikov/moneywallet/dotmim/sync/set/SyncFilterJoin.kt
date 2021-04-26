@@ -6,7 +6,7 @@ import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.Join
 
 @Serializable
-data class SyncFilterJoin(
+class SyncFilterJoin(
         @SerialName("je")
         var joinEnum: Join,
 
