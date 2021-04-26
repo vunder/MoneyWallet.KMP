@@ -22,13 +22,13 @@ class SyncContext(
         var clientScopeId: UUID? = null,
 
         @SerialName("typ")
-        var syncType: SyncType = SyncType.Normal,
+        var syncType: SyncType = SyncType.values()[0],
 
         @SerialName("way")
-        var syncWay: SyncWay = SyncWay.None,
+        var syncWay: SyncWay = SyncWay.values()[0],
 
         @SerialName("stage")
-        var syncStage: SyncStage = SyncStage.None,
+        var syncStage: SyncStage = SyncStage.values()[0],
 
         @SerialName("ps")
         var parameters: SyncParameters? = null,

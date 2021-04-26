@@ -321,10 +321,10 @@ class WebClientOrchestrator(
         if (summaryResponseContent.changes != null && workInMemoryLocally) {
             val changesSet = SyncSet()
 
-            for (tbl in summaryResponseContent.changes.tables)
+            for (tbl in summaryResponseContent.changes!!.tables)
                 DbSyncAdapter.createChangesTable(serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName]!!, changesSet)
 
-            changesSet.importContainerSet(summaryResponseContent.changes, false)
+            changesSet.importContainerSet(summaryResponseContent.changes!!, false)
 
             // Create a BatchPartInfo instance
             serverBatchInfo.addChanges(changesSet, 0, true, this)
