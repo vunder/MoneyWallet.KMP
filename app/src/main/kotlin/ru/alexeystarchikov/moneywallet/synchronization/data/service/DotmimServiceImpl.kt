@@ -220,7 +220,7 @@ class DotmimServiceImpl : DotmimService {
     init {
         okHttpClient = OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(300, TimeUnit.SECONDS)
                 .addInterceptor { chain: Interceptor.Chain ->
                     val buffer = Buffer()
                     chain.request().body?.writeTo(buffer)
