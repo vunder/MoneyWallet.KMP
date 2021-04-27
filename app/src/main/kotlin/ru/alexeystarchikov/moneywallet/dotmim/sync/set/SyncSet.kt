@@ -90,7 +90,7 @@ class SyncSet(
      */
     fun importContainerSet(containerSet: ContainerSet, checkType: Boolean) {
         for (table in containerSet.tables) {
-            val syncTable = this.tables[table.tableName, table.schemaName]
+            val syncTable = this.tables[table.tableName, table.schemaName ?: ""]
 
             if (syncTable == null)
                 throw NullPointerException("Table ${table.tableName} does not exist in the SyncSet")

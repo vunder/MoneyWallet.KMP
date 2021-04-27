@@ -14,7 +14,7 @@ class ContainerTable(
         var tableName: String,
 
         @SerialName("s")
-        var schemaName: String,
+        var schemaName: String? = null,
 
         @SerialName("r")
         var rows: MutableList<Array<@Serializable(with = PrimitiveSerializer::class) Any?>>? = null
@@ -25,7 +25,7 @@ class ContainerTable(
     fun clear() =
             this.rows?.clear()
 
-    override fun getAllNamesProperties(): List<String> =
+    override fun getAllNamesProperties(): List<String?> =
             listOf(tableName, schemaName)
 
     companion object {

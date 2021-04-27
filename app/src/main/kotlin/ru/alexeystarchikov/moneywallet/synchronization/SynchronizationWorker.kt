@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupColumns
@@ -237,7 +238,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
-                progressNotification((value.progressPercentage * 100).toInt(), value.context.syncStage.toString())
+                progressNotification((value.progressPercentage * 100).toInt(), value.context.syncStage.toMessage())
             }
         }
 
@@ -457,6 +458,19 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setAutoCancel(false)
         notificationManager.notify(notificationId, builder.build())
     }
+
+    private fun SyncStage.toMessage(): String =
+            when (this) {
+                SyncStage.None -> "None"
+                SyncStage.SchemaReading -> "Reading schema"
+                SyncStage.Provisioning -> "Creating service tables"
+                SyncStage.Deprovisioning -> "Deleting service tables"
+                SyncStage.ChangesSelecting -> "Getting changed data"
+                SyncStage.ChangesApplying -> "Applying new changes"
+                SyncStage.Migrating -> "Migrating database version"
+                SyncStage.MetadataCleaning -> "Removing service data"
+                else -> this.toString()
+            }
 
     companion object {
         const val JOB_UNIQUE_NAME = "databaseFullSync"

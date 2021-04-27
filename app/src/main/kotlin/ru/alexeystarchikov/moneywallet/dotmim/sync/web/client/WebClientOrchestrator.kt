@@ -322,7 +322,7 @@ class WebClientOrchestrator(
             val changesSet = SyncSet()
 
             for (tbl in summaryResponseContent.changes!!.tables)
-                DbSyncAdapter.createChangesTable(serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName]!!, changesSet)
+                DbSyncAdapter.createChangesTable(serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName ?: ""]!!, changesSet)
 
             changesSet.importContainerSet(summaryResponseContent.changes!!, false)
 
