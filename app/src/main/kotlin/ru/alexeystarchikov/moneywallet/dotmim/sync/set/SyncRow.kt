@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
@@ -49,8 +48,12 @@ class SyncRow(@Transient val length: Int = 0) {
         buffer[index] = value
     }
 
-    fun toArray(): Array<Any?> =
-            this.buffer
+    fun toArray(): Array<Any?> {
+        val array = Array<Any?>(this.length + 1) {}
+        System.arraycopy(this.buffer, 0, array, 1, this.length)
+        array[0] = this.rowState.value
+        return array
+    }
 
     fun clear() {
         Arrays.fill(buffer, null)

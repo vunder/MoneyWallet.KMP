@@ -19,7 +19,7 @@ class TableChangesApplied(
          * Get or Set the schema used for the DmTableSurrogate
          */
         @SerialName("sn")
-        var schemaName: String,
+        var schemaName: String?,
 
         /**
          * Gets the RowState of the applied rows
@@ -49,11 +49,11 @@ class TableChangesApplied(
          * Gets the total rows count to apply for all tables
          */
         @SerialName("trc")
-        var totalRowsCount: Int,
+        var totalRowsCount: Int = 0,
 
         /**
          * Gets the total rows count applied on all tables
          */
         @SerialName("tac")
-        var totalAppliedCount: Int
+        var totalAppliedCount: Int = 0
 )
