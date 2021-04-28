@@ -12,14 +12,14 @@ class TableChangesSelected(
         /**
          * Gets the table name
          */
-        @SerialName("t")
-        var tableName: String,
+        @SerialName("n")
+        var tableName: String? = null,
 
         /**
          * Get or Set the schema used for the DmTableSurrogate
          */
         @SerialName("s")
-        var schemaName: String,
+        var schemaName: String? = null,
 
         /**
          * Gets or sets the number of deletes that should be applied to a table during the synchronization session.
