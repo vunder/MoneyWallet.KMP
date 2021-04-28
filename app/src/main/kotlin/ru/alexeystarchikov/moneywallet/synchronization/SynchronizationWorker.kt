@@ -287,7 +287,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
         finishNotification(s1)
 
-        notifyStatus(progress = true, success = true)
+        notifyStatus(progress = false, success = true)
         return Result.success(resultData)
     }
 
