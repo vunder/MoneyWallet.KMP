@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import android.database.Cursor
+import android.util.Log
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
@@ -1360,6 +1361,7 @@ abstract class BaseOrchestrator(
             var rowsMemorySize = 0.0
 
             while (cursor.moveToNext()) {
+                Log.d(TAG, "Reading ${changesSetTable.tableName} row: ${cursor.position} of ${cursor.count}")
                 // Create a row from dataReader
                 val row = createSyncRowFromReader(cursor, changesSetTable)
 
@@ -1719,6 +1721,10 @@ abstract class BaseOrchestrator(
                                             progress: Progress<ProgressArgs>?): Boolean {
         scopeBuilder.dropScopeInfoTable()
         return true
+    }
+
+    companion object {
+        private val TAG = BaseOrchestrator::class.java.simpleName
     }
 }
 
