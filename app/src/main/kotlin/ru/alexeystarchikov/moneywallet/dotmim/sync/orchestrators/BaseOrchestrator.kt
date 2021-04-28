@@ -1361,7 +1361,7 @@ abstract class BaseOrchestrator(
             var rowsMemorySize = 0.0
 
             while (cursor.moveToNext()) {
-                Log.d(TAG, "Reading ${changesSetTable.tableName} row: ${cursor.position} of ${cursor.count}")
+//                Log.d(TAG, "Reading ${changesSetTable.tableName} row: ${cursor.position} of ${cursor.count}")
                 // Create a row from dataReader
                 val row = createSyncRowFromReader(cursor, changesSetTable)
 
