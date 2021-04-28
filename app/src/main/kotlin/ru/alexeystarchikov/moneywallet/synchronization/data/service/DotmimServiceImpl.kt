@@ -232,8 +232,12 @@ class DotmimServiceImpl : DotmimService {
                             .addHeader("dotmim-sync-serialization-format", "{\"f\":\"json\", \"s\":0}")
                             .addHeader("dotmim-sync-hash", bodyHash)
                             .build()
-                    
-                    return@addInterceptor chain.proceed(request)
+
+                    val response = chain.proceed(request)
+                    if (!response.isSuccessful)
+                        CrashesHelper.logError(response, "DotmimServiceImpl.request")
+
+                    return@addInterceptor response
                 }
                 .build()
         val retrofit = Retrofit.Builder()
