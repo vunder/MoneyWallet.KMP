@@ -133,8 +133,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 networkErrorNotification(exception)
             } else {
                 builder
-                        .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
-                        .setSubText(exception.localizedMessage)
+                        .setStyle(Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message}")
+                                .setSummaryText(exception.localizedMessage)
+                        )
                         .setProgress(0, 0, false)
                         .setOngoing(false)
                         .setOnlyAlertOnce(false)
@@ -174,8 +177,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                         networkErrorNotification(exception)
                     } else {
                         builder
-                                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
-                                .setSubText(exception.localizedMessage)
+                                .setStyle(Notification.BigTextStyle()
+                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message}")
+                                        .setSummaryText(exception.localizedMessage)
+                                )
                                 .setProgress(0, 0, false)
                                 .setOngoing(false)
                                 .setOnlyAlertOnce(false)
@@ -264,8 +270,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 networkErrorNotification(exception)
             } else {
                 builder
-                        .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_sync) + "\n${exception.cause?.message}")
-                        .setSubText(exception.localizedMessage)
+                        .setStyle(Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message}")
+                                .setSummaryText(exception.localizedMessage)
+                        )
                         .setProgress(0, 0, false)
                         .setOngoing(false)
                         .setOnlyAlertOnce(false)
@@ -348,9 +357,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     private fun finishNotification(syncResult: SyncResult) {
         builder
-                .setContentText(getString(R.string.notifications_sync_done))
                 .setStyle(
                         Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_done))
                                 .bigText(getString(
                                         R.string.notifications_sync_changes,
                                         syncResult.totalChangesUploaded,
@@ -358,8 +367,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                                         syncResult.totalChangesApplied,
                                         syncResult.totalResolvedConflicts
                                 ))
+                                .setSummaryText(getString(R.string.notifications_sync_duration, syncResult.durationString))
                 )
-                .setSubText(getString(R.string.notifications_sync_duration, syncResult.durationString))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
@@ -379,8 +388,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_auth))
-                .setSubText(getString(R.string.notifications_sync_failed_auth_click))
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_auth))
+                        .setSummaryText(getString(R.string.notifications_sync_failed_auth_click))
+                )
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
@@ -401,10 +413,12 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         stackBuilder.addNextIntentWithParentStack(resultIntent)
         // Get the PendingIntent containing the entire back stack
         val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
-
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_license_check))
-                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_license_check))
+                        .setSummaryText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                )
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), resultPendingIntent)
                 .setProgress(0, 0, false)
                 .setOngoing(false)
@@ -437,8 +451,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val purchasePendingIntent = purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
-                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
+                        .setSummaryText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                )
                 .addAction(R.drawable.ic_shopping_cart_black_24dp, getString(R.string.prefs_sync_buy_description), purchasePendingIntent)
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), supportPendingIntent)
                 .setProgress(0, 0, false)
@@ -450,8 +467,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     private fun networkErrorNotification(exception: Throwable) {
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_network_issue))
-                .setSubText(exception.localizedMessage)
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_network_issue))
+                        .setSummaryText(exception.localizedMessage)
+                )
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
