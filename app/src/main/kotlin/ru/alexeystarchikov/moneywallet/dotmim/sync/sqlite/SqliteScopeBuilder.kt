@@ -95,9 +95,9 @@ class SqliteScopeBuilder(
                         if (scopeInfo.setup != null) json.encodeToString(scopeInfo.setup) else null,
                         scopeInfo.version,
                         scopeInfo.lastSync?.toString(),
-                        scopeInfo.lastSyncDuration.toString(),
                         scopeInfo.lastServerSyncTimestamp?.toString(),
                         scopeInfo.lastSyncTimestamp?.toString(),
+                        scopeInfo.lastSyncDuration.toString(),
                         scopeInfo.id.toString()
                 )
         )
