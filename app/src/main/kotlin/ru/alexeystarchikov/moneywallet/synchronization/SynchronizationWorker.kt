@@ -135,8 +135,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 builder
                         .setStyle(Notification.BigTextStyle()
                                 .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message}")
-                                .setSummaryText(exception.localizedMessage)
+                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
                         )
                         .setProgress(0, 0, false)
                         .setOngoing(false)
@@ -179,8 +178,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                         builder
                                 .setStyle(Notification.BigTextStyle()
                                         .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message}")
-                                        .setSummaryText(exception.localizedMessage)
+                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
                                 )
                                 .setProgress(0, 0, false)
                                 .setOngoing(false)
@@ -272,8 +270,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 builder
                         .setStyle(Notification.BigTextStyle()
                                 .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message}")
-                                .setSummaryText(exception.localizedMessage)
+                                .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
                         )
                         .setProgress(0, 0, false)
                         .setOngoing(false)
@@ -367,8 +364,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                                         syncResult.totalChangesApplied,
                                         syncResult.totalResolvedConflicts
                                 ))
-                                .setSummaryText(getString(R.string.notifications_sync_duration, syncResult.durationString))
                 )
+                .setSubText(getString(R.string.notifications_sync_duration, syncResult.durationString))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
@@ -391,8 +388,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setStyle(Notification.BigTextStyle()
                         .setBigContentTitle(getString(R.string.notifications_sync_failed))
                         .bigText(getString(R.string.notifications_sync_failed_auth))
-                        .setSummaryText(getString(R.string.notifications_sync_failed_auth_click))
                 )
+                .setSubText(getString(R.string.notifications_sync_failed_auth_click))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
@@ -417,8 +414,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setStyle(Notification.BigTextStyle()
                         .setBigContentTitle(getString(R.string.notifications_sync_failed))
                         .bigText(getString(R.string.notifications_sync_failed_license_check))
-                        .setSummaryText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 )
+                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), resultPendingIntent)
                 .setProgress(0, 0, false)
                 .setOngoing(false)
@@ -454,8 +451,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setStyle(Notification.BigTextStyle()
                         .setBigContentTitle(getString(R.string.notifications_sync_failed))
                         .bigText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
-                        .setSummaryText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 )
+                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_shopping_cart_black_24dp, getString(R.string.prefs_sync_buy_description), purchasePendingIntent)
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), supportPendingIntent)
                 .setProgress(0, 0, false)
@@ -470,8 +467,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setStyle(Notification.BigTextStyle()
                         .setBigContentTitle(getString(R.string.notifications_sync_failed))
                         .bigText(getString(R.string.notifications_sync_failed_network_issue))
-                        .setSummaryText(exception.localizedMessage)
                 )
+                .setSubText(exception.localizedMessage)
                 .setProgress(0, 0, false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
@@ -481,15 +478,14 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     private fun SyncStage.toMessage(): String =
             when (this) {
-                SyncStage.None -> "None"
-                SyncStage.SchemaReading -> "Reading schema"
+                SyncStage.SchemaReading -> "Reading local database"
                 SyncStage.Provisioning -> "Creating service tables"
                 SyncStage.Deprovisioning -> "Deleting service tables"
-                SyncStage.ChangesSelecting -> "Getting changed data"
+                SyncStage.ChangesSelecting -> "Getting local changes"
                 SyncStage.ChangesApplying -> "Applying new changes"
                 SyncStage.Migrating -> "Migrating database version"
                 SyncStage.MetadataCleaning -> "Removing service data"
-                else -> this.toString()
+                else -> ""
             }
 
     companion object {

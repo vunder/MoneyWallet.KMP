@@ -16,6 +16,7 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
@@ -232,7 +233,11 @@ class DotmimServiceImpl : DotmimService {
                             .addHeader("dotmim-sync-hash", bodyHash)
                             .build()
 
-                    return@addInterceptor chain.proceed(request)
+                    val response = chain.proceed(request)
+                    if (!response.isSuccessful)
+                        CrashesHelper.logError(response, "DotmimServiceImpl.request")
+
+                    return@addInterceptor response
                 }
                 .build()
         val retrofit = Retrofit.Builder()

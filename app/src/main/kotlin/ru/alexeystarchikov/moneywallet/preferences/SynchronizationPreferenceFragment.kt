@@ -71,13 +71,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
         msalWrapper.initialize(requireContext())
         updateLicenseStatus()
-        try {
-            val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
-            if (info?.any { it.state == WorkInfo.State.RUNNING } == true) {
-                findPreference<Preference>("sync_stop_button")?.isVisible = true
-            }
-        } catch (ignored: ExecutionException) {
-        }
 
         lifecycleScope.launchWhenStarted {
             launch {
@@ -250,18 +243,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
 
                 SynchronizationWorker.launchOnce(requireContext(), msalWrapper.userId, msalWrapper.authHeader)
-                findPreference<Preference>("sync_stop_button")?.isVisible = true
-            }
-            "sync_stop_button" -> {
-                try {
-                    val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
-                    if (info?.any { it.state == WorkInfo.State.RUNNING } == true) {
-                        WorkManager.getInstance(requireContext()).cancelAllWorkByTag(SynchronizationWorker.JOB_UNIQUE_NAME)
-                        Snackbar.make(requireView(), "Cancelling", Snackbar.LENGTH_LONG).show()
-                    }
-                } catch (ignored: ExecutionException) {
-                }
-                findPreference<Preference>("sync_stop_button")?.isVisible = false
             }
         }
         return super.onPreferenceTreeClick(preference)

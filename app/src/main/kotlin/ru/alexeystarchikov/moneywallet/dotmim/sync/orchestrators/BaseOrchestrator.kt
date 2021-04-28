@@ -1296,7 +1296,7 @@ abstract class BaseOrchestrator(
      * destination knowledge, and change data retriever parameters.
      * @return A @see DbSyncContext object that will be used to retrieve the modified data.
      */
-    internal fun internalGetChanges(context: SyncContext, message: MessageGetChangesBatch): Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
+    internal fun internalGetChanges(context: SyncContext, message: MessageGetChangesBatch, progress: Progress<ProgressArgs>?): Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
         // batch info containing changes
         val batchInfo: BatchInfo
 
@@ -1419,14 +1419,14 @@ abstract class BaseOrchestrator(
                 changesSelected.tableChangesSelected.add(tableChangesSelected)
 
             // even if no rows raise the interceptor
-//            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
+            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
 //            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
 
             context.progressPercentage = currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
 
             // only raise report progress if we have something
-//            if (tableChangesSelectedArgs.TableChangesSelected.TotalChanges > 0)
-//                this.ReportProgress(context, progress, tableChangesSelectedArgs)
+            if (tableChangesSelectedArgs.tableChangesSelected.totalChanges > 0)
+                this.reportProgress(context, progress, tableChangesSelectedArgs)
         }
 
         // We are in batch mode, and we are at the last batchpart info
