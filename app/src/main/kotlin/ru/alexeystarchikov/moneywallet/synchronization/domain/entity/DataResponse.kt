@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
-data class DataResponse<T>(
+import kotlinx.serialization.Serializable
+
+@Serializable
+class DataResponse<T>(
         val succeed: Boolean,
         val statusCode: String,
         val error: String?,

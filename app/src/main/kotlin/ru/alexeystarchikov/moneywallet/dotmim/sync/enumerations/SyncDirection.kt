@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations
 
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByValueSerializer
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumWithValue
+
 /**
  * Sync direction : Can be Bidirectional (default), DownloadOnly, UploadOnly
  */
-enum class SyncDirection(val value: Int) {
+@Serializable(with = SyncDirectionSeralizer::class)
+enum class SyncDirection(override val value: Int) : EnumWithValue {
     /**
      * Table will be sync from server to client and from client to server
      */
@@ -27,3 +32,5 @@ enum class SyncDirection(val value: Int) {
      */
     None(8)
 }
+
+class SyncDirectionSeralizer : EnumByValueSerializer<SyncDirection>()

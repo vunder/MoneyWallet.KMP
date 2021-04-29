@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.migrations.*
 
@@ -24,7 +25,7 @@ object DatabaseHelper {
     @JvmStatic
     fun checkDatabase(context: Context, databaseName: String): Error {
         var error = Error.NoError
-        val helper = DbHelper(context, databaseName, null, 10)
+        val helper = DbHelper(context, databaseName, null, DB_VERSION)
         val database = helper.writableDatabase
         // Is there Android migration info
         val isAndroidDb = database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { it.moveToNext() }

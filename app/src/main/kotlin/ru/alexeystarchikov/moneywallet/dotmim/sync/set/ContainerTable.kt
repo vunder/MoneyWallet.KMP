@@ -1,20 +1,23 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import okio.utf8Size
+import ru.alexeystarchikov.moneywallet.dotmim.sync.PrimitiveSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.DmUtils
 import java.math.BigDecimal
 import java.util.*
 
-data class ContainerTable(
-        @SerializedName("n")
+@Serializable
+class ContainerTable(
+        @SerialName("n")
         var tableName: String,
 
-        @SerializedName("s")
-        var schemaName: String,
+        @SerialName("s")
+        var schemaName: String? = null,
 
-        @SerializedName("r")
-        var rows: MutableList<Array<Any?>>? = null
+        @SerialName("r")
+        var rows: MutableList<Array<@Serializable(with = PrimitiveSerializer::class) Any?>>? = null
 ) : SyncNamedItem<ContainerTable>() {
 
     constructor(table: SyncTable) : this(table.tableName, table.schemaName)
@@ -22,7 +25,7 @@ data class ContainerTable(
     fun clear() =
             this.rows?.clear()
 
-    override fun getAllNamesProperties(): List<String> =
+    override fun getAllNamesProperties(): List<String?> =
             listOf(tableName, schemaName)
 
     companion object {

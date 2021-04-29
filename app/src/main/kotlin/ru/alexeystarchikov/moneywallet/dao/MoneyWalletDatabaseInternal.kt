@@ -14,6 +14,8 @@ import ru.alexeystarchikov.moneywallet.models.*
 import java.io.File
 import java.lang.Exception
 
+const val DB_VERSION = 10
+
 @Database(
         entities = [
             Account::class, AccountGroupPair::class, AccountsGroup::class, BudgetAccount::class,
@@ -24,7 +26,7 @@ import java.lang.Exception
             TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
             TagTransaction::class
         ],
-        version = 10)
+        version = DB_VERSION)
 @TypeConverters(UUIDTypeConverter::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao

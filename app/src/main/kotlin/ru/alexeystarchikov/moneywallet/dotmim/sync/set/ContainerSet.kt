@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-data class ContainerSet(
-        @SerializedName("t")
+@Serializable
+class ContainerSet(
+        @SerialName("t")
         var tables: ArrayList<ContainerTable> = ArrayList()
 ) {
     /**

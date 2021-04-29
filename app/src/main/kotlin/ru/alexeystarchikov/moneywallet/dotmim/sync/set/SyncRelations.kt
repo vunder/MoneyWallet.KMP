@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
+
+@Serializable(with = SyncRelationsSerializer::class)
 class SyncRelations() : ArrayList<SyncRelation>() {
     /**
      * Relation's schema
      */
+    @Transient
     var schema: SyncSet? = null
 
     constructor(schema: SyncSet) : this() {
@@ -23,3 +29,5 @@ class SyncRelations() : ArrayList<SyncRelation>() {
         super.clear()
     }
 }
+
+object SyncRelationsSerializer : ArrayListLikeSerializer<SyncRelations, SyncRelation>(SyncRelation.serializer())

@@ -67,7 +67,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
     }
 
     override fun onDialogClosed(positiveResult: Boolean) {
-        if (!positiveResult)
+        if (!positiveResult || currentState.isNullOrBlank())
             return
 
         binding.progressBar.visibility = View.VISIBLE
@@ -231,7 +231,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
         val accountDependencies = !binding.allData.isChecked && !binding.accounts.isChecked
         binding.accountGroups.isEnabled = accountDependencies
         binding.transactions.isEnabled = accountDependencies
-        binding.transactionImages.isEnabled = !binding.transactions.isChecked
+        binding.transactionImages.isEnabled = !binding.transactions.isChecked && !binding.allData.isChecked
         binding.transactionReceivers.isEnabled = !binding.allData.isChecked
         binding.transactionCategories.isEnabled = !binding.allData.isChecked
         binding.transactionProjects.isEnabled = !binding.allData.isChecked
@@ -243,10 +243,10 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
         if (d != null) {
             val button = d.getButton(AlertDialog.BUTTON_POSITIVE)
             if (button != null) {
-                val enabled = (binding.accounts.isEnabled || binding.accountGroups.isEnabled || binding.transactions.isEnabled
-                        || binding.transactionImages.isEnabled || binding.transactionReceivers.isEnabled || binding.transactionCategories.isEnabled
-                        || binding.transactionProjects.isEnabled || binding.schedule.isEnabled || binding.budgets.isEnabled
-                        || binding.currencies.isEnabled)
+                val enabled = binding.allData.isChecked || (binding.accounts.isChecked || binding.accountGroups.isChecked || binding.transactions.isChecked
+                        || binding.transactionImages.isChecked || binding.transactionReceivers.isChecked || binding.transactionCategories.isChecked
+                        || binding.transactionProjects.isChecked || binding.schedule.isChecked || binding.budgets.isChecked
+                        || binding.currencies.isChecked)
                 button.isEnabled = enabled
             }
         }

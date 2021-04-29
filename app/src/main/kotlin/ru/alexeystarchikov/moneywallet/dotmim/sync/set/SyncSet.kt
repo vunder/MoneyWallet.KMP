@@ -1,25 +1,27 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 
-data class SyncSet(
+@Serializable
+class SyncSet(
         /**
          * Gets or Sets the sync set tables
          */
-        @SerializedName("t")
+        @SerialName("t")
         var tables: SyncTables,
 
         /**
          * Gets or Sets an array of every SchemaRelation belong to this Schema
          */
-        @SerializedName("r")
+        @SerialName("r")
         var relations: SyncRelations,
 
         /**
          * Filters applied on tables
          */
-        @SerializedName("f")
+        @SerialName("f")
         var filters: SyncFilters
 ) {
     /**
@@ -88,7 +90,7 @@ data class SyncSet(
      */
     fun importContainerSet(containerSet: ContainerSet, checkType: Boolean) {
         for (table in containerSet.tables) {
-            val syncTable = this.tables[table.tableName, table.schemaName]
+            val syncTable = this.tables[table.tableName, table.schemaName ?: ""]
 
             if (syncTable == null)
                 throw NullPointerException("Table ${table.tableName} does not exist in the SyncSet")

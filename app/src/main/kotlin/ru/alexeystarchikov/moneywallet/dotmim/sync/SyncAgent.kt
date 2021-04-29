@@ -197,7 +197,10 @@ class SyncAgent(
             this.localOrchestrator.endSession(progress)
 
         } catch (ex: Throwable) {
+            throw ex
         } finally {
+//            this.sessionState = SyncSessionState.Ready
+//            this.SessionStateChanged?.Invoke(this, this.SessionState);
         }
 
         return result

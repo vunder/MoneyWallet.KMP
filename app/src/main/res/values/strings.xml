@@ -854,6 +854,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_sync_failed_license_check_license_invalid">Server license is invalid</string>
     <string name="notifications_sync_failed_license_check_no_license">No license found for current user</string>
     <string name="notifications_sync_failed_api_call_error">License API call error</string>
+    <string name="notifications_sync_failed_sync">Error while database synchronization</string>
+    <string name="notifications_sync_failed_network_issue">Cannot connect to sync server</string>
     <string name="notifications_sync_getting_user_data">Getting user data…</string>
     <string name="notifications_sync_progress">Processing data…</string>
     <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>

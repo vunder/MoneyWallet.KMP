@@ -1,17 +1,19 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
-import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
+@Serializable(with = SyncTablesSerializer::class)
 class SyncTables() : ArrayList<SyncTable>() {
     /**
      * Table's schema
      */
-    @Exclude
+    @Transient
     var schema: SyncSet? = null
 
-    constructor(schema: SyncSet):this(){
+    constructor(schema: SyncSet) : this() {
         this.schema = schema
     }
 
@@ -47,3 +49,5 @@ class SyncTables() : ArrayList<SyncTable>() {
         return table
     }
 }
+
+object SyncTablesSerializer : ArrayListLikeSerializer<SyncTables, SyncTable>(SyncTable.serializer())

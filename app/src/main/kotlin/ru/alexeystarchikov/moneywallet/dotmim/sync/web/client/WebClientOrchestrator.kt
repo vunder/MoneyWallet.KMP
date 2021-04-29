@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import java.io.File
 import java.net.URL
@@ -46,7 +47,12 @@ class WebClientOrchestrator(
         this.reportProgress(ctx, progress, sendingRequestArgs)
 
         val httpMessage = HttpMessageEnsureScopesRequest(ctx)
-        val ensureScopesResponse = service.ensureSchema(authHeader, httpMessage, converter)
+        val ensureScopesResponse = try {
+            service.ensureSchema(authHeader, httpMessage, converter)
+        } catch (exception: Exception) {
+            CrashesHelper.logError(exception, "WebClientOrchestrator.service.ensureSchema")
+            throw exception
+        }
 
         if (ensureScopesResponse.serverScopeInfo == null || ensureScopesResponse.schema == null || ensureScopesResponse.schema.tables.size <= 0)
             throw Exception("ArgumentException: Schema from EnsureScope can't be null and may contains at least one table")
@@ -315,10 +321,10 @@ class WebClientOrchestrator(
         if (summaryResponseContent.changes != null && workInMemoryLocally) {
             val changesSet = SyncSet()
 
-            for (tbl in summaryResponseContent.changes.tables)
-                DbSyncAdapter.createChangesTable(serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName]!!, changesSet)
+            for (tbl in summaryResponseContent.changes!!.tables)
+                DbSyncAdapter.createChangesTable(serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName ?: ""]!!, changesSet)
 
-            changesSet.importContainerSet(summaryResponseContent.changes, false)
+            changesSet.importContainerSet(summaryResponseContent.changes!!, false)
 
             // Create a BatchPartInfo instance
             serverBatchInfo.addChanges(changesSet, 0, true, this)

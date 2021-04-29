@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupFilter
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
+@Serializable(with = SyncFiltersSerializer::class)
 class SyncFilters() : ArrayList<SyncFilter>() {
     fun add(setupFilter: SetupFilter) {
         val item = SyncFilter(setupFilter.tableName, setupFilter.schemaName, schema = this.schema)
@@ -40,7 +43,7 @@ class SyncFilters() : ArrayList<SyncFilter>() {
     /**
      * Filter's schema
      */
-    @Exclude
+    @Transient
     var schema: SyncSet? = null
 
     constructor(schema: SyncSet) : this() {
@@ -60,3 +63,5 @@ class SyncFilters() : ArrayList<SyncFilter>() {
         super.clear()
     }
 }
+
+object SyncFiltersSerializer : ArrayListLikeSerializer<SyncFilters, SyncFilter>(SyncFilter.serializer())

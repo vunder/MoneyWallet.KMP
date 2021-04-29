@@ -72,7 +72,7 @@ class MSALWrapperImpl : MSALWrapper {
     }
 
     private fun checkTokenExpiration() {
-        if (authenticationResult != null && Calendar.getInstance(Locale.getDefault()).after(authenticationResult!!.expiresOn)) {
+        if (authenticationResult != null && Calendar.getInstance(Locale.getDefault()).time.after(authenticationResult!!.expiresOn)) {
             authenticationResult = null
             resetState()
         }

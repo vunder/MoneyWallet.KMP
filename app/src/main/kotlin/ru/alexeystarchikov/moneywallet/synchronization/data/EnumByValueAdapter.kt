@@ -3,10 +3,6 @@ package ru.alexeystarchikov.moneywallet.synchronization.data
 import com.google.gson.*
 import java.lang.reflect.Type
 
-interface EnumWithValue {
-    val value: Int
-}
-
 class EnumByValueAdapter<T> : JsonDeserializer<T>, JsonSerializer<T>
         where T : Enum<T>, T : EnumWithValue {
     private var values: Map<Int, T>? = null

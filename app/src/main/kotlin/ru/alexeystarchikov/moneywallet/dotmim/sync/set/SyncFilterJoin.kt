@@ -1,30 +1,34 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.Join
 
-data class SyncFilterJoin(
-        @SerializedName("je")
+@Serializable
+class SyncFilterJoin(
+        @SerialName("je")
         var joinEnum: Join,
 
-        @SerializedName("tbl")
+        @SerialName("tbl")
         var tableName: String,
 
-        @SerializedName("ltbl")
+        @SerialName("ltbl")
         var leftTableName: String,
 
-        @SerializedName("lcol")
+        @SerialName("lcol")
         var leftColumnName: String,
 
-        @SerializedName("rtbl")
+        @SerialName("rtbl")
         var rightTableName: String,
 
-        @SerializedName("rcol")
+        @SerialName("rcol")
         var rightColumnName: String
 ) : SyncNamedItem<SyncFilterJoin>() {
     /**
      * Gets the ShemaTable's SyncSchema
      */
+    @Transient
     var schema: SyncSet? = null
 
     /**

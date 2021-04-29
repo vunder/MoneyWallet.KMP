@@ -19,12 +19,14 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupColumns
@@ -32,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SetupTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -40,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.net.SocketTimeoutException
 import java.util.*
 import javax.inject.Inject
 import kotlin.random.Random
@@ -57,6 +60,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     @Inject
     lateinit var purchaseService: PurchaseService
+
+    @Inject
+    lateinit var database: MoneyWalletDatabase
 
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
@@ -121,14 +127,22 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
-            builder
-                    .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_api_call_error) + "\n${exception.cause?.message}")
-                    .setSubText(exception.localizedMessage)
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
-            notificationManager.notify(notificationId, builder.build())
+            CrashesHelper.logError(exception, "SynchronizationWorker.license")
+
+            if (exception is SocketTimeoutException) {
+                networkErrorNotification(exception)
+            } else {
+                builder
+                        .setStyle(Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(false)
+                notificationManager.notify(notificationId, builder.build())
+            }
 
             notifyStatus(progress = false, success = false)
             return Result.failure(resultData)
@@ -140,13 +154,13 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
         var deleteMetaData = false
-        DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, 10).use { dbHelper ->
+        database.openHelper.use { dbHelper ->
             dbHelper.readableDatabase.use { database ->
-                val hasScopeTable = database.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';", null).use { cursor ->
+                val hasScopeTable = database.query("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';").use { cursor ->
                     cursor.moveToNext()
                 }
                 if (hasScopeTable) {
-                    scopeId = database.rawQuery("SELECT sync_scope_id FROM scope_info", null).use { cursor ->
+                    scopeId = database.query("SELECT sync_scope_id FROM scope_info").use { cursor ->
                         if (cursor.moveToNext())
                             UUID.fromString(cursor.getString(0))
                         else
@@ -154,16 +168,24 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                     }
                 }
                 val userData = try {
-                    dotmimService.getUserData(authHeader, userId, scopeId)
+                    dotmimService.getUserData(authHeader, scopeId)
                 } catch (exception: Throwable) {
-                    builder
-                            .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_get_user_data) + "\n${exception.cause?.message}")
-                            .setSubText(exception.localizedMessage)
-                            .setProgress(0, 0, false)
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(false)
-                    notificationManager.notify(notificationId, builder.build())
+                    CrashesHelper.logError(exception, "SynchronizationWorker.dotmimService.getUserData")
+
+                    if (exception is SocketTimeoutException) {
+                        networkErrorNotification(exception)
+                    } else {
+                        builder
+                                .setStyle(Notification.BigTextStyle()
+                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                                )
+                                .setProgress(0, 0, false)
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(false)
+                        notificationManager.notify(notificationId, builder.build())
+                    }
 
                     notifyStatus(progress = false, success = false)
                     return Result.failure(resultData)
@@ -207,7 +229,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 row["UserId"] = null
             }
         })
-        val clientProvider = SqliteSyncProvider(applicationContext, "moneywallet.sqlite", 10)
+        val clientProvider = SqliteSyncProvider(applicationContext, database.openHelper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
 
@@ -220,28 +242,52 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
-                progressNotification((value.progressPercentage * 100).toInt(), value.context.syncStage.toString())
+                progressNotification((value.progressPercentage * 100).toInt(), value.context.syncStage.toMessage())
             }
         }
 
-        var s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
-        if (scope.isNewScope) {
-            // Get local schema
-            val schema = agent.localOrchestrator.getSchema(progress)
-            // Resetting primary keys to force to use SyncId as primary key
-            for (t in schema.tables) {
-                t.primaryKeys.clear()
-                t.primaryKeys.add("SyncId")
+        var s1: SyncResult
+        try {
+            s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
+            if (scope.isNewScope) {
+                // Get local schema
+                val schema = agent.localOrchestrator.getSchema(progress)
+                // Resetting primary keys to force to use SyncId as primary key
+                for (t in schema.tables) {
+                    t.primaryKeys.clear()
+                    t.primaryKeys.add("SyncId")
+                }
+                // Update all rows on the client side that does not have any tracking rows
+                agent.localOrchestrator.updateUntrackedRows(schema, progress)
+                s1 = agent.synchronize(progress = progress)
             }
-            // Update all rows on the client side that does not have any tracking rows
-            agent.localOrchestrator.updateUntrackedRows(schema, progress)
-            s1 = agent.synchronize(progress = progress)
+        } catch (exception: Throwable) {
+            CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+
+            if (exception is SocketTimeoutException) {
+                networkErrorNotification(exception)
+            } else {
+                builder
+                        .setStyle(Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(false)
+                notificationManager.notify(notificationId, builder.build())
+            }
+
+            notifyStatus(progress = false, success = false)
+            return Result.failure(resultData)
+        } finally {
+            clientProvider.close()
         }
-        clientProvider.close()
 
         finishNotification(s1)
 
-        notifyStatus(progress = true, success = true)
+        notifyStatus(progress = false, success = true)
         return Result.success(resultData)
     }
 
@@ -308,9 +354,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
 
     private fun finishNotification(syncResult: SyncResult) {
         builder
-                .setContentText(getString(R.string.notifications_sync_done))
                 .setStyle(
                         Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_done))
                                 .bigText(getString(
                                         R.string.notifications_sync_changes,
                                         syncResult.totalChangesUploaded,
@@ -339,7 +385,10 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_auth))
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_auth))
+                )
                 .setSubText(getString(R.string.notifications_sync_failed_auth_click))
                 .setProgress(0, 0, false)
                 .setOngoing(false)
@@ -361,9 +410,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         stackBuilder.addNextIntentWithParentStack(resultIntent)
         // Get the PendingIntent containing the entire back stack
         val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
-
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(R.string.notifications_sync_failed_license_check))
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_license_check))
+                )
                 .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), resultPendingIntent)
                 .setProgress(0, 0, false)
@@ -397,7 +448,10 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
         val purchasePendingIntent = purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
         builder
-                .setContentText(getString(R.string.notifications_sync_failed) + "\n" + getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
+                )
                 .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
                 .addAction(R.drawable.ic_shopping_cart_black_24dp, getString(R.string.prefs_sync_buy_description), purchasePendingIntent)
                 .addAction(R.drawable.ic_support_black_24, getString(R.string.prefs_sync_support_request), supportPendingIntent)
@@ -407,6 +461,32 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                 .setAutoCancel(false)
         notificationManager.notify(notificationId, builder.build())
     }
+
+    private fun networkErrorNotification(exception: Throwable) {
+        builder
+                .setStyle(Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_network_issue))
+                )
+                .setSubText(exception.localizedMessage)
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(false)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun SyncStage.toMessage(): String =
+            when (this) {
+                SyncStage.SchemaReading -> "Reading local database"
+                SyncStage.Provisioning -> "Creating service tables"
+                SyncStage.Deprovisioning -> "Deleting service tables"
+                SyncStage.ChangesSelecting -> "Getting local changes"
+                SyncStage.ChangesApplying -> "Applying new changes"
+                SyncStage.Migrating -> "Migrating database version"
+                SyncStage.MetadataCleaning -> "Removing service data"
+                else -> ""
+            }
 
     companion object {
         const val JOB_UNIQUE_NAME = "databaseFullSync"
@@ -427,7 +507,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) : 
                                     .build()
                     )
                     .build()
-            WorkManager.getInstance(context).enqueue(syncRequest)
+            WorkManager.getInstance(context).enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.REPLACE, syncRequest)
         }
     }
 }

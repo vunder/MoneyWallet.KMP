@@ -1,14 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncTypeConverter
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 
+@Serializable(with = SyncRowsSerializer::class)
 class SyncRows() : ArrayList<SyncRow>() {
-    @Exclude
+    @Transient
     var table: SyncTable? = null
-
-    private var rows = ArrayList<SyncRow>()
 
     constructor(table: SyncTable) : this() {
         this.table = table
@@ -52,7 +53,7 @@ class SyncRows() : ArrayList<SyncRow>() {
             val state = DataRowState.values().first { it.value == row[0] as Int }
 
             val schemaRow = SyncRow(this.table!!, itemArray, state)
-            this.rows.add(schemaRow)
+            this.add(schemaRow)
         }
     }
 
@@ -60,10 +61,12 @@ class SyncRows() : ArrayList<SyncRow>() {
      * Gets the inner rows for serialization
      */
     fun exportToContainerTable(): List<Array<Any?>> =
-            this.rows.map { row -> row.toArray() }
+            this.map { row -> row.toArray() }
 
     override fun clear() {
         this.forEach { it.clear() }
         super.clear()
     }
 }
+
+object SyncRowsSerializer : ArrayListLikeSerializer<SyncRows, SyncRow>(SyncRow.serializer())
