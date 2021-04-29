@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.services
 
 import android.util.Log
-import com.google.gson.annotations.Expose
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -29,6 +29,7 @@ class DetailsException(cause: Throwable?) : Throwable(cause)
 // http://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // http://leftjoin.ru/all/nalog-ru-client/
 // https://github.com/valiotti/get-receipts
+@ExperimentalSerializationApi
 class ReceiptInfoService {
     @Serializable
     class LoginData internal constructor(val inn: String, val password: String) {
@@ -62,7 +63,6 @@ class ReceiptInfoService {
         var taxationType = 0
         var items: Array<ReceiptItem> = emptyArray()
 
-        @Expose(deserialize = false, serialize = false)
         @Transient
         var skipError = false
     }
@@ -206,7 +206,10 @@ class ReceiptInfoService {
         val retrofit = Retrofit.Builder()
                 .baseUrl(BASE_URL)
                 .client(okHttpClient)
-                .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+                .addConverterFactory(Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                }.asConverterFactory("application/json".toMediaType()))
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build()
         mApi = retrofit.create(FNSApi::class.java)

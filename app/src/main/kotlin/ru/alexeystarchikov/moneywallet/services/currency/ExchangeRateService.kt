@@ -1,17 +1,20 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
 import com.google.gson.*
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Query
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.services.Cache
-import java.lang.reflect.Type
 import java.util.*
 
+@ExperimentalSerializationApi
 class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
     internal data class ApiResult(
             val code: String = "",
@@ -22,22 +25,6 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
     private interface CurrencyService {
         @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
         suspend fun getCurrencyRateAsync(@Query("q") codes: String?): ApiResult?
-    }
-
-    private class ApiResultDeserializer : JsonDeserializer<ApiResult?> {
-        @Throws(JsonParseException::class)
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): ApiResult {
-            val jsonObject: JsonObject? = json.asJsonObject.getAsJsonObject("results")
-            if (jsonObject == null || jsonObject.entrySet().isNullOrEmpty())
-                return ApiResult()
-
-            val rateJsonObject = jsonObject.entrySet().iterator().next().value.asJsonObject
-            return ApiResult(
-                    code = rateJsonObject["fr"].asString,
-                    mainCode = rateJsonObject["to"].asString,
-                    rate = rateJsonObject["val"].asDouble
-            )
-        }
     }
 
     private var service: CurrencyService
@@ -79,13 +66,14 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
                     response
                 }
                 .build()
-        val gson = GsonBuilder()
-                .registerTypeAdapter(ApiResult::class.java, ApiResultDeserializer())
-                .create()
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
         val retrofit = Retrofit.Builder()
                 .baseUrl(API_BASE_URL)
                 .client(okHttpClient)
-                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build()
         service = retrofit.create(CurrencyService::class.java)
     }

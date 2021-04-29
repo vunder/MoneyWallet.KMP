@@ -17,7 +17,10 @@ class SqliteScopeBuilder(
         private val database: SupportSQLiteDatabase
 ) : DbScopeBuilder(scopeInfoTableName) {
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
     override fun existsScopeInfoTable(): Boolean =
             database.query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='${scopeInfoTableName.unquoted()}'").use { cursor ->

@@ -43,7 +43,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
     override suspend fun doWork(): Result {
         notifyStatus(progress = true, success = true)
