@@ -12,7 +12,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.android.billingclient.api.*
-import com.google.gson.GsonBuilder
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.InAppPurchaseData
@@ -21,6 +20,9 @@ import com.huawei.hms.iap.entity.OwnedPurchasesResult
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -32,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurch
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
+import java.text.ParseException
 import java.util.*
 
 class LicenseServiceImpl(
@@ -47,6 +50,10 @@ class LicenseServiceImpl(
     private var _currentStatus = LicenseCheckState.Unknown
     private val _status = MutableSharedFlow<LicenseCheckState>()
     private var googleBillingClient: BillingClient? = null
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
     override val licenseStatus: SharedFlow<LicenseStatusResponse?>
         get() = _licenseStatus.asSharedFlow()
@@ -216,7 +223,7 @@ class LicenseServiceImpl(
     private suspend fun saveLicense(context: Context, license: LicenseStatusResponse?) {
         context.dataStore.edit {
             if (license != null)
-                it[stringPreferencesKey(LICENSE_STATUS)] = GsonBuilder().create().toJson(license)
+                it[stringPreferencesKey(LICENSE_STATUS)] = json.encodeToString(license)
             else
                 it.remove(stringPreferencesKey(LICENSE_STATUS))
         }
@@ -232,7 +239,11 @@ class LicenseServiceImpl(
                         else
                             ""
                         if (string.isNotBlank())
-                            channel.send(GsonBuilder().create().fromJson(string, LicenseStatusResponse::class.java))
+                            try {
+                                channel.send(json.decodeFromString(string))
+                            } catch (exception: Exception) {
+                                channel.send(null)
+                            }
                         else
                             channel.send(null)
                         this.cancel()

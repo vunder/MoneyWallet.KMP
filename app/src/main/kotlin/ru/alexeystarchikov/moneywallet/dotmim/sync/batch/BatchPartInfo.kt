@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.batch
 
-import com.google.gson.GsonBuilder
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
+import kotlinx.serialization.*
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dotmim.sync.MissingFileException
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
@@ -112,7 +110,11 @@ class BatchPartInfo {
 //            f.Write(serializedBytes, 0, serializedBytes.Length);
 
             FileWriter(file).use {
-                it.write(GsonBuilder().create().toJson(set, ContainerSet::class.java))
+                val json = Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                }
+                it.write(json.encodeToString(set))
                 it.flush()
             }
         }
@@ -138,8 +140,13 @@ class BatchPartInfo {
 //                set = interceptorArgs.Result
 //            }
 
-            if (set == null)
-                set = GsonBuilder().create().fromJson(FileReader(file), ContainerSet::class.java)
+            if (set == null) {
+                val json = Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                }
+                set = json.decodeFromString(FileReader(file).readText())
+            }
 
             return set!!
         }

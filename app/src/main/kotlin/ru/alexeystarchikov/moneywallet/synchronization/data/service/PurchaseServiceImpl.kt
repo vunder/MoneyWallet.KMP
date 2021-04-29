@@ -1,13 +1,14 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.util.Log
-import com.google.gson.GsonBuilder
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -17,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 
+@ExperimentalSerializationApi
 class PurchaseServiceImpl : PurchaseService {
     private interface BackendPurchaseService {
         @POST("purchase/huawei")
@@ -49,8 +51,10 @@ class PurchaseServiceImpl : PurchaseService {
             }
 
     init {
-        val gson = GsonBuilder()
-                .create()
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
         val okHttpClient = OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
@@ -73,7 +77,7 @@ class PurchaseServiceImpl : PurchaseService {
         val retrofit = Retrofit.Builder()
                 .baseUrl(BASE_URL)
                 .client(okHttpClient)
-                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build()
         service = retrofit.create(BackendPurchaseService::class.java)
     }
