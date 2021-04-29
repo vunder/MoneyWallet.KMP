@@ -11,6 +11,8 @@ import okhttp3.Response
 import okio.Buffer
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
 
 object CrashesHelper {
     @JvmStatic
@@ -84,9 +86,11 @@ object CrashesHelper {
         var responseBody = ""
         if (response.body != null) {
             try {
-                val buffer = Buffer()
-                response.request.body?.writeTo(buffer)
-                responseBody = buffer.readUtf8()
+                val source = response.body!!.source()
+                source.request(Long.MAX_VALUE) // Buffer the entire body.
+                val contentType = response.body!!.contentType()
+                val charset: Charset = contentType?.charset(StandardCharsets.UTF_8) ?: StandardCharsets.UTF_8
+                responseBody = source.buffer.clone().readString(charset)
                 properties["Response body"] = responseBody
             } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"
