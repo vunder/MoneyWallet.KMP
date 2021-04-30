@@ -197,7 +197,7 @@ class LocalOrchestrator(
             clientBatchInfo = emptyBatch
             clientChangesSelected = emptyChanges
         } else {
-            val (_, batch, changes) = this.internalGetChanges(ctx, message)
+            val (_, batch, changes) = this.internalGetChanges(ctx, message, progress)
             clientBatchInfo = batch
             clientChangesSelected = changes
         }

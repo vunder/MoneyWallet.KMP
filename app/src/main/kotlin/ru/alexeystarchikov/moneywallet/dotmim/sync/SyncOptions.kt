@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
 
-data class SyncOptions(
+class SyncOptions(
         /**
          * Gets or Sets the directory used for batch mode.
          * Default value is [User Temp Path]/[DotmimSync]

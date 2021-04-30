@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import android.database.Cursor
+import android.util.Log
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
@@ -237,7 +238,8 @@ abstract class BaseOrchestrator(
     }
 
     internal fun internalMigration(context: SyncContext, schema: SyncSet, oldSetup: SyncSetup, newSetup: SyncSetup) {
-        throw NotImplementedError("Migration not implemented")
+        // TODO: Migration not implemented
+//        throw NotImplementedError("Migration not implemented")
     }
 
     internal fun internalGetClientScope(ctx: SyncContext, scopeName: String, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
@@ -625,7 +627,6 @@ abstract class BaseOrchestrator(
             val columnValue = cursor.getValue(i)
 
             row[columnName] = columnValue
-
         }
 
         //// during initialization, row["update_scope_id"] is not part of the data reader
@@ -1149,7 +1150,7 @@ abstract class BaseOrchestrator(
             senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
-        var resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
+        val resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
 
         // if ConflictAction is ServerWins or MergeRow it's Ok to set to Continue
         var action = ApplyAction.Continue
@@ -1295,7 +1296,7 @@ abstract class BaseOrchestrator(
      * destination knowledge, and change data retriever parameters.
      * @return A @see DbSyncContext object that will be used to retrieve the modified data.
      */
-    internal fun internalGetChanges(context: SyncContext, message: MessageGetChangesBatch): Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
+    internal fun internalGetChanges(context: SyncContext, message: MessageGetChangesBatch, progress: Progress<ProgressArgs>?): Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
         // batch info containing changes
         val batchInfo: BatchInfo
 
@@ -1360,6 +1361,7 @@ abstract class BaseOrchestrator(
             var rowsMemorySize = 0.0
 
             while (cursor.moveToNext()) {
+//                Log.d(TAG, "Reading ${changesSetTable.tableName} row: ${cursor.position} of ${cursor.count}")
                 // Create a row from dataReader
                 val row = createSyncRowFromReader(cursor, changesSetTable)
 
@@ -1417,14 +1419,14 @@ abstract class BaseOrchestrator(
                 changesSelected.tableChangesSelected.add(tableChangesSelected)
 
             // even if no rows raise the interceptor
-//            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
+            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
 //            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
 
             context.progressPercentage = currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
 
             // only raise report progress if we have something
-//            if (tableChangesSelectedArgs.TableChangesSelected.TotalChanges > 0)
-//                this.ReportProgress(context, progress, tableChangesSelectedArgs)
+            if (tableChangesSelectedArgs.tableChangesSelected.totalChanges > 0)
+                this.reportProgress(context, progress, tableChangesSelectedArgs)
         }
 
         // We are in batch mode, and we are at the last batchpart info
@@ -1719,6 +1721,10 @@ abstract class BaseOrchestrator(
                                             progress: Progress<ProgressArgs>?): Boolean {
         scopeBuilder.dropScopeInfoTable()
         return true
+    }
+
+    companion object {
+        private val TAG = BaseOrchestrator::class.java.simpleName
     }
 }
 

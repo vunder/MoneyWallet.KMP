@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 
+@Serializable(with = SyncFilterJoinsSerializer::class)
 class SyncFilterJoins : ArrayList<SyncFilterJoin>() {
     /**
      * Filter's schema
      */
-    @Exclude
+    @Transient
     var schema: SyncSet? = null
 
     /**
@@ -18,3 +21,5 @@ class SyncFilterJoins : ArrayList<SyncFilterJoin>() {
         this.forEach { it.ensureFilterJoin(schema) }
     }
 }
+
+object SyncFilterJoinsSerializer : ArrayListLikeSerializer<SyncFilterJoins, SyncFilterJoin>(SyncFilterJoin.serializer())

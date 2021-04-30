@@ -1,13 +1,17 @@
 package ru.alexeystarchikov.moneywallet.services
 
 import android.util.Log
-import com.google.gson.GsonBuilder
-import com.google.gson.annotations.Expose
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okio.Buffer
 import retrofit2.Call
@@ -15,7 +19,6 @@ import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 
@@ -27,22 +30,28 @@ class DetailsException(cause: Throwable?) : Throwable(cause)
 // http://leftjoin.ru/all/nalog-ru-client/
 // https://github.com/valiotti/get-receipts
 class ReceiptInfoService {
+    @Serializable
     class LoginData internal constructor(val inn: String, val password: String) {
         val client_secret = "IyvrAbKt9h/8p6a7QPh8gpkXYQ4="
     }
 
+    @Serializable
     class SessionInfo {
         var sessionId: String? = null
         var refresh_token: String? = null
     }
 
+    @Serializable
     class QRInfo(var qr: String)
+
+    @Serializable
     class ReceiptInfo {
         var kind: String? = null
         var id: String? = null
         var status = 0
     }
 
+    @Serializable
     class Receipt {
         //        public Date dateTime;
         var dateTime: Long = 0
@@ -53,10 +62,11 @@ class ReceiptInfoService {
         var taxationType = 0
         var items: Array<ReceiptItem> = emptyArray()
 
-        @Expose(deserialize = false, serialize = false)
+        @Transient
         var skipError = false
     }
 
+    @Serializable
     class ReceiptItem {
         var name: String? = null
         var sum = 0.0
@@ -64,14 +74,17 @@ class ReceiptInfoService {
         var price = 0.0
     }
 
+    @Serializable
     class Document {
         var receipt: Receipt? = null
     }
 
+    @Serializable
     class Ticket {
         var document: Document? = null
     }
 
+    @Serializable
     class RootObject {
         var ticket: Ticket? = null
     }
@@ -91,6 +104,7 @@ class ReceiptInfoService {
     }
 
     private val mApi: FNSApi
+
     fun login(login: String, password: String): Single<String> {
         val data = LoginData(login, password)
         return Single.create { s: SingleEmitter<String> ->
@@ -167,13 +181,10 @@ class ReceiptInfoService {
     companion object {
         private val TAG = ReceiptInfoService::class.java.simpleName
         private const val BASE_URL = "https://irkkt-mobile.nalog.ru:8888/"
-        private const val DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
+//        private const val DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
     }
 
     init {
-        val gson = GsonBuilder()
-                .setDateFormat(DATE_FORMAT)
-                .create()
         val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
                     val request = chain.request()
@@ -194,7 +205,10 @@ class ReceiptInfoService {
         val retrofit = Retrofit.Builder()
                 .baseUrl(BASE_URL)
                 .client(okHttpClient)
-                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addConverterFactory(Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                }.asConverterFactory("application/json".toMediaType()))
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build()
         mApi = retrofit.create(FNSApi::class.java)

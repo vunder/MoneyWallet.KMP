@@ -1,29 +1,29 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
+import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.synchronization.data.ExcludeStrategy
 import java.util.*
 import kotlin.collections.ArrayList
 
 class SqliteScopeBuilder(
         scopeInfoTableName: String,
-        private val database: SQLiteDatabase
+        private val database: SupportSQLiteDatabase
 ) : DbScopeBuilder(scopeInfoTableName) {
 
-    private val gson = GsonBuilder()
-            .setExclusionStrategies(ExcludeStrategy())
-            .create()
-
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
     override fun existsScopeInfoTable(): Boolean =
-            database.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='${scopeInfoTableName.unquoted()}'", null).use { cursor ->
+            database.query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='${scopeInfoTableName.unquoted()}'").use { cursor ->
                 cursor.moveToNext() && cursor.getInt(0) > 0
             }
 
@@ -45,7 +45,7 @@ class SqliteScopeBuilder(
     }
 
     override fun getAllScopes(scopeName: String): MutableList<ScopeInfo> =
-            database.rawQuery(
+            database.query(
                     """SELECT sync_scope_id
                             , sync_scope_name
                             , sync_scope_schema
@@ -61,13 +61,13 @@ class SqliteScopeBuilder(
             ).use { cursor ->
                 ArrayList<ScopeInfo>().apply {
                     while (cursor.moveToNext()) {
-                        add(readScope(cursor, gson))
+                        add(readScope(cursor, json))
                     }
                 }
             }
 
     override fun existsScopeInfo(scopeId: UUID): Boolean =
-            database.rawQuery("Select count(*) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
+            database.query("Select count(*) from ${scopeInfoTableName.unquoted()} where sync_scope_id=?", arrayOf(scopeId.toString())).use { cursor ->
                 cursor.moveToNext() && cursor.getInt(0) > 0
             }
 
@@ -76,8 +76,8 @@ class SqliteScopeBuilder(
                 "Insert into ${scopeInfoTableName.unquoted()} (sync_scope_name, sync_scope_schema, sync_scope_setup, sync_scope_version, scope_last_sync, scope_last_sync_duration, scope_last_server_sync_timestamp, scope_last_sync_timestamp, sync_scope_id) values(?,?,?,?,?,?,?,?,?)",
                 arrayOf(
                         scopeInfo.name,
-                        if (scopeInfo.schema != null) gson.toJson(scopeInfo.schema) else null,
-                        if (scopeInfo.setup != null) gson.toJson(scopeInfo.setup) else null,
+                        if (scopeInfo.schema != null) json.encodeToString(scopeInfo.schema) else null,
+                        if (scopeInfo.setup != null) json.encodeToString(scopeInfo.setup) else null,
                         scopeInfo.version,
                         scopeInfo.lastSync?.toString(),
                         scopeInfo.lastSyncDuration.toString(),
@@ -94,13 +94,13 @@ class SqliteScopeBuilder(
                 "Update ${scopeInfoTableName.unquoted()} set sync_scope_name=?, sync_scope_schema=?, sync_scope_setup=?, sync_scope_version=?, scope_last_sync=?, scope_last_server_sync_timestamp=?, scope_last_sync_timestamp=?, scope_last_sync_duration=? where sync_scope_id=?",
                 arrayOf(
                         scopeInfo.name,
-                        if (scopeInfo.schema != null) gson.toJson(scopeInfo.schema) else null,
-                        if (scopeInfo.setup != null) gson.toJson(scopeInfo.setup) else null,
+                        if (scopeInfo.schema != null) json.encodeToString(scopeInfo.schema) else null,
+                        if (scopeInfo.setup != null) json.encodeToString(scopeInfo.setup) else null,
                         scopeInfo.version,
                         scopeInfo.lastSync?.toString(),
-                        scopeInfo.lastSyncDuration.toString(),
                         scopeInfo.lastServerSyncTimestamp?.toString(),
                         scopeInfo.lastSyncTimestamp?.toString(),
+                        scopeInfo.lastSyncDuration.toString(),
                         scopeInfo.id.toString()
                 )
         )
@@ -108,7 +108,7 @@ class SqliteScopeBuilder(
     }
 
     override fun getLocalTimestamp(): Long =
-            database.rawQuery("Select " + SqliteTableBuilder.TimestampValue, null).use { cursor ->
+            database.query("Select " + SqliteTableBuilder.TimestampValue, null).use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getLong(0)
                 else
@@ -119,12 +119,12 @@ class SqliteScopeBuilder(
         database.execSQL("DROP Table ${scopeInfoTableName.unquoted()}")
     }
 
-    private fun readScope(cursor: Cursor, gson: Gson) =
+    private fun readScope(cursor: Cursor, json: Json) =
             ScopeInfo(
                     id = UUID.fromString(cursor.getString(cursor.getColumnIndex("sync_scope_id"))),
                     name = cursor.getString(cursor.getColumnIndex("sync_scope_name")),
-                    schema = if (cursor.isNull(cursor.getColumnIndex("sync_scope_schema"))) null else gson.fromJson(cursor.getString(cursor.getColumnIndex("sync_scope_schema")), SyncSet::class.java),
-                    setup = if (cursor.isNull(cursor.getColumnIndex("sync_scope_setup"))) null else gson.fromJson(cursor.getString(cursor.getColumnIndex("sync_scope_setup")), SyncSetup::class.java),
+                    schema = if (cursor.isNull(cursor.getColumnIndex("sync_scope_schema"))) null else json.decodeFromString<SyncSet>(cursor.getString(cursor.getColumnIndex("sync_scope_schema"))),
+                    setup = if (cursor.isNull(cursor.getColumnIndex("sync_scope_setup"))) null else json.decodeFromString<SyncSetup>(cursor.getString(cursor.getColumnIndex("sync_scope_setup"))),
                     version = cursor.getString(cursor.getColumnIndex("sync_scope_version")),
                     lastSync = if (cursor.isNull(cursor.getColumnIndex("scope_last_sync"))) null else cursor.getLong(cursor.getColumnIndex("scope_last_sync")),
                     lastServerSyncTimestamp = if (cursor.isNull(cursor.getColumnIndex("scope_last_server_sync_timestamp"))) null else cursor.getLong(cursor.getColumnIndex("scope_last_server_sync_timestamp")),

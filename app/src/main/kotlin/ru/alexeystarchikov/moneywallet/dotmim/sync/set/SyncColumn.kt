@@ -1,72 +1,75 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import java.math.BigDecimal
 import java.util.*
 
-data class SyncColumn(
-        @SerializedName("n")
+@Serializable
+class SyncColumn(
+        @SerialName("n")
         var columnName: String,
 
-        @SerializedName("dt")
+        @SerialName("dt")
         var dataType: String,
 
-        @SerializedName("an")
+        @SerialName("an")
         var allowDBNull: Boolean = false,
 
-        @SerializedName("iu")
+        @SerialName("iu")
         var isUnique: Boolean = false,
 
-        @SerializedName("ir")
+        @SerialName("ir")
         var isReadOnly: Boolean = false,
 
-        @SerializedName("ia")
+        @SerialName("ia")
         var isAutoIncrement: Boolean = false,
 
-        @SerializedName("seed")
+        @SerialName("seed")
         var autoIncrementSeed: Int = 0,
 
-        @SerializedName("step")
+        @SerialName("step")
         var autoIncrementStep: Int = 0,
 
-        @SerializedName("ius")
+        @SerialName("ius")
         var isUnsigned: Boolean = false,
 
-        @SerializedName("iuc")
+        @SerialName("iuc")
         var isUnicode: Boolean = false,
 
-        @SerializedName("ico")
+        @SerialName("ico")
         var isCompute: Boolean = false,
 
-        @SerializedName("ml")
+        @SerialName("ml")
         var maxLength: Int = 0,
 
-        @SerializedName("o")
+        @SerialName("o")
         var ordinal: Int = 0,
 
-        @SerializedName("ps")
+        @SerialName("ps")
         var precisionSpecified: Boolean = false,
 
-        @SerializedName("p1")
+        @SerialName("p1")
         var precision: Byte = 0,
 
-        @SerializedName("ss")
+        @SerialName("ss")
         var scaleSpecified: Boolean = false,
 
-        @SerializedName("sc")
+        @SerialName("sc")
         var scale: Byte = 0,
 
-        @SerializedName("odb")
+        @SerialName("odb")
         var originalDbType: String = "",
 
-        @SerializedName("oty")
+        @SerialName("oty")
         var originalTypeName: String = "",
 
-        @SerializedName("db")
+        @SerialName("db")
         var dbType: Int,
 
-        @SerializedName("dv")
+        @SerialName("dv")
         var defaultValue: String? = null
 ) : SyncNamedItem<SyncColumn>() {
     constructor(columnName: String, type: Class<*>) : this(columnName, dataType = "", dbType = 0) {
@@ -191,7 +194,30 @@ data class SyncColumn(
      * Clone a SyncColumn
      */
     fun clone(): SyncColumn =
-            copy()
+            SyncColumn(
+                    columnName = this.columnName,
+                    dataType = this.dataType,
+                    allowDBNull = this.allowDBNull,
+                    isUnique = this.isUnique,
+                    isReadOnly = this.isReadOnly,
+                    isAutoIncrement = this.isAutoIncrement,
+                    autoIncrementSeed = this.autoIncrementSeed,
+                    autoIncrementStep = this.autoIncrementStep,
+                    isUnsigned = this.isUnsigned,
+                    isUnicode = this.isUnicode,
+                    isCompute = this.isCompute,
+                    maxLength = this.maxLength,
+                    ordinal = this.ordinal,
+                    precisionSpecified = this.precisionSpecified,
+                    precision = this.precision,
+                    scaleSpecified = this.scaleSpecified,
+                    scale = this.scale,
+                    originalDbType = this.originalDbType,
+                    originalTypeName = this.originalTypeName,
+                    dbType = this.dbType,
+                    defaultValue = this.defaultValue
+            )
+//            copy() //in data class only
 
     /**
      * Get DataType from compressed string type

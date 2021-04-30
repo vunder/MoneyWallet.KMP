@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import ru.alexeystarchikov.moneywallet.dotmim.sync.ArrayListLikeSerializer
 
+@Serializable(with = SyncColumnsSerializer::class)
 class SyncColumns() : ArrayList<SyncColumn>() {
     /**
      * Column's schema
      */
-    @Exclude
+    @Transient
     var table: SyncTable? = null
 
     constructor(table: SyncTable) : this() {
@@ -28,3 +31,5 @@ class SyncColumns() : ArrayList<SyncColumn>() {
         super.clear()
     }
 }
+
+object SyncColumnsSerializer : ArrayListLikeSerializer<SyncColumns, SyncColumn>(SyncColumn.serializer())

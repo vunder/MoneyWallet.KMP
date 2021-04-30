@@ -1,25 +1,27 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.messages
 
-import com.google.gson.annotations.SerializedName
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
-data class DatabaseMetadatasCleaned(
+@Serializable
+class DatabaseMetadatasCleaned(
         /**
          * Get the changes selected to be applied for a current table
          */
-        @SerializedName("tcs")
+        @SerialName("tcs")
         val tables: MutableCollection<TableMetadatasCleaned> = ArrayList(),
 
         /**
          * Gets or Sets the last timestamp used as the limit to clean the table metadatas. All rows below this limit have beed cleaned.
          */
-        @SerializedName("ttl")
+        @SerialName("ttl")
         var timestampLimit: Long = 0
 ) {
     /**
      * Gets the total number of rows cleaned
      */
-    @Exclude
+    @Transient
     val rowsCleanedCount: Int
         get() = this.tables.sumBy { tcs -> tcs.rowsCleanedCount }
 

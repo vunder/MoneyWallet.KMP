@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.batch
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -14,11 +15,12 @@ import kotlin.collections.ArrayList
 /**
  * Represents a Batch, containing a full or serialized change set
  */
+@Serializable
 class BatchInfo() {
     /**
      * Internally setting schema
      */
-    @Exclude
+    @Transient
     var sanitizedSchema: SyncSet = SyncSet()
 
     /**
@@ -26,49 +28,49 @@ class BatchInfo() {
      * If true, only one BPI
      * If false, several serialized BPI
      */
-    @Exclude
+    @Transient
     var inMemory: Boolean = false
 
     /**
      * If in memory, return the in memory Dm
      */
-    @Exclude
+    @Transient
     var inMemoryData: SyncSet? = null
 
     /**
      * Gets or Sets directory name
      */
-    @SerializedName("dirname")
+    @SerialName("dirname")
     var directoryName: String = ""
 
     /**
      * Gets or sets directory root
      */
-    @SerializedName("dir")
+    @SerialName("dir")
     var directoryRoot: String = ""
 
     /**
      * Gets or sets server timestamp
      */
-    @SerializedName("ts")
+    @SerialName("ts")
     var timestamp: Long = 0
 
     /**
      * List of batch parts if not in memory
      */
-    @SerializedName("parts")
+   @SerialName("parts")
     var batchPartsInfo: ArrayList<BatchPartInfo>? = null
 
     /**
      * Gets or Sets the rows count contained in the batch info
      */
-    @SerializedName("count")
+    @SerialName("count")
     var rowsCount: Int = 0
 
     /**
      * Gets or Sets the Serialization Factory Key used to serialize this batch info (if not in memory)
      */
-    @SerializedName("ser")
+    @SerialName("ser")
     var serializerFactoryKey: String? = null
 
     /**
