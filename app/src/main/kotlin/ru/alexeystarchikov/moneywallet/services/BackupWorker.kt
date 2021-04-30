@@ -17,14 +17,15 @@ import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.Dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.services.notifications.models.Token
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadSession
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UploadProgress
 import ru.gildor.coroutines.okhttp.await
 import java.io.FileInputStream
@@ -91,7 +92,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                     notifyStatus(progress = false, success = false)
                     return Result.retry()
                 }
-                val tokenString = tokenResponse.body!!.string()
+                val tokenString = tokenResponse.body!!.readString()
                 tokenResponse.close()
                 token = json.decodeFromString(tokenString)
                 livePreferences.edit().putString("refresh_token", token.refreshToken).apply()
@@ -144,7 +145,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 sessionResponse.close()
                 return Result.retry()
             }
-            val sessionStringResponse = sessionResponse.body!!.string()
+            val sessionStringResponse = sessionResponse.body!!.readString()
             sessionResponse.close()
             val uploadSession: UploadSession = json.decodeFromString(sessionStringResponse)
             val bytes = prepareDatabaseBackup()
@@ -233,12 +234,12 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                                 .get()
                                 .build()
                         val infoResponse: Response = client.newCall(infoRequest).await()
-                        val bodyString = infoResponse.body!!.string()
+                        val bodyString = infoResponse.body!!.readString()
                         info = json.decodeFromString(bodyString)
                         infoResponse.close()
                     } else {
                         sendErrorCount = 0
-                        info = json.decodeFromString(partResponse.body!!.string())
+                        info = json.decodeFromString(partResponse.body!!.readString())
                     }
                     partResponse.close()
                     if (info.nextExpectedRanges.isEmpty()) {
@@ -310,7 +311,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
     }
 
     private fun prepareDatabaseBackup(): ByteArray? {
-        val database = createInstance(applicationContext)
+        val database = MoneyWalletDatabase.createInstance(applicationContext)
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
         database.openHelper.writableDatabase.execSQL("VACUUM;")
         database.close()
