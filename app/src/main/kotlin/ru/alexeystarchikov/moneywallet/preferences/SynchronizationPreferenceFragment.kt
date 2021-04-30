@@ -226,7 +226,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     }
                                     requireActivity().onBackPressed()
                                 }
-                                .setCancelable(true)
+                                .setCancelable(false)
                                 .show()
                     }
                 }

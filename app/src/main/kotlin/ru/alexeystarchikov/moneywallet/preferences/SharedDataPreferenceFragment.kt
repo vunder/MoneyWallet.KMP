@@ -77,6 +77,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                         activity?.onBackPressed()
                     }
                     .setNeutralButton(R.string.prefs_shared_data_sync_warning_leave, null)
+                    .setCancelable(false)
                     .show()
         }
 
