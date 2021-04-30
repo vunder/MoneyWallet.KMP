@@ -29,7 +29,6 @@ class DetailsException(cause: Throwable?) : Throwable(cause)
 // http://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // http://leftjoin.ru/all/nalog-ru-client/
 // https://github.com/valiotti/get-receipts
-@ExperimentalSerializationApi
 class ReceiptInfoService {
     @Serializable
     class LoginData internal constructor(val inn: String, val password: String) {
