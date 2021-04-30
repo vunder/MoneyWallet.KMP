@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
-import com.google.gson.*
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -11,20 +11,29 @@ import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Query
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
 import java.util.*
 
-@ExperimentalSerializationApi
 class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, CurrencyRateInfo> {
+    @Serializable
+    internal data class ResultsWrapper(
+            val results: Map<String, ApiResult> = HashMap()
+    )
+
+    @Serializable
     internal data class ApiResult(
+            @SerialName("fr")
             val code: String = "",
+            @SerialName("to")
             val mainCode: String = "",
+            @SerialName("val")
             val rate: Double = 0.0
     )
 
     private interface CurrencyService {
         @GET("convert?apiKey=" + BuildConfig.CurrenciesApiKey)
-        suspend fun getCurrencyRateAsync(@Query("q") codes: String?): ApiResult?
+        suspend fun getCurrencyRateAsync(@Query("q") codes: String?): ResultsWrapper?
     }
 
     private var service: CurrencyService
@@ -33,16 +42,18 @@ class ExchangeRateService(private val mainCurrencyCode: String) : Cache<String, 
         val apiResult = try {
             service.getCurrencyRateAsync("${key}_${mainCurrencyCode}")
         } catch (error: Exception) {
+            CrashesHelper.logError(error, "ExchangeRateService.get")
             null
         }
 
-        if (apiResult == null || apiResult.code.isEmpty())
+        if (apiResult == null || apiResult.results.isEmpty() || apiResult.results.values.first().code.isEmpty())
             return null
 
+        val info = apiResult.results.values.first()
         return CurrencyRateInfo(
-                code = apiResult.code,
-                mainCode = apiResult.mainCode,
-                rate = apiResult.rate,
+                code = info.code,
+                mainCode = info.mainCode,
+                rate = info.rate,
                 updateTime = Calendar.getInstance(Locale.getDefault()).time.time
         )
     }
