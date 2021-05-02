@@ -45,6 +45,7 @@ class AppAboutFragment : Fragment() {
         binding.vkImage.setOnClickListener { vkClick() }
         binding.fbImage.setOnClickListener { fbClick() }
         binding.email.setOnClickListener { sendEmailClick() }
+        binding.restorePurchasesButton.setOnClickListener { createBillingClient(false) }
         checkVersionStatus()
     }
 
@@ -128,6 +129,7 @@ class AppAboutFragment : Fragment() {
             )
         }
         if (completed) binding.purchaseStatus.setOnClickListener(null) else binding.purchaseStatus.setOnClickListener { createBillingClient(true) }
+        _binding?.restorePurchasesButton?.visibility = if (completed) View.GONE else View.VISIBLE
     }
 
     companion object {
