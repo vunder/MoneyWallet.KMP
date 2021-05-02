@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.preference.PreferenceDialogFragmentCompat
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
@@ -94,12 +93,14 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         }
         val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".csv"
         try {
-            val os = FileOutputStream(exportFolder.path + "/" + filename)
-            val exporter = CsvDataExporter(requireContext(), database)
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = endDate
-            calendar.add(Calendar.DATE, 1)
-            if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+            FileOutputStream(exportFolder.path + "/" + filename).use { os ->
+                val exporter = CsvDataExporter(requireContext(), database)
+                val calendar = Calendar.getInstance(Locale.getDefault())
+                calendar.time = endDate
+                calendar.add(Calendar.DATE, 1)
+                if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+                os.close()
+            }
         } catch (e: Exception) {
             val dateFormat = DateFormat.getDateFormat(activity)
             val properties = mutableMapOf<String, String>(

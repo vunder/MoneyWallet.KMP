@@ -92,14 +92,16 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                 }
             }
         }
-        val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".xlsx"
+        val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".xls"
         try {
-            val os = FileOutputStream(exportFolder.path + "/" + filename)
-            val exporter = ExcelDataExporter(requireContext(), database)
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = endDate
-            calendar.add(Calendar.DATE, 1)
-            if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+            FileOutputStream(exportFolder.path + "/" + filename).use { os ->
+                val exporter = ExcelDataExporter(requireContext(), database)
+                val calendar = Calendar.getInstance(Locale.getDefault())
+                calendar.time = endDate
+                calendar.add(Calendar.DATE, 1)
+                if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+            }
+//            Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
         } catch (e: Exception) {
             val dateFormat = DateFormat.getDateFormat(activity)
             val properties = mutableMapOf(

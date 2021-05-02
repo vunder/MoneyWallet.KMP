@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import android.content.Context
+import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
-import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.IOException
 import java.io.OutputStream
@@ -20,55 +21,55 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
 
     override fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream) {
         try {
-            XSSFWorkbook().use { workbook ->
-                val names = mutableListOf("All accounts")
-                val sheet: Sheet = workbook.createSheet(names.first())
+            val workbook = HSSFWorkbook()
+            val names = mutableListOf("All accounts")
+            val sheet: Sheet = workbook.createSheet(names.first())
+            exportTransactions(
+                    workbook,
+                    sheet,
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)))
+            for ((id, name, type) in database.accountDao.all()) {
+                val screenedName = name
+                        .replace("/", "<slash>")
+                        .replace("\\", "<backslash>")
+                        .replace("*", "<multiply>")
+                        .replace("?", "<question-mark>")
+                        .replace("[", "<left-square-bracket>")
+                        .replace("]", "<right-square-bracket>")
+                var sheetName = "$screenedName (${type})"
+                if (names.contains(sheetName)) {
+                    var index = 1
+                    var newName: String
+                    do {
+                        newName = "$sheetName (${index++})"
+                    } while (names.contains(newName))
+                    sheetName = newName
+                }
+                names.add(sheetName)
+                val accountSheet: Sheet = workbook.createSheet(sheetName)
                 exportTransactions(
                         workbook,
-                        sheet,
-                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)))
-                for ((id, name, type) in database.accountDao.all()) {
-                    val screenedName = name
-                            .replace("/", "<slash>")
-                            .replace("\\", "<backslash>")
-                            .replace("*", "<multiply>")
-                            .replace("?", "<question-mark>")
-                            .replace("[", "<left-square-bracket>")
-                            .replace("]", "<right-square-bracket>")
-                    var sheetName = "$screenedName (${type})"
-                    if (names.contains(sheetName)) {
-                        var index = 1
-                        var newName: String
-                        do {
-                            newName = "$sheetName (${index++})"
-                        } while (names.contains(newName))
-                        sheetName = newName
-                    }
-                    names.add(sheetName)
-                    val accountSheet: Sheet = workbook.createSheet(sheetName)
-                    exportTransactions(
-                            workbook,
-                            accountSheet,
-                            "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), id))
-                }
-                workbook.write(outputStream)
+                        accountSheet,
+                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), id))
             }
+            workbook.write(outputStream)
         } catch (e: IOException) {
+            CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
             e.printStackTrace()
         }
     }
 
     override fun exportSingleAccount(startDate: Date, endDate: Date, accountId: Int, outputStream: OutputStream) {
         try {
-            XSSFWorkbook().use { workbook ->
-                val sheet: Sheet = workbook.createSheet(database.accountDao[accountId]!!.name)
-                exportTransactions(
-                        workbook,
-                        sheet,
-                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId))
-                workbook.write(outputStream)
-            }
+            val workbook = HSSFWorkbook()
+            val sheet: Sheet = workbook.createSheet(database.accountDao[accountId]!!.name)
+            exportTransactions(
+                    workbook,
+                    sheet,
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId))
+            workbook.write(outputStream)
         } catch (e: IOException) {
+            CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
             e.printStackTrace()
         }
     }
@@ -79,9 +80,9 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
         cursor.close()
         if (count <= 0) return
         val headerFont = workbook.createFont()
-        headerFont.bold = true
-        headerFont.fontHeightInPoints = 14.toShort()
-        headerFont.color = IndexedColors.RED.getIndex()
+        headerFont.boldweight = 800
+//        headerFont.fontHeightInPoints = 12.toShort()
+        headerFont.color = IndexedColors.RED.index
         val headerCellStyle = workbook.createCellStyle()
         headerCellStyle.setFont(headerFont)
         val headerRow = sheet.createRow(0)
@@ -89,6 +90,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
         for ((key, value) in fieldsOrder) {
             if (value) {
                 val cell = headerRow.createCell(i++)
+                cell.cellStyle = headerCellStyle
                 cell.setCellValue(key.toString())
             }
         }
