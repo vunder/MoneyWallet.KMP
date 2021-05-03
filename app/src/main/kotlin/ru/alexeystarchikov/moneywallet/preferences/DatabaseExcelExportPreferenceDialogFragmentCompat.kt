@@ -18,8 +18,11 @@ import android.os.Build
 import android.text.format.DateFormat
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.widget.DatePicker
+import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.snackbar.Snackbar
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
@@ -93,7 +96,13 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             }
         }
         val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".xls"
+        val exportSnackbar = Snackbar.make(
+                requireActivity().findViewById<View>(android.R.id.content).rootView,
+                if (allAccounts) getString(R.string.prefs_database_export_excel_progress_all) else getString(R.string.prefs_database_export_excel_progress_single_account, account!!.name),
+                Snackbar.LENGTH_INDEFINITE)
+        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(ProgressBar(context), 0)
         try {
+            exportSnackbar.show()
             FileOutputStream(exportFolder.path + "/" + filename).use { os ->
                 val exporter = ExcelDataExporter(requireContext(), database)
                 val calendar = Calendar.getInstance(Locale.getDefault())
@@ -101,7 +110,6 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                 calendar.add(Calendar.DATE, 1)
                 if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
             }
-//            Snackbar.make(activity.findViewById<View>(android.R.id.content).rootView, R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
         } catch (e: Exception) {
             val dateFormat = DateFormat.getDateFormat(activity)
             val properties = mutableMapOf(
@@ -127,6 +135,8 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                     .create()
                     .show()
             return
+        } finally {
+            exportSnackbar.dismiss()
         }
         val file = File(exportFolder, filename)
         val shareIntent = Intent()

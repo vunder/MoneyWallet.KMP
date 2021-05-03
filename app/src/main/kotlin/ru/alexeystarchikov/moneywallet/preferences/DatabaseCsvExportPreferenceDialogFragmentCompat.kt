@@ -10,11 +10,14 @@ import android.text.format.DateFormat
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.DatePicker
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.preference.PreferenceDialogFragmentCompat
+import com.google.android.material.snackbar.Snackbar
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
@@ -92,7 +95,13 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             }
         }
         val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".csv"
+        val exportSnackbar = Snackbar.make(
+                requireActivity().findViewById<View>(android.R.id.content).rootView,
+                if (allAccounts) getString(R.string.prefs_database_export_excel_progress_all) else getString(R.string.prefs_database_export_excel_progress_single_account, account!!.name),
+                Snackbar.LENGTH_INDEFINITE)
+        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(ProgressBar(context), 0)
         try {
+            exportSnackbar.show()
             FileOutputStream(exportFolder.path + "/" + filename).use { os ->
                 val exporter = CsvDataExporter(requireContext(), database)
                 val calendar = Calendar.getInstance(Locale.getDefault())
@@ -129,6 +138,8 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     .create()
                     .show()
             return
+        } finally {
+            exportSnackbar.dismiss()
         }
         val file = File(exportFolder, filename)
         val shareIntent = Intent()
