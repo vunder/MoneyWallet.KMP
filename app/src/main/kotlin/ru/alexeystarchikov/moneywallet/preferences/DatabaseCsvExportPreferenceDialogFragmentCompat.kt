@@ -99,8 +99,9 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         val exportJob = Job()
         val exportSnackbar = Snackbar.make(
                 requireActivity().findViewById<View>(android.R.id.content).rootView,
-                if (allAccounts) getString(R.string.prefs_database_export_excel_progress_all) else getString(R.string.prefs_database_export_excel_progress_single_account, account!!.name),
+                if (allAccounts) getString(R.string.prefs_database_export_csv_progress_all) else getString(R.string.prefs_database_export_csv_progress_single_account, account!!.name),
                 Snackbar.LENGTH_INDEFINITE)
+                .setAction(R.string.dialog_cancel) { exportJob.cancel() }
         (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(ProgressBar(context), 0)
         exportSnackbar.show()
         val appContext = requireActivity().applicationContext
@@ -111,7 +112,8 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     val calendar = Calendar.getInstance(Locale.getDefault())
                     calendar.time = endDate
                     calendar.add(Calendar.DATE, 1)
-                    if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+                    if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os, exportJob) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os, exportJob)
+                    os.close()
                 }
             } catch (e: Exception) {
                 val dateFormat = DateFormat.getDateFormat(activity)
@@ -141,16 +143,24 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                         .create()
                         .show()
                 exportJob.cancel()
-                return@launch
             } finally {
                 exportSnackbar.dismiss()
+                if (exportJob.isCancelled)
+                    File(filename).delete()
             }
-            val file = File(exportFolder, filename)
-            val shareIntent = Intent()
-            shareIntent.action = Intent.ACTION_SEND
-            shareIntent.type = "text/csv"
-            shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(requireActivity(), BuildConfig.APPLICATION_ID, file))
-            appContext.startActivity(Intent.createChooser(shareIntent, resources.getText(R.string.prefs_database_export_csv_select_target_title)))
+            if (exportJob.isActive) {
+                val file = File(exportFolder, filename)
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/csv"
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(appContext, BuildConfig.APPLICATION_ID, file))
+                }
+                appContext.startActivity(
+                        Intent.createChooser(shareIntent, appContext.getString(R.string.prefs_database_export_csv_select_target_title)).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                )
+            }
         }
     }
 

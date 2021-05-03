@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import android.content.Context
+import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
@@ -26,31 +27,35 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
     private var decimalSeparator: String = PreferencesHelper.getExportDecimalSeparator(context)
     private var groupSeparator: String = PreferencesHelper.getExportGroupSeparator(context)
 
-    override fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream) {
+    override fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream, job: Job) {
         try {
             OutputStreamWriter(outputStream, StandardCharsets.UTF_8).use { writer ->
                 exportTransactions(
                         writer,
-                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)))
+                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate)),
+                        job
+                )
                 writer.flush()
             }
         } catch (ignored: IOException) {
         }
     }
 
-    override fun exportSingleAccount(startDate: Date, endDate: Date, accountId: Int, outputStream: OutputStream) {
+    override fun exportSingleAccount(startDate: Date, endDate: Date, accountId: Int, outputStream: OutputStream, job: Job) {
         try {
             OutputStreamWriter(outputStream).use { writer ->
                 exportTransactions(
                         writer,
-                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId))
+                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date", arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate), accountId),
+                        job
+                )
                 writer.flush()
             }
         } catch (ignored: IOException) {
         }
     }
 
-    private fun exportTransactions(writer: Writer, sqlQuery: String, queryParameter: Array<Any>) {
+    private fun exportTransactions(writer: Writer, sqlQuery: String, queryParameter: Array<Any>, job: Job) {
         var cursor = database.query(String.format("SELECT COUNT(*) FROM (%s)", sqlQuery), queryParameter)
         val count = if (cursor.moveToNext()) cursor.getInt(0) else 0
         cursor.close()
@@ -75,7 +80,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
         val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
         cursor = database.query(sqlQuery, queryParameter)
-        while (cursor.moveToNext()) {
+        while (cursor.moveToNext() && job.isActive) {
             if (cursor.isNull(0)) continue
             try {
                 var fieldIndex = 0
