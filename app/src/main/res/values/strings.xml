@@ -392,7 +392,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
     <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Exporting to Excel all accounts</string>
-    <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account "%1$s"</string>
+    <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account \"%1$s\"</string>
     <string name="prefs_database_export_csv_title">CSV export</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
     <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
@@ -411,7 +411,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Wrong separator</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Empty separator</string>
     <string name="prefs_database_export_csv_progress_all">Exporting to CSV all accounts</string>
-    <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account "%1$s"</string>
+    <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account \"%1$s\"</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
     <string name="prefs_database_shrink_complete">File size reduced by %1$.2fKb</string>

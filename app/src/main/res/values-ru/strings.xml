@@ -386,7 +386,7 @@
     <string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
     <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Экспорт в Excel всех счетов</string>
-    <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета "%1$s"</string>
+    <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета \"%1$s\"</string>
     <string name="prefs_database_export_csv_title">CSV экспорт</string>
     <string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
     <string name="prefs_database_export_csv_not_available">Экспорт в CSV недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
@@ -405,7 +405,7 @@
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Некорректный разделитель</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
     <string name="prefs_database_export_csv_progress_all">Экспорт в CSV всех счетов</string>
-    <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета "%1$s"</string>
+    <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета \"%1$s\"</string>
     <string name="prefs_database_section_other">Другое</string>
     <string name="prefs_shared_data_cloud_provider">Провайдер</string>
     <string name="prefs_shared_data_cloud_provider_sign_out">Выйти</string>
