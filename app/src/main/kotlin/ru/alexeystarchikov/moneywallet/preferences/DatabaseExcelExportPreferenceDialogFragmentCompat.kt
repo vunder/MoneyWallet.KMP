@@ -23,6 +23,7 @@ import android.widget.DatePicker
 import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
@@ -101,49 +102,53 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                 if (allAccounts) getString(R.string.prefs_database_export_excel_progress_all) else getString(R.string.prefs_database_export_excel_progress_single_account, account!!.name),
                 Snackbar.LENGTH_INDEFINITE)
         (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(ProgressBar(context), 0)
-        try {
-            exportSnackbar.show()
-            FileOutputStream(exportFolder.path + "/" + filename).use { os ->
-                val exporter = ExcelDataExporter(requireContext(), database)
-                val calendar = Calendar.getInstance(Locale.getDefault())
-                calendar.time = endDate
-                calendar.add(Calendar.DATE, 1)
-                if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+        exportSnackbar.show()
+        val appContext = requireActivity().applicationContext
+        GlobalScope.launch {
+            try {
+                FileOutputStream(exportFolder.path + "/" + filename).use { os ->
+                    val exporter = ExcelDataExporter(appContext, database)
+                    val calendar = Calendar.getInstance(Locale.getDefault())
+                    calendar.time = endDate
+                    calendar.add(Calendar.DATE, 1)
+                    if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os)
+                }
+            } catch (e: Exception) {
+                val dateFormat = DateFormat.getDateFormat(activity)
+                val properties = mutableMapOf(
+                        "Source" to "ExcelExport",
+                        "AllAccounts" to java.lang.Boolean.toString(allAccounts),
+                        "startDate" to dateFormat.format(startDate),
+                        "endDate" to dateFormat.format(endDate),
+                        "Filename" to filename
+                )
+                CrashesHelper.logError(e, properties, null)
+                AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.prefs_database_export_excel_title)
+                        .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))
+                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+                            val emailIntent = Intent(Intent.ACTION_SENDTO)
+                            emailIntent.type = "plain/text"
+                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+                            emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
+                            emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s\nError while Excel export (%s)", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, e.message))
+                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+                        }
+                        .setNegativeButton(R.string.dialog_ignore, null)
+                        .create()
+                        .show()
+                this.cancel()
+                return@launch
+            } finally {
+                exportSnackbar.dismiss()
             }
-        } catch (e: Exception) {
-            val dateFormat = DateFormat.getDateFormat(activity)
-            val properties = mutableMapOf(
-                    "Source" to "ExcelExport",
-                    "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to dateFormat.format(startDate),
-                    "endDate" to dateFormat.format(endDate),
-                    "Filename" to filename
-            )
-            CrashesHelper.logError(e, properties, null)
-            AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.prefs_database_export_excel_title)
-                    .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))
-                    .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
-                        val emailIntent = Intent(Intent.ACTION_SENDTO)
-                        emailIntent.type = "plain/text"
-                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
-                        emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
-                        emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s\nError while Excel export (%s)", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, e.message))
-                        startActivity(Intent.createChooser(emailIntent, "Send email..."))
-                    }
-                    .setNegativeButton(R.string.dialog_ignore, null)
-                    .create()
-                    .show()
-            return
-        } finally {
-            exportSnackbar.dismiss()
+            val file = File(exportFolder, filename)
+            val shareIntent = Intent()
+            shareIntent.action = Intent.ACTION_SEND
+            shareIntent.type = "application/vnd.ms-excel"
+            shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(requireActivity(), BuildConfig.APPLICATION_ID, file))
+            appContext.startActivity(Intent.createChooser(shareIntent, resources.getText(R.string.prefs_database_export_excel_select_target_title)))
         }
-        val file = File(exportFolder, filename)
-        val shareIntent = Intent()
-        shareIntent.action = Intent.ACTION_SEND
-        shareIntent.type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        shareIntent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(requireActivity(), BuildConfig.APPLICATION_ID, file))
-        startActivity(Intent.createChooser(shareIntent, resources.getText(R.string.prefs_database_export_excel_select_target_title)))
     }
 
     override fun onDestroyView() {
