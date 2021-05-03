@@ -105,7 +105,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(ProgressBar(context), 0)
         exportSnackbar.show()
         val appContext = requireActivity().applicationContext
-        (GlobalScope + exportJob).launch {
+        CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
                 FileOutputStream(exportFolder.path + "/" + filename).use { os ->
                     val exporter = CsvDataExporter(appContext, database)
