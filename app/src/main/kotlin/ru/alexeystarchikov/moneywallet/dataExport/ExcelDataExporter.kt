@@ -9,7 +9,6 @@ import org.apache.poi.ss.usermodel.Workbook
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.io.IOException
 import java.io.OutputStream
 import java.util.*
 
@@ -60,8 +59,8 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                 }
                 workbook.write(outputStream)
             }
-        } catch (e: IOException) {
-            CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "ExcelDataExporter.exportAllAccounts")
             e.printStackTrace()
         }
     }
@@ -78,7 +77,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
             )
             if (job.isActive)
                 workbook.write(outputStream)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
             e.printStackTrace()
         }

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dataExport
 import android.content.Context
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.IOException
@@ -37,7 +38,8 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                 )
                 writer.flush()
             }
-        } catch (ignored: IOException) {
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "CsvDataExporter.exportAllAccounts")
         }
     }
 
@@ -51,7 +53,8 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                 )
                 writer.flush()
             }
-        } catch (ignored: IOException) {
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "CsvDataExporter.exportSingleAccount")
         }
     }
 
