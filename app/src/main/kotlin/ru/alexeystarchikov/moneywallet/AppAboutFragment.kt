@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -122,9 +123,11 @@ class AppAboutFragment : Fragment() {
         binding.purchaseStatus.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
         context?.let {
             binding.purchaseStatus.setTextColor(
-                    if (completed)
-                        android.R.attr.textColor
-                    else
+                    if (completed) {
+                        val typedValue = TypedValue()
+                        it.theme.resolveAttribute(android.R.attr.colorForeground, typedValue, true)
+                        typedValue.data
+                    } else
                         ContextCompat.getColor(it, R.color.colorPrimary)
             )
         }
