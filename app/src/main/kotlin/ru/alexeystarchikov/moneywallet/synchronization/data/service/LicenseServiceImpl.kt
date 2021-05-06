@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurch
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
-import java.text.ParseException
 import java.util.*
 
 class LicenseServiceImpl(
