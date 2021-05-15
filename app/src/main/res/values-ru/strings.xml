@@ -812,6 +812,7 @@
     <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
     <string name="notifications_backup_done">Архивация успешно завершена</string>
     <string name="notifications_backup_done_status">Выгружено %1$.2fМб в файл "%2$s"</string>
+    <string name="notifications_backup_signin">Выполнить вход</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>

@@ -372,7 +372,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
                 .addAction(0,
-                        "Sign In",
+                        getString(R.string.notifications_backup_signin),
                         PendingIntent.getActivity(
                                 applicationContext,
                                 Date().time.toInt(),
