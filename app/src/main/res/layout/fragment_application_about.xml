@@ -97,8 +97,7 @@
         android:layout_marginBottom="8dp"
         android:text="@string/prefs_about_restore_purchases"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:visibility="gone"/>
+        app:layout_constraintStart_toStartOf="parent"/>
 
     <ImageView
         android:id="@+id/vk_image"

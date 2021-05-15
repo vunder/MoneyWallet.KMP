@@ -144,7 +144,7 @@ class AppAboutFragment : Fragment() {
                 true
             )
         }
-        _binding?.restorePurchasesButton?.visibility = if (completed) View.GONE else View.VISIBLE
+//        _binding?.restorePurchasesButton?.visibility = if (completed) View.GONE else View.VISIBLE
     }
 
     companion object {
