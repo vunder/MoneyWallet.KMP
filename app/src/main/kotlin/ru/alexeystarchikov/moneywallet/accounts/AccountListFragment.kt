@@ -17,10 +17,6 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
-import androidx.work.Data
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -353,13 +349,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                                     }
                                     .filterNotNull()
                             if (invalidAccounts.isNotEmpty()) {
-                                val inputData = Data.Builder()
-                                        .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
-                                        .build()
-                                val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
-                                        .setInputData(inputData)
-                                        .build()
-                                WorkManager.getInstance(requireActivity()).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request)
+                                DatabaseMaintenanceWorker.runManually(requireContext())
                             }
                             //Clearing "Review" data
                             PreferencesHelper.resetReview(activity)

@@ -277,8 +277,8 @@ class ScheduledTransactionListFragment : Fragment() {
             var policy = ExistingPeriodicWorkPolicy.KEEP
             try {
                 val info = WorkManager.getInstance(requireContext()).getWorkInfosForUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME).get()
-                if (info.isEmpty() || info[0].state.isFinished) {
-                    policy = ExistingPeriodicWorkPolicy.REPLACE
+                if (info.isEmpty() || info.last().state.isFinished) {
+                    policy = ExistingPeriodicWorkPolicy.KEEP
                 } else if (info[0].state == WorkInfo.State.ENQUEUED) {
                     return
                 }

@@ -187,13 +187,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                 return true
             }
             "run_database_check" -> {
-                val inputData = Data.Builder()
-                        .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
-                        .build()
-                val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
-                        .setInputData(inputData)
-                        .build()
-                WorkManager.getInstance(activity).enqueueUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME + ".ONCE", ExistingWorkPolicy.REPLACE, request)
+                DatabaseMaintenanceWorker.runManually(activity)
                 return true
             }
         }

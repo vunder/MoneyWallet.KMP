@@ -8,7 +8,7 @@ import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.work.WorkerParameters
+import androidx.work.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
@@ -241,5 +241,15 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
         const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
         private const val CHANNEL_ID = "splits_sum_check_channel"
+
+        fun runManually(context: Context) {
+            val inputData = Data.Builder()
+                .putBoolean(IS_MANUAL_LAUNCH, true)
+                .build()
+            val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
+                .setInputData(inputData)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork("$JOB_UNIQUE_NAME.ONCE", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
     }
 }
