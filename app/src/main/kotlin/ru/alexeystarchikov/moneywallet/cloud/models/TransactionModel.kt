@@ -52,14 +52,17 @@ data class TransactionModel(
             if (transactionNotification.Project != null) {
                 model.Project = transactionNotification.Project!!.fullName
             }
-            if (transactionNotification.Memo != null && !transactionNotification.Memo!!.trim { it <= ' ' }.isBlank()) {
+            if (transactionNotification.Memo != null && transactionNotification.Memo!!.trim { it <= ' ' }
+                    .isNotBlank()) {
                 model.Memo = transactionNotification.Memo
             }
-            if (transactionNotification.Number != null && !transactionNotification.Number!!.trim { it <= ' ' }.isBlank()) {
+            if (transactionNotification.Number != null && transactionNotification.Number!!.trim { it <= ' ' }
+                    .isNotBlank()) {
                 model.Number = transactionNotification.Number
             }
             model.IsConfirmed = transactionNotification.Confirmed
-            if (transactionNotification.Contact != null && !transactionNotification.Contact!!.trim { it <= ' ' }.isBlank()) {
+            if (transactionNotification.Contact != null && transactionNotification.Contact!!.trim { it <= ' ' }
+                    .isNotBlank()) {
                 model.Contact = transactionNotification.Contact
             }
             if (transactionNotification.Splits != null) {
