@@ -3,14 +3,22 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.util.*
+import kotlin.collections.ArrayList
 
 fun SupportSQLiteDatabase.updateDb(major: Int, minor: Int, android: Int) {
     var hasVersion: Boolean
-    this.query("SELECT *FROM Version WHERE VersionMajor=${major} AND VersionMinor=${minor}").use { cursor ->
-        hasVersion = cursor.moveToNext()
-    }
+    this.query("SELECT *FROM Version WHERE VersionMajor=${major} AND VersionMinor=${minor}")
+        .use { cursor ->
+            hasVersion = cursor.moveToNext()
+        }
     if (!hasVersion)
-        this.execSQL("INSERT INTO Version (Date, VersionMajor, VersionMinor, AndroidVersion) VALUES('${DateTypeConverter.toString(Calendar.getInstance(Locale.getDefault()).time)}', ${major}, ${minor}, ${android})")
+        this.execSQL(
+            "INSERT INTO Version (Date, VersionMajor, VersionMinor, AndroidVersion) VALUES('${
+                DateTypeConverter.toString(
+                    Calendar.getInstance(Locale.getDefault()).time
+                )
+            }', ${major}, ${minor}, ${android})"
+        )
     else
         this.execSQL("UPDATE Version SET AndroidVersion=${android} WHERE VersionMajor=${major} AND VersionMinor=${minor} AND AndroidVersion!=${android}")
 }
@@ -28,12 +36,14 @@ fun SupportSQLiteDatabase.recreateTable(tableName: String, createSql: String) {
 //        }
 //    }
     val pattern = "`${tableName}`"
-    val sourceString = createSql.substring(createSql.indexOf(pattern) + pattern.length).replace("(", "").replace(")", "")
+    val sourceString =
+        createSql.substring(createSql.indexOf(pattern) + pattern.length).replace("(", "")
+            .replace(")", "")
     cols.addAll(
-            sourceString.split(',')
-                    .map { x -> x.trim() }
-                    .map { x -> x.substring(x.indexOf('`') + 1) }
-                    .map { x -> x.substring(0, x.indexOf('`')) }
+        sourceString.split(',')
+            .map { x -> x.trim() }
+            .map { x -> x.substring(x.indexOf('`') + 1) }
+            .map { x -> x.substring(0, x.indexOf('`')) }
     )
     val columns: String = cols.joinToString(",") { x -> "`${x}`" }
     this.execSQL("INSERT INTO `${tableName}_tmp` (${columns}) SELECT $columns FROM `${tableName}`")
@@ -46,8 +56,8 @@ fun SupportSQLiteDatabase.getSequences(): List<Sequence> {
     this.query("select * from sqlite_sequence").use { cursor ->
         while (cursor.moveToNext()) {
             val s = Sequence(
-                    name = cursor.getString(0),
-                    seq = cursor.getInt(1)
+                name = cursor.getString(0),
+                seq = cursor.getInt(1)
             )
             result.add(s)
         }
@@ -55,19 +65,43 @@ fun SupportSQLiteDatabase.getSequences(): List<Sequence> {
     return result
 }
 
+/**
+ * Get list of triggers and indices
+ */
 fun SupportSQLiteDatabase.getSqlInfo(): List<SqlInfo> {
     val result = ArrayList<SqlInfo>()
-    this.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND (type='trigger' OR type='index')").use { cursor ->
-        while (cursor.moveToNext()) {
-            val s = SqlInfo(
+    this.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND (type='trigger' OR type='index')")
+        .use { cursor ->
+            while (cursor.moveToNext()) {
+                val s = SqlInfo(
                     type = cursor.getString(0),
                     name = cursor.getString(1),
                     tableName = cursor.getString(2),
                     sql = cursor.getString(3)
-            )
-            result.add(s)
+                )
+                result.add(s)
+            }
         }
-    }
+    return result
+}
+
+/**
+ * Get list of tables in database
+ */
+fun SupportSQLiteDatabase.getTablesInfo(): List<SqlInfo> {
+    val result = ArrayList<SqlInfo>()
+    this.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
+        .use { cursor ->
+            while (cursor.moveToNext()) {
+                val s = SqlInfo(
+                    type = cursor.getString(0),
+                    name = cursor.getString(1),
+                    tableName = cursor.getString(2),
+                    sql = cursor.getString(3)
+                )
+                result.add(s)
+            }
+        }
     return result
 }
 
@@ -76,19 +110,44 @@ fun SupportSQLiteDatabase.hasNotColumn(tableName: String, columnName: String): B
     this.query("pragma table_info(`${tableName}`)").use { cursor ->
         val index = cursor.getColumnIndex("name")
         while (!hasColumn && cursor.moveToNext())
+
             hasColumn = hasColumn || cursor.getString(index) == columnName
     }
     return !hasColumn
 }
 
+fun SupportSQLiteDatabase.tableColumns(tableName: String): List<TableColumn> {
+    val result = ArrayList<TableColumn>()
+    this.query("SELECT name, type, notnull, pk FROM pragma_table_info('${tableName}')")
+        .use { cursor ->
+            while (cursor.moveToNext())
+                result.add(
+                    TableColumn(
+                        name = cursor.getString(0),
+                        type = cursor.getString(1),
+                        notNull = cursor.getInt(2) == 1,
+                        isPk = cursor.getInt(3) == 1
+                    )
+                )
+        }
+    return result
+}
+
 class Sequence(
-        var name: String,
-        var seq: Int
+    var name: String,
+    var seq: Int
 )
 
 class SqlInfo(
-        var type: String,
-        var name: String,
-        var tableName: String,
-        var sql: String
+    var type: String,
+    var name: String,
+    var tableName: String,
+    var sql: String
+)
+
+class TableColumn(
+    val name: String,
+    val type: String,
+    val notNull: Boolean,
+    val isPk: Boolean
 )
