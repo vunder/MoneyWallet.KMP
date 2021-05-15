@@ -98,21 +98,13 @@ data class TransactionModel(
             if (!model.Category.isNullOrBlank()) {
                 val parts = model.Category!!.split(":").toTypedArray()
                 var parentId: Int? = null
-
                 var category: Category?
                 for (i in parts.indices) {
                     category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])
                     if (category == null) {
                         category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
                         category.parentId = parentId
-                        val name = StringBuilder(parts[0])
-                        for (j in 1 until i) {
-                            name.append(":").append(parts[j])
-                        }
-                        if (i > 0) {
-                            name.append(":").append(parts[i])
-                        }
-                        category.fullName = name.toString()
+                        category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
                         category.id = db.categoryDao.add(category).toInt()
                         parentId = category.id
                     } else {
@@ -124,10 +116,10 @@ data class TransactionModel(
             if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
-                var parentId: Int? = null
+                var parentId = project?.id
                 if (project == null) {
                     if (parts.size == 1) {
-                        project = Project(parts[0], null)
+                        project = Project(parts[0])
                         parentId = db.projectDao.add(project).toInt()
                     } else {
                         for (i in parts.indices) {
@@ -135,9 +127,9 @@ data class TransactionModel(
                             if (project == null) {
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
-                                val fullNameParts = parts.copyOfRange(0, i + 1)
-                                project.fullName = fullNameParts.joinToString(":")
-                                parentId = db.projectDao.add(project).toInt()
+                                project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                                project.id = db.projectDao.add(project).toInt()
+                                parentId = project.id
                             } else {
                                 parentId = project.id
                             }
