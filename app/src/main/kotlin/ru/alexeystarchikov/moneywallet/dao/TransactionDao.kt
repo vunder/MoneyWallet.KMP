@@ -18,17 +18,53 @@ import java.util.*
 
 @Dao
 abstract class TransactionDao {
-    @Insert
-    abstract fun add(transaction: Transaction): Long
+    fun add(transaction: Transaction): Int {
+        transaction.id = lastTransactionId() + 1
+        addTransaction(transaction)
+        return transaction.id
+    }
+
+    fun add(transactionLocation: TransactionLocation): Int {
+        transactionLocation.id = lastTransactionLocationId() + 1
+        addTransactionLocation(transactionLocation)
+        return transactionLocation.id
+    }
+
+    fun add(split: Split): Int {
+        split.id = lastSplitId() + 1
+        addSplit(split)
+        return split.id
+    }
+
+    fun add(image: TransactionImage): Int {
+        image.id = lastTransactionImageId() + 1
+        addImage(image)
+        return image.id
+    }
+
+    @Query("SELECT TransactionID from `Transaction` ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastTransactionId(): Int
 
     @Insert
-    abstract fun add(transactionLocation: TransactionLocation): Long
+    protected abstract fun addTransaction(transaction: Transaction)
+
+    @Query("SELECT TransactionLocationID from TransactionLocation ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastTransactionLocationId(): Int
 
     @Insert
-    abstract fun add(split: Split): Long
+    protected abstract fun addTransactionLocation(transactionLocation: TransactionLocation)
+
+    @Query("SELECT SplitID from Split ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastSplitId(): Int
 
     @Insert
-    abstract fun add(image: TransactionImage): Long
+    protected abstract fun addSplit(split: Split)
+
+    @Query("SELECT TransactionImageID from TransactionImage ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastTransactionImageId(): Int
+
+    @Insert
+    protected abstract fun addImage(image: TransactionImage)
 
     @Update
     abstract fun update(transaction: Transaction)
@@ -68,22 +104,39 @@ abstract class TransactionDao {
 
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun removeLocation(transactionId: Int)
-    fun getForAccount(accountId: Int, filter: String, filterMode: TransactionFilterModeEnum): DataSource.Factory<Int, Transaction> {
+    fun getForAccount(
+        accountId: Int,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
-        val query = SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC", parameters.toTypedArray())
+        val query = SimpleSQLiteQuery(
+            "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
+            parameters.toTypedArray()
+        )
         return getTransactions(query)
     }
 
-    fun getSumForAccount(accountId: Int, filter: String, filterMode: TransactionFilterModeEnum): LiveData<BigDecimal> {
+    fun getSumForAccount(
+        accountId: Int,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): LiveData<BigDecimal> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
-        val sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction`$sqlBody)"
+        val sqlQuery =
+            "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction`$sqlBody)"
         return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
-    private fun getAccountBasicQuery(accountId: Int, filter: String, filterMode: TransactionFilterModeEnum, parameters: MutableList<Any>): String {
-        val filterValue = filter.toLowerCase(Locale.getDefault())
+    private fun getAccountBasicQuery(
+        accountId: Int,
+        filter: String,
+        filterMode: TransactionFilterModeEnum,
+        parameters: MutableList<Any>
+    ): String {
+        val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
         parameters.add(accountId)
@@ -184,7 +237,14 @@ abstract class TransactionDao {
     abstract fun getSplit(splitId: Int): Split?
 
     @Query("SELECT `Transaction`.* FROM `Transaction` LEFT JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=`Transaction`.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=`Transaction`.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=`Transaction`.ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
-    abstract fun find(date: String?, amount: Double, account: String?, receiver: String?, category: String?, project: String?): Transaction?
+    abstract fun find(
+        date: String?,
+        amount: Double,
+        account: String?,
+        receiver: String?,
+        category: String?,
+        project: String?
+    ): Transaction?
 
     @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
     abstract fun getLatestNumber(accountId: Int): String?
@@ -197,22 +257,41 @@ abstract class TransactionDao {
 
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun hasImages(transactionId: Int): Boolean
-    fun getReviewTransactions(reviewType: ReviewType, filter: String, filterMode: TransactionFilterModeEnum): DataSource.Factory<Int, Transaction> {
+    fun getReviewTransactions(
+        reviewType: ReviewType,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
-        val query = SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC", parameters.toTypedArray())
+        val query = SimpleSQLiteQuery(
+            "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
+            parameters.toTypedArray()
+        )
         return getTransactions(query)
     }
 
-    fun getReviewSum(reviewType: ReviewType, filter: String, filterMode: TransactionFilterModeEnum): LiveData<BigDecimal> {
+    fun getReviewSum(
+        reviewType: ReviewType,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): LiveData<BigDecimal> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
-        val sqlQuery = "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + getCurrencyRateStatementForCurrency("Account.CurrencyCurrencyID") + ") AS Amount FROM `Transaction` " + sqlBody + ")"
+        val sqlQuery =
+            "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + getCurrencyRateStatementForCurrency(
+                "Account.CurrencyCurrencyID"
+            ) + ") AS Amount FROM `Transaction` " + sqlBody + ")"
         return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
-    private fun getReviewBasicQuery(reviewType: ReviewType, filter: String, filterMode: TransactionFilterModeEnum, parameters: MutableList<Any>): String {
-        val filterValue = filter.toLowerCase(Locale.getDefault())
+    private fun getReviewBasicQuery(
+        reviewType: ReviewType,
+        filter: String,
+        filterMode: TransactionFilterModeEnum,
+        parameters: MutableList<Any>
+    ): String {
+        val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder()
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
@@ -247,7 +326,9 @@ abstract class TransactionDao {
             }
             parameters.add(DateTypeConverter.toString(dateStart))
             parameters.add(DateTypeConverter.toString(dateEnd))
-            if (reviewType.isExpense) conditionsBuilder.append(" AND (`Transaction`.Amount<=0)") else conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
+            if (reviewType.isExpense) conditionsBuilder.append(" AND (`Transaction`.Amount<=0)") else conditionsBuilder.append(
+                " AND (`Transaction`.Amount>0)"
+            )
         }
         queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID")
         if (filterValue.isNotBlank()) {
@@ -327,17 +408,17 @@ abstract class TransactionDao {
     abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>
     fun sumTransactions(ids: Selection<Long>): BigDecimal {
         val query = String.format(
-                "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
-                currencyRateStatement,
-                ids.joinToString(",") { it.toString() }
+            "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
+            currencyRateStatement,
+            ids.joinToString(",") { it.toString() }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }
 
     fun sumTransactionsForAccount(ids: Selection<Long>): BigDecimal {
         val query = String.format(
-                "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
-                ids.joinToString(",") { it.toString() }
+            "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
+            ids.joinToString(",") { it.toString() }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }

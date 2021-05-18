@@ -179,9 +179,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                     .observe(this, { accounts ->
                                         PreferencesHelper.reorderAccountList(accounts, context)
                                         var i = 0
-                                        val text = searchText.toLowerCase(Locale.getDefault())
+                                        val text = searchText.lowercase(Locale.getDefault())
                                         while (i < accounts.size) {
-                                            if (!accounts[i].name.toLowerCase(Locale.getDefault()).contains(text)) {
+                                            if (!accounts[i].name.lowercase(Locale.getDefault()).contains(text)) {
                                                 accounts.removeAt(i)
                                             } else {
                                                 ++i
@@ -324,7 +324,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
             var index = 0
             if (filterValue.isNotEmpty()) {
-                filterValue = filterValue.toLowerCase(Locale.getDefault())
+                filterValue = filterValue.lowercase(Locale.getDefault())
             }
             for (i in result.indices) {
                 val has = categoryHasText(result[i], filterValue, result)
@@ -336,7 +336,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         private fun categoryHasText(item: CategoryItem, filter: String, allItems: List<CategoryItem>): Boolean {
-            var result = hasFilter(filter, item.Category!!.name.toLowerCase(Locale.getDefault()))
+            var result = hasFilter(filter, item.Category!!.name.lowercase(Locale.getDefault()))
             if (!result) {
                 val subs = item.Subcategories
                 for (i in subs!!.indices) {

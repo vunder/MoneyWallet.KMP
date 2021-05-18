@@ -118,7 +118,7 @@ fun SupportSQLiteDatabase.hasNotColumn(tableName: String, columnName: String): B
 
 fun SupportSQLiteDatabase.tableColumns(tableName: String): List<TableColumn> {
     val result = ArrayList<TableColumn>()
-    this.query("SELECT name, type, notnull, pk FROM pragma_table_info('${tableName}')")
+    this.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('${tableName}')")
         .use { cursor ->
             while (cursor.moveToNext())
                 result.add(

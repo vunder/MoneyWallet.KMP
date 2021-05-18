@@ -48,7 +48,7 @@ fun String.parseReceipt(): ReceiptInfo {
                 continue
             }
             when {
-                name.toLowerCase(locale).compareTo("t") == 0 -> {
+                name.lowercase(locale).compareTo("t") == 0 -> {
                     if (value.length > 13) {
                         value = value.substring(0, 13)
                     }
@@ -65,23 +65,23 @@ fun String.parseReceipt(): ReceiptInfo {
                         return ReceiptInfo(R.string.qrcode_error_no_date, this)
                     }
                 }
-                name.toLowerCase(locale).compareTo("s") == 0 -> {
+                name.lowercase(locale).compareTo("s") == 0 -> {
                     try {
                         result.amount = value.toDouble()
                     } catch (ignored: NumberFormatException) {
                         return ReceiptInfo(R.string.qrcode_error_wrong_amount, value)
                     }
                 }
-                name.toLowerCase(locale).compareTo("fn") == 0 -> {
+                name.lowercase(locale).compareTo("fn") == 0 -> {
                     result.fn = value
                 }
-                name.toLowerCase(locale).compareTo("i") == 0 -> {
+                name.lowercase(locale).compareTo("i") == 0 -> {
                     result.fd = value
                 }
-                name.toLowerCase(locale).compareTo("fp") == 0 -> {
+                name.lowercase(locale).compareTo("fp") == 0 -> {
                     result.fpd = value
                 }
-                name.toLowerCase(locale).compareTo("n") == 0 -> {
+                name.lowercase(locale).compareTo("n") == 0 -> {
                     result.type = value.toInt()
                 }
             }
@@ -118,7 +118,7 @@ object ScannerHelper {
 //                        .show()
 //            }
             val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
-            if (format?.toUpperCase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
+            if (format?.uppercase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
                 if (!content.isNullOrBlank()) {
                     val receipt = content.parseReceipt()

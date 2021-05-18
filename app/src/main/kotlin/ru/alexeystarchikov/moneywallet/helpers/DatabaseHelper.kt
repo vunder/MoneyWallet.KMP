@@ -51,7 +51,7 @@ object DatabaseHelper {
                 CrashesHelper.logError(exception, "DatabaseHelper.checkDatabase.getting_version")
             }
         }
-        if (version > 10)
+        if (version > DB_VERSION)
             error = Error.IncompatibleVersion
         if (error.hasNoError() && !isAndroidDb) {
             database.execSQL("pragma user_version=0")
@@ -65,7 +65,8 @@ object DatabaseHelper {
                     Migration7.MIGRATION,
                     Migration8.MIGRATION,
                     Migration9.MIGRATION,
-                    Migration10.MIGRATION
+                    Migration10.MIGRATION,
+                    Migration11.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             for (migration in migrations) {
                 if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {

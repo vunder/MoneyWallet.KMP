@@ -5,53 +5,53 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity(
-        tableName = "Transaction",
-        indices = [
-            Index(name = "TransactionReceiverIndex", value = ["ReceiverReceiverID"]),
-            Index(name = "TransactionAccountIndex", value = ["AccountAccountID"]),
-            Index(name = "TransactionCategoryIndex", value = ["CategoryCategoryID"]),
-            Index(name = "TransactionProjectIndex", value = ["ProjectProjectID"]),
-            Index(name = "TransactionOtherTransactionIndex", value = ["OtherTransactionTransactionID"])
-        ]
+    tableName = "Transaction",
+    indices = [
+        Index(name = "TransactionReceiverIndex", value = ["ReceiverReceiverID"]),
+        Index(name = "TransactionAccountIndex", value = ["AccountAccountID"]),
+        Index(name = "TransactionCategoryIndex", value = ["CategoryCategoryID"]),
+        Index(name = "TransactionProjectIndex", value = ["ProjectProjectID"]),
+        Index(name = "TransactionOtherTransactionIndex", value = ["OtherTransactionTransactionID"]),
+        Index(name = "TransactionIdIndex", value = ["TransactionID"])
+    ]
 )
 @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
 data class Transaction(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "TransactionID")
-        var id: Int = 0,
+    @ColumnInfo(name = "TransactionID")
+    var id: Int = 0,
 
-        @ColumnInfo(name = "ReceiverReceiverID")
-        var receiverId: Int? = null,
+    @ColumnInfo(name = "ReceiverReceiverID")
+    var receiverId: Int? = null,
 
-        @ColumnInfo(name = "Date")
-        var date: Date = Calendar.getInstance(Locale.getDefault()).time,
+    @ColumnInfo(name = "Date")
+    var date: Date = Calendar.getInstance(Locale.getDefault()).time,
 
-        @ColumnInfo(name = "AccountAccountID")
-        var accountId: Int = 0,
+    @ColumnInfo(name = "AccountAccountID")
+    var accountId: Int = 0,
 
-        @ColumnInfo(name = "Amount")
-        var amount: BigDecimal = BigDecimal.ZERO,
+    @ColumnInfo(name = "Amount")
+    var amount: BigDecimal = BigDecimal.ZERO,
 
-        @ColumnInfo(name = "CategoryCategoryID")
-        var categoryId: Int? = null,
+    @ColumnInfo(name = "CategoryCategoryID")
+    var categoryId: Int? = null,
 
-        @ColumnInfo(name = "ProjectProjectID")
-        var projectId: Int? = null,
+    @ColumnInfo(name = "ProjectProjectID")
+    var projectId: Int? = null,
 
-        @ColumnInfo(name = "IsConfirmed")
-        var isConfirmed: Boolean = false,
+    @ColumnInfo(name = "IsConfirmed")
+    var isConfirmed: Boolean = false,
 
-        @ColumnInfo(name = "Number")
-        var number: String? = null,
+    @ColumnInfo(name = "Number")
+    var number: String? = null,
 
-        @ColumnInfo(name = "Memo")
-        var memo: String? = null,
+    @ColumnInfo(name = "Memo")
+    var memo: String? = null,
 
-        @ColumnInfo(name = "Contact")
-        var contact: String? = null,
+    @ColumnInfo(name = "Contact")
+    var contact: String? = null,
 
-        @ColumnInfo(name = "OtherTransactionTransactionID")
-        var otherTransactionId: Int? = null
+    @ColumnInfo(name = "OtherTransactionTransactionID")
+    var otherTransactionId: Int? = null
 ) : SyncModel() {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true

@@ -92,7 +92,7 @@ class AccountsGroupsAdapter internal constructor(private val mDatabase: MoneyWal
                     currency!!.setPreserveDecimals(preserveDecimals)
                     mCurrencies.put(currency.id, currency)
                 }
-                val currencyRate = mDatabase.currencyDao.getRate(currency.id)
+                val currencyRate = mDatabase.currencyRateDao[currency.id]
                 val rate = if (currency.isMain || currencyRate == null || currencyRate.rate == null) 1.0 else currencyRate.rate!!
                 balance = balance.add(if (account.balance != null) account.balance!!.multiply(BigDecimal.valueOf(rate)) else dao.getBalance(account.id).multiply(BigDecimal.valueOf(rate))
                 )

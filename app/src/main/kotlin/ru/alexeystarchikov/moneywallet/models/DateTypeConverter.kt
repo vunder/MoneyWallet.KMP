@@ -31,7 +31,7 @@ object DateTypeConverter {
                         else
                             x
                     }
-                    .toUpperCase(Locale.getDefault())
+                    .uppercase(Locale.getDefault())
             val properties = mutableMapOf<String, String>(
                     "Source" to "DateTypeConverter.toDate",
                     "value" to (value ?: ""),

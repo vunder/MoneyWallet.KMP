@@ -10,17 +10,20 @@ import java.util.*
 
 @Dao
 abstract class CategoryDao {
-    @Insert
-    abstract fun add(category: Category): Long
+    fun add(category: Category): Int {
+        category.id = lastCategoryId() + 1
+        addCategory(category)
+        return category.id
+    }
+
+    @Query("SELECT CategoryID from Category ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastCategoryId(): Int
 
     @Insert
-    abstract fun add(categories: List<Category>): LongArray?
+    protected abstract fun addCategory(category: Category)
 
     @Update
     abstract fun update(category: Category)
-
-    @Update
-    abstract fun update(categories: List<Category>)
 
     @Delete
     abstract fun delete(category: Category)

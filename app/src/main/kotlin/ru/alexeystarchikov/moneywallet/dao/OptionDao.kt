@@ -4,19 +4,28 @@ import androidx.room.*
 import ru.alexeystarchikov.moneywallet.models.Option
 
 @Dao
-interface OptionDao {
+abstract class OptionDao {
     @get:Query("SELECT * FROM Option")
-    val all: List<Option>
+    abstract val all: List<Option>
+
+    fun add(option: Option): Int {
+        option.id = lastOptionId() + 1
+        addOption(option)
+        return option.id
+    }
+
+    @Query("SELECT OptionID from Option ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastOptionId(): Int
 
     @Insert
-    fun add(option: Option?): Long
+    protected abstract fun addOption(option: Option)
 
     @Update
-    fun update(option: Option)
+    abstract fun update(option: Option)
 
     @Delete
-    fun remove(option: Option)
+    abstract fun remove(option: Option)
 
     @Query("SELECT * FROM Option WHERE Name=:name LIMIT 1")
-    fun find(name: String): Option?
+    abstract fun find(name: String): Option?
 }

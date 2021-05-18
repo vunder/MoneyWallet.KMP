@@ -122,7 +122,7 @@ class CurrencyFragment : Fragment() {
             }))
         }
         val currentRate: Double
-        val model = mDatabase.currencyDao.getRate(mCurrency!!.id)
+        val model = mDatabase.currencyRateDao[mCurrency!!.id]
         currentRate = model?.rate ?: 1.0
         val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
         binding.currencyExchangeRate.setText(((currentRate * multiplier).roundToInt() / multiplier).toString())
@@ -224,12 +224,12 @@ class CurrencyFragment : Fragment() {
         if (mCurrency!!.id <= 0) {
             //Creating new mCurrency
             mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!).toInt()
-            mDatabase.currencyDao.add(
+            mDatabase.currencyRateDao.add(
                     CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
             )
         } else {
             if (rateChanged) {
-                mDatabase.currencyDao.add(
+                mDatabase.currencyRateDao.add(
                         CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
                 )
             }

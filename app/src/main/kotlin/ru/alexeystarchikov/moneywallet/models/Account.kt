@@ -6,44 +6,49 @@ import kotlinx.parcelize.Parcelize
 import java.math.BigDecimal
 
 @Parcelize
-@Entity(tableName = "Account", indices = [Index(name = "AccountCurrencyIndex", value = ["CurrencyCurrencyID"])])
+@Entity(
+    tableName = "Account",
+    indices = [
+        Index(name = "AccountCurrencyIndex", value = ["CurrencyCurrencyID"]),
+        Index(name = "AccountIdIndex", value = ["AccountID"])
+    ]
+)
 @TypeConverters(AccountTypeTypeConverter::class, BigDecimalTypeConverter::class)
 data class Account(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "AccountID")
-        var id: Int = 0,
+    @ColumnInfo(name = "AccountID")
+    var id: Int = 0,
 
-        @ColumnInfo(name = "Name")
-        var name: String = "",
+    @ColumnInfo(name = "Name")
+    var name: String = "",
 
-        @ColumnInfo(name = "Type")
-        var type: AccountType = AccountType.Cash,
+    @ColumnInfo(name = "Type")
+    var type: AccountType = AccountType.Cash,
 
-        @ColumnInfo(name = "CurrencyCurrencyID")
-        var currencyId: Int = 0,
+    @ColumnInfo(name = "CurrencyCurrencyID")
+    var currencyId: Int = 0,
 
-        @ColumnInfo(name = "Description")
-        var description: String? = null,
+    @ColumnInfo(name = "Description")
+    var description: String? = null,
 
-        @ColumnInfo(name = "IsOpen")
-        var isOpen: Boolean = true,
+    @ColumnInfo(name = "IsOpen")
+    var isOpen: Boolean = true,
 
-        @ColumnInfo(name = "Image")
-        var image: ByteArray? = null,
+    @ColumnInfo(name = "Image")
+    var image: ByteArray? = null,
 
-        @ColumnInfo(name = "AdditionalInfo")
-        var additionalInfo: String? = null,
+    @ColumnInfo(name = "AdditionalInfo")
+    var additionalInfo: String? = null,
 
-        @ColumnInfo(name = "Balance")
-        var balance: BigDecimal? = null,
+    @ColumnInfo(name = "Balance")
+    var balance: BigDecimal? = null,
 
-        @ColumnInfo(name = "ConsiderBalance")
-        var isConsiderBalance: Boolean = true
+    @ColumnInfo(name = "ConsiderBalance")
+    var isConsiderBalance: Boolean = true
 ) : SyncModel(), Parcelable {
     constructor(name: String, type: AccountType, currency: Currency) : this(
-            name = name,
-            type = type,
-            currencyId = currency.id
+        name = name,
+        type = type,
+        currencyId = currency.id
     )
 
     fun hasImage(): Boolean {

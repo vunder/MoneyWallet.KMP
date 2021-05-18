@@ -5,49 +5,58 @@ import androidx.room.*
 import ru.alexeystarchikov.moneywallet.models.Project
 
 @Dao
-interface ProjectDao {
+abstract class ProjectDao {
+    fun add(project: Project): Int {
+        project.id = lastId() + 1
+        addProject(project)
+        return project.id
+    }
+
+    @Query("SELECT ProjectID from Project ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastId(): Int
+
     @Insert
-    fun add(project: Project): Long
+    protected abstract fun addProject(project: Project)
 
     @Update
-    fun update(project: Project)
+    abstract fun update(project: Project)
 
     @Delete
-    fun delete(project: Project)
+    abstract fun delete(project: Project)
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
-    operator fun get(id: Int?): Project?
+    abstract operator fun get(id: Int?): Project?
 
     @Query("SELECT * FROM Project ORDER BY FullName")
-    fun all(): List<Project>
+    abstract fun all(): List<Project>
 
     @get:Query("SELECT * FROM Project ORDER BY FullName")
-    val all: LiveData<List<Project>>
+    abstract val all: LiveData<List<Project>>
 
     @Query("SELECT EXISTS(SELECT ProjectID FROM Project)")
-    fun hasItems(): Boolean
+    abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
-    fun getAll(query: String): LiveData<List<Project>>
+    abstract fun getAll(query: String): LiveData<List<Project>>
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
-    fun find(name: String): Project?
+    abstract fun find(name: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE :name")
-    fun findExact(name: String): Project?
+    abstract fun findExact(name: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
-    fun find(name: String, parentId: Int): Project?
+    abstract fun find(name: String, parentId: Int): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
-    fun findExact(name: String, parentId: Int): Project?
+    abstract fun findExact(name: String, parentId: Int): Project?
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :fullname || '%'")
-    fun findFullname(fullname: String): Project?
+    abstract fun findFullname(fullname: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
-    fun getSubProjects(projectId: Int): List<Project>
+    abstract fun getSubProjects(projectId: Int): List<Project>
 
     @Query("WITH RECURSIVE project_levels(n, Level) AS (SELECT ProjectID, 0 AS Level FROM Project WHERE ParentProjectProjectID IS NULL UNION ALL SELECT ProjectID, project_levels.Level+1 FROM Project JOIN project_levels ON Project.ParentProjectProjectID=project_levels.n) select Level from project_levels where project_levels.n=:projectId")
-    fun getLevel(projectId: Int): Int
+    abstract fun getLevel(projectId: Int): Int
 }

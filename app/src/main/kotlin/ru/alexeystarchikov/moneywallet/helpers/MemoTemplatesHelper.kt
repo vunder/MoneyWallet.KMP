@@ -46,7 +46,7 @@ object MemoTemplatesHelper {
                     shift = -shift
                 }
             }
-            val pattern = matcher.group(1)?.toUpperCase(Locale.getDefault())
+            val pattern = matcher.group(1)?.uppercase(Locale.getDefault())
             val calendar = Calendar.getInstance(Locale.getDefault())
             calendar.time = date
             if (pattern == "DAY" || pattern == content.getString(R.string.template_day)) {

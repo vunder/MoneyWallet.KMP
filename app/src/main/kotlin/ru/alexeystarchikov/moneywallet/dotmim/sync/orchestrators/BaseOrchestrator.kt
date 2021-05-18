@@ -346,7 +346,7 @@ abstract class BaseOrchestrator(
             if (!this.provider.getMetadata().isValid(column))
                 throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
 
-            val columnNameLower = column.columnName.toLowerCase(Locale.getDefault())
+            val columnNameLower = column.columnName.lowercase(Locale.getDefault())
             if (columnNameLower == "sync_scope_name"
                     || columnNameLower == "scope_timestamp"
                     || columnNameLower == "scope_is_local"

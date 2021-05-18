@@ -103,9 +103,9 @@ class AccountSelectionDialogFragment : DialogFragment() {
                     .observe(this, { list ->
                         PreferencesHelper.reorderAccountList(list, context)
                         var i = 0
-                        val text = searchText.toLowerCase(Locale.getDefault())
+                        val text = searchText.lowercase(Locale.getDefault())
                         while (i < list.size) {
-                            if (!list[i].name.toLowerCase(Locale.getDefault()).contains(text)) {
+                            if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
                                 list.removeAt(i)
                             } else {
                                 ++i
