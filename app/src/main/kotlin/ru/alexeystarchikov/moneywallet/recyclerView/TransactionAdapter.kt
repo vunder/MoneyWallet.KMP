@@ -191,8 +191,8 @@ class TransactionAdapter(
         val config = PagingConfig(
             enablePlaceholders = true,
             prefetchDistance = 50,
-            pageSize = 50,
-            initialLoadSize = 20
+            pageSize = 25,
+            initialLoadSize = 50
         )
         _transactionsPager = Pager(config, pagingSourceFactory = dataSourceFactory.asPagingSourceFactory())
     }
