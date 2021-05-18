@@ -268,8 +268,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             //Adding custom reports
             for (presenter in reports) {
                 val className = presenter.ReportType.name.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
-                var clazz: Class<*>?
-                clazz = try {
+                var clazz: Class<*>? = try {
                     Class.forName(className)
                 } catch (e: ClassNotFoundException) {
                     null
@@ -293,8 +292,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             //Adding standard reports
             for (presenter in reports) {
                 val className = presenter.ReportType.name.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
-                var clazz: Class<*>?
-                clazz = try {
+                var clazz: Class<*>? = try {
                     Class.forName(className)
                 } catch (e: ClassNotFoundException) {
                     null
