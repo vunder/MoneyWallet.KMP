@@ -5,7 +5,6 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -149,7 +148,7 @@ class ReportsViewModel @Inject internal constructor(application: Application) : 
                             preferences.getString("ConfigName$i", null)
                     ))
                 } catch (e: ClassNotFoundException) {
-                    val properties = mutableMapOf<String, String>(
+                    val properties = mutableMapOf(
                             "Source" to "ReportsViewModel.ctor",
                             "Class" to (preferences.getString("Class$i", "") ?: ""),
                             "Name" to (preferences.getString("Name$i", null) ?: ""),

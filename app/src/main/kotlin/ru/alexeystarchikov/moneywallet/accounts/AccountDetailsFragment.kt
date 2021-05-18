@@ -16,7 +16,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import androidx.paging.PagedList
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -26,6 +26,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -81,6 +84,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     private val transactionEditObserver = registerForActivityResult(TransactionEditContract()) { changed ->
         if (changed) adapter!!.clearBalance()
     }
+    private lateinit var job: Job
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -246,7 +250,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         mLastFilterState = filterState
 
         //Getting list of transactions and initializing RecyclerView
-        adapter?.transactionsList?.removeObservers(viewLifecycleOwner)
+        if (::job.isInitialized)
+            job.cancel()
         adapter = TransactionAdapter(requireContext(), mDatabase, searchText, filter,
                 { id: Long ->
                     if (!selectionMode) {
@@ -261,11 +266,13 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 },
                 mAccount!!
         )
-        adapter!!.transactionsList.observe(viewLifecycleOwner, { pagedList: PagedList<Transaction> ->
-            selectionMode = false
-            updateSelectionMode()
-            adapter!!.setPagedList(pagedList)
-        })
+        viewLifecycleOwner.lifecycleScope.launch(job) {
+            adapter!!.transactionsPager.flow.collectLatest { pagingData ->
+                selectionMode = false
+                updateSelectionMode()
+                adapter!!.setPagedList(pagingData)
+            }
+        }
         binding.transactionRecyclerView.adapter = adapter
         tracker = SelectionTracker.Builder(
                 "mySelection",
