@@ -5,9 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.lifecycle.LiveData
 import androidx.paging.*
-import androidx.paging.PagedList.BoundaryCallback
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.widget.DiffUtil
@@ -528,6 +526,6 @@ class TransactionAdapter(
                 }
             })
         showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
-        setHasStableIds(true)
+//        setHasStableIds(true)
     }
 }

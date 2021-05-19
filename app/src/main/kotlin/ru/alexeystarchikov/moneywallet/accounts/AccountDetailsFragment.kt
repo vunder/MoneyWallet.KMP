@@ -252,6 +252,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         //Getting list of transactions and initializing RecyclerView
         if (::job.isInitialized)
             job.cancel()
+        job = Job()
         adapter = TransactionAdapter(requireContext(), mDatabase, searchText, filter,
                 { id: Long ->
                     if (!selectionMode) {
