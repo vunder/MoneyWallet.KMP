@@ -102,12 +102,11 @@ class BillingHelper(
         var purchased = false
         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (p in purchases) {
-                val sku = p.sku
-                if (sku == PreferencesHelper.PRO_VERSION) {
+                if (p.skus.contains(PreferencesHelper.PRO_VERSION)) {
                     purchased = true
                     break
                 } else {
-                    Toast.makeText(activity, "Purchased $sku product", Toast.LENGTH_LONG).show()
+                    Toast.makeText(activity, "Purchased ${p.skus.joinToString(", ")} product(s)", Toast.LENGTH_LONG).show()
                 }
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
@@ -130,28 +129,27 @@ class BillingHelper(
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    var purchased = false
-                    val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.INAPP)
-                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        val purchases = purchasesResult.purchasesList
-                        for (p in purchases!!) {
-                            val sku = p.sku
-                            if (sku == PreferencesHelper.PRO_VERSION) {
-                                purchased = p.isAcknowledged
-                                break
+                    googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.INAPP) { purchasesResult, purchasesList ->
+                        var purchased = false
+                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                            for (p in purchasesList) {
+                                if (p.skus.contains(PreferencesHelper.PRO_VERSION)) {
+                                    purchased = p.isAcknowledged
+                                    break
+                                }
                             }
                         }
-                    }
-                    when {
-                        purchased -> {
-                            payComplete()
-                        }
-                        startPurchase -> {
-                            querySkuDetails()
-                        }
-                        else -> {
-                            raiseListener(false)
-                            destroyGoogleBillingClient()
+                        when {
+                            purchased -> {
+                                payComplete()
+                            }
+                            startPurchase -> {
+                                querySkuDetails()
+                            }
+                            else -> {
+                                raiseListener(false)
+                                destroyGoogleBillingClient()
+                            }
                         }
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
