@@ -238,7 +238,7 @@ class CalendarViewFragment : Fragment() {
                 null
             )
         else
-            transactionAdapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
+            transactionAdapter?.setPagingSource(database.transactionDao.getTransactions(query))
 
         withContext(Dispatchers.Main) {
             if (binding.recyclerView.adapter == null)

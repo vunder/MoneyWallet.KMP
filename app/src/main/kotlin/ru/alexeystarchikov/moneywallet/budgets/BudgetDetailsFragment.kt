@@ -8,7 +8,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.paging.DataSource
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -23,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
 import ru.alexeystarchikov.moneywallet.models.Budget
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.util.*
 import javax.inject.Inject
 
@@ -103,7 +101,7 @@ class BudgetDetailsFragment : Fragment() {
             binding.budgetDetailsPercent.text = String.format(Locale.getDefault(), "%.2f%%", x)
         })
         viewModel.transactions()
-            .observe(viewLifecycleOwner, { factory: DataSource.Factory<Int, Transaction> ->
+            .observe(viewLifecycleOwner, { pagingSource ->
                 if (::job.isInitialized)
                     job.cancel()
                 job = Job()
@@ -111,13 +109,13 @@ class BudgetDetailsFragment : Fragment() {
                     adapter = TransactionAdapter(
                         requireContext(),
                         database,
-                        factory,
+                        pagingSource,
                         null,
                         null
                     )
                     binding.budgetDetailsTransactions.adapter = adapter
                 } else {
-                    adapter?.setDataSourceFactory(factory)
+                    adapter?.setPagingSource(pagingSource)
                 }
                 viewLifecycleOwner.lifecycleScope.launch(job) {
                     adapter!!.transactionsPager.flow.collectLatest { pagingData ->

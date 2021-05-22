@@ -20,7 +20,7 @@ import java.util.*
 class TransactionAdapter(
     private val context: Context,
     private val mDatabase: MoneyWalletDatabase,
-    dataSourceFactory: DataSource.Factory<Int, Transaction>,
+    pagingSource: PagingSource<Int, Transaction>,
     private val clickListener: ((Long) -> Unit)?,
     private val longClickListener: ((Long) -> Unit)?
 ) : PagingDataAdapter<Transaction, RecyclerView.ViewHolder>(object :
@@ -187,14 +187,14 @@ class TransactionAdapter(
         } else 0
     }
 
-    fun setDataSourceFactory(dataSourceFactory: DataSource.Factory<Int, Transaction>) {
+    fun setPagingSource(pagingSource: PagingSource<Int, Transaction>) {
         val config = PagingConfig(
             enablePlaceholders = true,
             prefetchDistance = 50,
             pageSize = 25,
             initialLoadSize = 50
         )
-        _transactionsPager = Pager(config, pagingSourceFactory = dataSourceFactory.asPagingSourceFactory())
+        _transactionsPager = Pager(config) { pagingSource }
     }
 
     init {
@@ -203,6 +203,6 @@ class TransactionAdapter(
         dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
         showTime = PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
-        setDataSourceFactory(dataSourceFactory)
+        setPagingSource(pagingSource)
     }
 }
