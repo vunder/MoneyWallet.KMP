@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewTransactionsBinding
 
 class ReportViewTransactionsFragment : ReportViewFragmentBase() {
@@ -47,8 +47,8 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                     requireContext(),
                     database,
                     database.transactionDao.getTransactions(query),
-                    { id: Long ->
-                        val transactionIntent = newIntent(context, id.toInt())
+                    { id: Int ->
+                        val transactionIntent = TransactionActivity.newIntent(context, id)
                         startActivity(transactionIntent)
                     },
                     null

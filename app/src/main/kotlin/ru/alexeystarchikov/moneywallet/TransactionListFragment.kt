@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
@@ -31,17 +32,20 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
+import ru.alexeystarchikov.moneywallet.helpers.getId
+import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.concurrent.TimeUnit
@@ -67,7 +71,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     private var adapter: TransactionAdapter? = null
     private val compositeDisposable = CompositeDisposable()
     private var optionsMenu: Menu? = null
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var selectionMode = false
     private var mLastFilterState: String? = null
 
@@ -169,8 +173,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                         )
                         .setNegativeButton(R.string.dialog_no, null)
                         .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                            for (id in tracker!!.selection) {
-                                val transaction = mDatabase.transactionDao[id.toInt()]
+                            for (key in tracker!!.selection) {
+                                val transaction = mDatabase.transactionDao[key.getId()]
                                 transaction?.let { deleteTransaction(it) }
                             }
                             tracker!!.clearSelection()
@@ -198,8 +202,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                         .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
                             if (adapter!!.itemCount > 0) {
                                 val transactionDao = mDatabase.transactionDao
-                                for (id in tracker!!.selection) {
-                                    val transaction = transactionDao[id.toInt()]
+                                for (key in tracker!!.selection) {
+                                    val transaction = transactionDao[key.getId()]
                                     transaction?.let { confirmTransaction(it) }
                                 }
                             }
@@ -211,7 +215,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.duplicate_transaction -> {
                 val transactionIntent =
-                    newIntent(context, tracker!!.selection.iterator().next().toInt(), true)
+                    newIntent(context, tracker!!.selection.iterator().next().getId(), true)
                 startActivity(transactionIntent)
                 tracker!!.clearSelection()
                 return true
@@ -233,8 +237,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
                                 val transactionDao = mDatabase.transactionDao
-                                for (id in tracker!!.selection) {
-                                    val transaction = transactionDao[id.toInt()]
+                                for (key in tracker!!.selection) {
+                                    val transaction = transactionDao[key.getId()]
                                     transaction?.let { changeReceiverTransaction(it, receiver) }
                                 }
                                 tracker!!.clearSelection()
@@ -263,8 +267,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                                     .setNegativeButton(R.string.dialog_cancel, null)
                                     .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
                                         val transactionDao = mDatabase.transactionDao
-                                        for (id in tracker!!.selection) {
-                                            val transaction = transactionDao[id.toInt()]
+                                        for (key in tracker!!.selection) {
+                                            val transaction = transactionDao[key.getId()]
                                             transaction?.let {
                                                 changeCategoryTransaction(
                                                     it,
@@ -300,8 +304,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
                                 val transactionDao = mDatabase.transactionDao
-                                for (id in tracker!!.selection) {
-                                    val transaction = transactionDao[id.toInt()]
+                                for (key in tracker!!.selection) {
+                                    val transaction = transactionDao[key.getId()]
                                     transaction?.let { changeProjectTransaction(it, project) }
                                 }
                                 tracker!!.clearSelection()
@@ -324,8 +328,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                         )
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
-                            for (id in tracker!!.selection) {
-                                removeTransactionLocation(id.toInt())
+                            for (key in tracker!!.selection) {
+                                removeTransactionLocation(key.getId())
                             }
                             tracker!!.clearSelection()
                         }
@@ -361,15 +365,15 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 requireContext(),
                 mDatabase,
                 mDatabase.transactionDao.getReviewTransactions(mReviewType!!, searchText, filter),
-                { id: Long ->
+                { id: Int ->
                     if (!selectionMode) {
-                        editTransaction(id.toInt())
+                        editTransaction(id)
                     }
                 }
-            ) { id: Long ->
+            ) { id: Int, pos: Int ->
                 if (!selectionMode) {
                     selectionMode = true
-                    tracker!!.select(id)
+                    tracker!!.select(createSelectionKey(pos, id))
                 }
             }.apply {
                 addLoadStateListener { loadState ->
@@ -397,39 +401,39 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         tracker = SelectionTracker.Builder(
             "mySelection",
             binding.recyclerView,
-            MyStableIdKeyProvider(binding.recyclerView),
-            object : ItemDetailsLookup<Long>() {
-                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                override fun getKey(position: Int): String {
+                    val viewHolder =
+                        binding.recyclerView.findViewHolderForAdapterPosition(position) as IdHolder
+                    return createSelectionKey(position, viewHolder.id)
+                }
+
+                override fun getPosition(key: String): Int =
+                    key.getPosition()
+            },
+            object : ItemDetailsLookup<String>() {
+                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
                     val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
                     if (view != null) {
                         val vh = binding.recyclerView.getChildViewHolder(view)
                         if (vh != null) {
-                            return object : ItemDetails<Long>() {
+                            return object : ItemDetails<String>() {
                                 override fun getPosition(): Int {
                                     return vh.bindingAdapterPosition
                                 }
 
-                                override fun getSelectionKey(): Long {
-                                    return vh.itemId
+                                override fun getSelectionKey(): String {
+                                    return createSelectionKey(vh.bindingAdapterPosition, (vh as IdHolder).id)
                                 }
-                                //                                    @Override
-                                //                                    public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                                //                                        return selectionMode;
-                                //                                    }
-                                //
-                                //                                    @Override
-                                //                                    public boolean inDragRegion(@NonNull MotionEvent e) {
-                                //                                        return false;
-                                //                                    }
                             }
                         }
                     }
                     return null
                 }
             },
-            StorageStrategy.createLongStorage()
-        ).withSelectionPredicate(object : SelectionPredicate<Long>() {
-            override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
+            StorageStrategy.createStringStorage()
+        ).withSelectionPredicate(object : SelectionPredicate<String>() {
+            override fun canSetStateForKey(key: String, nextState: Boolean): Boolean {
                 return selectionMode
             }
 
@@ -441,8 +445,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 return true
             }
         }).build()
-        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
-            override fun onItemStateChanged(key: Long, selected: Boolean) {
+        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+            override fun onItemStateChanged(key: String, selected: Boolean) {
                 if (!tracker!!.hasSelection()) {
                     selectionMode = false
                 }
@@ -722,7 +726,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                         )
                     )
                     val selectedAmount =
-                        mDatabase.transactionDao.sumTransactions(tracker!!.selection)
+                        mDatabase.transactionDao.sumTransactions(tracker!!.selection.map { it.getId() })
                     actionBar.subtitle = currency?.amountToText(selectedAmount)
                 } else {
                     actionBar.subtitle = null

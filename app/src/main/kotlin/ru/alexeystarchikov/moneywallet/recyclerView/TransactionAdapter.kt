@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.util.*
@@ -21,8 +22,8 @@ class TransactionAdapter(
     private val context: Context,
     private val mDatabase: MoneyWalletDatabase,
     pagingSource: PagingSource<Int, Transaction>,
-    private val clickListener: ((Long) -> Unit)?,
-    private val longClickListener: ((Long) -> Unit)?
+    private val clickListener: ((Int) -> Unit)?,
+    private val longClickListener: ((Int, Int) -> Unit)?
 ) : PagingDataAdapter<Transaction, RecyclerView.ViewHolder>(object :
     DiffUtil.ItemCallback<Transaction>() {
     override fun areItemsTheSame(oldItem: Transaction, newItem: Transaction): Boolean {
@@ -45,12 +46,12 @@ class TransactionAdapter(
     private val mCategories: Dictionary<Int?, String?> = Hashtable()
     private val mProjects: Dictionary<Int?, String?> = Hashtable()
     private val showTime: Boolean
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var _transactionsPager: Pager<Int, Transaction>? = null
     val transactionsPager: Pager<Int, Transaction>
         get() = _transactionsPager!!
 
-    fun setTracker(tracker: SelectionTracker<Long>?) {
+    fun setTracker(tracker: SelectionTracker<String>?) {
         this.tracker = tracker
     }
 
@@ -142,7 +143,7 @@ class TransactionAdapter(
                 hasSplits,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(transaction.id.toLong())
+                tracker != null && tracker!!.isSelected(createSelectionKey(position, transaction.id))
             )
         } else {
             (holder as TransferHolder).bind(
@@ -154,7 +155,7 @@ class TransactionAdapter(
                 mProjects,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(transaction.id.toLong())
+                tracker != null && tracker!!.isSelected(createSelectionKey(position, transaction.id))
             )
         }
     }

@@ -326,7 +326,7 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactions(query: SupportSQLiteQuery): PagingSource<Int, Transaction>
 
-    fun sumTransactions(ids: Selection<Long>): BigDecimal {
+    fun sumTransactions(ids: Iterable<Int>): BigDecimal {
         val query = String.format(
                 "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
                 currencyRateStatement,
