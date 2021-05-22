@@ -335,7 +335,7 @@ abstract class TransactionDao {
         return sumTransactions(SimpleSQLiteQuery(query))
     }
 
-    fun sumTransactionsForAccount(ids: Selection<Long>): BigDecimal {
+    fun sumTransactionsForAccount(ids: Iterable<Int>): BigDecimal {
         val query = String.format(
                 "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
                 ids.joinToString(",") { it.toString() }

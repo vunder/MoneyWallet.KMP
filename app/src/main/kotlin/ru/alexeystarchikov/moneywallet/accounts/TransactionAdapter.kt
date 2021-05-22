@@ -29,8 +29,8 @@ class TransactionAdapter(
     private val database: MoneyWalletDatabase,
     searchText: String?,
     filter: TransactionFilterModeEnum,
-    private val clickListener: ((Long) -> Unit)?,
-    private val longClickListener: ((Long) -> Unit)?,
+    private val clickListener: ((Int) -> Unit)?,
+    private val longClickListener: ((Int, Int) -> Unit)?,
     private var account: Account
 ) : PagingDataAdapter<Transaction, RecyclerView.ViewHolder>(object :
     DiffUtil.ItemCallback<Transaction>() {
@@ -56,7 +56,7 @@ class TransactionAdapter(
     private val mBalanceList: MutableList<BalanceItem> = ArrayList()
     private var mNewList = true
     private val showTime: Boolean
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var waitingForData = false
     private var firstItemsToUpdate = 0
     private val hasSearch: Boolean
@@ -66,7 +66,7 @@ class TransactionAdapter(
     val transactionsPager: Pager<Int, Transaction>
         get() = _transactionsPager!!
 
-    fun setTracker(tracker: SelectionTracker<Long>?) {
+    fun setTracker(tracker: SelectionTracker<String>?) {
         this.tracker = tracker
     }
 
@@ -88,7 +88,8 @@ class TransactionAdapter(
 
     fun clearBalance() {
         mBalanceList.clear()
-        notifyDataSetChanged()
+        refresh()
+//        notifyDataSetChanged()
     }
 
     fun setAccount(value: Account) {
@@ -424,7 +425,7 @@ class TransactionAdapter(
                 hasSplits,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(transaction.id.toLong())
+                tracker != null && tracker!!.isSelected("$position ${transaction.id}")
             )
         } else {
             (holder as TransferHolder).bind(
@@ -437,7 +438,7 @@ class TransactionAdapter(
                 mProjects,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(transaction.id.toLong())
+                tracker != null && tracker!!.isSelected("$position ${transaction.id}")
             )
         }
     }
