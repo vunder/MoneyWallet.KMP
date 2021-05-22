@@ -383,7 +383,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             binding.recyclerView.adapter = adapter
         } else {
-            adapter?.setPagingSource(
+            adapter?.setDataSourceFactory(
                 mDatabase.transactionDao.getReviewTransactions(
                     mReviewType!!,
                     searchText,

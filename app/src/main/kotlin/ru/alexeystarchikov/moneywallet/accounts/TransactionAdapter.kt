@@ -484,6 +484,11 @@ class TransactionAdapter(
         hasFilter = filter != TransactionFilterModeEnum.None
         _transactionsPager = Pager(
             config,
+            pagingSourceFactory = mTransactionsDao.getForAccount(
+                this.account.id,
+                searchText!!,
+                filter
+            ).asPagingSourceFactory(),
             remoteMediator = object : RemoteMediator<Int, Transaction>() {
                 override suspend fun load(
                     loadType: LoadType,
@@ -520,13 +525,7 @@ class TransactionAdapter(
 
                     return MediatorResult.Success(state.isEmpty())
                 }
-            }) {
-            mTransactionsDao.getForAccount(
-                this.account.id,
-                searchText!!,
-                filter
-            )
-        }
+            })
         showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 }

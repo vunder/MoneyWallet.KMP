@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Transformations
-import androidx.paging.PagingSource
+import androidx.paging.DataSource
 import androidx.sqlite.db.SimpleSQLiteQuery
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -116,7 +116,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         return leftWithPeriodsValueData
     }
 
-    fun transactions(): LiveData<PagingSource<Int, Transaction>> {
+    fun transactions(): LiveData<DataSource.Factory<Int, Transaction>> {
         return Transformations.map(budgetData) { (id, _, type, _, _, _, startDate, endDate) ->
             val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
             database.transactionDao.getTransactions(

@@ -1,8 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.lifecycle.LiveData
-import androidx.paging.PagingSource
-import androidx.recyclerview.selection.Selection
+import androidx.paging.DataSource
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
@@ -68,7 +67,7 @@ abstract class TransactionDao {
 
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun removeLocation(transactionId: Int)
-    fun getForAccount(accountId: Int, filter: String, filterMode: TransactionFilterModeEnum): PagingSource<Int, Transaction> {
+    fun getForAccount(accountId: Int, filter: String, filterMode: TransactionFilterModeEnum): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val query = SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC", parameters.toTypedArray())
@@ -197,7 +196,7 @@ abstract class TransactionDao {
 
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun hasImages(transactionId: Int): Boolean
-    fun getReviewTransactions(reviewType: ReviewType, filter: String, filterMode: TransactionFilterModeEnum): PagingSource<Int, Transaction> {
+    fun getReviewTransactions(reviewType: ReviewType, filter: String, filterMode: TransactionFilterModeEnum): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
         val query = SimpleSQLiteQuery("SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC", parameters.toTypedArray())
@@ -324,7 +323,7 @@ abstract class TransactionDao {
     abstract val maxDate: Date?
 
     @RawQuery(observedEntities = [Transaction::class])
-    abstract fun getTransactions(query: SupportSQLiteQuery): PagingSource<Int, Transaction>
+    abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>
 
     fun sumTransactions(ids: Iterable<Int>): BigDecimal {
         val query = String.format(

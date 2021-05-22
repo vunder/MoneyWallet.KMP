@@ -101,7 +101,7 @@ class BudgetDetailsFragment : Fragment() {
             binding.budgetDetailsPercent.text = String.format(Locale.getDefault(), "%.2f%%", x)
         })
         viewModel.transactions()
-            .observe(viewLifecycleOwner, { pagingSource ->
+            .observe(viewLifecycleOwner, { factory ->
                 if (::job.isInitialized)
                     job.cancel()
                 job = Job()
@@ -109,13 +109,13 @@ class BudgetDetailsFragment : Fragment() {
                     adapter = TransactionAdapter(
                         requireContext(),
                         database,
-                        pagingSource,
+                        factory,
                         null,
                         null
                     )
                     binding.budgetDetailsTransactions.adapter = adapter
                 } else {
-                    adapter?.setPagingSource(pagingSource)
+                    adapter?.setDataSourceFactory(factory)
                 }
                 viewLifecycleOwner.lifecycleScope.launch(job) {
                     adapter!!.transactionsPager.flow.collectLatest { pagingData ->

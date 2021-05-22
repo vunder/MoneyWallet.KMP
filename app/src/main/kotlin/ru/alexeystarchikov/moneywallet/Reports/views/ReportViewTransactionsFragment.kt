@@ -60,7 +60,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                 }
                 binding.listTransactions.adapter = adapter
             } else {
-                adapter?.setPagingSource(database.transactionDao.getTransactions(query))
+                adapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
             }
             viewLifecycleOwner.lifecycleScope.launch(job) {
                 adapter?.transactionsPager?.flow?.collectLatest { pagingData ->
