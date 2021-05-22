@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -262,11 +263,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 { id: Long ->
                     if (!selectionMode) {
                         selectionMode = true
-                        tracker!!.select(id)
+                        tracker?.select(id)
                     }
                 },
                 mAccount!!
-        )
+        ).apply {
+            addLoadStateListener { loadState ->
+                binding.noTransactions.visibility =
+                    if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch(job) {
             adapter!!.transactionsPager.flow.collectLatest { pagingData ->
                 selectionMode = false

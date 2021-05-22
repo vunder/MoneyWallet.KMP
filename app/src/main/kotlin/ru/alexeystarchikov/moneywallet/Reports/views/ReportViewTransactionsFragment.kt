@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -51,7 +52,12 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                         startActivity(transactionIntent)
                     },
                     null
-                )
+                ).apply {
+                    addLoadStateListener { loadState ->
+                        binding.noTransactions.visibility =
+                            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
+                    }
+                }
                 binding.listTransactions.adapter = adapter
             } else {
                 adapter?.setPagingSource(database.transactionDao.getTransactions(query))
@@ -59,8 +65,6 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
             viewLifecycleOwner.lifecycleScope.launch(job) {
                 adapter?.transactionsPager?.flow?.collectLatest { pagingData ->
                     adapter!!.submitData(pagingData)
-//                    binding.noTransactions.visibility =
-//                        if (pagingData.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
         })

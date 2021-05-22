@@ -10,6 +10,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -68,6 +69,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     private var optionsMenu: Menu? = null
     private var tracker: SelectionTracker<Long>? = null
     private var selectionMode = false
+    private var mLastFilterState: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -345,7 +347,6 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         super.onDestroy()
     }
 
-    private var mLastFilterState: String? = null
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
         if (mLastFilterState == filterState)
@@ -370,6 +371,11 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                     selectionMode = true
                     tracker!!.select(id)
                 }
+            }.apply {
+                addLoadStateListener { loadState ->
+                    binding.noTransactions.visibility =
+                        if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
+                }
             }
             binding.recyclerView.adapter = adapter
         } else {
@@ -386,8 +392,6 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 selectionMode = false
                 updateSelectionMode()
                 adapter!!.submitData(pagingData)
-//                binding.noTransactions.visibility =
-//                    if (pagingData.isEmpty()) View.VISIBLE else View.GONE
             }
         }
         tracker = SelectionTracker.Builder(
