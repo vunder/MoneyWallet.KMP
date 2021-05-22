@@ -310,7 +310,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                 }
 
                                 override fun getSelectionKey(): String {
-                                    return createSelectionKey(vh.bindingAdapterPosition, (vh as IdHolder).id)
+                                    return createSelectionKey(
+                                        vh.bindingAdapterPosition,
+                                        (vh as IdHolder).id
+                                    )
                                 }
                             }
                         }
@@ -698,7 +701,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     if (!tracker!!.selection.isEmpty) {
                         val transactionIntent = TransactionActivity.newIntent(
                             context,
-                            transactionId= tracker!!.selection.iterator().next().getId(),
+                            transactionId = tracker!!.selection.iterator().next().getId(),
                             duplicate = true
                         )
                         startActivity(transactionIntent)
