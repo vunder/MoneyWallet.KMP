@@ -9,22 +9,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment.Companion.edit
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
 import java.util.*
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class ProjectSelectionDialogFragment : DialogFragment() {
@@ -50,9 +51,9 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         _binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
         return AlertDialog.Builder(context)
-                .setCancelable(true)
-                .setView(binding.root)
-                .create()
+            .setCancelable(true)
+            .setView(binding.root)
+            .create()
     }
 
     private fun setupDialog() {
@@ -62,30 +63,32 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         if (context != null) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             mDatabase
-                    .projectDao
-                    .all
-                    .observe(this, { list ->
-                        mAdapter!!.setItems(list, "")
-                        if (list != null) {
-                            val projectId = arguments?.getInt(ARG_PROJECT_ID, 0)
-                                    ?: preferences.getInt("last_used_project_id", 0)
-                            if (projectId > 0) {
-                                for (i in list.indices) {
-                                    if (list[i].id == projectId) {
-                                        (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i, 20)
-                                        break
-                                    }
+                .projectDao
+                .all
+                .observe(this, { list ->
+                    mAdapter!!.setItems(list, "")
+                    if (list != null) {
+                        val projectId = arguments?.getInt(ARG_PROJECT_ID, 0)
+                            ?: preferences.getInt("last_used_project_id", 0)
+                        if (projectId > 0) {
+                            for (i in list.indices) {
+                                if (list[i].id == projectId) {
+                                    (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                        i,
+                                        20
+                                    )
+                                    break
                                 }
                             }
                         }
-                    })
-            RxSearchView.queryTextChangeEvents(binding.searchView)
-                    .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                    }
+                })
+            lifecycleScope.launchWhenStarted {
+                binding.searchView.queryTextChangeEvents()
+                    .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .doOnNext { searchText: String -> queryProjects(searchText) }
-                    .subscribe()
+                    .collectLatest { searchText -> queryProjects(searchText) }
+            }
             if (preferences.getBoolean("activate_project_search", false)) {
                 binding.searchView.isIconified = false
             }
@@ -93,18 +96,18 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
         binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
             edit(parentFragmentManager, 0)
-                    .filter { it != null }
-                    .doOnSuccess { setSelectedProject(it!!) }
-                    .subscribe()
+                .filter { it != null }
+                .doOnSuccess { setSelectedProject(it!!) }
+                .subscribe()
             true
         }
     }
 
     private fun queryProjects(searchText: String) {
         mDatabase
-                .projectDao
-                .all
-                .observe(this, { list -> mAdapter!!.setItems(list, searchText) })
+            .projectDao
+            .all
+            .observe(this, { list -> mAdapter!!.setItems(list, searchText) })
     }
 
     override fun onDestroyView() {
@@ -116,20 +119,26 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         mProjectSelectionDialogListener?.let {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             preferences.edit()
-                    .putInt("last_used_project_id", project.id)
-                    .apply()
+                .putInt("last_used_project_id", project.id)
+                .apply()
             it.invoke(project)
         }
         dismiss()
     }
 
-    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_project, parent, false)), View.OnClickListener {
+    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_project, parent, false)),
+        View.OnClickListener {
         private val mNameTextView: TextView
         var mProject: Project? = null
 
         fun bind(project: Project?, level: Int) {
             mProject = project
-            mNameTextView.text = String.format("%s%s", String(CharArray(level * 5)).replace('\u0000', ' '), mProject!!.name)
+            mNameTextView.text = String.format(
+                "%s%s",
+                String(CharArray(level * 5)).replace('\u0000', ' '),
+                mProject!!.name
+            )
         }
 
         override fun onClick(view: View) {
@@ -142,7 +151,11 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    internal inner class ProjectItem(var Project: Project, var Level: Int, var Subprojects: List<Project>)
+    internal inner class ProjectItem(
+        var Project: Project,
+        var Level: Int,
+        var Subprojects: List<Project>
+    )
 
     private inner class ProjectAdapter : RecyclerView.Adapter<ProjectHolder>() {
         private val mProjects: MutableList<ProjectItem> = ArrayList()
@@ -164,7 +177,12 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             var filterString = filter
             mProjects.clear()
 
-            val sorted = projects!!.sortedWith(compareBy { if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(it, projects) })
+            val sorted = projects!!.sortedWith(compareBy {
+                if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(
+                    it,
+                    projects
+                )
+            })
 
             val result: MutableList<ProjectItem> = ArrayList()
             for (i in sorted.indices) {
@@ -183,7 +201,10 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     val subs = result[i].Subprojects
                     for (j in subs.indices) {
                         val subitem = subs[j]
-                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(filterString, subitem.name.toLowerCase(Locale.getDefault()))
+                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(
+                            filterString,
+                            subitem.name.toLowerCase(Locale.getDefault())
+                        )
                         if (has) {
                             break
                         }
@@ -210,7 +231,12 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             return false
         }
 
-        private fun fillProjects(result: MutableList<ProjectItem>, item: Project, level: Int, projects: List<Project>?) {
+        private fun fillProjects(
+            result: MutableList<ProjectItem>,
+            item: Project,
+            level: Int,
+            projects: List<Project>?
+        ) {
             if (level > MAX_PARENT_LEVEL) {
                 return
             }

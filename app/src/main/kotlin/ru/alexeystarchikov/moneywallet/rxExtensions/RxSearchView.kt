@@ -1,24 +1,38 @@
 package ru.alexeystarchikov.moneywallet.rxExtensions
 
 import androidx.appcompat.widget.SearchView
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.ObservableEmitter
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
-object RxSearchView {
-    @JvmStatic
-    fun queryTextChangeEvents(searchView: SearchView): Observable<String> {
-        return Observable.create { o: ObservableEmitter<String> ->
-            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                override fun onQueryTextSubmit(query: String): Boolean {
-                    o.onNext(query)
-                    return@onQueryTextSubmit true
+fun SearchView.queryTextChangeEvents(): Flow<String> {
+    val channel = Channel<String>()
+    setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+        override fun onQueryTextSubmit(query: String): Boolean {
+            GlobalScope.launch {
+                try {
+                    channel.send(query)
+                } catch (ignored: CancellationException) {
+                    this@queryTextChangeEvents.setOnQueryTextListener(null)
                 }
+            }
+            return true
+        }
 
-                override fun onQueryTextChange(newText: String): Boolean {
-                    o.onNext(newText)
-                    return@onQueryTextChange true
+        override fun onQueryTextChange(newText: String): Boolean {
+            GlobalScope.launch {
+                try {
+                    channel.send(newText)
+                } catch (ignored: CancellationException) {
+                    this@queryTextChangeEvents.setOnQueryTextListener(null)
                 }
-            })
-        }.doOnDispose { searchView.setOnQueryTextListener(null) }
+            }
+            return true
+        }
+    })
+    return channel.receiveAsFlow().onCompletion {
+        this@queryTextChangeEvents.setOnQueryTextListener(null)
     }
 }

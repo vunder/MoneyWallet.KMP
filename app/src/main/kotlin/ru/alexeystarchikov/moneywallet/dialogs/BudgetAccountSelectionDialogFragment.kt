@@ -12,11 +12,15 @@ import android.widget.TextView
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -24,9 +28,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableAccountBinding
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
 import java.util.ArrayList
-import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 import javax.inject.Inject
 
@@ -56,14 +59,14 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         val binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(context)
-                .setCancelable(true)
-                .setView(binding.root)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                    raiseSelection(mAccounts.filter { mAdapter!!.selected.contains(it.id) })
-                    dialogInterface.dismiss()
-                }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
-                .create()
+            .setCancelable(true)
+            .setView(binding.root)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                raiseSelection(mAccounts.filter { mAdapter!!.selected.contains(it.id) })
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
+            .create()
     }
 
     override fun onDestroy() {
@@ -75,34 +78,35 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids = ArrayList<Int>()
         if (bundle.containsKey(ARG_ACCOUNTS)) {
-            ids.addAll(bundle.getString(ARG_ACCOUNTS, "").split(Pattern.quote(",").toRegex()).map { it.toInt() })
+            ids.addAll(
+                bundle.getString(ARG_ACCOUNTS, "").split(Pattern.quote(",").toRegex())
+                    .map { it.toInt() })
         }
         mAdapter = AccountAdapter(ids)
         binding.recyclerView.adapter = mAdapter
         mDatabase
-                .accountDao
-                .all
-                .observe(this, { projects ->
-                    if (ids.isEmpty()) {
-                        ids.addAll(projects.map { it.id })
-                    }
-                    mAccounts = projects
-                    mAdapter!!.setItems(mAccounts)
-                })
-        RxSearchView.queryTextChangeEvents(binding.searchView)
-                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+            .accountDao
+            .all
+            .observe(this, { projects ->
+                if (ids.isEmpty()) {
+                    ids.addAll(projects.map { it.id })
+                }
+                mAccounts = projects
+                mAdapter!!.setItems(mAccounts)
+            })
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeEvents()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext { queryAccounts(it) }
-                .subscribe()
+                .collectLatest { queryAccounts(it) }
+        }
     }
 
     private fun queryAccounts(searchText: String) {
         mDatabase
-                .accountDao
-                .getAll(searchText)
-                .observe(this, { mAdapter!!.setItems(it) })
+            .accountDao
+            .getAll(searchText)
+            .observe(this, { mAdapter!!.setItems(it) })
     }
 
     private interface AccountListener {
@@ -110,7 +114,14 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         fun onUncheck(item: Account)
     }
 
-    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(ListItemSelectableAccountBinding.inflate(inflater, parent, false).root), View.OnClickListener {
+    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup) :
+        RecyclerView.ViewHolder(
+            ListItemSelectableAccountBinding.inflate(
+                inflater,
+                parent,
+                false
+            ).root
+        ), View.OnClickListener {
         lateinit var account: Account
         private var selected = false
         private val mNameTextView: TextView = itemView.findViewById(R.id.name)
@@ -153,7 +164,8 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
 
     }
 
-    private inner class AccountAdapter(private val selectedItems: MutableList<Int>) : RecyclerView.Adapter<AccountHolder>() {
+    private inner class AccountAdapter(private val selectedItems: MutableList<Int>) :
+        RecyclerView.Adapter<AccountHolder>() {
         private val accounts = ArrayList<Account>()
 
         override fun getItemCount(): Int {
@@ -163,19 +175,19 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val project = accounts[position]
             holder.bind(
-                    project,
-                    selectedItems.contains(project.id),
-                    object : AccountListener {
-                        override fun onCheck(item: Account) {
-                            val value = item.id
-                            if (!selectedItems.contains(value)) selectedItems.add(value)
-                        }
-
-                        override fun onUncheck(item: Account) {
-                            val value = item.id
-                            if (selectedItems.contains(value)) selectedItems.remove(value)
-                        }
+                project,
+                selectedItems.contains(project.id),
+                object : AccountListener {
+                    override fun onCheck(item: Account) {
+                        val value = item.id
+                        if (!selectedItems.contains(value)) selectedItems.add(value)
                     }
+
+                    override fun onUncheck(item: Account) {
+                        val value = item.id
+                        if (selectedItems.contains(value)) selectedItems.remove(value)
+                    }
+                }
             )
         }
 
@@ -201,7 +213,8 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     }
 
     companion object {
-        private val ARG_ACCOUNTS = BudgetAccountSelectionDialogFragment::class.java.name + ".ACCOUNTS"
+        private val ARG_ACCOUNTS =
+            BudgetAccountSelectionDialogFragment::class.java.name + ".ACCOUNTS"
 
         fun newInstance(accounts: List<Account>?): BudgetAccountSelectionDialogFragment {
             val fragment = BudgetAccountSelectionDialogFragment()

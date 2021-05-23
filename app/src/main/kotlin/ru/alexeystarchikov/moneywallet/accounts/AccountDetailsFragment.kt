@@ -26,10 +26,10 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -46,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
@@ -54,7 +54,6 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.util.*
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.max
 
@@ -419,16 +418,15 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     return true
                 }
             })
-        RxSearchView.queryTextChangeEvents(searchView)
-            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-            .distinctUntilChanged()
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .doOnNext { searchText: String ->
-                val filterMode = mViewModel.filter().value
-                updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
-            }
-            .subscribe()
+        lifecycleScope.launchWhenStarted {
+            searchView.queryTextChangeEvents()
+                .debounce(Settings.SEARCH_DELAY)
+                .distinctUntilChanged()
+                .collectLatest { searchText: String ->
+                    val filterMode = mViewModel.filter().value
+                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                }
+        }
         mViewModel.filter().removeObservers(this)
         mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum? ->
             when (filter) {

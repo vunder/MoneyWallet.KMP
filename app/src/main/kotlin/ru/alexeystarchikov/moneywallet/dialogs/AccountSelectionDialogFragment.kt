@@ -11,14 +11,16 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.map
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeEmitter
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
@@ -27,10 +29,9 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
 import java.math.BigDecimal
 import java.util.*
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class AccountSelectionDialogFragment : DialogFragment() {
@@ -56,8 +57,8 @@ class AccountSelectionDialogFragment : DialogFragment() {
         _binding = DialogAccountSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
         return AlertDialog.Builder(context)
-                .setView(binding.root)
-                .create()
+            .setView(binding.root)
+            .create()
     }
 
     override fun onCancel(dialog: DialogInterface) {
@@ -70,51 +71,56 @@ class AccountSelectionDialogFragment : DialogFragment() {
         mAdapter = AccountAdapter()
         binding.recyclerView.adapter = mAdapter
         mDatabase
-                .accountDao
-                .all
-                .map { it.toMutableList() }
-                .observe(this, { list ->
-                    PreferencesHelper.reorderAccountList(list, context)
-                    val exclude = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList<Int>()
-                    mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
-                    arguments?.getInt(ARG_ACCOUNT_ID).let {
-                        for (i in list.indices) {
-                            if (list[i].id == it) {
-                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i, 20)
-                                break
-                            }
+            .accountDao
+            .all
+            .map { it.toMutableList() }
+            .observe(this, { list ->
+                PreferencesHelper.reorderAccountList(list, context)
+                val exclude = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList<Int>()
+                mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
+                arguments?.getInt(ARG_ACCOUNT_ID).let {
+                    for (i in list.indices) {
+                        if (list[i].id == it) {
+                            (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                i,
+                                20
+                            )
+                            break
                         }
                     }
-                })
-        RxSearchView.queryTextChangeEvents(binding.searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                }
+            })
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeEvents()
+                .debounce(SEARCH_DELAY)
                 .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe { searchText: String -> queryAccounts(searchText) }
+                .collectLatest { searchText ->
+                    queryAccounts(searchText)
+                }
+        }
     }
 
     private fun queryAccounts(searchText: String) {
         if (context != null) {
             mDatabase
-                    .accountDao
-                    .all
-                    .map { it.toMutableList() }
-                    .observe(this, { list ->
-                        PreferencesHelper.reorderAccountList(list, context)
-                        var i = 0
-                        val text = searchText.toLowerCase(Locale.getDefault())
-                        while (i < list.size) {
-                            if (!list[i].name.toLowerCase(Locale.getDefault()).contains(text)) {
-                                list.removeAt(i)
-                            } else {
-                                ++i
-                            }
+                .accountDao
+                .all
+                .map { it.toMutableList() }
+                .observe(this, { list ->
+                    PreferencesHelper.reorderAccountList(list, context)
+                    var i = 0
+                    val text = searchText.toLowerCase(Locale.getDefault())
+                    while (i < list.size) {
+                        if (!list[i].name.toLowerCase(Locale.getDefault()).contains(text)) {
+                            list.removeAt(i)
+                        } else {
+                            ++i
                         }
-                        val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE)
-                                ?: emptyList()
-                        mAdapter!!.setItems(list.filter {!exclude.contains(it.id) })
-                    })
+                    }
+                    val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE)
+                        ?: emptyList()
+                    mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
+                })
         }
     }
 
@@ -127,14 +133,17 @@ class AccountSelectionDialogFragment : DialogFragment() {
         mAccountSelectionDialogListener?.let {
             if (account != null) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id).apply()
+                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id)
+                    .apply()
             }
             it.invoke(account)
         }
         dismiss()
     }
 
-    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_account, parent, false)), View.OnClickListener {
+    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_account, parent, false)),
+        View.OnClickListener {
         //private ImageView mImageView;
         private val mNameTextView: TextView
         private val mBalanceTextView: TextView
@@ -180,16 +189,19 @@ class AccountSelectionDialogFragment : DialogFragment() {
             mNameTextView.text = mAccount!!.name
             if (mAccount!!.balance == null) {
                 mAccount!!.balance = mDatabase
-                        .accountDao
-                        .getBalance(mAccount!!.id)
+                    .accountDao
+                    .getBalance(mAccount!!.id)
             }
             mBalanceTextView.text = currency!!.amountToText(mAccount!!.balance)
-            mBalanceTextView.setTextColor(ContextCompat.getColor(context!!,
+            mBalanceTextView.setTextColor(
+                ContextCompat.getColor(
+                    context!!,
                     if (mAccount!!.balance!! < BigDecimal.ZERO)
                         R.color.accountNegativeBalance
                     else
                         R.color.accountPositiveBalance
-            ))
+                )
+            )
         }
 
         override fun onClick(view: View) {
@@ -251,7 +263,11 @@ class AccountSelectionDialogFragment : DialogFragment() {
             return select(fragmentManager, 0, exclude)
         }
 
-        fun select(fragmentManager: FragmentManager, accountId: Int, exclude: List<Int?>?): Maybe<Account> {
+        fun select(
+            fragmentManager: FragmentManager,
+            accountId: Int,
+            exclude: List<Int?>?
+        ): Maybe<Account> {
             return Maybe.create { s: MaybeEmitter<Account> ->
                 val fragment = AccountSelectionDialogFragment()
                 val args = Bundle()

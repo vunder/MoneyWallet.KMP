@@ -19,11 +19,8 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -32,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.C
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
@@ -47,8 +43,8 @@ import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
 import ru.alexeystarchikov.moneywallet.helpers.getId
 import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
 import java.math.BigDecimal
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class TransactionListFragment : Fragment(), OnBackPressed {
@@ -69,7 +65,6 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     private var snackbar: Snackbar? = null
     private var mReviewType: ReviewType? = null
     private var adapter: TransactionAdapter? = null
-    private val compositeDisposable = CompositeDisposable()
     private var optionsMenu: Menu? = null
     private var tracker: SelectionTracker<String>? = null
     private var selectionMode = false
@@ -346,11 +341,6 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         _binding = null
     }
 
-    override fun onDestroy() {
-        compositeDisposable.dispose()
-        super.onDestroy()
-    }
-
     private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
         val filterState = filter.toString() + "_" + searchText
         if (mLastFilterState == filterState)
@@ -423,7 +413,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                                 }
 
                                 override fun getSelectionKey(): String {
-                                    return createSelectionKey(vh.bindingAdapterPosition, (vh as IdHolder).id)
+                                    return createSelectionKey(
+                                        vh.bindingAdapterPosition,
+                                        (vh as IdHolder).id
+                                    )
                                 }
                             }
                         }
@@ -523,16 +516,15 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 //                return true;
 //            }
 //        });
-        val searchView = menuItem.actionView as SearchView
-        compositeDisposable.add(RxSearchView.queryTextChangeEvents(searchView)
-            .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
-            .distinctUntilChanged()
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { text: String ->
-                val filterMode = mViewModel!!.filter().value
-                updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
-            })
+        lifecycleScope.launchWhenStarted {
+            (menuItem.actionView as? SearchView)?.queryTextChangeEvents()
+                ?.debounce(Settings.SEARCH_DELAY)
+                ?.distinctUntilChanged()
+                ?.collectLatest { text ->
+                    val filterMode = mViewModel!!.filter().value
+                    updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+                }
+        }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
         mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum? ->
