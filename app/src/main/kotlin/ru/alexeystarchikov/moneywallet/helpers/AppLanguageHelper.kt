@@ -31,14 +31,22 @@ object AppLanguageHelper {
                 preferences.edit().putString("app_language", language).apply()
                 return
             }
+
             if (language == "System" || language.isNullOrBlank())
                 return
-            val myLocale = Locale(language.substring(0, 2)) //truncating language to first two chart to get
-            // language only, without region information
-            Locale.setDefault(myLocale)
-            val config = Configuration()
-            config.locale = myLocale
-            context.resources.updateConfiguration(config, context.resources.displayMetrics)
+
+            try {
+                val myLocale =
+                    Locale(language.substring(0, 2)) //truncating language to first two chart to get
+                // language only, without region information
+                Locale.setDefault(myLocale)
+                val config = Configuration()
+                config.locale = myLocale
+                context.resources.updateConfiguration(config, context.resources.displayMetrics)
+            } catch (exception: Exception) {
+                val props = hashMapOf("Lang" to language)
+                CrashesHelper.logError(exception, "AppLanguageHelper.changeLanguage", props)
+            }
         }
     }
 }
