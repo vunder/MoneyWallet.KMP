@@ -62,7 +62,8 @@ class LoanCalculatorChartFragment : Fragment() {
                 barData.barWidth = barWidth // set the width of each bar
                 binding.chart.data = barData
                 if (list.isNotEmpty()) {
-                    if (list.size > 2) binding.chart.groupBars(list[0].Period.toFloat(), groupSpace, barSpace) // perform the "explicit" grouping
+                    if (list.size > 1)
+                        binding.chart.groupBars(list[0].Period.toFloat(), groupSpace, barSpace) // perform the "explicit" grouping
                     binding.chart.xAxis.axisMinimum = list[0].Period.toFloat()
                     binding.chart.xAxis.axisMaximum = list[list.size - 1].Period + 1.toFloat()
                 }
