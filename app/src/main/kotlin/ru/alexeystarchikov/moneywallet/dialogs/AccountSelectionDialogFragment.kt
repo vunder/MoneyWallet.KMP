@@ -29,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -91,7 +91,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                 }
             })
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeEvents()
+            binding.searchView.queryTextChangeFlow()
                 .debounce(SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { searchText ->

@@ -32,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBindin
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.atan2
@@ -125,7 +125,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             combine(
                 merge(
                     flowOf(""),
-                    binding.searchView.queryTextChangeEvents()
+                    binding.searchView.queryTextChangeFlow()
                         .debounce(Settings.SEARCH_DELAY)
                         .distinctUntilChanged()
                 ),

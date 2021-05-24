@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
@@ -101,7 +101,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                 })
         }
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeEvents()
+            binding.searchView.queryTextChangeFlow()
                 .debounce(SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { searchText -> queryReceivers(searchText) }

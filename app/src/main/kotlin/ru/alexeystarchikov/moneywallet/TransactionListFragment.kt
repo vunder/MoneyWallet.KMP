@@ -43,7 +43,7 @@ import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
 import ru.alexeystarchikov.moneywallet.helpers.getId
 import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -517,7 +517,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 //            }
 //        });
         lifecycleScope.launchWhenStarted {
-            (menuItem.actionView as? SearchView)?.queryTextChangeEvents()
+            (menuItem.actionView as? SearchView)?.queryTextChangeFlow()
                 ?.debounce(Settings.SEARCH_DELAY)
                 ?.distinctUntilChanged()
                 ?.collectLatest { text ->

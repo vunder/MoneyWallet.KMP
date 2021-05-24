@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.ArrayList
 import java.util.regex.Pattern
 import javax.inject.Inject
@@ -93,7 +93,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 mAdapter!!.setItems(mCategories)
             })
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeEvents()
+            binding.searchView.queryTextChangeFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { queryCategories(it) }

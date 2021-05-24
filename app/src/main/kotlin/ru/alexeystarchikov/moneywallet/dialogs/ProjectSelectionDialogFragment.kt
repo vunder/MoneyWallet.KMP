@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -84,7 +84,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     }
                 })
             lifecycleScope.launchWhenStarted {
-                binding.searchView.queryTextChangeEvents()
+                binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .collectLatest { searchText -> queryProjects(searchText) }

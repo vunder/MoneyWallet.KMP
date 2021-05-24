@@ -30,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeEvents
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -144,7 +144,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                     }
                 })
             lifecycleScope.launchWhenStarted {
-                binding.searchView.queryTextChangeEvents()
+                binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .collectLatest { searchText -> queryCategories(searchText) }

@@ -7,7 +7,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-fun SearchView.queryTextChangeEvents(): Flow<String> {
+fun SearchView.queryTextChangeFlow(): Flow<String> {
     val channel = Channel<String>()
     setOnQueryTextListener(object : SearchView.OnQueryTextListener {
         override fun onQueryTextSubmit(query: String): Boolean {
@@ -15,7 +15,7 @@ fun SearchView.queryTextChangeEvents(): Flow<String> {
                 try {
                     channel.send(query)
                 } catch (ignored: CancellationException) {
-                    this@queryTextChangeEvents.setOnQueryTextListener(null)
+                    this@queryTextChangeFlow.setOnQueryTextListener(null)
                 }
             }
             return true
@@ -26,13 +26,13 @@ fun SearchView.queryTextChangeEvents(): Flow<String> {
                 try {
                     channel.send(newText)
                 } catch (ignored: CancellationException) {
-                    this@queryTextChangeEvents.setOnQueryTextListener(null)
+                    this@queryTextChangeFlow.setOnQueryTextListener(null)
                 }
             }
             return true
         }
     })
     return channel.receiveAsFlow().onCompletion {
-        this@queryTextChangeEvents.setOnQueryTextListener(null)
+        this@queryTextChangeFlow.setOnQueryTextListener(null)
     }
 }
