@@ -103,21 +103,21 @@ class AccountSelectionDialogFragment : DialogFragment() {
     private fun queryAccounts(searchText: String) {
         if (context != null) {
             mDatabase
-                    .accountDao
-                    .all
-                    .map { it.toMutableList() }
-                    .observe(this, { list ->
-                        PreferencesHelper.reorderAccountList(list, context)
-                        var i = 0
-                        val text = searchText.lowercase(Locale.getDefault())
-                        while (i < list.size) {
-                            if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
-                                list.removeAt(i)
-                            } else {
-                                ++i
-                            }
+                .accountDao
+                .all
+                .map { it.toMutableList() }
+                .observe(this, { list ->
+                    PreferencesHelper.reorderAccountList(list, context)
+                    var i = 0
+                    val text = searchText.lowercase(Locale.getDefault())
+                    while (i < list.size) {
+                        if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
+                            list.removeAt(i)
+                        } else {
+                            ++i
                         }
                     }
+
                     val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE)
                         ?: emptyList()
                     mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
