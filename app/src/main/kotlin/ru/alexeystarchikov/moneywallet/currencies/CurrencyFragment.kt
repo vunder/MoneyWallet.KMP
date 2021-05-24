@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputFilter.AllCaps
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -71,22 +70,16 @@ class CurrencyFragment : Fragment() {
         _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
 
         lifecycleScope.launchWhenStarted {
-            binding.currencyName.textChangesFlow().collectLatest {
-                Log.d("Currency", "name=$it")
-                mCurrency?.name = it
-            }
+            binding.currencyName.textChangesFlow()
+                .collectLatest { mCurrency?.name = it }
         }
         lifecycleScope.launchWhenStarted {
-            binding.currencyIsoCode.textChangesFlow().collectLatest {
-                Log.d("Currency", "isoCode=$it")
-                mCurrency?.isoCode = it
-            }
+            binding.currencyIsoCode.textChangesFlow()
+                .collectLatest { mCurrency?.isoCode = it }
         }
         lifecycleScope.launchWhenStarted {
-            binding.currencySuffix.textChangesFlow().collectLatest {
-                Log.d("Currency", "suffix=$it")
-                mCurrency?.suffix = it
-            }
+            binding.currencySuffix.textChangesFlow()
+                .collectLatest { mCurrency?.suffix = it }
         }
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked ->
             suffixOrPrefixChanged(isChecked)
