@@ -91,7 +91,7 @@ object CrashesHelper {
         }
         var requestBody = ""
         if (response.request.body != null) {
-            requestBody = response.request.body!!.readString()
+            requestBody = response.request.readBodyString()
             properties["Request body"] = requestBody
         }
         return if (responseBody.isNotBlank() || requestBody.isNotBlank())
