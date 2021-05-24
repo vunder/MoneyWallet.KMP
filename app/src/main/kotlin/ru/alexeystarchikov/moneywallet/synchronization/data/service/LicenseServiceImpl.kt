@@ -37,12 +37,12 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
 
 class LicenseServiceImpl(
-        private val msalWrapper: MSALWrapper,
-        private val purchaseService: PurchaseService,
-        private val selectMobileServiceType: SelectMobileServiceType
+    private val msalWrapper: MSALWrapper,
+    private val purchaseService: PurchaseService,
+    private val selectMobileServiceType: SelectMobileServiceType
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-            name = PREFS_NAME,
+        name = PREFS_NAME,
     )
     private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>()
     private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
@@ -67,16 +67,17 @@ class LicenseServiceImpl(
         get() = _currentStatus
 
     override suspend fun init(context: Context) =
-            doRefreshLicenseStatus(context, false)
+        doRefreshLicenseStatus(context, false)
 
     override suspend fun refreshLicenceStatus(context: Context) =
-            doRefreshLicenseStatus(context, true)
+        doRefreshLicenseStatus(context, true)
 
     override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
-            loadLicense(context)
+        loadLicense(context)
 
     override suspend fun getGooglePurchase(context: Context, productId: String): Purchase? {
-        val googlePurchaseChannel = createGoogleBilling(context, productId, productId == SyncInfo.SUBSCRIPTION_ID)
+        val googlePurchaseChannel =
+            createGoogleBilling(context, productId, productId == SyncInfo.SUBSCRIPTION_ID)
         val purchase = googlePurchaseChannel.receive()
         googlePurchaseChannel.close()
         destroyGoogleBillingClient()
@@ -84,16 +85,23 @@ class LicenseServiceImpl(
         return purchase
     }
 
-    override suspend fun getHuaweiPurchase(context: Context, productId: String): Pair<String, String>? {
-        val huaweiPurchaseChannel = createHuaweiBilling(context, productId, productId == SyncInfo.HUAWEI_SUBSCRIPTION_ID)
+    override suspend fun getHuaweiPurchase(
+        context: Context,
+        productId: String
+    ): Pair<String, String>? {
+        val huaweiPurchaseChannel =
+            createHuaweiBilling(context, productId, productId == SyncInfo.HUAWEI_SUBSCRIPTION_ID)
         val purchase = huaweiPurchaseChannel.receive()
         huaweiPurchaseChannel.close()
 
-        return if (purchase?.first.isNullOrBlank()) null else Pair(purchase!!.first, purchase.second)
+        return if (purchase?.first.isNullOrBlank()) null else Pair(
+            purchase!!.first,
+            purchase.second
+        )
     }
 
     override suspend fun resetSavedLicense(context: Context) =
-            saveLicense(context, null)
+        saveLicense(context, null)
 
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
@@ -102,10 +110,10 @@ class LicenseServiceImpl(
         val lastCheckChannel = Channel<Long?>()
         GlobalScope.launch {
             context.dataStore.data
-                    .collect {
-                        lastCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_CHECK)])
-                        this.cancel()
-                    }
+                .collect {
+                    lastCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_CHECK)])
+                    this.cancel()
+                }
         }
         val lastCheck = lastCheckChannel.receive()
 
@@ -120,15 +128,20 @@ class LicenseServiceImpl(
             val lastPositiveCheckChannel = Channel<Long?>()
             GlobalScope.launch {
                 context.dataStore.data
-                        .collect {
-                            lastPositiveCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)])
-                            this.cancel()
-                        }
+                    .collect {
+                        lastPositiveCheckChannel.send(
+                            it[longPreferencesKey(
+                                LICENSE_LAST_POSITIVE_CHECK
+                            )]
+                        )
+                        this.cancel()
+                    }
             }
             val lastPositiveCheck = lastPositiveCheckChannel.receive()
             if (lastPositiveCheck == null) {
                 context.dataStore.edit {
-                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
+                        Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
             } else {
                 if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
@@ -140,17 +153,20 @@ class LicenseServiceImpl(
 
         var license = loadLicense(context)
         // Re-checking when force or have license that is Valid but date expired
-        if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(Locale.getDefault()).timeInMillis > license.expiresOn.time)))) {
+        if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
+                Locale.getDefault()
+            ).timeInMillis > license.expiresOn.time)))
+        ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!msalWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
                 GlobalScope.launch {
                     msalWrapper.state
-                            .filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }
-                            .collect {
-                                stateChannel.send(it)
-                                this.cancel()
-                            }
+                        .filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }
+                        .collect {
+                            stateChannel.send(it)
+                            this.cancel()
+                        }
                 }
                 stateChannel.receive()
             } else {
@@ -164,25 +180,42 @@ class LicenseServiceImpl(
                 if (license == null) {
                     //Checking local purchases
                     setCurrentStatus(LicenseCheckState.GettingLocalLicense)
-                    val serviceType = selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
+                    val serviceType =
+                        selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
                     if (serviceType == MobileServiceType.Google) {
-                        val googlePurchaseChannel = createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
+                        val googlePurchaseChannel =
+                            createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
                         val purchase = googlePurchaseChannel.receive()
                         googlePurchaseChannel.close()
                         destroyGoogleBillingClient()
                         //Notifying about purchase
                         if (purchase != null)
                             purchaseService.googlePurchase(
-                                    msalWrapper.authHeader,
-                                    GooglePurchaseModel(purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload, isFree = false)
+                                msalWrapper.authHeader,
+                                GooglePurchaseModel(
+                                    purchase.orderId,
+                                    purchase.isAutoRenewing,
+                                    purchase.purchaseToken,
+                                    purchase.signature,
+                                    purchase.skus.first(),
+                                    purchase.purchaseTime,
+                                    purchase.originalJson,
+                                    purchase.purchaseState,
+                                    purchase.developerPayload,
+                                    isFree = false
+                                )
                             )
                     } else if (serviceType == MobileServiceType.Huawei) {
-                        val huaweiPurchaseChannel = createHuaweiBilling(context, SyncInfo.HUAWEI_SUBSCRIPTION_ID, true)
+                        val huaweiPurchaseChannel =
+                            createHuaweiBilling(context, SyncInfo.HUAWEI_SUBSCRIPTION_ID, true)
                         val purchase = huaweiPurchaseChannel.receive()
                         huaweiPurchaseChannel.close()
                         //Notifying about purchase
                         if (purchase != null)
-                            purchaseService.huaweiPurchase(msalWrapper.authHeader, HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third))
+                            purchaseService.huaweiPurchase(
+                                msalWrapper.authHeader,
+                                HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third)
+                            )
                     }
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
                     checkServerLicense(context)
@@ -206,13 +239,15 @@ class LicenseServiceImpl(
         val licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         context.dataStore.edit {
-            it[longPreferencesKey(LICENSE_LAST_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[longPreferencesKey(LICENSE_LAST_CHECK)] =
+                Calendar.getInstance(Locale.getDefault()).timeInMillis
         }
         if (licenseData.succeed) {
             saveLicense(context, licenseData.data!!)
             if (licenseData.data.isValid)
                 context.dataStore.edit {
-                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] = Calendar.getInstance(Locale.getDefault()).timeInMillis
+                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
+                        Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
         } else if (licenseData.statusCode == "404" || licenseData.statusCode == "NotFound") {
             saveLicense(context, null)
@@ -232,62 +267,69 @@ class LicenseServiceImpl(
         val channel = Channel<LicenseStatusResponse?>()
         GlobalScope.launch {
             context.dataStore.data
-                    .collect {
-                        val string = if (it.contains(stringPreferencesKey(LICENSE_STATUS)))
-                            it[stringPreferencesKey(LICENSE_STATUS)] ?: ""
-                        else
-                            ""
-                        if (string.isNotBlank())
-                            try {
-                                channel.send(json.decodeFromString(string))
-                            } catch (exception: Exception) {
-                                channel.send(null)
-                            }
-                        else
+                .collect {
+                    val string = if (it.contains(stringPreferencesKey(LICENSE_STATUS)))
+                        it[stringPreferencesKey(LICENSE_STATUS)] ?: ""
+                    else
+                        ""
+                    if (string.isNotBlank())
+                        try {
+                            channel.send(json.decodeFromString(string))
+                        } catch (exception: Exception) {
                             channel.send(null)
-                        this.cancel()
-                    }
+                        }
+                    else
+                        channel.send(null)
+                    this.cancel()
+                }
         }
         return channel.receive()
     }
 
-    private suspend fun createGoogleBilling(context: Context, productId: String, isSubscription: Boolean): Channel<Purchase?> {
+    private suspend fun createGoogleBilling(
+        context: Context,
+        productId: String,
+        isSubscription: Boolean
+    ): Channel<Purchase?> {
         val channel = Channel<Purchase?>()
 
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(context)
-                .enablePendingPurchases()
-                .setListener { _, _ -> }
-                .build()
+            .enablePendingPurchases()
+            .setListener { _, _ -> }
+            .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var subscriptionPurchase: Purchase? = null
-                    val purchasesResult = googleBillingClient!!.queryPurchases(if (isSubscription) BillingClient.SkuType.SUBS else BillingClient.SkuType.INAPP)
-                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
-                        for (p in purchasesResult.purchasesList!!) {
-                            if (p.sku == productId) {
-                                subscriptionPurchase = p
-                                break
+                    googleBillingClient!!.queryPurchasesAsync(if (isSubscription) BillingClient.SkuType.SUBS else BillingClient.SkuType.INAPP) { purchasesResult, purchasesList ->
+                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
+                            for (p in purchasesList) {
+                                if (p.skus.contains(productId)) {
+                                    subscriptionPurchase = p
+                                    break
+                                }
                             }
                         }
-                    }
-                    if (subscriptionPurchase != null) {
-                        if (!subscriptionPurchase.isAcknowledged) {
-                            val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
-                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
-                                if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                    GlobalScope.launch {
-                                        channel.send(subscriptionPurchase)
-                                    }
-                            }
-                        } else
+                        if (subscriptionPurchase != null) {
+                            if (!subscriptionPurchase!!.isAcknowledged) {
+                                val acknowledgePurchaseParams =
+                                    AcknowledgePurchaseParams.newBuilder()
+                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
+                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                                        GlobalScope.launch {
+                                            channel.send(subscriptionPurchase)
+                                        }
+                                }
+                            } else
+                                GlobalScope.launch {
+                                    channel.send(subscriptionPurchase)
+                                }
+                        } else {
                             GlobalScope.launch {
-                                channel.send(subscriptionPurchase)
+                                channel.send(null)
                             }
-                    } else {
-                        GlobalScope.launch {
-                            channel.send(null)
                         }
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
@@ -319,44 +361,60 @@ class LicenseServiceImpl(
         googleBillingClient = null
     }
 
-    private fun createHuaweiBilling(context: Context, productId: String, isSubscription: Boolean): Channel<Triple<String, String, Boolean>?> {
+    private fun createHuaweiBilling(
+        context: Context,
+        productId: String,
+        isSubscription: Boolean
+    ): Channel<Triple<String, String, Boolean>?> {
         val channel = Channel<Triple<String, String, Boolean>?>()
         Iap.getIapClient(context)
-                .isEnvReady
-                .addOnSuccessListener {
-                    val req = OwnedPurchasesReq().apply {
-                        priceType = if (isSubscription) IapClient.PriceType.IN_APP_SUBSCRIPTION else IapClient.PriceType.IN_APP_NONCONSUMABLE
-                    }
-                    Iap.getIapClient(context).obtainOwnedPurchases(req)
-                            .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                                if (pr.status.isSuccess && pr.itemList.contains(productId)) {
-                                    val index = pr.itemList.indexOf(productId)
-                                    val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                                    GlobalScope.launch {
-                                        if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
-                                            channel.send(Triple(pr.inAppPurchaseDataList[index], pr.inAppSignature[index], iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS))
-                                        else
-                                            channel.send(null)
-                                    }
-                                }
-                            }
-                            .addOnFailureListener {
-                                error("Error getting current purchases")
-                                val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
-                                CrashesHelper.logError(it, "LicenseServiceImpl.getIapClient.obtainOwnedPurchases", properties)
-                                GlobalScope.launch {
+            .isEnvReady
+            .addOnSuccessListener {
+                val req = OwnedPurchasesReq().apply {
+                    priceType =
+                        if (isSubscription) IapClient.PriceType.IN_APP_SUBSCRIPTION else IapClient.PriceType.IN_APP_NONCONSUMABLE
+                }
+                Iap.getIapClient(context).obtainOwnedPurchases(req)
+                    .addOnSuccessListener { pr: OwnedPurchasesResult ->
+                        if (pr.status.isSuccess && pr.itemList.contains(productId)) {
+                            val index = pr.itemList.indexOf(productId)
+                            val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
+                            GlobalScope.launch {
+                                if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
+                                    channel.send(
+                                        Triple(
+                                            pr.inAppPurchaseDataList[index],
+                                            pr.inAppSignature[index],
+                                            iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
+                                        )
+                                    )
+                                else
                                     channel.send(null)
-                                }
                             }
-                }
-                .addOnFailureListener { e ->
-                    error("Cannot access AppGallery (${e.message})")
-                    val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
-                    CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
-                    GlobalScope.launch {
-                        channel.send(null)
+                        }
                     }
+                    .addOnFailureListener {
+                        error("Error getting current purchases")
+                        val properties =
+                            hashMapOf<String, String>().apply { fillOSProperties(context) }
+                        CrashesHelper.logError(
+                            it,
+                            "LicenseServiceImpl.getIapClient.obtainOwnedPurchases",
+                            properties
+                        )
+                        GlobalScope.launch {
+                            channel.send(null)
+                        }
+                    }
+            }
+            .addOnFailureListener { e ->
+                error("Cannot access AppGallery (${e.message})")
+                val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
+                CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
+                GlobalScope.launch {
+                    channel.send(null)
                 }
+            }
 
         return channel
     }
@@ -368,14 +426,17 @@ class LicenseServiceImpl(
 
     @Suppress("DEPRECATION")
     private fun isNetworkEnabled(context: Context): Boolean {
-        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivityManager != null) {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 val currentNetwork = connectivityManager.activeNetwork
                 val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
-                        ?: return false
-                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    ?: return false
+                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
+                )
             }
 
             val activeNetwork = connectivityManager.activeNetworkInfo

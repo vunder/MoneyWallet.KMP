@@ -16,9 +16,9 @@ class TransactionHolder(
         private val binding: ListItemTransactionBinding,
         dateFormat: String,
         showTime: Boolean,
-        private val clickListener: ((Long) -> Unit)?,
-        private val longClickListener: ((Long) -> Unit)?
-) : RecyclerView.ViewHolder(binding.root) {
+        private val clickListener: ((Int) -> Unit)?,
+        private val longClickListener: ((Int, Int) -> Unit)?
+) : RecyclerView.ViewHolder(binding.root), IdHolder {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
     private val mTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -107,11 +107,11 @@ class TransactionHolder(
 
     init {
         if (clickListener != null) {
-            itemView.setOnClickListener { clickListener.invoke(transaction!!.id.toLong()) }
+            itemView.setOnClickListener { clickListener.invoke(transaction!!.id) }
         }
         if (longClickListener != null) {
             itemView.setOnLongClickListener {
-                longClickListener.invoke(transaction!!.id.toLong())
+                longClickListener.invoke(transaction!!.id, this.bindingAdapterPosition)
                 false
             }
         }
@@ -119,4 +119,7 @@ class TransactionHolder(
         binding.transactionTime.visibility = if (mShowTime) View.VISIBLE else View.GONE
         mDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     }
+
+    override val id: Int
+        get() = transaction?.id ?: -1
 }

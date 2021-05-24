@@ -15,12 +15,12 @@ import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
@@ -28,9 +28,9 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.math.BigDecimal
 import java.util.*
-import java.util.concurrent.TimeUnit
 
 class TransactionTransactionFragment : TransactionFragmentBase() {
     private var _binding: FragmentTransactionTransactionBinding? = null
@@ -93,18 +93,18 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             enableEditChipOnTouch(false, true)
             setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
         }
-        RxTextView.textChanges(binding.tagsField.tagsTextView)
-                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+        lifecycleScope.launchWhenStarted {
+            binding.tagsField.tagsTextView.textChangesFlow()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .observeOn(AndroidSchedulers.mainThread())
                 .filter { _binding != null }
-                .doOnNext {
+                .collectLatest {
                     for (tag in binding.tagsField.tagsTextView.chipValues) {
                         if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
                     }
                     viewModel.tags = binding.tagsField.tagsTextView.chipValues
                 }
-                .subscribe()
+        }
         if (context != null) {
             tagsAdapter = ArrayAdapter(
                     requireContext(),
@@ -140,36 +140,64 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 //            });
         }
         if (context != null && activity != null) {
-            RxTextView.textChanges(binding.memoField.memo).distinctUntilChanged().map { it.removeLineBreaks() }.doOnNext { viewModel.setMemo(it) }.subscribe()
-            RxTextView.textChanges(binding.numberField.number).distinctUntilChanged().doOnNext { viewModel.setNumber(it) }.subscribe()
-            RxTextView.textChanges(binding.contactField.contact)
-                    .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+            lifecycleScope.launchWhenStarted {
+                binding.memoField.memo.textChangesFlow()
                     .distinctUntilChanged()
-                    .observeOn(AndroidSchedulers.mainThread())
+                    .map { it.removeLineBreaks() }
+                    .collectLatest { viewModel.setMemo(it) }
+            }
+            lifecycleScope.launchWhenStarted {
+                binding.numberField.number.textChangesFlow()
+                    .distinctUntilChanged()
+                    .collectLatest { viewModel.setNumber(it) }
+            }
+            lifecycleScope.launchWhenStarted {
+                binding.contactField.contact.textChangesFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
                     .filter { _binding != null }
-                    .doOnNext {
-                        if (PreferenceManager.getDefaultSharedPreferences(requireActivity()).getBoolean("use_contacts", false) && binding.contactField.contact.adapter == null) {
-                            val hasContactsPermission = (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_CONTACTS)
+                    .collectLatest {
+                        if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
+                                .getBoolean(
+                                    "use_contacts",
+                                    false
+                                ) && binding.contactField.contact.adapter == null
+                        ) {
+                            val hasContactsPermission = (ActivityCompat.checkSelfPermission(
+                                requireActivity(),
+                                Manifest.permission.READ_CONTACTS
+                            )
                                     == PackageManager.PERMISSION_GRANTED)
                             if (!hasContactsPermission) {
-                                if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.READ_CONTACTS)) {
+                                if (ActivityCompat.shouldShowRequestPermissionRationale(
+                                        requireActivity(),
+                                        Manifest.permission.READ_CONTACTS
+                                    )
+                                ) {
                                     AlertDialog.Builder(requireActivity())
-                                            .setTitle(R.string.dialog_permissions_contacts_request_title)
-                                            .setMessage(R.string.dialog_permissions_contacts_request_message)
-                                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS) }
-                                            .setNegativeButton(R.string.dialog_permissions_deny, null)
-                                            .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ -> PreferenceManager.getDefaultSharedPreferences(requireActivity()).edit().putBoolean("use_contacts", false).apply() }
-                                            .show()
+                                        .setTitle(R.string.dialog_permissions_contacts_request_title)
+                                        .setMessage(R.string.dialog_permissions_contacts_request_message)
+                                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                                            contactsPermissionObserver.launch(
+                                                Manifest.permission.READ_CONTACTS
+                                            )
+                                        }
+                                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                                        .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ ->
+                                            PreferenceManager.getDefaultSharedPreferences(
+                                                requireActivity()
+                                            ).edit().putBoolean("use_contacts", false).apply()
+                                        }
+                                        .show()
                                 } else {
                                     contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
                                 }
-                                return@doOnNext
                             }
                             createContactsAdapter()
                         }
                         viewModel.setContact(it)
                     }
-                    .subscribe()
+            }
         }
         reorderFields()
         return binding.root

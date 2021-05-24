@@ -9,15 +9,17 @@ import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
+import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportNewCustomReportBinding
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -34,7 +36,8 @@ class NewCustomReportDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        val reportsViewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+        val reportsViewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -47,11 +50,19 @@ class NewCustomReportDialogFragment : DialogFragment() {
         _binding = DialogReportNewCustomReportBinding.inflate(layoutInflater)
         setupDialog()
         val builder = AlertDialog.Builder(context)
-                .setCancelable(true)
-                .setView(binding.root)
-                .setTitle(R.string.report_settings_save_new_report)
-                .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.onClick(null) }
-                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.onClick(null) }
+            .setCancelable(true)
+            .setView(binding.root)
+            .setTitle(R.string.report_settings_save_new_report)
+            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int ->
+                cancelListener?.onClick(
+                    null
+                )
+            }
+            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                okListener?.onClick(
+                    null
+                )
+            }
         return builder.create()
     }
 
@@ -63,12 +74,14 @@ class NewCustomReportDialogFragment : DialogFragment() {
     private fun setupDialog() {
         binding.reportName.setText(viewModel!!.presenter!!.Name)
         binding.reportDescription.setText(viewModel!!.presenter!!.Description)
-        RxTextView.textChanges(binding.reportName)
-                .doOnNext { refreshDialogOkButton(!it.isNullOrBlank() && !binding.reportDescription.text.isNullOrBlank()) }
-                .subscribe()
-        RxTextView.textChanges(binding.reportDescription)
-                .doOnNext { refreshDialogOkButton(!binding.reportName.text.isNullOrBlank() && !it.isNullOrBlank()) }
-                .subscribe()
+        lifecycleScope.launchWhenStarted {
+            binding.reportName.textChangesFlow()
+                .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportDescription.text.isNullOrBlank()) }
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.reportDescription.textChangesFlow()
+                .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportName.text.isNullOrBlank()) }
+        }
     }
 
     private fun refreshDialogOkButton(enabled: Boolean) {
@@ -90,10 +103,10 @@ class NewCustomReportDialogFragment : DialogFragment() {
                     if (!dialog.binding.reportName.text.isNullOrBlank() && !dialog.binding.reportDescription.text.isNullOrBlank()) {
                         val currentPresenter = dialog.viewModel!!.presenter
                         val presenter = ReportPresenter(
-                                currentPresenter!!.ReportType,
-                                dialog.binding.reportName.text.toString(),
-                                dialog.binding.reportDescription.text.toString(),
-                                UUID.randomUUID().toString()
+                            currentPresenter!!.ReportType,
+                            dialog.binding.reportName.text.toString(),
+                            dialog.binding.reportDescription.text.toString(),
+                            UUID.randomUUID().toString()
                         )
                         s.onSuccess(presenter)
                     } else {
@@ -101,7 +114,10 @@ class NewCustomReportDialogFragment : DialogFragment() {
                     }
                 }
                 dialog.cancelListener = View.OnClickListener { s.onComplete() }
-                dialog.show(fragmentManager!!, NewCustomReportDialogFragment::class.java.simpleName + Date().time)
+                dialog.show(
+                    fragmentManager!!,
+                    NewCustomReportDialogFragment::class.java.simpleName + Date().time
+                )
             }
         }
     }

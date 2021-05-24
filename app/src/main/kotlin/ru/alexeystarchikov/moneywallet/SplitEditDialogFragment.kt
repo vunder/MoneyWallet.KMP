@@ -6,20 +6,25 @@ import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.databinding.DialogSplitEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -164,8 +169,7 @@ class SplitEditDialogFragment : DialogFragment() {
         updateAmount()
         binding.splitEditAmount.setOnClickListener {
             val category = if (mSplit!!.categoryId != null) mDatabase.categoryDao[mSplit!!.categoryId!!] else null
-            val negative: Boolean
-            negative = if (mSplit!!.amount.compareTo(BigDecimal.ZERO) == 0) {
+            val negative: Boolean = if (mSplit!!.amount.compareTo(BigDecimal.ZERO) == 0) {
                 category == null || !category.isIncome
             } else {
                 mSplit!!.amount < BigDecimal.ZERO
@@ -179,15 +183,16 @@ class SplitEditDialogFragment : DialogFragment() {
             dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
         }
         binding.splitEditMemo.setText(mSplit!!.memo.removeLineBreaks())
-        RxTextView.textChanges(binding.splitEditMemo)
+        lifecycleScope.launchWhenStarted {
+            binding.splitEditMemo.textChangesFlow()
                 .distinctUntilChanged()
                 .map { it.removeLineBreaks() }
                 .filter { (mSplit!!.memo ?: "") != it }
-                .doOnNext {
+                .collectLatest {
                     mSplit!!.memo = it
                     mHasChanged = true
                 }
-                .subscribe()
+        }
     }
 
     private fun updateAmount() {

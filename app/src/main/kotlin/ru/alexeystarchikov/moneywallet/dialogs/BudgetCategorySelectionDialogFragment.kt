@@ -12,11 +12,13 @@ import android.widget.TextView
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -24,9 +26,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.ArrayList
-import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 import javax.inject.Inject
 
@@ -56,14 +57,14 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         val binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(context)
-                .setCancelable(true)
-                .setView(binding.root)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                    raiseSelection(mCategories.filter { mAdapter!!.selected.contains(it.id) })
-                    dialogInterface.dismiss()
-                }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
-                .create()
+            .setCancelable(true)
+            .setView(binding.root)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                raiseSelection(mCategories.filter { mAdapter!!.selected.contains(it.id) })
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
+            .create()
     }
 
     override fun onDestroy() {
@@ -75,34 +76,35 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids = ArrayList<Int>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
-            ids.addAll(bundle.getString(ARG_CATEGORIES, "").split(Pattern.quote(",").toRegex()).map { it.toInt() })
+            ids.addAll(
+                bundle.getString(ARG_CATEGORIES, "").split(Pattern.quote(",").toRegex())
+                    .map { it.toInt() })
         }
         mAdapter = CategoryAdapter(ids)
         binding.recyclerView.adapter = mAdapter
         mDatabase
-                .categoryDao
-                .all
-                .observe(this, { projects ->
-                    if (ids.isEmpty()) {
-                        ids.addAll(projects.map { it.id })
-                    }
-                    mCategories = projects
-                    mAdapter!!.setItems(mCategories)
-                })
-        RxSearchView.queryTextChangeEvents(binding.searchView)
-                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+            .categoryDao
+            .all
+            .observe(this, { projects ->
+                if (ids.isEmpty()) {
+                    ids.addAll(projects.map { it.id })
+                }
+                mCategories = projects
+                mAdapter!!.setItems(mCategories)
+            })
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeFlow()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext { queryCategories(it) }
-                .subscribe()
+                .collectLatest { queryCategories(it) }
+        }
     }
 
     private fun queryCategories(searchText: String) {
         mDatabase
-                .categoryDao
-                .getAll(searchText)
-                .observe(this, { mAdapter!!.setItems(it) })
+            .categoryDao
+            .getAll(searchText)
+            .observe(this, { mAdapter!!.setItems(it) })
     }
 
     private interface CategoryListener {
@@ -110,7 +112,14 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         fun onUncheckProject(project: Category)
     }
 
-    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(ListItemSelectableCategoryBinding.inflate(inflater, parent, false).root), View.OnClickListener {
+    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) :
+        RecyclerView.ViewHolder(
+            ListItemSelectableCategoryBinding.inflate(
+                inflater,
+                parent,
+                false
+            ).root
+        ), View.OnClickListener {
         lateinit var category: Category
         private var selected = false
         private val mNameTextView: TextView = itemView.findViewById(R.id.name)
@@ -153,7 +162,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
     }
 
-    private inner class CategoryAdapter(private val selectedItems: MutableList<Int>) : RecyclerView.Adapter<CategoryHolder>() {
+    private inner class CategoryAdapter(private val selectedItems: MutableList<Int>) :
+        RecyclerView.Adapter<CategoryHolder>() {
         private val categories = ArrayList<Category>()
 
         override fun getItemCount(): Int {
@@ -163,19 +173,19 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
             val project = categories[position]
             holder.bind(
-                    project,
-                    selectedItems.contains(project.id),
-                    object : CategoryListener {
-                        override fun onCheckProject(project: Category) {
-                            val value = project.id
-                            if (!selectedItems.contains(value)) selectedItems.add(value)
-                        }
-
-                        override fun onUncheckProject(project: Category) {
-                            val value = project.id
-                            if (selectedItems.contains(value)) selectedItems.remove(value)
-                        }
+                project,
+                selectedItems.contains(project.id),
+                object : CategoryListener {
+                    override fun onCheckProject(project: Category) {
+                        val value = project.id
+                        if (!selectedItems.contains(value)) selectedItems.add(value)
                     }
+
+                    override fun onUncheckProject(project: Category) {
+                        val value = project.id
+                        if (selectedItems.contains(value)) selectedItems.remove(value)
+                    }
+                }
             )
         }
 
@@ -201,7 +211,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     companion object {
-        private val ARG_CATEGORIES = BudgetCategorySelectionDialogFragment::class.java.name + ".CATEGORIES"
+        private val ARG_CATEGORIES =
+            BudgetCategorySelectionDialogFragment::class.java.name + ".CATEGORIES"
 
         fun newInstance(categories: List<Category?>?): BudgetCategorySelectionDialogFragment {
             val fragment = BudgetCategorySelectionDialogFragment()
