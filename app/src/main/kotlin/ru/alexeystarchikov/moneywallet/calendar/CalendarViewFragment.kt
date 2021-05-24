@@ -21,6 +21,7 @@ import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -48,18 +49,28 @@ class CalendarViewFragment : Fragment() {
     private val binding get() = _binding!!
     private var transactionAdapter: TransactionAdapter? = null
     private var scheduledTransactionAdapter: ScheduledTransactionAdapter? = null
-    private val addScheduledTransactionObserver = registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
-    private val editScheduledTransactionObserver = registerForActivityResult(ScheduleEditActivityContract(), ::transactionCallback)
-    private val addTransactionObserver = registerForActivityResult(TransactionAddActivityContract(), ::transactionCallback)
-    private val editTransactionObserver = registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
+    private val addScheduledTransactionObserver =
+        registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
+    private val editScheduledTransactionObserver =
+        registerForActivityResult(ScheduleEditActivityContract(), ::transactionCallback)
+    private val addTransactionObserver =
+        registerForActivityResult(TransactionAddActivityContract(), ::transactionCallback)
+    private val editTransactionObserver =
+        registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
+    private lateinit var job: Job
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (requireActivity().application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[CalendarViewModel::class.java]
+        viewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory)[CalendarViewModel::class.java]
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
@@ -90,10 +101,10 @@ class CalendarViewFragment : Fragment() {
             if (!database.accountDao.hasItems()) {
                 if (context != null) {
                     AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.transaction_create_title)
-                            .setMessage(R.string.transaction_cannot_create_without_accounts)
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
+                        .setTitle(R.string.transaction_create_title)
+                        .setMessage(R.string.transaction_cannot_create_without_accounts)
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .show()
                 }
                 return@setOnActionSelectedListener false
             }
@@ -157,8 +168,10 @@ class CalendarViewFragment : Fragment() {
     }
 
     private fun getEvents(date: Date): EventDay? {
-        val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date)).filter { x -> x.otherTransactionId == null }
-        val schedules = database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
+        val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
+            .filter { x -> x.otherTransactionId == null }
+        val schedules =
+            database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
         val count = min(9, transactions.size + schedules.size)
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
@@ -167,15 +180,18 @@ class CalendarViewFragment : Fragment() {
                 transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
                 else -> R.color.amountNegative
             }
-            paths.add(getDot(
+            paths.add(
+                getDot(
                     i / 3,
                     i % 3,
                     getColor(requireContext(), color)
-            ))
+                )
+            )
         }
         if (paths.isEmpty())
             return null
-        val drawable = VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
+        val drawable =
+            VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
                 ?: return null
         val calendar = Calendar.getInstance()
         calendar.time = date
@@ -194,31 +210,46 @@ class CalendarViewFragment : Fragment() {
     }
 
     private suspend fun showTransactionsForDay(selectedDate: Date) {
-        transactionAdapter?.mTransactionsList?.removeObservers(viewLifecycleOwner)
+        if (::job.isInitialized)
+            job.cancel()
+        job = Job()
 
         if (scheduledTransactionAdapter == null)
             scheduledTransactionAdapter = ScheduledTransactionAdapter(
-                    requireContext(),
-                    database
+                requireContext(),
+                database
             ) { editScheduledTransactionObserver.launch(it.toInt()) }
-        scheduledTransactionAdapter?.setItems(database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(selectedDate)), false)
+        scheduledTransactionAdapter?.setItems(
+            database.scheduledTransactionDao.getSchedule(
+                DateTypeConverter.toString(selectedDate)
+            ), false
+        )
 
-        val query = SimpleSQLiteQuery("SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date", arrayOf(DateTypeConverter.toString(selectedDate)))
+        val query = SimpleSQLiteQuery(
+            "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
+            arrayOf(DateTypeConverter.toString(selectedDate))
+        )
         if (transactionAdapter == null)
             transactionAdapter = TransactionAdapter(
-                    requireContext(),
-                    database,
-                    database.transactionDao.getTransactions(query),
-                    { editTransactionObserver.launch(it.toInt()) },
-                    null
+                requireContext(),
+                database,
+                database.transactionDao.getTransactions(query),
+                { editTransactionObserver.launch(it.toInt()) },
+                null
             )
         else
             transactionAdapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
-        transactionAdapter?.mTransactionsList?.observe(viewLifecycleOwner, { pageList ->
-            transactionAdapter?.submitList(pageList)
-        })
+
         withContext(Dispatchers.Main) {
-            binding.recyclerView.adapter = ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
+            if (binding.recyclerView.adapter == null)
+                binding.recyclerView.adapter =
+                    ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch(job) {
+            transactionAdapter?.transactionsPager?.flow?.collectLatest { pagingData ->
+                transactionAdapter?.submitData(pagingData)
+            }
         }
     }
 
@@ -239,21 +270,21 @@ class CalendarViewFragment : Fragment() {
 
     class ScheduleAddActivityContract : ActivityContract<Date>() {
         override fun createIntent(context: Context, input: Date): Intent =
-                TransactionActivity.newScheduledIntent(context, input)
+            TransactionActivity.newScheduledIntent(context, input)
     }
 
     class ScheduleEditActivityContract : ActivityContract<Int>() {
         override fun createIntent(context: Context, input: Int): Intent =
-                TransactionActivity.newScheduledIntent(context, input)
+            TransactionActivity.newScheduledIntent(context, input)
     }
 
     class TransactionAddActivityContract : ActivityContract<Date>() {
         override fun createIntent(context: Context, input: Date): Intent =
-                TransactionActivity.newIntent(context, input, BigDecimal.ZERO, null)
+            TransactionActivity.newIntent(context, input, BigDecimal.ZERO, null)
     }
 
     class TransactionEditActivityContract : ActivityContract<Int>() {
         override fun createIntent(context: Context, input: Int): Intent =
-                TransactionActivity.newIntent(context, input)
+            TransactionActivity.newIntent(context, input)
     }
 }

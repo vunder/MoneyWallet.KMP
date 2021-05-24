@@ -5,13 +5,14 @@ import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.textfield.TextInputEditText
-import io.reactivex.rxjava3.core.Observable
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 
 class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     private var login: String = ""
@@ -27,18 +28,20 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         val passwordEdit = view.findViewById<TextInputEditText>(R.id.password)
         loginEdit.setText(login)
         passwordEdit.setText(password)
-        Observable.combineLatest(
-                RxTextView.textChanges(loginEdit).startWithItem(login),
-                RxTextView.textChanges(passwordEdit).startWithItem(password)
-        ) { a, b -> Pair(a, b) }
-                .doOnNext { x ->
+        lifecycleScope.launchWhenStarted {
+            combine(
+                merge(flowOf(login), loginEdit.textChangesFlow()),
+                merge(flowOf(password), passwordEdit.textChangesFlow())
+            ) { a, b -> Pair(a, b) }
+                .collectLatest { x ->
                     login = x.first
                     password = x.second
                     (dialog as? AlertDialog)?.let { d ->
-                        d.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled = login.isNotBlank() && password.isNotBlank()
+                        d.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled =
+                            login.isNotBlank() && password.isNotBlank()
                     }
                 }
-                .subscribe()
+        }
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -49,20 +52,20 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
             okButton.setOnClickListener {
                 val svc = ReceiptInfoService()
                 svc.login(login, password)
-                        .onErrorReturn { "" }
-                        .doOnSuccess { x ->
-                            if (!x.isNullOrBlank()) {
-                                this.onDialogClosed(true)
-                                this.dismiss()
-                            } else {
-                                AlertDialog.Builder(requireContext())
-                                        .setTitle("ЛК ФНС")
-                                        .setMessage("Ошибка входа в сервис")
-                                        .setPositiveButton(R.string.dialog_ok, null)
-                                        .show()
-                            }
+                    .onErrorReturn { "" }
+                    .doOnSuccess { x ->
+                        if (!x.isNullOrBlank()) {
+                            this.onDialogClosed(true)
+                            this.dismiss()
+                        } else {
+                            AlertDialog.Builder(requireContext())
+                                .setTitle("ЛК ФНС")
+                                .setMessage("Ошибка входа в сервис")
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show()
                         }
-                        .subscribe()
+                    }
+                    .subscribe()
             }
         }
         return dialog
@@ -72,8 +75,14 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         if (positiveResult) {
             PreferencesHelper.setFnsLogin(context, login)
             PreferencesHelper.setFnsPassword(context, password)
-        } else if (preference.sharedPreferences.getString(PreferencesHelper.FNS_LK_LOGIN, "").isNullOrBlank() || preference.sharedPreferences.getString(PreferencesHelper.FNS_LK_PASSWORD, "").isNullOrBlank()) {
-            preference.sharedPreferences.edit().putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false).apply()
+        } else if (preference.sharedPreferences.getString(PreferencesHelper.FNS_LK_LOGIN, "")
+                .isNullOrBlank() || preference.sharedPreferences.getString(
+                PreferencesHelper.FNS_LK_PASSWORD,
+                ""
+            ).isNullOrBlank()
+        ) {
+            preference.sharedPreferences.edit()
+                .putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false).apply()
         }
     }
 

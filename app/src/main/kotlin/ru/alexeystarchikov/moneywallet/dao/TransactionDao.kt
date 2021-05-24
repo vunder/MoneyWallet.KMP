@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.lifecycle.LiveData
 import androidx.paging.DataSource
-import androidx.recyclerview.selection.Selection
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
@@ -325,7 +324,8 @@ abstract class TransactionDao {
 
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>
-    fun sumTransactions(ids: Selection<Long>): BigDecimal {
+
+    fun sumTransactions(ids: Iterable<Int>): BigDecimal {
         val query = String.format(
                 "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
                 currencyRateStatement,
@@ -334,7 +334,7 @@ abstract class TransactionDao {
         return sumTransactions(SimpleSQLiteQuery(query))
     }
 
-    fun sumTransactionsForAccount(ids: Selection<Long>): BigDecimal {
+    fun sumTransactionsForAccount(ids: Iterable<Int>): BigDecimal {
         val query = String.format(
                 "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
                 ids.joinToString(",") { it.toString() }

@@ -25,7 +25,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.lang.reflect.InvocationTargetException
 
-class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
+class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) :
+    Worker(context, workerParams) {
     override fun doWork(): Result {
         val inputData = inputData
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
@@ -35,8 +36,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Wor
         val mode = inputData.getInt("mode", -1)
         if (className.isNullOrBlank() || mode < 0) return Result.failure()
         val chartItems: List<ChartItem>?
-        val clazz: Class<out CustomReportViewModel>
-        clazz = try {
+        val clazz: Class<out CustomReportViewModel> = try {
             Class.forName(className).asSubclass(CustomReportViewModel::class.java)
         } catch (e: ClassNotFoundException) {
             return Result.failure()
@@ -61,9 +61,9 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) : Wor
             database.close()
         }
         if (chartItems == null || chartItems.isEmpty()) return Result.failure()
-        val renderClassName = className.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
-        val renderClazz: Class<*>?
-        renderClazz = try {
+        val renderClassName =
+            className.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
+        val renderClazz: Class<*>? = try {
             Class.forName(renderClassName)
         } catch (e: ClassNotFoundException) {
             null

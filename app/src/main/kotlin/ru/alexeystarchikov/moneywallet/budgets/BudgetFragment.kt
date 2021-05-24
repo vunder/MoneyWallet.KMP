@@ -7,12 +7,12 @@ import android.view.ViewGroup
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
 import androidx.fragment.app.Fragment
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
@@ -20,10 +20,10 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.*
-import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 import javax.inject.Inject
 import kotlin.math.max
@@ -132,15 +132,15 @@ class BudgetFragment : Fragment() {
         // Inflate the layout for this fragment
         _binding = FragmentBudgetBinding.inflate(inflater, container, false)
         binding.budgetName.setText(mBudget!!.name)
-        mDisposable = RxTextView.textChanges(binding.budgetName)
-                .debounce(Settings.SEARCH_DELAY, TimeUnit.MILLISECONDS)
+        lifecycleScope.launchWhenStarted {
+            binding.budgetName.textChangesFlow()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext { text: String? ->
-                    mBudget!!.name = text!!
+                .collectLatest { text ->
+                    mBudget?.name = text
                     binding.budgetName.error = null
                 }
-                .subscribe()
+        }
         if (context != null) {
             val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
                     getString(R.string.budget_type_weekly),

@@ -13,27 +13,27 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.schedulers.Schedulers
-import io.reactivex.rxjava3.subjects.BehaviorSubject
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
 import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -66,8 +66,10 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
 
         (activity?.application as App).appComponent.inject(this)
         if (ActivityCompat.checkSelfPermission(
-                        requireActivity(),
-                        Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                requireActivity(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
             locateReceiver = arguments?.getBoolean(ARG_LOCATE_RECEIVER, false) ?: false
             latitude = arguments?.getDouble(ARG_LATITUDE)
             longitude = arguments?.getDouble(ARG_LONGITUDE)
@@ -79,8 +81,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         _binding = DialogReceiverSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
         return AlertDialog.Builder(context)
-                .setView(binding.root)
-                .create()
+            .setView(binding.root)
+            .create()
     }
 
     override fun onDestroyView() {
@@ -99,14 +101,19 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         adapter = ReceiverAdapter()
         adapterClosest = ClosestReceiverAdapter()
         binding.recyclerView.adapter = ConcatAdapter(adapterClosest, adapter)
-        val locationSubject = BehaviorSubject.create<Location>()
+        val locationChannel = Channel<Location>()
         if (locateReceiver && activity != null) {
-            locationRepository.getAvailableObserver(requireActivity(), latitude == null || longitude == null)
-                    .doOnSuccess { observer: LocationObserver? ->
-                        locationObserver = observer
-                        locationObserver!!.observe(this, { t: Location -> locationSubject.onNext(t) })
-                    }
-                    .subscribe()
+            locationRepository.getAvailableObserver(
+                requireActivity(),
+                latitude == null || longitude == null
+            )
+                .doOnSuccess { observer: LocationObserver? ->
+                    locationObserver = observer
+                    locationObserver!!.observe(
+                        this,
+                        { t -> GlobalScope.launch { locationChannel.send(t) } })
+                }
+                .subscribe()
         }
         val initialLocation = Location("NULL")
         if (latitude != null && longitude != null) {
@@ -114,26 +121,35 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             initialLocation.latitude = latitude!!
             initialLocation.longitude = longitude!!
         }
-        Observable.combineLatest(
-                RxSearchView.queryTextChangeEvents(binding.searchView)
-                        .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+        lifecycleScope.launchWhenStarted {
+            combine(
+                merge(
+                    flowOf(""),
+                    binding.searchView.queryTextChangeFlow()
+                        .debounce(Settings.SEARCH_DELAY)
                         .distinctUntilChanged()
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .startWithItem(""),
-                locationSubject
-                        .startWithItem(initialLocation)
-                        .doOnNext { location: Location ->
+                ),
+                merge(
+                    flowOf(initialLocation),
+                    locationChannel.receiveAsFlow()
+                        .distinctUntilChanged { old, new ->
+                            old.latitude == new.latitude &&
+                                    old.longitude == new.longitude &&
+                                    old.altitude == new.altitude &&
+                                    old.accuracy == new.accuracy &&
+                                    old.provider == new.provider
+                        }
+                        .onEach { location ->
                             val hasLocation = location.provider != "NULL"
                             latitude = if (hasLocation) location.latitude else null
                             longitude = if (hasLocation) location.longitude else null
-                        },
-                { text: String, _: Location? ->
-                    queryReceivers(text)
-                    ""
-                }
-        )
-                .subscribe()
+                        })
+            ) { text, location ->
+                Pair(text, location)
+            }.collectLatest { pair ->
+                queryReceivers(pair.first)
+            }
+        }
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (preferences.getBoolean("activate_receiver_search", false)) {
             binding.searchView.isIconified = false
@@ -142,9 +158,9 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         val addMenuItem = binding.toolbar.menu.findItem(R.id.receiver_add)
         addMenuItem.setOnMenuItemClickListener {
             ReceiverDialogFragment.edit(parentFragmentManager, 0)
-                    .filter { it != null }
-                    .doOnSuccess { setSelectedReceiver(it!!) }
-                    .subscribe()
+                .filter { it != null }
+                .doOnSuccess { setSelectedReceiver(it!!) }
+                .subscribe()
             true
         }
     }
@@ -160,28 +176,38 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             adapterClosest!!.setItems(receivers)
         }
         database
-                .receiverDao
-                .getAll(searchText)
-                .observe(this, { list ->
-                    adapter!!.setItems(list)
-                    val id = arguments?.getInt(ARG_RECEIVER_ID) ?: 0
-                    if (id > 0) {
-                        for (i in list.indices) {
-                            if (list[i].id == id) {
-                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(i + shift, 20)
-                                break
-                            }
+            .receiverDao
+            .getAll(searchText)
+            .observe(this, { list ->
+                adapter!!.setItems(list)
+                val id = arguments?.getInt(ARG_RECEIVER_ID) ?: 0
+                if (id > 0) {
+                    for (i in list.indices) {
+                        if (list[i].id == id) {
+                            (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                i + shift,
+                                20
+                            )
+                            break
                         }
                     }
-                })
+                }
+            })
     }
 
     private fun setSelectedReceiver(receiver: Receiver) {
-            receiverSelectionDialogListener?.invoke(receiver)
-            dismiss()
+        receiverSelectionDialogListener?.invoke(receiver)
+        dismiss()
     }
 
-    private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_receiver, parent, false)), View.OnClickListener {
+    private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(
+            inflater.inflate(
+                R.layout.list_item_simple_receiver,
+                parent,
+                false
+            )
+        ), View.OnClickListener {
         private val nameTextView: TextView
         private var receiver: Receiver? = null
 
@@ -223,7 +249,14 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class ClosestReceiverHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_closest_receiver, parent, false)), View.OnClickListener {
+    private inner class ClosestReceiverHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(
+            inflater.inflate(
+                R.layout.list_item_closest_receiver,
+                parent,
+                false
+            )
+        ), View.OnClickListener {
         private val nameTextView: TextView
         private val distanceTextView: TextView
         private var receiver: ReceiverWithLocation? = null
@@ -299,7 +332,10 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             notifyDataSetChanged()
         }
 
-        private inner class ReceiverDiffCallback(var newList: List<ReceiverWithLocation>?, var oldList: List<ReceiverWithLocation>?) : DiffUtil.Callback() {
+        private inner class ReceiverDiffCallback(
+            var newList: List<ReceiverWithLocation>?,
+            var oldList: List<ReceiverWithLocation>?
+        ) : DiffUtil.Callback() {
             override fun getOldListSize(): Int {
                 return if (oldList != null) oldList!!.size else 0
             }
@@ -320,18 +356,30 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     companion object {
-        private val ARG_RECEIVER_ID = ReceiverSelectionDialogFragment::class.java.name + ".RECEIVER_ID"
-        private val ARG_LOCATE_RECEIVER = ReceiverSelectionDialogFragment::class.java.name + ".LOCATE_RECEIVER"
+        private val ARG_RECEIVER_ID =
+            ReceiverSelectionDialogFragment::class.java.name + ".RECEIVER_ID"
+        private val ARG_LOCATE_RECEIVER =
+            ReceiverSelectionDialogFragment::class.java.name + ".LOCATE_RECEIVER"
         private val ARG_LATITUDE = ReceiverSelectionDialogFragment::class.java.name + ".LATITUDE"
         private val ARG_LONGITUDE = ReceiverSelectionDialogFragment::class.java.name + ".LONGITUDE"
 
         @JvmOverloads
-        fun newInstance(receiver: Receiver?, locateReceiver: Boolean, latitude: Double? = null, longitude: Double? = null): ReceiverSelectionDialogFragment {
+        fun newInstance(
+            receiver: Receiver?,
+            locateReceiver: Boolean,
+            latitude: Double? = null,
+            longitude: Double? = null
+        ): ReceiverSelectionDialogFragment {
             return newInstance(receiver?.id, locateReceiver, latitude, longitude)
         }
 
         @JvmOverloads
-        fun newInstance(receiverId: Int?, locateReceiver: Boolean, latitude: Double? = null, longitude: Double? = null): ReceiverSelectionDialogFragment {
+        fun newInstance(
+            receiverId: Int?,
+            locateReceiver: Boolean,
+            latitude: Double? = null,
+            longitude: Double? = null
+        ): ReceiverSelectionDialogFragment {
             val fragment = ReceiverSelectionDialogFragment()
             val args = Bundle()
             if (receiverId != null && receiverId > 0) args.putInt(ARG_RECEIVER_ID, receiverId)

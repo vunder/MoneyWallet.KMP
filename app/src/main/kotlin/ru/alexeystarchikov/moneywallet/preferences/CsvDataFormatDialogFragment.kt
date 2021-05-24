@@ -11,23 +11,24 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
-import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
 
 class CsvDataFormatDialogFragment : DialogFragment() {
     private var _binding: DialogCsvDataFormatBinding? = null
@@ -54,16 +55,18 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                 .setView(binding.root)
                 .create()
 
-        RxTextView.textChanges(binding.decimalSeparator)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+        lifecycleScope.launchWhenStarted {
+            binding.decimalSeparator.textChangesFlow()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .doOnNext { checkNumberFormat(binding.decimalSeparatorLayout) }
-                .subscribe()
-        RxTextView.textChanges(binding.groupSeparator)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+                .collectLatest { checkNumberFormat(binding.decimalSeparatorLayout) }
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.groupSeparator.textChangesFlow()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .doOnNext { checkNumberFormat(binding.groupSeparatorLayout) }
-                .subscribe()
+                .collectLatest { checkNumberFormat(binding.groupSeparatorLayout) }
+        }
 
         updateDateResult(format)
         checkNumberFormat(null)

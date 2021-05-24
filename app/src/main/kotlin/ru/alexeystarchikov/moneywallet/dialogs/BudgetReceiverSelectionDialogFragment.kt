@@ -12,19 +12,20 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxSearchView
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
-import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 import javax.inject.Inject
 
@@ -53,30 +54,31 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         val binding = DialogReceiverSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(requireContext())
-                .setCancelable(true)
-                .setView(binding.root)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                    val receivers: MutableList<Receiver?> = ArrayList()
-                    if (mAdapter!!.selected.contains(null)) {
-                        receivers.add(null)
-                    }
-                    for (receiver in mReceivers!!) {
-                        if (mAdapter!!.selected.contains(receiver!!.id)) {
-                            receivers.add(receiver)
-                        }
-                    }
-                    raiseSelection(receivers)
-                    dialogInterface.dismiss()
+            .setCancelable(true)
+            .setView(binding.root)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                val receivers: MutableList<Receiver?> = ArrayList()
+                if (mAdapter!!.selected.contains(null)) {
+                    receivers.add(null)
                 }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
-                .create()
+                for (receiver in mReceivers!!) {
+                    if (mAdapter!!.selected.contains(receiver!!.id)) {
+                        receivers.add(receiver)
+                    }
+                }
+                raiseSelection(receivers)
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
+            .create()
     }
 
     private fun setupDialog(binding: DialogReceiverSelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids: MutableList<Int?> = ArrayList()
         if (bundle.containsKey(ARG_RECEIVERS)) {
-            val stringIds = bundle.getString(ARG_RECEIVERS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+            val stringIds = bundle.getString(ARG_RECEIVERS, "").split(Pattern.quote(",").toRegex())
+                .toTypedArray()
             for (stringId in stringIds) {
                 ids.add(if (stringId == "null") null else stringId.toInt())
             }
@@ -85,34 +87,33 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.adapter = mAdapter
         if (context != null) {
             mDatabase
-                    .receiverDao
-                    .all
-                    .observe(this, { receivers: List<Receiver?>? ->
-                        if (ids.isEmpty() && receivers != null) {
-                            ids.add(null)
-                            for (receiver in receivers) {
-                                ids.add(receiver!!.id)
-                            }
+                .receiverDao
+                .all
+                .observe(this, { receivers: List<Receiver?>? ->
+                    if (ids.isEmpty() && receivers != null) {
+                        ids.add(null)
+                        for (receiver in receivers) {
+                            ids.add(receiver!!.id)
                         }
-                        mReceivers = receivers
-                        mAdapter!!.setItems(mReceivers)
-                    })
+                    }
+                    mReceivers = receivers
+                    mAdapter!!.setItems(mReceivers)
+                })
         }
-        RxSearchView.queryTextChangeEvents(binding.searchView)
-                .debounce(SEARCH_DELAY, TimeUnit.MILLISECONDS)
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeFlow()
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext { searchText: String -> queryReceivers(searchText) }
-                .subscribe()
+                .collectLatest { searchText -> queryReceivers(searchText) }
+        }
     }
 
     private fun queryReceivers(searchText: String) {
         if (context != null) {
             mDatabase
-                    .receiverDao
-                    .getAll(searchText)
-                    .observe(this, { receivers: List<Receiver?>? -> mAdapter!!.setItems(receivers) })
+                .receiverDao
+                .getAll(searchText)
+                .observe(this, { receivers: List<Receiver?>? -> mAdapter!!.setItems(receivers) })
         }
     }
 
@@ -121,7 +122,14 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         fun onUncheckReceiver(receiver: Receiver?)
     }
 
-    private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_selectable_receiver, parent, false)), View.OnClickListener {
+    private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup) :
+        RecyclerView.ViewHolder(
+            inflater.inflate(
+                R.layout.list_item_selectable_receiver,
+                parent,
+                false
+            )
+        ), View.OnClickListener {
         private var mReceiver: Receiver? = null
         private var mSelected = false
         private val mNameTextView: TextView = itemView.findViewById(R.id.receiver_name)
@@ -164,7 +172,8 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
     }
 
-    private inner class ReceiverAdapter(private val mSelected: MutableList<Int?>) : RecyclerView.Adapter<ReceiverHolder>() {
+    private inner class ReceiverAdapter(private val mSelected: MutableList<Int?>) :
+        RecyclerView.Adapter<ReceiverHolder>() {
         private val mReceivers: MutableList<Receiver?> = ArrayList()
 
         override fun getItemCount(): Int {
@@ -174,19 +183,19 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: ReceiverHolder, position: Int) {
             val receiver = mReceivers[position]
             holder.bind(
-                    receiver,
-                    mSelected.contains(receiver?.id),
-                    object : ReceiverListener {
-                        override fun onCheckReceiver(receiver: Receiver?) {
-                            val value = receiver?.id
-                            if (!mSelected.contains(value)) mSelected.add(value)
-                        }
-
-                        override fun onUncheckReceiver(receiver: Receiver?) {
-                            val value = receiver?.id
-                            if (mSelected.contains(value)) mSelected.remove(value)
-                        }
+                receiver,
+                mSelected.contains(receiver?.id),
+                object : ReceiverListener {
+                    override fun onCheckReceiver(receiver: Receiver?) {
+                        val value = receiver?.id
+                        if (!mSelected.contains(value)) mSelected.add(value)
                     }
+
+                    override fun onUncheckReceiver(receiver: Receiver?) {
+                        val value = receiver?.id
+                        if (mSelected.contains(value)) mSelected.remove(value)
+                    }
+                }
             )
         }
 
@@ -213,7 +222,8 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     companion object {
-        private val ARG_RECEIVERS = BudgetReceiverSelectionDialogFragment::class.java.name + ".RECEIVERS"
+        private val ARG_RECEIVERS =
+            BudgetReceiverSelectionDialogFragment::class.java.name + ".RECEIVERS"
 
         fun newInstance(receivers: List<Receiver?>?): BudgetReceiverSelectionDialogFragment {
             val fragment = BudgetReceiverSelectionDialogFragment()

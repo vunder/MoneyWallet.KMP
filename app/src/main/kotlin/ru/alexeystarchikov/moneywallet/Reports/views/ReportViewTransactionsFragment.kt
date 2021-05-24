@@ -4,19 +4,29 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewTransactionsBinding
 
 class ReportViewTransactionsFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewTransactionsBinding? = null
     private val binding get() = _binding!!
     private var adapter: TransactionAdapter? = null
+    private lateinit var job:Job
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentReportViewTransactionsBinding.inflate(inflater, container, false)
 
         binding.listTransactions.layoutManager = LinearLayoutManager(context)
@@ -29,24 +39,34 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
         viewModel.selectedChartItem().observe(viewLifecycleOwner, { chartItem: ChartItem ->
             val query = (viewModel as ReportItemTransaction).createTransactionsQuery(chartItem)
             binding.listTransactions.visibility = View.VISIBLE
-            if (adapter != null) {
-                adapter!!.mTransactionsList.removeObservers(viewLifecycleOwner)
-            }
-            adapter = TransactionAdapter(
+            if (::job.isInitialized)
+                job.cancel()
+            job = Job()
+            if (adapter == null) {
+                adapter = TransactionAdapter(
                     requireContext(),
                     database,
                     database.transactionDao.getTransactions(query),
-                    { id: Long ->
-                        val transactionIntent = newIntent(context, id.toInt())
+                    { id: Int ->
+                        val transactionIntent = TransactionActivity.newIntent(context, id)
                         startActivity(transactionIntent)
                     },
                     null
-            )
-            adapter!!.mTransactionsList.observe(viewLifecycleOwner, { pagedList ->
-                adapter!!.submitList(pagedList)
-                binding.noTransactions.visibility = if (pagedList.isEmpty()) View.VISIBLE else View.GONE
-            })
-            binding.listTransactions.adapter = adapter
+                ).apply {
+                    addLoadStateListener { loadState ->
+                        binding.noTransactions.visibility =
+                            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
+                    }
+                }
+                binding.listTransactions.adapter = adapter
+            } else {
+                adapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
+            }
+            viewLifecycleOwner.lifecycleScope.launch(job) {
+                adapter?.transactionsPager?.flow?.collectLatest { pagingData ->
+                    adapter!!.submitData(pagingData)
+                }
+            }
         })
     }
 
