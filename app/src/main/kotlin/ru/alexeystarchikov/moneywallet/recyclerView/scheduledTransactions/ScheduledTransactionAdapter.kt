@@ -19,7 +19,7 @@ import java.util.*
 class ScheduledTransactionAdapter(
         context: Context,
         database: MoneyWalletDatabase,
-        private val clickListener: ((Long) -> Unit)?
+        private val clickListener: ((Int) -> Unit)?
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mDatabase: MoneyWalletDatabase = database
     private val mItems = ArrayList<ScheduleItem>()
@@ -94,9 +94,8 @@ class ScheduledTransactionAdapter(
                     is ScheduleHeader -> header = item
                     is ScheduleTransactionItem -> if (header != null) {
                         val (id) = mDatabase.currencyDao.getForAccount(item.transaction.accountId)
-                        val rate = mDatabase.currencyDao.getRate(id)
-                        val r = rate?.rate ?: 1.0
-                        header.Amount = header.Amount.add(item.transaction.amount.multiply(BigDecimal.valueOf(r)))
+                        val rate = mDatabase.currencyRateDao.getRateForCurrency(id)
+                        header.Amount = header.Amount.add(item.transaction.amount.multiply(BigDecimal.valueOf(rate)))
                     }
                 }
             }

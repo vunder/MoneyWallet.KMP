@@ -75,7 +75,8 @@ class BudgetFragment : Fragment() {
             mBudget!!.limit = (savedInstanceState.getSerializable(FIELD_LIMIT) as BigDecimal?)!!
             if (context != null) {
                 //Categories
-                var ids = savedInstanceState.getString(FIELD_CATEGORIES, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                var ids = savedInstanceState.getString(FIELD_CATEGORIES, "")
+                    .split(Pattern.quote(",").toRegex()).toTypedArray()
                 mBudgetCategories.clear()
                 for (stringId in ids) {
                     try {
@@ -85,7 +86,8 @@ class BudgetFragment : Fragment() {
                     }
                 }
                 //Projects
-                ids = savedInstanceState.getString(FIELD_PROJECTS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                ids = savedInstanceState.getString(FIELD_PROJECTS, "")
+                    .split(Pattern.quote(",").toRegex()).toTypedArray()
                 mBudgetProjects.clear()
                 for (stringId in ids) {
                     if (stringId != "null") {
@@ -99,7 +101,8 @@ class BudgetFragment : Fragment() {
                     }
                 }
                 //Accounts
-                ids = savedInstanceState.getString(FIELD_ACCOUNTS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                ids = savedInstanceState.getString(FIELD_ACCOUNTS, "")
+                    .split(Pattern.quote(",").toRegex()).toTypedArray()
                 mBudgetAccounts.clear()
                 for (stringId in ids) {
                     try {
@@ -109,7 +112,8 @@ class BudgetFragment : Fragment() {
                     }
                 }
                 //Receivers
-                ids = savedInstanceState.getString(FIELD_RECEIVERS, "").split(Pattern.quote(",").toRegex()).toTypedArray()
+                ids = savedInstanceState.getString(FIELD_RECEIVERS, "")
+                    .split(Pattern.quote(",").toRegex()).toTypedArray()
                 mBudgetReceivers.clear()
                 for (stringId in ids) {
                     if (stringId != "null") {
@@ -126,8 +130,10 @@ class BudgetFragment : Fragment() {
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentBudgetBinding.inflate(inflater, container, false)
@@ -142,16 +148,23 @@ class BudgetFragment : Fragment() {
                 }
         }
         if (context != null) {
-            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
+            val adapter = ArrayAdapter(
+                requireContext(), android.R.layout.simple_list_item_1, arrayOf(
                     getString(R.string.budget_type_weekly),
                     getString(R.string.budget_type_monthly),
                     getString(R.string.budget_type_yearly)
-            ))
+                )
+            )
             binding.budgetType.adapter = adapter
         }
         binding.budgetType.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
         binding.budgetType.onItemSelectedListener = object : OnItemSelectedListener {
-            override fun onItemSelected(adapterView: AdapterView<*>?, view: View?, position: Int, id: Long) {
+            override fun onItemSelected(
+                adapterView: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
                 val type = BudgetTypeTypeConverter.toEnum(position)
                 if (mBudget!!.type !== type) {
                     mBudget!!.type = BudgetTypeTypeConverter.toEnum(position)
@@ -181,7 +194,10 @@ class BudgetFragment : Fragment() {
                     mBudgetCategories.addAll(categories)
                     updateCategories()
                 }
-                fragment.show(requireActivity().supportFragmentManager, "BudgetCategoriesSelectionDialog")
+                fragment.show(
+                    requireActivity().supportFragmentManager,
+                    "BudgetCategoriesSelectionDialog"
+                )
             }
             //Projects
             updateProjects()
@@ -192,7 +208,10 @@ class BudgetFragment : Fragment() {
                     mBudgetProjects.addAll(projects)
                     updateProjects()
                 }
-                fragment.show(requireActivity().supportFragmentManager, "BudgetProjectsSelectionDialog")
+                fragment.show(
+                    requireActivity().supportFragmentManager,
+                    "BudgetProjectsSelectionDialog"
+                )
             }
             //Accounts
             updateAccounts()
@@ -203,7 +222,10 @@ class BudgetFragment : Fragment() {
                     mBudgetAccounts.addAll(accounts)
                     updateAccounts()
                 }
-                fragment.show(requireActivity().supportFragmentManager, "BudgetAccountsSelectionDialog")
+                fragment.show(
+                    requireActivity().supportFragmentManager,
+                    "BudgetAccountsSelectionDialog"
+                )
             }
             //Receivers
             updateReceivers()
@@ -214,19 +236,27 @@ class BudgetFragment : Fragment() {
                     mBudgetReceivers.addAll(receivers)
                     updateReceivers()
                 }
-                fragment.show(requireActivity().supportFragmentManager, "BudgetReceiversSelectionDialog")
+                fragment.show(
+                    requireActivity().supportFragmentManager,
+                    "BudgetReceiversSelectionDialog"
+                )
             }
         }
         //Date range
         binding.budgetDateRange.setOnClickListener {
-            val fragment = BudgetDateRangeDialogFragment.newInstance(mBudget!!.type,
-                    mBudget!!.startDate, mBudget!!.endDate)
+            val fragment = BudgetDateRangeDialogFragment.newInstance(
+                mBudget!!.type,
+                mBudget!!.startDate, mBudget!!.endDate
+            )
             fragment.setOnSelectListener { dateStart: Int, dateEnd: Int ->
                 mBudget!!.startDate = dateStart
                 mBudget!!.endDate = dateEnd
                 updateDateRange()
             }
-            fragment.show(requireActivity().supportFragmentManager, "BudgetDateRangeSelectionDialog")
+            fragment.show(
+                requireActivity().supportFragmentManager,
+                "BudgetDateRangeSelectionDialog"
+            )
         }
         updateDateRange()
         binding.budgetSave.setOnClickListener { saveBudget() }
@@ -249,7 +279,9 @@ class BudgetFragment : Fragment() {
         outState.putInt(FIELD_TYPE, BudgetTypeTypeConverter.toInt(mBudget!!.type))
         outState.putSerializable(FIELD_LIMIT, mBudget!!.limit)
         //Categories
-        outState.putString(FIELD_CATEGORIES, mBudgetCategories.joinToString(",") { it.id.toString() })
+        outState.putString(
+            FIELD_CATEGORIES,
+            mBudgetCategories.joinToString(",") { it.id.toString() })
         //Projects
         outState.putString(FIELD_PROJECTS, mBudgetProjects.joinToString(",") {
             it?.id?.toString() ?: "null"
@@ -272,7 +304,8 @@ class BudgetFragment : Fragment() {
         if (mBudgetCategories.isEmpty()) {
             binding.budgetCategories.setText(R.string.budget_categories_empty_title)
         } else {
-            binding.budgetCategories.text = mBudgetCategories.mapNotNull { it.fullName }.joinToString(", ")
+            binding.budgetCategories.text =
+                mBudgetCategories.mapNotNull { it.fullName }.joinToString(", ")
         }
     }
 
@@ -319,24 +352,27 @@ class BudgetFragment : Fragment() {
                 dateStart = min(max(1, dateStart), 7)
                 dateEnd = min(max(1, dateEnd), 7)
                 binding.budgetDateRange.text = String.format(
-                        Locale.getDefault(),
-                        "%s - %s",
-                        dfs.weekdays[(dateStart + 1) % 7],
-                        dfs.weekdays[(dateEnd + 1) % 7])
+                    Locale.getDefault(),
+                    "%s - %s",
+                    dfs.weekdays[(dateStart + 1) % 7],
+                    dfs.weekdays[(dateEnd + 1) % 7]
+                )
             }
             mBudget!!.type === BudgetType.Monthly -> {
                 dateStart = min(max(1, dateStart), 31)
                 dateEnd = min(max(1, dateEnd), 31)
-                binding.budgetDateRange.text = String.format("%s - %s", dateStart.toString(), dateEnd.toString())
+                binding.budgetDateRange.text =
+                    String.format("%s - %s", dateStart.toString(), dateEnd.toString())
             }
             else -> { //if (mBudget.getType() == BudgetType.Yearly) {
                 dateStart = min(max(1, dateStart), 12)
                 dateEnd = min(max(1, dateEnd), 12)
                 binding.budgetDateRange.text = String.format(
-                        Locale.getDefault(),
-                        "%s - %s",
-                        dfs.months[dateStart - 1],
-                        dfs.months[dateEnd - 1])
+                    Locale.getDefault(),
+                    "%s - %s",
+                    dfs.months[dateStart - 1],
+                    dfs.months[dateEnd - 1]
+                )
             }
         }
     }
@@ -349,7 +385,8 @@ class BudgetFragment : Fragment() {
             binding.budgetName.error = null
         }
         if (mBudgetCategories.isEmpty()) {
-            Toast.makeText(context, R.string.budget_categories_empty_message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.budget_categories_empty_message, Toast.LENGTH_SHORT)
+                .show()
             return
         }
         if (context == null) {
@@ -357,7 +394,7 @@ class BudgetFragment : Fragment() {
         }
         var needsUpdate: Boolean
         if (mBudget!!.id == 0) {
-            mBudget!!.id = mDatabase.budgetDao.add(mBudget!!).toInt()
+            mBudget!!.id = mDatabase.budgetDao.add(mBudget!!)
             for (category in mBudgetCategories) {
                 val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
                 mDatabase.budgetDao.add(budgetCategory)
@@ -389,7 +426,8 @@ class BudgetFragment : Fragment() {
             mDatabase.budgetDao.update(mBudget!!)
 
             //Checking categoriesTree to remove
-            var currentBudgetCategories: List<Category?> = mDatabase.budgetDao.getCategories(mBudget!!.id)
+            var currentBudgetCategories: List<Category?> =
+                mDatabase.budgetDao.getCategories(mBudget!!.id)
             for (category in currentBudgetCategories) {
                 if (!mBudgetCategories.contains(category)) {
                     mDatabase.budgetDao.removeCategory(mBudget!!.id, category!!.id)
@@ -407,7 +445,8 @@ class BudgetFragment : Fragment() {
             }
 
             //Checking accounts to remove
-            val currentBudgetAccounts: List<Account?> = mDatabase.budgetDao.getAccounts(mBudget!!.id)
+            val currentBudgetAccounts: List<Account?> =
+                mDatabase.budgetDao.getAccounts(mBudget!!.id)
             for (account in currentBudgetAccounts) {
                 if (!mBudgetAccounts.contains(account)) {
                     mDatabase.budgetDao.removeAccount(mBudget!!.id, account!!.id)
@@ -445,7 +484,7 @@ class BudgetFragment : Fragment() {
                         val budgetProject = BudgetProject(project.id, mBudget!!.id)
                         mDatabase.budgetDao.add(budgetProject)
                     } else {
-                        mDatabase.budgetDao.addEmptyProject(mBudget!!.id)
+                        mDatabase.budgetDao.add(BudgetProject(budgetId = mBudget!!.id))
                     }
                     needsUpdate = true
                 }
@@ -473,7 +512,7 @@ class BudgetFragment : Fragment() {
                         val budgetReceiver = BudgetReceiver(receiver.id, mBudget!!.id)
                         mDatabase.budgetDao.add(budgetReceiver)
                     } else {
-                        mDatabase.budgetDao.addEmptyReceiver(mBudget!!.id)
+                        mDatabase.budgetDao.add(BudgetReceiver(budgetId = mBudget!!.id))
                     }
                     needsUpdate = true
                 }

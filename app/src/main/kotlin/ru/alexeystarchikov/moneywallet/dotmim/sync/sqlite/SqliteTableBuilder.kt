@@ -428,7 +428,7 @@ class SqliteTableBuilder(
         if (tn.contains("("))
             tn = tn.substring(0, tn.indexOf("("));
 
-        when (tn.toLowerCase(Locale.getDefault())) {
+        when (tn.lowercase(Locale.getDefault())) {
             "bit",
             "integer",
             "bigint" ->

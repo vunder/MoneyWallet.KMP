@@ -241,7 +241,7 @@ class CategoryDialogFragment : DialogFragment() {
         if (mId > 0) {
             mViewModel?.update(category!!)
         } else {
-            category?.id = mDatabase.categoryDao.add(category!!).toInt()
+            category?.id = mDatabase.categoryDao.add(category!!)
         }
         return category
     }

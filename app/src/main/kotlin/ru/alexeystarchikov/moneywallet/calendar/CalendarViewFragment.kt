@@ -218,7 +218,7 @@ class CalendarViewFragment : Fragment() {
             scheduledTransactionAdapter = ScheduledTransactionAdapter(
                 requireContext(),
                 database
-            ) { editScheduledTransactionObserver.launch(it.toInt()) }
+            ) { editScheduledTransactionObserver.launch(it) }
         scheduledTransactionAdapter?.setItems(
             database.scheduledTransactionDao.getSchedule(
                 DateTypeConverter.toString(selectedDate)
@@ -234,7 +234,7 @@ class CalendarViewFragment : Fragment() {
                 requireContext(),
                 database,
                 database.transactionDao.getTransactions(query),
-                { editTransactionObserver.launch(it.toInt()) },
+                { editTransactionObserver.launch(it) },
                 null
             )
         else

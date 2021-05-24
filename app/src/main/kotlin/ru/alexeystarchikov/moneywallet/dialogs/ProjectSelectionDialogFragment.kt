@@ -192,19 +192,16 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             }
             var index = 0
             if (filterString.isNotEmpty()) {
-                filterString = filterString.toLowerCase(Locale.getDefault())
+                filterString = filterString.lowercase(Locale.getDefault())
             }
             for (i in result.indices) {
                 val (id, name) = result[i].Project
-                var has = hasFilter(filterString, name.toLowerCase(Locale.getDefault()))
+                var has = hasFilter(filterString, name.lowercase(Locale.getDefault()))
                 if (!has) {
                     val subs = result[i].Subprojects
                     for (j in subs.indices) {
                         val subitem = subs[j]
-                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(
-                            filterString,
-                            subitem.name.toLowerCase(Locale.getDefault())
-                        )
+                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(filterString, subitem.name.lowercase(Locale.getDefault()))
                         if (has) {
                             break
                         }

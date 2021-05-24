@@ -90,7 +90,7 @@ data class TransactionModel(
                 if (receiver == null) {
                     receiver = Receiver()
                     receiver.name = model.Receiver!!
-                    receiver.id = db.receiverDao.add(receiver).toInt()
+                    receiver.id = db.receiverDao.add(receiver)
                 }
                 transaction.receiverId = receiver.id
             }
@@ -105,7 +105,7 @@ data class TransactionModel(
                         category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        category.id = db.categoryDao.add(category).toInt()
+                        category.id = db.categoryDao.add(category)
                         parentId = category.id
                     } else {
                         parentId = category.id
@@ -120,7 +120,7 @@ data class TransactionModel(
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0])
-                        parentId = db.projectDao.add(project).toInt()
+                        parentId = db.projectDao.add(project)
                     } else {
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
@@ -128,7 +128,7 @@ data class TransactionModel(
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
                                 project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                                project.id = db.projectDao.add(project).toInt()
+                                project.id = db.projectDao.add(project)
                                 parentId = project.id
                             } else {
                                 parentId = project.id

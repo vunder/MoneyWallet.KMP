@@ -178,7 +178,7 @@ class CurrencyListFragment : Fragment() {
                             )
                             .setNegativeButton(R.string.dialog_no, null)
                             .setPositiveButton(R.string.currency_delete) { _: DialogInterface?, _: Int ->
-                                mDatabase.currencyDao.removeRates(currency.id)
+                                mDatabase.currencyRateDao.removeRates(currency.id)
                                 mDatabase.currencyDao.remove(currency)
                                 //Clearing "Review" data
                                 PreferencesHelper.resetReview(this)
@@ -296,7 +296,7 @@ class CurrencyListFragment : Fragment() {
                                 val c =
                                     Calendar.getInstance().apply { timeInMillis = it.updateTime }
                                 val rate = CurrencyRate(c.time, it.rate, currency)
-                                mDatabase.currencyDao.add(rate)
+                                mDatabase.currencyRateDao.add(rate)
                                 withContext(Dispatchers.Main) {
                                     mAdapter!!.notifyItemChanged(position)
                                     PreferencesHelper.resetReview(this@CurrencyListFragment)
@@ -388,7 +388,7 @@ class CurrencyListFragment : Fragment() {
 
         override fun onBindViewHolder(holder: CurrencyHolder, position: Int) {
             val currency = currencies[position]
-            val rate = mDatabase.currencyDao.getRate(currency.id)
+            val rate = mDatabase.currencyRateDao[currency.id]
             holder.bind(currency, rate)
         }
 

@@ -6,81 +6,108 @@ import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 
 @Dao
-interface AccountDao {
-    @Insert
-    fun add(account: Account): Long
+abstract class AccountDao {
+    fun add(account: Account): Int {
+        account.id = lastAccountId() + 1
+        addAccount(account)
+        return account.id
+    }
+
+    fun add(group: AccountsGroup): Int {
+        group.id = lastAccountsGroupId() + 1
+        addGroup(group)
+        return group.id
+    }
+
+    fun add(pair: AccountGroupPair): Int {
+        pair.id = lastAccountGroupPairId() + 1
+        addPair(pair)
+        return pair.id
+    }
+
+    @Query("SELECT AccountID from Account ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastAccountId(): Int
 
     @Insert
-    fun add(group: AccountsGroup): Long
+    protected abstract fun addAccount(account: Account)
+
+    @Query("SELECT AccountsGroupID from AccountsGroup ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastAccountsGroupId(): Int
 
     @Insert
-    fun add(pair: AccountGroupPair): Long
+    protected abstract fun addGroup(group: AccountsGroup)
+
+    @Query("SELECT AccountGroupPairID from AccountGroupPair ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastAccountGroupPairId(): Int
+
+    @Insert
+    protected abstract fun addPair(pair: AccountGroupPair)
 
     @Update
-    fun update(account: Account)
+    abstract fun update(account: Account)
 
     @Update
-    fun update(group: AccountsGroup)
+    abstract fun update(group: AccountsGroup)
 
     @Delete
-    fun remove(account: Account)
+    abstract fun remove(account: Account)
 
     @Delete
-    fun remove(group: AccountsGroup)
+    abstract fun remove(group: AccountsGroup)
 
     @Delete
-    fun remove(pair: AccountGroupPair)
+    abstract fun remove(pair: AccountGroupPair)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
-    val all: LiveData<List<Account>>
+    abstract val all: LiveData<List<Account>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
-    fun all(): List<Account>
+    abstract fun all(): List<Account>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    fun getAll(query: String): LiveData<List<Account>>
+    abstract fun getAll(query: String): LiveData<List<Account>>
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    operator fun get(id: Int): Account?
+    abstract operator fun get(id: Int): Account?
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    fun getLive(id: Int): LiveData<Account?>
+    abstract fun getLive(id: Int): LiveData<Account?>
 
     @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
-    fun hasItems(): Boolean
+    abstract fun hasItems(): Boolean
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     @TypeConverters(BigDecimalTypeConverter::class)
-    fun getBalance(accountId: Int): BigDecimal
+    abstract fun getBalance(accountId: Int): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
-    fun getConfirmedBalance(accountId: Int): LiveData<BigDecimal>
+    abstract fun getConfirmedBalance(accountId: Int): LiveData<BigDecimal>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
-    fun find(name: String?): Account?
+    abstract fun find(name: String?): Account?
 
     @Query("SELECT DISTINCT `Transaction`.AccountAccountID FROM `Transaction` JOIN `Transaction` AS OtherTransaction ON OtherTransaction.TransactionID=`Transaction`.OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
-    fun getRelatedAccounts(accountId: Int): List<Int>
+    abstract fun getRelatedAccounts(accountId: Int): List<Int>
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
-    fun isConsidered(accountId: Int): Boolean
+    abstract fun isConsidered(accountId: Int): Boolean
 
     @Query("SELECT * FROM Account LIMIT 1")
-    fun first(): Account?
+    abstract fun first(): Account?
 
     @get:Query("SELECT * FROM AccountsGroup")
-    val groups: LiveData<List<AccountsGroup>>
+    abstract val groups: LiveData<List<AccountsGroup>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
-    fun getGroup(id: Int): AccountsGroup?
+    abstract fun getGroup(id: Int): AccountsGroup?
 
     @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
-    fun getGroupAccounts(groupId: Int): List<Account>
+    abstract fun getGroupAccounts(groupId: Int): List<Account>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
-    fun clearGroup(groupId: Int)
+    abstract fun clearGroup(groupId: Int)
 
     @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
-    fun getAccountsWithCurrency(currencyId: Int): List<Account>
+    abstract fun getAccountsWithCurrency(currencyId: Int): List<Account>
 }

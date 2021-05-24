@@ -937,7 +937,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             transactionId = mTransactionId
             mDatabase.transactionDao.update(transaction)
         } else {
-            transactionId = mDatabase.transactionDao.add(transaction).toInt()
+            transactionId = mDatabase.transactionDao.add(transaction)
             transaction.id = transactionId
         }
         processTransactionTags(transaction.id)
@@ -948,7 +948,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             } else {
                 //Created new other transaction, making link
                 otherTransaction.otherTransactionId = transactionId
-                val otherTransactionId = mDatabase.transactionDao.add(otherTransaction).toInt()
+                val otherTransactionId = mDatabase.transactionDao.add(otherTransaction)
                 otherTransaction.id = otherTransactionId
                 transaction.otherTransactionId = otherTransactionId
                 mDatabase.transactionDao.update(transaction)
@@ -1045,7 +1045,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         if (scheduledTransaction.id > 0) {
             mDatabase.scheduledTransactionDao.update(scheduledTransaction)
         } else {
-            val transactionId = mDatabase.scheduledTransactionDao.add(scheduledTransaction).toInt()
+            val transactionId = mDatabase.scheduledTransactionDao.add(scheduledTransaction)
             scheduledTransaction.id = transactionId
         }
         //Saving other transaction
@@ -1055,7 +1055,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
             } else {
                 //Created new other transaction, making link
                 otherScheduledTransaction.otherTransactionId = scheduledTransaction.id
-                val otherTransactionId = mDatabase.scheduledTransactionDao.add(otherScheduledTransaction).toInt()
+                val otherTransactionId = mDatabase.scheduledTransactionDao.add(otherScheduledTransaction)
                 otherScheduledTransaction.id = otherTransactionId
                 scheduledTransaction.otherTransactionId = otherTransactionId
                 mDatabase.scheduledTransactionDao.update(scheduledTransaction)

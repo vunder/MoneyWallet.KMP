@@ -51,7 +51,7 @@ object DatabaseHelper {
                 CrashesHelper.logError(exception, "DatabaseHelper.checkDatabase.getting_version")
             }
         }
-        if (version > 10)
+        if (version > DB_VERSION)
             error = Error.IncompatibleVersion
         if (error.hasNoError() && !isAndroidDb) {
             database.execSQL("pragma user_version=0")
@@ -65,7 +65,8 @@ object DatabaseHelper {
                     Migration7.MIGRATION,
                     Migration8.MIGRATION,
                     Migration9.MIGRATION,
-                    Migration10.MIGRATION
+                    Migration10.MIGRATION,
+                    Migration11.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             for (migration in migrations) {
                 if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {
@@ -115,5 +116,5 @@ object DatabaseHelper {
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
     }
 
-    const val newGuidSql: String = "select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v)"
+    const val newGuidSql: String = "select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89AB',abs(random()) % 4 + 1, 1) as v)"
 }

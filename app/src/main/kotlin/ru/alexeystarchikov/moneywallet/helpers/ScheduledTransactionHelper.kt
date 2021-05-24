@@ -38,13 +38,13 @@ fun ScheduledTransaction.updateHistory(database: MoneyWalletDatabase,
     val dao = database.historyScheduledTransactionDao
     val historyScheduledTransaction = fromScheduledTransaction(this, editMode)
     if (historyScheduledTransaction != null) {
-        historyScheduledTransaction.id = dao.add(historyScheduledTransaction).toInt()
+        historyScheduledTransaction.id = dao.add(historyScheduledTransaction)
         if (otherModel != null) {
             val otherHistoryScheduledTransaction = fromScheduledTransaction(otherModel, editMode)
             if (otherHistoryScheduledTransaction != null) {
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
-                otherHistoryScheduledTransaction.id = dao.add(otherHistoryScheduledTransaction).toInt()
+                otherHistoryScheduledTransaction.id = dao.add(otherHistoryScheduledTransaction)
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
             }
@@ -115,11 +115,11 @@ private fun doExecuteScheduledTransaction(context: Context, database: MoneyWalle
         database.accountDao.update(otherAccount)
     }
     val transaction = fromScheduledTransaction(model, database, context)
-    transaction.id = database.transactionDao.add(transaction).toInt()
+    transaction.id = database.transactionDao.add(transaction)
     if (otherModel != null) {
         val otherTransaction = fromScheduledTransaction(otherModel, database, context)
         otherTransaction.otherTransactionId = transaction.id
-        otherTransaction.id = database.transactionDao.add(otherTransaction).toInt()
+        otherTransaction.id = database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
     }

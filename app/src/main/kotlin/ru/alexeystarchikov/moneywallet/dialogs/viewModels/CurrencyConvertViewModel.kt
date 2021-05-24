@@ -23,20 +23,18 @@ class CurrencyConvertViewModel @Inject internal constructor(private val mDatabas
         mSourceAmountText.postValue(mSourceAmount!!.abs().toString())
         mSourceCode.postValue(sourceCurrency.isoCode)
         mDestCode.postValue(mDestCurrency!!.isoCode)
-        val rate1 = dao.getRate(sourceCurrencyId)!!.rate
-        val r1 = rate1 ?: 1.0
-        val rate2 = dao.getRate(destCurrencyId)!!.rate
-        val r2 = rate2 ?: 1.0
+        val rate1 = mDatabase.currencyRateDao.getRateForCurrency(sourceCurrencyId)
+        val rate2 = mDatabase.currencyRateDao.getRateForCurrency(destCurrencyId)
         val digits = 2 * if (!sourceCurrency.isMain) sourceCurrency.digits else mDestCurrency!!.digits
         if (sourceCurrency.isMain || mDestCurrency!!.isMain) {
             mCurrencyCode.postValue(if (!sourceCurrency.isMain) sourceCurrency.isoCode else mDestCurrency!!.isoCode)
             mExchangeCode.postValue(if (!sourceCurrency.isMain) mDestCurrency!!.isoCode else sourceCurrency.isoCode)
-            mExchangeRate = BigDecimal.valueOf(if (!sourceCurrency.isMain) r1 else r2)
+            mExchangeRate = BigDecimal.valueOf(if (!sourceCurrency.isMain) rate1 else rate2)
             mRevertRate = sourceCurrency.isMain
         } else {
             mCurrencyCode.postValue(sourceCurrency.isoCode)
             mExchangeCode.postValue(mDestCurrency!!.isoCode)
-            mExchangeRate = BigDecimal.valueOf(r1 / r2)
+            mExchangeRate = BigDecimal.valueOf(rate1 / rate2)
             mRevertRate = false
         }
         mExchangeRate = round(mExchangeRate, digits)

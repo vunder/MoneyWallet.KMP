@@ -179,32 +179,30 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
         if (context != null) {
             database
-                .categoryDao
-                .all
-                .observe(this, { categories: List<Category> ->
-                    adapter.setCategories(categories, searchText)
-                    if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
-                        database
-                            .accountDao
-                            .all
-                            .map { it.toMutableList() }
-                            .observe(this, { accounts ->
-                                PreferencesHelper.reorderAccountList(accounts, context)
-                                var i = 0
-                                val text = searchText.toLowerCase(Locale.getDefault())
-                                while (i < accounts.size) {
-                                    if (!accounts[i].name.toLowerCase(Locale.getDefault())
-                                            .contains(text)
-                                    ) {
-                                        accounts.removeAt(i)
-                                    } else {
-                                        ++i
-                                    }
-                                }
-                                adapter.setAccounts(accounts, database.currencyDao.all)
-                            })
-                    }
-                })
+                    .categoryDao
+                    .all
+                    .observe(this, { categories: List<Category> ->
+                        adapter.setCategories(categories, searchText)
+                        if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
+                            database
+                                    .accountDao
+                                    .all
+                                    .map { it.toMutableList() }
+                                    .observe(this, { accounts ->
+                                        PreferencesHelper.reorderAccountList(accounts, context)
+                                        var i = 0
+                                        val text = searchText.lowercase(Locale.getDefault())
+                                        while (i < accounts.size) {
+                                            if (!accounts[i].name.lowercase(Locale.getDefault()).contains(text)) {
+                                                accounts.removeAt(i)
+                                            } else {
+                                                ++i
+                                            }
+                                        }
+                                        adapter.setAccounts(accounts, database.currencyDao.all)
+                                    })
+                        }
+                    })
         }
     }
 
@@ -387,7 +385,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
             var index = 0
             if (filterValue.isNotEmpty()) {
-                filterValue = filterValue.toLowerCase(Locale.getDefault())
+                filterValue = filterValue.lowercase(Locale.getDefault())
             }
             for (i in result.indices) {
                 val has = categoryHasText(result[i], filterValue, result)
@@ -398,12 +396,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
             notifyDataSetChanged()
         }
 
-        private fun categoryHasText(
-            item: CategoryItem,
-            filter: String,
-            allItems: List<CategoryItem>
-        ): Boolean {
-            var result = hasFilter(filter, item.Category!!.name.toLowerCase(Locale.getDefault()))
+        private fun categoryHasText(item: CategoryItem, filter: String, allItems: List<CategoryItem>): Boolean {
+            var result = hasFilter(filter, item.Category!!.name.lowercase(Locale.getDefault()))
             if (!result) {
                 val subs = item.Subcategories
                 for (i in subs!!.indices) {
