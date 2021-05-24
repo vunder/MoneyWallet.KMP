@@ -90,7 +90,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
         binding.dateRangeType.adapter = adapter
         binding.dateRangeType.setSelection(mDateRange.ordinal)
         binding.dateRangeType.onItemSelectedListener = object : OnItemSelectedListener {
-            override fun onItemSelected(adapterView: AdapterView<*>?, view: View, position: Int, id: Long) {
+            override fun onItemSelected(adapterView: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 mDateRange = ReportDateRange.values()[position]
                 updateDateInputs()
             }
