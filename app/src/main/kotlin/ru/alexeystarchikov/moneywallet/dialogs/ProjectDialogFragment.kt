@@ -189,7 +189,7 @@ class ProjectDialogFragment : DialogFragment() {
         if (mId > 0) {
             mDatabase.projectDao.update(project)
         } else {
-            project.id = mDatabase.projectDao.add(project).toInt()
+            project.id = mDatabase.projectDao.add(project)
         }
         return project
     }

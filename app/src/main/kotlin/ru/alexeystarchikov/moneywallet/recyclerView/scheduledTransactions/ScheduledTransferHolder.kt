@@ -25,7 +25,7 @@ class ScheduledTransferHolder(
         parent: ViewGroup,
         addMargins: Boolean,
         dateFormat: String,
-        private val clickListener: ((Long) -> Unit)?
+        private val clickListener: ((Int) -> Unit)?
 ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transfer, parent, false)), OnCreateContextMenuListener {
     private val mYearTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_date_year)
     private val mDateTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_date)
@@ -38,14 +38,14 @@ class ScheduledTransferHolder(
     private val mMemoTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_memo)
     private val highlight: View = itemView.findViewById(R.id.highlight)
     private val dateFormat: SimpleDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
-    private var transactionId: Long = -1
+    private var transactionId: Int = -1
 
     fun bind(transaction: ScheduledTransaction,
              otherTransaction: ScheduledTransaction,
              currencies: Dictionary<Int?, Currency>,
              accounts: Dictionary<Int?, String?>,
              projects: Dictionary<Int?, String?>) {
-        transactionId = transaction.id.toLong()
+        transactionId = transaction.id
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = transaction.nextPayDate

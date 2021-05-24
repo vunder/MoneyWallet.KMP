@@ -113,7 +113,7 @@ class ReceiverDialogFragment : DialogFragment() {
         if (mId > 0) {
             mDatabase.receiverDao.update(receiver)
         } else {
-            receiver.id = mDatabase.receiverDao.add(receiver).toInt()
+            receiver.id = mDatabase.receiverDao.add(receiver)
         }
         return receiver
     }

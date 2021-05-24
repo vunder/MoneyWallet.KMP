@@ -49,7 +49,7 @@ class SplitModel(
                         category = Category(parts[i], split.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        parentId = db.categoryDao.add(category).toInt()
+                        parentId = db.categoryDao.add(category)
                     } else {
                         parentId = category.id
                     }
@@ -63,7 +63,7 @@ class SplitModel(
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0])
-                        parentId = db.projectDao.add(project).toInt()
+                        parentId = db.projectDao.add(project)
                     } else {
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
@@ -71,7 +71,7 @@ class SplitModel(
                                 project = Project(parts[i])
                                 project.parentId = parentId
                                 project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                                project.id = db.projectDao.add(project).toInt()
+                                project.id = db.projectDao.add(project)
                                 parentId = project.id
                             } else {
                                 parentId = project.id

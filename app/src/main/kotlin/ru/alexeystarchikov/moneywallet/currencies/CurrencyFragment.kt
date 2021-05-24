@@ -280,7 +280,7 @@ class CurrencyFragment : Fragment() {
         }
         if (mCurrency!!.id <= 0) {
             //Creating new mCurrency
-            mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!).toInt()
+            mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!)
             mDatabase.currencyRateDao.add(
                     CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
             )

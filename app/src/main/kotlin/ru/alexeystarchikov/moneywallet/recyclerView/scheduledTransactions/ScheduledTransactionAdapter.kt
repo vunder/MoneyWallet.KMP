@@ -19,7 +19,7 @@ import java.util.*
 class ScheduledTransactionAdapter(
         context: Context,
         database: MoneyWalletDatabase,
-        private val clickListener: ((Long) -> Unit)?
+        private val clickListener: ((Int) -> Unit)?
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mDatabase: MoneyWalletDatabase = database
     private val mItems = ArrayList<ScheduleItem>()
