@@ -35,7 +35,7 @@ class XmlGeneratorFactoryUnitTest {
                 null,
                 null
         )
-        val bytes = serializeTransaction(null, model, "some_sender", "some_receiver")
+        val bytes = serializeTransaction(null, model, "some_sender", "some_receiver", false)
         Assert.assertNotNull(bytes)
         val xml = String(bytes!!)
         Assert.assertNotNull(xml)
@@ -70,7 +70,7 @@ class XmlGeneratorFactoryUnitTest {
                 null,
                 null
         )
-        val bytes = serializeTransaction(model, null, "some_sender", "some_receiver")
+        val bytes = serializeTransaction(model, null, "some_sender", "some_receiver", false)
         Assert.assertNotNull(bytes)
         val xml = String(bytes!!)
         Assert.assertNotNull(xml)

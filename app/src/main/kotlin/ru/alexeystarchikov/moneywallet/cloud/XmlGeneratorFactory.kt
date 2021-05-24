@@ -20,7 +20,7 @@ import javax.xml.transform.stream.StreamResult
 object XmlGeneratorFactory {
     @JvmStatic
     fun serializeTransaction(oldModel: TransactionModel?, newModel: TransactionModel?,
-                             sender: String, receiver: String): ByteArray? {
+                             sender: String, receiver: String, indent: Boolean =true): ByteArray? {
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()
@@ -44,8 +44,10 @@ object XmlGeneratorFactory {
             }
             try {
                 val transformer = TransformerFactory.newInstance().newTransformer().apply {
-                    setOutputProperty(OutputKeys.INDENT, "yes")
-                    setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4")
+                    if (indent) {
+                        setOutputProperty(OutputKeys.INDENT, "yes")
+                        setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4")
+                    }
                 }
                 ByteArrayOutputStream().use { byteArrayOutputStream ->
                     val output: Result = StreamResult(byteArrayOutputStream)
