@@ -102,6 +102,8 @@
         <item>Нет</item>
         <item>Два знака</item>
         <item>Три знака</item>
+        <item>Шесть знака</item>
+        <item>Восемь знака</item>
     </string-array>
     <string name="currency_exchange_rate">Курс обмена</string>
     <string name="currency_iso_code">ISO-код</string>
@@ -335,9 +337,10 @@
     <string name="prefs_about_purchase_caption">Pro версия</string>
     <string name="prefs_about_purchase_status_true">Куплена</string>
     <string name="prefs_about_purchase_status_false">Не куплена</string>
+    <string name="prefs_about_restore_purchases">Восстановить покупки</string>
     <string name="prefs_trn_view_category">Список платежей</string>
-    <string name="prefs_trn_view_show_time">Отображаться время</string>
-    <string name="prefs_trn_view_show_time_description">Отображаться время платежа в списке</string>
+    <string name="prefs_trn_view_show_time">Отображать время</string>
+    <string name="prefs_trn_view_show_time_description">Отображать время платежа в списке</string>
     <string name="prefs_trn_view_date_format">Формат даты</string>
     <string-array name="prefs_trn_view_date_format_titles">
         <item>День(01–31).Месяц(01–12)</item>
@@ -356,7 +359,7 @@
     <string name="prefs_trn_activate_receiver_search">Активировать поиск при выборе получателя</string>
     <string name="prefs_trn_activate_category_search">Активировать поиск при выборе категории</string>
     <string name="prefs_trn_activate_project_search">Активировать поиск при выборе проекта</string>
-    <string name="prefs_trn_use_contacts">Использовать сисок контактов</string>
+    <string name="prefs_trn_use_contacts">Использовать список контактов</string>
     <string name="prefs_trn_preserve_decimals">Отображать дроби</string>
     <string name="prefs_trn_preserve_decimals_summary">Всегда полностью отображать десятичные дроби в суммах</string>
     <string name="prefs_database_section_backup">Архивация</string>
@@ -383,6 +386,8 @@
     <string name="prefs_database_export_excel_not_available">Экспорт в Excel недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
     <string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
     <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
+    <string name="prefs_database_export_excel_progress_all">Экспорт в Excel всех счетов</string>
+    <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета \"%1$s\"</string>
     <string name="prefs_database_export_csv_title">CSV экспорт</string>
     <string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
     <string name="prefs_database_export_csv_not_available">Экспорт в CSV недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
@@ -400,6 +405,8 @@
     <string name="prefs_database_export_csv_data_format_number_groups_separator">Разделитель группы</string>
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Некорректный разделитель</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
+    <string name="prefs_database_export_csv_progress_all">Экспорт в CSV всех счетов</string>
+    <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета \"%1$s\"</string>
     <string name="prefs_database_section_other">Другое</string>
     <string name="prefs_shared_data_cloud_provider">Провайдер</string>
     <string name="prefs_shared_data_cloud_provider_sign_out">Выйти</string>
@@ -803,8 +810,10 @@
     <string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
     <string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
     <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
+    <string name="notifications_backup_error_session_info_error">Ошибка получения информации о сессии выгрузки файла</string>
     <string name="notifications_backup_done">Архивация успешно завершена</string>
     <string name="notifications_backup_done_status">Выгружено %1$.2fМб в файл "%2$s"</string>
+    <string name="notifications_backup_signin">Выполнить вход</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
@@ -842,6 +851,8 @@
     <string name="notifications_sync_failed_license_check_license_invalid">Серверная лицензия недействительна</string>
     <string name="notifications_sync_failed_license_check_no_license">У текущего пользователя нет лицензии</string>
     <string name="notifications_sync_failed_api_call_error">Ошибка вызова API проверки лицензии</string>
+    <string name="notifications_sync_failed_network_issue">Невозможно подключиться к серверу синхронизации</string>
+    <string name="notifications_sync_failed_sync">Ошибка во время синхронизации базы данных</string>
     <string name="notifications_sync_getting_user_data">Получение данных пользователя…</string>
     <string name="notifications_sync_progress">Обработка данных…</string>
     <string name="notifications_sync_progress_preparing_changes">Формирование списка изменений…</string>

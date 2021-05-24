@@ -6,7 +6,7 @@ import java.util.*
 class UUIDTypeConverter {
     @TypeConverter
     fun fromUUID(value: UUID): String {
-        return value.toString()
+        return value.toString().uppercase()
     }
 
     @TypeConverter

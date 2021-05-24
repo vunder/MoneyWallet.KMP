@@ -6,19 +6,19 @@ import androidx.room.PrimaryKey
 
 @Entity
 data class ReceiverWithLocation(
-        @ColumnInfo(name = "ReceiverID")
-        @PrimaryKey
-        var id: Int = 0,
+    @ColumnInfo(name = "ReceiverID")
+    @PrimaryKey
+    var id: Int = 0,
 
-        @ColumnInfo(name = "Name")
-        var name: String? = null,
+    @ColumnInfo(name = "Name")
+    var name: String? = null,
 
-        @ColumnInfo(name = "Description")
-        var description: String? = null,
+    @ColumnInfo(name = "Description")
+    var description: String? = null,
 
-        @ColumnInfo(name = "Latitude")
-        var latitude: Double = 0.0,
+    @ColumnInfo(name = "Latitude")
+    var latitude: Double = 0.0,
 
-        @ColumnInfo(name = "Longitude")
-        var longitude: Double = 0.0
+    @ColumnInfo(name = "Longitude")
+    var longitude: Double = 0.0
 )

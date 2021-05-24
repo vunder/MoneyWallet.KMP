@@ -6,25 +6,27 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 @Entity(
-        tableName = "Project",
-        indices = [Index(name = "ProjectIndex", value = ["ParentProjectProjectID"])]
+    tableName = "Project",
+    indices = [
+        Index(name = "ProjectIndex", value = ["ParentProjectProjectID"]),
+        Index(name = "ProjectIdIndex", value = ["ProjectID"])
+    ]
 )
 data class Project(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "ProjectID")
-        var id: Int = 0,
+    @ColumnInfo(name = "ProjectID")
+    var id: Int = 0,
 
-        @ColumnInfo(name = "Name")
-        var name: String = "",
+    @ColumnInfo(name = "Name")
+    var name: String = "",
 
-        @ColumnInfo(name = "FullName")
-        var fullName: String? = null,
+    @ColumnInfo(name = "FullName")
+    var fullName: String? = null,
 
-        @ColumnInfo(name = "Description")
-        var description: String? = null,
+    @ColumnInfo(name = "Description")
+    var description: String? = null,
 
-        @ColumnInfo(name = "ParentProjectProjectID")
-        var parentId: Int? = null
+    @ColumnInfo(name = "ParentProjectProjectID")
+    var parentId: Int? = null
 ) : SyncModel(), Parcelable {
 
     @Ignore

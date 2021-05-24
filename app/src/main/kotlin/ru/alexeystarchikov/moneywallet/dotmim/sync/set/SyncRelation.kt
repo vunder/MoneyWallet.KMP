@@ -1,29 +1,33 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
-data class SyncRelation(
+@Serializable
+class SyncRelation(
         /**
          * Gets or Sets the relation name
          */
-        @SerializedName("n")
+        @SerialName("n")
         var relationName: String,
 
         /**
          * Gets or Sets a list of columns that represent the parent key.
          */
-        @SerializedName("pks")
+        @SerialName("pks")
         var parentKeys: ArrayList<SyncColumnIdentifier> = ArrayList(),
 
         /**
          * Gets or Sets a list of columns that represent the parent key.
          */
-        @SerializedName("cks")
+        @SerialName("cks")
         var keys: ArrayList<SyncColumnIdentifier> = ArrayList()
 ) : SyncNamedItem<SyncRelation>() {
     /**
      * Gets the ShemaFilter's SyncSchema
      */
+    @Transient
     var schema: SyncSet? = null
 
     /**

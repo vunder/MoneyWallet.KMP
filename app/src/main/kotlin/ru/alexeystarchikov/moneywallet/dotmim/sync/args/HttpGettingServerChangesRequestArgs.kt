@@ -9,11 +9,6 @@ class HttpGettingServerChangesRequestArgs(
         val batchIndexRequested: Int,
 
         /**
-         * Gets the last batch index received from the server
-         */
-        val lastBatchIndexReceived: Int,
-
-        /**
          * Gets the batch count to be received from server
          */
         val batchCount: Int,
@@ -22,7 +17,7 @@ class HttpGettingServerChangesRequestArgs(
 ) : ProgressArgs(context) {
     override val message: String
         get() = if (this.batchCount <= 1)
-            "Getting All Changes"
+            "Getting Changes"
         else
             "Getting Batch Changes. (${this.batchIndexRequested + 1}/${this.batchCount})."
 

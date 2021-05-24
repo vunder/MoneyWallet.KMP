@@ -9,7 +9,7 @@ import java.util.*
 /**
  * Message exchanged during the Begin session sync stage
  */
-data class MessageApplyChanges(
+class MessageApplyChanges(
         /**
          * Gets the local Scope Id
          */

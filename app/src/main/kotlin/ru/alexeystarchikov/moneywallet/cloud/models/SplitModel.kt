@@ -11,11 +11,11 @@ import java.math.BigDecimal
 
 @Parcelize
 class SplitModel(
-    var ID: String? = null,
-    var Amount: String? = null,
-    var Category: String? = null,
-    var Project: String? = null,
-    var Memo: String? = null
+        var ID: String? = null,
+        var Amount: String? = null,
+        var Category: String? = null,
+        var Project: String? = null,
+        var Memo: String? = null
 ) : Parcelable {
 
     companion object {
@@ -48,15 +48,8 @@ class SplitModel(
                     if (category == null) {
                         category = Category(parts[i], split.amount > BigDecimal.ZERO)
                         category.parentId = parentId
-                        val name = StringBuilder(parts[0])
-                        for (j in 1 until i) {
-                            name.append(":").append(parts[j])
-                        }
-                        if (i > 0) {
-                            name.append(":").append(parts[i])
-                        }
-                        category.fullName = name.toString()
-                        parentId = db.categoryDao.add(category).toInt()
+                        category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                        parentId = db.categoryDao.add(category)
                     } else {
                         parentId = category.id
                     }
@@ -66,27 +59,27 @@ class SplitModel(
             if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
+                var parentId= project?.id
                 if (project == null) {
                     if (parts.size == 1) {
-                        project = Project(parts[0], null)
-                        project.id = db.projectDao.add(project).toInt()
+                        project = Project(parts[0])
+                        parentId = db.projectDao.add(project)
                     } else {
-                        var parentId: Int? = null
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
                             if (project == null) {
-                                project = Project(parts[i], null)
+                                project = Project(parts[i])
                                 project.parentId = parentId
-                                val fullNameParts = parts.copyOfRange(0, i + 1)
-                                project.fullName = fullNameParts.joinToString(":")
-                                parentId = db.projectDao.add(project).toInt()
+                                project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                                project.id = db.projectDao.add(project)
+                                parentId = project.id
                             } else {
                                 parentId = project.id
                             }
                         }
                     }
                 }
-                if (project != null) split.projectId = project.id
+                split.projectId = parentId
             }
             if (!model.Memo.isNullOrBlank()) {
                 split.memo = model.Memo

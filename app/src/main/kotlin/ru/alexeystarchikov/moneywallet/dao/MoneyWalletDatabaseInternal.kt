@@ -7,21 +7,27 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dao.migrations.*
-import ru.alexeystarchikov.moneywallet.dao.migrations.Indices.createIndices
-import ru.alexeystarchikov.moneywallet.dao.migrations.Triggers.createTriggers
+import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
+import ru.alexeystarchikov.moneywallet.dao.migrations.Triggers
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.*
+import java.io.File
+import java.lang.Exception
+
+const val DB_VERSION = 11
 
 @Database(
-        entities = [
-            Account::class, AccountGroupPair::class, AccountsGroup::class, BudgetAccount::class,
-            BudgetCategory::class, BudgetProject::class, BudgetReceiver::class, Budget::class,
-            Category::class, Currency::class, CurrencyRate::class, HistoryScheduledSplit::class,
-            HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
-            ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
-            TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
-            TagTransaction::class
-        ],
-        version = 10)
+    entities = [
+        Account::class, AccountGroupPair::class, AccountsGroup::class, BudgetAccount::class,
+        BudgetCategory::class, BudgetProject::class, BudgetReceiver::class, Budget::class,
+        Category::class, Currency::class, CurrencyRate::class, HistoryScheduledSplit::class,
+        HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
+        ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
+        TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
+        TagTransaction::class
+    ],
+    version = DB_VERSION
+)
 @TypeConverters(UUIDTypeConverter::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao
@@ -46,18 +52,24 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 
     companion object {
         @Synchronized
-        fun createInstance(context: Context?, databaseName: String?): MoneyWalletDatabaseInternal {
-            return Room.databaseBuilder(context!!, MoneyWalletDatabaseInternal::class.java, databaseName!!)
+        fun createInstance(context: Context, databaseName: String): MoneyWalletDatabaseInternal {
+            try {
+                return Room.databaseBuilder(
+                    context,
+                    MoneyWalletDatabaseInternal::class.java,
+                    databaseName
+                )
                     .addMigrations(
-                            Migration2.MIGRATION,
-                            Migration3.MIGRATION,
-                            Migration4.MIGRATION,
-                            Migration5.MIGRATION,
-                            Migration6.MIGRATION,
-                            Migration7.MIGRATION,
-                            Migration8.MIGRATION,
-                            Migration9.MIGRATION,
-                            Migration10.MIGRATION
+                        Migration2.MIGRATION,
+                        Migration3.MIGRATION,
+                        Migration4.MIGRATION,
+                        Migration5.MIGRATION,
+                        Migration6.MIGRATION,
+                        Migration7.MIGRATION,
+                        Migration8.MIGRATION,
+                        Migration9.MIGRATION,
+                        Migration10.MIGRATION,
+                        Migration11.MIGRATION
                     ) //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -67,8 +79,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 //                            new PopulateDbTask(context, db).execute().get();
 //                        } catch (ExecutionException | InterruptedException ignored) {
 //                        }
-                            createTriggers(db)
-                            createIndices(db)
+                            Triggers.createTriggers(db)
+                            Indices.createIndices(db)
                         }
 
                         override fun onOpen(db: SupportSQLiteDatabase) {
@@ -77,6 +89,15 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     })
                     .allowMainThreadQueries()
                     .build()
+            } catch (error: Exception) {
+                CrashesHelper.logError(error, "MoneyWalletDatabaseInternal.createInstance")
+                // Removing file
+                val dbFile = File(databaseName)
+                if (dbFile.exists())
+                    dbFile.delete()
+
+                return createInstance(context, databaseName)
+            }
         }
     }
 }

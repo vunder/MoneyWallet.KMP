@@ -216,7 +216,7 @@ class ReceiversCatalogFragment : Fragment() {
         fun getItem(position: Int): CustomItem = items[position]
 
         private fun getTitle(name: String): String {
-            val letter = name.trim { it <= ' ' }.substring(0, 1).toUpperCase(Locale.ROOT)[0]
+            val letter = name.trim { it <= ' ' }.substring(0, 1).uppercase(Locale.ROOT)[0]
             return if (Character.isLetter(letter)) letter.toString() else "#"
         }
 

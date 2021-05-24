@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 
-data class HttpMessageEnsureScopesRequest(
-        @SerializedName("sc")
+@Serializable
+class HttpMessageEnsureScopesRequest(
+        @SerialName("sc")
         var syncContext: SyncContext
 )

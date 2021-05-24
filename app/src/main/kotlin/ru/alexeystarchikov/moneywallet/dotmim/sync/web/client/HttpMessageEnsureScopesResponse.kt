@@ -1,13 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ServerScopeInfo
 
-data class HttpMessageEnsureScopesResponse(
-        @SerializedName("sc")
+@Serializable
+class HttpMessageEnsureScopesResponse(
+        @SerialName("sc")
         var syncContext: SyncContext,
 
-        @SerializedName("serverscope")
+        @SerialName("serverscope")
         var serverScopeInfo: ServerScopeInfo
 )

@@ -14,8 +14,10 @@ import android.widget.TextView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeEmitter
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -24,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper.getFullName
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -54,7 +56,10 @@ class ProjectDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        mViewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(ProjectsViewModel::class.java)
+        mViewModel = ViewModelProvider(
+            requireActivity(),
+            mViewModelFactory
+        ).get(ProjectsViewModel::class.java)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -67,12 +72,12 @@ class ProjectDialogFragment : DialogFragment() {
         }
         setupDialog()
         val dialog = AlertDialog.Builder(context)
-                .setCancelable(false)
-                .setPositiveButton(R.string.dialog_save, null)
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setTitle(if (mId > 0) R.string.project_edit_project else R.string.project_new_project)
-                .setView(binding.root)
-                .create()
+            .setCancelable(false)
+            .setPositiveButton(R.string.dialog_save, null)
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .setTitle(if (mId > 0) R.string.project_edit_project else R.string.project_new_project)
+            .setView(binding.root)
+            .create()
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
                 raiseProject(null)
@@ -102,20 +107,35 @@ class ProjectDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog() {
-        binding.projectParentProject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                binding.projectParentProjectLayout.error = null            }
+        binding.projectParentProject.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    binding.projectParentProjectLayout.error = null
+                }
 
-            override fun onNothingSelected(parent: AdapterView<*>?) {
+                override fun onNothingSelected(parent: AdapterView<*>?) {
+                }
             }
+        lifecycleScope.launchWhenStarted {
+            binding.projectName.textChangesFlow()
+                .collectLatest { binding.projectName.error = null }
         }
-        RxTextView.textChanges(binding.projectName).doOnNext { binding.projectName.error = null }.subscribe()
         mViewModel!!.projectsTree().removeObservers(this)
         mViewModel!!.projectsTree().observe(this, { projects ->
             if (projects != null) {
                 val p = projects.toMutableList<Project?>()
                 p.add(0, null)
-                val adapter = ProjectAdapter(requireActivity(), R.layout.list_item_simple_project, R.id.project_name, p)
+                val adapter = ProjectAdapter(
+                    requireActivity(),
+                    R.layout.list_item_simple_project,
+                    R.id.project_name,
+                    p
+                )
                 binding.projectParentProject.adapter = adapter
                 binding.projectParentProject.isSelected = false
                 if (mId > 0) {
@@ -141,13 +161,13 @@ class ProjectDialogFragment : DialogFragment() {
         val description = binding.projectDescription.text?.toString()
         val parentProject = binding.projectParentProject.selectedItem as? Project
         if (parentProject != null && parentProject.id == mId) {
-            binding.projectParentProjectLayout.error = getString(R.string.project_same_subproject_error)
+            binding.projectParentProjectLayout.error =
+                getString(R.string.project_same_subproject_error)
             return null
         } else {
             binding.projectParentProjectLayout.error = null
         }
-        val project: Project?
-        project = if (mId > 0) {
+        val project = if (mId > 0) {
             mDatabase.projectDao[mId]
         } else {
             Project(name, parentProject)
@@ -169,12 +189,17 @@ class ProjectDialogFragment : DialogFragment() {
         if (mId > 0) {
             mDatabase.projectDao.update(project)
         } else {
-            project.id = mDatabase.projectDao.add(project).toInt()
+            project.id = mDatabase.projectDao.add(project)
         }
         return project
     }
 
-    private inner class ProjectAdapter(context: Activity, resourceId: Int, textViewId: Int, list: List<Project?>) : ArrayAdapter<Project?>(context, resourceId, textViewId, list) {
+    private inner class ProjectAdapter(
+        context: Activity,
+        resourceId: Int,
+        textViewId: Int,
+        list: List<Project?>
+    ) : ArrayAdapter<Project?>(context, resourceId, textViewId, list) {
         private val mInflater: LayoutInflater = context.layoutInflater
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
@@ -185,11 +210,17 @@ class ProjectDialogFragment : DialogFragment() {
             return getRowView(position, convertView, parent, false)
         }
 
-        private fun getRowView(position: Int, convertView: View?, parent: ViewGroup, fullName: Boolean): View {
+        private fun getRowView(
+            position: Int,
+            convertView: View?,
+            parent: ViewGroup,
+            fullName: Boolean
+        ): View {
             var view = convertView
             val holder: Holder
             if (view == null) {
-                view = mInflater.inflate(R.layout.list_item_simple_project_with_margins, parent, false)
+                view =
+                    mInflater.inflate(R.layout.list_item_simple_project_with_margins, parent, false)
                 holder = Holder()
                 holder.nameTextView = view.findViewById(R.id.project_name)
                 view.tag = holder

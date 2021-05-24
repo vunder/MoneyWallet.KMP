@@ -8,17 +8,17 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import java.util.*
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
+    private val job = Job()
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
             name = prefsName,
-            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, prefsName)) }
+            produceMigrations = { context -> listOf(SharedPreferencesMigration(context, prefsName)) },
+            scope = CoroutineScope(Dispatchers.Default + job)
     )
 
     private val prefsName: String
@@ -35,10 +35,12 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             it[booleanPreferencesKey(IS_PROGRESS)] = progress
             it[booleanPreferencesKey(IS_SUCCESS)] = success
         }
+        if (!progress)
+            job.complete()
     }
 
     protected fun getString(stringId: Int, vararg formatArgs: Any): String =
-            applicationContext.getString(stringId, formatArgs)
+            applicationContext.getString(stringId, *formatArgs)
 
     companion object {
         const val LAST_EXECUTED_TIME = "last_executed_time"

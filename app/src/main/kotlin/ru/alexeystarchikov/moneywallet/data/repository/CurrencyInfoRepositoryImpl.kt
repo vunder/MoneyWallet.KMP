@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.services.currency.*
 class CurrencyInfoRepositoryImpl internal constructor(private val context: Context) : CurrencyInfoRepository {
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
-                .compose(StoreCache(context, "CurrencyList").jsonSerializer(), expirationDays(7))
+                .compose(StoreCache(context, "CurrencyList").jsonSerializer())
                 .compose(ExchangeCurrencyListService().reuseInflight(), expirationDays(7))
     }
     private var mainCode: String = ""
@@ -26,7 +26,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
 
     override fun getCurrencyList(): Flow<List<CurrencyInfo>> {
         return flow {
-            val list = listCache.getAsync("list").await()
+            val list = listCache.get("list")
             check(list != null)
             emit(list)
         }
@@ -39,14 +39,13 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
         check(this.mainCode.isNotBlank())
 
         return flow {
-            val rate = rateCache.getAsync(code).await()
+            val rate = rateCache.get(code)
             emit(rate)
         }
     }
 
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
             MapCache<CurrencyRateInfo>()
-                    .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer(), expirationDays(2))
-                    .compose(FreeCurrencyRateService(code).reuseInflight(), expirationDays(2))
-                    .compose(ExchangeRateService(code).reuseInflight())
+                    .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer())
+                    .compose(ExchangeRateService(code).reuseInflight(), expirationDays(2))
 }

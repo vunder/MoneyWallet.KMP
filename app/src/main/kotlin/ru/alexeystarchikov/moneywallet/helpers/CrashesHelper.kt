@@ -25,7 +25,7 @@ object CrashesHelper {
         val throwable: Throwable = Exception("Request error")
         throwable.stackTrace = Thread.currentThread().stackTrace
         val logs = if (content != null)
-            attachments.filterNotNull().union(listOf(content))
+            attachments.filterNotNull().union(content)
         else
             attachments.filterNotNull()
 
@@ -57,11 +57,11 @@ object CrashesHelper {
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
 
-        var content: ErrorAttachmentLog? = null
+        var content: List<ErrorAttachmentLog>? = null
         if (throwable is HttpException)
             content = logResponse(throwable.response()!!.raw(), properties)
         val logs = (if (content != null)
-            attachments.filterNotNull().union(listOf(content, ErrorAttachmentLog.attachmentWithText(throwable.stackTraceToString(), "stackTraceToString.txt")))
+            attachments.filterNotNull().union(content).union(listOf(ErrorAttachmentLog.attachmentWithText(throwable.stackTraceToString(), "stackTraceToString.txt")))
         else
             attachments.filterNotNull()).toMutableList()
 
@@ -73,24 +73,32 @@ object CrashesHelper {
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
-    private fun logResponse(response: Response, properties: MutableMap<String, String>): ErrorAttachmentLog? {
+    private fun logResponse(response: Response, properties: MutableMap<String, String>): List<ErrorAttachmentLog>? {
         properties["Url"] = response.request.url.toString()
         for (headerName in response.request.headers.names()) {
             properties["Header \"$headerName\""] = response.request.headers[headerName] ?: ""
         }
         properties["Response code"] = response.code.toString()
 
-        var body = ""
+        var responseBody = ""
         if (response.body != null) {
             try {
-                body = response.body?.string() ?: "<null body>"
-                properties["Response body"] = body
+                responseBody = response.body!!.readString()
+                properties["Response body"] = responseBody
             } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"
             }
         }
-        return if (body.isNotBlank())
-            ErrorAttachmentLog.attachmentWithText(body, "response.txt")
+        var requestBody = ""
+        if (response.request.body != null) {
+            requestBody = response.request.body!!.readString()
+            properties["Request body"] = requestBody
+        }
+        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+            listOfNotNull(
+                    if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(requestBody, "request.txt") else null,
+                    if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(responseBody, "response.txt") else null
+            )
         else
             null
     }

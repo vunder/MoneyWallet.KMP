@@ -69,7 +69,7 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
         }
 
         @Synchronized
-        fun createInstance(context: Context, databaseName: String?): MoneyWalletDatabase {
+        fun createInstance(context: Context, databaseName: String): MoneyWalletDatabase {
             return MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, databaseName))
         }
     }

@@ -67,12 +67,12 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
         }
 
         override fun performFiltering(constraint: CharSequence): FilterResults {
-            mTemplate = constraint.toString().toLowerCase(Locale.getDefault())
+            mTemplate = constraint.toString().lowercase(Locale.getDefault())
             return if (constraint.isNotBlank()) {
-                val pattern = constraint.toString().toLowerCase(Locale.getDefault())
+                val pattern = constraint.toString().lowercase(Locale.getDefault())
                 mSuggestions.clear()
                 for (currency in mTempItems) {
-                    if (currency.name.toLowerCase(Locale.getDefault()).contains(pattern) || currency.code.toLowerCase(Locale.getDefault()).contains(pattern)) {
+                    if (currency.name.lowercase(Locale.getDefault()).contains(pattern) || currency.code.lowercase(Locale.getDefault()).contains(pattern)) {
                         mSuggestions.add(currency)
                     }
                 }
@@ -100,8 +100,8 @@ class CurrencyAdapter internal constructor(context: Context, private val mResour
     private fun highlightSpan(span: Spannable, text: String?, template: String, color: Int) {
         if (template.isNotBlank()) {
             var fromIndex = 0
-            val normalizedText = text!!.toLowerCase(Locale.getDefault())
-            val normalizedTemplate = template.toLowerCase(Locale.getDefault())
+            val normalizedText = text!!.lowercase(Locale.getDefault())
+            val normalizedTemplate = template.lowercase(Locale.getDefault())
             var start: Int
             do {
                 start = normalizedText.indexOf(normalizedTemplate, fromIndex)

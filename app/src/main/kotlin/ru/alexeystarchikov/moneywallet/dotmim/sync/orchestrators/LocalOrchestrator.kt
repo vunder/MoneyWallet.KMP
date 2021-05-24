@@ -26,7 +26,7 @@ class LocalOrchestrator(
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
     fun beginSession(progress: Progress<ProgressArgs>?) {
         if (startTime == null)
-            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            startTime = utcNow()
 
         val ctx = getContext()
         ctx.syncStage = SyncStage.BeginSession
@@ -42,7 +42,7 @@ class LocalOrchestrator(
      */
     fun endSession(progress: Progress<ProgressArgs>?) {
         if (startTime == null)
-            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            startTime = utcNow()
 
         val ctx = getContext()
         ctx.syncStage = SyncStage.EndSession
@@ -197,7 +197,7 @@ class LocalOrchestrator(
             clientBatchInfo = emptyBatch
             clientChangesSelected = emptyChanges
         } else {
-            val (_, batch, changes) = this.internalGetChanges(ctx, message)
+            val (_, batch, changes) = this.internalGetChanges(ctx, message, progress)
             clientBatchInfo = batch
             clientChangesSelected = changes
         }
@@ -239,6 +239,7 @@ class LocalOrchestrator(
      */
     internal fun applySnapshot(clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?,
                                clientTimestamp: Long, remoteClientTimestamp: Long,
+                               databaseChangesSelected: DatabaseChangesSelected,
                                progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
         if (serverBatchInfo == null)
             return Pair(DatabaseChangesApplied(), clientScopeInfo)
@@ -253,7 +254,7 @@ class LocalOrchestrator(
 
         // Applying changes and getting the new client scope info
         val (changesApplied, newClientScopeInfo) = this.applyChanges(clientScopeInfo, clientScopeInfo.schema!!, serverBatchInfo,
-                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, DatabaseChangesSelected(), progress)
+                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, databaseChangesSelected, progress)
 
         // re-apply scope is new flag
         newClientScopeInfo.isNewScope = isNew
@@ -297,7 +298,7 @@ class LocalOrchestrator(
             this.internalDeleteMetadatas(ctx, schema, this.setup, lastSyncTS, progress)
 
         // now the sync is complete, remember the time
-        this.completeTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        this.completeTime = utcNow()
 
         // generate the new scope item
         scope.isNewScope = false
@@ -366,7 +367,7 @@ class LocalOrchestrator(
      */
     fun deleteMetadatas(progress: Progress<ProgressArgs>? = null): DatabaseMetadatasCleaned? {
         if (this.startTime == null)
-            this.startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            this.startTime = utcNow()
 
         // Get the min timestamp, where we can without any problem, delete metadatas
         val clientScopeInfo = this.getClientScope(progress)

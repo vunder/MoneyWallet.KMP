@@ -1,38 +1,42 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
 import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
 import java.util.*
 
+@Serializable
 class SyncContext(
-        @SerializedName("id")
+        @SerialName("id")
+        @Serializable(with = UUIDSerializer::class)
         var sessionId: UUID,
 
-        @SerializedName("sn")
+        @SerialName("sn")
         var scopeName: String,
 
-        @SerializedName("csid")
+        @SerialName("csid")
+        @Serializable(with = UUIDSerializer::class)
         var clientScopeId: UUID? = null,
 
-        @SerializedName("typ")
-        var syncType: SyncType = SyncType.Normal,
+        @SerialName("typ")
+        var syncType: SyncType = SyncType.values()[0],
 
-        @SerializedName("way")
-        var syncWay: SyncWay = SyncWay.None,
+        @SerialName("way")
+        var syncWay: SyncWay = SyncWay.values()[0],
 
-        @SerializedName("stage")
-        var syncStage: SyncStage = SyncStage.None,
+        @SerialName("stage")
+        var syncStage: SyncStage = SyncStage.values()[0],
 
-        @SerializedName("ps")
+        @SerialName("ps")
         var parameters: SyncParameters? = null,
 
-        @SerializedName("ap")
+        @SerialName("ap")
         var additionalProperties: Map<String, String>? = null,
 
-        @SerializedName("pp")
+        @SerialName("pp")
         var progressPercentage: Double = 0.0
 ) {
 

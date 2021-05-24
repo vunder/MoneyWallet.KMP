@@ -3,35 +3,44 @@ package ru.alexeystarchikov.moneywallet.dao
 import androidx.room.*
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 
-/**
- * Created by alexe on 31.08.2017.
- */
 @Dao
-interface CurrencyRateDao {
-    @Insert
-    fun addRange(rateList: List<CurrencyRate>): LongArray
+abstract class CurrencyRateDao {
+    fun add(rate: CurrencyRate): Int {
+        rate.id = lastRateId() + 1
+        addRate(rate)
+        return rate.id
+    }
+
+    @Query("SELECT RateID from CurrencyRate ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastRateId(): Int
 
     @Insert
-    fun add(rate: CurrencyRate): Long
+    protected abstract fun addRate(rate: CurrencyRate)
 
     @Delete
-    fun delete(rates: List<CurrencyRate>)
+    abstract fun delete(rates: List<CurrencyRate>)
 
     @Delete
-    fun remove(rate: CurrencyRate)
+    abstract fun remove(rate: CurrencyRate)
+
+    @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
+    abstract fun removeRates(currencyId: Int)
 
     @Update
-    fun update(rate: CurrencyRate)
+    abstract fun update(rate: CurrencyRate)
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
-    fun getForCurrency(currencyId: Int): List<CurrencyRate>
+    abstract fun getForCurrency(currencyId: Int): List<CurrencyRate>
 
     @get:Query("SELECT * FROM CurrencyRate")
-    val all: List<CurrencyRate>
+    abstract val all: List<CurrencyRate>
 
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    fun getRateForCurrency(currencyId: Int): Double
+    abstract fun getRateForCurrency(currencyId: Int): Double
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    fun getLatestCurrencyRate(currencyId: Int): CurrencyRate?
+    abstract fun getLatestCurrencyRate(currencyId: Int): CurrencyRate?
+
+    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
+    abstract operator fun get(currencyId: Int): CurrencyRate?
 }

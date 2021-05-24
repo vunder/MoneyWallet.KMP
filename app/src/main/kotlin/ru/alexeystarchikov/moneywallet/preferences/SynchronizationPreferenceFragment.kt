@@ -71,6 +71,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
         msalWrapper.initialize(requireContext())
         updateLicenseStatus()
+
         lifecycleScope.launchWhenStarted {
             launch {
                 msalWrapper.state.collect {
@@ -225,7 +226,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     }
                                     requireActivity().onBackPressed()
                                 }
-                                .setCancelable(true)
+                                .setCancelable(false)
                                 .show()
                     }
                 }
@@ -237,7 +238,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     val info = WorkManager.getInstance(requireContext()).getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
                     if (info?.any { it.state == WorkInfo.State.RUNNING } == true) {
                         Snackbar.make(requireView(), "Already running sync", Snackbar.LENGTH_LONG).show()
-                        return super.onPreferenceTreeClick(preference)
                     }
                 } catch (ignored: ExecutionException) {
                 }
@@ -369,7 +369,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     var subscriptionPurchase: Purchase? = null
                     if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {
                         for (p in purchases) {
-                            if (p.sku == SyncInfo.SUBSCRIPTION_ID) {
+                            if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
                                 subscriptionPurchase = p
                                 break
                             }
@@ -380,10 +380,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase.purchaseToken)
                             googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) {
                                 if (it.responseCode == BillingClient.BillingResponseCode.OK)
-                                    googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
+                                    googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.skus.first(), subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
                             }
                         } else
-                            googlePayComplete(subscriptionPurchase.orderId, subscriptionPurchase.isAutoRenewing, subscriptionPurchase.purchaseToken, subscriptionPurchase.signature, subscriptionPurchase.sku, subscriptionPurchase.purchaseTime, subscriptionPurchase.originalJson, subscriptionPurchase.purchaseState, subscriptionPurchase.developerPayload)
+                            googlePayComplete(subscriptionPurchase.orderId, subscriptionPurchase.isAutoRenewing, subscriptionPurchase.purchaseToken, subscriptionPurchase.signature, subscriptionPurchase.skus.first(), subscriptionPurchase.purchaseTime, subscriptionPurchase.originalJson, subscriptionPurchase.purchaseState, subscriptionPurchase.developerPayload)
                     } else {
                         destroyGoogleBillingClient()
                     }
@@ -394,26 +394,49 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var subscriptionPurchase: Purchase? = null
-                    val purchasesResult = googleBillingClient!!.queryPurchases(BillingClient.SkuType.SUBS)
-                    if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesResult.purchasesList?.isNotEmpty() == true) {
-                        for (p in purchasesResult.purchasesList!!) {
-                            if (p.sku == SyncInfo.SUBSCRIPTION_ID) {
-                                subscriptionPurchase = p
-                                break
+                    googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.SUBS) { purchasesResult, purchasesList ->
+                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
+                            for (p in purchasesList) {
+                                if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
+                                    subscriptionPurchase = p
+                                    break
+                                }
                             }
                         }
+                        if (subscriptionPurchase != null)
+                            if (!subscriptionPurchase!!.isAcknowledged) {
+                                val acknowledgePurchaseParams =
+                                    AcknowledgePurchaseParams.newBuilder()
+                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
+                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                                        googlePayComplete(
+                                            subscriptionPurchase!!.orderId,
+                                            subscriptionPurchase!!.isAutoRenewing,
+                                            subscriptionPurchase!!.purchaseToken,
+                                            subscriptionPurchase!!.signature,
+                                            subscriptionPurchase!!.skus.first(),
+                                            subscriptionPurchase!!.purchaseTime,
+                                            subscriptionPurchase!!.originalJson,
+                                            subscriptionPurchase!!.purchaseState,
+                                            subscriptionPurchase!!.developerPayload
+                                        )
+                                }
+                            } else
+                                googlePayComplete(
+                                    subscriptionPurchase!!.orderId,
+                                    subscriptionPurchase!!.isAutoRenewing,
+                                    subscriptionPurchase!!.purchaseToken,
+                                    subscriptionPurchase!!.signature,
+                                    subscriptionPurchase!!.skus.first(),
+                                    subscriptionPurchase!!.purchaseTime,
+                                    subscriptionPurchase!!.originalJson,
+                                    subscriptionPurchase!!.purchaseState,
+                                    subscriptionPurchase!!.developerPayload
+                                )
+                        else
+                            querySkuDetails()
                     }
-                    if (subscriptionPurchase != null)
-                        if (!subscriptionPurchase!!.isAcknowledged) {
-                            val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(subscriptionPurchase!!.purchaseToken)
-                            googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
-                                if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                    googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
-                            }
-                        } else
-                            googlePayComplete(subscriptionPurchase!!.orderId, subscriptionPurchase!!.isAutoRenewing, subscriptionPurchase!!.purchaseToken, subscriptionPurchase!!.signature, subscriptionPurchase!!.sku, subscriptionPurchase!!.purchaseTime, subscriptionPurchase!!.originalJson, subscriptionPurchase!!.purchaseState, subscriptionPurchase!!.developerPayload)
-                    else
-                        querySkuDetails()
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     Snackbar.make(requireView(), R.string.prefs_purchase_google_error, Snackbar.LENGTH_LONG)
                             .setAction(R.string.prefs_purchase_google_sign_in) {
@@ -651,7 +674,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                             purchaseService.googlePurchase(
                                                     msalWrapper.authHeader,
                                                     GooglePurchaseModel(
-                                                            purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.sku, purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload, isFree = true
+                                                            purchase.orderId, purchase.isAutoRenewing, purchase.purchaseToken, purchase.signature, purchase.skus.first(), purchase.purchaseTime, purchase.originalJson, purchase.purchaseState, purchase.developerPayload, isFree = true
                                                     )
                                             )
                                         }

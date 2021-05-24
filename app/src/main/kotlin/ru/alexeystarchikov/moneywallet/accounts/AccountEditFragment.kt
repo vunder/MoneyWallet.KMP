@@ -29,6 +29,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
@@ -42,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView.textChanges
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.math.BigDecimal
@@ -61,12 +63,13 @@ class AccountEditFragment private constructor() : Fragment() {
     private var viewModel: AccountEditViewModel? = null
     private var currencies: List<Currency?>? = null
 
-    private var permissionsObserver: ActivityResultLauncher<Array<String>> = registerForActivityResult(
+    private var permissionsObserver: ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(
             RequestMultiplePermissions()
-    ) { map: Map<String?, Boolean?> -> if (map.containsValue(true)) pictureObserver.launch(null) }
+        ) { map: Map<String?, Boolean?> -> if (map.containsValue(true)) pictureObserver.launch(null) }
 
     private var pictureObserver: ActivityResultLauncher<Void?> = registerForActivityResult(
-            PictureContract()
+        PictureContract()
     ) { data: Intent? -> data?.let { processPictureIntent(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,17 +77,23 @@ class AccountEditFragment private constructor() : Fragment() {
 
         setHasOptionsMenu(true)
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(AccountEditViewModel::class.java)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        ).get(AccountEditViewModel::class.java)
         val accountId = arguments?.getInt(ARG_ACCOUNT_ID, 0) ?: 0
         viewModel!!.init(requireContext(), accountId)
         activity?.setTitle(if (accountId > 0) R.string.account_edit_title else R.string.account_create_title)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentAccountEditBinding.inflate(inflater, container, false)
 
-        val accountTypeAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayOf(
+        val accountTypeAdapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_list_item_1, arrayOf(
                 getString(R.string.account_type_cash),
                 getString(R.string.account_type_bankaccount),
                 getString(R.string.account_type_debitcard),
@@ -93,24 +102,47 @@ class AccountEditFragment private constructor() : Fragment() {
                 getString(R.string.account_type_investments),
                 getString(R.string.account_type_loan),
                 getString(R.string.account_type_other)
-        ))
+            )
+        )
         binding.type.adapter = accountTypeAdapter
-        textChanges(binding.name).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setName(value!!) }.subscribe()
-        textChanges(binding.description).distinctUntilChanged().doOnNext { value: String? -> viewModel!!.setDescription(value) }.subscribe()
+        lifecycleScope.launchWhenStarted {
+            binding.name.textChangesFlow()
+                .distinctUntilChanged()
+                .collectLatest { value -> viewModel?.setName(value) }
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.description.textChangesFlow()
+                .distinctUntilChanged()
+                .collectLatest { value -> viewModel?.setDescription(value) }
+        }
         binding.image.setOnClickListener { selectImage() }
         binding.clearImageButton.setOnClickListener { viewModel!!.setImage(null) }
-        binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setOpened(x) }
-        binding.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean -> viewModel!!.setConsidered(x) }
+        binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
+            viewModel?.setOpened(x)
+        }
+        binding.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
+            viewModel?.setConsidered(x)
+        }
         binding.initialBalance.setOnClickListener { initialBalanceClick() }
         binding.type.onItemSelectedListener = object : OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View,
+                position: Int,
+                id: Long
+            ) {
                 viewModel!!.setType(if (position < 7) AccountType.fromInt(position) else AccountType.Other)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
         binding.currency.onItemSelectedListener = object : OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View,
+                position: Int,
+                id: Long
+            ) {
                 viewModel!!.setCurrency(currencies!![position]!!)
             }
 
@@ -118,8 +150,8 @@ class AccountEditFragment private constructor() : Fragment() {
         }
         binding.save.setOnClickListener { saveClick() }
         currencies = database
-                .currencyDao
-                .all
+            .currencyDao
+            .all
         val adapter = ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_1)
         for (currency in database.currencyDao.all) {
             adapter.add("${currency.isoCode}, ${currency.suffix}")
@@ -155,14 +187,18 @@ class AccountEditFragment private constructor() : Fragment() {
             updateAccountTypeView()
             updateAccountImage()
         })
-        viewModel!!.initialBalanceText().observe(viewLifecycleOwner, { text: String? -> binding.initialBalance.text = text })
+        viewModel!!.initialBalanceText()
+            .observe(viewLifecycleOwner, { text: String? -> binding.initialBalance.text = text })
         viewModel!!.opened().observe(viewLifecycleOwner, { flag: Boolean ->
             binding.status.isChecked = flag
-            binding.statusValue.setText(if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
+            binding.statusValue.setText(
+                if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
             )
             binding.statusTitle.visibility = View.GONE
         })
-        viewModel!!.considered().observe(viewLifecycleOwner, { checked: Boolean? -> binding.consider.isChecked = checked!! })
+        viewModel!!.considered().observe(
+            viewLifecycleOwner,
+            { checked: Boolean? -> binding.consider.isChecked = checked!! })
         viewModel!!.description().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.description.text.toString()
             if (text != oldText) {
@@ -193,16 +229,29 @@ class AccountEditFragment private constructor() : Fragment() {
 
     private fun selectImage() {
         val activity = activity ?: return
-        val hasCamera = ActivityCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        val hasStorage = ActivityCompat.checkSelfPermission(activity, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        val hasCamera = ActivityCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasStorage = ActivityCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        ) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.CAMERA
+                ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                )
+            ) {
                 AlertDialog.Builder(activity)
-                        .setTitle(R.string.dialog_permissions_image_select_request_title)
-                        .setMessage(R.string.dialog_permissions_image_select_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
-                        .setNegativeButton(R.string.dialog_permissions_deny, null)
-                        .show()
+                    .setTitle(R.string.dialog_permissions_image_select_request_title)
+                    .setMessage(R.string.dialog_permissions_image_select_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
+                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                    .show()
             } else {
                 requestPicturePermissions()
             }
@@ -235,7 +284,12 @@ class AccountEditFragment private constructor() : Fragment() {
     }
 
     private fun requestPicturePermissions() {
-        permissionsObserver.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE))
+        permissionsObserver.launch(
+            arrayOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            )
+        )
     }
 
     private fun processPictureIntent(data: Intent) {
@@ -259,12 +313,18 @@ class AccountEditFragment private constructor() : Fragment() {
                     inputStream = requireContext().contentResolver.openInputStream(uri)
                     if (inputStream != null) {
                         val exif = ExifInterface(inputStream)
-                        val exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                        val exifRotation = exif.getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL
+                        )
                         rotation = exifToDegrees(exifRotation)
                         inputStream.close()
                     }
                 } catch (e: IOException) {
-                    CrashesHelper.logError(e, "AccountEditFragment.processPictureIntent.from-stream")
+                    CrashesHelper.logError(
+                        e,
+                        "AccountEditFragment.processPictureIntent.from-stream"
+                    )
                     rotation = 0
                 }
                 bitmap?.let { setAccountBitmap(it, rotation) }
@@ -273,12 +333,12 @@ class AccountEditFragment private constructor() : Fragment() {
     }
 
     private fun exifToDegrees(exifOrientation: Int): Int =
-            when (exifOrientation) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> 90
-                ExifInterface.ORIENTATION_ROTATE_180 -> 180
-                ExifInterface.ORIENTATION_ROTATE_270 -> 270
-                else -> 0
-            }
+        when (exifOrientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            else -> 0
+        }
 
     private fun getResizedBitmap(bm: Bitmap, newWidth: Int, newHeight: Int, rotation: Int): Bitmap {
         val width = bm.width
@@ -295,7 +355,8 @@ class AccountEditFragment private constructor() : Fragment() {
 
         // "RECREATE" THE NEW BITMAP
         return Bitmap.createBitmap(
-                bm, 0, 0, width, height, matrix, false)
+            bm, 0, 0, width, height, matrix, false
+        )
     }
 
     private fun setAccountBitmap(bitmap: Bitmap, rotation: Int) {
@@ -347,7 +408,8 @@ class AccountEditFragment private constructor() : Fragment() {
     private fun updateAccountTypeView() {
         var klass: Class<*>? = null
         try {
-            klass = Class.forName(BuildConfig.APPLICATION_ID + ".accounts." + viewModel!!.type!!.name + "EditFragment")
+            klass =
+                Class.forName(BuildConfig.APPLICATION_ID + ".accounts." + viewModel!!.type!!.name + "EditFragment")
         } catch (ignored: ClassNotFoundException) {
         }
         val fragmentManager = parentFragmentManager
@@ -366,16 +428,16 @@ class AccountEditFragment private constructor() : Fragment() {
                 }
             } catch (e: IllegalAccessException) {
                 val properties = hashMapOf(
-                        "Source" to "AccountEditFragment.updateAccountTypeView",
-                        "ViewType" to viewModel!!.type!!.name,
-                        "class" to klass.name
+                    "Source" to "AccountEditFragment.updateAccountTypeView",
+                    "ViewType" to viewModel!!.type!!.name,
+                    "class" to klass.name
                 )
                 CrashesHelper.logError(e, properties, null)
             } catch (e: java.lang.InstantiationException) {
                 val properties: MutableMap<String, String> = hashMapOf(
-                        "Source" to "AccountEditFragment.updateAccountTypeView",
-                        "ViewType" to viewModel!!.type!!.name,
-                        "class" to klass.name
+                    "Source" to "AccountEditFragment.updateAccountTypeView",
+                    "ViewType" to viewModel!!.type!!.name,
+                    "class" to klass.name
                 )
                 CrashesHelper.logError(e, properties)
             }
@@ -384,17 +446,31 @@ class AccountEditFragment private constructor() : Fragment() {
 
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
-            val hasCamera = ActivityCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-            val hasStorage = ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+            val hasCamera = ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+            val hasStorage = ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
             val intentList: MutableList<Intent> = ArrayList()
-            val pickIntent = Intent(Intent.ACTION_PICK,
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            val pickIntent = Intent(
+                Intent.ACTION_PICK,
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            )
             val takePhotoIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
             return if (hasStorage && hasCamera) {
                 addIntentsToList(context, intentList, pickIntent)
                 addIntentsToList(context, intentList, takePhotoIntent)
-                val chooserIntent = Intent.createChooser(takePhotoIntent, context.getString(R.string.account_edit_pick_image))
-                chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentList.toTypedArray<Parcelable>())
+                val chooserIntent = Intent.createChooser(
+                    takePhotoIntent,
+                    context.getString(R.string.account_edit_pick_image)
+                )
+                chooserIntent.putExtra(
+                    Intent.EXTRA_INITIAL_INTENTS,
+                    intentList.toTypedArray<Parcelable>()
+                )
                 chooserIntent
             } else if (hasStorage) {
                 pickIntent

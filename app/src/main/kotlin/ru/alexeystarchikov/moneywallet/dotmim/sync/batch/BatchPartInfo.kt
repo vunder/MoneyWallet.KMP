@@ -1,12 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.batch
 
-import com.google.gson.GsonBuilder
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.*
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dotmim.sync.MissingFileException
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
-import ru.alexeystarchikov.moneywallet.synchronization.data.Exclude
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
@@ -15,33 +14,40 @@ import java.io.FileWriter
  * Info about a BatchPart
  * Will be serialized in the BatchInfo file
  */
+@Serializable
 class BatchPartInfo {
-    @SerializedName("file")
+    @SerialName("file")
     var fileName: String = ""
 
-    @SerializedName("index")
+    @SerialName("index")
     var index: Int = 0
 
-    @SerializedName("last")
+    @SerialName("last")
     var isLastBatch: Boolean = false
 
     /**
      * Tables contained in the SyncSet (serialiazed or not)
      */
-    @SerializedName("tables")
+    @SerialName("tables")
     var tables: List<BatchPartTableInfo>? = null
 
     /**
      * Tables contained rows count
      */
-    @SerializedName("rc")
+    @SerialName("rc")
     var rowsCount: Int = 0
 
     /**
      * Get a SyncSet corresponding to this batch part info
      */
-    @Exclude
+    @Transient
     var data: SyncSet? = null
+
+    /**
+     * Gets or Sets the serialized type
+     */
+    @Transient
+    var serializedType: Class<*>? = null
 
     /**
      * Loads the batch file and import the rows in a SyncSet instance
@@ -77,7 +83,7 @@ class BatchPartInfo {
         /**
          * Serialize a container set instance
          */
-        fun serialize(set:ContainerSet?,fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
+        fun serialize(set: ContainerSet?, fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
             if (set == null)
                 return
 
@@ -104,12 +110,19 @@ class BatchPartInfo {
 //            f.Write(serializedBytes, 0, serializedBytes.Length);
 
             FileWriter(file).use {
-                it.write(GsonBuilder().create().toJson(set, ContainerSet::class.java))
+                val json = Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                }
+                it.write(json.encodeToString(set))
                 it.flush()
             }
         }
 
         fun deserialize(fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null): ContainerSet {
+            if (fileName.isBlank())
+                throw Exception("ArgumentNullException: fileName")
+
             val file = File(directoryFullPath, fileName)
             //val fullPath = Path.Combine(directoryFullPath, fileName)
 
@@ -127,8 +140,13 @@ class BatchPartInfo {
 //                set = interceptorArgs.Result
 //            }
 
-            if (set == null)
-                set = GsonBuilder().create().fromJson(FileReader(file), ContainerSet::class.java)
+            if (set == null) {
+                val json = Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                }
+                set = json.decodeFromString(FileReader(file).readText())
+            }
 
             return set!!
         }
@@ -158,5 +176,17 @@ class BatchPartInfo {
 
             return bpi
         }
+    }
+
+    /**
+     * Boiler plate for backward compatibility with HttpMessageSendChangesResponse
+     */
+    @Serializable
+    class ContainerSetBoilerPlate {
+        /**
+         * Gets the BatchParInfo send from the server
+         */
+        @SerialName("changes")
+        var changes: ContainerSet? = null // BE CAREFUL : Order is coming from "HttpMessageSendChangesResponse"
     }
 }

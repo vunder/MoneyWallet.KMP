@@ -22,6 +22,8 @@
         <item>No digits</item>
         <item>Two digits</item>
         <item>Three digits</item>
+        <item>Six digits</item>
+        <item>Eight digits</item>
     </string-array>
     <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currency_create_title">Create currency</string>
@@ -335,6 +337,7 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_about_purchase_caption">Pro version</string>
     <string name="prefs_about_purchase_status_true">Purchased</string>
     <string name="prefs_about_purchase_status_false">Not purchased</string>
+    <string name="prefs_about_restore_purchases">Restore purchases</string>
     <string name="prefs_trn_view_category">List of transactions</string>
     <string name="prefs_trn_view_show_time">Show time</string>
     <string name="prefs_trn_view_show_time_description">Show transaction time in the list of transactions</string>
@@ -389,6 +392,8 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_excel_not_available">Excel export is not available\nYou need to purchase PRO-version to unlock this feature</string>
     <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
     <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%1$s</string>
+    <string name="prefs_database_export_excel_progress_all">Exporting to Excel all accounts</string>
+    <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account \"%1$s\"</string>
     <string name="prefs_database_export_csv_title">CSV export</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
     <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
@@ -406,6 +411,8 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_data_format_number_groups_separator">Group separator</string>
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Wrong separator</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Empty separator</string>
+    <string name="prefs_database_export_csv_progress_all">Exporting to CSV all accounts</string>
+    <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account \"%1$s\"</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
     <string name="prefs_database_shrink_complete">File size reduced by %1$.2fKb</string>
@@ -813,8 +820,10 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
     <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
     <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
+    <string name="notifications_backup_error_session_info_error">Error while getting session information</string>
     <string name="notifications_backup_done">Backup successfully complete</string>
     <string name="notifications_backup_done_status">Uploaded %1$.2fMb to "%2$s" file</string>
+    <string name="notifications_backup_signin">Sign in</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Schedule execution</string>
@@ -852,6 +861,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_sync_failed_license_check_license_invalid">Server license is invalid</string>
     <string name="notifications_sync_failed_license_check_no_license">No license found for current user</string>
     <string name="notifications_sync_failed_api_call_error">License API call error</string>
+    <string name="notifications_sync_failed_sync">Error while database synchronization</string>
+    <string name="notifications_sync_failed_network_issue">Cannot connect to sync server</string>
     <string name="notifications_sync_getting_user_data">Getting user data…</string>
     <string name="notifications_sync_progress">Processing data…</string>
     <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>

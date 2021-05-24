@@ -25,7 +25,7 @@ class SyncAgent(
     val parameters: SyncParameters = SyncParameters()
 
     suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null): SyncResult {
-        val startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        val startTime = utcNow()
         var completeTime = startTime
 
         val context = SyncContext(
@@ -157,7 +157,7 @@ class SyncAgent(
 
                 // Apply snapshot
                 if (serverSnapshotChanges.second != null) {
-                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first, progress)
+                    val (snapshotChangesAppliedOnClient, clientSI) = this.localOrchestrator.applySnapshot(clientScopeInfo, serverSnapshotChanges.second, clientChanges.first, serverSnapshotChanges.first, serverSnapshotChanges.third, progress)
                     result.snapshotChangesAppliedOnClient = snapshotChangesAppliedOnClient
                     clientScopeInfo = clientSI
                 }
@@ -180,7 +180,7 @@ class SyncAgent(
                     clientChanges.first, serverChanges.value1, reverseConflictResolutionPolicy, snapshotApplied,
                     serverChanges.value5!!, progress)
 
-            completeTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+            completeTime = utcNow()
             this.localOrchestrator.completeTime = completeTime
             this.remoteOrchestrator.completeTime = completeTime
 
@@ -197,7 +197,10 @@ class SyncAgent(
             this.localOrchestrator.endSession(progress)
 
         } catch (ex: Throwable) {
+            throw ex
         } finally {
+//            this.sessionState = SyncSessionState.Ready
+//            this.SessionStateChanged?.Invoke(this, this.SessionState);
         }
 
         return result

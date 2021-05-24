@@ -32,10 +32,12 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        val reportsViewModel: ReportsViewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+        val reportsViewModel: ReportsViewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
+            viewModel =
+                ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
             viewModel!!.setPresenter(presenter, requireActivity())
         }
         if (viewModel == null) {
@@ -52,7 +54,11 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         })
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         setHasOptionsMenu(activity?.findViewById<View?>(R.id.fragment_container) != null)
         _binding = FragmentReportViewBinding.inflate(inflater, container, false)
         if (viewModel == null) {
@@ -130,28 +136,34 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs.edit().putInt("id", id).apply()
-        val prefix = viewModel!!.javaClass.name.replace("ReportViewModel", "").replace(".ViewModels.", ".views.")
+        val prefix = viewModel!!.javaClass.name
+            .replace("ReportViewModel", "")
+            .replace(".ViewModels.", ".views.")
         when (id) {
             R.id.report_view_line -> try {
-                val klass = Class.forName(prefix + ReportViewLineFragment::class.java.simpleName).asSubclass(Fragment::class.java)
+                val klass = Class.forName(prefix + ReportViewLineFragment::class.java.simpleName)
+                    .asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewLineFragment()
             }
             R.id.report_view_bar -> try {
-                val klass = Class.forName(prefix + ReportViewBarFragment::class.java.simpleName).asSubclass(Fragment::class.java)
+                val klass = Class.forName(prefix + ReportViewBarFragment::class.java.simpleName)
+                    .asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewBarFragment()
             }
             R.id.report_view_pie -> try {
-                val klass = Class.forName(prefix + ReportViewPieFragment::class.java.simpleName).asSubclass(Fragment::class.java)
+                val klass = Class.forName(prefix + ReportViewPieFragment::class.java.simpleName)
+                    .asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewPieFragment()
             }
             R.id.report_view_list -> try {
-                val klass = Class.forName(prefix + ReportViewListFragment::class.java.simpleName).asSubclass(Fragment::class.java)
+                val klass = Class.forName(prefix + ReportViewListFragment::class.java.simpleName)
+                    .asSubclass(Fragment::class.java)
                 klass.newInstance()
             } catch (e: Exception) {
                 ReportViewListFragment()

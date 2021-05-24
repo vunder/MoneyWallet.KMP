@@ -1,23 +1,28 @@
 package ru.alexeystarchikov.moneywallet.services.notifications.models
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 class Token {
-    @SerializedName("token_type")
+    @SerialName("token_type")
     var tokenType: String = ""
 
-    @SerializedName("expires_in")
+    @SerialName("expires_in")
     var expiresIn: Int = 0
 
-    @SerializedName("scope")
+    @SerialName("scope")
     var scope: String = ""
 
-    @SerializedName("access_token")
+    @SerialName("access_token")
     var accessToken: String = ""
 
-    @SerializedName("refresh_token")
+    @SerialName("refresh_token")
     var refreshToken: String = ""
 
-    @SerializedName("user_id")
+    @SerialName("authentication_token")
+    var authenticationToken: String = ""
+
+    @SerialName("user_id")
     var userId: String = ""
 }

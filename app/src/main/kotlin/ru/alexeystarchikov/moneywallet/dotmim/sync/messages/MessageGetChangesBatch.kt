@@ -7,7 +7,7 @@ import java.util.*
 /**
  * Message exchanged during the Get Changes Batch sync stage
  */
-data class MessageGetChangesBatch(
+class MessageGetChangesBatch(
         /**
          * Gets or Sets the Scope Id that should be excluded when we get lines from the local store
          * Usable only from Server side

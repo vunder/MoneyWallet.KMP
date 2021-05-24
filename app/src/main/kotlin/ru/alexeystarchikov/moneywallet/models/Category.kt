@@ -6,28 +6,30 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 @Entity(
-        tableName = "Category",
-        indices = [Index(name = "CategoryIndex", value = ["ParentCategoryCategoryID"])]
+    tableName = "Category",
+    indices = [
+        Index(name = "CategoryIndex", value = ["ParentCategoryCategoryID"]),
+        Index(name = "CategoryIdIndex", value = ["CategoryID"])
+    ]
 )
 data class Category(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "CategoryID")
-        var id: Int = 0,
+    @ColumnInfo(name = "CategoryID")
+    var id: Int = 0,
 
-        @ColumnInfo(name = "Name")
-        var name: String = "",
+    @ColumnInfo(name = "Name")
+    var name: String = "",
 
-        @ColumnInfo(name = "IsIncome")
-        var isIncome: Boolean = false,
+    @ColumnInfo(name = "IsIncome")
+    var isIncome: Boolean = false,
 
-        @ColumnInfo(name = "Description")
-        var description: String? = null,
+    @ColumnInfo(name = "Description")
+    var description: String? = null,
 
-        @ColumnInfo(name = "FullName")
-        var fullName: String? = null,
+    @ColumnInfo(name = "FullName")
+    var fullName: String? = null,
 
-        @ColumnInfo(name = "ParentCategoryCategoryID")
-        var parentId: Int? = null
+    @ColumnInfo(name = "ParentCategoryCategoryID")
+    var parentId: Int? = null
 ) : SyncModel(), Parcelable {
     @Ignore
     constructor(name: String, income: Boolean, parent: Category?) : this() {

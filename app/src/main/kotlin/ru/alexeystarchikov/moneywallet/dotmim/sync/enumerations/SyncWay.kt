@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations
 
-import com.google.gson.annotations.JsonAdapter
-import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByNameAdapter
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByValueSerializer
 import ru.alexeystarchikov.moneywallet.synchronization.data.EnumWithValue
 
-@JsonAdapter(EnumByNameAdapter::class)
+class SyncWaySerializer : EnumByValueSerializer<SyncWay>()
+
+@Serializable(with = SyncWaySerializer::class)
 enum class SyncWay(override val value: Int) : EnumWithValue {
     /// <summary>
     /// No sync engaged

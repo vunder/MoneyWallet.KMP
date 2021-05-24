@@ -1,7 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByValueSerializer
 import ru.alexeystarchikov.moneywallet.synchronization.data.EnumWithValue
 
+class DbTypeSerializer : EnumByValueSerializer<DbType>()
+
+@Serializable(with = DbTypeSerializer::class)
 enum class DbType(override val value: Int): EnumWithValue {
     //
     // Summary:

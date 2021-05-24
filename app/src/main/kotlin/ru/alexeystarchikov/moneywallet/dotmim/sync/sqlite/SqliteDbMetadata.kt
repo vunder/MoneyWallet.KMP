@@ -7,7 +7,7 @@ import java.util.*
 
 class SqliteDbMetadata : DbMetadata() {
     override fun isValid(columnDefinition: SyncColumn): Boolean {
-        var typeName = columnDefinition.originalTypeName.toLowerCase(Locale.getDefault())
+        var typeName = columnDefinition.originalTypeName.lowercase(Locale.getDefault())
 
         if (typeName.contains("("))
             typeName = typeName.substring(0, typeName.indexOf("("))
@@ -43,7 +43,7 @@ class SqliteDbMetadata : DbMetadata() {
         if (tn.contains("("))
             tn = tn.substring(0, typeName.indexOf("("))
 
-        when (tn.toLowerCase(Locale.getDefault())) {
+        when (tn.lowercase(Locale.getDefault())) {
             "bit",
             "integer",
             "bigint" ->
@@ -86,7 +86,7 @@ class SqliteDbMetadata : DbMetadata() {
         if (tn.contains("("))
             tn = tn.substring(0, typeName.indexOf("("))
 
-        when (tn.toLowerCase(Locale.getDefault())) {
+        when (tn.lowercase(Locale.getDefault())) {
             "bit" ->
                 return DbType.Boolean
             "integer",
@@ -116,7 +116,7 @@ class SqliteDbMetadata : DbMetadata() {
             false
 
     override fun isNumericType(typeName: String): Boolean {
-        var tn = typeName.toLowerCase(Locale.getDefault())
+        var tn = typeName.lowercase(Locale.getDefault())
 
         if (tn.contains("("))
             tn = typeName.substring(0, tn.indexOf("("))
@@ -126,12 +126,12 @@ class SqliteDbMetadata : DbMetadata() {
     }
 
     override fun isTextType(typeName: String): Boolean {
-        val tn = typeName.toLowerCase(Locale.getDefault())
+        val tn = typeName.lowercase(Locale.getDefault())
         return tn == "text"
     }
 
     override fun supportScale(typeName: String): Boolean {
-        val tn = typeName.toLowerCase(Locale.getDefault())
+        val tn = typeName.lowercase(Locale.getDefault())
         return tn == "numeric" || tn == "decimal" || tn == "real" || tn == "flot"
     }
 

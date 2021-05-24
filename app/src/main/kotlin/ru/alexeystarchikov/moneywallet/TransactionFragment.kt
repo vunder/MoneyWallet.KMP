@@ -292,7 +292,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private fun processQRCodeScanResult(resultCode: Int, data: Intent?) {
         if (resultCode == Activity.RESULT_OK && data != null) {
             val format = data.getStringExtra("SCAN_RESULT_FORMAT")
-            if (!format.isNullOrBlank() && format.toUpperCase(Locale.getDefault()).compareTo("QR_CODE") == 0) {
+            if (!format.isNullOrBlank() && format.uppercase(Locale.getDefault()).compareTo("QR_CODE") == 0) {
                 val scanResult = data.getStringExtra("SCAN_RESULT")
                 if (scanResult != null) {
                     val content = scanResult.trim { it <= ' ' }.replace("\u0000", "")

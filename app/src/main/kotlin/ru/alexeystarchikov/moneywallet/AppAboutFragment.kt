@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,7 +33,11 @@ class AppAboutFragment : Fragment() {
         (requireActivity().application as App).appComponent.inject(this)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentApplicationAboutBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -45,6 +50,7 @@ class AppAboutFragment : Fragment() {
         binding.vkImage.setOnClickListener { vkClick() }
         binding.fbImage.setOnClickListener { fbClick() }
         binding.email.setOnClickListener { sendEmailClick() }
+        binding.restorePurchasesButton.setOnClickListener { createBillingClient(false) }
         checkVersionStatus()
     }
 
@@ -61,12 +67,14 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun vkClick() {
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_vk)))
+        val browserIntent =
+            Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_vk)))
         startActivity(browserIntent)
     }
 
     private fun fbClick() {
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_fb)))
+        val browserIntent =
+            Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.prefs_app_web_site_fb)))
         startActivity(browserIntent)
     }
 
@@ -74,23 +82,25 @@ class AppAboutFragment : Fragment() {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             type = "plain/text"
             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
-            putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
-            putExtra(Intent.EXTRA_TEXT, "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
-                    if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
+            )
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
+                        if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)"
+            )
         }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
 
     private fun checkVersionStatus() {
-        when (PreferencesHelper.proVersionStatus(requireContext())) {
-            PreferencesHelper.PurchaseStatus.Unknown -> createBillingClient(false)
-            PreferencesHelper.PurchaseStatus.Purchased -> {
-                payComplete(true)
-                binding.purchaseStatus.setText(R.string.prefs_about_purchase_status_true)
-            }
-            else -> {
-                payComplete(false)
-            }
+        PreferencesHelper.proVersionStatus(requireContext()).let { status ->
+            if (status == PreferencesHelper.PurchaseStatus.Unknown)
+                createBillingClient(false)
+            else
+                payComplete(status == PreferencesHelper.PurchaseStatus.Purchased)
         }
     }
 
@@ -121,13 +131,20 @@ class AppAboutFragment : Fragment() {
         binding.purchaseStatus.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
         context?.let {
             binding.purchaseStatus.setTextColor(
-                    if (completed)
-                        android.R.attr.textColor
-                    else
-                        ContextCompat.getColor(it, R.color.colorPrimary)
+                if (completed) {
+                    val typedValue = TypedValue()
+                    it.theme.resolveAttribute(android.R.attr.colorForeground, typedValue, true)
+                    typedValue.data
+                } else
+                    ContextCompat.getColor(it, R.color.colorPrimary)
             )
         }
-        if (completed) binding.purchaseStatus.setOnClickListener(null) else binding.purchaseStatus.setOnClickListener { createBillingClient(true) }
+        if (completed) binding.purchaseStatus.setOnClickListener(null) else binding.purchaseStatus.setOnClickListener {
+            createBillingClient(
+                true
+            )
+        }
+//        _binding?.restorePurchasesButton?.visibility = if (completed) View.GONE else View.VISIBLE
     }
 
     companion object {

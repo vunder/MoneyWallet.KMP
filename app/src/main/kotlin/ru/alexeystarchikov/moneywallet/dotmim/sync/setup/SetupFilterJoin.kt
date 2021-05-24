@@ -1,25 +1,27 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.setup
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncNamedItem
 
-data class SetupFilterJoin(
-        @SerializedName("je")
+@Serializable
+class SetupFilterJoin(
+        @SerialName("je")
         var joinEnum: Join,
 
-        @SerializedName("tn")
+        @SerialName("tn")
         var tableName: String,
 
-        @SerializedName("ltn")
+        @SerialName("ltn")
         var leftTableName: String,
 
-        @SerializedName("lcn")
+        @SerialName("lcn")
         var leftColumnName: String,
 
-        @SerializedName("rtn")
+        @SerialName("rtn")
         var rightTableName: String,
 
-        @SerializedName("rcn")
+        @SerialName("rcn")
         var rightColumnName: String
 ) : SyncNamedItem<SetupFilterJoin>() {
     override fun getAllNamesProperties(): List<String> =

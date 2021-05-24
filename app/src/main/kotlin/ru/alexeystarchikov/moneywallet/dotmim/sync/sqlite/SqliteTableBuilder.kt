@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
-import android.database.sqlite.SQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
@@ -18,11 +18,11 @@ class SqliteTableBuilder(
         tableName: ParserName,
         trackingTableName: ParserName,
         setup: SyncSetup,
-        private val database: SQLiteDatabase
+        private val database: SupportSQLiteDatabase
 ) : DbTableBuilder(tableDescription, tableName, trackingTableName, setup) {
     override fun existsTable(): Boolean {
         val tbl = this.tableName.unquoted().toString()
-        database.rawQuery("select count(name) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
+        database.query("select count(name) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -52,7 +52,7 @@ class SqliteTableBuilder(
             sColumn.originalDbType = datastoreDbType.toString()
             sColumn.ordinal = c["cid"] as Int
             sColumn.originalTypeName = c["type"].toString()
-            sColumn.allowDBNull = c["notnull"] as Boolean
+            sColumn.allowDBNull = c["notnull"] != 0
             sColumn.defaultValue = c["dflt_value"].toString()
 
             // No unsigned type in SQL Server
@@ -69,7 +69,7 @@ class SqliteTableBuilder(
     override fun getPrimaryKeys(): List<SyncColumn> {
         val unquotedTableName = this.tableName.unquoted().toString()
         val keys = SyncTable(unquotedTableName, "")
-        database.rawQuery("SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;", null).use { cursor ->
+        database.query("SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;").use { cursor ->
             keys.load(cursor)
         }
 
@@ -88,7 +88,7 @@ class SqliteTableBuilder(
         val relations = ArrayList<DbRelationDefinition>()
 
         val unquotedTableName = this.tableName.unquoted().toString()
-        val relationsTable = database.rawQuery("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')", null).use { cursor ->
+        val relationsTable = database.query("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')").use { cursor ->
             SyncTable(unquotedTableName).apply {
                 load(cursor)
             }
@@ -217,7 +217,7 @@ class SqliteTableBuilder(
 
     override fun existsTrackingTable(): Boolean {
         val tbl = this.trackingTableName.unquoted().toString()
-        database.rawQuery("select count(*) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
+        database.query("select count(*) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -278,7 +278,7 @@ class SqliteTableBuilder(
         val commandTriggerName = this.getTriggerCommandName(triggerType)
         val triggerName = ParserName.parse(commandTriggerName).toString()
 
-        database.rawQuery("select count(*) from sqlite_master where name = ? AND type='trigger'", arrayOf(triggerName)).use { cursor ->
+        database.query("select count(*) from sqlite_master where name = ? AND type='trigger'", arrayOf(triggerName)).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -301,7 +301,7 @@ class SqliteTableBuilder(
         val commandTriggerName = String.format(getTriggerCommandName(triggerType), tableName.unquoted().toString())
         val triggerName = ParserName.parse(commandTriggerName).toString()
 
-        return database.rawQuery("select count(*) from sqlite_master where name = @triggerName AND type='trigger'", arrayOf(triggerName)).use { cursor ->
+        return database.query("select count(*) from sqlite_master where name = @triggerName AND type='trigger'", arrayOf(triggerName)).use { cursor ->
             cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -340,7 +340,7 @@ class SqliteTableBuilder(
         return commandName
     }
 
-    private data class GroupKey(
+    private class GroupKey(
             val name: String,
             val tableName: String,
             val referenceTableName: String
@@ -349,7 +349,7 @@ class SqliteTableBuilder(
     private fun getColumnsForTable(unquotedTableName: String): SyncTable {
         val commandColumn = "SELECT * FROM pragma_table_info('$unquotedTableName');"
         val syncTable = SyncTable(unquotedTableName, "")
-        database.rawQuery(commandColumn, null).use { cursor -> syncTable.load(cursor) }
+        database.query(commandColumn).use { cursor -> syncTable.load(cursor) }
         return syncTable
     }
 
@@ -428,7 +428,7 @@ class SqliteTableBuilder(
         if (tn.contains("("))
             tn = tn.substring(0, tn.indexOf("("));
 
-        when (tn.toLowerCase(Locale.getDefault())) {
+        when (tn.lowercase(Locale.getDefault())) {
             "bit",
             "integer",
             "bigint" ->

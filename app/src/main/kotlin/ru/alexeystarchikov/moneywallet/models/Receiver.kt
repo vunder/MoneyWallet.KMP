@@ -1,34 +1,33 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcel
 import android.os.Parcelable
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Ignore
-import androidx.room.PrimaryKey
+import androidx.room.*
 import kotlinx.parcelize.Parcelize
-import java.util.*
 
 @Parcelize
-@Entity(tableName = "Receiver")
+@Entity(
+    tableName = "Receiver",
+    indices = [
+        Index(name = "ReceiverIdIndex", value = ["ReceiverID"])
+    ]
+)
 data class Receiver(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "ReceiverID")
-        var id: Int = 0,
+    @ColumnInfo(name = "ReceiverID")
+    var id: Int = 0,
 
-        @ColumnInfo(name = "Name")
-        var name: String = "",
+    @ColumnInfo(name = "Name")
+    var name: String = "",
 
-        //    public String getFullName() {
-        //        return mFullName;
-        //    }
-        //    public void setFullName(String fullName) {
-        //        mFullName = fullName;
-        //    }
-        //    @ColumnInfo(name = "FullName")
-        //    private String mFullName;
-        @ColumnInfo(name = "Description")
-        var description: String? = null
+    //    public String getFullName() {
+    //        return mFullName;
+    //    }
+    //    public void setFullName(String fullName) {
+    //        mFullName = fullName;
+    //    }
+    //    @ColumnInfo(name = "FullName")
+    //    private String mFullName;
+    @ColumnInfo(name = "Description")
+    var description: String? = null
 ) : SyncModel(), Parcelable {
     @Ignore
     constructor(name: String) : this(id = 0, name = name)

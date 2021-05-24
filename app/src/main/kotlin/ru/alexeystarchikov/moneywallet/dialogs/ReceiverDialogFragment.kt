@@ -7,15 +7,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeEmitter
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import javax.inject.Inject
 
 class ReceiverDialogFragment : DialogFragment() {
@@ -50,9 +52,10 @@ class ReceiverDialogFragment : DialogFragment() {
             binding.receiverName.setText(receiver!!.name)
             binding.receiverDescription.setText(receiver.description)
         }
-        RxTextView.textChanges(binding.receiverName)
-                .doOnNext { _binding?.receiverName?.error = null }
-                .subscribe()
+        lifecycleScope.launchWhenStarted {
+            binding.receiverName.textChangesFlow()
+                .collectLatest { _binding?.receiverName?.error = null }
+        }
         val dialog = AlertDialog.Builder(context)
                 .setCancelable(false)
                 .setPositiveButton(R.string.dialog_save, null)
@@ -98,8 +101,7 @@ class ReceiverDialogFragment : DialogFragment() {
         }
         val name = binding.receiverName.text.toString()
         val description = binding.receiverDescription.text.toString()
-        val receiver: Receiver?
-        receiver = if (mId > 0) {
+        val receiver = if (mId > 0) {
             mDatabase.receiverDao[mId]
         } else {
             Receiver(name)
@@ -111,7 +113,7 @@ class ReceiverDialogFragment : DialogFragment() {
         if (mId > 0) {
             mDatabase.receiverDao.update(receiver)
         } else {
-            receiver.id = mDatabase.receiverDao.add(receiver).toInt()
+            receiver.id = mDatabase.receiverDao.add(receiver)
         }
         return receiver
     }

@@ -4,23 +4,25 @@ import androidx.room.*
 import java.util.*
 
 @Entity(
-        tableName = "CurrencyRate",
-        indices = [Index(name = "CurrencyRateIndex", value = ["ParentCurrencyCurrencyID"])]
+    tableName = "CurrencyRate",
+    indices = [
+        Index(name = "CurrencyRateIndex", value = ["ParentCurrencyCurrencyID"]),
+        Index(name = "CurrencyRateIdIndex", value = ["RateID"])
+    ]
 )
 @TypeConverters(DateTypeConverter::class)
 data class CurrencyRate(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "RateID")
-        var id: Int = 0,
+    @ColumnInfo(name = "RateID")
+    var id: Int = 0,
 
-        @ColumnInfo(name = "ParentCurrencyCurrencyID")
-        var parentCurrencyId: Int? = null,
+    @ColumnInfo(name = "ParentCurrencyCurrencyID")
+    var parentCurrencyId: Int? = null,
 
-        @ColumnInfo(name = "Date")
-        var date: Date? = Date(),
+    @ColumnInfo(name = "Date")
+    var date: Date? = Date(),
 
-        @ColumnInfo(name = "Rate")
-        var rate: Double? = null
+    @ColumnInfo(name = "Rate")
+    var rate: Double? = null
 ) : SyncModel() {
     private constructor(currency: Currency?) : this() {
         parentCurrencyId = currency?.id

@@ -11,21 +11,21 @@ import java.util.*
 
 @Parcelize
 data class TransactionModel(
-    var ID: String? = null,
-    var Account: String? = null,
-    var Date: String? = null,
-    var Receiver: String? = null,
-    var Amount: String? = null,
-    var Category: String? = null,
-    var Project: String? = null,
-    var Memo: String? = null,
-    var Number: String? = null,
-    var IsConfirmed: Boolean = false,
-    var Contact: String? = null,
-    var Splits: MutableList<SplitModel>? = null,
-    var Position: LocationModel? = null,
-    var Tags: List<String>? = null,
-    var OtherTransaction: TransactionModel? = null
+        var ID: String? = null,
+        var Account: String? = null,
+        var Date: String? = null,
+        var Receiver: String? = null,
+        var Amount: String? = null,
+        var Category: String? = null,
+        var Project: String? = null,
+        var Memo: String? = null,
+        var Number: String? = null,
+        var IsConfirmed: Boolean = false,
+        var Contact: String? = null,
+        var Splits: MutableList<SplitModel>? = null,
+        var Position: LocationModel? = null,
+        var Tags: List<String>? = null,
+        var OtherTransaction: TransactionModel? = null
 ) : Parcelable {
 
     companion object {
@@ -52,14 +52,17 @@ data class TransactionModel(
             if (transactionNotification.Project != null) {
                 model.Project = transactionNotification.Project!!.fullName
             }
-            if (transactionNotification.Memo != null && !transactionNotification.Memo!!.trim { it <= ' ' }.isBlank()) {
+            if (transactionNotification.Memo != null && transactionNotification.Memo!!.trim { it <= ' ' }
+                    .isNotBlank()) {
                 model.Memo = transactionNotification.Memo
             }
-            if (transactionNotification.Number != null && !transactionNotification.Number!!.trim { it <= ' ' }.isBlank()) {
+            if (transactionNotification.Number != null && transactionNotification.Number!!.trim { it <= ' ' }
+                    .isNotBlank()) {
                 model.Number = transactionNotification.Number
             }
             model.IsConfirmed = transactionNotification.Confirmed
-            if (transactionNotification.Contact != null && !transactionNotification.Contact!!.trim { it <= ' ' }.isBlank()) {
+            if (transactionNotification.Contact != null && transactionNotification.Contact!!.trim { it <= ' ' }
+                    .isNotBlank()) {
                 model.Contact = transactionNotification.Contact
             }
             if (transactionNotification.Splits != null) {
@@ -87,7 +90,7 @@ data class TransactionModel(
                 if (receiver == null) {
                     receiver = Receiver()
                     receiver.name = model.Receiver!!
-                    receiver.id = db.receiverDao.add(receiver).toInt()
+                    receiver.id = db.receiverDao.add(receiver)
                 }
                 transaction.receiverId = receiver.id
             }
@@ -95,22 +98,15 @@ data class TransactionModel(
             if (!model.Category.isNullOrBlank()) {
                 val parts = model.Category!!.split(":").toTypedArray()
                 var parentId: Int? = null
-
                 var category: Category?
                 for (i in parts.indices) {
                     category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])
                     if (category == null) {
                         category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
                         category.parentId = parentId
-                        val name = StringBuilder(parts[0])
-                        for (j in 1 until i) {
-                            name.append(":").append(parts[j])
-                        }
-                        if (i > 0) {
-                            name.append(":").append(parts[i])
-                        }
-                        category.fullName = name.toString()
-                        parentId = db.categoryDao.add(category).toInt()
+                        category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                        category.id = db.categoryDao.add(category)
+                        parentId = category.id
                     } else {
                         parentId = category.id
                     }
@@ -120,27 +116,27 @@ data class TransactionModel(
             if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
+                var parentId = project?.id
                 if (project == null) {
                     if (parts.size == 1) {
-                        project = Project(parts[0], null)
-                        project.id = db.projectDao.add(project).toInt()
+                        project = Project(parts[0])
+                        parentId = db.projectDao.add(project)
                     } else {
-                        var parentId: Int? = null
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
                             if (project == null) {
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
-                                val fullNameParts = parts.copyOfRange(0, i + 1)
-                                project.fullName = fullNameParts.joinToString(":")
-                                parentId = db.projectDao.add(project).toInt()
+                                project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                                project.id = db.projectDao.add(project)
+                                parentId = project.id
                             } else {
                                 parentId = project.id
                             }
                         }
                     }
                 }
-                if (project != null) transaction.projectId = project.id
+                transaction.projectId = parentId
             }
             if (!model.Memo.isNullOrBlank()) {
                 transaction.memo = model.Memo

@@ -37,7 +37,7 @@ class TagEditViewModel @Inject internal constructor(private val database: MoneyW
             return false
 
         if (tag.id == 0) {
-            tag.id = database.tagDao.insert(tag).toInt()
+            tag.id = database.tagDao.insert(tag)
         } else {
             database.tagDao.update(tag)
         }

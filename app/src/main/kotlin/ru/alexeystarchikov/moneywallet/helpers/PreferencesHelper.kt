@@ -283,7 +283,7 @@ object PreferencesHelper {
         val editor = preferences.edit()
         //        editor.clear();
         for ((_, name, value) in options) {
-            when (name.toLowerCase(Locale.getDefault())) {
+            when (name.lowercase(Locale.getDefault())) {
                 APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
                 APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
                     editor.putString("app_language", value)
@@ -588,7 +588,7 @@ object PreferencesHelper {
         for (containerName in containers!!.split(",".toRegex()).toTypedArray()) {
             if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
                 for ((_, name, value) in options) {
-                    if (name.startsWith("container_" + containerName.toLowerCase(Locale.getDefault()))) {
+                    if (name.startsWith("container_" + containerName.lowercase(Locale.getDefault()))) {
                         val className = getReportClassName(
                                 containerName.replace("Report_", "").replace("_Default", "")
                         )
@@ -987,7 +987,7 @@ object PreferencesHelper {
                     backupCustomReportPreferences(customReportPrefs, configBuilder)
                     configBuilder.append("</ArrayOfContainerValue>")
                     //Сохраняем параметры конректного отчета
-                    val containerName = "container_" + prefsFileName1.toLowerCase(Locale.getDefault())
+                    val containerName = "container_" + prefsFileName1.lowercase(Locale.getDefault())
                     var reportOptions = dao.find(containerName)
                     if (reportOptions == null) {
                         reportOptions = Option()
@@ -1056,7 +1056,7 @@ object PreferencesHelper {
                 configBuilder.append("</ArrayOfContainerValue>")
                 //Сохраняем параметры конректного отчета
                 if (configName.isNullOrBlank()) continue
-                val containerName = String.format("container_report_%s_%s", reportType.toLowerCase(Locale.getDefault()), configName.toLowerCase(Locale.getDefault()))
+                val containerName = String.format("container_report_%s_%s", reportType.lowercase(Locale.getDefault()), configName.lowercase(Locale.getDefault()))
                 var reportOptions = dao.find(containerName)
                 if (reportOptions == null) {
                     reportOptions = Option()

@@ -49,7 +49,9 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -72,6 +74,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
+
+    @Inject
+    lateinit var oneDriveClientWrapper: OneDriveClientWrapper
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -118,7 +123,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 )
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, 4)
+                val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
                 val database = helper.writableDatabase
                 database.execSQL("pragma user_version=0")
                 database.close()
@@ -180,6 +185,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                     }
                 }
             }
+            intent?.removeExtra(SIGN_IN_ID)
         } else if (PreferencesHelper.getSyncEnabled(this))
             msalWrapper.initialize(this, false)
 
@@ -213,6 +219,15 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }
             startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            intent?.removeExtra(SUPPORT_REQUEST_ID)
+        }
+
+        if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
+            oneDriveClientWrapper.signOut().flatMap { oneDriveClientWrapper.init() }.subscribe(
+                    {},
+                    {}
+            )
+            intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
 
         createDatabaseCheckWorker(this)
@@ -425,8 +440,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         var policy = ExistingPeriodicWorkPolicy.KEEP
         try {
             val info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
-            if (info.isEmpty() || info[0].state.isFinished) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
+            if (info.isEmpty() || info.last().state.isFinished) {
+                policy = ExistingPeriodicWorkPolicy.KEEP
             } else if (info[0].state == WorkInfo.State.ENQUEUED) {
                 return
             }
@@ -472,5 +487,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
         const val SIGN_IN_ID = "SIGN-IN"
         const val SUPPORT_REQUEST_ID = "SupportRequest"
+        const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
     }
 }

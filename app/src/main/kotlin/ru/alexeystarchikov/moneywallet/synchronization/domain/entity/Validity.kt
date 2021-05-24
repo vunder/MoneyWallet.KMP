@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
-import com.google.gson.annotations.JsonAdapter
-import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByNameAdapter
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByNameSerializer
 
-@JsonAdapter(EnumByNameAdapter::class)
+class ValiditySerializer : EnumByNameSerializer<Validity>()
+
+@Serializable(with = ValiditySerializer::class)
 enum class Validity {
     Unknown,
 

@@ -6,55 +6,73 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 
 @Dao
-interface ScheduledTransactionDao {
-    @Insert
-    fun add(scheduledTransaction: ScheduledTransaction): Long
+abstract class ScheduledTransactionDao {
+    fun add(scheduledTransaction: ScheduledTransaction): Int {
+        scheduledTransaction.id = lastTransactionId() + 1
+        addTransaction(scheduledTransaction)
+        return scheduledTransaction.id
+    }
+
+    fun add(scheduledSplit: ScheduledSplit): Int {
+        scheduledSplit.id = lastSplitId() + 1
+        addSplit(scheduledSplit)
+        return scheduledSplit.id
+    }
+
+    @Query("SELECT ScheduleID from ScheduledTransaction ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastTransactionId(): Int
 
     @Insert
-    fun add(scheduledSplit: ScheduledSplit): Long
+    protected abstract fun addTransaction(transaction: ScheduledTransaction)
+
+    @Query("SELECT SplitID from ScheduledSplit ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastSplitId(): Int
+
+    @Insert
+    protected abstract fun addSplit(split: ScheduledSplit)
 
     @Update
-    fun update(scheduledTransaction: ScheduledTransaction)
+    abstract fun update(scheduledTransaction: ScheduledTransaction)
 
     @Update
-    fun update(scheduledSplit: ScheduledSplit)
+    abstract fun update(scheduledSplit: ScheduledSplit)
 
     @Delete
-    fun remove(scheduledTransaction: ScheduledTransaction)
+    abstract fun remove(scheduledTransaction: ScheduledTransaction)
 
     @Query("DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=:scheduledTransactionId")
-    fun removeSplits(scheduledTransactionId: Int)
+    abstract fun removeSplits(scheduledTransactionId: Int)
 
     @Delete
-    fun remove(scheduledSplit: ScheduledSplit)
+    abstract fun remove(scheduledSplit: ScheduledSplit)
 
     @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
-    fun removeSplit(scheduledSplitId: Int)
+    abstract fun removeSplit(scheduledSplitId: Int)
 
     @get:Query("SELECT * FROM ScheduledTransaction")
-    val all: List<ScheduledTransaction>
+    abstract val all: List<ScheduledTransaction>
 
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
-    val schedule: List<ScheduledTransaction>
+    abstract val schedule: List<ScheduledTransaction>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
-    fun getSchedule(date: String): List<ScheduledTransaction>
+    abstract fun getSchedule(date: String): List<ScheduledTransaction>
 
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
-    val liveSchedule: LiveData<List<ScheduledTransaction>>
+    abstract val liveSchedule: LiveData<List<ScheduledTransaction>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    operator fun get(id: Int): ScheduledTransaction?
+    abstract operator fun get(id: Int): ScheduledTransaction?
 
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
-    fun getOther(id: Int): ScheduledTransaction?
+    abstract fun getOther(id: Int): ScheduledTransaction?
 
     @Query("SELECT EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId)")
-    fun hasSplits(transactionId: Int): Boolean
+    abstract fun hasSplits(transactionId: Int): Boolean
 
     @Query("SELECT * FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
-    fun getSplits(transactionId: Int): List<ScheduledSplit>
+    abstract fun getSplits(transactionId: Int): List<ScheduledSplit>
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
-    fun getSplit(splitId: Int): ScheduledSplit?
+    abstract fun getSplit(splitId: Int): ScheduledSplit?
 }

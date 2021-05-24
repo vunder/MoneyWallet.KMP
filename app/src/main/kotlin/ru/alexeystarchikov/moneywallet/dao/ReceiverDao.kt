@@ -6,11 +6,22 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
+import kotlin.math.cos
+import kotlin.math.pow
 
 @Dao
 abstract class ReceiverDao {
+    fun add(receiver: Receiver): Int {
+        receiver.id = lastReceiverId() + 1
+        addReceiver(receiver)
+        return receiver.id
+    }
+
+    @Query("SELECT ReceiverID from Receiver ORDER BY 1 DESC LIMIT 1")
+    protected abstract fun lastReceiverId(): Int
+
     @Insert
-    abstract fun add(receiver: Receiver): Long
+    protected abstract fun addReceiver(receiver: Receiver)
 
     @Update
     abstract fun update(receiver: Receiver)
@@ -37,7 +48,7 @@ abstract class ReceiverDao {
     abstract fun findExact(name: String?): Receiver?
 
     fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
-        val fudge = Math.pow(Math.cos(Math.toRadians(lat)), 2.0)
+        val fudge = cos(Math.toRadians(lat)).pow(2.0)
         val query = """SELECT Receiver.*, Latitude, Longitude FROM (
                SELECT ReceiverReceiverID, Latitude, Longitude, min(d) as min_d FROM (
                   SELECT
