@@ -5,7 +5,6 @@ import org.junit.Test
 import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory.serializeTransaction
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
-import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 
 class XmlGeneratorFactoryUnitTest {
     @Test
