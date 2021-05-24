@@ -88,7 +88,6 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                 val tokenResponse = client.newCall(tokenRequest).await()
                 if (tokenResponse.code != 200 || tokenResponse.body == null) {
                     signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
-                    CrashesHelper.logError(tokenResponse, "Getting token error")
                     notifyStatus(progress = false, success = false)
                     return Result.failure(resultData)
                 }
