@@ -53,14 +53,17 @@ fun SupportSQLiteDatabase.recreateTable(tableName: String, createSql: String) {
 
 fun SupportSQLiteDatabase.getSequences(): List<Sequence> {
     val result = ArrayList<Sequence>()
-    this.query("select * from sqlite_sequence").use { cursor ->
-        while (cursor.moveToNext()) {
-            val s = Sequence(
-                name = cursor.getString(0),
-                seq = cursor.getInt(1)
-            )
-            result.add(s)
+    try {
+        this.query("select * from sqlite_sequence").use { cursor ->
+            while (cursor.moveToNext()) {
+                val s = Sequence(
+                    name = cursor.getString(0),
+                    seq = cursor.getInt(1)
+                )
+                result.add(s)
+            }
         }
+    } catch (ignored: Exception) {
     }
     return result
 }
