@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings.SEARCH_DELAY
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -102,7 +102,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         }
         lifecycleScope.launchWhenStarted {
             binding.searchView.queryTextChangeFlow()
-                .debounce(SEARCH_DELAY)
+                .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { searchText -> queryReceivers(searchText) }
         }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
@@ -272,6 +271,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             mAccount!!
         ).apply {
             addLoadStateListener { loadState ->
+                if (loadState.source.refresh is LoadState.NotLoading)
+                    this.loaded()
                 binding.noTransactions.visibility =
                     if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
             }
@@ -660,13 +661,11 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                             max(maxPosition, deleteTransaction(transaction))
                                     }
                                 }
-                                adapter!!.waitForList(maxPosition - tracker!!.selection.size() + 1)
-                                tracker!!.clearSelection()
-                                val activity: Activity? = activity
-                                if (activity != null) {
-                                    PreferencesHelper.resetReview(activity)
-                                    updateAllWidgets(activity)
-                                }
+                                adapter?.waitForList(maxPosition - tracker!!.selection.size() + 1)
+                                tracker?.clearSelection()
+//                                adapter?.refresh()
+                                PreferencesHelper.resetReview(activity)
+                                updateAllWidgets(activity)
                             }
                             .show()
                     }
@@ -962,6 +961,9 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun updateSelectionMode() {
+        if (_binding == null)
+            return
+
         binding.name.text = when {
             searchActive -> null
             selectionMode -> tracker!!.selection.size().toString()

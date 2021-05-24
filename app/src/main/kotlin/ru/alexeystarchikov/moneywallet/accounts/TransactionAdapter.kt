@@ -58,6 +58,7 @@ class TransactionAdapter(
     private val showTime: Boolean
     private var tracker: SelectionTracker<String>? = null
     private var waitingForData = false
+    private var _refresh = false
     private var firstItemsToUpdate = 0
     private val hasSearch: Boolean
     private val hasFilter: Boolean
@@ -71,14 +72,15 @@ class TransactionAdapter(
     }
 
     suspend fun setPagedList(pagingData: PagingData<Transaction>) {
-        val refresh = waitingForData && firstItemsToUpdate >= 0
+        _refresh = waitingForData && firstItemsToUpdate >= 0
         waitingForData = false
         this.submitData(pagingData)
-//        {
-//            if (refresh) {
-//                notifyItemRangeChanged(0, firstItemsToUpdate)
-//            }
-//        }
+    }
+
+    fun loaded() {
+        if (_refresh)
+            notifyItemRangeChanged(0, firstItemsToUpdate)
+        _refresh = false
     }
 
     fun waitForList(firstItemsToUpdate: Int) {
