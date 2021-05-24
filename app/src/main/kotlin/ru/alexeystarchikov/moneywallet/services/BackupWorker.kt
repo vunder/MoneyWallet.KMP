@@ -65,7 +65,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             val refreshToken = livePreferences.getString("refresh_token", "")
             if (refreshToken.isNullOrBlank()) {
                 //No refresh token
-                signinErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
+                signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
                 notifyStatus(progress = false, success = false)
                 return Result.failure(resultData)
             }
@@ -87,7 +87,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             try {
                 val tokenResponse = client.newCall(tokenRequest).await()
                 if (tokenResponse.code != 200 || tokenResponse.body == null) {
-                    signinErrorNotification(R.string.notifications_backup_error_sign_in_error)
+                    signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
                     CrashesHelper.logError(tokenResponse, "Getting token error")
                     notifyStatus(progress = false, success = false)
                     return Result.retry()
@@ -111,7 +111,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             //Creating upload session
             val sessionRequest = Request.Builder()
                     .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/$filename:/createUploadSession")
-                    .addHeader("Authorization", "bearer " + token.accessToken)
+                    .addHeader("Authorization", "bearer ${token.accessToken}")
                     .post("{\"item\": {\"name\": \"$filename\", \"@microsoft.graph.conflictBehavior\": \"rename\"}}".toRequestBody("application/json".toMediaType()))
                     .build()
             val sessionResponse: Response
@@ -164,7 +164,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                         .append("\r\n")
                 val partRequest = Request.Builder()
                         .url(uploadSession.uploadUrl)
-                        .addHeader("Authorization", "bearer " + token.accessToken)
+                        .addHeader("Authorization", "bearer ${token.accessToken}")
                         .addHeader("Content-Length", part.size.toString())
                         .addHeader("Content-Range", rangeHeader)
                         .put(part.toRequestBody("application/x-binary".toMediaType()))
@@ -224,24 +224,36 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
                     partResponse.close()
                     return Result.retry()
                 } else {
-                    var info: UploadProgress
+                    var info: UploadProgress?
                     if (partResponse.code == 416) {
                         val infoRequest = Request.Builder()
                                 .url(uploadSession.uploadUrl)
-                                .addHeader("Authorization", "bearer " + token.accessToken)
+                                .addHeader("Authorization", "bearer ${token.accessToken}")
                                 .addHeader("Content-Length", part.size.toString())
                                 .addHeader("Content-Range", rangeHeader)
                                 .get()
                                 .build()
                         val infoResponse: Response = client.newCall(infoRequest).await()
                         val bodyString = infoResponse.body!!.readString()
-                        info = json.decodeFromString(bodyString)
+                        if (bodyString.isBlank()) {
+                            info = null
+                            CrashesHelper.logError(infoResponse, "UploadProgress.read")
+                        } else {
+                            info = json.decodeFromString(bodyString)
+                        }
                         infoResponse.close()
                     } else {
                         sendErrorCount = 0
                         info = json.decodeFromString(partResponse.body!!.readString())
                     }
                     partResponse.close()
+
+                    if (info == null) {
+                        errorNotification(R.string.notifications_backup_error_session_info_error)
+                        notifyStatus(progress = false, success = false)
+                        return Result.retry()
+                    }
+
                     if (info.nextExpectedRanges.isEmpty()) {
                         position += SESSION_PART_SIZE
                     } else {
@@ -257,7 +269,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
 
 //        Request uploadRequest = new Request.Builder()
 //                .url("https://api.onedrive.com/v1.0/drive/root:/MoneyWallet/Backup/" + filename + ":/content")
-//                .addHeader("Authorization", "bearer " + token.accessToken)
+//                .addHeader("Authorization", "bearer ${token.accessToken}")
 //                .put(RequestBody.create(MediaType.get("application/x-binary"), prepareDatabaseBackup()))
 //                .build();
 //        try {
@@ -364,7 +376,7 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
-    private fun signinErrorNotification(messageId: Int) {
+    private fun signInErrorNotification(messageId: Int) {
         builder!!
                 .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
