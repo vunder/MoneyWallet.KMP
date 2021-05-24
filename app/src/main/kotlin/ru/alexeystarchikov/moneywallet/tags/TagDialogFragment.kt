@@ -8,13 +8,15 @@ import android.view.LayoutInflater
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import io.reactivex.Maybe
+import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.viewModels.TagEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -50,7 +52,10 @@ class TagDialogFragment : DialogFragment() {
             }
         }
 
-        RxTextView.textChanges(binding.name).doOnNext { viewModel.setTagName(it) }.subscribe()
+        lifecycleScope.launchWhenStarted {
+            binding.name.textChangesFlow()
+                .collectLatest { viewModel.setTagName(it) }
+        }
 
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
             viewModel.canSave.observe(requireActivity()) {

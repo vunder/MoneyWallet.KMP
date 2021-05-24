@@ -6,10 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.rxExtensions.RxTextView
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import javax.inject.Inject
 
 class LoanCalculatorOptionsFragment : Fragment() {
@@ -24,38 +26,50 @@ class LoanCalculatorOptionsFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(LoanCalculatorViewModel::class.java)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        ).get(LoanCalculatorViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
-        RxTextView.textChanges(binding.loanAmount)
-                .doOnNext { text: String ->
+
+        lifecycleScope.launchWhenStarted {
+            binding.loanAmount.textChangesFlow()
+                .collectLatest { text ->
                     try {
-                        viewModel!!.setLoadAmount(text.toDouble())
+                        viewModel?.setLoadAmount(text.toDouble())
                     } catch (exception: NumberFormatException) {
                         //do nothing
                     }
                 }
-                .subscribe()
-        RxTextView.textChanges(binding.loanMonths)
-                .doOnNext { text: String ->
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.loanMonths.textChangesFlow()
+                .collectLatest { text ->
                     try {
-                        viewModel!!.setMonths(text.toInt())
+                        viewModel?.setMonths(text.toInt())
                     } catch (exception: NumberFormatException) {
                         //do nothing
                     }
                 }
-                .subscribe()
-        RxTextView.textChanges(binding.loanPercent)
-                .doOnNext { text: String ->
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.loanPercent.textChangesFlow()
+                .collectLatest { text ->
                     try {
-                        viewModel!!.setYearlyPercent(text.toDouble())
+                        viewModel?.setYearlyPercent(text.toDouble())
                     } catch (exception: NumberFormatException) {
                         //do nothing
                     }
                 }
-                .subscribe()
+        }
+
         return binding.root
     }
 

@@ -7,7 +7,6 @@ import android.app.Dialog
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -123,12 +122,13 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             initialLocation.longitude = longitude!!
         }
         lifecycleScope.launchWhenStarted {
-            merge(
-                flowOf(""),
-                binding.searchView.queryTextChangeEvents()
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-            ).combine(
+            combine(
+                merge(
+                    flowOf(""),
+                    binding.searchView.queryTextChangeEvents()
+                        .debounce(Settings.SEARCH_DELAY)
+                        .distinctUntilChanged()
+                ),
                 merge(
                     flowOf(initialLocation),
                     locationChannel.receiveAsFlow()
@@ -145,10 +145,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                             longitude = if (hasLocation) location.longitude else null
                         })
             ) { text, location ->
-                Log.d("queryTextChangeEvents", "combine $text $location")
                 Pair(text, location)
             }.collectLatest { pair ->
-                Log.d("queryTextChangeEvents", "collect ${pair.first} ${pair.second}")
                 queryReceivers(pair.first)
             }
         }
