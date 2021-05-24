@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.ByteArrayOutputStream
 import java.util.*
 import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.transform.OutputKeys
 import javax.xml.transform.Result
 import javax.xml.transform.Source
 import javax.xml.transform.TransformerFactory
@@ -42,7 +43,10 @@ object XmlGeneratorFactory {
                 writeTransactionToDOM(dom, root, oldModel)
             }
             try {
-                val transformer = TransformerFactory.newInstance().newTransformer()
+                val transformer = TransformerFactory.newInstance().newTransformer().apply {
+                    setOutputProperty(OutputKeys.INDENT, "yes")
+                    setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4")
+                }
                 ByteArrayOutputStream().use { byteArrayOutputStream ->
                     val output: Result = StreamResult(byteArrayOutputStream)
                     val input: Source = DOMSource(dom)
