@@ -547,7 +547,7 @@ class OneDriveClientWrapper(app: App) {
                         createSubscriberFolder(subscriber).doOnSuccess { item: Item -> success(item) }.subscribe()
                     } else {
                         if (ex.cause is ClientAuthenticatorException) {
-                            mClient!!.authenticator.logout()
+                            mClient?.authenticator?.logout()
                             mClient = null
                             sendTransaction(subscriber, filename, content)
                                     .subscribe(
