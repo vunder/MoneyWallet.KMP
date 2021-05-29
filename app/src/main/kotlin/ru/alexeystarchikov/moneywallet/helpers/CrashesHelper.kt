@@ -51,19 +51,24 @@ object CrashesHelper {
     }
 
     @JvmStatic
-    fun logError(throwable: Throwable, properties: MutableMap<String, String>, vararg attachments: ErrorAttachmentLog?) {
+    fun logError(
+        throwable: Throwable,
+        properties: MutableMap<String, String>,
+        vararg attachments: ErrorAttachmentLog?
+    ) {
         properties.fillDeviceProperties()
         properties["localizedMessage"] = throwable.localizedMessage ?: ""
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
 
-        var content: List<ErrorAttachmentLog>? = null
-        if (throwable is HttpException)
-            content = logResponse(throwable.response()!!.raw(), properties)
-        val logs = (if (content != null)
-            attachments.filterNotNull().union(content).union(listOf(ErrorAttachmentLog.attachmentWithText(throwable.stackTraceToString(), "stackTraceToString.txt")))
-        else
-            attachments.filterNotNull()).toMutableList()
+        val logs = attachments.filterNotNull().toMutableList()
+        val content =
+            if (throwable is HttpException)
+                logResponse(throwable.response()!!, properties)
+            else
+                null
+        if (content != null)
+            logs.addAll(content)
 
         properties.filter { it.value.length > 126 }.forEach {
             logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
@@ -73,12 +78,11 @@ object CrashesHelper {
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
-    private fun logResponse(response: Response, properties: MutableMap<String, String>): List<ErrorAttachmentLog>? {
-        properties["Url"] = response.request.url.toString()
-        for (headerName in response.request.headers.names()) {
-            properties["Header \"$headerName\""] = response.request.headers[headerName] ?: ""
-        }
-        properties["Response code"] = response.code.toString()
+    private fun logResponse(
+        response: Response,
+        properties: MutableMap<String, String>
+    ): List<ErrorAttachmentLog>? {
+        response.logParams(properties)
 
         var responseBody = ""
         if (response.body != null) {
@@ -96,31 +100,87 @@ object CrashesHelper {
         }
         return if (responseBody.isNotBlank() || requestBody.isNotBlank())
             listOfNotNull(
-                    if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(requestBody, "request.txt") else null,
-                    if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(responseBody, "response.txt") else null
+                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    requestBody,
+                    "request.txt"
+                ) else null,
+                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    responseBody,
+                    "response.txt"
+                ) else null
             )
         else
             null
     }
 
+    private fun<T> logResponse(
+        response: retrofit2.Response<T>,
+        properties: MutableMap<String, String>
+    ): List<ErrorAttachmentLog>? {
+        response.raw().logParams(properties)
+
+        var responseBody = ""
+        if (response.body() == null) {
+            try {
+                responseBody = response.errorBody()?.readString() ?: ""
+                properties["Response body"] = responseBody
+            } catch (e: Exception) {
+                properties["Response body"] = "<Cannot read body>: $e"
+            }
+        }
+        var requestBody = ""
+        if (response.raw().request.body != null) {
+            requestBody = response.raw().request.readBodyString()
+            properties["Request body"] = requestBody
+        }
+        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+            listOfNotNull(
+                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    requestBody,
+                    "request.txt"
+                ) else null,
+                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    responseBody,
+                    "response.txt"
+                ) else null
+            )
+        else
+            null
+    }
+
+    private fun Response.logParams(properties: MutableMap<String, String>) {
+        properties["Url"] = this.request.url.toString()
+        for (headerName in this.request.headers.names()) {
+            properties["Header \"$headerName\""] = this.request.headers[headerName] ?: ""
+        }
+        properties["Response code"] = this.code.toString()
+    }
+
     private fun MutableMap<String, String>.fillDeviceProperties() {
         this["Device"] = "${Build.MANUFACTURER} ${Build.MODEL}"
-        this["OSVersion"] = "Android ${Build.VERSION.CODENAME} ${Build.VERSION.RELEASE} ${Build.VERSION.SDK_INT}"
+        this["OSVersion"] =
+            "Android ${Build.VERSION.CODENAME} ${Build.VERSION.RELEASE} ${Build.VERSION.SDK_INT}"
         this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
         this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
         this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
-        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
+        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
+            GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
     }
 
     fun MutableMap<String, String>.fillOSProperties(context: Context) {
         this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
-        this["InstallerPackageName"] = (context.packageManager.getInstallerPackageName(context.packageName)
+        this["InstallerPackageName"] =
+            (context.packageManager.getInstallerPackageName(context.packageName)
                 ?: "")
-        this["isGooglePlayServicesAvailable"] = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context).toString()
-        this["getClientVersion"] = GoogleApiAvailability.getInstance().getClientVersion(context).toString()
+        this["isGooglePlayServicesAvailable"] =
+            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context).toString()
+        this["getClientVersion"] =
+            GoogleApiAvailability.getInstance().getClientVersion(context).toString()
         this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
         this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
-        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
-        this["isHuaweiMobileServicesAvailable"] = HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
+        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
+            GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
+        this["isHuaweiMobileServicesAvailable"] =
+            HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
     }
 }
