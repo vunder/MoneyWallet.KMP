@@ -59,7 +59,7 @@
 
     <Preference
         app:key="sync_button"
-        app:icon="@drawable/ic_sync_black_24dp"
+        app:icon="@drawable/ic_sync_animated"
         app:isPreferenceVisible="false"
         app:title="@string/prefs_sync_button"
         app:summary="@string/prefs_sync_button_description"

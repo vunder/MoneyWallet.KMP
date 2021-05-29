@@ -1,0 +1,7 @@
+<animated-vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_sync_vector_black_24dp">
+    <target
+        android:name="rotation"
+        android:animation="@animator/counter_clockwise_rotation"/>
+</animated-vector>

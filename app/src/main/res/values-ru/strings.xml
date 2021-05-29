@@ -225,6 +225,7 @@
     <string name="prefs_sync_shared_data_warning_reconfigure">Открыть настройки</string>
     <string name="prefs_sync_button">Синхронизировать</string>
     <string name="prefs_sync_button_description">Запустить синхронизацию сейчас</string>
+    <string name="prefs_sync_button_progress">Идет процесс синхронизации…</string>
     <string name="title_schedule">План</string>
     <string name="schedule_transaction_create_title">Создать план</string>
     <string name="schedule_group_expired">Просрочены</string>

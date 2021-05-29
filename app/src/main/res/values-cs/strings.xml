@@ -316,6 +316,7 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_shared_data_warning_reconfigure">Open configuration</string>
     <string name="prefs_sync_button">Synchronize</string>
     <string name="prefs_sync_button_description">Run database sync right now</string>
+    <string name="prefs_sync_button_progress">Sync is in progress…</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>
