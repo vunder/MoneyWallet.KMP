@@ -10,6 +10,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
@@ -366,10 +367,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                     tracker!!.select(createSelectionKey(pos, id))
                 }
             }.apply {
-                addLoadStateListener { loadState ->
-                    binding.noTransactions.visibility =
-                        if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
-                }
+                addLoadStateListener(loadStateListener)
             }
             binding.recyclerView.adapter = adapter
         } else {
@@ -382,11 +380,13 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             )
         }
         viewLifecycleOwner.lifecycleScope.launch(job) {
-            adapter!!.transactionsPager.flow.collectLatest { pagingData ->
-                selectionMode = false
-                updateSelectionMode()
-                adapter!!.submitData(pagingData)
-            }
+            adapter!!.transactionsPager.flow
+                .onCompletion { adapter?.removeLoadStateListener(loadStateListener) }
+                .collectLatest { pagingData ->
+                    selectionMode = false
+                    updateSelectionMode()
+                    adapter!!.submitData(pagingData)
+                }
         }
         tracker = SelectionTracker.Builder(
             "mySelection",
@@ -570,6 +570,13 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             return false
         }
         return true
+    }
+
+    private val loadStateListener = { loadState: CombinedLoadStates ->
+        _binding?.noTransactions?.visibility =
+            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && (adapter?.itemCount
+                    ?: 0) < 1)
+            ) View.VISIBLE else View.GONE
     }
 
     private val title: String?

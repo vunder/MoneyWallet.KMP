@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
@@ -29,6 +30,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -270,19 +272,16 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             },
             mAccount!!
         ).apply {
-            addLoadStateListener { loadState ->
-                if (loadState.source.refresh is LoadState.NotLoading)
-                    this.loaded()
-                binding.noTransactions.visibility =
-                    if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
-            }
+            addLoadStateListener(loadStateListener)
         }
         viewLifecycleOwner.lifecycleScope.launch(job) {
-            adapter!!.transactionsPager.flow.collectLatest { pagingData ->
-                selectionMode = false
-                updateSelectionMode()
-                adapter?.setPagedList(pagingData)
-            }
+            adapter!!.transactionsPager.flow
+                .onCompletion { adapter?.removeLoadStateListener(loadStateListener) }
+                .collectLatest { pagingData ->
+                    selectionMode = false
+                    updateSelectionMode()
+                    adapter?.setPagedList(pagingData)
+                }
         }
         binding.transactionRecyclerView.adapter = adapter
         tracker = SelectionTracker.Builder(
@@ -463,6 +462,15 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
             }
         })
+    }
+
+    private val loadStateListener = { loadState: CombinedLoadStates ->
+        if (loadState.source.refresh is LoadState.NotLoading)
+            adapter?.loaded()
+        _binding?.noTransactions?.visibility =
+            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && (adapter?.itemCount
+                    ?: 0) < 1)
+            ) View.VISIBLE else View.GONE
     }
 
     private fun changeSearchViewTextColor(view: View?) {
