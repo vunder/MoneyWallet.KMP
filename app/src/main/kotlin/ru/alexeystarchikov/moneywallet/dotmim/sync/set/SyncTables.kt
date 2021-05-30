@@ -30,6 +30,11 @@ class SyncTables() : ArrayList<SyncTable>() {
         super.clear()
     }
 
+    override fun add(element: SyncTable): Boolean {
+        element.schema = schema
+        return super.add(element)
+    }
+
     /**
      * Get a table by its name
      */

@@ -114,7 +114,7 @@ class SyncSet(
                 containerSet.tables.add(containerTable)
         }
 
-        return containerSet;
+        return containerSet
     }
 
     fun clear() {
