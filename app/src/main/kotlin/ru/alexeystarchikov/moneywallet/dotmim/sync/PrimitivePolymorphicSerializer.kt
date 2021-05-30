@@ -34,9 +34,12 @@ object PrimitivePolymorphicSerializer : JsonContentPolymorphicSerializer<Any>(An
 }
 
 object PrimitiveSerializer : KSerializer<Any> {
+    private val base64Regex = Regex("^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)?\$")
+
     @ExperimentalSerializationApi
     @InternalSerializationApi
-    override val descriptor: SerialDescriptor = buildSerialDescriptor("PrimitiveSerializer", PolymorphicKind.SEALED)
+    override val descriptor: SerialDescriptor =
+        buildSerialDescriptor("PrimitiveSerializer", PolymorphicKind.SEALED)
 
     override fun serialize(encoder: Encoder, value: Any) {
         when (value) {
@@ -58,7 +61,10 @@ object PrimitiveSerializer : KSerializer<Any> {
         return when {
             element.jsonPrimitive.isString -> {
                 try {
-                    Base64.decode(element.jsonPrimitive.content, Base64.NO_WRAP)
+                    if (base64Regex.matches(element.jsonPrimitive.content))
+                        Base64.decode(element.jsonPrimitive.content, Base64.NO_WRAP)
+                    else
+                        element.jsonPrimitive.content
                 } catch (exception: Throwable) {
                     element.jsonPrimitive.content
                 }
