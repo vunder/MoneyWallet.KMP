@@ -25,22 +25,22 @@ import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
 
 abstract class BaseOrchestrator(
-        /**
-         * Gets or Sets the provider used by this local orchestrator
-         */
-        protected var provider: CoreProvider,
-        /**
-         * Gets the options used by this local orchestrator
-         */
-        var options: SyncOptions,
-        /**
-         * Gets the Setup used by this local orchestrator
-         */
-        var setup: SyncSetup,
-        /**
-         * Gets the scope name used by this local orchestrator
-         */
-        var scopeName: String = SyncOptions.DefaultScopeName
+    /**
+     * Gets or Sets the provider used by this local orchestrator
+     */
+    protected var provider: CoreProvider,
+    /**
+     * Gets the options used by this local orchestrator
+     */
+    var options: SyncOptions,
+    /**
+     * Gets the Setup used by this local orchestrator
+     */
+    var setup: SyncSetup,
+    /**
+     * Gets the scope name used by this local orchestrator
+     */
+    var scopeName: String = SyncOptions.DefaultScopeName
 ) {
     var syncContext: SyncContext? = null
 
@@ -56,8 +56,8 @@ abstract class BaseOrchestrator(
 
     protected fun getContext(): SyncContext {
         return syncContext ?: SyncContext(
-                sessionId = UUID.randomUUID(),
-                scopeName = this.scopeName
+            sessionId = UUID.randomUUID(),
+            scopeName = this.scopeName
         )
     }
 
@@ -66,15 +66,23 @@ abstract class BaseOrchestrator(
      * @return Schema containing tables, columns, relations, primary keys
      */
     fun getSchema(progress: Progress<ProgressArgs>? = null): SyncSet =
-            this.internalGetSchema(this.getContext(), this.setup, progress)
+        this.internalGetSchema(this.getContext(), this.setup, progress)
 
     fun getScopeBuilder(scopeInfoTableName: String): DbScopeBuilder =
-            this.provider.getScopeBuilder(scopeInfoTableName)
+        this.provider.getScopeBuilder(scopeInfoTableName)
 
     fun getTableBuilder(tableDescription: SyncTable, setup: SyncSetup) =
-            this.provider.getTableBuilder(tableDescription, setup)
+        this.provider.getTableBuilder(tableDescription, setup)
 
-    fun internalProvision(ctx: SyncContext, overwrite: Boolean, schema: SyncSet, setup: SyncSetup, provision: EnumSet<SyncProvision>, scope: Any?, progress: Progress<ProgressArgs>?): SyncSet {
+    fun internalProvision(
+        ctx: SyncContext,
+        overwrite: Boolean,
+        schema: SyncSet,
+        setup: SyncSetup,
+        provision: EnumSet<SyncProvision>,
+        scope: Any?,
+        progress: Progress<ProgressArgs>?
+    ): SyncSet {
         // If schema does not have any table, raise an exception
         if (schema?.tables == null || !schema.hasTables)
             throw MissingTablesException()
@@ -108,7 +116,9 @@ abstract class BaseOrchestrator(
 
         // Sorting tables based on dependencies between them
         val schemaTables = schema.tables
-                .sortByDependencies({ tab: SyncTable -> tab.getRelations().map { r -> r.getParentTable() }.filterNotNull() })
+            .sortByDependencies({ tab: SyncTable ->
+                tab.getRelations().map { r -> r.getParentTable() }.filterNotNull()
+            })
 
         for (schemaTable in schemaTables) {
             val tableBuilder = this.getTableBuilder(schemaTable, this.setup)
@@ -121,7 +131,8 @@ abstract class BaseOrchestrator(
             }
 
             if (provision.contains(SyncProvision.TrackingTable)) {
-                val trackingTableExistst = this.internalExistsTrackingTable(ctx, tableBuilder, progress)
+                val trackingTableExistst =
+                    this.internalExistsTrackingTable(ctx, tableBuilder, progress)
 
                 if (!trackingTableExistst)
                     this.internalCreateTrackingTable(ctx, tableBuilder, progress)
@@ -167,7 +178,8 @@ abstract class BaseOrchestrator(
         // Check if the provider is not outdated
         // We can have negative value where we want to compare anyway
         if (clientScopeInfo.lastServerSyncTimestamp != 0L || serverScopeInfo.lastCleanupTimestamp != 0L)
-            isOutdated = clientScopeInfo.lastServerSyncTimestamp!! < serverScopeInfo.lastCleanupTimestamp
+            isOutdated =
+                clientScopeInfo.lastServerSyncTimestamp!! < serverScopeInfo.lastCleanupTimestamp
 
         // Get a chance to make the sync even if it's outdated
 //        if (isOutdated)
@@ -190,7 +202,11 @@ abstract class BaseOrchestrator(
     /**
      * Internal create scope info table routine
      */
-    internal fun internalCreateScopeInfoTable(ctx: SyncContext, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>? = null): Boolean {
+    internal fun internalCreateScopeInfoTable(
+        ctx: SyncContext,
+        scopeBuilder: DbScopeBuilder,
+        progress: Progress<ProgressArgs>? = null
+    ): Boolean {
 //        var action = new ScopeTableCreatingArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, command, connection, transaction);
 //        await this.InterceptAsync(action, cancellationToken).ConfigureAwait(false);
         scopeBuilder.createScopeInfoTable()
@@ -201,7 +217,11 @@ abstract class BaseOrchestrator(
     /**
      * update configuration object with tables desc from server database
      */
-    internal fun internalGetSchema(context: SyncContext, setup: SyncSetup?, progress: Progress<ProgressArgs>?): SyncSet {
+    internal fun internalGetSchema(
+        context: SyncContext,
+        setup: SyncSetup?,
+        progress: Progress<ProgressArgs>?
+    ): SyncSet {
         if (setup == null || setup.tables.size <= 0)
             throw MissingTablesException()
 
@@ -237,22 +257,32 @@ abstract class BaseOrchestrator(
         return schema
     }
 
-    internal fun internalMigration(context: SyncContext, schema: SyncSet, oldSetup: SyncSetup, newSetup: SyncSetup) {
+    internal fun internalMigration(
+        context: SyncContext,
+        schema: SyncSet,
+        oldSetup: SyncSetup,
+        newSetup: SyncSetup
+    ) {
         // TODO: Migration not implemented
 //        throw NotImplementedError("Migration not implemented")
     }
 
-    internal fun internalGetClientScope(ctx: SyncContext, scopeName: String, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
+    internal fun internalGetClientScope(
+        ctx: SyncContext,
+        scopeName: String,
+        scopeBuilder: DbScopeBuilder,
+        progress: Progress<ProgressArgs>?
+    ): ScopeInfo {
         val scopes = scopeBuilder.getAllScopes(scopeName)
         if (scopes.isEmpty()) {
             var scope = ScopeInfo(
-                    id = UUID.randomUUID(),
-                    name = scopeName,
-                    isNewScope = true,
-                    lastSync = null,
-                    lastServerSyncTimestamp = null,
-                    lastSyncTimestamp = null,
-                    version = SyncVersion.current
+                id = UUID.randomUUID(),
+                name = scopeName,
+                isNewScope = true,
+                lastSync = null,
+                lastServerSyncTimestamp = null,
+                lastSyncTimestamp = null,
+                version = SyncVersion.current
             )
             scope = internalSaveScope(scope, scopeBuilder, progress)
             scopes.add(scope)
@@ -267,7 +297,11 @@ abstract class BaseOrchestrator(
         return localScope
     }
 
-    internal fun internalSaveScope(scope: ScopeInfo, scopeBuilder: DbScopeBuilder, progress: Progress<ProgressArgs>?): ScopeInfo {
+    internal fun internalSaveScope(
+        scope: ScopeInfo,
+        scopeBuilder: DbScopeBuilder,
+        progress: Progress<ProgressArgs>?
+    ): ScopeInfo {
         val scopeExists = scopeBuilder.existsScopeInfo(scope.id)
         return if (scopeExists)
             scopeBuilder.updateScope(scope)
@@ -275,8 +309,13 @@ abstract class BaseOrchestrator(
             scopeBuilder.insertScope(scope)
     }
 
-    private fun internalGetTableSchema(context: SyncContext, setupTable: SetupTable, progress: Progress<ProgressArgs>?): Pair<SyncTable, List<DbRelationDefinition>> {
-        val syncTable = this.provider.getDatabaseBuilder().ensureTable(setupTable.tableName, setupTable.schemaName)
+    private fun internalGetTableSchema(
+        context: SyncContext,
+        setupTable: SetupTable,
+        progress: Progress<ProgressArgs>?
+    ): Pair<SyncTable, List<DbRelationDefinition>> {
+        val syncTable = this.provider.getDatabaseBuilder()
+            .ensureTable(setupTable.tableName, setupTable.schemaName)
 
         val tableBuilder = getTableBuilder(syncTable, this.setup)
 
@@ -300,10 +339,18 @@ abstract class BaseOrchestrator(
         return Pair(syncTable, tableRelations)
     }
 
-    private fun internalExistsTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean =
-            tableBuilder.existsTable()
+    private fun internalExistsTable(
+        ctx: SyncContext,
+        tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean =
+        tableBuilder.existsTable()
 
-    private fun fillSyncTableWithColumns(setupTable: SetupTable, schemaTable: SyncTable, columns: List<SyncColumn>) {
+    private fun fillSyncTableWithColumns(
+        setupTable: SetupTable,
+        schemaTable: SyncTable,
+        columns: List<SyncColumn>
+    ) {
         schemaTable.originalProvider = this.provider.getProviderTypeName()
         schemaTable.syncDirection = setupTable.syncDirection
 
@@ -344,36 +391,59 @@ abstract class BaseOrchestrator(
         for (column in lstColumns.sortedBy { c -> c.ordinal }) {
             // First of all validate if the column is currently supported
             if (!this.provider.getMetadata().isValid(column))
-                throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
+                throw UnsupportedColumnTypeException(
+                    column.columnName,
+                    column.originalTypeName,
+                    this.provider.getProviderTypeName()
+                )
 
             val columnNameLower = column.columnName.lowercase(Locale.getDefault())
             if (columnNameLower == "sync_scope_name"
-                    || columnNameLower == "scope_timestamp"
-                    || columnNameLower == "scope_is_local"
-                    || columnNameLower == "scope_last_sync"
-                    || columnNameLower == "create_scope_id"
-                    || columnNameLower == "update_scope_id"
-                    || columnNameLower == "create_timestamp"
-                    || columnNameLower == "update_timestamp"
-                    || columnNameLower == "timestamp"
-                    || columnNameLower == "sync_row_is_tombstone"
-                    || columnNameLower == "last_change_datetime"
-                    || columnNameLower == "sync_scope_name"
-                    || columnNameLower == "sync_scope_name"
+                || columnNameLower == "scope_timestamp"
+                || columnNameLower == "scope_is_local"
+                || columnNameLower == "scope_last_sync"
+                || columnNameLower == "create_scope_id"
+                || columnNameLower == "update_scope_id"
+                || columnNameLower == "create_timestamp"
+                || columnNameLower == "update_timestamp"
+                || columnNameLower == "timestamp"
+                || columnNameLower == "sync_row_is_tombstone"
+                || columnNameLower == "last_change_datetime"
+                || columnNameLower == "sync_scope_name"
+                || columnNameLower == "sync_scope_name"
             )
-                throw UnsupportedColumnTypeException(column.columnName, column.originalTypeName, this.provider.getProviderTypeName())
+                throw UnsupportedColumnTypeException(
+                    column.columnName,
+                    column.originalTypeName,
+                    this.provider.getProviderTypeName()
+                )
 
             // Validate max length
-            column.maxLength = this.provider.getMetadata().validateMaxLength(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
+            column.maxLength = this.provider.getMetadata().validateMaxLength(
+                column.originalTypeName,
+                column.isUnsigned,
+                column.isUnicode,
+                column.maxLength
+            )
 
             // Gets the datastore owner dbType (could be SqlDbtype, MySqlDbType, SqliteDbType, NpgsqlDbType & so on ...)
-            val datastoreDbType = this.provider.getMetadata().validateOwnerDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength)
+            val datastoreDbType = this.provider.getMetadata().validateOwnerDbType(
+                column.originalTypeName,
+                column.isUnsigned,
+                column.isUnicode,
+                column.maxLength
+            )
 
             // once we have the datastore type, we can have the managed type
             var columnType = this.provider.getMetadata().validateType(datastoreDbType)
 
             // and the DbType
-            column.dbType = this.provider.getMetadata().validateDbType(column.originalTypeName, column.isUnsigned, column.isUnicode, column.maxLength).value
+            column.dbType = this.provider.getMetadata().validateDbType(
+                column.originalTypeName,
+                column.isUnsigned,
+                column.isUnicode,
+                column.maxLength
+            ).value
 
             // Gets the owner dbtype (SqlDbType, OracleDbType, MySqlDbType, NpsqlDbType & so on ...)
             // Sqlite does not have it's own type, so it's DbType too
@@ -421,7 +491,12 @@ abstract class BaseOrchestrator(
         // Set the primary Key
         for (rowColumn in schemaPrimaryKeys.sortedBy { r -> r.ordinal }) {
             // Find the column in the schema columns
-            val columnKey = schemaTable.columns!!.firstOrNull { sc -> sc.columnName.equals(rowColumn.columnName, true) }
+            val columnKey = schemaTable.columns!!.firstOrNull { sc ->
+                sc.columnName.equals(
+                    rowColumn.columnName,
+                    true
+                )
+            }
 
             if (columnKey == null)
                 throw MissingPrimaryKeyColumnException(rowColumn.columnName, schemaTable.tableName)
@@ -443,16 +518,20 @@ abstract class BaseOrchestrator(
 
             // get SchemaColumn from SchemaTable, based on the columns from relations
             val schemaColumns = r.columns
-                    .sortedBy { kc -> kc.order }
-                    .map { kc ->
-                        val schemaColumn = schemaTable.columns!![kc.keyColumnName]
+                .sortedBy { kc -> kc.order }
+                .map { kc ->
+                    val schemaColumn = schemaTable.columns!![kc.keyColumnName]
 
-                        if (schemaColumn == null)
-                            return@map null
+                    if (schemaColumn == null)
+                        return@map null
 
-                        return@map SyncColumnIdentifier(schemaColumn.columnName, schemaTable.tableName, schemaTable.schemaName)
-                    }
-                    .filterNotNull()
+                    return@map SyncColumnIdentifier(
+                        schemaColumn.columnName,
+                        schemaTable.tableName,
+                        schemaTable.schemaName
+                    )
+                }
+                .filterNotNull()
             //.toList()
 
             // if we don't find the column, maybe we just dont have this column in our setup def
@@ -460,7 +539,8 @@ abstract class BaseOrchestrator(
                 continue
 
             // then Get the foreign table as well
-            val foreignTable = schemaTable.schema!!.tables[r.referenceTableName, r.referenceSchemaName]
+            val foreignTable =
+                schemaTable.schema!!.tables[r.referenceTableName, r.referenceSchemaName]
 
             // Since we can have a table with a foreign key but not the parent table
             // It's not a problem, just forget it
@@ -468,20 +548,25 @@ abstract class BaseOrchestrator(
                 continue
 
             val foreignColumns = r.columns
-                    .sortedBy { kc -> kc.order }
-                    .map { fc ->
-                        val schemaColumn = foreignTable!!.columns!![fc.referenceColumnName]
-                        if (schemaColumn == null)
-                            return@map null
-                        return@map SyncColumnIdentifier(schemaColumn.columnName, foreignTable.tableName, foreignTable.schemaName)
-                    }
-                    .filterNotNull()
+                .sortedBy { kc -> kc.order }
+                .map { fc ->
+                    val schemaColumn = foreignTable!!.columns!![fc.referenceColumnName]
+                    if (schemaColumn == null)
+                        return@map null
+                    return@map SyncColumnIdentifier(
+                        schemaColumn.columnName,
+                        foreignTable.tableName,
+                        foreignTable.schemaName
+                    )
+                }
+                .filterNotNull()
             //.toList()
 
             if (foreignColumns.isEmpty())
                 continue
 
-            val schemaRelation = SyncRelation(r.foreignKey, ArrayList(schemaColumns), ArrayList(foreignColumns))
+            val schemaRelation =
+                SyncRelation(r.foreignKey, ArrayList(schemaColumns), ArrayList(foreignColumns))
 
             schema.relations.add(schemaRelation)
         }
@@ -490,7 +575,11 @@ abstract class BaseOrchestrator(
     /**
      * Internal create table routine
      */
-    private fun internalCreateTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean {
+    private fun internalCreateTable(
+        ctx: SyncContext,
+        tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         if (tableBuilder.tableDescription.columns!!.isEmpty())
             throw MissingsColumnException(tableBuilder.tableDescription.getFullName())
 
@@ -502,10 +591,18 @@ abstract class BaseOrchestrator(
         return true
     }
 
-    private fun internalExistsTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean =
-            tableBuilder.existsTrackingTable()
+    private fun internalExistsTrackingTable(
+        ctx: SyncContext,
+        tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean =
+        tableBuilder.existsTrackingTable()
 
-    private fun internalCreateTrackingTable(ctx: SyncContext, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean {
+    private fun internalCreateTrackingTable(
+        ctx: SyncContext,
+        tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         if (tableBuilder.tableDescription.columns!!.isEmpty())
             throw  MissingsColumnException(tableBuilder.tableDescription.getFullName())
 
@@ -515,7 +612,12 @@ abstract class BaseOrchestrator(
         return tableBuilder.createTrackingTable()
     }
 
-    private fun internalCreateTriggers(ctx: SyncContext, overwrite: Boolean, tableBuilder: DbTableBuilder, progress: Progress<ProgressArgs>?): Boolean {
+    private fun internalCreateTriggers(
+        ctx: SyncContext,
+        overwrite: Boolean,
+        tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         var hasCreatedAtLeastOneTrigger = false
 
         val listTriggerType = DbTriggerType.values()
@@ -541,7 +643,11 @@ abstract class BaseOrchestrator(
         return hasCreatedAtLeastOneTrigger
     }
 
-    private fun internalCreateTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder, triggerType: DbTriggerType): Boolean {
+    private fun internalCreateTrigger(
+        ctx: SyncContext,
+        tableBuilder: DbTableBuilder,
+        triggerType: DbTriggerType
+    ): Boolean {
         if (tableBuilder.tableDescription.columns!!.isEmpty())
             throw  MissingsColumnException(tableBuilder.tableDescription.getFullName())
 
@@ -566,7 +672,13 @@ abstract class BaseOrchestrator(
      * - SelectInitializedChangesWithFilters   : All changes for first sync with filters
      * - SelectChangesWithFilters              : All changes filtered by timestamp with filters
      */
-    protected fun getSelectChangesCursor(context: SyncContext, syncTable: SyncTable, setup: SyncSetup, isNew: Boolean, lastTimestamp: Long?): Cursor {
+    protected fun getSelectChangesCursor(
+        context: SyncContext,
+        syncTable: SyncTable,
+        setup: SyncSetup,
+        isNew: Boolean,
+        lastTimestamp: Long?
+    ): Cursor {
         val tableFilter: SyncFilter?
 
         val syncAdapter = this.getSyncAdapter(syncTable, setup)
@@ -651,7 +763,11 @@ abstract class BaseOrchestrator(
      * the fromScope is local client scope when this method is called from server
      * the fromScope is server scope when this method is called from client
      */
-    internal fun internalApplyChanges(context: SyncContext, message: MessageApplyChanges, progress: Progress<ProgressArgs>?): Pair<SyncContext, DatabaseChangesApplied> {
+    internal fun internalApplyChanges(
+        context: SyncContext,
+        message: MessageApplyChanges,
+        progress: Progress<ProgressArgs>?
+    ): Pair<SyncContext, DatabaseChangesApplied> {
         val changesApplied = DatabaseChangesApplied()
 
         // Check if we have some data available
@@ -660,22 +776,31 @@ abstract class BaseOrchestrator(
         // if we have changes or if we are in re init mode
         if (hasChanges || context.syncType != SyncType.Normal) {
 
-            val schemaTables = message.schema.tables.sortByDependencies({ tab -> tab.getRelations().mapNotNull { r -> r.getParentTable() } })
+            val schemaTables = message.schema.tables.sortByDependencies({ tab ->
+                tab.getRelations().mapNotNull { r -> r.getParentTable() }
+            })
 
             // Disable check constraints
             // Because Sqlite does not support "PRAGMA foreign_keys=OFF" Inside a transaction
             // Report this disabling constraints brefore opening a transaction
             if (message.disableConstraintsOnApplyChanges)
-                schemaTables.forEach { table -> this.internalDisableConstraints(context, this.getSyncAdapter(table, message.setup)) }
-
-            // Dispose data
-            message.changes.clear(false)
+                schemaTables.forEach { table ->
+                    this.internalDisableConstraints(
+                        context,
+                        this.getSyncAdapter(table, message.setup)
+                    )
+                }
 
             // -----------------------------------------------------
             // 0) Check if we are in a reinit mode (Check also SyncWay to be sure we don't reset tables on server, then check if we don't have already applied a snapshot)
             // -----------------------------------------------------
             if (context.syncWay == SyncWay.Download && context.syncType != SyncType.Normal && !message.snapshoteApplied)
-                schemaTables.reversed().forEach { table -> this.internalResetTable(context, this.getSyncAdapter(table, message.setup)) }
+                schemaTables.reversed().forEach { table ->
+                    this.internalResetTable(
+                        context,
+                        this.getSyncAdapter(table, message.setup)
+                    )
+                }
 
             // Trying to change order (from deletes-upserts to upserts-deletes)
             // see https://github.com/Mimetis/Dotmim.Sync/discussions/453#discussioncomment-380530
@@ -684,17 +809,43 @@ abstract class BaseOrchestrator(
             // 1) Applying Inserts and Updates. Apply in table order
             // -----------------------------------------------------
             if (hasChanges)
-                schemaTables.forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Modified, changesApplied, progress) }
+                schemaTables.forEach { table ->
+                    this.internalApplyTableChanges(
+                        context,
+                        table,
+                        message,
+                        DataRowState.Modified,
+                        changesApplied,
+                        progress
+                    )
+                }
 
             // -----------------------------------------------------
             // 2) Applying Deletes. Do not apply deletes if we are in a new database
             // -----------------------------------------------------
             if (!message.isNew && hasChanges)
-                schemaTables.reversed().forEach { table -> this.internalApplyTableChanges(context, table, message, DataRowState.Deleted, changesApplied, progress) }
+                schemaTables.reversed().forEach { table ->
+                    this.internalApplyTableChanges(
+                        context,
+                        table,
+                        message,
+                        DataRowState.Deleted,
+                        changesApplied,
+                        progress
+                    )
+                }
 
             // Re enable check constraints
             if (message.disableConstraintsOnApplyChanges)
-                schemaTables.forEach { table -> this.internalEnableConstraints(context, this.getSyncAdapter(table, message.setup)) }
+                schemaTables.forEach { table ->
+                    this.internalEnableConstraints(
+                        context,
+                        this.getSyncAdapter(table, message.setup)
+                    )
+                }
+
+            // Dispose data
+            message.changes.clear(false)
         }
 
 
@@ -718,24 +869,28 @@ abstract class BaseOrchestrator(
      * Disabling all constraints on synced tables
      */
     internal fun internalDisableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter) =
-            syncAdapter.disableConstraints()
+        syncAdapter.disableConstraints()
 
     /**
      * Enabling all constraints on synced tables
      */
     internal fun internalEnableConstraints(context: SyncContext, syncAdapter: DbSyncAdapter) =
-            syncAdapter.enableConstraints()
+        syncAdapter.enableConstraints()
 
     /**
      * Reset a table, deleting rows from table and tracking_table
      */
     internal fun internalResetTable(context: SyncContext, syncAdapter: DbSyncAdapter) =
-            syncAdapter.reset()
+        syncAdapter.reset()
 
     /**
      * Internal routine to clean tmp folders. MUST be compare also with Options.CleanFolder
      */
-    internal fun internalCanCleanFolder(context: SyncContext, batchInfo: BatchInfo, progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalCanCleanFolder(
+        context: SyncContext,
+        batchInfo: BatchInfo,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         // if in memory, the batch file is not actually serialized on disk
         if (batchInfo.inMemory)
             return false
@@ -752,7 +907,8 @@ abstract class BaseOrchestrator(
         val snapshotDirectoryFullPath = File(snapInfo)
 
         // check if the batch dir IS NOT the snapshot directory
-        val canCleanFolder = batchInfoDirectoryFullPath.absolutePath != snapshotDirectoryFullPath.absolutePath
+        val canCleanFolder =
+            batchInfoDirectoryFullPath.absolutePath != snapshotDirectoryFullPath.absolutePath
 
         return canCleanFolder
     }
@@ -782,7 +938,8 @@ abstract class BaseOrchestrator(
         // cleansing scope name
         val directoryScopeName = context.scopeName.filter { it.isLetterOrDigit() }
 
-        val directoryFullPath = File(this.options.snapshotsDirectory, directoryScopeName).absolutePath
+        val directoryFullPath =
+            File(this.options.snapshotsDirectory, directoryScopeName).absolutePath
 
         val sb = StringBuilder()
         var underscore = ""
@@ -806,7 +963,14 @@ abstract class BaseOrchestrator(
     /**
      * Apply changes internal method for one type of query: Insert, Update or Delete for every batch from a table
      */
-    private fun internalApplyTableChanges(context: SyncContext, schemaTable: SyncTable, message: MessageApplyChanges, applyType: DataRowState, changesApplied: DatabaseChangesApplied, progress: Progress<ProgressArgs>?) {
+    private fun internalApplyTableChanges(
+        context: SyncContext,
+        schemaTable: SyncTable,
+        message: MessageApplyChanges,
+        applyType: DataRowState,
+        changesApplied: DatabaseChangesApplied,
+        progress: Progress<ProgressArgs>?
+    ) {
         // Only table schema is replicated, no datas are applied
         if (schemaTable.syncDirection == SyncDirection.None)
             return
@@ -832,7 +996,8 @@ abstract class BaseOrchestrator(
 
             var tableChangesApplied: TableChangesApplied?
 
-            val enumerableOfTables = message.changes.getTable(schemaTable.tableName, schemaTable.schemaName, this)
+            val enumerableOfTables =
+                message.changes.getTable(schemaTable.tableName, schemaTable.schemaName, this)
 
             // getting the table to be applied
             // we may have multiple batch files, so we can have multipe sync tables with the same name
@@ -860,7 +1025,13 @@ abstract class BaseOrchestrator(
                 val usBulk = message.useBulkOperations && false//this.provider.supportBulkOperations
 
                 // Apply the changes batch
-                val (rowsApplied, conflictsResolvedCount) = this.internalApplyChangesBatch(context, usBulk, schemaChangesTable, message, applyType)
+                val (rowsApplied, conflictsResolvedCount) = this.internalApplyChangesBatch(
+                    context,
+                    usBulk,
+                    schemaChangesTable,
+                    message,
+                    applyType
+                )
 
                 // Any failure ?
                 val changedFailed = filteredRows.size - conflictsResolvedCount - rowsApplied
@@ -879,14 +1050,14 @@ abstract class BaseOrchestrator(
 
                 if (tableChangesApplied == null) {
                     tableChangesApplied = TableChangesApplied(
-                            tableName = schemaTable.tableName,
-                            schemaName = schemaTable.schemaName,
-                            applied = rowsApplied,
-                            resolvedConflicts = conflictsResolvedCount,
-                            failed = changedFailed,
-                            state = applyType,
-                            totalRowsCount = message.changes.rowsCount,
-                            totalAppliedCount = changesApplied.totalAppliedChanges + rowsApplied
+                        tableName = schemaTable.tableName,
+                        schemaName = schemaTable.schemaName,
+                        applied = rowsApplied,
+                        resolvedConflicts = conflictsResolvedCount,
+                        failed = changedFailed,
+                        state = applyType,
+                        totalRowsCount = message.changes.rowsCount,
+                        totalAppliedCount = changesApplied.totalAppliedChanges + rowsApplied
                     )
                     changesApplied.tableChangesApplied.add(tableChangesApplied)
                 } else {
@@ -900,7 +1071,8 @@ abstract class BaseOrchestrator(
                 val progresspct = rowsApplied * 0.25 / tableChangesApplied.totalRowsCount
                 context.progressPercentage += progresspct
 
-                val tableChangesBatchAppliedArgs = TableChangesBatchAppliedArgs(context, tableChangesApplied)
+                val tableChangesBatchAppliedArgs =
+                    TableChangesBatchAppliedArgs(context, tableChangesApplied)
 
                 // Report the batch changes applied
                 // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
@@ -924,7 +1096,13 @@ abstract class BaseOrchestrator(
     /**
      * Internally apply a batch changes from a table
      */
-    private fun internalApplyChangesBatch(context: SyncContext, useBulkOperation: Boolean, changesTable: SyncTable, message: MessageApplyChanges, applyType: DataRowState): Pair<Int, Int> {
+    private fun internalApplyChangesBatch(
+        context: SyncContext,
+        useBulkOperation: Boolean,
+        changesTable: SyncTable,
+        message: MessageApplyChanges,
+        applyType: DataRowState
+    ): Pair<Int, Int> {
         // Conflicts occured when trying to apply rows
         val conflictRows = ArrayList<SyncRow>()
 
@@ -960,7 +1138,8 @@ abstract class BaseOrchestrator(
 
         for (step in 0 until itemsArrayCount step DbSyncAdapter.BATCH_SIZE) {
             // get upper bound max value
-            val taken = step + (if (DbSyncAdapter.BATCH_SIZE >= itemsArrayCount) itemsArrayCount - step else DbSyncAdapter.BATCH_SIZE)
+            val taken =
+                step + (if (DbSyncAdapter.BATCH_SIZE >= itemsArrayCount) itemsArrayCount - step else DbSyncAdapter.BATCH_SIZE)
 
             val arrayStepChanges = changesTable.rows.drop(step).take(taken)
 
@@ -983,11 +1162,29 @@ abstract class BaseOrchestrator(
                 val init = message.isNew || context.syncType != SyncType.Normal
                 for (row in arrayStepChanges) {
                     val rowAppliedCount = when (applyType) {
-                        DataRowState.Deleted -> syncAdapter.deleteRow(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                        DataRowState.Deleted -> syncAdapter.deleteRow(
+                            message.senderScopeId,
+                            message.lastTimestamp,
+                            applyType == DataRowState.Deleted,
+                            false,
+                            row
+                        )
                         DataRowState.Modified -> if (init)
-                            syncAdapter.initializeRow(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                            syncAdapter.initializeRow(
+                                message.senderScopeId,
+                                message.lastTimestamp,
+                                applyType == DataRowState.Deleted,
+                                false,
+                                row
+                            )
                         else
-                            syncAdapter.updateRow(message.senderScopeId, message.lastTimestamp, applyType == DataRowState.Deleted, false, row)
+                            syncAdapter.updateRow(
+                                message.senderScopeId,
+                                message.lastTimestamp,
+                                applyType == DataRowState.Deleted,
+                                false,
+                                row
+                            )
                         else -> throw UnknownException("RowState not valid during ApplyBulkChanges operation")
                     }
 
@@ -1015,8 +1212,16 @@ abstract class BaseOrchestrator(
             val fromScopeLocalTimeStamp = message.lastTimestamp
 
             val (conflictResolvedCount, resolvedRow, rowAppliedCount) =
-                    this.handleConflict(message.localScopeId, message.senderScopeId, syncAdapter, context, conflictRow, changesTable,
-                            message.policy, fromScopeLocalTimeStamp)
+                this.handleConflict(
+                    message.localScopeId,
+                    message.senderScopeId,
+                    syncAdapter,
+                    context,
+                    conflictRow,
+                    changesTable,
+                    message.policy,
+                    fromScopeLocalTimeStamp
+                )
 
             conflictsResolvedCount += conflictResolvedCount
             rowsAppliedCount += rowAppliedCount
@@ -1032,13 +1237,17 @@ abstract class BaseOrchestrator(
      * Handle a conflict
      * The int returned is the conflict count I need
      */
-    private fun handleConflict(localScopeId: UUID, senderScopeId: UUID?, syncAdapter: DbSyncAdapter,
-                               context: SyncContext, conflictRow: SyncRow, schemaChangesTable: SyncTable,
-                               policy: ConflictResolutionPolicy, lastTimestamp: Long?): Triple<Int, SyncRow?, Int> {
+    private fun handleConflict(
+        localScopeId: UUID, senderScopeId: UUID?, syncAdapter: DbSyncAdapter,
+        context: SyncContext, conflictRow: SyncRow, schemaChangesTable: SyncTable,
+        policy: ConflictResolutionPolicy, lastTimestamp: Long?
+    ): Triple<Int, SyncRow?, Int> {
         var rowAppliedCount = 0
 
-        var (conflictApplyAction, conflictType, localRow, finalRow, nullableSenderScopeId) = this.getConflictAction(context, localScopeId, syncAdapter, conflictRow, schemaChangesTable,
-                policy, senderScopeId)
+        var (conflictApplyAction, conflictType, localRow, finalRow, nullableSenderScopeId) = this.getConflictAction(
+            context, localScopeId, syncAdapter, conflictRow, schemaChangesTable,
+            policy, senderScopeId
+        )
 
         // Conflict rollbacked by user
         if (conflictApplyAction == ApplyAction.Rollback)
@@ -1056,7 +1265,14 @@ abstract class BaseOrchestrator(
             // if we have a merge action, we apply the row on the server
             if (isMergeAction) {
                 // if merge, we update locally the row and let the update_scope_id set to null
-                val isUpdated = this.internalApplyConflictUpdate(context, syncAdapter, row, lastTimestamp, null, true)
+                val isUpdated = this.internalApplyConflictUpdate(
+                    context,
+                    syncAdapter,
+                    row,
+                    lastTimestamp,
+                    null,
+                    true
+                )
                 // We don't update metadatas so the row is updated (on server side)
                 // and is mark as updated locally.
                 // and will be returned back to sender, since it's a merge, and we need it on the client
@@ -1083,20 +1299,40 @@ abstract class BaseOrchestrator(
             when (conflictType) {
                 // Remote source has row, Local don't have the row, so insert it
                 ConflictType.RemoteExistsLocalExists -> {
-                    operationComplete = this.internalApplyConflictUpdate(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true)
+                    operationComplete = this.internalApplyConflictUpdate(
+                        context,
+                        syncAdapter,
+                        conflictRow,
+                        lastTimestamp,
+                        nullableSenderScopeId,
+                        true
+                    )
                     rowAppliedCount = 1
                 }
 
                 ConflictType.RemoteExistsLocalNotExists,
                 ConflictType.RemoteExistsLocalIsDeleted,
                 ConflictType.UniqueKeyConstraint -> {
-                    operationComplete = this.internalApplyConflictUpdate(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true)
+                    operationComplete = this.internalApplyConflictUpdate(
+                        context,
+                        syncAdapter,
+                        conflictRow,
+                        lastTimestamp,
+                        nullableSenderScopeId,
+                        true
+                    )
                     rowAppliedCount = 1
                 }
 
                 // Conflict, but both have delete the row, so just update the metadata to the right winner
                 ConflictType.RemoteIsDeletedLocalIsDeleted -> {
-                    operationComplete = this.internalUpdateMetadatas(context, syncAdapter, conflictRow, nullableSenderScopeId, true)
+                    operationComplete = this.internalUpdateMetadatas(
+                        context,
+                        syncAdapter,
+                        conflictRow,
+                        nullableSenderScopeId,
+                        true
+                    )
                     rowAppliedCount = 0
                 }
 
@@ -1109,11 +1345,24 @@ abstract class BaseOrchestrator(
                 // The remote has delete the row, and local has insert or update it
                 // So delete the local row
                 ConflictType.RemoteIsDeletedLocalExists -> {
-                    operationComplete = this.internalApplyConflictDelete(context, syncAdapter, conflictRow, lastTimestamp, nullableSenderScopeId, true)
+                    operationComplete = this.internalApplyConflictDelete(
+                        context,
+                        syncAdapter,
+                        conflictRow,
+                        lastTimestamp,
+                        nullableSenderScopeId,
+                        true
+                    )
 
                     // Conflict, but both have delete the row, so just update the metadata to the right winner
                     if (!operationComplete) {
-                        operationComplete = this.internalUpdateMetadatas(context, syncAdapter, conflictRow, nullableSenderScopeId, true)
+                        operationComplete = this.internalUpdateMetadatas(
+                            context,
+                            syncAdapter,
+                            conflictRow,
+                            nullableSenderScopeId,
+                            true
+                        )
                         rowAppliedCount = 0
 
                     } else {
@@ -1145,12 +1394,13 @@ abstract class BaseOrchestrator(
      * A conflict has occured, we try to ask for the solution to the user
      */
     private fun getConflictAction(
-            context: SyncContext, localScopeId: UUID?, syncAdapter: DbSyncAdapter,
-            conflictRow: SyncRow, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
-            senderScopeId: UUID?
+        context: SyncContext, localScopeId: UUID?, syncAdapter: DbSyncAdapter,
+        conflictRow: SyncRow, schemaChangesTable: SyncTable, policy: ConflictResolutionPolicy,
+        senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
-        val resolution = if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
+        val resolution =
+            if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
 
         // if ConflictAction is ServerWins or MergeRow it's Ok to set to Continue
         var action = ApplyAction.Continue
@@ -1163,7 +1413,8 @@ abstract class BaseOrchestrator(
         val finalSenderScopeId: UUID? = senderScopeId
 
         // default conflict type
-        val conflictType = if (conflictRow.rowState == DataRowState.Deleted) ConflictType.RemoteIsDeletedLocalExists else ConflictType.RemoteExistsLocalExists
+        val conflictType =
+            if (conflictRow.rowState == DataRowState.Deleted) ConflictType.RemoteIsDeletedLocalExists else ConflictType.RemoteExistsLocalExists
 
         // if is not empty, get the conflict and intercept
 //        if (!interceptor.IsEmpty)
@@ -1206,7 +1457,11 @@ abstract class BaseOrchestrator(
     /**
      * Try to report progress
      */
-    internal fun reportProgress(context: SyncContext, progress: Progress<ProgressArgs>?, args: ProgressArgs) {
+    internal fun reportProgress(
+        context: SyncContext,
+        progress: Progress<ProgressArgs>?,
+        args: ProgressArgs
+    ) {
         // Check logger, because we make some reflection here
 //        if (this.Logger.IsEnabled(LogLevel.Information))
 //        {
@@ -1223,13 +1478,16 @@ abstract class BaseOrchestrator(
     /**
      * Apply a single update in the current datasource. if forceWrite, override conflict situation and force the update
      */
-    private fun internalApplyConflictUpdate(context: SyncContext, syncAdapter: DbSyncAdapter,
-                                            row: SyncRow, lastTimestamp: Long?, senderScopeId: UUID?,
-                                            forceWrite: Boolean): Boolean {
+    private fun internalApplyConflictUpdate(
+        context: SyncContext, syncAdapter: DbSyncAdapter,
+        row: SyncRow, lastTimestamp: Long?, senderScopeId: UUID?,
+        forceWrite: Boolean
+    ): Boolean {
         if (row.table == null)
             throw  Exception("ArgumentException: Schema table is not present in the row")
 
-        val rowUpdatedCount = syncAdapter.updateRow(senderScopeId, lastTimestamp, false, forceWrite, row)
+        val rowUpdatedCount =
+            syncAdapter.updateRow(senderScopeId, lastTimestamp, false, forceWrite, row)
 
         return rowUpdatedCount > 0
     }
@@ -1237,14 +1495,17 @@ abstract class BaseOrchestrator(
     /**
      * Apply a delete on a row
      */
-    private fun internalApplyConflictDelete(context: SyncContext, syncAdapter: DbSyncAdapter,
-                                            row: SyncRow, lastTimestamp: Long?, senderScopeId: UUID?,
-                                            forceWrite: Boolean): Boolean {
+    private fun internalApplyConflictDelete(
+        context: SyncContext, syncAdapter: DbSyncAdapter,
+        row: SyncRow, lastTimestamp: Long?, senderScopeId: UUID?,
+        forceWrite: Boolean
+    ): Boolean {
         if (row.table == null)
             throw Exception("ArgumentException: Schema table is not present in the row")
 
         // Check if we have a return value instead
-        val rowDeletedCount = syncAdapter.deleteRow(senderScopeId, lastTimestamp, true, forceWrite, row)
+        val rowDeletedCount =
+            syncAdapter.deleteRow(senderScopeId, lastTimestamp, true, forceWrite, row)
 
         return rowDeletedCount > 0
     }
@@ -1252,9 +1513,16 @@ abstract class BaseOrchestrator(
     /**
      * Update a metadata row
      */
-    private fun internalUpdateMetadatas(context: SyncContext, syncAdapter: DbSyncAdapter,
-                                        row: SyncRow, senderScopeId: UUID?, forceWrite: Boolean): Boolean {
-        val metadataUpdatedRowsCount = syncAdapter.updateMetadata(senderScopeId, row.rowState == DataRowState.Deleted, forceWrite, row)
+    private fun internalUpdateMetadatas(
+        context: SyncContext, syncAdapter: DbSyncAdapter,
+        row: SyncRow, senderScopeId: UUID?, forceWrite: Boolean
+    ): Boolean {
+        val metadataUpdatedRowsCount = syncAdapter.updateMetadata(
+            senderScopeId,
+            row.rowState == DataRowState.Deleted,
+            forceWrite,
+            row
+        )
 
         return metadataUpdatedRowsCount > 0
     }
@@ -1262,8 +1530,10 @@ abstract class BaseOrchestrator(
     /**
      * Get the rows count cleaned for all tables, during a DeleteMetadatasAsync call
      */
-    internal fun internalDeleteMetadatas(context: SyncContext, schema: SyncSet, setup: SyncSetup,
-                                         timestampLimit: Long, progress: Progress<ProgressArgs>?): DatabaseMetadatasCleaned {
+    internal fun internalDeleteMetadatas(
+        context: SyncContext, schema: SyncSet, setup: SyncSetup,
+        timestampLimit: Long, progress: Progress<ProgressArgs>?
+    ): DatabaseMetadatasCleaned {
 //        this.intercept(MetadataCleaningArgs(context, this.Setup, timestampLimit, connection, transaction), cancellationToken).ConfigureAwait(false);
 
         val databaseMetadatasCleaned = DatabaseMetadatasCleaned(timestampLimit = timestampLimit)
@@ -1277,10 +1547,11 @@ abstract class BaseOrchestrator(
             // Only add a new table metadata stats object, if we have, at least, purged 1 or more rows
             if (rowsCleanedCount > 0) {
                 val tableMetadatasCleaned = TableMetadatasCleaned(
-                        syncTable.tableName,
-                        syncTable.schemaName,
-                        timestampLimit,
-                        rowsCleanedCount)
+                    syncTable.tableName,
+                    syncTable.schemaName,
+                    timestampLimit,
+                    rowsCleanedCount
+                )
 
                 databaseMetadatasCleaned.tables.add(tableMetadatasCleaned)
             }
@@ -1296,7 +1567,11 @@ abstract class BaseOrchestrator(
      * destination knowledge, and change data retriever parameters.
      * @return A @see DbSyncContext object that will be used to retrieve the modified data.
      */
-    internal fun internalGetChanges(context: SyncContext, message: MessageGetChangesBatch, progress: Progress<ProgressArgs>?): Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
+    internal fun internalGetChanges(
+        context: SyncContext,
+        message: MessageGetChangesBatch,
+        progress: Progress<ProgressArgs>?
+    ): Triple<SyncContext, BatchInfo?, DatabaseChangesSelected?> {
         // batch info containing changes
         val batchInfo: BatchInfo
 
@@ -1350,12 +1625,22 @@ abstract class BaseOrchestrator(
             //var selectIncrementalChangesCommand = this.getSelectChangesCommand(context, syncTable, message.setup, message.isNew)
 
             // Statistics
-            val tableChangesSelected = TableChangesSelected(syncTable.tableName, syncTable.schemaName)
+            val tableChangesSelected =
+                TableChangesSelected(syncTable.tableName, syncTable.schemaName)
 
             // Create a chnages table with scope columns
-            var changesSetTable = DbSyncAdapter.createChangesTable(message.schema.tables[syncTable.tableName, syncTable.schemaName]!!, changesSet)
+            var changesSetTable = DbSyncAdapter.createChangesTable(
+                message.schema.tables[syncTable.tableName, syncTable.schemaName]!!,
+                changesSet
+            )
 
-            val cursor = this.getSelectChangesCursor(context, syncTable, message.setup, message.isNew, message.lastTimestamp)
+            val cursor = this.getSelectChangesCursor(
+                context,
+                syncTable,
+                message.setup,
+                message.isNew,
+                message.lastTimestamp
+            )
 
             // memory size total
             var rowsMemorySize = 0.0
@@ -1405,7 +1690,10 @@ abstract class BaseOrchestrator(
                     // Recreate an empty ContainerSet and a ContainerTable
                     changesSet = SyncSet()
 
-                    changesSetTable = DbSyncAdapter.createChangesTable(message.schema.tables[syncTable.tableName, syncTable.schemaName]!!, changesSet)
+                    changesSetTable = DbSyncAdapter.createChangesTable(
+                        message.schema.tables[syncTable.tableName, syncTable.schemaName]!!,
+                        changesSet
+                    )
 
                     // Init the row memory size
                     rowsMemorySize = 0.0
@@ -1419,10 +1707,12 @@ abstract class BaseOrchestrator(
                 changesSelected.tableChangesSelected.add(tableChangesSelected)
 
             // even if no rows raise the interceptor
-            val tableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
+            val tableChangesSelectedArgs =
+                TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
 //            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
 
-            context.progressPercentage = currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
+            context.progressPercentage =
+                currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
 
             // only raise report progress if we have something
             if (tableChangesSelectedArgs.tableChangesSelected.totalChanges > 0)
@@ -1469,7 +1759,10 @@ abstract class BaseOrchestrator(
     /**
      * Delete metadatas items from tracking tables
      */
-    open fun deleteMetadatas(timeStampStart: Long?, progress: Progress<ProgressArgs>? = null): DatabaseMetadatasCleaned? {
+    open fun deleteMetadatas(
+        timeStampStart: Long?,
+        progress: Progress<ProgressArgs>? = null
+    ): DatabaseMetadatasCleaned? {
         val ctx = getContext()
         ctx.syncStage = SyncStage.MetadataCleaning
 
@@ -1483,7 +1776,14 @@ abstract class BaseOrchestrator(
         return internalDeleteMetadatas(ctx, schema, setup, timeStampStart, progress);
     }
 
-    internal fun internalDeprovision(ctx: SyncContext, schema: SyncSet, setup: SyncSetup, provision: EnumSet<SyncProvision>, scope: Any?, progress: Progress<ProgressArgs>? = null): Boolean {
+    internal fun internalDeprovision(
+        ctx: SyncContext,
+        schema: SyncSet,
+        setup: SyncSetup,
+        provision: EnumSet<SyncProvision>,
+        scope: Any?,
+        progress: Progress<ProgressArgs>? = null
+    ): Boolean {
 //        await this.InterceptAsync(new DeprovisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
 
         // get Database builder
@@ -1491,10 +1791,10 @@ abstract class BaseOrchestrator(
 
         // Sorting tables based on dependencies between them
         val schemaTables = schema.tables
-                .sortByDependencies({ tab ->
-                    tab.getRelations()
-                            .map { r -> r.getParentTable()!! }
-                })
+            .sortByDependencies({ tab ->
+                tab.getRelations()
+                    .map { r -> r.getParentTable()!! }
+            })
 
         // Disable check constraints
         if (this.options.disableConstraintsOnApplyChanges)
@@ -1520,14 +1820,25 @@ abstract class BaseOrchestrator(
                 for (storedProcedureType in allStoredProcedures) {
                     // if we are iterating on bulk, but provider do not support it, just loop through and continue
                     if ((storedProcedureType == DbStoredProcedureType.BulkTableType || storedProcedureType == DbStoredProcedureType.BulkUpdateRows || storedProcedureType == DbStoredProcedureType.BulkDeleteRows)
-                            && !this.provider.supportBulkOperations)
+                        && !this.provider.supportBulkOperations
+                    )
                         continue;
 
-                    val exists = internalExistsStoredProcedure(ctx, tableBuilder, storedProcedureType, progress)
+                    val exists = internalExistsStoredProcedure(
+                        ctx,
+                        tableBuilder,
+                        storedProcedureType,
+                        progress
+                    )
 
                     // Drop storedProcedure if already exists
                     if (exists)
-                        internalDropStoredProcedure(ctx, tableBuilder, storedProcedureType, progress)
+                        internalDropStoredProcedure(
+                            ctx,
+                            tableBuilder,
+                            storedProcedureType,
+                            progress
+                        )
                 }
 
                 // Removing cached commands
@@ -1626,9 +1937,11 @@ abstract class BaseOrchestrator(
     /**
      * Internal exists storedProcedure procedure routine
      */
-    internal fun internalExistsStoredProcedure(ctx: SyncContext, tableBuilder: DbTableBuilder,
-                                               storedProcedureType: DbStoredProcedureType,
-                                               progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalExistsStoredProcedure(
+        ctx: SyncContext, tableBuilder: DbTableBuilder,
+        storedProcedureType: DbStoredProcedureType,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         val filter = tableBuilder.tableDescription.getFilter()
 
         // Do not processing with because Sqlite does not support this
@@ -1648,9 +1961,11 @@ abstract class BaseOrchestrator(
     /**
      * Internal exists storedProcedure procedure routine
      */
-    internal fun internalDropStoredProcedure(ctx: SyncContext, tableBuilder: DbTableBuilder,
-                                             storedProcedureType: DbStoredProcedureType,
-                                             progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalDropStoredProcedure(
+        ctx: SyncContext, tableBuilder: DbTableBuilder,
+        storedProcedureType: DbStoredProcedureType,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         val filter = tableBuilder.tableDescription.getFilter()
 
         // Do not processing with because Sqlite does not support this
@@ -1670,9 +1985,11 @@ abstract class BaseOrchestrator(
     /**
      * Internal exists trigger procedure routine
      */
-    internal fun internalExistsTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder,
-                                       triggerType: DbTriggerType,
-                                       progress: Progress<ProgressArgs>? = null): Boolean {
+    internal fun internalExistsTrigger(
+        ctx: SyncContext, tableBuilder: DbTableBuilder,
+        triggerType: DbTriggerType,
+        progress: Progress<ProgressArgs>? = null
+    ): Boolean {
         // Get exists command
 //        val existsCommand =  tableBuilder.getExistsTriggerCommand(triggerType)
 //
@@ -1687,8 +2004,10 @@ abstract class BaseOrchestrator(
     /**
      * Internal drop trigger routine
      */
-    internal fun internalDropTrigger(ctx: SyncContext, tableBuilder: DbTableBuilder,
-                                     triggerType: DbTriggerType, progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalDropTrigger(
+        ctx: SyncContext, tableBuilder: DbTableBuilder,
+        triggerType: DbTriggerType, progress: Progress<ProgressArgs>?
+    ): Boolean {
         tableBuilder.dropTrigger(triggerType)
         return true
     }
@@ -1696,9 +2015,11 @@ abstract class BaseOrchestrator(
     /**
      * Internal drop tracking table routine
      */
-    internal fun internalDropTrackingTable(ctx: SyncContext, setup: SyncSetup,
-                                           tableBuilder: DbTableBuilder,
-                                           progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalDropTrackingTable(
+        ctx: SyncContext, setup: SyncSetup,
+        tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         tableBuilder.dropTrackingTable()
         val (_, trackingTableName) = this.provider.getParsers(tableBuilder.tableDescription, setup)
         return true
@@ -1707,8 +2028,10 @@ abstract class BaseOrchestrator(
     /**
      * Internal drop table routine
      */
-    internal fun internalDropTable(ctx: SyncContext, setup: SyncSetup, tableBuilder: DbTableBuilder,
-                                   progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalDropTable(
+        ctx: SyncContext, setup: SyncSetup, tableBuilder: DbTableBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         tableBuilder.dropTable()
         val (tableName, _) = this.provider.getParsers(tableBuilder.tableDescription, setup)
         return true
@@ -1717,8 +2040,10 @@ abstract class BaseOrchestrator(
     /**
      * Internal drop scope info table routine
      */
-    internal fun internalDropScopeInfoTable(ctx: SyncContext, scopeBuilder: DbScopeBuilder,
-                                            progress: Progress<ProgressArgs>?): Boolean {
+    internal fun internalDropScopeInfoTable(
+        ctx: SyncContext, scopeBuilder: DbScopeBuilder,
+        progress: Progress<ProgressArgs>?
+    ): Boolean {
         scopeBuilder.dropScopeInfoTable()
         return true
     }
@@ -1735,9 +2060,9 @@ abstract class BaseOrchestrator(
  * @param defaultCapacity default capacity of sorterd buffer
  */
 private fun List<SyncTable>.sortByDependencies(
-        dependencies: (SyncTable) -> List<SyncTable>,
-        throwOnCycle: Boolean = false,
-        defaultCapacity: Int = 10
+    dependencies: (SyncTable) -> List<SyncTable>,
+    throwOnCycle: Boolean = false,
+    defaultCapacity: Int = 10
 ): List<SyncTable> {
     val defaultCapacity = this.size + 1
     val sorted = ArrayList<SyncTable>(defaultCapacity)
@@ -1751,11 +2076,11 @@ private fun List<SyncTable>.sortByDependencies(
 }
 
 private fun visit(
-        item: SyncTable,
-        visited: HashSet<SyncTable>,
-        sorted: MutableList<SyncTable>,
-        dependencies: (SyncTable) -> List<SyncTable>,
-        throwOnCycle: Boolean
+    item: SyncTable,
+    visited: HashSet<SyncTable>,
+    sorted: MutableList<SyncTable>,
+    dependencies: (SyncTable) -> List<SyncTable>,
+    throwOnCycle: Boolean
 ) {
     if (!visited.contains(item)) {
         visited.add(item)

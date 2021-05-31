@@ -25,10 +25,10 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class WebClientOrchestrator(
-        private val service: DotmimService,
-        private val authHeader: String,
-        private val converter: Converter? = null,
-        private val maxDownladingDegreeOfParallelism: Int = 4
+    private val service: DotmimService,
+    private val authHeader: String,
+    private val converter: Converter? = null,
+    private val maxDownladingDegreeOfParallelism: Int = 4
 ) : RemoteOrchestrator(FancyCoreProvider(), SyncOptions(), SyncSetup()) {
     private val TAG = this::class.java.simpleName
 
@@ -102,7 +102,10 @@ class WebClientOrchestrator(
         return ensureScopesResponse.serverScopeInfo
     }
 
-    override suspend fun getSnapshot(schema: SyncSet?, progress: Progress<ProgressArgs>?): Triple<Long, BatchInfo?, DatabaseChangesSelected> {
+    override suspend fun getSnapshot(
+        schema: SyncSet?,
+        progress: Progress<ProgressArgs>?
+    ): Triple<Long, BatchInfo?, DatabaseChangesSelected> {
         var ctx = getContext()
         var schema = schema
 
@@ -120,7 +123,9 @@ class WebClientOrchestrator(
 
         // Generate a batch directory
         val batchDirectoryRoot = this.options.batchDirectory
-        val batchDirectoryName = SimpleDateFormat("yyyy_MM_dd_ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) + UUID.randomUUID().toString().replace(".", "")
+        val batchDirectoryName = SimpleDateFormat("yyyy_MM_dd_ss", Locale.getDefault()).format(
+            Calendar.getInstance(Locale.getDefault()).time
+        ) + UUID.randomUUID().toString().replace(".", "")
         val batchDirectoryFullPath = File(batchDirectoryRoot, batchDirectoryName).absolutePath
 
         // Create the BatchInfo serialized (forced because in a snapshot call, so we are obviously serialized on disk)
@@ -139,7 +144,12 @@ class WebClientOrchestrator(
             return Triple(0, null, DatabaseChangesSelected())
 
         // If we have a snapshot we are raising the batches downloading process that will occurs
-        val args1 = HttpBatchesDownloadingArgs(ctx, this.startTime!!, serverBatchInfo, this.getServiceHost())
+        val args1 = HttpBatchesDownloadingArgs(
+            ctx,
+            this.startTime!!,
+            serverBatchInfo,
+            this.getServiceHost()
+        )
 //        await this.InterceptAsync(args1, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, args1)
 
@@ -163,7 +173,13 @@ class WebClientOrchestrator(
             bpi.serializedType = BatchPartInfo::class.java
 
             // Raise response from server containing a batch changes
-            val args3 = HttpGettingServerChangesResponseArgs(serverBatchInfo, bpi.index, bpi.rowsCount, summaryResponseContent.syncContext, this.getServiceHost())
+            val args3 = HttpGettingServerChangesResponseArgs(
+                serverBatchInfo,
+                bpi.index,
+                bpi.rowsCount,
+                summaryResponseContent.syncContext,
+                this.getServiceHost()
+            )
 //            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
             this.reportProgress(ctx, progress, args3)
         }
@@ -171,21 +187,32 @@ class WebClientOrchestrator(
         // Reaffect context
         this.setContext(summaryResponseContent.syncContext)
 
-        val args4 = HttpBatchesDownloadedArgs(summaryResponseContent, summaryResponseContent.syncContext, this.startTime!!, utcNow(), this.getServiceHost())
+        val args4 = HttpBatchesDownloadedArgs(
+            summaryResponseContent,
+            summaryResponseContent.syncContext,
+            this.startTime!!,
+            utcNow(),
+            this.getServiceHost()
+        )
 //        await this.InterceptAsync(args4, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, args4)
 
-        return Triple(summaryResponseContent.remoteClientTimestamp, serverBatchInfo, summaryResponseContent.serverChangesSelected)
+        return Triple(
+            summaryResponseContent.remoteClientTimestamp,
+            serverBatchInfo,
+            summaryResponseContent.serverChangesSelected
+        )
     }
 
     /**
      * Apply changes
      */
-    override suspend fun applyThenGetChanges(scope: ScopeInfo, clientBatchInfo: BatchInfo?,
-                                             progress: Progress<ProgressArgs>?
+    override suspend fun applyThenGetChanges(
+        scope: ScopeInfo, clientBatchInfo: BatchInfo?,
+        progress: Progress<ProgressArgs>?
     ): Tuple<Long, BatchInfo, ConflictResolutionPolicy, DatabaseChangesApplied?, DatabaseChangesSelected?> {
         // Get context or create a new one
-        var ctx = this.getContext()
+        val ctx = this.getContext()
 
         if (this.startTime == null)
             this.startTime = utcNow()
@@ -227,7 +254,8 @@ class WebClientOrchestrator(
             if (this.converter != null && clientBatchInfo.inMemoryData != null && clientBatchInfo.inMemoryData!!.hasRows)
                 this.beforeSerializeRows(clientBatchInfo.inMemoryData!!)
 
-            val containerSet = if (clientBatchInfo.inMemoryData == null) ContainerSet() else clientBatchInfo.inMemoryData!!.getContainerSet()
+            val containerSet =
+                if (clientBatchInfo.inMemoryData == null) ContainerSet() else clientBatchInfo.inMemoryData!!.getContainerSet()
             changesToSend.changes = containerSet
             changesToSend.isLastBatch = true
             changesToSend.batchIndex = 0
@@ -240,7 +268,12 @@ class WebClientOrchestrator(
 
             ctx.progressPercentage += 0.125
 
-            val args2 = HttpSendingClientChangesRequestArgs(changesToSend, inMemoryRowsCount, inMemoryRowsCount, this.getServiceHost())
+            val args2 = HttpSendingClientChangesRequestArgs(
+                changesToSend,
+                inMemoryRowsCount,
+                inMemoryRowsCount,
+                this.getServiceHost()
+            )
 //            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
             this.reportProgress(ctx, progress, args2)
 
@@ -269,8 +302,14 @@ class WebClientOrchestrator(
 
                 tmpRowsSendedCount += changesToSend.changes!!.rowsCount()
 
-                ctx.progressPercentage = initialPctProgress1 + ((changesToSend.batchIndex + 1) * 0.2 / changesToSend.batchCount)
-                val args2 = HttpSendingClientChangesRequestArgs(changesToSend, tmpRowsSendedCount, clientBatchInfo.rowsCount, this.getServiceHost())
+                ctx.progressPercentage =
+                    initialPctProgress1 + ((changesToSend.batchIndex + 1) * 0.2 / changesToSend.batchCount)
+                val args2 = HttpSendingClientChangesRequestArgs(
+                    changesToSend,
+                    tmpRowsSendedCount,
+                    clientBatchInfo.rowsCount,
+                    this.getServiceHost()
+                )
 //                await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
                 this.reportProgress(ctx, progress, args2)
 
@@ -322,7 +361,10 @@ class WebClientOrchestrator(
             val changesSet = SyncSet()
 
             for (tbl in summaryResponseContent.changes!!.tables)
-                DbSyncAdapter.createChangesTable(serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName ?: ""]!!, changesSet)
+                DbSyncAdapter.createChangesTable(
+                    serverBatchInfo.sanitizedSchema.tables[tbl.tableName, tbl.schemaName ?: ""]!!,
+                    changesSet
+                )
 
             changesSet.importContainerSet(summaryResponseContent.changes!!, false)
 
@@ -330,12 +372,23 @@ class WebClientOrchestrator(
             serverBatchInfo.addChanges(changesSet, 0, true, this)
 
             // Raise response from server containing one finale batch changes
-            val args3 = HttpGettingServerChangesResponseArgs(serverBatchInfo, 0, serverBatchInfo.rowsCount, summaryResponseContent.syncContext, this.getServiceHost())
+            val args3 = HttpGettingServerChangesResponseArgs(
+                serverBatchInfo,
+                0,
+                serverBatchInfo.rowsCount,
+                summaryResponseContent.syncContext,
+                this.getServiceHost()
+            )
 //            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
             this.reportProgress(ctx, progress, args3)
 
-            return Tuple(summaryResponseContent.remoteClientTimestamp, serverBatchInfo, summaryResponseContent.conflictResolutionPolicy,
-                    summaryResponseContent.clientChangesApplied, summaryResponseContent.serverChangesSelected)
+            return Tuple(
+                summaryResponseContent.remoteClientTimestamp,
+                serverBatchInfo,
+                summaryResponseContent.conflictResolutionPolicy,
+                summaryResponseContent.clientChangesApplied,
+                summaryResponseContent.serverChangesSelected
+            )
         }
 
         //-----------------------
@@ -345,7 +398,9 @@ class WebClientOrchestrator(
 
         // Generate the batch directory
         val batchDirectoryRoot = this.options.batchDirectory
-        val batchDirectoryName = SimpleDateFormat("yyyy_MM_dd_ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) + UUID.randomUUID().toString().replace(".", "")
+        val batchDirectoryName = SimpleDateFormat("yyyy_MM_dd_ss", Locale.getDefault()).format(
+            Calendar.getInstance(Locale.getDefault()).time
+        ) + UUID.randomUUID().toString().replace(".", "")
 
         serverBatchInfo.directoryRoot = batchDirectoryRoot
         serverBatchInfo.directoryName = batchDirectoryName
@@ -355,18 +410,29 @@ class WebClientOrchestrator(
         //var lstbpi = serverBatchInfo.BatchPartsInfo.FirstOrDefault(bpi => bpi.IsLastBatch);
 
         // If we have a snapshot we are raising the batches downloading process that will occurs
-        val args1 = HttpBatchesDownloadingArgs(syncContext!!, this.startTime!!, serverBatchInfo, this.getServiceHost())
+        val args1 = HttpBatchesDownloadingArgs(
+            syncContext!!,
+            this.startTime!!,
+            serverBatchInfo,
+            this.getServiceHost()
+        )
 //        await this.InterceptAsync(args1, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, args1)
 
         val dl: (suspend (BatchPartInfo) -> Unit) = { bpi: BatchPartInfo ->
             val changesToSend3 = HttpMessageGetMoreChangesRequest(ctx, bpi.index)
 
-            val args2 = HttpGettingServerChangesRequestArgs(bpi.index, serverBatchInfo.batchPartsInfo!!.size, summaryResponseContent.syncContext, this.getServiceHost())
+            val args2 = HttpGettingServerChangesRequestArgs(
+                bpi.index,
+                serverBatchInfo.batchPartsInfo!!.size,
+                summaryResponseContent.syncContext,
+                this.getServiceHost()
+            )
 //            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
 
             // Raise get changes request
-            ctx.progressPercentage = initialPctProgress + ((bpi.index + 1) * 0.2 / serverBatchInfo.batchPartsInfo!!.size)
+            ctx.progressPercentage =
+                initialPctProgress + ((bpi.index + 1) * 0.2 / serverBatchInfo.batchPartsInfo!!.size)
 
             val response = service.moreChanges(authHeader, changesToSend3, converter)
 
@@ -376,7 +442,13 @@ class WebClientOrchestrator(
             bpi.serializedType = BatchPartInfo::class.java
 
             // Raise response from server containing a batch changes
-            val args3 = HttpGettingServerChangesResponseArgs(serverBatchInfo, bpi.index, bpi.rowsCount, summaryResponseContent.syncContext, this.getServiceHost())
+            val args3 = HttpGettingServerChangesResponseArgs(
+                serverBatchInfo,
+                bpi.index,
+                bpi.rowsCount,
+                summaryResponseContent.syncContext,
+                this.getServiceHost()
+            )
 //            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
             this.reportProgress(ctx, progress, args3)
         }
@@ -401,12 +473,23 @@ class WebClientOrchestrator(
         // Reaffect context
         this.setContext(summaryResponseContent.syncContext)
 
-        val args4 = HttpBatchesDownloadedArgs(summaryResponseContent, summaryResponseContent.syncContext, this.startTime!!, utcNow(), this.getServiceHost())
+        val args4 = HttpBatchesDownloadedArgs(
+            summaryResponseContent,
+            summaryResponseContent.syncContext,
+            this.startTime!!,
+            utcNow(),
+            this.getServiceHost()
+        )
 //        await this.InterceptAsync(args4, cancellationToken).ConfigureAwait(false)
         this.reportProgress(ctx, progress, args4)
 
-        return Tuple(summaryResponseContent.remoteClientTimestamp, serverBatchInfo, summaryResponseContent.conflictResolutionPolicy,
-                summaryResponseContent.clientChangesApplied, summaryResponseContent.serverChangesSelected)
+        return Tuple(
+            summaryResponseContent.remoteClientTimestamp,
+            serverBatchInfo,
+            summaryResponseContent.conflictResolutionPolicy,
+            summaryResponseContent.clientChangesApplied,
+            summaryResponseContent.serverChangesSelected
+        )
     }
 
     private fun setContext(context: SyncContext) {
@@ -415,22 +498,27 @@ class WebClientOrchestrator(
     }
 
     private fun afterDeserializedRows(data: SyncSet) =
-            data.tables
-                    .filter { table -> table.rows.isNotEmpty() }
-                    .forEach { table -> table.rows.forEach { row -> this.converter?.afterDeserialized(row) } }
+        data.tables
+            .filter { table -> table.rows.isNotEmpty() }
+            .forEach { table -> table.rows.forEach { row -> this.converter?.afterDeserialized(row) } }
 
     private fun getServiceHost() =
-            URL(service.serviceAddress).host
+        URL(service.serviceAddress).host
 
     private fun beforeSerializeRows(data: SyncSet) {
         data.tables
-                .filter { table -> table.rows.isNotEmpty() }
-                .forEach { table ->
-                    table.rows.forEach { row -> this.converter?.beforeSerialize(row) }
-                }
+            .filter { table -> table.rows.isNotEmpty() }
+            .forEach { table ->
+                table.rows.forEach { row -> this.converter?.beforeSerialize(row) }
+            }
     }
 
-    private fun serialize(data: ByteArray, fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator) {
+    private fun serialize(
+        data: ByteArray,
+        fileName: String,
+        directoryFullPath: String,
+        orchestrator: BaseOrchestrator
+    ) {
         val dir = File(directoryFullPath)
         if (dir.isDirectory && !dir.exists())
             dir.mkdir()

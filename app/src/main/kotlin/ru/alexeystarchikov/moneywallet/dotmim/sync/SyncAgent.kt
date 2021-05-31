@@ -26,7 +26,7 @@ class SyncAgent(
 
     suspend fun synchronize(syncType: SyncType = SyncType.Normal, progress: Progress<ProgressArgs>? = null): SyncResult {
         val startTime = utcNow()
-        var completeTime = startTime
+        var completeTime = utcNow()
 
         val context = SyncContext(
                 sessionId = UUID.randomUUID(),

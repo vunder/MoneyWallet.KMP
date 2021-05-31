@@ -8,8 +8,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
 
 abstract class DbSyncAdapter(
-        protected val tableDescription: SyncTable,
-        protected val setup: SyncSetup
+    protected val tableDescription: SyncTable,
+    protected val setup: SyncSetup
 ) {
     abstract fun getSelectInitializedChangesWithFilters(): Cursor
     abstract fun getSelectInitializedChanges(): Cursor
@@ -18,10 +18,37 @@ abstract class DbSyncAdapter(
     abstract fun enableConstraints()
     abstract fun disableConstraints()
     abstract fun reset()
-    abstract fun deleteRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
-    abstract fun initializeRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
-    abstract fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
-    abstract fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int
+    abstract fun deleteRow(
+        scopeId: UUID?,
+        syncTimeStamp: Long?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int
+
+    abstract fun initializeRow(
+        scopeId: UUID?,
+        syncTimeStamp: Long?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int
+
+    abstract fun updateRow(
+        scopeId: UUID?,
+        syncTimeStamp: Long?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int
+
+    abstract fun updateMetadata(
+        scopeId: UUID?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int
+
     abstract fun deleteMetadata(timestamp: Long): Int
     abstract fun updateUntrackedRows(): Int
 
@@ -42,10 +69,10 @@ abstract class DbSyncAdapter(
 
             // Create an empty sync table without columns
             val changesTable = SyncTable(
-                    syncTable.tableName,
-                    syncTable.schemaName,
-                    originalProvider = syncTable.originalProvider,
-                    syncDirection = syncTable.syncDirection
+                syncTable.tableName,
+                syncTable.schemaName,
+                originalProvider = syncTable.originalProvider,
+                syncDirection = syncTable.syncDirection
             )
 
             // Adding primary keys
@@ -55,7 +82,7 @@ abstract class DbSyncAdapter(
             val orderedNames = syncTable.getMutableColumnsWithPrimaryKeys()
 
             for (c in orderedNames)
-                changesTable.columns!!.add(c.clone())
+                changesTable.columns?.add(c.clone())
 
             owner.tables.add(changesTable)
 
