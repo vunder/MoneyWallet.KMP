@@ -5,8 +5,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 object SqliteManagementUtils {
     internal fun joinTwoTablesOnClause(columns: List<String>, leftName: String, rightName: String): String {
         val stringBuilder = StringBuilder()
-        val strRightName = if (rightName.isBlank()) "" else "$rightName."
-        val strLeftName = if (leftName.isBlank()) "" else "$leftName."
+        val strRightName = if (rightName.isBlank()) "" else "${rightName}."
+        val strLeftName = if (leftName.isBlank()) "" else "${leftName}."
 
         var str = ""
         for (column in columns) {
@@ -26,7 +26,7 @@ object SqliteManagementUtils {
 
     internal fun whereColumnAndParameters(columns: List<String>, fromPrefix: String): String {
         val stringBuilder = StringBuilder()
-        val strFromPrefix = if (fromPrefix.isBlank()) "" else "$fromPrefix."
+        val strFromPrefix = if (fromPrefix.isBlank()) "" else "${fromPrefix}."
         var str1 = ""
         for (column in columns) {
             val quotedColumn = ParserName.parse(column).quoted().toString()
@@ -65,7 +65,7 @@ object SqliteManagementUtils {
 
     internal fun whereColumnIsNull(columns: List<String>, fromPrefix: String): String {
         val stringBuilder = StringBuilder()
-        val strFromPrefix = if (fromPrefix.isBlank()) "" else "$fromPrefix."
+        val strFromPrefix = if (fromPrefix.isBlank()) "" else "${fromPrefix}."
         var str1 = ""
         for (column in columns) {
             val quotedColumn = ParserName.parse(column).quoted().toString()
