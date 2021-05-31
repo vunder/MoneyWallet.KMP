@@ -277,8 +277,7 @@ class SqliteSyncAdapter(
 
         val parameters = ArrayList<String?>()
         val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
+        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
                 parameters.add(row[col]?.toString())
@@ -408,8 +407,7 @@ class SqliteSyncAdapter(
 
         val parameters = ArrayList<String?>()
         val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
+        for (column in this.tableDescription.columns?.filter { c -> !c.isReadOnly } ?: emptyList()) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
                 parameters.add(row[col]?.toString())
