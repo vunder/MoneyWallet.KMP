@@ -11,11 +11,11 @@ import java.util.*
 import kotlin.collections.ArrayList
 
 class SqliteSyncAdapter(
-        tableDescription: SyncTable,
-        private val tableName: ParserName,
-        private val trackingName: ParserName,
-        setup: SyncSetup,
-        private val database: SupportSQLiteDatabase
+    tableDescription: SyncTable,
+    private val tableName: ParserName,
+    private val trackingName: ParserName,
+    setup: SyncSetup,
+    private val database: SupportSQLiteDatabase
 ) : DbSyncAdapter(tableDescription, setup) {
     override fun getSelectInitializedChanges(): Cursor {
         val stringBuilder = StringBuilder("SELECT ")
@@ -76,10 +76,10 @@ class SqliteSyncAdapter(
     }
 
     override fun enableConstraints() =
-            database.execSQL("Select 0")
+        database.execSQL("Select 0")
 
     override fun disableConstraints() =
-            database.execSQL("Select 0")
+        database.execSQL("Select 0")
 
     override fun reset() {
         val stringBuilder = StringBuilder()
@@ -89,10 +89,24 @@ class SqliteSyncAdapter(
         database.execSQL(stringBuilder.toString())
     }
 
-    override fun deleteRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+    override fun deleteRow(
+        scopeId: UUID?,
+        syncTimeStamp: Long?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int {
         val stringBuilder = StringBuilder()
-        val str1 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
-        val str7 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[p]", "[side]")
+        val str1 = SqliteManagementUtils.joinTwoTablesOnClause(
+            this.tableDescription.primaryKeys,
+            "[c]",
+            "[base]"
+        )
+        val str7 = SqliteManagementUtils.joinTwoTablesOnClause(
+            this.tableDescription.primaryKeys,
+            "[p]",
+            "[side]"
+        )
 
         stringBuilder.appendLine(";WITH [c] AS (")
         stringBuilder.append("\tSELECT ")
@@ -116,10 +130,24 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("\t)")
 
         stringBuilder.appendLine("DELETE FROM ${tableName.quoted()} ")
-        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine(
+            "WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    ""
+                )
+            }"
+        )
         stringBuilder.appendLine("AND (EXISTS (")
         stringBuilder.appendLine("     SELECT * FROM [c] ")
-        stringBuilder.appendLine("     WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[c]")}")
+        stringBuilder.appendLine(
+            "     WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    "[c]"
+                )
+            }"
+        )
         stringBuilder.appendLine("     AND (timestamp < @sync_min_timestamp OR timestamp IS NULL OR update_scope_id = @sync_scope_id))")
         stringBuilder.appendLine("  OR @sync_force_write = 1")
         stringBuilder.appendLine(" );")
@@ -128,12 +156,20 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
         stringBuilder.appendLine("[sync_row_is_tombstone] = 1,")
         stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
-        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine(
+            "WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    ""
+                )
+            }"
+        )
         stringBuilder.appendLine(" AND (select changes()) > 0")
 
         val parameters = ArrayList<String?>()
         val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (column in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
                 parameters.add(row[col]?.toString())
@@ -154,23 +190,40 @@ class SqliteSyncAdapter(
         return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
-    override fun initializeRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+    override fun initializeRow(
+        scopeId: UUID?,
+        syncTimeStamp: Long?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int {
         val stringBuilderArguments = StringBuilder()
         val stringBuilderParameters = StringBuilder()
         val stringBuilderParametersValues = StringBuilder()
         val stringBuilderParametersValues2 = StringBuilder()
         var empty = ""
 
-        val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[side]")
-        val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[base]")
-        val str7 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[p]", "[side]")
+        val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(
+            this.tableDescription.primaryKeys,
+            "[side]"
+        )
+        val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(
+            this.tableDescription.primaryKeys,
+            "[base]"
+        )
+        val str7 = SqliteManagementUtils.joinTwoTablesOnClause(
+            this.tableDescription.primaryKeys,
+            "[p]",
+            "[side]"
+        )
 
         // Generate Update command
         val stringBuilder = StringBuilder()
 
         for (mutableColumn in this.tableDescription.getMutableColumns(false, true)) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
-            val columnParameterName = ParserName.parse(mutableColumn).unquoted().normalized().toString()
+            val columnParameterName =
+                ParserName.parse(mutableColumn).unquoted().normalized().toString()
             stringBuilderParametersValues.append("${empty}@${columnParameterName} as $columnName")
             stringBuilderParametersValues2.append("${empty}@${columnParameterName}")
             stringBuilderArguments.append("${empty}${columnName}")
@@ -207,13 +260,21 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
         stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
         stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
-        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine(
+            "WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    ""
+                )
+            }"
+        )
         stringBuilder.append(" AND (select changes()) > 0")
         stringBuilder.appendLine(";")
 
         val parameters = ArrayList<String?>()
         val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (column in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
                 parameters.add(row[col]?.toString())
@@ -235,34 +296,53 @@ class SqliteSyncAdapter(
         return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
-    override fun updateRow(scopeId: UUID?, syncTimeStamp: Long?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+    override fun updateRow(
+        scopeId: UUID?,
+        syncTimeStamp: Long?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int {
         val stringBuilderArguments = StringBuilder()
         val stringBuilderParameters = StringBuilder()
         val stringBuilderParametersValues = StringBuilder()
         var empty = ""
 
-        val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[side]")
+        val str1 = SqliteManagementUtils.joinOneTablesOnParametersValues(
+            this.tableDescription.primaryKeys,
+            "[side]"
+        )
 //        val str2 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[c]", "[base]")
-        val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(this.tableDescription.primaryKeys, "[base]");
+        val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(
+            this.tableDescription.primaryKeys,
+            "[base]"
+        );
 
         // Generate Update command
         val stringBuilder = StringBuilder()
 
-        for (mutableColumn in this.tableDescription.getMutableColumns(false, true)) {
+        for (mutableColumn in this.tableDescription.getMutableColumns(
+            includeAutoIncrement = false,
+            includePrimaryKeys = true
+        )) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
-            val columnParameterName = ParserName.parse(mutableColumn).unquoted().normalized().toString()
+            val columnParameterName =
+                ParserName.parse(mutableColumn).unquoted().normalized().toString()
 
-            stringBuilderParametersValues.append("${empty}@${columnParameterName} as ${columnName}")
+            stringBuilderParametersValues.append("${empty}@${columnParameterName} as $columnName")
             stringBuilderArguments.append("${empty}${columnName}")
             stringBuilderParameters.append("${empty}[c].${columnName}")
-            empty = "\n, ";
+            empty = "\n, "
         }
 
         // create update statement without PK
         var emptyUpdate = ""
         var columnsToUpdate = false
         val stringBuilderUpdateSet = StringBuilder()
-        for (mutableColumn in this.tableDescription.getMutableColumns(false, false)) {
+        for (mutableColumn in this.tableDescription.getMutableColumns(
+            includeAutoIncrement = false,
+            includePrimaryKeys = false
+        )) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
             stringBuilderUpdateSet.append("${emptyUpdate}${columnName}=excluded.${columnName}")
             emptyUpdate = "\n, "
@@ -270,7 +350,9 @@ class SqliteSyncAdapter(
             columnsToUpdate = true
         }
 
-        val primaryKeys = this.tableDescription.primaryKeys.joinToString(",") { name -> ParserName.parse(name).quoted().toString() }
+        val primaryKeys = this.tableDescription.primaryKeys.joinToString(",") { name ->
+            ParserName.parse(name).quoted().toString()
+        }
 
         // add CTE
         stringBuilder.appendLine("WITH CHANGESET as (SELECT $stringBuilderParameters ")
@@ -279,7 +361,14 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
 //        stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
         stringBuilder.appendLine("WHERE ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
-        stringBuilder.append("OR (${SqliteManagementUtils.whereColumnIsNull(this.tableDescription.primaryKeys, "[base]")} ")
+        stringBuilder.append(
+            "OR (${
+                SqliteManagementUtils.whereColumnIsNull(
+                    this.tableDescription.primaryKeys,
+                    "[base]"
+                )
+            } "
+        )
         stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
         stringBuilder.append("OR @sync_force_write = 1")
         stringBuilder.appendLine(")")
@@ -303,12 +392,20 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
         stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
         stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
-        stringBuilder.appendLine("WHERE ${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "")}")
+        stringBuilder.appendLine(
+            "WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    ""
+                )
+            }"
+        )
         stringBuilder.appendLine(" AND (select changes()) > 0;")
 
         val parameters = ArrayList<String?>()
         val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (column in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
                 parameters.add(row[col]?.toString())
@@ -330,7 +427,12 @@ class SqliteSyncAdapter(
         return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
     }
 
-    override fun updateMetadata(scopeId: UUID?, isDeleted: Boolean, forceWrite: Boolean, row: SyncRow): Int {
+    override fun updateMetadata(
+        scopeId: UUID?,
+        isDeleted: Boolean,
+        forceWrite: Boolean,
+        row: SyncRow
+    ): Int {
         val stringBuilder = StringBuilder()
 
         val pkeySelectForInsert = StringBuilder()
@@ -365,7 +467,8 @@ class SqliteSyncAdapter(
 
         val parameters = ArrayList<String?>()
         val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (column in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
                 parameters.add(row[col]?.toString())
@@ -391,14 +494,18 @@ class SqliteSyncAdapter(
     }
 
     override fun deleteMetadata(timestamp: Long): Int =
-            database.executeNonQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;")
+        database.executeNonQuery("DELETE FROM ${trackingName.quoted()} WHERE [timestamp] < $timestamp;")
 
     override fun updateUntrackedRows(): Int {
         val stringBuilder = StringBuilder()
         val str1 = StringBuilder()
         val str2 = StringBuilder()
         val str3 = StringBuilder()
-        val str4 = SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, "[side]", "[base]")
+        val str4 = SqliteManagementUtils.joinTwoTablesOnClause(
+            this.tableDescription.primaryKeys,
+            "[side]",
+            "[base]"
+        )
 
         stringBuilder.appendLine("INSERT INTO ${trackingName.schema().quoted()} (")
 
@@ -429,12 +536,15 @@ class SqliteSyncAdapter(
     }
 
     override fun getSelectInitializedChangesWithFilters(): Cursor =
-            getSelectInitializedChanges()
+        getSelectInitializedChanges()
 
     override fun getSelectChangesWithFilters(lastTimestamp: Long?): Cursor =
-            getSelectChanges(lastTimestamp)
+        getSelectChanges(lastTimestamp)
 
-    private fun SupportSQLiteDatabase.executeNonQuery(query: String, bindArgs: Array<String?>? = null): Int {
+    private fun SupportSQLiteDatabase.executeNonQuery(
+        query: String,
+        bindArgs: Array<String?>? = null
+    ): Int {
         if (bindArgs?.isNotEmpty() == true)
             this.execSQL(query, bindArgs)
         else
