@@ -524,7 +524,6 @@ class SqliteSyncAdapter(
     ): Int {
         var sql = query
         if (parameters?.isNotEmpty() == true) {
-            val bindArgs = mutableListOf<String>()
             do {
                 val startIndex = sql.indexOf("@")
                 if (startIndex >= 0) {
@@ -541,7 +540,6 @@ class SqliteSyncAdapter(
                                 startIndex
                             )
                         }${value.asSqlValue()}${sql.substring(index)}"
-                    bindArgs.add(value.asSqlValue())
                 }
             } while (startIndex >= 0)
         }
