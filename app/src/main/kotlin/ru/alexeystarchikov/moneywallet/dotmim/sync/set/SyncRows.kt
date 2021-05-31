@@ -29,9 +29,10 @@ class SyncRows() : ArrayList<SyncRow>() {
             val itemArray = Array<Any?>(length) {}
 
             if (!checkType) {
+//                row.copyInto(itemArray, 0, 1, length - 1)
 //                Array.Copy(row, 1, itemArray, 0, length);
                 for (i in 0 until length)
-                    itemArray[i + 1] = row[i]
+                    itemArray[i] = row[i + 1]
             } else {
                 // Get only writable columns
                 val columns = table!!.getMutableColumnsWithPrimaryKeys()
