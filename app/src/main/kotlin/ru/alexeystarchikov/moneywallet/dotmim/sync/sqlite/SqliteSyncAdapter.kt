@@ -2,14 +2,13 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
-import kotlin.collections.ArrayList
+import kotlin.math.min
 
 class SqliteSyncAdapter(
     tableDescription: SyncTable,
@@ -167,28 +166,24 @@ class SqliteSyncAdapter(
         )
         stringBuilder.appendLine(" AND (select changes()) > 0")
 
-        val parameters = ArrayList<String?>()
+        val parameters = mutableMapOf<String, Any?>(
+            "@sync_force_write" to forceWrite,
+            "@sync_min_timestamp" to syncTimeStamp,
+            "@sync_scope_id" to scopeId
+        )
         val schemaTable = row.table
         for (column in this.tableDescription.getPrimaryKeysColumns()
             .filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
-                parameters.add(row[col]?.toString())
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = row[col]
             }
 //            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
 //            parameters.add(unquotedColumn)
         }
 
-//        p.ParameterName = "@sync_force_write";
-        parameters.add(if (forceWrite) "1" else "0")
-
-//        p.ParameterName = "@sync_min_timestamp";
-        parameters.add(syncTimeStamp?.toString())
-
-//        p.ParameterName = "@sync_scope_id";
-        parameters.add(scopeId?.toString())
-
-        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
+        return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun initializeRow(
@@ -275,28 +270,21 @@ class SqliteSyncAdapter(
         stringBuilder.append(" AND (select changes()) > 0")
         stringBuilder.appendLine(";")
 
-        val parameters = ArrayList<String?>()
+        val parameters = mutableMapOf<String, Any?>(
+            "@sync_force_write" to forceWrite,
+            "@sync_min_timestamp" to syncTimeStamp,
+            "@sync_scope_id" to scopeId
+        )
         val schemaTable = row.table
         for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
-                parameters.add(row[col]?.toString())
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = row[col]
             }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
         }
 
-//        p.ParameterName = "@sync_force_write";
-        parameters.add(if (forceWrite) "1" else "0")
-
-//        p.ParameterName = "@sync_min_timestamp";
-        parameters.add(syncTimeStamp?.toString())
-
-//        p.ParameterName = "@sync_scope_id";
-        parameters.add(scopeId?.toString())
-
-
-        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
+        return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun updateRow(
@@ -405,28 +393,23 @@ class SqliteSyncAdapter(
         )
         stringBuilder.appendLine(" AND (select changes()) > 0;")
 
-        val parameters = ArrayList<String?>()
+        val parameters = mutableMapOf<String, Any?>(
+            "@sync_force_write" to forceWrite,
+            "@sync_min_timestamp" to syncTimeStamp,
+            "@sync_scope_id" to scopeId
+        )
         val schemaTable = row.table
-        for (column in this.tableDescription.columns?.filter { c -> !c.isReadOnly } ?: emptyList()) {
+        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
-                parameters.add(row[col]?.toString())
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = row[col]
             }
 //            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
 //            parameters.add(unquotedColumn)
         }
 
-//        p.ParameterName = "@sync_force_write";
-        parameters.add(if (forceWrite) "1" else "0")
-
-//        p.ParameterName = "@sync_min_timestamp";
-        parameters.add(syncTimeStamp?.toString())
-
-//        p.ParameterName = "@sync_scope_id";
-        parameters.add(scopeId?.toString())
-
-
-        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
+        return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun updateMetadata(
@@ -467,32 +450,24 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("  SELECT $pkeyAliasSelectForInsert")
         stringBuilder.appendLine("          ,@sync_scope_id as sync_scope_id, @sync_row_is_tombstone as sync_row_is_tombstone, ${SqliteTableBuilder.TimestampValue} as sync_timestamp, datetime('now') as UtcDate) as i;")
 
-        val parameters = ArrayList<String?>()
+        val parameters = mutableMapOf<String, Any?>(
+            "@sync_force_write" to forceWrite,
+            "@sync_scope_id" to scopeId,
+            "@sync_row_is_tombstone" to isDeleted
+        )
         val schemaTable = row.table
         for (column in this.tableDescription.getPrimaryKeysColumns()
             .filter { c -> !c.isReadOnly }) {
             val col = schemaTable.columns?.get(column.columnName)
             if (col != null) {
-                parameters.add(row[col]?.toString())
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = row[col]
             }
 //            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
 //            parameters.add(unquotedColumn)
         }
 
-//        p.ParameterName = "@sync_force_write";
-        parameters.add(if (forceWrite) "1" else "0")
-
-//        p.ParameterName = "@sync_min_timestamp";
-//        parameters.add(syncTimeStamp?.toString())
-
-//        p.ParameterName = "@sync_scope_id";
-        parameters.add(scopeId?.toString())
-
-        // sync_row_is_tombstone
-        parameters.add(if (isDeleted) "1" else "0")
-
-
-        return database.executeNonQuery(stringBuilder.toString(), parameters.toTypedArray())
+        return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun deleteMetadata(timestamp: Long): Int =
@@ -543,35 +518,61 @@ class SqliteSyncAdapter(
     override fun getSelectChangesWithFilters(lastTimestamp: Long?): Cursor =
         getSelectChanges(lastTimestamp)
 
-    private fun SupportSQLiteDatabase.executeNonQuery(
-        query: String,
-        bindArgs: Array<String?>? = null
-    ): Int {
-        if (bindArgs?.isNotEmpty() == true)
-            this.execSQL(query, bindArgs)
-        else
-            this.execSQL(query)
-        return this.query("SELECT changes()").use { cursor ->
-            if (cursor.moveToNext())
-                cursor.getInt(0)
-            else
-                0
-        }
-    }
-
     private fun SQLiteDatabase.executeNonQuery(
         query: String,
-        bindArgs: Array<String?>? = null
+        parameters: Map<String, Any?>? = null
     ): Int {
-        if (bindArgs?.isNotEmpty() == true)
-            this.execSQL(query, bindArgs)
-        else
-            this.execSQL(query)
+        var sql = query
+        if (parameters?.isNotEmpty() == true) {
+            val bindArgs = mutableListOf<String>()
+            do {
+                val startIndex = sql.indexOf("@")
+                if (startIndex >= 0) {
+                    var index = startIndex + 1
+                    while (index < sql.length && (sql[index].isLetterOrDigit() || sql[index] == '_'))
+                        ++index
+                    index = min(index, sql.length)
+                    val name = sql.substring(startIndex, index)
+                    val value = parameters[name]
+                    sql =
+                        "${
+                            sql.substring(
+                                0,
+                                startIndex
+                            )
+                        }${value.asSqlValue()}${sql.substring(index)}"
+                    bindArgs.add(value.asSqlValue())
+                }
+            } while (startIndex >= 0)
+        }
+        this.execSQL(sql)
+
         return this.rawQuery("SELECT changes()", null).use { cursor ->
             if (cursor.moveToNext())
                 cursor.getInt(0)
             else
                 0
         }
+    }
+}
+
+fun Any?.asSqlValue(): String {
+    if (this == null)
+        return "NULL"
+
+    return when (this) {
+        is Boolean -> if (this) "1" else "0"
+        is ByteArray -> "0x" + this
+            .joinToString("") {
+                val x = it.toString(16)
+                if (x.length < 2)
+                    "0$x"
+                else
+                    x
+            }
+            .uppercase(Locale.getDefault())
+        is String -> "'${this}'"
+        is UUID -> "'${this}'"
+        else -> this.toString()
     }
 }

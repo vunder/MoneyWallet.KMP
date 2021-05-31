@@ -21,7 +21,7 @@ class ContainerSet(
         if (!hasTables)
             return 0
 
-        return this.tables.sumBy { t -> t.rows!!.size }
+        return this.tables.sumOf { t -> t.rows!!.size }
     }
 
     fun clear() {

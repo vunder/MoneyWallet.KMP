@@ -29,10 +29,7 @@ class SyncRows() : ArrayList<SyncRow>() {
             val itemArray = Array<Any?>(length) {}
 
             if (!checkType) {
-//                row.copyInto(itemArray, 0, 1, length - 1)
-//                Array.Copy(row, 1, itemArray, 0, length);
-                for (i in 0 until length)
-                    itemArray[i] = row[i + 1]
+                System.arraycopy(row, 1, itemArray, 0, length)
             } else {
                 // Get only writable columns
                 val columns = table!!.getMutableColumnsWithPrimaryKeys()
@@ -44,7 +41,8 @@ class SyncRows() : ArrayList<SyncRow>() {
                     if (value == null)
                         itemArray[col.ordinal] = null
                     else if (value::class.java != colDataType)
-                        itemArray[col.ordinal] = SyncTypeConverter.tryConvertTo(value, col.getDataType())
+                        itemArray[col.ordinal] =
+                            SyncTypeConverter.tryConvertTo(value, col.getDataType())
                     else
                         itemArray[col.ordinal] = value
                 }
@@ -62,7 +60,7 @@ class SyncRows() : ArrayList<SyncRow>() {
      * Gets the inner rows for serialization
      */
     fun exportToContainerTable(): List<Array<Any?>> =
-            this.map { row -> row.toArray() }
+        this.map { row -> row.toArray() }
 
     override fun clear() {
         this.forEach { it.clear() }

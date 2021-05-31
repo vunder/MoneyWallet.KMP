@@ -8,7 +8,8 @@ import java.util.*
 
 @Serializable
 class SyncRow(@Transient val length: Int = 0) {
-    private var buffer: Array<@Serializable(with = PrimitiveSerializer::class) Any?> = Array(length) {}
+    private var buffer: Array<@Serializable(with = PrimitiveSerializer::class) Any?> =
+        Array(length) {}
 
     lateinit var table: SyncTable
     lateinit var rowState: DataRowState
@@ -16,7 +17,11 @@ class SyncRow(@Transient val length: Int = 0) {
     //    val length: Int
 //        get() = buffer.size
 
-    constructor(table: SyncTable, row: Array<Any?>, state: DataRowState = DataRowState.Unchanged) : this(0) {
+    constructor(
+        table: SyncTable,
+        row: Array<Any?>,
+        state: DataRowState = DataRowState.Unchanged
+    ) : this(0) {
         buffer = row
         this.table = table
         this.rowState = state
@@ -32,7 +37,7 @@ class SyncRow(@Transient val length: Int = 0) {
      * Get the value in the array that correspond to the SchemaColumn instance given
      */
     operator fun get(column: SyncColumn): Any? =
-            this[column.columnName]
+        this[column.columnName]
 
     operator fun set(columnName: String, value: Any?) {
         val column = table.columns!![columnName]
