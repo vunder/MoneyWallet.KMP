@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.getTablesInfo
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -63,9 +64,6 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
 
     @Inject
     lateinit var purchaseService: PurchaseService
-
-    @Inject
-    lateinit var database: MoneyWalletDatabase
 
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
@@ -161,78 +159,80 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
             return Result.failure(resultData)
         }
 
+        val helper = DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION)
+        helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
+
         val syncSetup = SyncSetup()
-        fillSyncSetup(syncSetup)
+        fillSyncSetup(helper, syncSetup)
 
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
         var deleteMetaData = false
-        database.openHelper.use { dbHelper ->
-            dbHelper.readableDatabase.use { database ->
-                val hasScopeTable =
-                    database.query("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';")
-                        .use { cursor ->
-                            cursor.moveToNext()
-                        }
-                if (hasScopeTable) {
-                    scopeId = database.query("SELECT sync_scope_id FROM scope_info").use { cursor ->
-                        if (cursor.moveToNext())
-                            UUID.fromString(cursor.getString(0))
-                        else
-                            null
-                    }
+        val hasScopeTable =
+            helper.readableDatabase.rawQuery(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
+                null
+            )
+                .use { cursor ->
+                    cursor.moveToNext()
                 }
-                val userData = try {
-                    dotmimService.getUserData(authHeader, scopeId)
-                } catch (exception: Throwable) {
-                    CrashesHelper.logError(
-                        exception,
-                        "SynchronizationWorker.dotmimService.getUserData"
-                    )
-
-                    if (exception is SocketTimeoutException) {
-                        networkErrorNotification(exception)
-                    } else {
-                        builder
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
-                            )
-                            .setProgress(0, 0, false)
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(false)
-                        notificationManager.notify(notificationId, builder.build())
-                    }
-
-                    notifyStatus(progress = false, success = false)
-                    return Result.failure(resultData)
-                }
-
-                val hasServerData = userData.data.hasAnyData()
-                //No sync on client -> checking for unique SyncId
-                if (scopeId == null)// && !hasServerData)
-                {
-                    for (table in syncSetup.tables) {
-                        // Executing query to update all duplicated SyncId values
-                        // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
-                        database.execSQL("UPDATE [${table.tableName}] SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM [${table.tableName}] GROUP BY SyncId HAVING COUNT(*)>1)")
-                    }
-                }
-                if (scopeId == null && hasServerData) {
-                    //Takes a lot of time
-                    //Options:
-                    // -get server changes
-                    // -replace server with local data
-                    // -process sync (may take several minutes)
-                } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
-                    //No data on server!!!
-                    //Forcing sync to server
-                    //Need to remove tracking and then sync. Otherwise "looks like there are no changes and nothing to send to server"
-                    deleteMetaData = true
-                }
+        if (hasScopeTable) {
+            scopeId = helper.readableDatabase.rawQuery("SELECT sync_scope_id FROM scope_info", null).use { cursor ->
+                if (cursor.moveToNext())
+                    UUID.fromString(cursor.getString(0))
+                else
+                    null
             }
+        }
+        val userData = try {
+            dotmimService.getUserData(authHeader, scopeId)
+        } catch (exception: Throwable) {
+            CrashesHelper.logError(
+                exception,
+                "SynchronizationWorker.dotmimService.getUserData"
+            )
+
+            if (exception is SocketTimeoutException) {
+                networkErrorNotification(exception)
+            } else {
+                builder
+                    .setStyle(
+                        Notification.BigTextStyle()
+                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                            .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                    )
+                    .setProgress(0, 0, false)
+                    .setOngoing(false)
+                    .setOnlyAlertOnce(false)
+                    .setAutoCancel(false)
+                notificationManager.notify(notificationId, builder.build())
+            }
+
+            notifyStatus(progress = false, success = false)
+            return Result.failure(resultData)
+        }
+
+        val hasServerData = userData.data.hasAnyData()
+        //No sync on client -> checking for unique SyncId
+        if (scopeId == null)// && !hasServerData)
+        {
+            for (table in syncSetup.tables) {
+                // Executing query to update all duplicated SyncId values
+                // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
+                helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM [${table.tableName}] GROUP BY SyncId HAVING COUNT(*)>1)")
+            }
+        }
+        if (scopeId == null && hasServerData) {
+            //Takes a lot of time
+            //Options:
+            // -get server changes
+            // -replace server with local data
+            // -process sync (may take several minutes)
+        } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
+            //No data on server!!!
+            //Forcing sync to server
+            //Need to remove tracking and then sync. Otherwise "looks like there are no changes and nothing to send to server"
+            deleteMetaData = true
         }
 
         updateNotification(
@@ -252,7 +252,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                     row["UserId"] = null
                 }
             })
-        val clientProvider = SqliteSyncProvider(applicationContext, database.openHelper)
+        val clientProvider = SqliteSyncProvider(applicationContext, helper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
 
@@ -325,22 +325,20 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
         return Result.success(resultData)
     }
 
-    private fun fillSyncSetup(syncSetup: SyncSetup) {
-        database.openHelper.use { helper ->
-            helper.readableDatabase.use { db ->
-                db.getTablesInfo()
-                    .filter { tableInfo -> tableInfo.sql.contains("`SyncId`") }
-                    .map { tableInfo -> tableInfo.tableName }
-                    .forEach { tableName ->
-                        syncSetup.tables.add(SetupTable(
-                            tableName,
-                            "",
-                            SetupColumns().apply {
-                                addAll(db.tableColumns(tableName).map { it.name })
-                            }
-                        ))
-                    }
-            }
+    private fun fillSyncSetup(helper: DatabaseHelper.DbHelper, syncSetup: SyncSetup) {
+        helper.readableDatabase.use { db ->
+            db.getTablesInfo()
+                .filter { tableInfo -> tableInfo.sql.contains("`SyncId`") }
+                .map { tableInfo -> tableInfo.tableName }
+                .forEach { tableName ->
+                    syncSetup.tables.add(SetupTable(
+                        tableName,
+                        "",
+                        SetupColumns().apply {
+                            addAll(db.tableColumns(tableName).map { it.name })
+                        }
+                    ))
+                }
         }
     }
 

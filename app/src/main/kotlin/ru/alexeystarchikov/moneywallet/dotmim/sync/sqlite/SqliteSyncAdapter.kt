@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
@@ -15,7 +16,7 @@ class SqliteSyncAdapter(
     private val tableName: ParserName,
     private val trackingName: ParserName,
     setup: SyncSetup,
-    private val database: SupportSQLiteDatabase
+    private val database: SQLiteDatabase
 ) : DbSyncAdapter(tableDescription, setup) {
     override fun getSelectInitializedChanges(): Cursor {
         val stringBuilder = StringBuilder("SELECT ")
@@ -35,7 +36,7 @@ class SqliteSyncAdapter(
         }
         stringBuilder.appendLine("FROM ${tableName.quoted()} [base]")
 
-        return database.query(stringBuilder.toString())
+        return database.rawQuery(stringBuilder.toString(), null)
     }
 
     override fun getSelectChanges(lastTimestamp: Long?): Cursor {
@@ -72,7 +73,7 @@ class SqliteSyncAdapter(
 
         stringBuilder.appendLine("WHERE ([side].[timestamp] > @sync_min_timestamp AND [side].[update_scope_id] IS NULL)")
 
-        return database.query(stringBuilder.toString(), arrayOf((lastTimestamp ?: 0).toString()))
+        return database.rawQuery(stringBuilder.toString(), arrayOf((lastTimestamp ?: 0).toString()))
     }
 
     override fun enableConstraints() =
@@ -220,7 +221,10 @@ class SqliteSyncAdapter(
         // Generate Update command
         val stringBuilder = StringBuilder()
 
-        for (mutableColumn in this.tableDescription.getMutableColumns(false, true)) {
+        for (mutableColumn in this.tableDescription.getMutableColumns(
+            includeAutoIncrement = false,
+            includePrimaryKeys = true
+        )) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
             val columnParameterName =
                 ParserName.parse(mutableColumn).unquoted().normalized().toString()
@@ -316,7 +320,7 @@ class SqliteSyncAdapter(
         val str2 = SqliteManagementUtils.joinOneTablesOnParametersValues(
             this.tableDescription.primaryKeys,
             "[base]"
-        );
+        )
 
         // Generate Update command
         val stringBuilder = StringBuilder()
@@ -550,6 +554,22 @@ class SqliteSyncAdapter(
         else
             this.execSQL(query)
         return this.query("SELECT changes()").use { cursor ->
+            if (cursor.moveToNext())
+                cursor.getInt(0)
+            else
+                0
+        }
+    }
+
+    private fun SQLiteDatabase.executeNonQuery(
+        query: String,
+        bindArgs: Array<String?>? = null
+    ): Int {
+        if (bindArgs?.isNotEmpty() == true)
+            this.execSQL(query, bindArgs)
+        else
+            this.execSQL(query)
+        return this.rawQuery("SELECT changes()", null).use { cursor ->
             if (cursor.moveToNext())
                 cursor.getInt(0)
             else

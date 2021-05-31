@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import android.database.sqlite.SQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
@@ -14,15 +14,18 @@ import java.util.*
 import kotlin.collections.ArrayList
 
 class SqliteTableBuilder(
-        tableDescription: SyncTable,
-        tableName: ParserName,
-        trackingTableName: ParserName,
-        setup: SyncSetup,
-        private val database: SupportSQLiteDatabase
+    tableDescription: SyncTable,
+    tableName: ParserName,
+    trackingTableName: ParserName,
+    setup: SyncSetup,
+    private val database: SQLiteDatabase
 ) : DbTableBuilder(tableDescription, tableName, trackingTableName, setup) {
     override fun existsTable(): Boolean {
         val tbl = this.tableName.unquoted().toString()
-        database.query("select count(name) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
+        database.rawQuery(
+            "select count(name) from sqlite_master where name = ? AND type='table'",
+            arrayOf(tbl)
+        ).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -38,7 +41,12 @@ class SqliteTableBuilder(
 
             // Gets the datastore owner dbType
             // Gets the datastore owner dbType
-            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(typeName, isUnsigned = false, isUnicode = false, maxLength = 0) as SqliteType
+            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(
+                typeName,
+                isUnsigned = false,
+                isUnicode = false,
+                maxLength = 0
+            ) as SqliteType
 
             // once we have the datastore type, we can have the managed type
 
@@ -46,8 +54,8 @@ class SqliteTableBuilder(
             val columnType = sqlDbMetadata.validateType(datastoreDbType)
 
             val sColumn = SyncColumn(
-                    name,
-                    columnType
+                name,
+                columnType
             )
             sColumn.originalDbType = datastoreDbType.toString()
             sColumn.ordinal = c["cid"] as Int
@@ -69,7 +77,10 @@ class SqliteTableBuilder(
     override fun getPrimaryKeys(): List<SyncColumn> {
         val unquotedTableName = this.tableName.unquoted().toString()
         val keys = SyncTable(unquotedTableName, "")
-        database.query("SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;").use { cursor ->
+        database.rawQuery(
+            "SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;",
+            null
+        ).use { cursor ->
             keys.load(cursor)
         }
 
@@ -88,18 +99,20 @@ class SqliteTableBuilder(
         val relations = ArrayList<DbRelationDefinition>()
 
         val unquotedTableName = this.tableName.unquoted().toString()
-        val relationsTable = database.query("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')").use { cursor ->
-            SyncTable(unquotedTableName).apply {
-                load(cursor)
-            }
-        }
+        val relationsTable =
+            database.rawQuery("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')", null)
+                .use { cursor ->
+                    SyncTable(unquotedTableName).apply {
+                        load(cursor)
+                    }
+                }
 
         if (relationsTable.rows.isNotEmpty()) {
             for (fk in relationsTable.rows.groupBy { row ->
                 GroupKey(
-                        name = row["id"].toString(),
-                        tableName = this.tableName.quoted().toString(),
-                        referenceTableName = row["table"] as String
+                    name = row["id"].toString(),
+                    tableName = this.tableName.quoted().toString(),
+                    referenceTableName = row["table"] as String
                 )
             }) {
                 val relationDefinition = DbRelationDefinition().apply {
@@ -129,8 +142,26 @@ class SqliteTableBuilder(
         for (column in this.tableDescription.columns!!) {
             val columnName = ParserName.parse(column).quoted().toString()
 
-            val columnTypeString = this.tryGetOwnerDbTypeString(column.originalDbType, column.getDbType(), false, false, column.maxLength, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
-            val columnPrecisionString = this.tryGetOwnerDbTypePrecision(column.originalDbType, column.getDbType(), false, false, column.maxLength, column.precision, column.scale, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
+            val columnTypeString = this.tryGetOwnerDbTypeString(
+                column.originalDbType,
+                column.getDbType(),
+                isUnsigned = false,
+                isUnicode = false,
+                maxLength = column.maxLength,
+                fromProviderType = this.tableDescription.originalProvider!!,
+                ownerProviderType = SqliteSyncProvider.ProviderType
+            )
+            val columnPrecisionString = this.tryGetOwnerDbTypePrecision(
+                column.originalDbType,
+                column.getDbType(),
+                isUnsigned = false,
+                isUnicode = false,
+                maxLength = column.maxLength,
+                precision = column.precision,
+                scale = column.scale,
+                fromProviderType = this.tableDescription.originalProvider!!,
+                ownerProviderType = SqliteSyncProvider.ProviderType
+            )
             val columnType = "$columnTypeString $columnPrecisionString"
 
             // check case
@@ -217,7 +248,10 @@ class SqliteTableBuilder(
 
     override fun existsTrackingTable(): Boolean {
         val tbl = this.trackingTableName.unquoted().toString()
-        database.query("select count(*) from sqlite_master where name = ? AND type='table'", arrayOf(tbl)).use { cursor ->
+        database.rawQuery(
+            "select count(*) from sqlite_master where name = ? AND type='table'",
+            arrayOf(tbl)
+        ).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -230,8 +264,26 @@ class SqliteTableBuilder(
         for (pkColumn in this.tableDescription.getPrimaryKeysColumns()) {
             val quotedColumnName = ParserName.parse(pkColumn).quoted().toString()
 
-            val columnTypeString = this.tryGetOwnerDbTypeString(pkColumn.originalDbType, pkColumn.getDbType(), false, false, pkColumn.maxLength, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
-            val columnPrecisionString = this.tryGetOwnerDbTypePrecision(pkColumn.originalDbType, pkColumn.getDbType(), false, false, pkColumn.maxLength, pkColumn.precision, pkColumn.scale, this.tableDescription.originalProvider!!, SqliteSyncProvider.ProviderType)
+            val columnTypeString = this.tryGetOwnerDbTypeString(
+                pkColumn.originalDbType,
+                pkColumn.getDbType(),
+                isUnsigned = false,
+                isUnicode = false,
+                maxLength = pkColumn.maxLength,
+                fromProviderType = this.tableDescription.originalProvider!!,
+                ownerProviderType = SqliteSyncProvider.ProviderType
+            )
+            val columnPrecisionString = this.tryGetOwnerDbTypePrecision(
+                pkColumn.originalDbType,
+                pkColumn.getDbType(),
+                isUnsigned = false,
+                isUnicode = false,
+                maxLength = pkColumn.maxLength,
+                precision = pkColumn.precision,
+                scale = pkColumn.scale,
+                fromProviderType = this.tableDescription.originalProvider!!,
+                ownerProviderType = SqliteSyncProvider.ProviderType
+            )
             var quotedColumnType = ParserName.parse(columnTypeString).quoted().toString()
             quotedColumnType += columnPrecisionString
 
@@ -259,7 +311,11 @@ class SqliteTableBuilder(
 
         stringBuilder.append(");")
 
-        stringBuilder.appendLine("CREATE INDEX IF NOT EXISTS [${this.trackingTableName.schema().unquoted().normalized()}_timestamp_index] ON ${this.trackingTableName.schema().quoted()} (")
+        stringBuilder.appendLine(
+            "CREATE INDEX IF NOT EXISTS [${
+                this.trackingTableName.schema().unquoted().normalized()
+            }_timestamp_index] ON ${this.trackingTableName.schema().quoted()} ("
+        )
         stringBuilder.appendLine("\t [timestamp] ASC")
         stringBuilder.appendLine("\t,[update_scope_id] ASC")
         stringBuilder.appendLine("\t,[sync_row_is_tombstone] ASC")
@@ -278,7 +334,10 @@ class SqliteTableBuilder(
         val commandTriggerName = this.getTriggerCommandName(triggerType)
         val triggerName = ParserName.parse(commandTriggerName).toString()
 
-        database.query("select count(*) from sqlite_master where name = ? AND type='trigger'", arrayOf(triggerName)).use { cursor ->
+        database.rawQuery(
+            "select count(*) from sqlite_master where name = ? AND type='trigger'",
+            arrayOf(triggerName)
+        ).use { cursor ->
             return cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -291,17 +350,21 @@ class SqliteTableBuilder(
     }
 
     override fun createTrigger(triggerType: DbTriggerType) =
-            when (triggerType) {
-                DbTriggerType.Insert -> createInsertTrigger()
-                DbTriggerType.Update -> createUpdateTrigger()
-                DbTriggerType.Delete -> createDeleteTrigger()
-            }
+        when (triggerType) {
+            DbTriggerType.Insert -> createInsertTrigger()
+            DbTriggerType.Update -> createUpdateTrigger()
+            DbTriggerType.Delete -> createDeleteTrigger()
+        }
 
     override fun existsTriggerCommand(triggerType: DbTriggerType): Boolean {
-        val commandTriggerName = String.format(getTriggerCommandName(triggerType), tableName.unquoted().toString())
+        val commandTriggerName =
+            String.format(getTriggerCommandName(triggerType), tableName.unquoted().toString())
         val triggerName = ParserName.parse(commandTriggerName).toString()
 
-        return database.query("select count(*) from sqlite_master where name = @triggerName AND type='trigger'", arrayOf(triggerName)).use { cursor ->
+        return database.rawQuery(
+            "select count(*) from sqlite_master where name = @triggerName AND type='trigger'",
+            arrayOf(triggerName)
+        ).use { cursor ->
             cursor.moveToNext() && cursor.getInt(0) > 0
         }
     }
@@ -321,9 +384,18 @@ class SqliteTableBuilder(
         val tsuf = if (this.setup.triggersSuffix.isNotBlank()) this.setup.triggersSuffix else ""
 
         triggersNames = hashMapOf(
-                DbTriggerType.Insert to String.format("[%s_insert_trigger]", "${tpref}${tableName.unquoted().normalized()}${tsuf}"),
-                DbTriggerType.Update to String.format("[%s_update_trigger]", "${tpref}${tableName.unquoted().normalized()}${tsuf}"),
-                DbTriggerType.Delete to String.format("[%s_delete_trigger]", "${tpref}${tableName.unquoted().normalized()}${tsuf}")
+            DbTriggerType.Insert to String.format(
+                "[%s_insert_trigger]",
+                "${tpref}${tableName.unquoted().normalized()}${tsuf}"
+            ),
+            DbTriggerType.Update to String.format(
+                "[%s_update_trigger]",
+                "${tpref}${tableName.unquoted().normalized()}${tsuf}"
+            ),
+            DbTriggerType.Delete to String.format(
+                "[%s_delete_trigger]",
+                "${tpref}${tableName.unquoted().normalized()}${tsuf}"
+            )
         )
     }
 
@@ -341,25 +413,27 @@ class SqliteTableBuilder(
     }
 
     private class GroupKey(
-            val name: String,
-            val tableName: String,
-            val referenceTableName: String
+        val name: String,
+        val tableName: String,
+        val referenceTableName: String
     )
 
     private fun getColumnsForTable(unquotedTableName: String): SyncTable {
         val commandColumn = "SELECT * FROM pragma_table_info('$unquotedTableName');"
         val syncTable = SyncTable(unquotedTableName, "")
-        database.query(commandColumn).use { cursor -> syncTable.load(cursor) }
+        database.rawQuery(commandColumn, null).use { cursor -> syncTable.load(cursor) }
         return syncTable
     }
 
     private fun isTextType(dbType: DbType): Boolean =
-            dbType == DbType.AnsiString || dbType == DbType.AnsiStringFixedLength ||
-                    dbType == DbType.String || dbType == DbType.StringFixedLength ||
-                    dbType == DbType.Xml
+        dbType == DbType.AnsiString || dbType == DbType.AnsiStringFixedLength ||
+                dbType == DbType.String || dbType == DbType.StringFixedLength ||
+                dbType == DbType.Xml
 
-    private fun tryGetOwnerDbTypeString(originalDbType: String, fallbackDbType: DbType, isUnsigned: Boolean,
-                                        isUnicode: Boolean, maxLength: Int, fromProviderType: String, ownerProviderType: String): String {
+    private fun tryGetOwnerDbTypeString(
+        originalDbType: String, fallbackDbType: DbType, isUnsigned: Boolean,
+        isUnicode: Boolean, maxLength: Int, fromProviderType: String, ownerProviderType: String
+    ): String {
         // We MUST check if we are from the same provider (if it's mysql or oracle, we fallback on dbtype
         if (originalDbType.isNotBlank() && fromProviderType == ownerProviderType) {
             val ownedDbType = validateOwnerDbType(originalDbType, isUnsigned, isUnicode, maxLength)
@@ -370,8 +444,17 @@ class SqliteTableBuilder(
         return getStringFromDbType(fallbackDbType)
     }
 
-    private fun tryGetOwnerDbTypePrecision(originalDbType: String, fallbackDbType: DbType, isUnsigned: Boolean,
-                                           isUnicode: Boolean, maxLength: Int, precision: Byte, scale: Byte, fromProviderType: String, ownerProviderType: String): String {
+    private fun tryGetOwnerDbTypePrecision(
+        originalDbType: String,
+        fallbackDbType: DbType,
+        isUnsigned: Boolean,
+        isUnicode: Boolean,
+        maxLength: Int,
+        precision: Byte,
+        scale: Byte,
+        fromProviderType: String,
+        ownerProviderType: String
+    ): String {
         // We MUST check if we are from the same provider (if it's mysql or oracle, we fallback on dbtype
         if (originalDbType.isNotBlank() && fromProviderType == ownerProviderType) {
             val ownedDbType = validateOwnerDbType(originalDbType, isUnsigned, isUnicode, maxLength)
@@ -383,47 +466,52 @@ class SqliteTableBuilder(
     }
 
     private fun getStringFromDbType(dbType: DbType): String =
-            when (dbType) {
-                DbType.AnsiString,
-                DbType.AnsiStringFixedLength,
-                DbType.String,
-                DbType.StringFixedLength,
-                DbType.Xml,
-                DbType.Time,
-                DbType.DateTimeOffset ->
-                    "text"
-                DbType.Guid,
-                DbType.Binary,
-                DbType.Object ->
-                    "blob"
-                DbType.Boolean,
-                DbType.Byte,
-                DbType.Int16,
-                DbType.Int32,
-                DbType.UInt16,
-                DbType.Int64,
-                DbType.UInt32,
-                DbType.UInt64,
-                DbType.SByte ->
-                    "integer"
-                DbType.Date,
-                DbType.DateTime,
-                DbType.DateTime2 ->
-                    "datetime"
-                DbType.Decimal,
-                DbType.Double,
-                DbType.Single,
-                DbType.Currency,
-                DbType.VarNumeric ->
-                    "real"
-                else ->
-                    throw  Exception("this DbType ${dbType} is not supported")
-            }
+        when (dbType) {
+            DbType.AnsiString,
+            DbType.AnsiStringFixedLength,
+            DbType.String,
+            DbType.StringFixedLength,
+            DbType.Xml,
+            DbType.Time,
+            DbType.DateTimeOffset ->
+                "text"
+            DbType.Guid,
+            DbType.Binary,
+            DbType.Object ->
+                "blob"
+            DbType.Boolean,
+            DbType.Byte,
+            DbType.Int16,
+            DbType.Int32,
+            DbType.UInt16,
+            DbType.Int64,
+            DbType.UInt32,
+            DbType.UInt64,
+            DbType.SByte ->
+                "integer"
+            DbType.Date,
+            DbType.DateTime,
+            DbType.DateTime2 ->
+                "datetime"
+            DbType.Decimal,
+            DbType.Double,
+            DbType.Single,
+            DbType.Currency,
+            DbType.VarNumeric ->
+                "real"
+            else ->
+                throw  Exception("this DbType ${dbType} is not supported")
+        }
 
     private fun getStringFromOwnerDbType(ownerType: Any): String =
-            this.getStringFromDbType(ownerType as DbType)
+        this.getStringFromDbType(ownerType as DbType)
 
-    private fun validateOwnerDbType(typeName: String, isUnsigned: Boolean, isUnicode: Boolean, maxLength: Int): SqliteType {
+    private fun validateOwnerDbType(
+        typeName: String,
+        isUnsigned: Boolean,
+        isUnicode: Boolean,
+        maxLength: Int
+    ): SqliteType {
         var tn = typeName
         if (tn.contains("("))
             tn = tn.substring(0, tn.indexOf("("));
@@ -448,14 +536,25 @@ class SqliteTableBuilder(
         throw Exception("this type name $typeName is not supported")
     }
 
-    private fun getPrecisionStringFromDbType(dbType: Any, maxLength: Int, precision: Byte, scale: Byte): String =
-            ""
+    private fun getPrecisionStringFromDbType(
+        dbType: Any,
+        maxLength: Int,
+        precision: Byte,
+        scale: Byte
+    ): String =
+        ""
 
-    private fun getPrecisionStringFromOwnerDbType(dbType: Any, maxLength: Int, precision: Byte, scale: Byte): String = getPrecisionStringFromDbType(dbType as DbType, maxLength, precision, scale)
+    private fun getPrecisionStringFromOwnerDbType(
+        dbType: Any,
+        maxLength: Int,
+        precision: Byte,
+        scale: Byte
+    ): String = getPrecisionStringFromDbType(dbType as DbType, maxLength, precision, scale)
 
     private fun createInsertTrigger() {
         val insTriggerName = getTriggerCommandName(DbTriggerType.Insert)
-        val createTrigger = StringBuilder("CREATE TRIGGER IF NOT EXISTS $insTriggerName AFTER INSERT ON ${tableName.quoted()} ")
+        val createTrigger =
+            StringBuilder("CREATE TRIGGER IF NOT EXISTS $insTriggerName AFTER INSERT ON ${tableName.quoted()} ")
         createTrigger.appendLine()
 
         val stringBuilderArguments = StringBuilder()
@@ -469,7 +568,8 @@ class SqliteTableBuilder(
         createTrigger.appendLine("-- If row was deleted before, it already exists, so just make an update")
 
         createTrigger.appendLine("\tINSERT OR REPLACE INTO ${this.trackingTableName.quoted()} (")
-        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
 
             stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")
@@ -501,7 +601,8 @@ class SqliteTableBuilder(
     private fun createUpdateTrigger() {
         val updTriggerName = getTriggerCommandName(DbTriggerType.Update)
 
-        val createTrigger = StringBuilder("CREATE TRIGGER IF NOT EXISTS $updTriggerName AFTER UPDATE ON ${tableName.quoted()} ")
+        val createTrigger =
+            StringBuilder("CREATE TRIGGER IF NOT EXISTS $updTriggerName AFTER UPDATE ON ${tableName.quoted()} ")
         createTrigger.appendLine()
 
 
@@ -510,11 +611,17 @@ class SqliteTableBuilder(
 
         createTrigger.appendLine("\tUPDATE ${trackingTableName.quoted()} ")
         createTrigger.appendLine("\tSET [update_scope_id] = NULL -- scope id is always NULL when update is made locally")
-        createTrigger.appendLine("\t\t,[timestamp] = ${TimestampValue}")
+        createTrigger.appendLine("\t\t,[timestamp] = $TimestampValue")
         createTrigger.appendLine("\t\t,[last_change_datetime] = datetime('now')")
 
         createTrigger.append("\tWhere ")
-        createTrigger.append(SqliteManagementUtils.joinTwoTablesOnClause(this.tableDescription.primaryKeys, trackingTableName.quoted().toString(), "new"))
+        createTrigger.append(
+            SqliteManagementUtils.joinTwoTablesOnClause(
+                this.tableDescription.primaryKeys,
+                trackingTableName.quoted().toString(),
+                "new"
+            )
+        )
 
         if (this.tableDescription.getMutableColumns().isNotEmpty()) {
             createTrigger.appendLine()
@@ -558,7 +665,8 @@ class SqliteTableBuilder(
         var argAnd = ""
 
         createTrigger.appendLine("\tINSERT OR IGNORE INTO ${trackingTableName.quoted()} (")
-        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
 
             stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")
@@ -632,7 +740,8 @@ class SqliteTableBuilder(
     private fun createDeleteTrigger() {
         val delTriggerName = getTriggerCommandName(DbTriggerType.Delete)
 
-        val createTrigger = StringBuilder("CREATE TRIGGER IF NOT EXISTS ${delTriggerName} AFTER DELETE ON ${tableName.quoted()} ")
+        val createTrigger =
+            StringBuilder("CREATE TRIGGER IF NOT EXISTS $delTriggerName AFTER DELETE ON ${tableName.quoted()} ")
         createTrigger.appendLine()
 
         val stringBuilderArguments = StringBuilder()
@@ -645,7 +754,8 @@ class SqliteTableBuilder(
         createTrigger.appendLine("BEGIN")
 
         createTrigger.appendLine("\tINSERT OR REPLACE INTO ${trackingTableName.quoted()} (")
-        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly }) {
+        for (mutableColumn in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
             val columnName = ParserName.parse(mutableColumn).quoted().toString()
 
             stringBuilderArguments.appendLine("\t\t${argComma}${columnName}")

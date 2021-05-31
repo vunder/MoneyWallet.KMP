@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
+import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.util.*
@@ -108,6 +109,23 @@ fun SupportSQLiteDatabase.getTablesInfo(): List<SqlInfo> {
     return result
 }
 
+fun SQLiteDatabase.getTablesInfo(): List<SqlInfo> {
+    val result = ArrayList<SqlInfo>()
+    this.rawQuery("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'", null)
+        .use { cursor ->
+            while (cursor.moveToNext()) {
+                val s = SqlInfo(
+                    type = cursor.getString(0),
+                    name = cursor.getString(1),
+                    tableName = cursor.getString(2),
+                    sql = cursor.getString(3)
+                )
+                result.add(s)
+            }
+        }
+    return result
+}
+
 fun SupportSQLiteDatabase.hasNotColumn(tableName: String, columnName: String): Boolean {
     var hasColumn = false
     this.query("pragma table_info(`${tableName}`)").use { cursor ->
@@ -122,6 +140,23 @@ fun SupportSQLiteDatabase.hasNotColumn(tableName: String, columnName: String): B
 fun SupportSQLiteDatabase.tableColumns(tableName: String): List<TableColumn> {
     val result = ArrayList<TableColumn>()
     this.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('${tableName}')")
+        .use { cursor ->
+            while (cursor.moveToNext())
+                result.add(
+                    TableColumn(
+                        name = cursor.getString(0),
+                        type = cursor.getString(1),
+                        notNull = cursor.getInt(2) == 1,
+                        isPk = cursor.getInt(3) == 1
+                    )
+                )
+        }
+    return result
+}
+
+fun SQLiteDatabase.tableColumns(tableName: String): List<TableColumn> {
+    val result = ArrayList<TableColumn>()
+    this.rawQuery("SELECT name, type, `notnull`, pk FROM pragma_table_info('${tableName}')", null)
         .use { cursor ->
             while (cursor.moveToNext())
                 result.add(
