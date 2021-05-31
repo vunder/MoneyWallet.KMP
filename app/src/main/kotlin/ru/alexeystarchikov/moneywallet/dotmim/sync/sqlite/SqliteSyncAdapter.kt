@@ -363,7 +363,7 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
         stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
 //        stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
-        stringBuilder.appendLine("WHERE ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
+        stringBuilder.appendLine("WHERE ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id) ")
         stringBuilder.append(
             "OR (${
                 SqliteManagementUtils.whereColumnIsNull(
