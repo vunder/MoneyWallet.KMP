@@ -61,7 +61,7 @@ object PrimitiveSerializer : KSerializer<Any> {
         return when {
             element.jsonPrimitive.isString -> {
                 try {
-                    if (base64Regex.matches(element.jsonPrimitive.content))
+                    if (element.jsonPrimitive.content.isNotBlank() && base64Regex.matches(element.jsonPrimitive.content))
                         Base64.decode(element.jsonPrimitive.content, Base64.NO_WRAP)
                     else
                         element.jsonPrimitive.content
