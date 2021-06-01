@@ -1,40 +1,21 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import android.util.Base64
-import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.ByteArraySerializer
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.PolymorphicKind
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.buildSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.*
-
-object PrimitivePolymorphicSerializer : JsonContentPolymorphicSerializer<Any>(Any::class) {
-    override fun selectDeserializer(element: JsonElement): DeserializationStrategy<out Any> {
-        return when {
-            element.jsonPrimitive.isString -> {
-//                try {
-//                    Base64.decode(element.jsonPrimitive.content, Base64.NO_WRAP)
-                String.serializer()
-
-            }
-            element.jsonPrimitive.booleanOrNull != null -> Boolean.serializer()
-            element.jsonPrimitive.intOrNull != null -> Int.serializer()
-            element.jsonPrimitive.longOrNull != null -> Long.serializer()
-            element.jsonPrimitive.doubleOrNull != null -> Double.serializer()
-            element is JsonArray -> ByteArraySerializer()
-            else -> String.serializer()
-        }
-    }
-}
+import java.util.*
 
 object PrimitiveSerializer : KSerializer<Any> {
     private val base64Regex = Regex("^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)?\$")
+    private val uuidRegex =
+        Regex("^(\\{)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(\\})?$")
 
     @ExperimentalSerializationApi
     @InternalSerializationApi
@@ -50,6 +31,7 @@ object PrimitiveSerializer : KSerializer<Any> {
             is Double -> encoder.encodeDouble(value)
             is Float -> encoder.encodeFloat(value)
             is ByteArray -> encoder.encodeString(Base64.encodeToString(value, Base64.NO_WRAP))
+            is UUID -> encoder.encodeString(value.toString().uppercase())
             else -> encoder.encodeString(value.toString())
         }
     }
@@ -60,13 +42,19 @@ object PrimitiveSerializer : KSerializer<Any> {
 
         return when {
             element.jsonPrimitive.isString -> {
-                try {
-                    if (element.jsonPrimitive.content.isNotBlank() && base64Regex.matches(element.jsonPrimitive.content))
+                when {
+                    element.jsonPrimitive.content.isBlank() -> element.jsonPrimitive.content
+                    base64Regex.matches(element.jsonPrimitive.content) -> try {
                         Base64.decode(element.jsonPrimitive.content, Base64.NO_WRAP)
-                    else
+                    } catch (exception: Throwable) {
                         element.jsonPrimitive.content
-                } catch (exception: Throwable) {
-                    element.jsonPrimitive.content
+                    }
+                    uuidRegex.matches(element.jsonPrimitive.content) -> try {
+                        UUID.fromString(element.jsonPrimitive.content)
+                    } catch (exception: Throwable) {
+                        element.jsonPrimitive.content
+                    }
+                    else -> element.jsonPrimitive.content
                 }
             }
             element.jsonPrimitive.booleanOrNull != null -> element.jsonPrimitive.boolean

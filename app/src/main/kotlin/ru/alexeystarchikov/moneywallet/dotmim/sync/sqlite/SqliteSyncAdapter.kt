@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import java.math.BigDecimal
 import java.util.*
 import kotlin.math.min
 
@@ -151,20 +152,6 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("     AND (timestamp < @sync_min_timestamp OR timestamp IS NULL OR update_scope_id = @sync_scope_id))")
         stringBuilder.appendLine("  OR @sync_force_write = 1")
         stringBuilder.appendLine(" );")
-        stringBuilder.appendLine()
-        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
-        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
-        stringBuilder.appendLine("[sync_row_is_tombstone] = 1,")
-        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
-        stringBuilder.appendLine(
-            "WHERE ${
-                SqliteManagementUtils.whereColumnAndParameters(
-                    this.tableDescription.primaryKeys,
-                    ""
-                )
-            }"
-        )
-        stringBuilder.appendLine(" AND (select changes()) > 0")
 
         val parameters = mutableMapOf<String, Any?>(
             "@sync_force_write" to forceWrite,
@@ -182,6 +169,23 @@ class SqliteSyncAdapter(
 //            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
 //            parameters.add(unquotedColumn)
         }
+
+        database.executeNonQuery(stringBuilder.toString(), parameters)
+
+        stringBuilder.clear()
+        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
+        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
+        stringBuilder.appendLine("[sync_row_is_tombstone] = 1,")
+        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
+        stringBuilder.appendLine(
+            "WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    ""
+                )
+            }"
+        )
+        stringBuilder.appendLine(" AND (select changes()) > 0")
 
         return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
@@ -235,6 +239,22 @@ class SqliteSyncAdapter(
         stringBuilder.append("VALUES (${stringBuilderParametersValues2}) ")
         stringBuilder.appendLine(";")
 
+        val parameters = mutableMapOf<String, Any?>(
+            "@sync_force_write" to forceWrite,
+            "@sync_min_timestamp" to syncTimeStamp,
+            "@sync_scope_id" to scopeId
+        )
+        val schemaTable = row.table
+        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = row[col]
+            }
+        }
+
+        database.executeNonQuery(stringBuilder.toString(), parameters)
+
         //stringBuilder.AppendLine($"INSERT OR REPLACE INTO {tableName.Quoted().ToString()}");
         //stringBuilder.AppendLine($"({stringBuilderArguments.ToString()})");
         //stringBuilder.AppendLine($"SELECT {stringBuilderParameters.ToString()} ");
@@ -255,6 +275,7 @@ class SqliteSyncAdapter(
         //stringBuilder.AppendLine($"FROM (SELECT {stringBuilderParametersValues.ToString()}) as [c]");
         //stringBuilder.AppendLine($"LEFT JOIN {trackingName.Quoted().ToString()} AS [side] ON {str1}");
 
+        stringBuilder.clear()
         stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
         stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
         stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
@@ -269,20 +290,6 @@ class SqliteSyncAdapter(
         )
         stringBuilder.append(" AND (select changes()) > 0")
         stringBuilder.appendLine(";")
-
-        val parameters = mutableMapOf<String, Any?>(
-            "@sync_force_write" to forceWrite,
-            "@sync_min_timestamp" to syncTimeStamp,
-            "@sync_scope_id" to scopeId
-        )
-        val schemaTable = row.table
-        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-        }
 
         return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
@@ -377,22 +384,6 @@ class SqliteSyncAdapter(
         } else
             stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO NOTHING; ")
 
-        stringBuilder.appendLine()
-        stringBuilder.appendLine()
-        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
-        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
-        stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
-        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
-        stringBuilder.appendLine(
-            "WHERE ${
-                SqliteManagementUtils.whereColumnAndParameters(
-                    this.tableDescription.primaryKeys,
-                    ""
-                )
-            }"
-        )
-        stringBuilder.appendLine(" AND (select changes()) > 0;")
-
         val parameters = mutableMapOf<String, Any?>(
             "@sync_force_write" to forceWrite,
             "@sync_min_timestamp" to syncTimeStamp,
@@ -408,6 +399,23 @@ class SqliteSyncAdapter(
 //            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
 //            parameters.add(unquotedColumn)
         }
+
+        database.executeNonQuery(stringBuilder.toString(), parameters)
+
+        stringBuilder.clear()
+        stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
+        stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
+        stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
+        stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
+        stringBuilder.appendLine(
+            "WHERE ${
+                SqliteManagementUtils.whereColumnAndParameters(
+                    this.tableDescription.primaryKeys,
+                    ""
+                )
+            }"
+        )
+        stringBuilder.appendLine(" AND (select changes()) > 0;")
 
         return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
@@ -522,8 +530,9 @@ class SqliteSyncAdapter(
         query: String,
         parameters: Map<String, Any?>? = null
     ): Int {
-        var sql = query
         if (parameters?.isNotEmpty() == true) {
+            val bindArgs = mutableListOf<Any?>()
+            var sql = query
             do {
                 val startIndex = sql.indexOf("@")
                 if (startIndex >= 0) {
@@ -533,17 +542,40 @@ class SqliteSyncAdapter(
                     index = min(index, sql.length)
                     val name = sql.substring(startIndex, index)
                     val value = parameters[name]
-                    sql =
-                        "${
-                            sql.substring(
-                                0,
-                                startIndex
-                            )
-                        }${value.asSqlValue()}${sql.substring(index)}"
+                    bindArgs.add(value)
+//                    sql =
+//                        "${
+//                            sql.substring(
+//                                0,
+//                                startIndex
+//                            )
+//                        }${value.asSqlValue()}${sql.substring(index)}"
+                    sql = "${sql.substring(0, startIndex)}?${sql.substring(index)}"
                 }
             } while (startIndex >= 0)
+            this.compileStatement(sql).apply {
+                var index = 1
+                bindArgs.forEach {
+                    when (it) {
+                        null, is Unit -> this.bindNull(index++)
+                        is String -> this.bindString(index++, it)
+                        is Byte -> this.bindLong(index++, it.toLong())
+                        is Int -> this.bindLong(index++, it.toLong())
+                        is Long -> this.bindLong(index++, it)
+                        is Boolean -> this.bindLong(index++, if (it) 1 else 0)
+                        is ByteArray -> this.bindBlob(index++, it)
+                        is Double -> this.bindDouble(index++, it)
+                        is Float -> this.bindDouble(index++, it.toDouble())
+                        is BigDecimal -> this.bindDouble(index++, it.toDouble())
+                        is UUID -> this.bindString(index++, it.toString().uppercase())
+                        else -> this.bindString(index++, it.toString())
+                    }
+                }
+                this.execute()
+            }
+        } else {
+            this.execSQL(query)
         }
-        this.execSQL(sql)
 
         return this.rawQuery("SELECT changes()", null).use { cursor ->
             if (cursor.moveToNext())
@@ -554,23 +586,23 @@ class SqliteSyncAdapter(
     }
 }
 
-fun Any?.asSqlValue(): String {
-    if (this == null)
-        return "NULL"
-
-    return when (this) {
-        is Boolean -> if (this) "1" else "0"
-        is ByteArray -> "0x" + this
-            .joinToString("") {
-                val x = it.toString(16)
-                if (x.length < 2)
-                    "0$x"
-                else
-                    x
-            }
-            .uppercase(Locale.getDefault())
-        is String -> "'${this}'"
-        is UUID -> "'${this}'"
-        else -> this.toString()
-    }
-}
+//fun Any?.asSqlValue(): String {
+//    if (this == null)
+//        return "NULL"
+//
+//    return when (this) {
+//        is Boolean -> if (this) "1" else "0"
+//        is ByteArray -> "0x" + this
+//            .joinToString("") {
+//                val x = it.toString(16)
+//                if (x.length < 2)
+//                    "0$x"
+//                else
+//                    x
+//            }
+//            .uppercase(Locale.getDefault())
+//        is String -> "'${this}'"
+//        is UUID -> "'${this}'"
+//        else -> this.toString()
+//    }
+//}
