@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -39,9 +38,6 @@ object DateTypeConverter {
                     "value(hex)" to hexValue,
                     "simpleDate.toLocalizedPattern" to sdf.toLocalizedPattern(),
                     "simpleDate.toPattern" to sdf.toPattern(),
-                    "simpleDate.numberFormat" to sdf.numberFormat.toString(),
-                    "simpleDate.DecimalFormat" to ((sdf.numberFormat as? DecimalFormat)?.toLocalizedPattern()
-                            ?: ""),
                     "Locale" to Locale.getDefault().toString(),
                     "displayName" to Locale.getDefault().displayName
             )
