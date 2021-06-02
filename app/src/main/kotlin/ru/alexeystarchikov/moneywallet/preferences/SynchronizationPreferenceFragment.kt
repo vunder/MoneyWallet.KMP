@@ -165,7 +165,16 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 val info = it.lastOrNull() ?: return@observe
                 val preference = findPreference<Preference>("sync_button") ?: return@observe
 
-                preference.setSummary(if (info.state.isFinished) R.string.prefs_sync_button_description else R.string.prefs_sync_button_progress)
+                val progress = info.progress.getInt(SynchronizationWorker.PROGRESS_VALUE, -1)
+                val progressMessage =
+                    info.progress.getString(SynchronizationWorker.PROGRESS_MESSAGE)
+                preference.summary = when {
+                    info.state.isFinished -> getString(R.string.prefs_sync_button_description)
+                    !progressMessage.isNullOrEmpty() && progress >= 0 -> "$progressMessage…$progress%"
+                    progress >= 0 -> "${getString(R.string.prefs_sync_button_progress)}$progress%"
+                    !progressMessage.isNullOrEmpty() -> progressMessage
+                    else -> getString(R.string.prefs_sync_button_progress)
+                }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     (preference.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->

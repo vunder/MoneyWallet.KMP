@@ -159,7 +159,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
             return Result.failure(resultData)
         }
 
-        val helper = DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION)
+        val helper =
+            DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION)
         helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
         val syncSetup = SyncSetup()
@@ -177,12 +178,13 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                     cursor.moveToNext()
                 }
         if (hasScopeTable) {
-            scopeId = helper.readableDatabase.rawQuery("SELECT sync_scope_id FROM scope_info", null).use { cursor ->
-                if (cursor.moveToNext())
-                    UUID.fromString(cursor.getString(0))
-                else
-                    null
-            }
+            scopeId = helper.readableDatabase.rawQuery("SELECT sync_scope_id FROM scope_info", null)
+                .use { cursor ->
+                    if (cursor.moveToNext())
+                        UUID.fromString(cursor.getString(0))
+                    else
+                        null
+                }
         }
         val userData = try {
             dotmimService.getUserData(authHeader, scopeId)
@@ -358,8 +360,12 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
     }
 
     private fun updateNotification(messageId: Int, subId: Int = 0) {
+        val message = getString(messageId)
+        GlobalScope.launch {
+            setProgress(Data.Builder().putString(PROGRESS_MESSAGE, message).build())
+        }
         builder
-            .setContentText(getString(messageId))
+            .setContentText(message)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
         if (subId != 0)
@@ -368,6 +374,14 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
     }
 
     private fun progressNotification(progress: Int, subMessage: String = "") {
+        GlobalScope.launch {
+            setProgress(
+                Data.Builder()
+                    .putString(PROGRESS_MESSAGE, subMessage)
+                    .putInt(PROGRESS_VALUE, progress)
+                    .build()
+            )
+        }
         builder
             .setProgress(100, progress, false)
             .setOngoing(true)
@@ -537,6 +551,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
 
     companion object {
         const val JOB_UNIQUE_NAME = "databaseFullSync"
+        const val PROGRESS_MESSAGE = "progress_message"
+        const val PROGRESS_VALUE = "progress_value"
         private const val CHANNEL_ID = "database_full_sync_channel"
 //        private val TAG = SynchronizationWorker::class.java.simpleName
 
