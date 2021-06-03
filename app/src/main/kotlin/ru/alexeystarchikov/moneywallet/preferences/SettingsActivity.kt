@@ -99,7 +99,7 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
                             .setInitialDelay(PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
                             .build()
-                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(BackupWorker.JOB_UNIQUE_NAME, ExistingPeriodicWorkPolicy.KEEP, backupWorkRequest)
+                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(BackupWorker.JOB_UNIQUE_NAME, ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest)
                 } else {
                     sharedPreferences.edit().putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
                 }
