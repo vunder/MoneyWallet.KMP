@@ -176,8 +176,8 @@ class DotmimServiceImpl : DotmimService {
         isLenient = true
     }
 
-    override val serviceAddress: String = "https://money-wallet.net/sync-api"
-//    override val serviceAddress: String = "http://192.168.0.206:6000"
+    override val serviceAddress: String = "https://money-wallet.net/sync-api/"
+//    override val serviceAddress: String = "http://192.168.0.206:6000/"
 
     private var service: DotmimServiceInternal
 
