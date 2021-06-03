@@ -39,35 +39,28 @@ class SqliteTableBuilder(
             val typeName = c["type"].toString()
             val name = c["name"].toString()
 
-            // Gets the datastore owner dbType
-            // Gets the datastore owner dbType
-            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(
-                typeName,
-                isUnsigned = false,
-                isUnicode = false,
-                maxLength = 0
-            ) as SqliteType
+//            // Gets the datastore owner dbType
+//            val datastoreDbType = sqlDbMetadata.validateOwnerDbType(
+//                typeName,
+//                isUnsigned = false,
+//                isUnicode = false,
+//                maxLength = 0
+//            ) as SqliteType
+//
+//            // once we have the datastore type, we can have the managed type
+//            val columnType = sqlDbMetadata.validateType(datastoreDbType)
 
-            // once we have the datastore type, we can have the managed type
+            val sColumn = SyncColumn(name).apply {
+                originalDbType = typeName
+                ordinal = c["cid"] as Int
+                originalTypeName = c["type"].toString()
+                allowDBNull = c["notnull"] != 0
+                defaultValue = c["dflt_value"].toString()
 
-            // once we have the datastore type, we can have the managed type
-            val columnType = sqlDbMetadata.validateType(datastoreDbType)
-
-            val sColumn = SyncColumn(
-                name,
-                columnType
-            )
-            sColumn.originalDbType = datastoreDbType.toString()
-            sColumn.ordinal = c["cid"] as Int
-            sColumn.originalTypeName = c["type"].toString()
-            sColumn.allowDBNull = c["notnull"] != 0
-            sColumn.defaultValue = c["dflt_value"].toString()
-
-            // No unsigned type in SQL Server
-
-            // No unsigned type in SQL Server
-            sColumn.isUnsigned = false
-
+                // No unsigned type in SQLite
+                isUnsigned = false
+            }
+            
             columns.add(sColumn)
         }
 

@@ -435,7 +435,9 @@ abstract class BaseOrchestrator(
             )
 
             // once we have the datastore type, we can have the managed type
-            var columnType = this.provider.getMetadata().validateType(datastoreDbType)
+            val columnType = this.provider.getMetadata().validateType(datastoreDbType)
+
+            column.setType(columnType)
 
             // and the DbType
             column.dbType = this.provider.getMetadata().validateDbType(

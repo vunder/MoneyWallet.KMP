@@ -72,10 +72,11 @@ class SyncColumn(
         @SerialName("dv")
         var defaultValue: String? = null
 ) : SyncNamedItem<SyncColumn>() {
-    constructor(columnName: String, type: Class<*>) : this(columnName, dataType = "", dbType = 0) {
-        dataType = getAssemblyQualifiedName(type)
-        dbType = coerceDbType().value
+    constructor(columnName: String, type: Class<*>) : this(columnName) {
+        this.setType(type)
     }
+
+    constructor(columnName: String) : this(columnName, dataType = "-1", dbType = 0)
 
     /**
      * Compress string representation of the DataType to be more concise in the serialized stream
@@ -267,6 +268,11 @@ class SyncColumn(
                 else ->
                     Class.forName(this.dataType)
             }
+
+    fun setType(type: Class<*>) {
+        this.dataType = getAssemblyQualifiedName(type)
+        this.dbType = coerceDbType().value
+    }
 
     override fun getAllNamesProperties(): List<String> =
             listOf(this.columnName)
