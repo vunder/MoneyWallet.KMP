@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 @ExperimentalSerializationApi
 class DotmimServiceImpl : DotmimService {
     private interface DotmimServiceInternal {
-        @POST("/sync")
+        @POST("sync")
         suspend fun ensureSchema(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -48,7 +48,7 @@ class DotmimServiceImpl : DotmimService {
                 converterKey: String? = null
         ): HttpMessageEnsureSchemaResponse
 
-        @POST("/sync")
+        @POST("sync")
         suspend fun ensureScope(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -76,7 +76,7 @@ class DotmimServiceImpl : DotmimService {
          * @see HttpStep.GetSnapshot
          * @see HttpStep.GetEstimatedChangesCount
          */
-        @POST("/sync")
+        @POST("sync")
         suspend fun changes(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -97,7 +97,7 @@ class DotmimServiceImpl : DotmimService {
                 converterKey: String? = null
         ): HttpMessageSummaryResponse
 
-//        @POST("/sync")
+//        @POST("sync")
 //        suspend fun sendMoreChanges(
 //                @Header("AuthHeader")
 //                authHeader: String,
@@ -118,7 +118,7 @@ class DotmimServiceImpl : DotmimService {
 //                converterKey: String? = null
 //        ): HttpMessageSendChangesResponse
 
-        @POST("/sync")
+        @POST("sync")
         suspend fun endOfDownloadChanges(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -139,7 +139,7 @@ class DotmimServiceImpl : DotmimService {
                 converterKey: String? = null
         )
 
-        @POST("/sync")
+        @POST("sync")
         suspend fun summary(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -160,7 +160,7 @@ class DotmimServiceImpl : DotmimService {
                 converterKey: String? = null
         ): HttpMessageSummaryResponse
 
-        @POST("/sync/user-data")
+        @POST("sync/user-data")
         suspend fun getUserData(
                 @Header("AuthHeader")
                 authHeader: String,
@@ -195,7 +195,7 @@ class DotmimServiceImpl : DotmimService {
 
     override suspend fun moreChanges(authHeader: String, args: HttpMessageGetMoreChangesRequest, converter: Converter?): ByteArray {
         val requestBuilder = Request.Builder()
-                .url("$serviceAddress/sync")
+                .url("${serviceAddress}sync")
                 .header("AuthHeader", authHeader)
                 .header("dotmim-sync-session-id", args.syncContext.sessionId.toString())
                 .header("dotmim-sync-scope-name", args.syncContext.scopeName)
