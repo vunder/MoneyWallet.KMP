@@ -368,6 +368,8 @@ class WebClientOrchestrator(
 
             changesSet.importContainerSet(summaryResponseContent.changes!!, false)
 
+            afterDeserializedRows(changesSet)
+
             // Create a BatchPartInfo instance
             serverBatchInfo.addChanges(changesSet, 0, true, this)
 
