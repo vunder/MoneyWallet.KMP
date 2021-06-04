@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import java.math.BigDecimal
 import java.util.*
@@ -81,7 +80,7 @@ class SyncColumn(
     /**
      * Compress string representation of the DataType to be more concise in the serialized stream
      */
-    fun getAssemblyQualifiedName(valueType: Class<*>): String =
+    private fun getAssemblyQualifiedName(valueType: Class<*>): String =
             when (valueType) {
                 Boolean::class.java ->
                     "1"
