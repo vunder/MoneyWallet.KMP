@@ -118,8 +118,8 @@ android {
         jvmTarget = JavaVersion.VERSION_1_8.toString()
     }
     sourceSets {
-        main.java.srcDirs += 'src/main/kotlin'
-        test.java.srcDirs += 'src/test/kotlin'
+//        main.java.srcDirs += 'src/main/kotlin'
+//        test.java.srcDirs += 'src/test/kotlin'
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
     }
     packagingOptions {
@@ -170,7 +170,7 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.2.0'
 
     //AndroidX
-    implementation 'androidx.core:core-ktx:1.6.0-beta01'
+    implementation 'androidx.core:core-ktx:1.6.0-beta02'
     implementation 'androidx.vectordrawable:vectordrawable:1.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.4'
     implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.4'
@@ -185,15 +185,15 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.1'
     implementation 'androidx.lifecycle:lifecycle-common-java8:2.3.1'
 
-    implementation 'androidx.recyclerview:recyclerview:1.2.0'
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
     implementation 'androidx.appcompat:appcompat:1.3.0'
     implementation 'androidx.preference:preference-ktx:1.1.1'
     implementation 'androidx.exifinterface:exifinterface:1.3.2'
-    implementation 'androidx.work:work-runtime-ktx:2.7.0-alpha03'
+    implementation 'androidx.work:work-runtime-ktx:2.7.0-alpha04'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.viewpager2:viewpager2:1.1.0-alpha01'
-    implementation 'androidx.activity:activity-ktx:1.3.0-alpha08'
+    implementation 'androidx.activity:activity-ktx:1.3.0-beta01'
     implementation 'androidx.fragment:fragment-ktx:1.3.4'
 
     //Room
