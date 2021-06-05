@@ -17,20 +17,18 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import java.io.File
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
 
 class WebClientOrchestrator(
-    private val service: DotmimService,
     private val authHeader: String,
     private val converter: Converter? = null,
     private val maxDownladingDegreeOfParallelism: Int = 4
 ) : RemoteOrchestrator(FancyCoreProvider(), SyncOptions(), SyncSetup()) {
     private val TAG = this::class.java.simpleName
+    private val service = DotmimServiceImpl()
 
     /**
      * Send a request to remote web proxy for First step : Ensure scopes and schema
@@ -50,7 +48,7 @@ class WebClientOrchestrator(
         val ensureScopesResponse = try {
             service.ensureSchema(authHeader, httpMessage, converter)
         } catch (exception: Exception) {
-            CrashesHelper.logError(exception, "WebClientOrchestrator.service.ensureSchema")
+//            CrashesHelper.logError(exception, "WebClientOrchestrator.service.ensureSchema")
             throw exception
         }
 

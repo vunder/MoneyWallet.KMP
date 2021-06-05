@@ -1,7 +1,6 @@
-package ru.alexeystarchikov.moneywallet.synchronization.data.service
+package ru.alexeystarchikov.moneywallet.dotmim.sync.web.client
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -16,16 +15,11 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.gildor.coroutines.okhttp.await
 import java.util.*
 import java.util.concurrent.TimeUnit
 
-@ExperimentalSerializationApi
-class DotmimServiceImpl : DotmimService {
+class DotmimServiceImpl {
     private interface DotmimServiceInternal {
         @POST("sync")
         suspend fun ensureSchema(
@@ -159,15 +153,6 @@ class DotmimServiceImpl : DotmimService {
             @Header("dotmim-sync-converter")
             converterKey: String? = null
         ): HttpMessageSummaryResponse
-
-        @POST("sync/user-data")
-        suspend fun getUserData(
-            @Header("AuthHeader")
-            authHeader: String,
-
-            @Body
-            model: UserDataRequest
-        ): UserDataInformation
     }
 
     private val okHttpClient: OkHttpClient
@@ -176,12 +161,12 @@ class DotmimServiceImpl : DotmimService {
         isLenient = true
     }
 
-    override val serviceAddress: String = "https://money-wallet.net/sync-api/"
-//    override val serviceAddress: String = "http://192.168.0.206:6000/"
+    val serviceAddress: String = "https://money-wallet.net/sync-api/"
+//    val serviceAddress: String = "http://192.168.0.206:6000/"
 
     private var service: DotmimServiceInternal
 
-    override suspend fun ensureScope(
+    suspend fun ensureScope(
         authHeader: String,
         args: HttpMessageEnsureScopesRequest,
         converter: Converter?
@@ -195,7 +180,7 @@ class DotmimServiceImpl : DotmimService {
             converter?.key
         )
 
-    override suspend fun ensureSchema(
+    suspend fun ensureSchema(
         authHeader: String,
         args: HttpMessageEnsureScopesRequest,
         converter: Converter?
@@ -209,7 +194,7 @@ class DotmimServiceImpl : DotmimService {
             converter?.key
         )
 
-    override suspend fun getSnapshot(
+    suspend fun getSnapshot(
         authHeader: String,
         args: HttpMessageSendChangesRequest,
         converter: Converter?
@@ -223,7 +208,7 @@ class DotmimServiceImpl : DotmimService {
             converter?.key
         )
 
-    override suspend fun sendChanges(
+    suspend fun sendChanges(
         authHeader: String,
         args: HttpMessageSendChangesRequest,
         converter: Converter?
@@ -237,7 +222,7 @@ class DotmimServiceImpl : DotmimService {
             converter?.key
         )
 
-    override suspend fun moreChanges(
+    suspend fun moreChanges(
         authHeader: String,
         args: HttpMessageGetMoreChangesRequest,
         converter: Converter?
@@ -256,7 +241,7 @@ class DotmimServiceImpl : DotmimService {
 //        return service.sendMoreChanges(authHeader, args.syncContext.sessionId.toString(), args.syncContext.scopeName, HttpStep.GetMoreChanges.value, args, converter?.key)
     }
 
-    override suspend fun endDownloadChanges(
+    suspend fun endDownloadChanges(
         authHeader: String,
         args: HttpMessageGetMoreChangesRequest,
         converter: Converter?
@@ -271,7 +256,7 @@ class DotmimServiceImpl : DotmimService {
         )
     }
 
-    override suspend fun getSummary(
+    suspend fun getSummary(
         authHeader: String,
         args: HttpMessageSendChangesRequest,
         converter: Converter?
@@ -284,9 +269,6 @@ class DotmimServiceImpl : DotmimService {
             args,
             converter?.key
         )
-
-    override suspend fun getUserData(authHeader: String, scopeId: UUID?): UserDataInformation =
-        service.getUserData(authHeader, UserDataRequest(scopeId))
 
     init {
         okHttpClient = OkHttpClient.Builder()
@@ -305,8 +287,8 @@ class DotmimServiceImpl : DotmimService {
                     .build()
 
                 val response = chain.proceed(request)
-                if (!response.isSuccessful)
-                    CrashesHelper.logError(response, "DotmimServiceImpl.request")
+//                if (!response.isSuccessful)
+//                    CrashesHelper.logError(response, "DotmimServiceImpl.request")
 
                 return@addInterceptor response
             }

@@ -1,15 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.content.Context
+import android.database.sqlite.SQLiteOpenHelper
 import ru.alexeystarchikov.moneywallet.dotmim.sync.CoreProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import java.io.Closeable
 
-class SqliteSyncProvider(context: Context, helper: DatabaseHelper.DbHelper) : CoreProvider(),
+class SqliteSyncProvider(context: Context, helper: SQLiteOpenHelper) : CoreProvider(),
     Closeable {
     private val database = helper.writableDatabase
     private lateinit var metadata: DbMetadata

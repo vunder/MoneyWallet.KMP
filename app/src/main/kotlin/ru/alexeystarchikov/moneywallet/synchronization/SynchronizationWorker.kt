@@ -42,9 +42,9 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.DotmimService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import java.net.SocketTimeoutException
 import java.util.*
 import javax.inject.Inject
@@ -57,7 +57,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
     private val notificationId = Random.nextInt()
 
     @Inject
-    lateinit var dotmimService: DotmimService
+    lateinit var syncService: SyncService
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
@@ -187,11 +187,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                 }
         }
         val userData = try {
-            dotmimService.getUserData(authHeader, scopeId)
+            syncService.getUserData(authHeader, scopeId)
         } catch (exception: Throwable) {
             CrashesHelper.logError(
                 exception,
-                "SynchronizationWorker.dotmimService.getUserData"
+                "SynchronizationWorker.SyncService.getUserData"
             )
 
             if (exception is SocketTimeoutException) {
@@ -242,7 +242,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
             R.string.notifications_sync_progress_preparing_changes
         )
         val serverOrchestrator =
-            WebClientOrchestrator(dotmimService, authHeader, object : Converter {
+            WebClientOrchestrator(authHeader, object : Converter {
                 override val key: String
                     get() = "UserId"
 
