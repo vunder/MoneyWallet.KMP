@@ -72,12 +72,12 @@ object Migration11 {
         createSQLQuery = createSQLQuery.substring(0, createSQLQuery.lastIndexOf(")")) +
                 ", PRIMARY KEY(\"SyncId\"))"
 
-        val maxRowId =
-            database.query("SELECT seq FROM sqlite_sequence WHERE name=?", arrayOf(tableName))
-                .use { cursor ->
-                    cursor.moveToNext()
-                    cursor.getInt(0)
-                }
+//        val maxRowId =
+//            database.query("SELECT seq FROM sqlite_sequence WHERE name=?", arrayOf(tableName))
+//                .use { cursor ->
+//                    cursor.moveToNext()
+//                    cursor.getInt(0)
+//                }
         val columns = database.tableColumns(tableName).joinToString(",") { "`${it.name}`" }
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
         database.execSQL("ALTER TABLE `${tableName}` RENAME TO `${tableName}_tmp`")
@@ -85,10 +85,10 @@ object Migration11 {
         database.execSQL("INSERT INTO `${tableName}` (${columns}) SELECT $columns FROM `${tableName}_tmp`")
         database.execSQL("UPDATE `${tableName}` SET SyncId=upper(SyncId)")
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
-        database.execSQL(
-            "UPDATE sqlite_sequence SET seq=? WHERE name=?",
-            arrayOf(maxRowId, tableName)
-        )
+//        database.execSQL(
+//            "UPDATE sqlite_sequence SET seq=? WHERE name=?",
+//            arrayOf(maxRowId, tableName)
+//        )
         database.execSQL("CREATE INDEX IF NOT EXISTS `${tableName}IdIndex` ON `$tableName` (`$primaryKey`)")
     }
 }
