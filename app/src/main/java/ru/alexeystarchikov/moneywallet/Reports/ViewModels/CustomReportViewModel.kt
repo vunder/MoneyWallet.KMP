@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
@@ -204,7 +205,45 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         }
     }
 
-    fun getAllDateRange(dates: Array<Date?>) {
+    fun getDateRange(dates: Array<Date?>) {
+        if (!configuration.isAllTheTime(dateRange)) {
+            configuration.getDateRange(dates, dateRange)
+        } else {
+            getAllDateRange(dates)
+        }
+    }
+
+    fun increaseDate(calendar: Calendar, period: ReportFrequency) {
+        when (period) {
+            ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
+            ReportFrequency.Week -> {
+                val fdow = calendar.firstDayOfWeek
+                if (calendar.get(Calendar.DAY_OF_WEEK) != fdow) {
+                    val dow = calendar.get(Calendar.DAY_OF_WEEK)
+                    if (fdow == Calendar.SUNDAY) {
+                        calendar.add(Calendar.DATE, dow - 7)
+                    } else {
+                        calendar.add(Calendar.DATE, -dow + fdow)
+                    }
+                }
+                calendar.add(Calendar.DATE, 7)
+            }
+            ReportFrequency.Month -> {
+                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
+                    calendar.set(Calendar.DAY_OF_MONTH, 1)
+                calendar.add(Calendar.MONTH, 1)
+            }
+            ReportFrequency.Year -> {
+                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
+                    calendar.set(Calendar.DAY_OF_MONTH, 1)
+                if (calendar.get(Calendar.MONTH) != Calendar.JANUARY)
+                    calendar.set(Calendar.MONTH, Calendar.JANUARY)
+                calendar.add(Calendar.YEAR, 1)
+            }
+        }
+    }
+
+    private fun getAllDateRange(dates: Array<Date?>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = database.transactionDao.minDate ?: Date()
         calendar.resetTime()

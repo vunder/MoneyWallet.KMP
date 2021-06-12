@@ -24,11 +24,6 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
         //Currency
         val currencyId = configuration.currencyId
         val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
@@ -66,11 +61,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
             val (id, name) = categories[i]
             val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(transactionsConditions.toString(), id)}"
             val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(splitConditions.toString(), id)}"
-            if (!configuration.isAllTheTime(dateRange)) {
-                configuration.getDateRange(dates, dateRange)
-            } else {
-                getAllDateRange(dates)
-            }
+            getDateRange(dates)
             val totalDate = dates[1]!!.time.toFloat() - dates[0]!!.time
             val calendar = Calendar.getInstance(Locale.getDefault())
             calendar.time = dates[0]!!
@@ -78,12 +69,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
             chartItem.Id = id
             chartItem.Title = name
             while (dates[0]!! < dates[1]) {
-                when (frequency) {
-                    ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
-                    ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
-                    ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-                    ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
-                }
+                increaseDate(calendar, frequency)
                 val date = calendar.time
                 var sum = database.query(
                         transactionsQuery,

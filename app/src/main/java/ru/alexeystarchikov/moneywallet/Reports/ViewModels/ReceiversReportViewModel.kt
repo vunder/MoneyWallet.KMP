@@ -33,11 +33,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                         .toMutableList()
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
         val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
@@ -121,11 +117,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
         return SimpleSQLiteQuery(
                 transactionsQuery,
                 arrayOf<Any>(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))

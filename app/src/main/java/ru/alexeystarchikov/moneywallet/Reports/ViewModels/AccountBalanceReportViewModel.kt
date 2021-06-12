@@ -16,11 +16,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
         //Accounts
         val accounts = configuration.accounts
                 ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }.toIntArray()
@@ -81,12 +77,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
             val calendar = Calendar.getInstance(Locale.getDefault())
             calendar.time = dates[0]!!
             while (dates[0]!! < dates[1]) {
-                when (frequency) {
-                    ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
-                    ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
-                    ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-                    ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
-                }
+                increaseDate(calendar, frequency)
                 val date = calendar.time
                 //Transactions
                 sum = sum.add(database.query(

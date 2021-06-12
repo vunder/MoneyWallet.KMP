@@ -19,11 +19,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
         val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
@@ -78,12 +74,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0]!! < dates[1]) {
-            when (frequency) {
-                ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
-                ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
-                ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-                ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
-            }
+            increaseDate(calendar, frequency)
             val date = calendar.time
             //Transactions
             sum = sum.add(database.query(
