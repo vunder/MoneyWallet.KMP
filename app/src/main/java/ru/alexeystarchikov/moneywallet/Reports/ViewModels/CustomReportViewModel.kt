@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -13,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
@@ -60,7 +60,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun getItems(): List<ChartItem>? =
-            reportItems;
+            reportItems
 
     fun totalValueText(): LiveData<String> {
         return totalValueTextData
@@ -94,7 +94,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun refreshIfChanged() {
-        if (configurationChanged) viewModelScope.launch {
+        if (configurationChanged) viewModelScope.launch(Dispatchers.IO) {
             progressData.postValue(0)
             try {
                 updateInternal()
