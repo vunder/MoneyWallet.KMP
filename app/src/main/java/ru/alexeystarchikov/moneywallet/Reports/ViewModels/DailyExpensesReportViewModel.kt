@@ -146,12 +146,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         val splitsQuery = "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = chartItem.Date
-        when (frequency) {
-            ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
-            ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
-            ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-            ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
-        }
+        increaseDate(calendar, frequency)
         return SimpleSQLiteQuery(
                 "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
                 arrayOf<Any>(
