@@ -21,11 +21,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
         val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
@@ -63,12 +59,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
             ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0]!! < dates[1]) {
-            when (frequency) {
-                ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
-                ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
-                ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-                ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
-            }
+            increaseDate(calendar, frequency)
             val date = calendar.time
             //Transactions
             var sum = database.query(transactionsQuery, arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
@@ -155,12 +146,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         val splitsQuery = "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = chartItem.Date
-        when (frequency) {
-            ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
-            ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
-            ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-            ReportFrequency.Year -> calendar.add(Calendar.YEAR, 1)
-        }
+        increaseDate(calendar, frequency)
         return SimpleSQLiteQuery(
                 "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
                 arrayOf<Any>(

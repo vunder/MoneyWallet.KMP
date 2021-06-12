@@ -35,11 +35,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         val splitProjects = configuration.splitProjects()
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
         val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
@@ -240,11 +236,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        if (!configuration.isAllTheTime(dateRange)) {
-            configuration.getDateRange(dates, dateRange)
-        } else {
-            getAllDateRange(dates)
-        }
+        getDateRange(dates)
 
         return SimpleSQLiteQuery(
                 "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
