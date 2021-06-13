@@ -89,7 +89,7 @@ class SettingsActivity : SingleFragmentActivity(),
             PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
                 configureAutoBackup(sharedPreferences!!)
             }
-            PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD -> {
+            PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
                 configureAutoSync(sharedPreferences!!)
             }
         }
@@ -160,6 +160,10 @@ class SettingsActivity : SingleFragmentActivity(),
                         SynchronizationWorker.launchPeriodically(
                             this@SettingsActivity,
                             2.0.pow(period).toInt(),
+                            sharedPreferences.getBoolean(
+                                PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
+                                false
+                            ),
                             msalWrapper.userId,
                             msalWrapper.authHeader
                         )

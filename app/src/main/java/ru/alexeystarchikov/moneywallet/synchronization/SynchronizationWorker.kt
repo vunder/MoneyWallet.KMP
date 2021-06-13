@@ -586,11 +586,12 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
         fun launchPeriodically(
             context: Context,
             hoursPeriod: Int,
+            wifiOnly: Boolean,
             userId: String = "",
             authHeader: String = ""
         ) {
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
                 .build()
             val syncRequest = PeriodicWorkRequest.Builder(
                 SynchronizationWorker::class.java,

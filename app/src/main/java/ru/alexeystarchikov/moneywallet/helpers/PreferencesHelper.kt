@@ -90,6 +90,7 @@ object PreferencesHelper {
     const val SYNC_ENABLED = "sync_enabled"
     const val AUTO_SYNC = "auto_sync"
     const val AUTO_SYNC_PERIOD = "auto_sync_period"
+    const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
 
     //Containers

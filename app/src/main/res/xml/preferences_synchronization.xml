@@ -58,6 +58,11 @@
             app:title="@string/prefs_sync_auto_period"
             app:entries="@array/prefs_sync_auto_period_titles"
             app:entryValues="@array/prefs_sync_auto_period_values"/>
+        <SwitchPreference
+            app:iconSpaceReserved="false"
+            app:key="auto_sync_wifi_only"
+            app:title="@string/prefs_sync_auto_wifi_only"
+            app:dependency="auto_sync"/>
     </PreferenceCategory>
 
     <Preference
