@@ -312,7 +312,7 @@ class App : Application(), ActivityLifecycleCallbacks,
     private fun subscribeToTransactions() {
         transactionsTrackingSubscription =
             eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
-                .debounce(500, TimeUnit.MILLISECONDS)
+                .debounce(10, TimeUnit.SECONDS)
                 .doOnNext { onTransactionNotification() }
                 .subscribe()
     }
