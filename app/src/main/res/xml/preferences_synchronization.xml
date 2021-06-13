@@ -54,7 +54,10 @@
             app:dependency="auto_sync"
             app:iconSpaceReserved="false"
             app:key="auto_sync_period"
-            app:title="@string/prefs_sync_auto_period" />
+            app:defaultValue="0"
+            app:title="@string/prefs_sync_auto_period"
+            app:entries="@array/prefs_sync_auto_period_titles"
+            app:entryValues="@array/prefs_sync_auto_period_values"/>
     </PreferenceCategory>
 
     <Preference
