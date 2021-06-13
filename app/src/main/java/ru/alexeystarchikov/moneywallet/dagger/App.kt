@@ -221,8 +221,8 @@ class App : Application(), ActivityLifecycleCallbacks,
     //            }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
-        if (key == PreferencesHelper.SYNC_ENABLED) {
-            if (sharedPreferences.getBoolean(key, false)) {
+        if (key == PreferencesHelper.SYNC_ENABLED || key == PreferencesHelper.AUTO_SYNC) {
+            if (sharedPreferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)) {
                 subscribeToTransactions()
             } else {
                 transactionsTrackingSubscription?.dispose()
@@ -319,7 +319,7 @@ class App : Application(), ActivityLifecycleCallbacks,
 
     private fun onTransactionNotification() {
         PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
-            if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
+            if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false) && preferences.getBoolean(PreferencesHelper.AUTO_SYNC, false))
                 SynchronizationWorker.launchOnce(this)
         }
     }
