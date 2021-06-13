@@ -94,12 +94,11 @@ class App : Application(), ActivityLifecycleCallbacks,
         NotificationHub.setListener(CustomNotificationListener())
         NotificationHub.start(this, BuildConfig.AzureHubName, BuildConfig.AzureHubConnectionString)
 
-        PreferenceManager.getDefaultSharedPreferences(applicationContext)
-            .registerOnSharedPreferenceChangeListener(this)
-        if (PreferenceManager.getDefaultSharedPreferences(this)
-                .getBoolean(PreferencesHelper.SYNC_ENABLED, false)
-        )
-            subscribeToTransactions()
+        PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
+            preferences.registerOnSharedPreferenceChangeListener(this)
+            if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
+                subscribeToTransactions()
+        }
     }
 
     override fun onTerminate() {
@@ -319,8 +318,9 @@ class App : Application(), ActivityLifecycleCallbacks,
     }
 
     private fun onTransactionNotification() {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
-        if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
-            SynchronizationWorker.launchOnce(this)
+        PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
+            if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
+                SynchronizationWorker.launchOnce(this)
+        }
     }
 }
