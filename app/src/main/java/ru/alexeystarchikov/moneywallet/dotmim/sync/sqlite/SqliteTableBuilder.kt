@@ -60,7 +60,7 @@ class SqliteTableBuilder(
                 // No unsigned type in SQLite
                 isUnsigned = false
             }
-            
+
             columns.add(sColumn)
         }
 
@@ -71,10 +71,12 @@ class SqliteTableBuilder(
         val unquotedTableName = this.tableName.unquoted().toString()
         val keys = SyncTable(unquotedTableName, "")
         database.rawQuery(
-            "SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;",
+            // may not work on old Android
+            //"SELECT * FROM pragma_table_info('${unquotedTableName}') where pk = 1;",
+            "pragma table_info('${unquotedTableName}');",
             null
         ).use { cursor ->
-            keys.load(cursor)
+            keys.load(cursor) { c -> c.getInt(c.getColumnIndex("pk")) == 1 }
         }
 
         val lstKeys = ArrayList<SyncColumn>()
@@ -93,7 +95,9 @@ class SqliteTableBuilder(
 
         val unquotedTableName = this.tableName.unquoted().toString()
         val relationsTable =
-            database.rawQuery("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')", null)
+            // may not work on old Android
+//            database.rawQuery("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')", null)
+            database.rawQuery("pragma foreign_key_list('$unquotedTableName')", null)
                 .use { cursor ->
                     SyncTable(unquotedTableName).apply {
                         load(cursor)
@@ -412,7 +416,9 @@ class SqliteTableBuilder(
     )
 
     private fun getColumnsForTable(unquotedTableName: String): SyncTable {
-        val commandColumn = "SELECT * FROM pragma_table_info('$unquotedTableName');"
+        //may not work on old Android
+//        val commandColumn = "SELECT * FROM pragma_table_info('$unquotedTableName');"
+        val commandColumn = "pragma table_info('$unquotedTableName');"
         val syncTable = SyncTable(unquotedTableName, "")
         database.rawQuery(commandColumn, null).use { cursor -> syncTable.load(cursor) }
         return syncTable

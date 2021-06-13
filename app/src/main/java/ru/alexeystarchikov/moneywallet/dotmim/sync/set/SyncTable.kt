@@ -81,7 +81,7 @@ class SyncTable(
         this.rows.ensureRows(this)
     }
 
-    fun load(cursor: Cursor) {
+    fun load(cursor: Cursor, filter: ((cursor: Cursor) -> Boolean)? = null) {
         val readerFieldCount = cursor.columnCount
         if (readerFieldCount == 0 || cursor.count == 0)
             return
@@ -95,12 +95,14 @@ class SyncTable(
                 }
             }
 
-            val row = newRow()
-            for (i in 0 until readerFieldCount) {
-                val columnName = cursor.getColumnName(i)
-                row[columnName] = cursor.getValue(i)
+            if (filter == null || filter(cursor)) {
+                val row = newRow()
+                for (i in 0 until readerFieldCount) {
+                    val columnName = cursor.getColumnName(i)
+                    row[columnName] = cursor.getValue(i)
+                }
+                this.rows.add(row)
             }
-            this.rows.add(row)
         }
     }
 
