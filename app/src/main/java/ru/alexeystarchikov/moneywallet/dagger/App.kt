@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.DialogInterface
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -15,6 +16,7 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import com.microsoft.windowsazure.messaging.notificationhubs.NotificationHub
+import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -28,15 +30,20 @@ import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class App : Application(), ActivityLifecycleCallbacks {
+class App : Application(), ActivityLifecycleCallbacks,
+    SharedPreferences.OnSharedPreferenceChangeListener {
     private var _appComponent: AppComponent? = null
     val appComponent get() = _appComponent!!
 
@@ -45,27 +52,36 @@ class App : Application(), ActivityLifecycleCallbacks {
     private var sharedDataService: SharedDataService? = null
     private var restart = false
     private var activitiesRunning = 0
+    private var transactionsTrackingSubscription: Disposable? = null
 
     @Inject
     lateinit var licenseService: LicenseService
+
+    @Inject
+    lateinit var eventBus: EventBus
 
     override fun onCreate() {
         super.onCreate()
 
         // AppCenter
         Crashes.setListener(crashesListener)
-        AppCenter.start(this, BuildConfig.AppCenterSecret, Analytics::class.java, Crashes::class.java)
+        AppCenter.start(
+            this,
+            BuildConfig.AppCenterSecret,
+            Analytics::class.java,
+            Crashes::class.java
+        )
         // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this)
         val msm = MobileServicesModule()
         val sm = SynchronizationModule()
         _appComponent = DaggerAppComponent.builder()
-                .appModule(AppModule(this))
-                .databaseModule(DatabaseModule())
-                .internalInfrastructureModule(InternalInfrastructureModule())
-                .mobileServicesModule(msm)
-                .synchronizationModule(sm)
-                .build()
+            .appModule(AppModule(this))
+            .databaseModule(DatabaseModule())
+            .internalInfrastructureModule(InternalInfrastructureModule())
+            .mobileServicesModule(msm)
+            .synchronizationModule(sm)
+            .build()
         registerActivityLifecycleCallbacks(this)
         RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }
 
@@ -77,6 +93,13 @@ class App : Application(), ActivityLifecycleCallbacks {
         // Initializing notifications
         NotificationHub.setListener(CustomNotificationListener())
         NotificationHub.start(this, BuildConfig.AzureHubName, BuildConfig.AzureHubConnectionString)
+
+        PreferenceManager.getDefaultSharedPreferences(applicationContext)
+            .registerOnSharedPreferenceChangeListener(this)
+        if (PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(PreferencesHelper.SYNC_ENABLED, false)
+        )
+            subscribeToTransactions()
     }
 
     override fun onTerminate() {
@@ -87,6 +110,7 @@ class App : Application(), ActivityLifecycleCallbacks {
         mTransactionsWatcherService?.destroy()
         mTransactionsWatcherService = null
         unregisterActivityLifecycleCallbacks(this)
+        transactionsTrackingSubscription?.dispose()
     }
 
     val activity: Activity?
@@ -106,25 +130,36 @@ class App : Application(), ActivityLifecycleCallbacks {
                 val pin = decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
                 if (pin.isBlank()) {
                     preferences.edit()
-                            .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
-                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                            .apply()
+                        .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+                        .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                        .apply()
                     runReviewCheck = true
                 } else if (activity is FragmentActivity) {
                     val fragmentManager = activity.supportFragmentManager
                     val fragments = fragmentManager.fragments
                     val appPreferences = getSharedPreferences("APP_OBJECT_PREFS", MODE_PRIVATE)
-                    val prevOrientation = appPreferences.getInt("ORIENTATION", resources.configuration.orientation)
+                    val prevOrientation =
+                        appPreferences.getInt("ORIENTATION", resources.configuration.orientation)
                     var hasPinDialog = false
                     for (fragment in fragments) {
                         hasPinDialog = hasPinDialog || fragment is PINDialogFragment
                     }
                     val orientationChanged = resources.configuration.orientation != prevOrientation
-                    appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation).apply()
-                    if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true) && !orientationChanged) {
-                        askPin(pin, false, preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false), fragmentManager)
-                                .doOnSuccess { if (it) createRateAppReminder(activity) }
-                                .subscribe()
+                    appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation)
+                        .apply()
+                    if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(
+                            PreferencesHelper.LOCK_IN_BACKGROUND,
+                            true
+                        ) && !orientationChanged
+                    ) {
+                        askPin(
+                            pin,
+                            false,
+                            preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false),
+                            fragmentManager
+                        )
+                            .doOnSuccess { if (it) createRateAppReminder(activity) }
+                            .subscribe()
                     }
                 }
             } else {
@@ -186,26 +221,40 @@ class App : Application(), ActivityLifecycleCallbacks {
     //                return Arrays.asList(textLog, binaryLog);
     //            }
 
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+        if (key == PreferencesHelper.SYNC_ENABLED) {
+            if (sharedPreferences.getBoolean(key, false)) {
+                subscribeToTransactions()
+            } else {
+                transactionsTrackingSubscription?.dispose()
+                transactionsTrackingSubscription = null
+            }
+        }
+    }
+
     private val crashesListener: AbstractCrashesListener
         get() = object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
                 if (activity == null) return true
                 val builder = AlertDialog.Builder(activity!!)
                 builder
-                        .setTitle(R.string.crash_confirmation_dialog_title)
-                        .setMessage(R.string.crash_confirmation_dialog_message)
-                        .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
-                            PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
-                            Crashes.notifyUserConfirmation(Crashes.SEND)
-                        }
-                        .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
-                            PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", false).apply()
-                            Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
-                        }
-                        .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
-                            PreferenceManager.getDefaultSharedPreferences(this@App).edit().putBoolean("crash_reports_auto_send", true).apply()
-                            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                        }
+                    .setTitle(R.string.crash_confirmation_dialog_title)
+                    .setMessage(R.string.crash_confirmation_dialog_message)
+                    .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
+                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
+                            .putBoolean("crash_reports_auto_send", false).apply()
+                        Crashes.notifyUserConfirmation(Crashes.SEND)
+                    }
+                    .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
+                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
+                            .putBoolean("crash_reports_auto_send", false).apply()
+                        Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
+                    }
+                    .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
+                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
+                            .putBoolean("crash_reports_auto_send", true).apply()
+                        Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                    }
                 builder.create().show()
                 return true
             }
@@ -228,7 +277,8 @@ class App : Application(), ActivityLifecycleCallbacks {
             //            }
             override fun onBeforeSending(report: ErrorReport) {
                 if (activity != null) {
-                    Toast.makeText(activity, R.string.crash_before_sending, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, R.string.crash_before_sending, Toast.LENGTH_SHORT)
+                        .show()
                 }
             }
 
@@ -241,7 +291,8 @@ class App : Application(), ActivityLifecycleCallbacks {
             override fun onSendingSucceeded(report: ErrorReport) {
                 if (activity != null) {
 //                    val message = "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}\r\n${report.stackTrace}"
-                    val message = "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}"
+                    val message =
+                        "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}"
                     Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -249,13 +300,27 @@ class App : Application(), ActivityLifecycleCallbacks {
 
     private fun createRateAppReminder(activity: Activity) {
         AppRate.with(activity)
-                .setInstallDays(3) // default 10, 0 means install day.
-                .setLaunchTimes(10) // default 10
-                .setRemindInterval(2) // default 1
-                .setDebug(false) // default false
-                .monitor()
+            .setInstallDays(3) // default 10, 0 means install day.
+            .setLaunchTimes(10) // default 10
+            .setRemindInterval(2) // default 1
+            .setDebug(false) // default false
+            .monitor()
 
         // Show a dialog if meets conditions
         AppRate.showRateDialogIfMeetsConditions(activity)
+    }
+
+    private fun subscribeToTransactions() {
+        transactionsTrackingSubscription =
+            eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
+                .debounce(500, TimeUnit.MILLISECONDS)
+                .doOnNext { onTransactionNotification() }
+                .subscribe()
+    }
+
+    private fun onTransactionNotification() {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
+        if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
+            SynchronizationWorker.launchOnce(this)
     }
 }

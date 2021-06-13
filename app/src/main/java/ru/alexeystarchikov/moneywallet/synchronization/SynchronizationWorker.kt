@@ -574,7 +574,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                 )
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.REPLACE, syncRequest)
+                .enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, syncRequest)
         }
 
         fun getWorkInfos(context: Context): List<WorkInfo> =
