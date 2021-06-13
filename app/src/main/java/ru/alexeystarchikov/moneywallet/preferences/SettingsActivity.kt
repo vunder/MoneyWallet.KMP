@@ -6,22 +6,33 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.work.*
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.math.pow
 
-class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
+class SettingsActivity : SingleFragmentActivity(),
+    PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
     @Inject
     lateinit var oneDriveWrapper: OneDriveClientWrapper
+
+    @Inject
+    lateinit var msalWrapper: MSALWrapper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,12 +43,16 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
         return SettingsFragment()
     }
 
-    override fun onPreferenceStartFragment(caller: PreferenceFragmentCompat, pref: Preference): Boolean {
+    override fun onPreferenceStartFragment(
+        caller: PreferenceFragmentCompat,
+        pref: Preference
+    ): Boolean {
         // Instantiate the new Fragment
         val args = pref.extras
         val fragment = supportFragmentManager.fragmentFactory.instantiate(
-                classLoader,
-                pref.fragment)
+            classLoader,
+            pref.fragment
+        )
         fragment.arguments = args
         fragment.setTargetFragment(caller, 0)
         // Replace the existing Fragment with the new Fragment
@@ -70,42 +85,92 @@ class SettingsActivity : SingleFragmentActivity(), PreferenceFragmentCompat.OnPr
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (key == PreferencesHelper.DATABASE_AUTO_BACKUP || key == PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD) {
-            configureAutoBackup(sharedPreferences!!)
+        when (key) {
+            PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
+                configureAutoBackup(sharedPreferences!!)
+            }
+            PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
+                configureAutoSync(sharedPreferences!!)
+            }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this)
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .registerOnSharedPreferenceChangeListener(this)
     }
 
     override fun onStop() {
         super.onStop()
-        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this)
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .unregisterOnSharedPreferenceChangeListener(this)
     }
 
     private fun configureAutoBackup(sharedPreferences: SharedPreferences) {
         val enabled = sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
-        val period = sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
+        val period =
+            sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
         if (enabled) {
             oneDriveWrapper.init().doOnSuccess {
                 if (it) {
                     val constraints = Constraints.Builder()
-                            .setRequiredNetworkType(NetworkType.CONNECTED)
-                            .build()
-                    val backupWorkRequest: PeriodicWorkRequest = PeriodicWorkRequest.Builder(BackupWorker::class.java, getDays(period), TimeUnit.DAYS)
-                            .setConstraints(constraints)
-                            .setInitialDelay(PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
-                            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
-                            .build()
-                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(BackupWorker.JOB_UNIQUE_NAME, ExistingPeriodicWorkPolicy.REPLACE, backupWorkRequest)
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build()
+                    val backupWorkRequest: PeriodicWorkRequest = PeriodicWorkRequest.Builder(
+                        BackupWorker::class.java,
+                        getDays(period),
+                        TimeUnit.DAYS
+                    )
+                        .setConstraints(constraints)
+                        .setInitialDelay(
+                            PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                            TimeUnit.MILLISECONDS
+                        )
+                        .setBackoffCriteria(
+                            BackoffPolicy.EXPONENTIAL,
+                            PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                            TimeUnit.MILLISECONDS
+                        )
+                        .build()
+                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                        BackupWorker.JOB_UNIQUE_NAME,
+                        ExistingPeriodicWorkPolicy.REPLACE,
+                        backupWorkRequest
+                    )
                 } else {
-                    sharedPreferences.edit().putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
+                    sharedPreferences.edit()
+                        .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
                 }
             }.subscribe()
         } else {
             WorkManager.getInstance(this).cancelUniqueWork(BackupWorker.JOB_UNIQUE_NAME)
+        }
+    }
+
+    private fun configureAutoSync(sharedPreferences: SharedPreferences) {
+        val enabled = sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
+        if (enabled) {
+            lifecycleScope.launchWhenStarted {
+                msalWrapper.state
+                    .filter { it == AuthState.SignedIn }
+                    .filter { sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false) }
+                    .collect {
+                        val period = sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")?.toInt() ?: 0
+                        SynchronizationWorker.launchPeriodically(
+                            this@SettingsActivity,
+                            2.0.pow(period).toInt(),
+                            sharedPreferences.getBoolean(
+                                PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
+                                false
+                            ),
+                            msalWrapper.userId,
+                            msalWrapper.authHeader
+                        )
+                    }
+            }
+        } else {
+            SynchronizationWorker.cancelPeriodically(this)
         }
     }
 

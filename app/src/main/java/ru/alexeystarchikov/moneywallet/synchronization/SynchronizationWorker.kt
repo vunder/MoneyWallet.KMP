@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
+import androidx.lifecycle.LiveData
 import androidx.work.*
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.channels.Channel
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import java.net.SocketTimeoutException
 import java.util.*
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -550,7 +552,8 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
         }
 
     companion object {
-        const val JOB_UNIQUE_NAME = "databaseFullSync"
+        private const val PERIODIC_JOB_UNIQUE_NAME = "periodic_databaseFullSync"
+        private const val JOB_UNIQUE_NAME = "databaseFullSync"
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         private const val CHANNEL_ID = "database_full_sync_channel"
@@ -571,7 +574,48 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                 )
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.REPLACE, syncRequest)
+                .enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, syncRequest)
         }
+
+        fun getWorkInfos(context: Context): List<WorkInfo> =
+            WorkManager.getInstance(context).getWorkInfosByTag(JOB_UNIQUE_NAME).get()
+
+        fun getWorkInfosLiveData(context: Context): LiveData<List<WorkInfo>> =
+            WorkManager.getInstance(context).getWorkInfosByTagLiveData(JOB_UNIQUE_NAME)
+
+        fun launchPeriodically(
+            context: Context,
+            hoursPeriod: Int,
+            wifiOnly: Boolean,
+            userId: String = "",
+            authHeader: String = ""
+        ) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+                .build()
+            val syncRequest = PeriodicWorkRequest.Builder(
+                SynchronizationWorker::class.java,
+                hoursPeriod.toLong(),
+                TimeUnit.HOURS
+            )
+                .setConstraints(constraints)
+                .addTag(PERIODIC_JOB_UNIQUE_NAME)
+                .setInputData(
+                    Data.Builder()
+                        .putString("UserId", userId)
+                        .putString("AuthHeader", authHeader)
+                        .build()
+                )
+                .build()
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork(
+                    PERIODIC_JOB_UNIQUE_NAME,
+                    ExistingPeriodicWorkPolicy.REPLACE,
+                    syncRequest
+                )
+        }
+
+        fun cancelPeriodically(context: Context) =
+            WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_JOB_UNIQUE_NAME)
     }
 }

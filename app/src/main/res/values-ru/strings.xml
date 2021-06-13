@@ -218,6 +218,14 @@
     <string name="prefs_sync_enabled">Включить синхронизацию</string>
     <string name="prefs_sync_auto">Автоматическая синхронизация</string>
     <string name="prefs_sync_auto_period">Период синхронизации</string>
+    <string-array name="prefs_sync_auto_period_titles">
+        <item>1 час</item>
+        <item>2 часа</item>
+        <item>4 часа</item>
+        <item>8 часов</item>
+    </string-array>
+    <string name="prefs_sync_auto_period_description">Выберите период синхронизации данных (%1$s)</string>
+    <string name="prefs_sync_auto_wifi_only">Использовать только Wi-Fi подключение</string>
     <string name="prefs_sync_shared_data_warning_message">Функция Обмен Данными включена. Если другое устройство из списка подписчиков Обмена Данными также имеет включенную функцию синхронизации с данным устройством, то это может привести к дублированию данных на данном устройстве. Чтобы избежать этой проблемы, вам необходимо либо отключить функцию Обмен Данными, либо исключить некоторые устройства из списка подписчиков</string>
     <string name="prefs_sync_shared_data_warning_title">Функция Обмен Данными включена</string>
     <string name="prefs_sync_shared_data_warning_disable">Отключить Обмен Данными</string>
