@@ -159,8 +159,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        WorkManager.getInstance(requireContext())
-            .getWorkInfosByTagLiveData(SynchronizationWorker.JOB_UNIQUE_NAME)
+        SynchronizationWorker.getWorkInfosLiveData(requireContext())
             .observe(viewLifecycleOwner) {
                 val info = it.lastOrNull() ?: return@observe
                 val preference = findPreference<Preference>("sync_button") ?: return@observe
@@ -258,7 +257,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 startActivity(Intent.createChooser(emailIntent, "Send email..."))
             }
-            "sync_enabled" -> {
+            PreferencesHelper.SYNC_ENABLED -> {
                 val checked = (preference as? SwitchPreference)?.isChecked == true
                 if (checked && licenseData?.isValid == true) {
                     // Check auto-sync
@@ -291,9 +290,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
             "sync_button" -> {
                 try {
-                    val info = WorkManager.getInstance(requireContext())
-                        .getWorkInfosByTag(SynchronizationWorker.JOB_UNIQUE_NAME).get()
-                    if (info?.any { it.state == WorkInfo.State.RUNNING } == true) {
+                    val info = SynchronizationWorker.getWorkInfos(requireContext())
+                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
                         Snackbar.make(requireView(), "Already running sync", Snackbar.LENGTH_LONG)
                             .show()
                         return true
@@ -306,7 +304,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     msalWrapper.userId,
                     msalWrapper.authHeader
                 )
-
             }
         }
         return super.onPreferenceTreeClick(preference)
@@ -333,7 +330,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible =
                 msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
         }
-        findPreference<Preference>("sync_enabled")?.apply {
+        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.apply {
             isEnabled = hasLicense && licenseData?.isValid == true
             isVisible = true
         }
@@ -357,7 +354,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("purchase_subscription")?.apply {
             isVisible = false
         }
-        findPreference<Preference>("sync_enabled")?.apply {
+        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.apply {
             isEnabled = false
             isVisible = false
         }
@@ -388,7 +385,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun updateLicenseStatus() {
         val preference = findPreference<Preference>("license_status")
-        findPreference<Preference>("sync_enabled")?.isEnabled =
+        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isEnabled =
             hasLicense && licenseData?.isValid == true
         if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
