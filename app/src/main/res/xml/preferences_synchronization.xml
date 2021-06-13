@@ -50,7 +50,7 @@
             app:iconSpaceReserved="false"
             app:key="auto_sync"
             app:title="@string/prefs_sync_auto" />
-        <ListPreference
+        <ru.alexeystarchikov.moneywallet.preferences.IntListPreference
             app:dependency="auto_sync"
             app:iconSpaceReserved="false"
             app:key="auto_sync_period"
