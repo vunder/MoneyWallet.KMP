@@ -74,84 +74,85 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         updateLicenseStatus()
 
         lifecycleScope.launchWhenStarted {
-            launch {
-                msalWrapper.state.collect {
-                    Log.d("Synchronization", "CurrentState=${it.name}")
-                    when {
-                        it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
-                            hideProgress()
-                            findPreference<Preference>("sign_in")?.isEnabled = true
-                        }
-                        (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
-                            findPreference<Preference>("sign_in")?.isEnabled = false
-                            showProgress(getString(R.string.prefs_sync_signing_in))
-                        }
-                        it == AuthState.SigningOut -> {
-                            findPreference<Preference>("sign_out")?.isEnabled = false
-                            showProgress(getString(R.string.prefs_sync_signing_out))
-                        }
-                        it == AuthState.SignedIn -> {
-                            signedInState()
-                            hideProgress()
-                            if (licenseService.currentStatus == LicenseCheckState.NothingToDo) {
-                                findPreference<Preference>("purchase_subscription")?.apply {
-                                    isVisible =
-                                        msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
-                                    isEnabled = true
-                                }
+            msalWrapper.state.collect {
+                Log.d("Synchronization", "CurrentState=${it.name}")
+                when {
+                    it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
+                        hideProgress()
+                        findPreference<Preference>("sign_in")?.isEnabled = true
+                    }
+                    (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
+                        findPreference<Preference>("sign_in")?.isEnabled = false
+                        showProgress(getString(R.string.prefs_sync_signing_in))
+                    }
+                    it == AuthState.SigningOut -> {
+                        findPreference<Preference>("sign_out")?.isEnabled = false
+                        showProgress(getString(R.string.prefs_sync_signing_out))
+                    }
+                    it == AuthState.SignedIn -> {
+                        signedInState()
+                        hideProgress()
+                        if (licenseService.currentStatus == LicenseCheckState.NothingToDo) {
+                            findPreference<Preference>("purchase_subscription")?.apply {
+                                isVisible =
+                                    msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
+                                isEnabled = true
                             }
-                            freeMonthDialog()
                         }
-                        it == AuthState.SignedOut -> {
-                            signedOutState()
-                            hideProgress()
-                        }
+                        if (licenseService.currentStatus == LicenseCheckState.Done && (!hasLicense || licenseData == null))
+                            licenseService.refreshLicenceStatus(requireContext())
+                        freeMonthDialog()
+                    }
+                    it == AuthState.SignedOut -> {
+                        signedOutState()
+                        updateLicenseStatus()
+                        hideProgress()
                     }
                 }
             }
-            launch {
-                licenseService.status.collect {
-                    Log.d("Synchronization", "LicenseCheckState=${it.name}")
-                    when (it) {
-                        in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
-                            showProgress(getString(R.string.prefs_sync_license_getting_data))
-                        }
-                        LicenseCheckState.Done -> {
-                            hideProgress()
-                        }
-                        LicenseCheckState.NothingToDo -> {
-                            msalWrapper.initialize(requireActivity(), false)
-                        }
-                        else -> {
-                            hasLicense = false
-                        }
+        }
+        lifecycleScope.launchWhenStarted {
+            licenseService.status.collect {
+                Log.d("Synchronization", "LicenseCheckState=${it.name}")
+                when (it) {
+                    in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
+                        showProgress(getString(R.string.prefs_sync_license_getting_data))
+                    }
+                    LicenseCheckState.Done -> {
+                        hideProgress()
+                    }
+                    LicenseCheckState.NothingToDo -> {
+                        msalWrapper.initialize(requireActivity(), false)
+                    }
+                    else -> {
+                        hasLicense = false
                     }
                 }
             }
-            launch {
-                licenseService.licenseStatus.collect {
-                    hasLicense = true
-                    licenseData = it
-                    updateLicenseStatus()
-                    freeMonthDialog()
+        }
+        lifecycleScope.launchWhenStarted {
+            licenseService.licenseStatus.collect {
+                hasLicense = true
+                licenseData = it
+                updateLicenseStatus()
+                freeMonthDialog()
+            }
+        }
+        lifecycleScope.launchWhenStarted {
+            licenseService.licenseDataStatus.filter { !it.succeed }.collect {
+                error(it.error ?: "")
+                if (it.statusCode == "401") {
+                    msalWrapper.initialize(requireActivity(), true)
                 }
             }
-            launch {
-                licenseService.licenseDataStatus.filter { !it.succeed }.collect {
-                    error(it.error ?: "")
-                    if (it.statusCode == "401") {
-                        msalWrapper.initialize(requireActivity(), true)
-                    }
-                }
-            }
-            launch {
-                licenseService.savedLicense(requireContext())?.let {
-                    licenseData = it
-                    hasLicense = true
-                    updateLicenseStatus()
-                } ?: run {
-                    licenseService.refreshLicenceStatus(requireContext())
-                }
+        }
+        lifecycleScope.launchWhenStarted {
+            licenseService.savedLicense(requireContext())?.let {
+                licenseData = it
+                hasLicense = true
+                updateLicenseStatus()
+            } ?: run {
+                licenseService.refreshLicenceStatus(requireContext())
             }
         }
     }
@@ -196,7 +197,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 return true
             }
             "sign_out" -> {
+                lifecycleScope.launch {
+                    licenseService.resetSavedLicense(requireContext())
+                }
                 msalWrapper.signOut()
+                hasLicense = false
+                licenseData = null
                 return true
             }
             "purchase_subscription" -> {
@@ -360,6 +366,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
         findPreference<Preference>("sync_manually")?.isVisible = false
         findPreference<Preference>("auto_sync")?.isEnabled = false
+        findPreference<Preference>("auto_sync_section")?.isVisible = false
+        findPreference<Preference>("sync_button")?.isVisible = false
     }
 
     private var progress: Snackbar? = null
