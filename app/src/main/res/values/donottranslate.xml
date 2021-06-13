@@ -21,11 +21,4 @@
         <item>Русский</item>
     </string-array>
 
-    <integer-array name="prefs_sync_auto_period_values">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-    </integer-array>
-
 </resources>

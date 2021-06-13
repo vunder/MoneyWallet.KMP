@@ -156,7 +156,7 @@ class SettingsActivity : SingleFragmentActivity(),
                     .filter { it == AuthState.SignedIn }
                     .filter { sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false) }
                     .collect {
-                        val period = sharedPreferences.getInt(PreferencesHelper.AUTO_SYNC_PERIOD, 0)
+                        val period = sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")?.toInt() ?: 0
                         SynchronizationWorker.launchPeriodically(
                             this@SettingsActivity,
                             2.0.pow(period).toInt(),
