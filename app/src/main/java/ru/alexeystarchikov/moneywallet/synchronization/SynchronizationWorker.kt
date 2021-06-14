@@ -82,8 +82,8 @@ class SynchronizationWorker(
             .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
 
-        var userId = this.inputData.getString("UserId")
-        var authHeader = this.inputData.getString("AuthHeader")
+        var userId = this.inputData.getString(USER_ID)
+        var authHeader = this.inputData.getString(AUTH_HEADER)
 
         if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
             updateNotification(R.string.prefs_sync_signing_in)
@@ -392,13 +392,14 @@ class SynchronizationWorker(
     }
 
     private fun finishNotification(syncResult: SyncResult) {
-        if (this.inputData.getBoolean("Periodic", false) &&
-            syncResult.totalChangesUploaded == 0 &&
-            syncResult.totalChangesDownloaded == 0 &&
-            syncResult.totalChangesApplied == 0 &&
-            syncResult.totalResolvedConflicts == 0
+        if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
+            (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) &&
+                    syncResult.totalChangesUploaded == 0 &&
+                    syncResult.totalChangesDownloaded == 0 &&
+                    syncResult.totalChangesApplied == 0 &&
+                    syncResult.totalResolvedConflicts == 0)
         ) {
-            // Dismiss notification when nothing to sync from background
+            // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
         } else {
             builder = createNotificationBuilder(CHANNEL_ID)
@@ -572,9 +573,19 @@ class SynchronizationWorker(
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         private const val CHANNEL_ID = "database_full_sync_channel"
+        private const val USER_ID = "UserId"
+        private const val AUTH_HEADER = "AuthHeader"
+        private const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
+        private const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
 //        private val TAG = SynchronizationWorker::class.java.simpleName
 
-        fun launchOnce(context: Context, userId: String = "", authHeader: String = "") {
+        fun launchOnce(
+            context: Context,
+            userId: String = "",
+            authHeader: String = "",
+            hideEmptyNotification: Boolean = false,
+            forceHideNotification: Boolean = false
+        ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -583,8 +594,10 @@ class SynchronizationWorker(
                 .addTag(JOB_UNIQUE_NAME)
                 .setInputData(
                     Data.Builder()
-                        .putString("UserId", userId)
-                        .putString("AuthHeader", authHeader)
+                        .putString(USER_ID, userId)
+                        .putString(AUTH_HEADER, authHeader)
+                        .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
+                        .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
                         .build()
                 )
                 .build()
@@ -621,9 +634,9 @@ class SynchronizationWorker(
                 .addTag(PERIODIC_JOB_UNIQUE_NAME)
                 .setInputData(
                     Data.Builder()
-                        .putBoolean("Periodic", true)
-                        .putString("UserId", userId)
-                        .putString("AuthHeader", authHeader)
+                        .putBoolean(HIDE_EMPTY_NOTIFICATION, true)
+                        .putString(USER_ID, userId)
+                        .putString(AUTH_HEADER, authHeader)
                         .build()
                 )
                 .build()
