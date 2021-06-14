@@ -394,26 +394,41 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
     }
 
     private fun finishNotification(syncResult: SyncResult) {
-        builder
-            .setStyle(
-                Notification.BigTextStyle()
-                    .setBigContentTitle(getString(R.string.notifications_sync_done))
-                    .bigText(
-                        getString(
-                            R.string.notifications_sync_changes,
-                            syncResult.totalChangesUploaded,
-                            syncResult.totalChangesDownloaded,
-                            syncResult.totalChangesApplied,
-                            syncResult.totalResolvedConflicts
+        if (this.inputData.getBoolean("Periodic", false) &&
+            syncResult.totalChangesUploaded == 0 &&
+            syncResult.totalChangesDownloaded == 0 &&
+            syncResult.totalChangesApplied == 0 &&
+            syncResult.totalResolvedConflicts == 0
+        ) {
+            // Dismiss notification when nothing to sync from background
+            notificationManager.cancel(notificationId)
+        } else {
+            builder
+                .setStyle(
+                    Notification.BigTextStyle()
+                        .setBigContentTitle(getString(R.string.notifications_sync_done))
+                        .bigText(
+                            getString(
+                                R.string.notifications_sync_changes,
+                                syncResult.totalChangesUploaded,
+                                syncResult.totalChangesDownloaded,
+                                syncResult.totalChangesApplied,
+                                syncResult.totalResolvedConflicts
+                            )
                         )
+                )
+                .setSubText(
+                    getString(
+                        R.string.notifications_sync_duration,
+                        syncResult.durationString
                     )
-            )
-            .setSubText(getString(R.string.notifications_sync_duration, syncResult.durationString))
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(true)
-        notificationManager.notify(notificationId, builder.build())
+                )
+                .setProgress(0, 0, false)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(true)
+            notificationManager.notify(notificationId, builder.build())
+        }
     }
 
     private fun authErrorNotification() {
@@ -574,7 +589,11 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                 )
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniqueWork(JOB_UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, syncRequest)
+                .enqueueUniqueWork(
+                    JOB_UNIQUE_NAME,
+                    ExistingWorkPolicy.APPEND_OR_REPLACE,
+                    syncRequest
+                )
         }
 
         fun getWorkInfos(context: Context): List<WorkInfo> =
@@ -602,6 +621,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
                 .addTag(PERIODIC_JOB_UNIQUE_NAME)
                 .setInputData(
                     Data.Builder()
+                        .putBoolean("Periodic", true)
                         .putString("UserId", userId)
                         .putString("AuthHeader", authHeader)
                         .build()
