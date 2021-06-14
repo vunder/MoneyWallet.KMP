@@ -71,9 +71,8 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(applicationContext, id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
 
-        @Suppress("DEPRECATION")
-        val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
-                .setSmallIcon(R.drawable.ic_stat_tile)
+        val builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_schedule_execution_title))
                 .setAutoCancel(true)
                 .setContentText(applicationContext.getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.amount)))
@@ -128,8 +127,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             // Get the PendingIntent containing the entire back stack
             val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
-            @Suppress("DEPRECATION")
-            val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
+            val builder = createNotificationBuilder(CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
                     .setAutoCancel(true)

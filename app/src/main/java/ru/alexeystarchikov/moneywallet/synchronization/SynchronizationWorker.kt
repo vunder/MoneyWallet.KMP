@@ -52,8 +52,9 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.random.Random
 
-class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
-    BasicCoroutineWorker(context, workerParams) {
+class SynchronizationWorker(
+    context: Context, workerParams: WorkerParameters
+) : BasicCoroutineWorker(context, workerParams) {
     private lateinit var builder: Notification.Builder
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -75,10 +76,7 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
         //Creating notification
         createNotificationChannel()
         @Suppress("DEPRECATION")
-        builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(
-            applicationContext,
-            CHANNEL_ID
-        ) else Notification.Builder(applicationContext))
+        builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_title))
             .setProgress(0, 0, true)
@@ -403,13 +401,9 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
             // Dismiss notification when nothing to sync from background
             notificationManager.cancel(notificationId)
         } else {
-            builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(
-                applicationContext,
-                CHANNEL_ID
-            ) else Notification.Builder(applicationContext))
+            builder = createNotificationBuilder(CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
-            builder
                 .setStyle(
                     Notification.BigTextStyle()
                         .setBigContentTitle(getString(R.string.notifications_sync_done))

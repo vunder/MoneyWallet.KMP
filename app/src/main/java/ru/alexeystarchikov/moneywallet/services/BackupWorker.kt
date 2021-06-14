@@ -52,10 +52,10 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         //Creating notification
         createNotificationChannel()
         @Suppress("DEPRECATION")
-        builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL_ID) else Notification.Builder(applicationContext))
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_backup_title))
-                .setProgress(0, 0, true)
+        builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_backup_title))
+            .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
         updateNotification(R.string.notifications_backup_preparing)
 
