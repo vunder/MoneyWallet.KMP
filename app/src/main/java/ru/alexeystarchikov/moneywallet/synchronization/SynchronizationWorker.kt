@@ -403,6 +403,12 @@ class SynchronizationWorker(context: Context, workerParams: WorkerParameters) :
             // Dismiss notification when nothing to sync from background
             notificationManager.cancel(notificationId)
         } else {
+            builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(
+                applicationContext,
+                CHANNEL_ID
+            ) else Notification.Builder(applicationContext))
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_title))
             builder
                 .setStyle(
                     Notification.BigTextStyle()
