@@ -51,4 +51,5 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
                     .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer())
                     .compose(ExchangeRateService("28d3923e4de9c7d37906", code).reuseInflight(), expirationDays(2))
                     .compose(ExchangeRateService("7f873517430c3a325ca6", code).reuseInflight(), expirationDays(2))
+                    .compose(ExchangeRateService("717457403ab7feed364e", code).reuseInflight(), expirationDays(2))
 }
