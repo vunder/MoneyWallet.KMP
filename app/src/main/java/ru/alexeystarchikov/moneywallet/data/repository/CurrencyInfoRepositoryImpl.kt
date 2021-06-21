@@ -1,14 +1,19 @@
 package ru.alexeystarchikov.moneywallet.data.repository
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.services.*
 import ru.alexeystarchikov.moneywallet.services.currency.*
 
 class CurrencyInfoRepositoryImpl internal constructor(private val context: Context) : CurrencyInfoRepository {
+    private val job = Job()
+    private val coroutineScope = CoroutineScope(Dispatchers.IO + job)
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
-                .compose(StoreCache(context, "CurrencyList").jsonSerializer())
+                .compose(StoreCache(context, "CurrencyList", coroutineScope).jsonSerializer())
                 .compose(ExchangeCurrencyListService("28d3923e4de9c7d37906").reuseInflight(), expirationDays(7))
                 .compose(ExchangeCurrencyListService("7f873517430c3a325ca6").reuseInflight(), expirationDays(7))
     }
@@ -48,7 +53,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
 
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
             MapCache<CurrencyRateInfo>()
-                    .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer())
+                    .compose(StoreCache(context, "CurrencyRate_${code}", coroutineScope).jsonSerializer())
                     .compose(ExchangeRateService("28d3923e4de9c7d37906", code).reuseInflight(), expirationDays(2))
                     .compose(ExchangeRateService("7f873517430c3a325ca6", code).reuseInflight(), expirationDays(2))
                     .compose(ExchangeRateService("717457403ab7feed364e", code).reuseInflight(), expirationDays(2))
