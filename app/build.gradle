@@ -92,14 +92,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            buildConfigField 'String', "CurrenciesApiKey", '"28d3923e4de9c7d37906"'
             debuggable true
         }
         release {
             minifyEnabled false
             shrinkResources false
             crunchPngs false
-            buildConfigField 'String', "CurrenciesApiKey", '"7f873517430c3a325ca6"'
         }
     }
     buildFeatures {
