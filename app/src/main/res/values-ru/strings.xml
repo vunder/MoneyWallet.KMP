@@ -123,6 +123,8 @@
     <string name="currency_transfer_dest">В валюту</string>
     <string name="currency_refresh_rate">Обновить курс</string>
     <string name="currency_refresh_rates">Обновить курсы</string>
+    <string name="currency_refreshing_rate">Обновление курса валюты…</string>
+    <string name="currency_refreshing_rates">Обновление курсов валют…</string>
 
     <string name="prefs_application">Приложение</string>
     <string name="prefs_database">База данных</string>

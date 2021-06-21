@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -69,10 +69,15 @@ class CurrencyListFragment : Fragment() {
 
         if (item.itemId == R.id.menu_currencies_refresh_rates) {
             val main = mDatabase.currencyDao.mainCurrency
-            val today = Calendar.getInstance(Locale.getDefault())
-            today.resetTime()
+//            val today = Calendar.getInstance(Locale.getDefault())
+//            today.resetTime()
             val list = mDatabase.currencyDao.all
             lifecycleScope.launch {
+                val snackBar = Snackbar.make(
+                    requireView(),
+                    R.string.currency_refreshing_rates,
+                    Snackbar.LENGTH_INDEFINITE
+                )
                 flowOf(*list.toTypedArray())
                     .filter { !it.isMain }
 //                    .filter {
@@ -95,15 +100,17 @@ class CurrencyListFragment : Fragment() {
                             Toast.LENGTH_LONG
                         ).show()
                     }
+                    .onStart { snackBar.show() }
                     .onCompletion {
                         withContext(Dispatchers.Main) {
                             mAdapter!!.notifyDataSetChanged()
                             PreferencesHelper.resetReview(this@CurrencyListFragment)
+                            snackBar.dismiss()
                         }
                     }
                     .collect { rateInfo ->
                         list.firstOrNull { it.isoCode == rateInfo?.code }?.let {
-                            val calendar = Calendar.getInstance()
+                            val calendar = Calendar.getInstance(Locale.getDefault())
                                 .apply { timeInMillis = rateInfo?.updateTime ?: 0 }
                             mDatabase.currencyRateDao.add(
                                 CurrencyRate(
@@ -268,15 +275,20 @@ class CurrencyListFragment : Fragment() {
             }
             R.id.currency_item_menu_refresh_rate -> {
 //                val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-                val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)
-                val calendar = Calendar.getInstance(Locale.getDefault())
-                if (currencyRate!!.date == null) return super.onContextItemSelected(item)
-                calendar.time = currencyRate.date!!
+//                val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)
+//                val calendar = Calendar.getInstance(Locale.getDefault())
+//                if (currencyRate!!.date == null) return super.onContextItemSelected(item)
+//                calendar.time = currencyRate.date!!
 //                if (calendar >= today)
 //                    return true
 
                 val main = mDatabase.currencyDao.mainCurrency
                 lifecycleScope.launch {
+                    val snackBar = Snackbar.make(
+                        requireView(),
+                        R.string.currency_refreshing_rate,
+                        Snackbar.LENGTH_INDEFINITE
+                    )
                     currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
                         .catch {
                             CrashesHelper.logError(
@@ -291,11 +303,13 @@ class CurrencyListFragment : Fragment() {
                                 ).show()
                             }
                         }
+                        .onStart { snackBar.show() }
+                        .onCompletion { snackBar.dismiss() }
                         .collect {
                             if (it != null) {
-                                val c =
-                                    Calendar.getInstance().apply { timeInMillis = it.updateTime }
-                                val rate = CurrencyRate(c.time, it.rate, currency)
+                                val currentCalendar = Calendar.getInstance(Locale.getDefault())
+                                    .apply { timeInMillis = it.updateTime }
+                                val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
                                 mDatabase.currencyRateDao.add(rate)
                                 withContext(Dispatchers.Main) {
                                     mAdapter!!.notifyItemChanged(position)

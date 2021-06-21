@@ -11,10 +11,9 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -43,8 +42,6 @@ class CurrencyFragment : Fragment() {
     private var rateChanged = false
     private var _binding: FragmentCurrencyBinding? = null
     private val binding get() = _binding!!
-    private val job = Job()
-    private val scope = GlobalScope + job
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,7 +112,7 @@ class CurrencyFragment : Fragment() {
         binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
         binding.currencyIsoCode.setText(mCurrency!!.isoCode)
         binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
-        scope.launch {
+        lifecycleScope.launch {
             currencyInfoRepository.getCurrencyList()
                 .catch {
                     CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
@@ -180,11 +177,6 @@ class CurrencyFragment : Fragment() {
         _binding = null
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        scope.cancel()
-    }
-
     private fun rateTouch(v: View, motionEvent: MotionEvent): Boolean {
 //                final int DRAWABLE_LEFT = 0;
 //                final int DRAWABLE_TOP = 1;
@@ -196,7 +188,12 @@ class CurrencyFragment : Fragment() {
                     ?: 0)
             ) {
                 val main = mDatabase.currencyDao.mainCurrency
-                scope.launch {
+                lifecycleScope.launch {
+                    val snackBar = Snackbar.make(
+                        requireView(),
+                        R.string.currency_refreshing_rate,
+                        Snackbar.LENGTH_INDEFINITE
+                    )
                     currencyInfoRepository.getCurrencyRate(mCurrency!!.isoCode, main!!.isoCode)
                         .catch {
                             CrashesHelper.logError(it, "CurrencyFragment.rateTouch")
@@ -208,6 +205,8 @@ class CurrencyFragment : Fragment() {
                                 ).show()
                             }
                         }
+                        .onStart { snackBar.show() }
+                        .onCompletion { snackBar.dismiss() }
                         .collect {
                             val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
                             withContext(Dispatchers.Main) {
@@ -282,12 +281,12 @@ class CurrencyFragment : Fragment() {
             //Creating new mCurrency
             mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!)
             mDatabase.currencyRateDao.add(
-                    CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
+                CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
             )
         } else {
             if (rateChanged) {
                 mDatabase.currencyRateDao.add(
-                        CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
+                    CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
                 )
             }
             mDatabase.currencyDao.update(mCurrency!!)

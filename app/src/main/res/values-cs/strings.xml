@@ -41,8 +41,10 @@
     <string name="currency_transfer">Převod měny</string>
     <string name="currency_transfer_source">vyloučit převody</string>
     <string name="currency_transfer_dest">Na měnu</string>
-    <string name="currency_refresh_rate">Refresh rate</string>
+    <string name="currency_refresh_rate">Aktualizovat kurz</string>
     <string name="currency_refresh_rates">Refresh rates</string>
+    <string name="currency_refreshing_rate">Aktualizace měnového kurzu…</string>
+    <string name="currency_refreshing_rates">Aktualizace měnových kurzů…</string>
 
     <string name="title_activity_currencies">Měny</string>
     <string name="account_details_no_transactions">no transactions</string>
