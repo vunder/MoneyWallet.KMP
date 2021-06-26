@@ -111,7 +111,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                     locationObserver = observer
                     locationObserver!!.observe(
                         this,
-                        { t -> GlobalScope.launch { locationChannel.send(t) } })
+                        { t -> lifecycleScope.launch { locationChannel.send(t) } })
                 }
                 .subscribe()
         }
