@@ -18,7 +18,8 @@ import com.microsoft.appcenter.crashes.model.ErrorReport
 import com.microsoft.windowsazure.messaging.notificationhubs.NotificationHub
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.CustomNotificationListener
@@ -86,7 +87,7 @@ class App : Application(), ActivityLifecycleCallbacks,
         RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }
 
         _appComponent?.inject(this)
-        GlobalScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             licenseService.init(this@App)
         }
 

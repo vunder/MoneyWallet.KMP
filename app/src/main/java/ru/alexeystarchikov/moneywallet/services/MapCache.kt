@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
 import java.util.*
 
 class MapCache<Value : Any> : Cache<String, Value> {
