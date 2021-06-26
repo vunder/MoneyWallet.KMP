@@ -57,9 +57,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         const val IS_PROGRESS = "is_progress"
         const val IS_SUCCESS = "is_success"
 
-        suspend fun getResults(dataStore: DataStore<Preferences>): Triple<Long, Boolean, Boolean> {
+        suspend fun getResults(dataStore: DataStore<Preferences>, scope: CoroutineScope /*= CoroutineScope(Dispatchers.Default + Job())*/): Triple<Long, Boolean, Boolean> {
             val dataChannel = Channel<Triple<Long, Boolean, Boolean>>()
-            GlobalScope.launch {
+            scope.launch {
                 dataStore.data
                     .collect {
                         dataChannel.send(
