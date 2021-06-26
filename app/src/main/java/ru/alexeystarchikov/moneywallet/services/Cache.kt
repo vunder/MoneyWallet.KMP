@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import java.util.*
 
@@ -30,14 +30,14 @@ interface Cache<Key, Value> {
                 }
             }
 
-    fun reuseInflight(): Cache<Key, Value> =
+    fun reuseInflight(scope: CoroutineScope): Cache<Key, Value> =
             object : Cache<Key, Value> {
                 private val map = mutableMapOf<Key, Deferred<Value?>>()
 
                 override suspend fun get(key: Key): Value? {
                     var f = map[key]
                     if (f == null) {
-                        f = GlobalScope.async {
+                        f = scope.async {
                             try {
                                 this@Cache.get(key)
                             } finally {

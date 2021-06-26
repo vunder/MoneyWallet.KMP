@@ -67,15 +67,15 @@ class CurrencyFragment : Fragment() {
         _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
 
         lifecycleScope.launchWhenStarted {
-            binding.currencyName.textChangesFlow()
+            binding.currencyName.textChangesFlow(this)
                 .collectLatest { mCurrency?.name = it }
         }
         lifecycleScope.launchWhenStarted {
-            binding.currencyIsoCode.textChangesFlow()
+            binding.currencyIsoCode.textChangesFlow(this)
                 .collectLatest { mCurrency?.isoCode = it }
         }
         lifecycleScope.launchWhenStarted {
-            binding.currencySuffix.textChangesFlow()
+            binding.currencySuffix.textChangesFlow(this)
                 .collectLatest { mCurrency?.suffix = it }
         }
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked ->
@@ -95,7 +95,7 @@ class CurrencyFragment : Fragment() {
                 }
             }
         lifecycleScope.launchWhenStarted {
-            binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
+            binding.currencyExchangeRate.textChangesFlow(this).collectLatest { rateChanged(it) }
         }
         binding.floatingActionButton.setOnClickListener { saveCurrency() }
         binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }

@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -111,7 +110,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                     locationObserver = observer
                     locationObserver!!.observe(
                         this,
-                        { t -> GlobalScope.launch { locationChannel.send(t) } })
+                        { t -> lifecycleScope.launch { locationChannel.send(t) } })
                 }
                 .subscribe()
         }
@@ -125,7 +124,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             combine(
                 merge(
                     flowOf(""),
-                    binding.searchView.queryTextChangeFlow()
+                    binding.searchView.queryTextChangeFlow(this)
                         .debounce(Settings.SEARCH_DELAY)
                         .distinctUntilChanged()
                 ),

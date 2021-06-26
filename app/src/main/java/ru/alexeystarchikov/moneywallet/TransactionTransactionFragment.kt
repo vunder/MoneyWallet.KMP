@@ -94,7 +94,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
         }
         lifecycleScope.launchWhenStarted {
-            binding.tagsField.tagsTextView.textChangesFlow()
+            binding.tagsField.tagsTextView.textChangesFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .filter { _binding != null }
@@ -141,18 +141,18 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         }
         if (context != null && activity != null) {
             lifecycleScope.launchWhenStarted {
-                binding.memoField.memo.textChangesFlow()
+                binding.memoField.memo.textChangesFlow(this)
                     .distinctUntilChanged()
                     .map { it.removeLineBreaks() }
                     .collectLatest { viewModel.setMemo(it) }
             }
             lifecycleScope.launchWhenStarted {
-                binding.numberField.number.textChangesFlow()
+                binding.numberField.number.textChangesFlow(this)
                     .distinctUntilChanged()
                     .collectLatest { viewModel.setNumber(it) }
             }
             lifecycleScope.launchWhenStarted {
-                binding.contactField.contact.textChangesFlow()
+                binding.contactField.contact.textChangesFlow(this)
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .filter { _binding != null }

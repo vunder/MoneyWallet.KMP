@@ -40,7 +40,7 @@ class LoanCalculatorOptionsFragment : Fragment() {
         _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
 
         lifecycleScope.launchWhenStarted {
-            binding.loanAmount.textChangesFlow()
+            binding.loanAmount.textChangesFlow(this)
                 .collectLatest { text ->
                     try {
                         viewModel?.setLoadAmount(text.toDouble())
@@ -50,7 +50,7 @@ class LoanCalculatorOptionsFragment : Fragment() {
                 }
         }
         lifecycleScope.launchWhenStarted {
-            binding.loanMonths.textChangesFlow()
+            binding.loanMonths.textChangesFlow(this)
                 .collectLatest { text ->
                     try {
                         viewModel?.setMonths(text.toInt())
@@ -60,7 +60,7 @@ class LoanCalculatorOptionsFragment : Fragment() {
                 }
         }
         lifecycleScope.launchWhenStarted {
-            binding.loanPercent.textChangesFlow()
+            binding.loanPercent.textChangesFlow(this)
                 .collectLatest { text ->
                     try {
                         viewModel?.setYearlyPercent(text.toDouble())

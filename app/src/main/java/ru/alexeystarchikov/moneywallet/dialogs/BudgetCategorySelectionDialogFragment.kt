@@ -93,7 +93,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 mAdapter!!.setItems(mCategories)
             })
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
+            binding.searchView.queryTextChangeFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { queryCategories(it) }

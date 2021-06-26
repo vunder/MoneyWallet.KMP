@@ -56,13 +56,13 @@ class CsvDataFormatDialogFragment : DialogFragment() {
                 .create()
 
         lifecycleScope.launchWhenStarted {
-            binding.decimalSeparator.textChangesFlow()
+            binding.decimalSeparator.textChangesFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { checkNumberFormat(binding.decimalSeparatorLayout) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.groupSeparator.textChangesFlow()
+            binding.groupSeparator.textChangesFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { checkNumberFormat(binding.groupSeparatorLayout) }

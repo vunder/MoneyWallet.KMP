@@ -53,6 +53,7 @@ class LicenseServiceImpl(
         ignoreUnknownKeys = true
         isLenient = true
     }
+    private val scope = CoroutineScope(Dispatchers.IO + Job())
 
     override val licenseStatus: SharedFlow<LicenseStatusResponse?>
         get() = _licenseStatus.asSharedFlow()
@@ -108,7 +109,7 @@ class LicenseServiceImpl(
             return
 
         val lastCheckChannel = Channel<Long?>()
-        GlobalScope.launch {
+        scope.launch {
             context.dataStore.data
                 .collect {
                     lastCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_CHECK)])
@@ -126,7 +127,7 @@ class LicenseServiceImpl(
 
         if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && loadLicense(context)?.isValid != true) {
             val lastPositiveCheckChannel = Channel<Long?>()
-            GlobalScope.launch {
+            scope.launch {
                 context.dataStore.data
                     .collect {
                         lastPositiveCheckChannel.send(
@@ -160,7 +161,7 @@ class LicenseServiceImpl(
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!msalWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
-                GlobalScope.launch {
+                scope.launch {
                     msalWrapper.state
                         .filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }
                         .collect {
@@ -265,7 +266,7 @@ class LicenseServiceImpl(
 
     private suspend fun loadLicense(context: Context): LicenseStatusResponse? {
         val channel = Channel<LicenseStatusResponse?>()
-        GlobalScope.launch {
+        scope.launch {
             context.dataStore.data
                 .collect {
                     val string = if (it.contains(stringPreferencesKey(LICENSE_STATUS)))
@@ -318,27 +319,27 @@ class LicenseServiceImpl(
                                         .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
                                 googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
                                     if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                        GlobalScope.launch {
+                                        scope.launch {
                                             channel.send(subscriptionPurchase)
                                         }
                                 }
                             } else
-                                GlobalScope.launch {
+                                scope.launch {
                                     channel.send(subscriptionPurchase)
                                 }
                         } else {
-                            GlobalScope.launch {
+                            scope.launch {
                                 channel.send(null)
                             }
                         }
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
                     destroyGoogleBillingClient()
-                    GlobalScope.launch {
+                    scope.launch {
                         channel.send(null)
                     }
                 } else {
-                    GlobalScope.launch {
+                    scope.launch {
                         channel.send(null)
                     }
                     error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
@@ -347,7 +348,7 @@ class LicenseServiceImpl(
 
             override fun onBillingServiceDisconnected() {
                 destroyGoogleBillingClient()
-                GlobalScope.launch {
+                scope.launch {
                     channel.send(null)
                 }
             }
@@ -379,7 +380,7 @@ class LicenseServiceImpl(
                         if (pr.status.isSuccess && pr.itemList.contains(productId)) {
                             val index = pr.itemList.indexOf(productId)
                             val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                            GlobalScope.launch {
+                            scope.launch {
                                 if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
                                     channel.send(
                                         Triple(
@@ -402,7 +403,7 @@ class LicenseServiceImpl(
                             "LicenseServiceImpl.getIapClient.obtainOwnedPurchases",
                             properties
                         )
-                        GlobalScope.launch {
+                        scope.launch {
                             channel.send(null)
                         }
                     }
@@ -411,7 +412,7 @@ class LicenseServiceImpl(
                 error("Cannot access AppGallery (${e.message})")
                 val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
                 CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
-                GlobalScope.launch {
+                scope.launch {
                     channel.send(null)
                 }
             }
