@@ -31,13 +31,11 @@ import com.google.android.play.core.ktx.AppUpdateResult
 import com.google.android.play.core.ktx.requestUpdateFlow
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
@@ -162,7 +160,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
             if (!msalWrapper.initialize(this, true)) {
                 val msalChannel = Channel<AuthState>()
-                GlobalScope.launch {
+                val scope = CoroutineScope(Dispatchers.IO + Job())
+                scope.launch {
                     var unknownCounter = 0
                     msalWrapper.state
                             .filter { state ->
@@ -179,7 +178,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                                 this.cancel()
                             }
                 }
-                GlobalScope.launch {
+                scope.launch {
                     if (msalChannel.receive() == AuthState.SignedIn) {
                         SynchronizationWorker.launchOnce(this@MainActivity, msalWrapper.userId, msalWrapper.authHeader)
                     }
