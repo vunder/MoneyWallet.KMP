@@ -139,7 +139,7 @@ class BudgetFragment : Fragment() {
         _binding = FragmentBudgetBinding.inflate(inflater, container, false)
         binding.budgetName.setText(mBudget!!.name)
         lifecycleScope.launchWhenStarted {
-            binding.budgetName.textChangesFlow()
+            binding.budgetName.textChangesFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { text ->

@@ -165,13 +165,13 @@ class CurrencyTransferDialogFragment : DialogFragment() {
 
     private fun setupView() {
         lifecycleScope.launchWhenStarted {
-            binding.destAmountSourceCurrency.textChangesFlow()
+            binding.destAmountSourceCurrency.textChangesFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { mViewModel!!.updateRate(it) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.destAmountDestCurrency.textChangesFlow()
+            binding.destAmountDestCurrency.textChangesFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { mViewModel!!.updateAmount(it) }

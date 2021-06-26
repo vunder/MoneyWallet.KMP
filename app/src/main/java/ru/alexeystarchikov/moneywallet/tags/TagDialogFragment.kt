@@ -53,7 +53,7 @@ class TagDialogFragment : DialogFragment() {
         }
 
         lifecycleScope.launchWhenStarted {
-            binding.name.textChangesFlow()
+            binding.name.textChangesFlow(this)
                 .collectLatest { viewModel.setTagName(it) }
         }
 

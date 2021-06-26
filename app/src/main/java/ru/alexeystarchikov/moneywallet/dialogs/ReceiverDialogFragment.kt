@@ -53,7 +53,7 @@ class ReceiverDialogFragment : DialogFragment() {
             binding.receiverDescription.setText(receiver.description)
         }
         lifecycleScope.launchWhenStarted {
-            binding.receiverName.textChangesFlow()
+            binding.receiverName.textChangesFlow(this)
                 .collectLatest { _binding?.receiverName?.error = null }
         }
         val dialog = AlertDialog.Builder(context)

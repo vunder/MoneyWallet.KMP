@@ -131,7 +131,7 @@ class CategoryDialogFragment : DialogFragment() {
                 }
             }
         lifecycleScope.launchWhenStarted {
-            binding.categoryName.textChangesFlow()
+            binding.categoryName.textChangesFlow(this)
                 .collectLatest { binding.categoryName.error = null }
         }
         binding.categoryParentCategory.isEnabled = false

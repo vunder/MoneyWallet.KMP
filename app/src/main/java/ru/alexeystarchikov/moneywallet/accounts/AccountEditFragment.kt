@@ -106,12 +106,12 @@ class AccountEditFragment private constructor() : Fragment() {
         )
         binding.type.adapter = accountTypeAdapter
         lifecycleScope.launchWhenStarted {
-            binding.name.textChangesFlow()
+            binding.name.textChangesFlow(this)
                 .distinctUntilChanged()
                 .collectLatest { value -> viewModel?.setName(value) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.description.textChangesFlow()
+            binding.description.textChangesFlow(this)
                 .distinctUntilChanged()
                 .collectLatest { value -> viewModel?.setDescription(value) }
         }
