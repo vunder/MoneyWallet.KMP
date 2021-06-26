@@ -2,16 +2,16 @@ package ru.alexeystarchikov.moneywallet.rxExtensions
 
 import androidx.appcompat.widget.SearchView
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-fun SearchView.queryTextChangeFlow(): Flow<String> {
+fun SearchView.queryTextChangeFlow(scope: CoroutineScope): Flow<String> {
     val channel = Channel<String>()
     setOnQueryTextListener(object : SearchView.OnQueryTextListener {
         override fun onQueryTextSubmit(query: String): Boolean {
-            GlobalScope.launch {
+            scope.launch {
                 try {
                     channel.send(query)
                 } catch (ignored: CancellationException) {
@@ -22,7 +22,7 @@ fun SearchView.queryTextChangeFlow(): Flow<String> {
         }
 
         override fun onQueryTextChange(newText: String): Boolean {
-            GlobalScope.launch {
+            scope.launch {
                 try {
                     channel.send(newText)
                 } catch (ignored: CancellationException) {

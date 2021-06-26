@@ -101,7 +101,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                 })
         }
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
+            binding.searchView.queryTextChangeFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { searchText -> queryReceivers(searchText) }
