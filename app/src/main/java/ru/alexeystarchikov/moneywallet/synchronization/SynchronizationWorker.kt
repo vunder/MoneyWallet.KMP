@@ -11,7 +11,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
 import androidx.work.*
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
@@ -89,7 +91,7 @@ class SynchronizationWorker(
             updateNotification(R.string.prefs_sync_signing_in)
             if (!msalWrapper.initialize(applicationContext)) {
                 val msalChannel = Channel<AuthState>()
-                GlobalScope.launch {
+                CoroutineScope(Dispatchers.IO + Job()).launch {
                     var unknownCounter = 0
                     msalWrapper.state
                         .filter { state ->
@@ -271,10 +273,12 @@ class SynchronizationWorker(
         }
 
         val scope = agent.localOrchestrator.getClientScope()
+        val notificationsScope = CoroutineScope(Dispatchers.Default)
 
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
                 progressNotification(
+                    notificationsScope,
                     (value.progressPercentage * 100).toInt(),
                     value.context.syncStage.toMessage()
                 )
@@ -359,11 +363,9 @@ class SynchronizationWorker(
         }
     }
 
-    private fun updateNotification(messageId: Int, subId: Int = 0) {
+    private suspend fun updateNotification(messageId: Int, subId: Int = 0) {
         val message = getString(messageId)
-        GlobalScope.launch {
-            setProgress(Data.Builder().putString(PROGRESS_MESSAGE, message).build())
-        }
+        setProgress(Data.Builder().putString(PROGRESS_MESSAGE, message).build())
         builder
             .setContentText(message)
             .setOngoing(true)
@@ -373,8 +375,12 @@ class SynchronizationWorker(
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun progressNotification(progress: Int, subMessage: String = "") {
-        GlobalScope.launch {
+    private fun progressNotification(
+        scope: CoroutineScope,
+        progress: Int,
+        subMessage: String = ""
+    ) {
+        scope.launch {
             setProgress(
                 Data.Builder()
                     .putString(PROGRESS_MESSAGE, subMessage)
