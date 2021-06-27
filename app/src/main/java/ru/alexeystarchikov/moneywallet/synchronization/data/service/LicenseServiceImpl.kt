@@ -108,15 +108,8 @@ class LicenseServiceImpl(
         if (!isNetworkEnabled(context))
             return
 
-        val lastCheckChannel = Channel<Long?>()
-        scope.launch {
-            context.dataStore.data
-                .collect {
-                    lastCheckChannel.send(it[longPreferencesKey(LICENSE_LAST_CHECK)])
-                    this.cancel()
-                }
-        }
-        val lastCheck = lastCheckChannel.receive()
+        val preferences = context.dataStore.data.first()
+        val lastCheck = preferences[longPreferencesKey(LICENSE_LAST_CHECK)]
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -3)
@@ -126,19 +119,7 @@ class LicenseServiceImpl(
         val tenDaysAgo = calendar.timeInMillis
 
         if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && loadLicense(context)?.isValid != true) {
-            val lastPositiveCheckChannel = Channel<Long?>()
-            scope.launch {
-                context.dataStore.data
-                    .collect {
-                        lastPositiveCheckChannel.send(
-                            it[longPreferencesKey(
-                                LICENSE_LAST_POSITIVE_CHECK
-                            )]
-                        )
-                        this.cancel()
-                    }
-            }
-            val lastPositiveCheck = lastPositiveCheckChannel.receive()
+            val lastPositiveCheck = preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
             if (lastPositiveCheck == null) {
                 context.dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
@@ -265,26 +246,19 @@ class LicenseServiceImpl(
     }
 
     private suspend fun loadLicense(context: Context): LicenseStatusResponse? {
-        val channel = Channel<LicenseStatusResponse?>()
-        scope.launch {
-            context.dataStore.data
-                .collect {
-                    val string = if (it.contains(stringPreferencesKey(LICENSE_STATUS)))
-                        it[stringPreferencesKey(LICENSE_STATUS)] ?: ""
-                    else
-                        ""
-                    if (string.isNotBlank())
-                        try {
-                            channel.send(json.decodeFromString(string))
-                        } catch (exception: Exception) {
-                            channel.send(null)
-                        }
-                    else
-                        channel.send(null)
-                    this.cancel()
-                }
-        }
-        return channel.receive()
+        val preferences = context.dataStore.data.first()
+        val string = if (preferences.contains(stringPreferencesKey(LICENSE_STATUS)))
+            preferences[stringPreferencesKey(LICENSE_STATUS)] ?: ""
+        else
+            ""
+        return if (string.isNotBlank())
+            try {
+                json.decodeFromString(string)
+            } catch (exception: Exception) {
+                null
+            }
+        else
+            null
     }
 
     private suspend fun createGoogleBilling(

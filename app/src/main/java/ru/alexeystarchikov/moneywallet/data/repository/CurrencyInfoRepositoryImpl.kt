@@ -13,7 +13,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     private val coroutineScope = CoroutineScope(Dispatchers.IO + job)
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
-                .compose(StoreCache(context, "CurrencyList", coroutineScope).jsonSerializer())
+                .compose(StoreCache(context, "CurrencyList").jsonSerializer())
                 .compose(ExchangeCurrencyListService("28d3923e4de9c7d37906").reuseInflight(coroutineScope), expirationDays(7))
                 .compose(ExchangeCurrencyListService("7f873517430c3a325ca6").reuseInflight(coroutineScope), expirationDays(7))
     }
@@ -53,7 +53,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
 
     private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
             MapCache<CurrencyRateInfo>()
-                    .compose(StoreCache(context, "CurrencyRate_${code}", coroutineScope).jsonSerializer())
+                    .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer())
                     .compose(ExchangeRateService("28d3923e4de9c7d37906", code).reuseInflight(coroutineScope), expirationDays(2))
                     .compose(ExchangeRateService("7f873517430c3a325ca6", code).reuseInflight(coroutineScope), expirationDays(2))
                     .compose(ExchangeRateService("717457403ab7feed364e", code).reuseInflight(coroutineScope), expirationDays(2))

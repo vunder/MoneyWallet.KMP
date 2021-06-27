@@ -421,7 +421,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             if (info.isNotEmpty()) {
                 var timeStamp = info[0].outputData.getLong(BasicCoroutineWorker.LAST_EXECUTED_TIME, -1)
                 if (timeStamp <= 0) {
-                    val workerResults = BasicCoroutineWorker.getResults(requireContext().dataStore, lifecycleScope)
+                    val workerResults = BasicCoroutineWorker.getResults(requireContext().dataStore)
                     if (!workerResults.second && workerResults.third) {
                         timeStamp = workerResults.first
                     }

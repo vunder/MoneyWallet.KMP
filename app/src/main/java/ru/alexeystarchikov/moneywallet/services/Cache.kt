@@ -39,7 +39,7 @@ interface Cache<Key, Value> {
                     if (f == null) {
                         f = scope.async {
                             try {
-                                this@Cache.get(key)
+                                return@async this@Cache.get(key)
                             } finally {
                                 map.remove(key)
                             }

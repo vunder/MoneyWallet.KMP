@@ -11,8 +11,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import java.util.*
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
@@ -57,22 +56,13 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         const val IS_PROGRESS = "is_progress"
         const val IS_SUCCESS = "is_success"
 
-        suspend fun getResults(dataStore: DataStore<Preferences>, scope: CoroutineScope /*= CoroutineScope(Dispatchers.Default + Job())*/): Triple<Long, Boolean, Boolean> {
-            val dataChannel = Channel<Triple<Long, Boolean, Boolean>>()
-            scope.launch {
-                dataStore.data
-                    .collect {
-                        dataChannel.send(
-                            Triple(
-                                it[longPreferencesKey(LAST_EXECUTED_TIME)] ?: -1,
-                                it[booleanPreferencesKey(IS_PROGRESS)] ?: false,
-                                it[booleanPreferencesKey(IS_SUCCESS)] ?: false
-                            )
-                        )
-                        this.cancel()
-                    }
-            }
-            return dataChannel.receive()
+        suspend fun getResults(dataStore: DataStore<Preferences>): Triple<Long, Boolean, Boolean> {
+            val preferences = dataStore.data.first()
+            return Triple(
+                preferences[longPreferencesKey(LAST_EXECUTED_TIME)] ?: -1,
+                preferences[booleanPreferencesKey(IS_PROGRESS)] ?: false,
+                preferences[booleanPreferencesKey(IS_SUCCESS)] ?: false
+            )
         }
     }
 }

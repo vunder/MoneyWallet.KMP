@@ -5,40 +5,28 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.*
 import androidx.datastore.preferences.core.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import java.util.*
 
 class StoreCache(
     private val context: Context,
-    storeName: String,
-    private val coroutineScope: CoroutineScope
+    storeName: String
 ) : Cache<String, String> {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = storeName)
 
     @InternalCoroutinesApi
     override suspend fun get(key: String): String? {
-        val channel = Channel<String>()
-        coroutineScope.launch(Dispatchers.IO) {
-            context.dataStore.data
-                .collect {
-                    val dateKey = "$key date"
-                    if (!it.contains(longPreferencesKey(dateKey)) || it[longPreferencesKey(dateKey)]!! >= Calendar.getInstance(
-                            Locale.getDefault()
-                        ).time.time
-                    ) {
-                        it[stringPreferencesKey(key)]?.let {
-                            channel.send(it)
-                        } ?: channel.close()
-                    } else {
-                        channel.close()
-                    }
-                    this.cancel()
-                }
+        val preferences = context.dataStore.data.first()
+        val dateKey = "$key date"
+        if (!preferences.contains(longPreferencesKey(dateKey)) ||
+            preferences[longPreferencesKey(dateKey)]!! >= Calendar.getInstance(Locale.getDefault()).time.time
+        ) {
+            preferences[stringPreferencesKey(key)]?.let {
+                return it
+            } ?: return null
+        } else {
+            return null
         }
-
-        val v = channel.receiveCatching()
-        return if (!v.isClosed) v.getOrNull() else null
     }
 
     override suspend fun set(key: String, value: String, expirationDate: Date?) {
