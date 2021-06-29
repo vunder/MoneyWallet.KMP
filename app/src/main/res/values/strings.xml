@@ -326,7 +326,6 @@ Open app settings, follow the Permissions section and grand to app at least one 
         <item>2</item>
         <item>3</item>
     </string-array>
-    <string name="prefs_sync_auto_period_description">Choose period of data synchronization (%1$s)</string>
     <string name="prefs_sync_auto_wifi_only">Use Wi-Fi only</string>
     <string name="prefs_sync_shared_data_warning_message">You have Shared Data feature enabled. In case one of Shared Data subscribers is synchronizing with this device then you may have data duplication. To avoid that you need either disable Shared Data feature or reconfigure it to remove device from the list of subscribers</string>
     <string name="prefs_sync_shared_data_warning_title">Shared Data feature is enabled</string>

@@ -58,7 +58,7 @@
             app:title="@string/prefs_sync_auto_period"
             app:entries="@array/prefs_sync_auto_period_titles"
             app:entryValues="@array/prefs_sync_auto_period_values"
-            app:summary="@string/prefs_sync_auto_period_description"/>
+            app:summary="%s"/>
         <SwitchPreference
             app:iconSpaceReserved="false"
             app:key="auto_sync_wifi_only"
