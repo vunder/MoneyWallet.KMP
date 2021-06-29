@@ -312,6 +312,7 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_auto">Automatic synchronization</string>
     <string name="prefs_sync_auto_period">Sync period</string>
     <string-array name="prefs_sync_auto_period_titles">
+        <item>30 minut</item>
         <item>1 hodina</item>
         <item>2 hodiny</item>
         <item>4 hodiny</item>

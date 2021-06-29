@@ -221,6 +221,7 @@
     <string name="prefs_sync_auto">Автоматическая синхронизация</string>
     <string name="prefs_sync_auto_period">Период синхронизации</string>
     <string-array name="prefs_sync_auto_period_titles">
+        <item>30 минут</item>
         <item>1 час</item>
         <item>2 часа</item>
         <item>4 часа</item>

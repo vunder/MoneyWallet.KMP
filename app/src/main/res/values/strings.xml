@@ -315,12 +315,14 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_auto">Automatic synchronization</string>
     <string name="prefs_sync_auto_period">Sync period</string>
     <string-array name="prefs_sync_auto_period_titles">
+        <item>30 minutes</item>
         <item>1 hour</item>
         <item>2 hours</item>
         <item>4 hours</item>
         <item>8 hours</item>
     </string-array>
     <string-array name="prefs_sync_auto_period_values">
+        <item>-1</item>
         <item>0</item>
         <item>1</item>
         <item>2</item>
