@@ -31,6 +31,10 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
             .build()
 
+    protected val resultDataBuilder: Data.Builder
+        get() = Data.Builder()
+            .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+
     protected suspend fun notifyStatus(progress: Boolean, success: Boolean) {
         applicationContext.dataStore.edit {
             it[longPreferencesKey(LAST_EXECUTED_TIME)] =

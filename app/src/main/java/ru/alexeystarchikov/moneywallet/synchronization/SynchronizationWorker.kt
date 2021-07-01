@@ -74,7 +74,7 @@ class SynchronizationWorker(
         (applicationContext as? App)?.appComponent?.inject(this)
 
         notifyStatus(progress = true, success = true)
-        setProgress(resultData)
+        setProgress(resultDataBuilder.build())
         //Creating notification
         createNotificationChannel()
         @Suppress("DEPRECATION")
@@ -365,7 +365,7 @@ class SynchronizationWorker(
 
     private suspend fun updateNotification(messageId: Int, subId: Int = 0) {
         val message = getString(messageId)
-        setProgress(Data.Builder().putString(PROGRESS_MESSAGE, message).build())
+        setProgress(resultDataBuilder.putString(PROGRESS_MESSAGE, message).build())
         builder
             .setContentText(message)
             .setOngoing(true)
@@ -382,7 +382,7 @@ class SynchronizationWorker(
     ) {
         scope.launch {
             setProgress(
-                Data.Builder()
+                resultDataBuilder
                     .putString(PROGRESS_MESSAGE, subMessage)
                     .putInt(PROGRESS_VALUE, progress)
                     .build()
