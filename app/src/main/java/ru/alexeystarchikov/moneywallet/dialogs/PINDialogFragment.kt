@@ -292,7 +292,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         binding.image.visibility = View.GONE
         /*if (binding.pinEntryView.value.isNotEmpty()) binding.pinEntryView.clearValue()
         binding.pinEntryView.clearFocus()*/
-        val executor = ContextCompat.getMainExecutor(activity)
+        val executor = ContextCompat.getMainExecutor(requireContext())
         biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 super.onAuthenticationSucceeded(result)
