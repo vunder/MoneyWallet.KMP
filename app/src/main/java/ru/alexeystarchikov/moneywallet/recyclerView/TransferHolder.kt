@@ -36,12 +36,14 @@ class TransferHolder(
         db: MoneyWalletDatabase,
         currencies: Dictionary<Int?, Currency>,
         accounts: Dictionary<Int?, String?>,
+        accounts1: Dictionary<Int?, Boolean?>,
         projects: Dictionary<Int?, String?>,
         hasLocation: Boolean,
         hasImages: Boolean,
         isActive: Boolean
     ) {
         this.transaction = transaction
+//        binding.root.alpha = if (!accounts1[transaction.accountId]!!) 0.2f else 1f
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility =

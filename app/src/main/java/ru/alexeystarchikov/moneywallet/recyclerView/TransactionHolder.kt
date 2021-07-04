@@ -32,6 +32,7 @@ class TransactionHolder(
         transaction: Transaction,
         currencies: Dictionary<Int?, Currency>,
         accounts: Dictionary<Int?, String?>,
+        accounts1: Dictionary<Int?, Boolean?>,
         receivers: Dictionary<Int?, String?>,
         categories: Dictionary<Int?, String?>,
         projects: Dictionary<Int?, String?>,
@@ -41,6 +42,8 @@ class TransactionHolder(
         isActive: Boolean
     ) {
         this.transaction = transaction
+//        binding.root.setBackgroundColor(if (!accounts1[transaction.accountId]!!) 0x20000000 else 0)
+//        binding.root.alpha = if (!accounts1[transaction.accountId]!!) 0.2f else 1f
         binding.transactionIconType.setImageResource(
             if (transaction.amount > BigDecimal.ZERO) R.drawable.ic_arrow_income_24dp else R.drawable.ic_arrow_expense_24dp
         )
