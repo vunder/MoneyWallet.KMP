@@ -90,6 +90,12 @@ class SyncResult(
     val durationString: String
         get() = getVConfDuration(startTime, completeTime)
 
+    val hasChanges: Boolean =
+        this.totalChangesUploaded > 0 ||
+        this.totalChangesDownloaded > 0 ||
+        this.totalChangesApplied > 0 ||
+        this.totalResolvedConflicts > 0
+
     /**
      * Get the result if sync session is ended
      */

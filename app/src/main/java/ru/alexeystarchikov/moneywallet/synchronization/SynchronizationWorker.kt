@@ -326,8 +326,12 @@ class SynchronizationWorker(
         }
 
         finishNotification(s1)
-
         notifyStatus(progress = false, success = true)
+
+        // Resetting dashboard data
+        if (s1.hasChanges)
+            PreferenceHelper.resetReview(applicationContext)
+
         return Result.success(resultData)
     }
 
@@ -399,11 +403,7 @@ class SynchronizationWorker(
 
     private fun finishNotification(syncResult: SyncResult) {
         if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-            (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) &&
-                    syncResult.totalChangesUploaded == 0 &&
-                    syncResult.totalChangesDownloaded == 0 &&
-                    syncResult.totalChangesApplied == 0 &&
-                    syncResult.totalResolvedConflicts == 0)
+            (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) && !syncResult.hasChanges)
         ) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
