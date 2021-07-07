@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.args
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
-import java.text.NumberFormat
-import java.util.*
-import kotlin.math.round
 
 open class ProgressArgs(
         /**
