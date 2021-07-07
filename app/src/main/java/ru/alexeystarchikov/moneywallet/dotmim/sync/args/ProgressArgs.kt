@@ -47,12 +47,6 @@ open class ProgressArgs(
     val progressPercentage: Double
         get() = this.context.progressPercentage
 
-    /**
-     * Gets the overall string percentage progress
-     */
-    val progressPercentageString: String
-        get() = NumberFormat.getPercentInstance(Locale.getDefault()).format(this.context.progressPercentage)
-
     override fun toString(): String =
             if (message.isNotBlank()) message else super.toString()
 }
