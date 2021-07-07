@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -330,7 +331,7 @@ class SynchronizationWorker(
 
         // Resetting dashboard data
         if (s1.hasChanges)
-            PreferenceHelper.resetReview(applicationContext)
+            PreferencesHelper.resetReview(applicationContext)
 
         return Result.success(resultData)
     }
