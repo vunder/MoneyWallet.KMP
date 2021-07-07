@@ -13,8 +13,6 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
-import ru.alexeystarchikov.moneywallet.helpers.readBodyString
-import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.net.SocketTimeoutException
@@ -79,7 +77,6 @@ class PurchaseServiceImpl : PurchaseService {
                     .addHeader("Authorization", authHeader)
                     .build()
                 val response = chain.proceed(request)
-                Log.d("Purchase", response.body?.readString() ?: "")
                 if (!response.isSuccessful) {
                     return@addInterceptor response.newBuilder()
                         .code(200)
