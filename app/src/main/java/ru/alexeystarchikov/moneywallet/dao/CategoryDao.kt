@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.util.*
@@ -39,6 +40,9 @@ abstract class CategoryDao {
 
     @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     abstract val all: LiveData<List<Category>>
+
+    @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
+    abstract val allFlow: Flow<List<Category>>
 
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
     abstract fun getAll(query: String): LiveData<List<Category>>
