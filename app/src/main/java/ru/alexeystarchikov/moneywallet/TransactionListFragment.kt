@@ -45,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.helpers.getId
 import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
-import java.math.BigDecimal
 import javax.inject.Inject
 
 class TransactionListFragment : Fragment(), OnBackPressed {
@@ -449,52 +448,58 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         adapter!!.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
             val currency = mDatabase.currencyDao.mainCurrency
-            mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter)
-                .observe(viewLifecycleOwner, { amount: BigDecimal? ->
-                    val text = getString(
-                        R.string.transactions_filter_total_sum,
-                        currency!!.amountToText(amount)
-                    )
-                    if (snackbar == null) {
-                        snackbar = Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
-                            .setAction(R.string.transactions_filter_hide_total_sum) {
-                                mViewModel!!.setFilter(TransactionFilterModeEnum.None)
-                                val menuItem =
-                                    optionsMenu!!.findItem(R.id.list_transaction_menu_search)
-                                menuItem.collapseActionView()
-                            }
-                            .addCallback(object : Snackbar.Callback() {
-                                private var paddingBottom = 0
-
-                                override fun onShown(sb: Snackbar) {
-                                    if (_binding != null) {
-                                        paddingBottom = binding.recyclerView.paddingBottom
-                                        val offset = sb.view.height
-                                        binding.recyclerView.setPadding(
-                                            binding.recyclerView.paddingLeft,
-                                            binding.recyclerView.paddingTop,
-                                            binding.recyclerView.paddingRight,
-                                            offset
-                                        )
+            lifecycleScope.launchWhenStarted {
+                mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter)
+                    .collect { amount ->
+                        val text = getString(
+                            R.string.transactions_filter_total_sum,
+                            currency!!.amountToText(amount)
+                        )
+                        if (snackbar == null) {
+                            snackbar =
+                                Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
+                                    .setAction(R.string.transactions_filter_hide_total_sum) {
+                                        mViewModel!!.setFilter(TransactionFilterModeEnum.None)
+                                        val menuItem =
+                                            optionsMenu!!.findItem(R.id.list_transaction_menu_search)
+                                        menuItem.collapseActionView()
                                     }
-                                }
+                                    .addCallback(object : Snackbar.Callback() {
+                                        private var paddingBottom = 0
 
-                                override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
-                                    if (_binding != null) {
-                                        binding.recyclerView.setPadding(
-                                            binding.recyclerView.paddingLeft,
-                                            binding.recyclerView.paddingTop,
-                                            binding.recyclerView.paddingRight,
-                                            paddingBottom
-                                        )
-                                    }
-                                }
-                            })
-                    } else {
-                        snackbar?.setText(text)
+                                        override fun onShown(sb: Snackbar) {
+                                            if (_binding != null) {
+                                                paddingBottom = binding.recyclerView.paddingBottom
+                                                val offset = sb.view.height
+                                                binding.recyclerView.setPadding(
+                                                    binding.recyclerView.paddingLeft,
+                                                    binding.recyclerView.paddingTop,
+                                                    binding.recyclerView.paddingRight,
+                                                    offset
+                                                )
+                                            }
+                                        }
+
+                                        override fun onDismissed(
+                                            transientBottomBar: Snackbar,
+                                            event: Int
+                                        ) {
+                                            if (_binding != null) {
+                                                binding.recyclerView.setPadding(
+                                                    binding.recyclerView.paddingLeft,
+                                                    binding.recyclerView.paddingTop,
+                                                    binding.recyclerView.paddingRight,
+                                                    paddingBottom
+                                                )
+                                            }
+                                        }
+                                    })
+                        } else {
+                            snackbar?.setText(text)
+                        }
+                        snackbar?.show()
                     }
-                    snackbar?.show()
-                })
+            }
         } else {
             snackbar?.dismiss()
         }

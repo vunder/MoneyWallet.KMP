@@ -27,10 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -345,55 +342,58 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         }
         adapter?.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
-            mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter)
-                .observe(viewLifecycleOwner, { amount: BigDecimal? ->
-                    val text = getString(
-                        R.string.transactions_filter_total_sum,
-                        mCurrency!!.amountToText(amount)
-                    )
-                    if (snackbar == null) {
-                        snackbar = Snackbar.make(binding.clayout, text, Snackbar.LENGTH_INDEFINITE)
-                            .setAction(R.string.transactions_filter_hide_total_sum) {
-                                mViewModel.setFilter(TransactionFilterModeEnum.None)
-                                val menuItem =
-                                    optionsMenu?.findItem(R.id.account_details_menu_search)
-                                menuItem?.collapseActionView()
-                            }
-                            .addCallback(object : Snackbar.Callback() {
-                                var paddingBottom = 0
-
-                                override fun onShown(sb: Snackbar) {
-                                    if (_binding?.transactionRecyclerView != null) {
-                                        paddingBottom =
-                                            binding.transactionRecyclerView.paddingBottom
-                                        val offset = sb.view.height
-                                        binding.transactionRecyclerView.setPadding(
-                                            binding.transactionRecyclerView.paddingLeft,
-                                            binding.transactionRecyclerView.paddingTop,
-                                            binding.transactionRecyclerView.paddingRight,
-                                            offset
-                                        )
+            lifecycleScope.launchWhenStarted {
+                mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter)
+                    .collect { amount ->
+                        val text = getString(
+                            R.string.transactions_filter_total_sum,
+                            mCurrency!!.amountToText(amount)
+                        )
+                        if (snackbar == null) {
+                            snackbar =
+                                Snackbar.make(binding.clayout, text, Snackbar.LENGTH_INDEFINITE)
+                                    .setAction(R.string.transactions_filter_hide_total_sum) {
+                                        mViewModel.setFilter(TransactionFilterModeEnum.None)
+                                        val menuItem =
+                                            optionsMenu?.findItem(R.id.account_details_menu_search)
+                                        menuItem?.collapseActionView()
                                     }
-                                }
+                                    .addCallback(object : Snackbar.Callback() {
+                                        var paddingBottom = 0
 
-                                override fun onDismissed(
-                                    transientBottomBar: Snackbar?,
-                                    event: Int
-                                ) {
-                                    if (_binding?.transactionRecyclerView != null)
-                                        binding.transactionRecyclerView.setPadding(
-                                            binding.transactionRecyclerView.paddingLeft,
-                                            binding.transactionRecyclerView.paddingTop,
-                                            binding.transactionRecyclerView.paddingRight,
-                                            paddingBottom
-                                        )
-                                }
-                            })
-                    } else {
-                        snackbar?.setText(text)
+                                        override fun onShown(sb: Snackbar) {
+                                            if (_binding?.transactionRecyclerView != null) {
+                                                paddingBottom =
+                                                    binding.transactionRecyclerView.paddingBottom
+                                                val offset = sb.view.height
+                                                binding.transactionRecyclerView.setPadding(
+                                                    binding.transactionRecyclerView.paddingLeft,
+                                                    binding.transactionRecyclerView.paddingTop,
+                                                    binding.transactionRecyclerView.paddingRight,
+                                                    offset
+                                                )
+                                            }
+                                        }
+
+                                        override fun onDismissed(
+                                            transientBottomBar: Snackbar?,
+                                            event: Int
+                                        ) {
+                                            if (_binding?.transactionRecyclerView != null)
+                                                binding.transactionRecyclerView.setPadding(
+                                                    binding.transactionRecyclerView.paddingLeft,
+                                                    binding.transactionRecyclerView.paddingTop,
+                                                    binding.transactionRecyclerView.paddingRight,
+                                                    paddingBottom
+                                                )
+                                        }
+                                    })
+                        } else {
+                            snackbar?.setText(text)
+                        }
+                        snackbar?.show()
                     }
-                    snackbar?.show()
-                })
+            }
         } else {
             snackbar?.dismiss()
         }
