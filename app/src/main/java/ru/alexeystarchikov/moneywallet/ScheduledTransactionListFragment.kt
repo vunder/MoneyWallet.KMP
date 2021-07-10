@@ -141,6 +141,8 @@ class ScheduledTransactionListFragment : Fragment() {
                 .collect {
                     mAdapter?.setItems(it)
                     launchBackgroundTasks(requireContext(), it.isNotEmpty())
+                    binding.noScheduledTransactions.visibility =
+                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
                 }
         }
     }
