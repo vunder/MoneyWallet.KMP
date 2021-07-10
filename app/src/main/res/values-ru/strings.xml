@@ -76,6 +76,7 @@
     <string name="budget_delete_title">Удаление группы</string>
     <string name="budget_delete_message">Удаление бюджета \"%1$s\" не повлияет на платежи в нем</string>
     <string name="budget_delete_button_yes">Удалить бюджет</string>
+    <string name="budget_no_budgets">Нет бюджетов</string>
 
     <!-- Budget details -->
     <string name="budget_details_title">Бюджет \"%1$s\"</string>

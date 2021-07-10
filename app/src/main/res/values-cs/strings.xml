@@ -94,6 +94,7 @@
     <string name="budget_delete_title">Deleting budget</string>
     <string name="budget_delete_message">Deleting budget \"%1$s\" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
+    <string name="budget_no_budgets">Žádné rozpočty</string>
 
     <!-- Budget details -->
     <string name="budget_details_title">Rozpočet \"%1$s\"</string>
