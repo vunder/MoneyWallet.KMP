@@ -574,6 +574,7 @@
     <string name="recurring_execute_automatically">Выполнить автоматически</string>
     <string name="recurring_generate_number">Сгенерировать номер</string>
     <string name="recurring_options_are_not_correct">Параметры повтора заданы некорректно</string>
+    <string name="recurring_no_items">Нет запланированных платежей</string>
 
     <string name="schedule_execute">Выполнить</string>
     <string name="schedule_execute_title">Выполнить запланированный платеж</string>

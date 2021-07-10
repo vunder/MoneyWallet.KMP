@@ -590,6 +590,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="recurring_execute_automatically">Execute automatically</string>
     <string name="recurring_generate_number">Generate number</string>
     <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
+    <string name="recurring_no_items">No scheduled transactions</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
