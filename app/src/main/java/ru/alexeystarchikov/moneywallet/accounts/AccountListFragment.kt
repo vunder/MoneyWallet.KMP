@@ -276,7 +276,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                         PreferencesHelper.getPreserveDecimals(requireContext())
                     )
                     binding.noAccountGroups.visibility =
-                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
+                        if (mViewGroups && it.isEmpty()) View.VISIBLE else View.GONE
                 }
         }
     }
@@ -291,6 +291,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
         layoutManager.elevateHeaders(true)
         binding.accountRecyclerView.layoutManager = layoutManager
         binding.accountRecyclerView.adapter = mGroupsAdapter
+        binding.noAccountGroups.visibility =
+            if (mGroupsAdapter?.itemCount == 0) View.VISIBLE else View.GONE
         //Options
         switchOptionsToGroups()
     }
@@ -314,6 +316,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         //Changing layout and adapter
         binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
         binding.accountRecyclerView.adapter = mAdapter
+        binding.noAccountGroups.visibility = View.GONE
         //Options
         switchOptionsToAccounts()
     }
