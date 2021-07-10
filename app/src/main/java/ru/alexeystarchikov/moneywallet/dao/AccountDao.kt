@@ -101,7 +101,7 @@ abstract class AccountDao {
     abstract fun first(): Account?
 
     @get:Query("SELECT * FROM AccountsGroup")
-    abstract val groups: LiveData<List<AccountsGroup>>
+    abstract val groups: Flow<List<AccountsGroup>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
     abstract fun getGroup(id: Int): AccountsGroup?

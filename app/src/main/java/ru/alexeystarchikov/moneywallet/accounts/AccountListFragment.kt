@@ -11,7 +11,7 @@ import android.util.Log
 import android.view.*
 import androidx.activity.result.ActivityResult
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.map
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,6 +19,8 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
@@ -57,20 +59,23 @@ class AccountListFragment : Fragment(), OnBackPressed {
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
         observer = ScanQRCodeLifecycleObserver(
-                requireActivity().activityResultRegistry,
-                { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) },
-                selectMobileServiceType
+            requireActivity().activityResultRegistry,
+            { result: ActivityResult ->
+                processScanResult(
+                    requireActivity(),
+                    result.resultCode,
+                    result.data
+                )
+            },
+            selectMobileServiceType
         )
         lifecycle.addObserver(observer)
     }
 
-    override fun onResume() {
-        super.onResume()
-        updateList()
-    }
-
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
@@ -79,7 +84,11 @@ class AccountListFragment : Fragment(), OnBackPressed {
         val touchHelper = ItemTouchHelper(helper)
         mAdapter!!.setTouchHelper(touchHelper)
         touchHelper.attachToRecyclerView(binding.accountRecyclerView)
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, null, PreferencesHelper.getPreserveDecimals(requireContext()))
+        mGroupsAdapter = AccountsGroupsAdapter(
+            mDatabase,
+            null,
+            PreferencesHelper.getPreserveDecimals(requireContext())
+        )
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -93,10 +102,10 @@ class AccountListFragment : Fragment(), OnBackPressed {
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_account && actionItem.id != R.id.add_account_group) {
                 AlertDialog.Builder(context)
-                        .setTitle(R.string.transaction_create_title)
-                        .setMessage(R.string.transaction_cannot_create_without_accounts)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .show()
+                    .setTitle(R.string.transaction_create_title)
+                    .setMessage(R.string.transaction_cannot_create_without_accounts)
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
                 return@setOnActionSelectedListener false
             }
             when (actionItem.id) {
@@ -120,6 +129,9 @@ class AccountListFragment : Fragment(), OnBackPressed {
             }
             false
         }
+
+        updateList()
+
         return binding.root
     }
 
@@ -127,7 +139,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
         inflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val showClosedAccounts = preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
+        val showClosedAccounts =
+            preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
         menu.findItem(R.id.menu_account_list_show_all).isVisible = !showClosedAccounts
         menu.findItem(R.id.menu_account_list_show_only_open).isVisible = showClosedAccounts
         if (mViewGroups) {
@@ -141,7 +154,10 @@ class AccountListFragment : Fragment(), OnBackPressed {
         if (context == null) return super.onOptionsItemSelected(item)
         when (item.itemId) {
             R.id.menu_account_list_add -> {
-                if (mOptionsMenu!!.findItem(R.id.menu_account_view_mode).title.toString() == getString(R.string.account_group_view_groups)) {
+                if (mOptionsMenu!!.findItem(R.id.menu_account_view_mode).title.toString() == getString(
+                        R.string.account_group_view_groups
+                    )
+                ) {
                     val accountEditIntent = AccountEditActivity.newIntent(context)
                     startActivity(accountEditIntent)
                 } else {
@@ -157,14 +173,16 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     icon.start()
                     if (item.title.toString() == getString(R.string.account_group_view_groups)) {
                         //Switched to groups view
-                        icon.registerAnimationCallback(object : Animatable2Compat.AnimationCallback() {
+                        icon.registerAnimationCallback(object :
+                            Animatable2Compat.AnimationCallback() {
                             override fun onAnimationEnd(drawable: Drawable) {
                                 switchToGroups()
                             }
                         })
                     } else {
                         //Switched to accounts view
-                        icon.registerAnimationCallback(object : Animatable2Compat.AnimationCallback() {
+                        icon.registerAnimationCallback(object :
+                            Animatable2Compat.AnimationCallback() {
                             override fun onAnimationEnd(drawable: Drawable) {
                                 switchToAccounts()
                             }
@@ -175,14 +193,16 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     drawableIcon.start()
                     if (item.title.toString() == getString(R.string.account_group_view_groups)) {
                         //Switched to groups view
-                        drawableIcon.registerAnimationCallback(object : Animatable2.AnimationCallback() {
+                        drawableIcon.registerAnimationCallback(object :
+                            Animatable2.AnimationCallback() {
                             override fun onAnimationEnd(drawable: Drawable) {
                                 switchToGroups()
                             }
                         })
                     } else {
                         //Switched to accounts view
-                        drawableIcon.registerAnimationCallback(object : Animatable2.AnimationCallback() {
+                        drawableIcon.registerAnimationCallback(object :
+                            Animatable2.AnimationCallback() {
                             override fun onAnimationEnd(drawable: Drawable) {
                                 switchToAccounts()
                             }
@@ -203,9 +223,9 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = false
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = true
                 PreferenceManager.getDefaultSharedPreferences(context)
-                        .edit()
-                        .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
-                        .apply()
+                    .edit()
+                    .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
+                    .apply()
                 updateList()
                 return true
             }
@@ -213,9 +233,9 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = true
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = false
                 PreferenceManager.getDefaultSharedPreferences(context)
-                        .edit()
-                        .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
-                        .apply()
+                    .edit()
+                    .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
+                    .apply()
                 updateList()
                 return true
             }
@@ -239,23 +259,31 @@ class AccountListFragment : Fragment(), OnBackPressed {
 
     private fun updateList() {
         if (context == null) return
-        mDatabase.accountDao.groups.removeObservers(this)
-        mDatabase.accountDao.groups.observe(this, {
-            mGroupsAdapter!!.setItems(it, PreferencesHelper.getPreserveDecimals(requireContext()))
-        })
-        mDatabase.accountDao.all.removeObservers(this)
-        mDatabase.accountDao.all
+
+        lifecycleScope.launchWhenStarted {
+            mDatabase.accountDao.allFlow
                 .map { it.toMutableList() }
-                .observe(this, {
+                .collect {
                     PreferencesHelper.reorderAccountList(it, context)
-                    mAdapter!!.setItems(it)
-                })
+                    mAdapter?.setItems(it)
+                }
+        }
+        lifecycleScope.launchWhenStarted {
+            mDatabase.accountDao.groups
+                .collect {
+                    mGroupsAdapter?.setItems(
+                        it,
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+                }
+        }
     }
 
     private fun switchToGroups() {
         mViewGroups = true
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply()
+        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups)
+            .apply()
         //Changing layout and adapter
         val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
         layoutManager.elevateHeaders(true)
@@ -266,7 +294,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
     }
 
     private fun switchOptionsToGroups() {
-        mOptionsMenu?.findItem(R.id.menu_account_list_add)?.setTitle(R.string.account_group_create_title)
+        mOptionsMenu?.findItem(R.id.menu_account_list_add)
+            ?.setTitle(R.string.account_group_create_title)
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = false
         mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = false
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
@@ -278,7 +307,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
     private fun switchToAccounts() {
         mViewGroups = false
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups).apply()
+        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups)
+            .apply()
         //Changing layout and adapter
         binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
         binding.accountRecyclerView.adapter = mAdapter
@@ -287,7 +317,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
     }
 
     private fun switchOptionsToAccounts() {
-        mOptionsMenu!!.findItem(R.id.menu_account_list_add).setTitle(R.string.account_edit_create_account)
+        mOptionsMenu!!.findItem(R.id.menu_account_list_add)
+            .setTitle(R.string.account_edit_create_account)
         mOptionsMenu!!.findItem(R.id.menu_account_list_reorder).isEnabled = true
         mOptionsMenu!!.findItem(R.id.menu_account_list_show_only_open).isEnabled = true
         val item = mOptionsMenu!!.findItem(R.id.menu_account_view_mode)
@@ -299,8 +330,10 @@ class AccountListFragment : Fragment(), OnBackPressed {
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
         if (apply) {
             PreferenceManager.getDefaultSharedPreferences(context).edit()
-                    .putString(PreferencesHelper.ACCOUNTS_ORDER, mAdapter!!.mAccounts.joinToString(",") { it.id.toString() })
-                    .apply()
+                .putString(
+                    PreferencesHelper.ACCOUNTS_ORDER,
+                    mAdapter!!.mAccounts.joinToString(",") { it.id.toString() })
+                .apply()
         }
         mAdapter!!.setReorderMode(false)
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
@@ -316,11 +349,15 @@ class AccountListFragment : Fragment(), OnBackPressed {
         try {
             if (mViewGroups) {
                 position = mGroupsAdapter!!.position
-                if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(item)
+                if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(
+                    item
+                )
                 account = mGroupsAdapter!!.getAccount(position)
             } else {
                 position = mAdapter!!.position
-                if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(item)
+                if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(
+                    item
+                )
                 account = mAdapter!!.mAccounts[position]
             }
         } catch (e: Exception) {
@@ -335,30 +372,36 @@ class AccountListFragment : Fragment(), OnBackPressed {
             }
             R.id.account_item_menu_delete -> {
                 AlertDialog.Builder(context)
-                        .setTitle(R.string.account_delete_title)
-                        .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
-                            val ids = mDatabase.accountDao.getRelatedAccounts(account!!.id)
-                            mDatabase.accountDao.remove(account)
-                            val invalidAccounts = ids
-                                    .map {
-                                        mDatabase.accountDao[it]?.let { otherAccount ->
-                                            otherAccount.balance = mDatabase.accountDao.getBalance(otherAccount.id)
-                                            mDatabase.accountDao.update(otherAccount)
-                                            return@map otherAccount
-                                        }
-                                    }
-                                    .filterNotNull()
-                            if (invalidAccounts.isNotEmpty()) {
-                                DatabaseMaintenanceWorker.runManually(requireContext())
+                    .setTitle(R.string.account_delete_title)
+                    .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
+                        val ids = mDatabase.accountDao.getRelatedAccounts(account!!.id)
+                        mDatabase.accountDao.remove(account)
+                        val invalidAccounts = ids
+                            .map {
+                                mDatabase.accountDao[it]?.let { otherAccount ->
+                                    otherAccount.balance =
+                                        mDatabase.accountDao.getBalance(otherAccount.id)
+                                    mDatabase.accountDao.update(otherAccount)
+                                    return@map otherAccount
+                                }
                             }
-                            //Clearing "Review" data
-                            PreferencesHelper.resetReview(activity)
-                            updateAllWidgets(activity)
+                            .filterNotNull()
+                        if (invalidAccounts.isNotEmpty()) {
+                            DatabaseMaintenanceWorker.runManually(requireContext())
                         }
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setCancelable(true)
-                        .setMessage(String.format(getString(R.string.account_delete_message), account!!.name))
-                        .show()
+                        //Clearing "Review" data
+                        PreferencesHelper.resetReview(activity)
+                        updateAllWidgets(activity)
+                    }
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .setCancelable(true)
+                    .setMessage(
+                        String.format(
+                            getString(R.string.account_delete_message),
+                            account!!.name
+                        )
+                    )
+                    .show()
                 return true
             }
         }
@@ -376,8 +419,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
     companion object {
         private val TAG = AccountListFragment::class.java.name
         fun newInstance(): AccountListFragment =
-                AccountListFragment().apply {
-                    arguments = Bundle()
-                }
+            AccountListFragment().apply {
+                arguments = Bundle()
+            }
     }
 }
