@@ -528,10 +528,10 @@ Are you sure to restore this backup?</string>
     <string name="account_group_edit_confirm_cancel">Close editor</string>
     <string name="account_group_edit_add_account">Add account</string>
     <string name="account_group_edit_delete_account">Delete</string>
-
     <string name="account_group_delete_title">Deleting group</string>
     <string name="account_group_delete_message">Deleting group \"%1$s\" will not affect any account within it</string>
     <string name="account_group_delete_button_yes">Delete group</string>
+    <string name="account_group_no_items">No account groups</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>

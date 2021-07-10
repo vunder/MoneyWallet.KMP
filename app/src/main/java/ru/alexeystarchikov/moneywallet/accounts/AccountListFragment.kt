@@ -275,6 +275,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
                         it,
                         PreferencesHelper.getPreserveDecimals(requireContext())
                     )
+                    binding.noAccountGroups.visibility =
+                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
                 }
         }
     }
