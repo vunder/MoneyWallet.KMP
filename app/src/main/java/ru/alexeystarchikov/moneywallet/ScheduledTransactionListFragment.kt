@@ -10,11 +10,13 @@ import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.work.*
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import kotlinx.coroutines.flow.collect
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
@@ -133,12 +135,14 @@ class ScheduledTransactionListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mDatabase.scheduledTransactionDao
-            .liveSchedule
-            .observe(viewLifecycleOwner, {
-                mAdapter?.setItems(it)
-                launchBackgroundTasks(requireContext(), it.isNotEmpty())
-            })
+        lifecycleScope.launchWhenStarted {
+            mDatabase.scheduledTransactionDao
+                .liveSchedule
+                .collect {
+                    mAdapter?.setItems(it)
+                    launchBackgroundTasks(requireContext(), it.isNotEmpty())
+                }
+        }
     }
 
     override fun onDestroyView() {
