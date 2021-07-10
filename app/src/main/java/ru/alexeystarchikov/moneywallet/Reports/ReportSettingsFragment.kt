@@ -15,13 +15,8 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.AccountsSelectionDialogFragment.Companion.select
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialogFragment.Companion.select
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment.Companion.createCustomReport
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReportDateRangeDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportSettingsBinding
 import java.text.DateFormat
@@ -54,7 +49,7 @@ class ReportSettingsFragment : Fragment() {
         setHasOptionsMenu(true)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReportSettingsBinding.inflate(inflater, container, false)
 
         val adapter = ReportSettingsAdapter(viewModel!!.getReportSettings())
@@ -398,10 +393,10 @@ class ReportSettingsFragment : Fragment() {
                     dialog.setOnApply { refresh() }
                     dialog.show(activity!!.supportFragmentManager, "ReportDateRangeEditDialog")
                 }
-                ReportSettings.Accounts, ReportSettings.SeveralAccounts -> select(activity!!.supportFragmentManager)
+                ReportSettings.Accounts, ReportSettings.SeveralAccounts -> AccountsSelectionDialogFragment.select(activity!!.supportFragmentManager, mReportSettings == ReportSettings.SeveralAccounts)
                         .doOnSuccess { refresh() }
                         .subscribe()
-                ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> select(
+                ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
                         activity!!.supportFragmentManager,
                         mReportSettings!!,
                         if (mReportSettings == ReportSettings.SeveralCategories) 5 else null
