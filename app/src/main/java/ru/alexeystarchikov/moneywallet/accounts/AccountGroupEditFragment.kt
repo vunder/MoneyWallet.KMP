@@ -154,7 +154,10 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
                 binding.accountGroupName.setText(text)
         })
         mViewModel!!.accounts()
-            .observe(viewLifecycleOwner, { list: List<Account> -> mAdapter!!.setItems(list) })
+            .observe(viewLifecycleOwner, { list ->
+                mAdapter!!.setItems(list)
+                _binding?.noAccounts?.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+            })
     }
 
     private open inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :

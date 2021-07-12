@@ -511,10 +511,10 @@
     <string name="account_edit_title">Изменить счет</string>
     <string name="account_edit_pick_image">Источник изображения</string>
     <string name="account_edit_clear_image">Сбросить картинку</string>
-
     <string name="account_delete_title">Удаление счета</string>
     <string name="account_delete_message">Вместе со счетом \"%1$s\" будут удалены все платежи, принадлежащие данному счету.</string>
     <string name="account_delete_button_yes">Удалить</string>
+    <string name="account_no_accounts">Нет счетов</string>
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Группы</string>

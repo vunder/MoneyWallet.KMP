@@ -57,6 +57,17 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/account_group_add_account" />
 
+            <TextView
+                android:id="@+id/no_accounts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="8dp"
+                android:text="@string/account_no_accounts"
+                android:textSize="28sp"
+                android:visibility="invisible"
+                app:layout_constraintTop_toTopOf="@+id/account_group_accounts"
+                tools:layout_editor_absoluteX="16dp" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </ScrollView>

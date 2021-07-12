@@ -527,10 +527,10 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_title">Edit account</string>
     <string name="account_edit_pick_image">Select image source</string>
     <string name="account_edit_clear_image">Clear image</string>
-
     <string name="account_delete_title">Deleting account</string>
     <string name="account_delete_message">Deleting account \"%1$s\" will lead to delete all transactions that depend on this account.</string>
     <string name="account_delete_button_yes">Delete</string>
+    <string name="account_no_accounts">No accounts</string>
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Groups</string>
