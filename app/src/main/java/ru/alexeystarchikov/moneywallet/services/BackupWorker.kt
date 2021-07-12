@@ -389,9 +389,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         builder!!
                 .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
-                .setOngoing(false)
+                .setOngoing(true)
                 .setOnlyAlertOnce(false)
-                .setAutoCancel(true)
+                .setAutoCancel(false)
                 .addAction(0,
                         getString(R.string.notifications_backup_signin),
                         PendingIntent.getActivity(
