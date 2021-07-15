@@ -43,7 +43,7 @@ class TransferHolder(
         isActive: Boolean
     ) {
         this.transaction = transaction
-//        binding.root.alpha = if (!accounts1[transaction.accountId]!!) 0.2f else 1f
+        binding.root.setBackgroundColor(if (!accounts1[transaction.accountId]!!) 0x20000000 else 0)
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility =
