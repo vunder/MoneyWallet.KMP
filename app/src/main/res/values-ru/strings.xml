@@ -76,6 +76,7 @@
     <string name="budget_delete_title">Удаление группы</string>
     <string name="budget_delete_message">Удаление бюджета \"%1$s\" не повлияет на платежи в нем</string>
     <string name="budget_delete_button_yes">Удалить бюджет</string>
+    <string name="budget_no_budgets">Нет бюджетов</string>
 
     <!-- Budget details -->
     <string name="budget_details_title">Бюджет \"%1$s\"</string>
@@ -510,10 +511,10 @@
     <string name="account_edit_title">Изменить счет</string>
     <string name="account_edit_pick_image">Источник изображения</string>
     <string name="account_edit_clear_image">Сбросить картинку</string>
-
     <string name="account_delete_title">Удаление счета</string>
     <string name="account_delete_message">Вместе со счетом \"%1$s\" будут удалены все платежи, принадлежащие данному счету.</string>
     <string name="account_delete_button_yes">Удалить</string>
+    <string name="account_no_accounts">Нет счетов</string>
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Группы</string>
@@ -527,10 +528,10 @@
     <string name="account_group_edit_confirm_cancel">Закрыть редактор</string>
     <string name="account_group_edit_add_account">Добавить счет</string>
     <string name="account_group_edit_delete_account">Удалить</string>
-
     <string name="account_group_delete_title">Удаление группы</string>
     <string name="account_group_delete_message">Удаление группы \"%1$s\" не повлияет на счета, находящиеся в ней</string>
     <string name="account_group_delete_button_yes">Удалить группу</string>
+    <string name="account_group_no_items">Нет групп счетов</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Сверить баланс</string>
@@ -573,6 +574,7 @@
     <string name="recurring_execute_automatically">Выполнить автоматически</string>
     <string name="recurring_generate_number">Сгенерировать номер</string>
     <string name="recurring_options_are_not_correct">Параметры повтора заданы некорректно</string>
+    <string name="recurring_no_items">Нет запланированных платежей</string>
 
     <string name="schedule_execute">Выполнить</string>
     <string name="schedule_execute_title">Выполнить запланированный платеж</string>

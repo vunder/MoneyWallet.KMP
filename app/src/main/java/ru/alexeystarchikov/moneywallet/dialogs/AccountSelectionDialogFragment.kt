@@ -12,15 +12,12 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.map
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeEmitter
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
@@ -70,64 +67,67 @@ class AccountSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         mAdapter = AccountAdapter()
         binding.recyclerView.adapter = mAdapter
-        mDatabase
-            .accountDao
-            .all
-            .map { it.toMutableList() }
-            .observe(this, { list ->
-                PreferencesHelper.reorderAccountList(list, context)
-                val exclude = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList<Int>()
-                mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
-                arguments?.getInt(ARG_ACCOUNT_ID).let {
-                    for (i in list.indices) {
-                        if (list[i].id == it) {
-                            (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                i,
-                                20
-                            )
-                            break
-                        }
-                    }
-                }
-            })
+
         lifecycleScope.launchWhenStarted {
             binding.searchView.queryTextChangeFlow(this)
+                .map<String, String?> { it }
+                .onStart { emit(null) }
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .collectLatest { searchText ->
-                    queryAccounts(searchText)
-                }
-        }
-    }
-
-    private fun queryAccounts(searchText: String) {
-        if (context != null) {
-            mDatabase
-                .accountDao
-                .all
-                .map { it.toMutableList() }
-                .observe(this, { list ->
-                    PreferencesHelper.reorderAccountList(list, context)
-                    var i = 0
-                    val text = searchText.lowercase(Locale.getDefault())
-                    while (i < list.size) {
-                        if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
-                            list.removeAt(i)
-                        } else {
-                            ++i
-                        }
+                .flatMapMerge {
+                    mDatabase.accountDao.allFlow.map { a ->
+                        Pair(
+                            a.toMutableList(),
+                            it
+                        )
                     }
-
-                    val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE)
-                        ?: emptyList()
-                    mAdapter!!.setItems(list.filter { !exclude.contains(it.id) })
-                })
+                }
+                .collectLatest { list ->
+                    setAccounts(list.first, list.second ?: "", list.second == null)
+                }
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun setAccounts(
+        list: MutableList<Account>,
+        searchText: String = "",
+        scrollList: Boolean = true
+    ) {
+        PreferencesHelper.reorderAccountList(list, context)
+
+        if (searchText.isNotBlank()) {
+            var i = 0
+            val text = searchText.lowercase(Locale.getDefault())
+            while (i < list.size) {
+                if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
+                    list.removeAt(i)
+                } else {
+                    ++i
+                }
+            }
+        }
+
+        val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList()
+        mAdapter?.setItems(list.filter { !exclude.contains(it.id) })
+
+        if (scrollList) {
+            arguments?.getInt(ARG_ACCOUNT_ID).let {
+                for (i in list.indices) {
+                    if (list[i].id == it) {
+                        (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                            i,
+                            20
+                        )
+                        break
+                    }
+                }
+            }
+        }
     }
 
     private fun setSelectedAccount(account: Account?) {

@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkerParameters
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.*
@@ -294,14 +295,23 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
             notifyStatus(progress = false, success = true)
             return Result.success(resultData)
         } catch (exception: Throwable) {
-            CrashesHelper.logError(exception, "BackupWorker.exception")
-            builder!!
+            if (exception !is CancellationException) {
+                CrashesHelper.logError(exception, "BackupWorker.exception")
+                builder!!
                     .setContentText("Unknown error: ${exception.message}")
                     .setProgress(0, 0, false)
                     .setOngoing(false)
                     .setOnlyAlertOnce(false)
                     .setAutoCancel(true)
-            notificationManager!!.notify(notificationId, builder!!.build())
+                notificationManager!!.notify(notificationId, builder!!.build())
+            } else {
+                builder!!
+                    .setProgress(0, 0, false)
+                    .setOngoing(false)
+                    .setOnlyAlertOnce(false)
+                    .setAutoCancel(true)
+                notificationManager!!.notify(notificationId, builder!!.build())
+            }
             notifyStatus(progress = false, success = true)
             return Result.failure(resultData)
         }
@@ -379,9 +389,9 @@ class BackupWorker(context: Context, workerParams: WorkerParameters) : BasicCoro
         builder!!
                 .setContentText(getString(messageId))
                 .setProgress(0, 0, false)
-                .setOngoing(false)
+                .setOngoing(true)
                 .setOnlyAlertOnce(false)
-                .setAutoCancel(true)
+                .setAutoCancel(false)
                 .addAction(0,
                         getString(R.string.notifications_backup_signin),
                         PendingIntent.getActivity(

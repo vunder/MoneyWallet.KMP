@@ -92,6 +92,7 @@
     <string name="budget_delete_title">Deleting budget</string>
     <string name="budget_delete_message">Deleting budget \"%1$s\" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
+    <string name="budget_no_budgets">No budgets</string>
 
     <!-- Budget details -->
     <string name="budget_details_title">Budget \"%1$s\"</string>
@@ -526,10 +527,10 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_title">Edit account</string>
     <string name="account_edit_pick_image">Select image source</string>
     <string name="account_edit_clear_image">Clear image</string>
-
     <string name="account_delete_title">Deleting account</string>
     <string name="account_delete_message">Deleting account \"%1$s\" will lead to delete all transactions that depend on this account.</string>
     <string name="account_delete_button_yes">Delete</string>
+    <string name="account_no_accounts">No accounts</string>
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Groups</string>
@@ -543,10 +544,10 @@ Are you sure to restore this backup?</string>
     <string name="account_group_edit_confirm_cancel">Close editor</string>
     <string name="account_group_edit_add_account">Add account</string>
     <string name="account_group_edit_delete_account">Delete</string>
-
     <string name="account_group_delete_title">Deleting group</string>
     <string name="account_group_delete_message">Deleting group \"%1$s\" will not affect any account within it</string>
     <string name="account_group_delete_button_yes">Delete group</string>
+    <string name="account_group_no_items">No account groups</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Match balance</string>
@@ -589,6 +590,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="recurring_execute_automatically">Execute automatically</string>
     <string name="recurring_generate_number">Generate number</string>
     <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
+    <string name="recurring_no_items">No scheduled transactions</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>

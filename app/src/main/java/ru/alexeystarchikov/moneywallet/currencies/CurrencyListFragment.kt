@@ -90,7 +90,7 @@ class CurrencyListFragment : Fragment() {
 //                        false
 //                    }
                     .map { it.isoCode }
-                    .flatMapConcat { currencyInfoRepository.getCurrencyRate(it, main!!.isoCode) }
+                    .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main!!.isoCode) }
                     .filter { it != null }
                     .catch { error ->
                         Log.e(TAG, "Update all currencies", error)

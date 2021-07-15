@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 
@@ -61,6 +62,9 @@ abstract class AccountDao {
     @get:Query("SELECT * FROM Account ORDER BY Name")
     abstract val all: LiveData<List<Account>>
 
+    @get:Query("SELECT * FROM Account ORDER BY Name")
+    abstract val allFlow: Flow<List<Account>>
+
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun all(): List<Account>
 
@@ -97,7 +101,7 @@ abstract class AccountDao {
     abstract fun first(): Account?
 
     @get:Query("SELECT * FROM AccountsGroup")
-    abstract val groups: LiveData<List<AccountsGroup>>
+    abstract val groups: Flow<List<AccountsGroup>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
     abstract fun getGroup(id: Int): AccountsGroup?

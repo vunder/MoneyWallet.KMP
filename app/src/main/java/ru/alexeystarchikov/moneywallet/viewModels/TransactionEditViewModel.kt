@@ -1432,10 +1432,7 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
                             val splits: List<Split> = mDatabase.transactionDao.getSplits(transaction.id)
                             if (splits.isNotEmpty()) {
                                 resetSplits()
-                                for (split in splits) {
-                                    split.id = 0
-                                }
-                                addSplits(splits)
+                                addSplits(splits.map { it.copy(id = 0) })
                             }
                         }
                     }

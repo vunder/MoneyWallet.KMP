@@ -107,8 +107,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
         (application as App).appComponent.inject(this)
 
-        eventBus.consumeReplayQueue(EventQueue.SYNC_SEND_EVENT).doOnNext(::onSyncSendingNotification).subscribe()
-        eventBus.consumeReplayQueue(EventQueue.SYNC_RECEIVE_EVENT).doOnNext(::onSyncReceivingNotification).subscribe()
+        eventBus.consumeReplayQueue(EventQueue.SYNC_SEND_EVENT)
+            .doOnNext(::onSyncSendingNotification).subscribe()
+        eventBus.consumeReplayQueue(EventQueue.SYNC_RECEIVE_EVENT)
+            .doOnNext(::onSyncReceivingNotification).subscribe()
 
         PreferencesHelper.fillDefaultValues(applicationContext)
         AppThemeHelper.changeTheme(this)
@@ -116,8 +118,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         if (PreferencesHelper.isReadyToRestore(this)) {
             mDatabase.recreate(this.application)
             try {
-                PreferencesHelper.restoreValues(this,
-                        mDatabase.optionDao.all
+                PreferencesHelper.restoreValues(
+                    this,
+                    mDatabase.optionDao.all
                 )
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
@@ -135,15 +138,16 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
         setContentView(R.layout.activity_main)
         PreferenceManager.getDefaultSharedPreferences(applicationContext)
-                .registerOnSharedPreferenceChangeListener(this)
+            .registerOnSharedPreferenceChangeListener(this)
         val navigation = findViewById<BottomNavigationView>(R.id.main_navigation)
-        navigation.setOnNavigationItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
+        navigation.setOnItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
         viewPager = findViewById(R.id.fragment_container_main)
         viewPager.registerOnPageChangeCallback(object : OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 lastPress = 0
                 backpressToast?.cancel()
-                if (::prevMenuItem.isInitialized) prevMenuItem.isChecked = false else navigation.menu.getItem(0).isChecked = false
+                if (::prevMenuItem.isInitialized) prevMenuItem.isChecked =
+                    false else navigation.menu.getItem(0).isChecked = false
                 navigation.menu.getItem(position).isChecked = true
                 prevMenuItem = navigation.menu.getItem(position)
             }
@@ -164,23 +168,27 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 scope.launch {
                     var unknownCounter = 0
                     msalWrapper.state
-                            .filter { state ->
-                                if (state == AuthState.Unknown && unknownCounter == 0) {
-                                    // Skipping first Unknown as an  initial state
-                                    // Next one could be an error
-                                    ++unknownCounter
-                                    false
-                                } else
-                                    state == AuthState.NeedToSignIn || state == AuthState.SignedIn
-                            }
-                            .collect { state ->
-                                msalChannel.send(state)
-                                this.cancel()
-                            }
+                        .filter { state ->
+                            if (state == AuthState.Unknown && unknownCounter == 0) {
+                                // Skipping first Unknown as an  initial state
+                                // Next one could be an error
+                                ++unknownCounter
+                                false
+                            } else
+                                state == AuthState.NeedToSignIn || state == AuthState.SignedIn
+                        }
+                        .collect { state ->
+                            msalChannel.send(state)
+                            this.cancel()
+                        }
                 }
                 scope.launch {
                     if (msalChannel.receive() == AuthState.SignedIn) {
-                        SynchronizationWorker.launchOnce(this@MainActivity, msalWrapper.userId, msalWrapper.authHeader)
+                        SynchronizationWorker.launchOnce(
+                            this@MainActivity,
+                            msalWrapper.userId,
+                            msalWrapper.authHeader
+                        )
                     }
                 }
             }
@@ -193,28 +201,33 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             when (intent?.extras?.getString(SUPPORT_REQUEST_ID)) {
                 "BackgroundSync" -> {
                     messageBuilder
-                            .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
-                            .appendLine("Error while checking server license")
-                            .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
-                            .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine().appendLine()
+                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
+                        .appendLine("Error while checking server license")
+                        .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
+                        .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine()
+                        .appendLine()
                 }
                 "LicenseInvalid" -> {
                     messageBuilder
-                            .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
-                            .appendLine("License was not approved")
-                            .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
-                            .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine().appendLine()
+                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
+                        .appendLine("License was not approved")
+                        .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
+                        .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine()
+                        .appendLine()
                 }
             }
             messageBuilder
-                    .appendLine("App ${BuildConfig.VERSION_NAME}")
-                    .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
-                    .append(if (PreferencesHelper.isProVersion(this@MainActivity)) "Pro" else "(NoPro)")
+                .appendLine("App ${BuildConfig.VERSION_NAME}")
+                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
+                .append(if (PreferencesHelper.isProVersion(this@MainActivity)) "Pro" else "(NoPro)")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                 type = "plain/text"
                 putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
-                putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
+                putExtra(
+                    Intent.EXTRA_SUBJECT,
+                    String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
+                )
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }
             startActivity(Intent.createChooser(emailIntent, "Send email..."))
@@ -223,8 +236,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
             oneDriveClientWrapper.signOut().flatMap { oneDriveClientWrapper.init() }.subscribe(
-                    {},
-                    {}
+                {},
+                {}
             )
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
@@ -296,20 +309,21 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         when (key) {
             "app_theme" ->                 //Recreating app main activity when changing theme
                 TaskStackBuilder.create(this)
-                        .addNextIntent(Intent(this, MainActivity::class.java))
-                        .addNextIntent(this.intent)
-                        .startActivities()
+                    .addNextIntent(Intent(this, MainActivity::class.java))
+                    .addNextIntent(this.intent)
+                    .startActivities()
             "app_language" -> {
                 val res = resources
                 val dm = res.displayMetrics
                 val conf = res.configuration
                 val lang = sharedPreferences.getString(key, "System")
-                conf.locale = if (!lang.isNullOrBlank() && lang != "System") Locale(lang) else Resources.getSystem().configuration.locale
+                conf.locale =
+                    if (!lang.isNullOrBlank() && lang != "System") Locale(lang) else Resources.getSystem().configuration.locale
                 res.updateConfiguration(conf, dm)
                 TaskStackBuilder.create(this)
-                        .addNextIntent(Intent(this, MainActivity::class.java))
-                        .addNextIntent(this.intent)
-                        .startActivities()
+                    .addNextIntent(Intent(this, MainActivity::class.java))
+                    .addNextIntent(this.intent)
+                    .startActivities()
             }
             "crash_reports_enabled" -> Crashes.setEnabled(sharedPreferences.getBoolean(key, true))
             "crash_reports_auto_send" -> {
@@ -317,7 +331,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 if (autoSend) {
                     Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
                 } else {
-                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit().remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
+                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
                 }
             }
             "analytics_enabled" -> Analytics.setEnabled(sharedPreferences.getBoolean(key, true))
@@ -363,7 +378,11 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         if (PreferencesHelper.getAppExitConfirmation(this)) {
             val currentTime = System.currentTimeMillis()
             if (currentTime - lastPress > 5000) {
-                backpressToast = Toast.makeText(baseContext, R.string.prefs_confirmations_app_exit_toast, Toast.LENGTH_LONG)
+                backpressToast = Toast.makeText(
+                    baseContext,
+                    R.string.prefs_confirmations_app_exit_toast,
+                    Toast.LENGTH_LONG
+                )
                 backpressToast?.show()
                 lastPress = currentTime
             } else {
@@ -438,7 +457,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     private fun createDatabaseCheckWorker(context: Context) {
         var policy = ExistingPeriodicWorkPolicy.KEEP
         try {
-            val info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
+            val info = WorkManager.getInstance(context)
+                .getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
             if (info.isEmpty() || info.last().state.isFinished) {
                 policy = ExistingPeriodicWorkPolicy.KEEP
             } else if (info[0].state == WorkInfo.State.ENQUEUED) {
@@ -454,11 +474,20 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         calendar.resetTime()
         calendar[Calendar.HOUR_OF_DAY] = 12
         if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
-        val scheduleRequest = PeriodicWorkRequest.Builder(DatabaseMaintenanceWorker::class.java, 7, TimeUnit.DAYS)
+        val scheduleRequest =
+            PeriodicWorkRequest.Builder(DatabaseMaintenanceWorker::class.java, 7, TimeUnit.DAYS)
                 .setInitialDelay(calendar.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS)
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                    TimeUnit.MILLISECONDS
+                )
                 .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME, policy, scheduleRequest)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            DatabaseMaintenanceWorker.JOB_UNIQUE_NAME,
+            policy,
+            scheduleRequest
+        )
     }
 
     private fun checkForUpdate(activity: Activity) {
@@ -468,17 +497,17 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         lifecycleScope.launch {
             val appUpdateManager = AppUpdateManagerFactory.create(activity)
             appUpdateManager.requestUpdateFlow()
-                    .filter { it is AppUpdateResult.Available }
-                    .map { it as AppUpdateResult.Available }
-                    .collect {
-                        if (!activity.isFinishing && it.updateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
-                            try {
-                                it.startFlexibleUpdate(activity, 1)
-                            } catch (e: SendIntentException) {
+                .filter { it is AppUpdateResult.Available }
+                .map { it as AppUpdateResult.Available }
+                .collect {
+                    if (!activity.isFinishing && it.updateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                        try {
+                            it.startFlexibleUpdate(activity, 1)
+                        } catch (e: SendIntentException) {
 //                                CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
-                            }
                         }
                     }
+                }
         }
     }
 

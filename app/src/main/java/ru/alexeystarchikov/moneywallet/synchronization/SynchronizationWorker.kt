@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite.SqliteSyncProvider
 import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.WebClientOrchestrator
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -326,8 +327,12 @@ class SynchronizationWorker(
         }
 
         finishNotification(s1)
-
         notifyStatus(progress = false, success = true)
+
+        // Resetting dashboard data
+        if (s1.hasChanges)
+            PreferencesHelper.resetReview(applicationContext)
+
         return Result.success(resultData)
     }
 
@@ -399,11 +404,7 @@ class SynchronizationWorker(
 
     private fun finishNotification(syncResult: SyncResult) {
         if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-            (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) &&
-                    syncResult.totalChangesUploaded == 0 &&
-                    syncResult.totalChangesDownloaded == 0 &&
-                    syncResult.totalChangesApplied == 0 &&
-                    syncResult.totalResolvedConflicts == 0)
+            (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) && !syncResult.hasChanges)
         ) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)

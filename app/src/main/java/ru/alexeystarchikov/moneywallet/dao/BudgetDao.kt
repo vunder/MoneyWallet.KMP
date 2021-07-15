@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dao
 import androidx.lifecycle.LiveData
 import androidx.room.*
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -85,7 +86,7 @@ abstract class BudgetDao {
     abstract val all: List<Budget>
 
     @get:Query("SELECT * FROM Budget")
-    abstract val allObservable: LiveData<List<Budget>>
+    abstract val allObservable: Flow<List<Budget>>
 
     @Query("SELECT Category.* FROM BudgetCategory INNER JOIN Category ON Category.CategoryID=BudgetCategory.CategoryCategoryID WHERE BudgetCategory.ParentBudgetBudgetID=:budgetId")
     abstract fun getCategories(budgetId: Int): List<Category>

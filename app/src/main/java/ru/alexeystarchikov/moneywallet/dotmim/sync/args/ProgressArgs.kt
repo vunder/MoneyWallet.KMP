@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.args
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
-import java.text.NumberFormat
-import java.util.*
-import kotlin.math.round
 
 open class ProgressArgs(
         /**
@@ -46,12 +43,6 @@ open class ProgressArgs(
      */
     val progressPercentage: Double
         get() = this.context.progressPercentage
-
-    /**
-     * Gets the overall string percentage progress
-     */
-    val progressPercentageString: String
-        get() = NumberFormat.getPercentInstance(Locale.getDefault()).format(this.context.progressPercentage)
 
     override fun toString(): String =
             if (message.isNotBlank()) message else super.toString()

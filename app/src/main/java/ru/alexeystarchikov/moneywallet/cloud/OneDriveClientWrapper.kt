@@ -24,6 +24,7 @@ import com.onedrive.sdk.http.DefaultHttpProvider
 import com.onedrive.sdk.http.OneDriveServiceException
 import com.onedrive.sdk.logger.DefaultLogger
 import com.onedrive.sdk.logger.ILogger
+import com.onedrive.sdk.logger.LoggerLevel
 import com.onedrive.sdk.serializer.DefaultSerializer
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.*
@@ -60,6 +61,7 @@ class OneDriveClientWrapper(app: App) {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 debugLog("init -> Single.create -> new client -> success")
                                 mClient = oneDriveClient
+                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
                                 source.onSuccess(true)
                             }
 
@@ -191,6 +193,7 @@ class OneDriveClientWrapper(app: App) {
                                 override fun success(oneDriveClient: IOneDriveClient?) {
                                     debugLog("getSubscribers -> Observable.create -> new client -> success (get mw folder)")
                                     mClient = oneDriveClient
+                                    mClient?.logger?.loggingLevel = LoggerLevel.Debug
                                     mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
                                 }
 
@@ -288,6 +291,7 @@ class OneDriveClientWrapper(app: App) {
                     .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
                         override fun success(oneDriveClient: IOneDriveClient?) {
                             mClient = oneDriveClient
+                            mClient?.logger?.loggingLevel = LoggerLevel.Debug
                             mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
                         }
 
@@ -381,6 +385,7 @@ class OneDriveClientWrapper(app: App) {
                     .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
                         override fun success(oneDriveClient: IOneDriveClient?) {
                             mClient = oneDriveClient
+                            mClient?.logger?.loggingLevel = LoggerLevel.Debug
                             mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
                         }
 
@@ -573,6 +578,7 @@ class OneDriveClientWrapper(app: App) {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 debugLog("sendTransaction -> Completable.create -> new client -> success (get folder)")
                                 mClient = oneDriveClient
+                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
                                 mClient!!.drive.root.getItemWithPath(path).buildRequest()[folderCallback]
                             }
 
@@ -631,6 +637,7 @@ class OneDriveClientWrapper(app: App) {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 debugLog("getTransactions ($subscriber) -> Observable.create -> new client -> success (get item)")
                                 mClient = oneDriveClient
+                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
                                 mClient!!
                                         .drive
                                         .root
@@ -836,6 +843,7 @@ class OneDriveClientWrapper(app: App) {
                         .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 mClient = oneDriveClient
+                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
                                 mClient!!.drive.root.getItemWithPath(path).buildRequest()[folderCallback]
                             }
 

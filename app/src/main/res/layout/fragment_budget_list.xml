@@ -12,6 +12,18 @@
 
     </androidx.recyclerview.widget.RecyclerView>
 
+    <TextView
+        android:id="@+id/no_budgets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="8dp"
+        android:layout_marginTop="55dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:text="@string/budget_no_budgets"
+        android:textSize="28sp"
+        android:visibility="gone" />
+
     <com.leinardi.android.speeddial.SpeedDialView
         android:id="@+id/button_add"
         android:layout_width="wrap_content"

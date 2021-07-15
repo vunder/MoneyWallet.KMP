@@ -94,6 +94,7 @@
     <string name="budget_delete_title">Deleting budget</string>
     <string name="budget_delete_message">Deleting budget \"%1$s\" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
+    <string name="budget_no_budgets">Žádné rozpočty</string>
 
     <!-- Budget details -->
     <string name="budget_details_title">Rozpočet \"%1$s\"</string>
@@ -510,10 +511,10 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_title">Editace účtu</string>
     <string name="account_edit_pick_image">Vyberte zdroj obrazu</string>
     <string name="account_edit_clear_image">Jasný obraz</string>
-
     <string name="account_delete_title">Smazání účtu</string>
     <string name="account_delete_message">Upozornění! Smazání \"%1$s\" účtu povede ke smazání všech transakcí na tomto účtu.</string>
     <string name="account_delete_button_yes">Smazat</string>
+    <string name="account_no_accounts">Žádné účty</string>
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Groups</string>
@@ -527,10 +528,10 @@ Are you sure to restore this backup?</string>
     <string name="account_group_edit_confirm_cancel">Close editor</string>
     <string name="account_group_edit_add_account">Add account</string>
     <string name="account_group_edit_delete_account">Delete</string>
-
     <string name="account_group_delete_title">Deleting group</string>
     <string name="account_group_delete_message">Deleting group \"%1$s\" will not affect any account within it</string>
     <string name="account_group_delete_button_yes">Delete group</string>
+    <string name="account_group_no_items">No account groups</string>
 
     <!-- Account details -->
     <string name="account_details_match_balance">Porovnání zůstatku</string>
@@ -572,6 +573,7 @@ Are you sure to restore this backup?</string>
     <string name="recurring_execute_automatically">Automatické provedení</string>
     <string name="recurring_generate_number">Generate number</string>
     <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
+    <string name="recurring_no_items">No scheduled transactions</string>
 
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>

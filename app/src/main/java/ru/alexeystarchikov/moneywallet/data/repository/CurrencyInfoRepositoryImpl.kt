@@ -57,4 +57,5 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
                     .compose(ExchangeRateService("28d3923e4de9c7d37906", code).reuseInflight(coroutineScope), expirationDays(2))
                     .compose(ExchangeRateService("7f873517430c3a325ca6", code).reuseInflight(coroutineScope), expirationDays(2))
                     .compose(ExchangeRateService("717457403ab7feed364e", code).reuseInflight(coroutineScope), expirationDays(2))
+                    .compose(ExchangeRateService("0dc1804790a0b4e523e2", code).reuseInflight(coroutineScope), expirationDays(2))
 }

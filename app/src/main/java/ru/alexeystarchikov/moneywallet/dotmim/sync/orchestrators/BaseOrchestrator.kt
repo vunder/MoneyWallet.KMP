@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators
 
 import android.database.Cursor
-import android.util.Log
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
@@ -398,19 +397,15 @@ abstract class BaseOrchestrator(
                 )
 
             val columnNameLower = column.columnName.lowercase(Locale.getDefault())
-            if (columnNameLower == "sync_scope_name"
-                || columnNameLower == "scope_timestamp"
-                || columnNameLower == "scope_is_local"
-                || columnNameLower == "scope_last_sync"
-                || columnNameLower == "create_scope_id"
-                || columnNameLower == "update_scope_id"
-                || columnNameLower == "create_timestamp"
-                || columnNameLower == "update_timestamp"
-                || columnNameLower == "timestamp"
+            if (columnNameLower == "sync_scope_id"
+                || columnNameLower == "changeTable"
+                || columnNameLower == "sync_scope_name"
+                || columnNameLower == "sync_min_timestamp"
+                || columnNameLower == "sync_row_count"
+                || columnNameLower == "sync_force_write"
+                || columnNameLower == "sync_update_scope_id"
+                || columnNameLower == "sync_timestamp"
                 || columnNameLower == "sync_row_is_tombstone"
-                || columnNameLower == "last_change_datetime"
-                || columnNameLower == "sync_scope_name"
-                || columnNameLower == "sync_scope_name"
             )
                 throw UnsupportedColumnTypeException(
                     column.columnName,
@@ -437,6 +432,7 @@ abstract class BaseOrchestrator(
             // once we have the datastore type, we can have the managed type
             val columnType = this.provider.getMetadata().validateType(datastoreDbType)
 
+            // Set the correct type
             column.setType(columnType)
 
             // and the DbType
@@ -485,6 +481,9 @@ abstract class BaseOrchestrator(
         }
     }
 
+    /**
+     * Check then add primary keys to schema table
+     */
     private fun setPrimaryKeys(schemaTable: SyncTable, tableBuilder: DbTableBuilder) {
         val schemaPrimaryKeys = tableBuilder.getPrimaryKeys()
         if (schemaPrimaryKeys.isEmpty())
@@ -502,6 +501,19 @@ abstract class BaseOrchestrator(
 
             if (columnKey == null)
                 throw MissingPrimaryKeyColumnException(rowColumn.columnName, schemaTable.tableName)
+
+            val columnNameLower = columnKey.columnName.lowercase(Locale.getDefault())
+            if (columnNameLower == "update_scope_id" ||
+                columnNameLower == "timestamp" ||
+                columnNameLower == "timestamp_bigint" ||
+                columnNameLower == "sync_row_is_tombstone" ||
+                columnNameLower == "last_change_datetime"
+            )
+                throw UnsupportedPrimaryKeyColumnNameException(
+                    columnKey.columnName,
+                    columnKey.originalTypeName,
+                    this.provider.getProviderTypeName()
+                )
 
             schemaTable.primaryKeys.add(columnKey.columnName)
         }
@@ -723,18 +735,7 @@ abstract class BaseOrchestrator(
                 isTombstone = cursor.getInt(i) > 0 // Convert.ToInt64(dataReader.GetValue(i)) > 0
                 continue
             }
-            if (columnName == "update_scope_id") {
-                //var readerScopeId = dataReader.GetValue(i)
-
-                //// if update_scope_id is null, so the row owner is the local database
-                //// if update_scope_id is not null, the row owner is someone else
-                //if (readerScopeId == DBNull.Value || readerScopeId == null)
-                //    row.UpdateScopeId = localScopeId
-                //else if (SyncTypeConverter.TryConvertTo<Guid>(readerScopeId, out var updateScopeIdObject))
-                //    row.UpdateScopeId = (Guid)updateScopeIdObject
-                //else
-                //    throw new Exception("Impossible to parse row['update_scope_id']")
-
+            if (columnName == "sync_update_scope_id") {
                 continue
             }
 
@@ -742,11 +743,6 @@ abstract class BaseOrchestrator(
 
             row[columnName] = columnValue
         }
-
-        //// during initialization, row["update_scope_id"] is not part of the data reader
-        //// so we affect the local scope id owner manually
-        //if (!row.UpdateScopeId.HasValue)
-        //    row.UpdateScopeId = localScopeId
 
         row.rowState = if (isTombstone) DataRowState.Deleted else DataRowState.Modified
 
@@ -1419,6 +1415,7 @@ abstract class BaseOrchestrator(
             if (conflictRow.rowState == DataRowState.Deleted) ConflictType.RemoteIsDeletedLocalExists else ConflictType.RemoteExistsLocalExists
 
         // if is not empty, get the conflict and intercept
+        //TODO: uncomment this!!!!
 //        if (!interceptor.IsEmpty)
 //        {
 //            // Get the localRow
@@ -1454,6 +1451,59 @@ abstract class BaseOrchestrator(
 
         // returning the action to take, and actually the finalRow if action is set to Merge
         return Tuple(action, conflictType, localRow, finalRow, finalSenderScopeId)
+    }
+
+    private fun internalGetConflictRow(
+        context: SyncContext,
+        syncAdapter: DbSyncAdapter,
+        localScopeId: UUID,
+        primaryKeyRow: SyncRow,
+        schema: SyncTable
+    ): SyncRow? {
+        // Get the row in the local repository
+
+        val dataReader = syncAdapter.getSelectRow(primaryKeyRow)
+
+        // Create a select table based on the schema in parameter + scope columns
+        val changesSet = schema.schema!!.clone(false)
+        val selectTable = DbSyncAdapter.createChangesTable(schema, changesSet)
+
+        if (!dataReader.moveToNext()) {
+            dataReader.close()
+            return null
+        }
+
+        // Create a new empty row
+        val syncRow = selectTable.newRow()
+        for (i in 0 until dataReader.columnCount) {
+            val columnName = dataReader.getColumnName(i)
+
+            // if we have the tombstone value, do not add it to the table
+            if (columnName == "sync_row_is_tombstone") {
+                val isTombstone =
+                    dataReader.getInt(i) > 0 // Convert.ToInt64(dataReader.getValue(i)) > 0
+                syncRow.rowState = if (isTombstone)
+                    DataRowState.Deleted
+                else
+                    DataRowState.Modified
+                continue
+            }
+            if (columnName == "sync_update_scope_id")
+                continue
+
+            val columnValueObject = dataReader.getValue(i)
+            val columnValue = if (columnValueObject == null) null else columnValueObject
+            syncRow[columnName] = columnValue
+        }
+
+
+        // if syncRow is not a deleted row, we can check for which kind of row it is.
+        if (syncRow != null && syncRow.rowState == DataRowState.Unchanged)
+            syncRow.rowState = DataRowState.Modified
+
+        dataReader.close()
+
+        return syncRow
     }
 
     /**

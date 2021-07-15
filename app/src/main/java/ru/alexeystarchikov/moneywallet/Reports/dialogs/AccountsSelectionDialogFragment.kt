@@ -14,6 +14,7 @@ import android.widget.CompoundButton
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
@@ -22,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import io.reactivex.disposables.CompositeDisposable
+import kotlinx.coroutines.flow.collect
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -52,10 +54,12 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App?)?.appComponent?.inject(this)
-        val reportsViewModel: ReportsViewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+        val reportsViewModel: ReportsViewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
+            viewModel =
+                ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
             viewModel!!.setPresenter(presenter, requireActivity())
         }
     }
@@ -64,11 +68,19 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         _binding = DialogReportAccountSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
         val builder = AlertDialog.Builder(context)
-                .setCancelable(true)
-                .setView(binding.root)
-                .setTitle(R.string.report_settings_accounts)
-                .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> mCancelListener?.onClick(null) }
-                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> mOkListener?.onClick(null) }
+            .setCancelable(true)
+            .setView(binding.root)
+            .setTitle(R.string.report_settings_accounts)
+            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int ->
+                mCancelListener?.onClick(
+                    null
+                )
+            }
+            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                mOkListener?.onClick(
+                    null
+                )
+            }
         val dialog = builder.create()
         dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
@@ -105,50 +117,55 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = AccountAdapter()
         binding.recyclerView.adapter = adapter
-        database.accountDao
-                .all
-                .observe(this, { list: List<Account>? ->
-                    if (list != null) {
-                        items = list
-                        adapter.setItems(list)
-                        tracker = SelectionTracker.Builder(
-                                "mySelection",
-                                binding.recyclerView,
-                                MyStableIdKeyProvider(binding.recyclerView),
-                                object : ItemDetailsLookup<Long>() {
-                                    override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                                        val itemView = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                                        if (itemView != null) {
-                                            val vh = binding.recyclerView.getChildViewHolder(itemView)
-                                            if (vh != null) {
-                                                return object : ItemDetails<Long>() {
-                                                    override fun getPosition(): Int {
-                                                        return vh.bindingAdapterPosition
-                                                    }
+        lifecycleScope.launchWhenStarted {
+            database.accountDao
+                .allFlow
+                .collect { list ->
+                    items = list
+                    adapter.setItems(list)
+                    tracker = SelectionTracker.Builder(
+                        "mySelection",
+                        binding.recyclerView,
+                        MyStableIdKeyProvider(binding.recyclerView),
+                        object : ItemDetailsLookup<Long>() {
+                            override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                                val itemView = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                                if (itemView != null) {
+                                    val vh = binding.recyclerView.getChildViewHolder(itemView)
+                                    if (vh != null) {
+                                        return object : ItemDetails<Long>() {
+                                            override fun getPosition(): Int {
+                                                return vh.bindingAdapterPosition
+                                            }
 
-                                                    override fun getSelectionKey(): Long {
-                                                        return vh.itemId
-                                                    }
-                                                }
+                                            override fun getSelectionKey(): Long {
+                                                return vh.itemId
                                             }
                                         }
-                                        return null
                                     }
-                                },
-                                StorageStrategy.createLongStorage())
-                                .build()
-                        val ids = viewModel!!.configuration.accounts
-                                ?: list.filter { it.isOpen }.take(3).map { it.id }.toIntArray()
-                        ids.forEach { tracker?.select(it.toLong()) }
-                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long?>() {
-                            override fun onSelectionChanged() {
-                                raiseNoneSelected()
+                                }
+                                return null
                             }
-                        })
-                        adapter.setTracker(tracker)
-                        raiseNoneSelected()
-                    }
-                })
+                        },
+                        StorageStrategy.createLongStorage()
+                    )
+                        .build()
+
+                    val ids = viewModel!!.configuration.accounts
+                        ?: (if (arguments?.getBoolean(ARG_SEVERAL_ACCOUNTS) == true)
+                            list.filter { it.isOpen }.take(3)
+                        else
+                            list).map { it.id }.toIntArray()
+                    ids.forEach { tracker?.select(it.toLong()) }
+                    tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long?>() {
+                        override fun onSelectionChanged() {
+                            raiseNoneSelected()
+                        }
+                    })
+                    adapter.setTracker(tracker)
+                    raiseNoneSelected()
+                }
+        }
     }
 
     private fun saveState() {
@@ -168,7 +185,14 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_receiver, parent, false)), CompoundButton.OnCheckedChangeListener {
+    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(
+            inflater.inflate(
+                R.layout.list_item_report_receiver,
+                parent,
+                false
+            )
+        ), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var account: Account? = null
         fun bind(account: Account, isActivated: Boolean) {
@@ -229,10 +253,14 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     companion object {
-        fun select(fragmentManager: FragmentManager?): Maybe<Any?> {
+        private const val ARG_SEVERAL_ACCOUNTS = "SEVERAL_ACCOUNTS"
+
+        fun select(fragmentManager: FragmentManager?, severalAccounts: Boolean): Maybe<Any?> {
             return Maybe.create { s: MaybeEmitter<Any?> ->
                 val dialog = AccountsSelectionDialogFragment()
-                val args = Bundle()
+                val args = Bundle().apply {
+                    putBoolean(ARG_SEVERAL_ACCOUNTS, severalAccounts)
+                }
                 dialog.arguments = args
                 dialog.mOkListener = View.OnClickListener {
                     dialog.saveState()
@@ -241,13 +269,17 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                 dialog.mCancelListener = View.OnClickListener { s.onComplete() }
                 dialog.mNoneSelected = { none ->
                     if (dialog.dialog != null) {
-                        val button = (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
+                        val button =
+                            (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
                         if (button != null) {
                             button.isEnabled = !none
                         }
                     }
                 }
-                dialog.show(fragmentManager!!, AccountsSelectionDialogFragment::class.java.simpleName + Date().time)
+                dialog.show(
+                    fragmentManager!!,
+                    AccountsSelectionDialogFragment::class.java.simpleName + Date().time
+                )
             }
         }
     }

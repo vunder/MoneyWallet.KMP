@@ -84,6 +84,7 @@ class SplitEditDialogFragment : DialogFragment() {
             if (mSplit!!.memo != null && mSplit!!.memo!!.trim { it <= ' ' }.isNotEmpty()) {
                 outState.putString(ARG_MEMO, mSplit!!.memo!!.trim { it <= ' ' })
             }
+            outState.putString(ARG_SYNC_ID, mSplit!!.syncId.toString())
         }
         outState.putBoolean(FIELD_HAS_CHANGED, mHasChanged)
         outState.putInt(ARG_CURRENCY_ID, mCurrency!!.id)
@@ -113,6 +114,9 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit!!.memo = bundle.getString(ARG_MEMO)
+        }
+        if (bundle.containsKey(ARG_SYNC_ID)) {
+            mSplit!!.syncId = UUID.fromString(bundle.getString(ARG_SYNC_ID))
         }
         mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || initial && bundle.containsKey(ARG_AMOUNT)
         if (mSplit!!.categoryId != null) {
@@ -205,9 +209,11 @@ class SplitEditDialogFragment : DialogFragment() {
         private val ARG_PROJECT_ID = SplitEditDialogFragment::class.java.name + ".PROJECT_ID"
         private val ARG_AMOUNT = SplitEditDialogFragment::class.java.name + ".AMOUNT"
         private val ARG_MEMO = SplitEditDialogFragment::class.java.name + ".MEMO"
+        private val ARG_SYNC_ID = SplitEditDialogFragment::class.java.name + ".SYNC_ID"
         private val ARG_CURRENCY_ID = SplitEditDialogFragment::class.java.name + ".CURRENCY_ID"
         private val ARG_NEW_SPLIT = SplitEditDialogFragment::class.java.name + ".NEW_SPLIT"
         private const val FIELD_HAS_CHANGED = "HAS_CHANGED"
+
         fun newInstance(split: Split?, currencyId: Int): SplitEditDialogFragment {
             val fragment = SplitEditDialogFragment()
             val args = Bundle()

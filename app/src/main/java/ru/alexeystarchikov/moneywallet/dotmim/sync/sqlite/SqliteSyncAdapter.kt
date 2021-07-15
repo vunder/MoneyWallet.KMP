@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
+import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
@@ -50,7 +51,7 @@ class SqliteSyncAdapter(
             stringBuilder.appendLine("\t[base].$columnName, ")
         }
         stringBuilder.appendLine("\t[side].[sync_row_is_tombstone], ")
-        stringBuilder.appendLine("\t[side].[update_scope_id] ")
+        stringBuilder.appendLine("\t[side].[update_scope_id] as [sync_update_scope_id] ")
         stringBuilder.appendLine("FROM ${trackingName.quoted()} [side]")
         stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} [base]")
         stringBuilder.append("ON ")
@@ -74,6 +75,54 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("WHERE ([side].[timestamp] > @sync_min_timestamp AND [side].[update_scope_id] IS NULL)")
 
         return database.rawQuery(stringBuilder.toString(), arrayOf((lastTimestamp ?: 0).toString()))
+    }
+
+    override fun getSelectRow(primaryKeyRow: SyncRow): Cursor {
+        val stringBuilder = StringBuilder("SELECT ")
+        stringBuilder.appendLine()
+        val stringBuilder1 = StringBuilder()
+        var empty = ""
+        for (pkColumn in this.tableDescription.getPrimaryKeysColumns()) {
+            val columnName = ParserName.parse(pkColumn).quoted().toString()
+            val unquotedColumnName = ParserName.parse(pkColumn).unquoted().normalized().toString()
+            stringBuilder.appendLine("\t[side].${columnName}, ")
+            stringBuilder1.append("${empty}[side].${columnName} = @${unquotedColumnName}")
+            empty = " AND "
+        }
+        for (mutableColumn in this.tableDescription.getMutableColumns()) {
+            val nonPkColumnName = ParserName.parse(mutableColumn).quoted().toString()
+            stringBuilder.appendLine("\t[base].${nonPkColumnName}, ")
+        }
+        stringBuilder.appendLine("\t[side].[sync_row_is_tombstone], ")
+        stringBuilder.appendLine("\t[side].[update_scope_id] as [sync_update_scope_id]")
+
+        stringBuilder.appendLine("FROM ${trackingName.quoted()} [side] ")
+        stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} [base] ON ")
+
+        var str = ""
+        for (pkColumn in this.tableDescription.getPrimaryKeysColumns()) {
+            val columnName = ParserName.parse(pkColumn).quoted().toString()
+            stringBuilder.append("${str}[base].${columnName} = [side].${columnName}")
+            str = " AND "
+        }
+        stringBuilder.appendLine()
+        stringBuilder.append("WHERE $stringBuilder1")
+        stringBuilder.append(";")
+
+        val parameters = mutableMapOf<String, Any?>(
+        )
+        val schemaTable = primaryKeyRow.table
+        for (column in this.tableDescription.getPrimaryKeysColumns()
+            .filter { c -> !c.isReadOnly }) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = primaryKeyRow[col]
+            }
+        }
+
+        val f = processSqlWithArgs(stringBuilder.toString(), parameters)
+        return database.rawQuery(f.first, f.second.map { it.toString() }.toTypedArray())
     }
 
     override fun enableConstraints() =
@@ -116,6 +165,7 @@ class SqliteSyncAdapter(
             stringBuilder.append("[p].${columnName}, ")
         }
         stringBuilder.appendLine("[side].[update_scope_id], [side].[timestamp], [side].[sync_row_is_tombstone]")
+        stringBuilder.appendLine("[side].[update_scope_id] as [sync_update_scope_id], [side].[timestamp] as [sync_timestamp], [side].[sync_row_is_tombstone]")
         stringBuilder.append("\tFROM (SELECT ")
         var comma = ""
         for (c in this.tableDescription.getPrimaryKeysColumns()) {
@@ -149,7 +199,7 @@ class SqliteSyncAdapter(
                 )
             }"
         )
-        stringBuilder.appendLine("     AND (timestamp < @sync_min_timestamp OR timestamp IS NULL OR update_scope_id = @sync_scope_id))")
+        stringBuilder.appendLine("     AND ([sync_timestamp] < @sync_min_timestamp OR [sync_timestamp] IS NULL OR [sync_update_scope_id] = @sync_scope_id))")
         stringBuilder.appendLine("  OR @sync_force_write = 1")
         stringBuilder.appendLine(" );")
 
@@ -526,23 +576,22 @@ class SqliteSyncAdapter(
     override fun getSelectChangesWithFilters(lastTimestamp: Long?): Cursor =
         getSelectChanges(lastTimestamp)
 
-    private fun SQLiteDatabase.executeNonQuery(
+    private fun processSqlWithArgs(
         query: String,
-        parameters: Map<String, Any?>? = null
-    ): Int {
-        if (parameters?.isNotEmpty() == true) {
-            val bindArgs = mutableListOf<Any?>()
-            var sql = query
-            do {
-                val startIndex = sql.indexOf("@")
-                if (startIndex >= 0) {
-                    var index = startIndex + 1
-                    while (index < sql.length && (sql[index].isLetterOrDigit() || sql[index] == '_'))
-                        ++index
-                    index = min(index, sql.length)
-                    val name = sql.substring(startIndex, index)
-                    val value = parameters[name]
-                    bindArgs.add(value)
+        parameters: Map<String, Any?>
+    ): Pair<String, List<Any?>> {
+        val bindArgs = mutableListOf<Any?>()
+        var sql = query
+        do {
+            val startIndex = sql.indexOf("@")
+            if (startIndex >= 0) {
+                var index = startIndex + 1
+                while (index < sql.length && (sql[index].isLetterOrDigit() || sql[index] == '_'))
+                    ++index
+                index = min(index, sql.length)
+                val name = sql.substring(startIndex, index)
+                val value = parameters[name]
+                bindArgs.add(value)
 //                    sql =
 //                        "${
 //                            sql.substring(
@@ -550,12 +599,22 @@ class SqliteSyncAdapter(
 //                                startIndex
 //                            )
 //                        }${value.asSqlValue()}${sql.substring(index)}"
-                    sql = "${sql.substring(0, startIndex)}?${sql.substring(index)}"
-                }
-            } while (startIndex >= 0)
-            this.compileStatement(sql).apply {
+                sql = "${sql.substring(0, startIndex)}?${sql.substring(index)}"
+            }
+        } while (startIndex >= 0)
+
+        return Pair(sql, bindArgs)
+    }
+
+    private fun SQLiteDatabase.executeNonQuery(
+        query: String,
+        parameters: Map<String, Any?>? = null
+    ): Int {
+        if (parameters?.isNotEmpty() == true) {
+            val f = processSqlWithArgs(query, parameters)
+            this.compileStatement(f.first).apply {
                 var index = 1
-                bindArgs.forEach {
+                f.second.forEach {
                     when (it) {
                         null, is Unit -> this.bindNull(index++)
                         is String -> this.bindString(index++, it)

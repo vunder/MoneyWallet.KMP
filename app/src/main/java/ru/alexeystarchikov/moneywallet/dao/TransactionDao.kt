@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.lifecycle.LiveData
 import androidx.paging.DataSource
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -121,7 +121,7 @@ abstract class TransactionDao {
         accountId: Int,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): LiveData<BigDecimal> {
+    ): Flow<BigDecimal> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val sqlQuery =
@@ -274,7 +274,7 @@ abstract class TransactionDao {
         reviewType: ReviewType,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): LiveData<BigDecimal> {
+    ): Flow<BigDecimal> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
         val sqlQuery =
@@ -429,7 +429,7 @@ abstract class TransactionDao {
 
     @RawQuery(observedEntities = [Transaction::class])
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun sumTransactionsLive(query: SupportSQLiteQuery): LiveData<BigDecimal>
+    abstract fun sumTransactionsLive(query: SupportSQLiteQuery): Flow<BigDecimal>
 
     @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
     abstract fun getTransactions(date: String?): List<Transaction>

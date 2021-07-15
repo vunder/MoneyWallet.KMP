@@ -259,36 +259,52 @@ class TransactionAdapter(
                 else
                     mBalanceList.add(BalanceItem())
             } else {
-                val balanceItemPrev = mBalanceList[position - 1]
-                if (transaction != null && transaction.id != balanceItemPrev.Id && position <= mBalanceList.size) {
-                    if (mNewList) {
+                if (position > mBalanceList.size) {
+                    while (position > mBalanceList.size) {
+                        val balanceItemPrev = mBalanceList.lastOrNull() ?: BalanceItem(
+                            Amount = getItem(mBalanceList.size)?.amount ?: BigDecimal.ZERO,
+                            Balance = account.balance ?: BigDecimal.ZERO
+                        )
                         mBalanceList.add(
                             BalanceItem(
-                                transaction.id,
+                                transaction!!.id,
                                 balanceItemPrev.Balance!!.subtract(balanceItemPrev.Amount),
                                 transaction.amount
                             )
                         )
-                    } else {
-                        //Inserting new item to the bottom and updating all previous balance
-                        mBalanceList.add(
-                            BalanceItem(
-                                transaction.id,
-                                transaction.amount,
-                                transaction.amount
-                            )
-                        )
-                        for (i in position - 1 downTo 0) {
-                            val balanceItem = mBalanceList[i]
-                            balanceItem.Balance = balanceItem.Balance!!.add(transaction.amount)
-                        }
-                        Handler(Looper.getMainLooper()).postDelayed(
-                            { notifyItemRangeChanged(0, position + 1) },
-                            100
-                        )
                     }
                 } else {
-                    mBalanceList.add(BalanceItem())
+                    val balanceItemPrev = mBalanceList[position - 1]
+                    if (transaction != null && transaction.id != balanceItemPrev.Id && position <= mBalanceList.size) {
+                        if (mNewList) {
+                            mBalanceList.add(
+                                BalanceItem(
+                                    transaction.id,
+                                    balanceItemPrev.Balance!!.subtract(balanceItemPrev.Amount),
+                                    transaction.amount
+                                )
+                            )
+                        } else {
+                            //Inserting new item to the bottom and updating all previous balance
+                            mBalanceList.add(
+                                BalanceItem(
+                                    transaction.id,
+                                    transaction.amount,
+                                    transaction.amount
+                                )
+                            )
+                            for (i in position - 1 downTo 0) {
+                                val balanceItem = mBalanceList[i]
+                                balanceItem.Balance = balanceItem.Balance!!.add(transaction.amount)
+                            }
+                            Handler(Looper.getMainLooper()).postDelayed(
+                                { notifyItemRangeChanged(0, position + 1) },
+                                100
+                            )
+                        }
+                    } else {
+                        mBalanceList.add(BalanceItem())
+                    }
                 }
             }
         } else {

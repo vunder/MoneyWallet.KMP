@@ -19,7 +19,10 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
 import android.view.*
 import android.widget.*
-import androidx.lifecycle.map
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -49,8 +52,11 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         setTitle(R.string.widget_accounts_title)
 
         // Find the widget id from the intent.
-        mAppWidgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-                ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        mAppWidgetId = intent?.extras?.getInt(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
         // If this activity was started with an intent without an app widget ID, finish with an error.
         if (mAppWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -90,9 +96,9 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         } else if (item.itemId == R.id.color) {
             val color = loadBackgroundColor(this, mAppWidgetId)
             ColorPickerDialog.newBuilder()
-                    .setShowAlphaSlider(true)
-                    .setColor(color)
-                    .show(this)
+                .setShowAlphaSlider(true)
+                .setColor(color)
+                .show(this)
             return true
         }
         return super.onOptionsItemSelected(item)
@@ -106,13 +112,18 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
     override fun onDialogDismissed(dialogId: Int) {}
 
     private fun updateView() {
-        mDatabase.accountDao.all
+        lifecycleScope.launch {
+            mDatabase.accountDao.allFlow
                 .map { it.toMutableList() }
-                .observe(this, { list ->
-                    PreferencesHelper.reorderAccountList(list, this)
+                .collect { list ->
+                    PreferencesHelper.reorderAccountList(
+                        list,
+                        this@AccountsBalanceWidgetConfigureActivity
+                    )
                     mAccounts = list
                     val items: MutableList<Item> = ArrayList()
-                    val ids = loadAccounts(this, mAppWidgetId)
+                    val ids =
+                        loadAccounts(this@AccountsBalanceWidgetConfigureActivity, mAppWidgetId)
                     Arrays.sort(ids)
                     var count = 0
                     for (account in mAccounts) {
@@ -123,16 +134,28 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                         val currency = mDatabase.currencyDao[account.currencyId]
                         currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
                         val index = Arrays.binarySearch(ids, account.id)
-                        items.add(Item(account, currency!!.amountToText(balance), index >= 0 || ids.isEmpty() && count++ < 3))
+                        items.add(
+                            Item(
+                                account,
+                                currency!!.amountToText(balance),
+                                index >= 0 || ids.isEmpty() && count++ < 3
+                            )
+                        )
                     }
-                    myItemsListAdapter = ItemsListAdapter(this, items)
+                    myItemsListAdapter =
+                        ItemsListAdapter(this@AccountsBalanceWidgetConfigureActivity, items)
                     binding.appwidgetList.adapter = myItemsListAdapter
-                })
+                }
+        }
         val color = loadBackgroundColor(this, mAppWidgetId)
         binding.appwidgetList.setBackgroundColor(color)
     }
 
-    class Item internal constructor(val account: Account, val balance: String, var isChecked: Boolean) {
+    class Item internal constructor(
+        val account: Account,
+        val balance: String,
+        var isChecked: Boolean
+    ) {
         val name = account.name
     }
 
@@ -144,7 +167,10 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         var balance: TextView? = null
     }
 
-    class ItemsListAdapter internal constructor(private val context: Context, private val list: List<Item>) : BaseAdapter() {
+    class ItemsListAdapter internal constructor(
+        private val context: Context,
+        private val list: List<Item>
+    ) : BaseAdapter() {
         private var selectedCount = 0
 
         override fun getCount(): Int {
@@ -210,7 +236,8 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
             viewHolder.checkBox!!.isChecked = list[position].isChecked
             val itemStr = list[position].name
             viewHolder.text!!.text = itemStr
-            viewHolder.status!!.visibility = if (list[position].account.isOpen) View.GONE else View.VISIBLE
+            viewHolder.status!!.visibility =
+                if (list[position].account.isOpen) View.GONE else View.VISIBLE
             val itemStr1 = list[position].balance
             viewHolder.balance!!.text = itemStr1
             viewHolder.checkBox!!.tag = position
@@ -257,31 +284,31 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
 
         fun saveAccounts(context: Context, appWidgetId: Int, ids: List<Int>) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .putString(PREF_PREFIX_KEY + appWidgetId, ids.joinToString(",") { it.toString() })
-                    .apply()
+                .edit()
+                .putString(PREF_PREFIX_KEY + appWidgetId, ids.joinToString(",") { it.toString() })
+                .apply()
         }
 
         fun saveBackgroundColor(context: Context, appWidgetId: Int, color: Int) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .putInt(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY, color)
-                    .apply()
+                .edit()
+                .putInt(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY, color)
+                .apply()
         }
 
         fun deletePreferences(context: Context, appWidgetId: Int) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .remove(PREF_PREFIX_KEY + appWidgetId)
-                    .remove(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY)
-                    .apply()
+                .edit()
+                .remove(PREF_PREFIX_KEY + appWidgetId)
+                .remove(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY)
+                .apply()
         }
 
         fun removePreferences(context: Context) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .clear()
-                    .apply()
+                .edit()
+                .clear()
+                .apply()
         }
     }
 }

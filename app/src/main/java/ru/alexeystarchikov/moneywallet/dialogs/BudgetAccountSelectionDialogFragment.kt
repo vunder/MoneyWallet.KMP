@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -82,16 +83,18 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         }
         mAdapter = AccountAdapter(ids)
         binding.recyclerView.adapter = mAdapter
-        mDatabase
-            .accountDao
-            .all
-            .observe(this, { projects ->
-                if (ids.isEmpty()) {
-                    ids.addAll(projects.map { it.id })
+        lifecycleScope.launchWhenStarted {
+            mDatabase
+                .accountDao
+                .allFlow
+                .collect { accounts ->
+                    if (ids.isEmpty()) {
+                        ids.addAll(accounts.map { it.id })
+                    }
+                    mAccounts = accounts
+                    mAdapter!!.setItems(mAccounts)
                 }
-                mAccounts = projects
-                mAdapter!!.setItems(mAccounts)
-            })
+        }
         lifecycleScope.launchWhenStarted {
             binding.searchView.queryTextChangeFlow(this)
                 .debounce(Settings.SEARCH_DELAY)

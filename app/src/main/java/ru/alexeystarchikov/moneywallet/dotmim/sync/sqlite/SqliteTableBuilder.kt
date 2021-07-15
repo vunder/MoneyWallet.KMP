@@ -54,7 +54,7 @@ class SqliteTableBuilder(
                 originalDbType = typeName
                 ordinal = c["cid"] as Int
                 originalTypeName = c["type"].toString()
-                allowDBNull = c["notnull"] != 0
+                allowDBNull = c["notnull"] == 0
                 defaultValue = c["dflt_value"].toString()
 
                 // No unsigned type in SQLite
