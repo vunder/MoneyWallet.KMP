@@ -149,8 +149,9 @@ class SettingsActivity : SingleFragmentActivity(),
     }
 
     private fun configureAutoSync(sharedPreferences: SharedPreferences) {
-        val enabled = sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
-        if (enabled) {
+        val enabled = sharedPreferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false)
+        val autoSync = sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
+        if (enabled && autoSync) {
             lifecycleScope.launchWhenStarted {
                 msalWrapper.state
                     .filter { it == AuthState.SignedIn }
