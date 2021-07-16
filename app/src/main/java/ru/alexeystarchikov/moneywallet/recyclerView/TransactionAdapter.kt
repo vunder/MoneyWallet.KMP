@@ -42,6 +42,7 @@ class TransactionAdapter(
     private val preserveDecimals: Boolean
     private val dateFormat: String
     private val mAccounts: Dictionary<Int?, String?> = Hashtable()
+    private val mAccounts1: Dictionary<Int?, Boolean?> = Hashtable()
     private val mReceivers: Dictionary<Int?, String?> = Hashtable()
     private val mCategories: Dictionary<Int?, String?> = Hashtable()
     private val mProjects: Dictionary<Int?, String?> = Hashtable()
@@ -70,6 +71,11 @@ class TransactionAdapter(
             val account = db.accountDao[accountId]
             accountName = account?.name ?: "[Deleted $accountId]"
             mAccounts.put(accountId, accountName)
+        }
+        val flag = mAccounts1.get(accountId)
+        if (flag == null) {
+            val account = db.accountDao[accountId]
+            mAccounts1.put(accountId, account?.isConsiderBalance ?: true)
         }
     }
 
@@ -137,6 +143,7 @@ class TransactionAdapter(
                 transaction,
                 mCurrencies,
                 mAccounts,
+                mAccounts1,
                 mReceivers,
                 mCategories,
                 mProjects,
@@ -152,6 +159,7 @@ class TransactionAdapter(
                 mDatabase,
                 mCurrencies,
                 mAccounts,
+                mAccounts1,
                 mProjects,
                 hasLocation,
                 hasImages,
