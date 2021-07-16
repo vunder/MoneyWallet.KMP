@@ -16,6 +16,8 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
                 .compose(StoreCache(context, "CurrencyList").jsonSerializer())
                 .compose(ExchangeCurrencyListService("28d3923e4de9c7d37906").reuseInflight(coroutineScope), expirationDays(7))
                 .compose(ExchangeCurrencyListService("7f873517430c3a325ca6").reuseInflight(coroutineScope), expirationDays(7))
+                .compose(ExchangeCurrencyListService("717457403ab7feed364e").reuseInflight(coroutineScope), expirationDays(7))
+                .compose(ExchangeCurrencyListService("717457403ab7feed364e").reuseInflight(coroutineScope), expirationDays(7))
     }
     private var mainCode: String = ""
     private val locker = Any()
