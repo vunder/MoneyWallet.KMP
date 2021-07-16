@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.recyclerView
 
 import android.annotation.SuppressLint
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -43,7 +44,7 @@ class TransferHolder(
         isActive: Boolean
     ) {
         this.transaction = transaction
-        binding.root.setBackgroundColor(if (!accounts1[transaction.accountId]!!) 0x20000000 else 0)
+        binding.root.background = if (!accounts1[transaction.accountId]!!) ContextCompat.getDrawable(itemView.context, R.drawable.disabled_transaction_background) else null
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility =

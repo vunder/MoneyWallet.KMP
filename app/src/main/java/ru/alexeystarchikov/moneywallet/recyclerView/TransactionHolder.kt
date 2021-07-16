@@ -42,7 +42,7 @@ class TransactionHolder(
         isActive: Boolean
     ) {
         this.transaction = transaction
-        binding.root.setBackgroundColor(if (!accounts1[transaction.accountId]!!) 0x20000000 else 0)
+        binding.root.background = if (!accounts1[transaction.accountId]!!) ContextCompat.getDrawable(itemView.context, R.drawable.disabled_transaction_background) else null
         binding.transactionIconType.setImageResource(
             if (transaction.amount > BigDecimal.ZERO) R.drawable.ic_arrow_income_24dp else R.drawable.ic_arrow_expense_24dp
         )
