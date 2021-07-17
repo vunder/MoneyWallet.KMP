@@ -10,41 +10,41 @@ import kotlin.math.max
  * Encapsulates data changes and metadata for a synchronization session.
  */
 class SyncResult(
-        /**
-         * Current Session, in progress
-         */
-        var sessionId: UUID,
+    /**
+     * Current Session, in progress
+     */
+    var sessionId: UUID,
 
-        /**
-         * Gets or sets the time when a sync sessionn started.
-         */
-        var startTime: Long,
+    /**
+     * Gets or sets the time when a sync sessionn started.
+     */
+    var startTime: Long,
 
-        /**
-         * Gets or sets the time when a sync session ended.
-         */
-        var completeTime: Long,
+    /**
+     * Gets or sets the time when a sync session ended.
+     */
+    var completeTime: Long,
 
-        /**
-         * Gets or Sets the ScopeName for this sync session
-         */
-        var scopeName: String = "",
+    /**
+     * Gets or Sets the ScopeName for this sync session
+     */
+    var scopeName: String = "",
 
-        /**
-         * Gets the number of sync errors
-         */
-        var totalSyncErrors: Int = 0,
+    /**
+     * Gets the number of sync errors
+     */
+    var totalSyncErrors: Int = 0,
 
-        ) {
+    ) {
     /**
      * Gets or Sets the summary of client changes that where applied on the server
      */
-    lateinit var changesAppliedOnServer: DatabaseChangesApplied
+    var changesAppliedOnServer: DatabaseChangesApplied? = null
 
     /**
      * Gets or Sets the summary of server changes that where applied on the client
      */
-    lateinit var changesAppliedOnClient: DatabaseChangesApplied
+    var changesAppliedOnClient: DatabaseChangesApplied? = null
 
     /**
      * Gets or Sets the summary of server changes that where applied on the client
@@ -59,42 +59,47 @@ class SyncResult(
     /**
      * Gets or Sets the summary of server changes selected to be applied on the client
      */
-    lateinit var serverChangesSelected: DatabaseChangesSelected
+    var serverChangesSelected: DatabaseChangesSelected? = null
 
     /**
      * Gets the number of changes applied on the client
      */
     val totalChangesApplied: Int
-        get() = this.changesAppliedOnClient.totalAppliedChanges + (this.snapshotChangesAppliedOnClient?.totalAppliedChanges
-                ?: 0)
+        get() = (this.changesAppliedOnClient?.totalAppliedChanges
+            ?: 0) + (this.snapshotChangesAppliedOnClient?.totalAppliedChanges
+            ?: 0)
 
     /**
      * Gets total number of changes downloaded from server.
      */
     val totalChangesDownloaded: Int
-        get() = this.serverChangesSelected.totalChangesSelected + (this.snapshotChangesAppliedOnClient?.totalAppliedChanges
-                ?: 0)
+        get() = (this.serverChangesSelected?.totalChangesSelected
+            ?: 0) + (this.snapshotChangesAppliedOnClient?.totalAppliedChanges
+            ?: 0)
 
     /**
      * Gets the number of change uploaded to the server
      */
     val totalChangesUploaded: Int
-        get() = this.clientChangesSelected?.totalChangesSelected ?:0
+        get() = this.clientChangesSelected?.totalChangesSelected ?: 0
 
     /**
      * Gets the number of conflicts resolved
      */
     val totalResolvedConflicts: Int
-        get() = max(this.changesAppliedOnClient.totalResolvedConflicts, this.changesAppliedOnServer.totalResolvedConflicts)
+        get() = max(
+            this.changesAppliedOnClient?.totalResolvedConflicts ?: 0,
+            this.changesAppliedOnServer?.totalResolvedConflicts ?: 0
+        )
 
     val durationString: String
         get() = getVConfDuration(startTime, completeTime)
 
     val hasChanges: Boolean =
         this.totalChangesUploaded > 0 ||
-        this.totalChangesDownloaded > 0 ||
-        this.totalChangesApplied > 0 ||
-        this.totalResolvedConflicts > 0
+                this.totalChangesDownloaded > 0 ||
+                this.totalChangesApplied > 0 ||
+                this.totalResolvedConflicts > 0
 
     /**
      * Get the result if sync session is ended
