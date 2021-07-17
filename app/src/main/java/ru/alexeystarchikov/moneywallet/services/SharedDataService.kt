@@ -103,7 +103,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun onTransactionNotification(pair: TransactionNotificationPair) {
-        if (!OneDriveClientWrapper.isSyncEnabled(mApp)
+        if (!OneDriveClientWrapper.isSharedDataEnabled(mApp)
                 || (pair.first?.FromSync == true)
                 || (pair.second?.FromSync == true))
             return
@@ -127,7 +127,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun querySend() {
-        if (!OneDriveClientWrapper.isSyncEnabled(mApp)) return
+        if (!OneDriveClientWrapper.isSharedDataEnabled(mApp)) return
         if (mCalendarForSend == null && mWrapper.isRegistered) {
             sendCache()
         } else {
@@ -146,7 +146,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun queryReceive() {
-        if (!OneDriveClientWrapper.isSyncEnabled(mApp)) return
+        if (!OneDriveClientWrapper.isSharedDataEnabled(mApp)) return
         if (mCalendarForReceive == null && mWrapper.isRegistered) {
             receiveCache()
         } else {
@@ -165,7 +165,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun sendCache() {
-        if (OneDriveClientWrapper.isSyncEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending) {
+        if (OneDriveClientWrapper.isSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending) {
             val folder = File(mApp.filesDir.path + "/SyncSend")
             if (folder.exists() && !mSending) {
                 mSending = true
@@ -241,7 +241,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun receiveCache() {
-        if (OneDriveClientWrapper.isSyncEnabled(mApp) && mWrapper.isNetworkEnabled && !mReceiving) {
+        if (OneDriveClientWrapper.isSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mReceiving) {
             mReceiving = true
             Log.d(OneDriveClientWrapper::class.java.simpleName, "Thread " + Thread.currentThread().name + ": receiveCache")
             mWrapper.init()
@@ -470,7 +470,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
     private fun addSyncTransaction(model: TransactionModel) {
         val transaction = TransactionModel.toTransaction(model, mDatabase) ?: return
-        transaction.id = mDatabase.transactionDao.add(transaction).toInt()
+        transaction.id = mDatabase.transactionDao.add(transaction)
         if (model.Position != null) {
             val location = LocationModel.toTransactionLocation(model.Position!!)
             location.transactionId = transaction.id
@@ -483,7 +483,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             val otherTransaction = TransactionModel.toTransaction(model.OtherTransaction!!, mDatabase)
             if (otherTransaction != null) {
                 otherTransaction.otherTransactionId = transaction.id
-                otherTransaction.id = mDatabase.transactionDao.add(otherTransaction).toInt()
+                otherTransaction.id = mDatabase.transactionDao.add(otherTransaction)
                 transaction.otherTransactionId = otherTransaction.id
                 mDatabase.transactionDao.update(transaction)
                 if (model.OtherTransaction!!.Position != null) {
@@ -544,7 +544,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             if (receiver == null) {
                 receiver = Receiver()
                 receiver.name = newModel.Receiver!!
-                receiver.id = mDatabase.receiverDao.add(receiver).toInt()
+                receiver.id = mDatabase.receiverDao.add(receiver)
             }
             oldTransaction.receiverId = receiver.id
         } else {
@@ -563,7 +563,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             if (project == null) {
                 if (parts.size == 1) {
                     project = Project(parts[0], null)
-                    project.id = mDatabase.projectDao.add(project).toInt()
+                    project.id = mDatabase.projectDao.add(project)
                 } else {
                     var parentId: Int? = null
                     for (i in parts.indices) {
@@ -572,7 +572,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                             project = Project(parts[i], null)
                             project.parentId = parentId
                             project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                            parentId = mDatabase.projectDao.add(project).toInt()
+                            parentId = mDatabase.projectDao.add(project)
                         } else {
                             parentId = project.id
                         }
@@ -600,7 +600,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         name.append(":").append(parts[i])
                     }
                     category.fullName = name.toString()
-                    parentId = mDatabase.categoryDao.add(category).toInt()
+                    parentId = mDatabase.categoryDao.add(category)
                 } else {
                     parentId = category.id
                 }
@@ -622,7 +622,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                     //Create transfer
                     mDatabase.transactionDao.removeSplits(oldTransaction.id)
                     otherTransaction.otherTransactionId = oldTransaction.id
-                    val id = mDatabase.transactionDao.add(otherTransaction).toInt()
+                    val id = mDatabase.transactionDao.add(otherTransaction)
                     otherTransaction.id = id
                     oldTransaction.otherTransactionId = id
                 } else {

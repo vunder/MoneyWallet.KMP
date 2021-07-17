@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -421,7 +421,7 @@ class ReportSettingsFragment : Fragment() {
                     items[1] = getString(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
                     items[2] = getString(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
                     //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(activity)
+                    AlertDialog.Builder(requireContext())
                             .setTitle(titleTextView.text)
                             .setSingleChoiceItems(items, configuration.confirmation().ordinal) { dialogInterface: DialogInterface, what: Int ->
                                 configuration.setConfirmStatus(ConfirmStatus.values()[what])
@@ -443,7 +443,7 @@ class ReportSettingsFragment : Fragment() {
                         }
                         ++i
                     }
-                    AlertDialog.Builder(activity)
+                    AlertDialog.Builder(requireContext())
                             .setTitle(titleTextView.text)
                             .setSingleChoiceItems(titles, index) { dialogInterface: DialogInterface, what: Int ->
                                 val (id) = currencies[what]
@@ -461,7 +461,7 @@ class ReportSettingsFragment : Fragment() {
                             getString(R.string.report_settings_report_frequency_year),
                     )
                     //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(activity)
+                    AlertDialog.Builder(requireContext())
                             .setTitle(titleTextView.text)
                             .setSingleChoiceItems(items, viewModel!!.frequency.ordinal) { dialogInterface: DialogInterface, what: Int ->
                                 configuration.setReportFrequency(ReportFrequency.values()[what])
@@ -476,7 +476,7 @@ class ReportSettingsFragment : Fragment() {
                             getString(R.string.report_settings_split_categories_true)
                     )
                     //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(activity)
+                    AlertDialog.Builder(requireContext())
                             .setTitle(titleTextView.text)
                             .setSingleChoiceItems(items, if (configuration.splitCategories()) 1 else 0) { dialogInterface: DialogInterface, what: Int ->
                                 configuration.setSplitCategories(what == 1)
@@ -491,7 +491,7 @@ class ReportSettingsFragment : Fragment() {
                             getString(R.string.report_settings_include_subcategories_true)
                     )
                     //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(activity)
+                    AlertDialog.Builder(requireContext())
                             .setTitle(titleTextView.text)
                             .setSingleChoiceItems(items, if (configuration.includeSubcategories()) 1 else 0) { dialogInterface: DialogInterface, what: Int ->
                                 configuration.setIncludeSubcategories(what == 1)
@@ -505,7 +505,7 @@ class ReportSettingsFragment : Fragment() {
                             getString(R.string.report_settings_split_projects_false),
                             getString(R.string.report_settings_split_projects_true)
                     )
-                    AlertDialog.Builder(activity)
+                    AlertDialog.Builder(requireContext())
                             .setTitle(titleTextView.text)
                             .setSingleChoiceItems(items, if (configuration.splitProjects()) 1 else 0) { dialogInterface: DialogInterface, what: Int ->
                                 configuration.setSplitProjects(what == 1)

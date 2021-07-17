@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.Manifest
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.DialogFragment
 import ru.alexeystarchikov.moneywallet.R
@@ -67,7 +67,7 @@ class LocationSelectionDialogFragment : DialogFragment(),
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                     if (mChanged) {

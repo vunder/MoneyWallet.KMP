@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -48,7 +48,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         binding.decimalSeparator.setText(PreferencesHelper.getExportDecimalSeparator(context))
         binding.groupSeparator.setText(PreferencesHelper.getExportGroupSeparator(context))
 
-        val alertDialog = AlertDialog.Builder(context)
+        val alertDialog = AlertDialog.Builder(requireContext())
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { _, _ -> saveFormat() }
                 .setNegativeButton(R.string.dialog_cancel, null)

@@ -56,8 +56,10 @@ class OneDriveClientWrapper(app: App) {
             debugLog("init -> Single.create")
             if (mClient == null) {
                 OneDriveClient.Builder()
-                        .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(
+                        mApp!!.get()!!.activity,
+                        object : ICallback<IOneDriveClient?> {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 debugLog("init -> Single.create -> new client -> success")
                                 mClient = oneDriveClient
@@ -68,7 +70,10 @@ class OneDriveClientWrapper(app: App) {
                             override fun failure(ex: ClientException) {
                                 debugLog("init -> Single.create -> new client -> failure")
                                 if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled) &&
-                                        (ex.cause?.message == null || !ex.cause!!.message!!.contains("The user cancelled the login operation") && !ex.cause!!.message!!.contains("The user has denied access to the scope requested by the client application"))) {
+                                    (ex.cause?.message == null || !ex.cause!!.message!!.contains("The user cancelled the login operation") && !ex.cause!!.message!!.contains(
+                                        "The user has denied access to the scope requested by the client application"
+                                    ))
+                                ) {
                                     logClientException(ex, "init new")
                                 }
                                 mClient = null
@@ -100,8 +105,8 @@ class OneDriveClientWrapper(app: App) {
             }
         }
         return single
-                .doOnSuccess { mInitialising = false }
-                .doOnError { mInitialising = false }
+            .doOnSuccess { mInitialising = false }
+            .doOnError { mInitialising = false }
     }
 
     fun signOut(): Single<Boolean> {
@@ -132,15 +137,15 @@ class OneDriveClientWrapper(app: App) {
                     override fun success(item: Item) {
                         debugLog("getSubscribers -> Observable.create (endFolder) -> success")
                         mClient!!
-                                .drive
-                                .getItems(item.id)
-                                .children
-                                .buildRequest()[object : ICallback<IItemCollectionPage> {
+                            .drive
+                            .getItems(item.id)
+                            .children
+                            .buildRequest()[object : ICallback<IItemCollectionPage> {
                             override fun success(iItemCollectionPage: IItemCollectionPage) {
                                 debugLog("getSubscribers -> Observable.create (endFolder) -> success -> getChildren -> success")
                                 iItemCollectionPage.currentPage.forEach { o.onNext(it.name) }
                                 iItemCollectionPage.nextPage?.buildRequest()?.get(this)
-                                        ?: o.onComplete()
+                                    ?: o.onComplete()
                             }
 
                             override fun failure(ex: ClientException) {
@@ -168,13 +173,15 @@ class OneDriveClientWrapper(app: App) {
                         val sItem = Item()
                         sItem.name = "Synchronization"
                         sItem.folder = Folder()
-                        mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest().post(sItem, this)
+                        mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest()
+                            .post(sItem, this)
                     }
                 }
                 val mwFolder: ICallback<Item> = object : ICallback<Item> {
                     override fun success(item: Item) {
                         debugLog("getSubscribers -> Observable.create (mwFolder) -> success (get sync folder)")
-                        mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization").buildRequest()[syncFolder]
+                        mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization")
+                            .buildRequest()[syncFolder]
                     }
 
                     override fun failure(ex: ClientException) {
@@ -188,13 +195,16 @@ class OneDriveClientWrapper(app: App) {
                 if (mClient == null) {
                     debugLog("getSubscribers -> Observable.create -> new client")
                     OneDriveClient.Builder()
-                            .fromConfig(mOneDriveConfig)
-                            .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                        .fromConfig(mOneDriveConfig)
+                        .loginAndBuildClient(
+                            mApp!!.get()!!.activity,
+                            object : ICallback<IOneDriveClient?> {
                                 override fun success(oneDriveClient: IOneDriveClient?) {
                                     debugLog("getSubscribers -> Observable.create -> new client -> success (get mw folder)")
                                     mClient = oneDriveClient
                                     mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                    mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
+                                    mClient!!.drive.root.getItemWithPath("MoneyWallet")
+                                        .buildRequest()[mwFolder]
                                 }
 
                                 override fun failure(ex: ClientException) {
@@ -212,40 +222,40 @@ class OneDriveClientWrapper(app: App) {
         val endFolder: ICallback<Item> = object : ICallback<Item> {
             override fun success(item: Item) {
                 mClient!!
-                        .drive
-                        .getItems(item.id)
-                        .children
-                        .buildRequest()[object : ICallback<IItemCollectionPage> {
+                    .drive
+                    .getItems(item.id)
+                    .children
+                    .buildRequest()[object : ICallback<IItemCollectionPage> {
                     override fun success(iItemCollectionPage: IItemCollectionPage) {
                         var hasFolder = false
                         iItemCollectionPage.currentPage.firstOrNull { it.name == deviceName }?.let {
                             hasFolder = true
                             mClient!!
-                                    .drive
-                                    .getItems(it.id)
-                                    .buildRequest()
-                                    .delete(object : ICallback<Void?> {
-                                        override fun success(aVoid: Void?) {
-                                            isRegistered = false
-                                            preferences
-                                                    .edit()
-                                                    .putBoolean(FIELD_REGISTERED, isRegistered)
-                                                    .apply()
-                                            unRegisterListener.invoke(true)
-                                        }
+                                .drive
+                                .getItems(it.id)
+                                .buildRequest()
+                                .delete(object : ICallback<Void?> {
+                                    override fun success(aVoid: Void?) {
+                                        isRegistered = false
+                                        preferences
+                                            .edit()
+                                            .putBoolean(FIELD_REGISTERED, isRegistered)
+                                            .apply()
+                                        unRegisterListener.invoke(true)
+                                    }
 
-                                        override fun failure(ex: ClientException) {
-                                            logClientException(ex, "unregister folder removal")
-                                            unRegisterListener.invoke(false)
-                                        }
-                                    })
+                                    override fun failure(ex: ClientException) {
+                                        logClientException(ex, "unregister folder removal")
+                                        unRegisterListener.invoke(false)
+                                    }
+                                })
                         }
                         if (!hasFolder) {
                             isRegistered = false
                             preferences
-                                    .edit()
-                                    .putBoolean(FIELD_REGISTERED, isRegistered)
-                                    .apply()
+                                .edit()
+                                .putBoolean(FIELD_REGISTERED, isRegistered)
+                                .apply()
                             unRegisterListener.invoke(true)
                         }
                     }
@@ -270,12 +280,14 @@ class OneDriveClientWrapper(app: App) {
                 val sItem = Item()
                 sItem.name = "Synchronization"
                 sItem.folder = Folder()
-                mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest().post(sItem, this)
+                mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest()
+                    .post(sItem, this)
             }
         }
         val mwFolder: ICallback<Item> = object : ICallback<Item> {
             override fun success(item: Item) {
-                mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization").buildRequest()[syncFolder]
+                mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization")
+                    .buildRequest()[syncFolder]
             }
 
             override fun failure(ex: ClientException) {
@@ -287,19 +299,19 @@ class OneDriveClientWrapper(app: App) {
         }
         if (mClient == null) {
             OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
-                        override fun success(oneDriveClient: IOneDriveClient?) {
-                            mClient = oneDriveClient
-                            mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
-                        }
+                .fromConfig(mOneDriveConfig)
+                .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                    override fun success(oneDriveClient: IOneDriveClient?) {
+                        mClient = oneDriveClient
+                        mClient?.logger?.loggingLevel = LoggerLevel.Debug
+                        mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
+                    }
 
-                        override fun failure(ex: ClientException) {
-                            logClientException(ex, "unregister new client")
-                            unRegisterListener.invoke(false)
-                        }
-                    })
+                    override fun failure(ex: ClientException) {
+                        logClientException(ex, "unregister new client")
+                        unRegisterListener.invoke(false)
+                    }
+                })
         } else {
             mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
         }
@@ -312,42 +324,49 @@ class OneDriveClientWrapper(app: App) {
                 dItem.name = deviceName
                 dItem.folder = Folder()
                 mClient!!
-                        .drive
-                        .getItems(item.id)
-                        .children
-                        .buildRequest()
-                        .post(dItem, object : ICallback<Item?> {
-                            override fun success(item: Item?) {
-                                mDeviceName = deviceName
-                                isRegistered = true
-                                preferences
-                                        .edit()
-                                        .putString(FIELD_DEVICE_NAME, mDeviceName)
-                                        .putBoolean(FIELD_REGISTERED, isRegistered)
-                                        .apply()
-                                registerListener.invoke(true)
-                            }
+                    .drive
+                    .getItems(item.id)
+                    .children
+                    .buildRequest()
+                    .post(dItem, object : ICallback<Item?> {
+                        override fun success(item: Item?) {
+                            mDeviceName = deviceName
+                            isRegistered = true
+                            preferences
+                                .edit()
+                                .putString(FIELD_DEVICE_NAME, mDeviceName)
+                                .putBoolean(FIELD_REGISTERED, isRegistered)
+                                .apply()
+                            registerListener.invoke(true)
+                        }
 
-                            override fun failure(ex: ClientException) {
-                                logClientException(
-                                        ex,
-                                        "doRegister creating folder",
-                                        hashMapOf(
-                                                "deviceName" to deviceName,
-                                                "item.id" to item.id,
-                                                "item.name" to item.name,
-                                                "item.webUrl" to item.webUrl,
-                                                "item.parentReference.id" to item.parentReference.id,
-                                                "item.parentReference.path" to item.parentReference.path,
-                                                "item.parentReference.driveId" to item.parentReference.driveId,
-                                                "item.parentReference.getRawObject().toString()" to item.parentReference.rawObject.toString(),
-                                                "item.getRawObject().toString()" to item.rawObject.toString()
-                                        ),
-                                        ErrorAttachmentLog.attachmentWithText(item.rawObject.toString(), "item.getRawObject"),
-                                        ErrorAttachmentLog.attachmentWithText(item.parentReference.rawObject.toString(), "item.parentReference.getRawObject"))
-                                registerListener.invoke(false)
-                            }
-                        })
+                        override fun failure(ex: ClientException) {
+                            logClientException(
+                                ex,
+                                "doRegister creating folder",
+                                hashMapOf(
+                                    "deviceName" to deviceName,
+                                    "item.id" to item.id,
+                                    "item.name" to item.name,
+                                    "item.webUrl" to item.webUrl,
+                                    "item.parentReference.id" to item.parentReference.id,
+                                    "item.parentReference.path" to item.parentReference.path,
+                                    "item.parentReference.driveId" to item.parentReference.driveId,
+                                    "item.parentReference.getRawObject().toString()" to item.parentReference.rawObject.toString(),
+                                    "item.getRawObject().toString()" to item.rawObject.toString()
+                                ),
+                                ErrorAttachmentLog.attachmentWithText(
+                                    item.rawObject.toString(),
+                                    "item.getRawObject"
+                                ),
+                                ErrorAttachmentLog.attachmentWithText(
+                                    item.parentReference.rawObject.toString(),
+                                    "item.parentReference.getRawObject"
+                                )
+                            )
+                            registerListener.invoke(false)
+                        }
+                    })
             }
 
             override fun failure(ex: ClientException) {
@@ -364,12 +383,14 @@ class OneDriveClientWrapper(app: App) {
                 val sItem = Item()
                 sItem.name = "Synchronization"
                 sItem.folder = Folder()
-                mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest().post(sItem, this)
+                mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest()
+                    .post(sItem, this)
             }
         }
         val mwFolder: ICallback<Item> = object : ICallback<Item> {
             override fun success(item: Item) {
-                mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization").buildRequest()[syncFolder]
+                mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization")
+                    .buildRequest()[syncFolder]
             }
 
             override fun failure(ex: ClientException) {
@@ -381,19 +402,19 @@ class OneDriveClientWrapper(app: App) {
         }
         if (mClient == null) {
             OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
-                        override fun success(oneDriveClient: IOneDriveClient?) {
-                            mClient = oneDriveClient
-                            mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
-                        }
+                .fromConfig(mOneDriveConfig)
+                .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                    override fun success(oneDriveClient: IOneDriveClient?) {
+                        mClient = oneDriveClient
+                        mClient?.logger?.loggingLevel = LoggerLevel.Debug
+                        mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
+                    }
 
-                        override fun failure(ex: ClientException) {
-                            logClientException(ex, "doRegister new client")
-                            registerListener.invoke(false)
-                        }
-                    })
+                    override fun failure(ex: ClientException) {
+                        logClientException(ex, "doRegister new client")
+                        registerListener.invoke(false)
+                    }
+                })
         } else {
             mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
         }
@@ -416,13 +437,16 @@ class OneDriveClientWrapper(app: App) {
     private fun createSubscriberFolder(subscriber: String?): Single<Item> {
         debugLog("createSubscriberFolder")
         return Single.create { o: SingleEmitter<Item> ->
-            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[object : ICallback<Item> {
+            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[object :
+                ICallback<Item> {
                 override fun success(mwItem: Item) {
                     debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success")
-                    mClient!!.drive.getItems(mwItem.id).getItemWithPath("Synchronization").buildRequest()[object : ICallback<Item> {
+                    mClient!!.drive.getItems(mwItem.id).getItemWithPath("Synchronization")
+                        .buildRequest()[object : ICallback<Item> {
                         override fun success(syncItem: Item) {
                             debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success")
-                            mClient!!.drive.getItems(syncItem.id).getChildren(subscriber).buildRequest()[object : ICallback<Item> {
+                            mClient!!.drive.getItems(syncItem.id).getChildren(subscriber)
+                                .buildRequest()[object : ICallback<Item> {
                                 override fun success(item: Item) {
                                     debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> success")
                                     o.onSuccess(item)
@@ -435,10 +459,14 @@ class OneDriveClientWrapper(app: App) {
                                         val newItem = Item()
                                         newItem.name = subscriber
                                         newItem.folder = Folder()
-                                        mClient!!.drive.getItems(syncItem.id).children.buildRequest().post(newItem, this)
+                                        mClient!!.drive.getItems(syncItem.id).children.buildRequest()
+                                            .post(newItem, this)
                                     } else {
                                         debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> failure (error)")
-                                        logClientException(ex, "createSubscriberFolder Synchronization -> get item")
+                                        logClientException(
+                                            ex,
+                                            "createSubscriberFolder Synchronization -> get item"
+                                        )
                                         o.onError(ex)
                                     }
                                 }
@@ -452,7 +480,8 @@ class OneDriveClientWrapper(app: App) {
                                 val newItem = Item()
                                 newItem.name = "Synchronization"
                                 newItem.folder = Folder()
-                                mClient!!.drive.getItems(mwItem.id).children.buildRequest().post(newItem, this)
+                                mClient!!.drive.getItems(mwItem.id).children.buildRequest()
+                                    .post(newItem, this)
                             } else {
                                 debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> failure (error)")
                                 logClientException(ex, "createSubscriberFolder Synchronization")
@@ -482,9 +511,11 @@ class OneDriveClientWrapper(app: App) {
 
     private fun createBackupFolder(): Single<Item> {
         return Single.create { o: SingleEmitter<Item> ->
-            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[object : ICallback<Item> {
+            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[object :
+                ICallback<Item> {
                 override fun success(mwItem: Item) {
-                    mClient!!.drive.getItems(mwItem.id).getItemWithPath("Backup").buildRequest()[object : ICallback<Item> {
+                    mClient!!.drive.getItems(mwItem.id).getItemWithPath("Backup")
+                        .buildRequest()[object : ICallback<Item> {
                         override fun success(syncItem: Item) {
                             o.onSuccess(syncItem)
                         }
@@ -494,7 +525,8 @@ class OneDriveClientWrapper(app: App) {
                                 val newItem = Item()
                                 newItem.name = "Backup"
                                 newItem.folder = Folder()
-                                mClient!!.drive.getItems(mwItem.id).children.buildRequest().post(newItem, this)
+                                mClient!!.drive.getItems(mwItem.id).children.buildRequest()
+                                    .post(newItem, this)
                             } else {
                                 logClientException(ex, "createBackupFolder MoneyWallet->Backup")
                                 o.onError(ex)
@@ -527,41 +559,45 @@ class OneDriveClientWrapper(app: App) {
                 override fun success(item: Item) {
                     debugLog("sendTransaction -> Completable.create -> folderCallback -> success")
                     mClient!!
-                            .drive
-                            .getItems(item.id)
-                            .children
-                            .byId(filename)
-                            .content
-                            .buildRequest()
-                            .put(content, object : ICallback<Item?> {
-                                override fun success(item: Item?) {
-                                    o.onComplete()
-                                }
+                        .drive
+                        .getItems(item.id)
+                        .children
+                        .byId(filename)
+                        .content
+                        .buildRequest()
+                        .put(content, object : ICallback<Item?> {
+                            override fun success(item: Item?) {
+                                o.onComplete()
+                            }
 
-                                override fun failure(ex: ClientException) {
-                                    logClientException(ex, "sendTransaction content")
-                                    o.onError(ex)
-                                }
-                            })
+                            override fun failure(ex: ClientException) {
+                                logClientException(ex, "sendTransaction content")
+                                o.onError(ex)
+                            }
+                        })
                 }
 
                 override fun failure(ex: ClientException) {
                     debugLog("sendTransaction -> Completable.create -> folderCallback -> failure")
                     if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
                         debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (create folder)")
-                        createSubscriberFolder(subscriber).doOnSuccess { item: Item -> success(item) }.subscribe()
+                        createSubscriberFolder(subscriber).doOnSuccess { item: Item -> success(item) }
+                            .subscribe()
                     } else {
                         if (ex.cause is ClientAuthenticatorException) {
                             mClient?.authenticator?.logout()
                             mClient = null
                             sendTransaction(subscriber, filename, content)
-                                    .subscribe(
-                                            { o.onComplete() },
-                                            { t ->
-                                                CrashesHelper.logError(t, mutableMapOf("source" to "sendTransaction.ClientAuthenticatorException.sendTransaction"))
-                                                o.onError(t)
-                                            }
-                                    )
+                                .subscribe(
+                                    { o.onComplete() },
+                                    { t ->
+                                        CrashesHelper.logError(
+                                            t,
+                                            mutableMapOf("source" to "sendTransaction.ClientAuthenticatorException.sendTransaction")
+                                        )
+                                        o.onError(t)
+                                    }
+                                )
                         } else {
                             debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (error)")
                             logClientException(ex, "sendTransaction folderCallback")
@@ -573,13 +609,16 @@ class OneDriveClientWrapper(app: App) {
             if (mClient == null) {
                 debugLog("sendTransaction -> Completable.create -> new client")
                 OneDriveClient.Builder()
-                        .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(
+                        mApp!!.get()!!.activity,
+                        object : ICallback<IOneDriveClient?> {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 debugLog("sendTransaction -> Completable.create -> new client -> success (get folder)")
                                 mClient = oneDriveClient
                                 mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                mClient!!.drive.root.getItemWithPath(path).buildRequest()[folderCallback]
+                                mClient!!.drive.root.getItemWithPath(path)
+                                    .buildRequest()[folderCallback]
                             }
 
                             override fun failure(ex: ClientException) {
@@ -605,121 +644,131 @@ class OneDriveClientWrapper(app: App) {
                 return@create
             }
             val path = String.format("MoneyWallet/Synchronization/%s", subscriber)
-            val itemsCallback: ICallback<IItemCollectionPage> = object : ICallback<IItemCollectionPage> {
-                override fun success(collection: IItemCollectionPage) {
-                    debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> success")
-                    collection.currentPage.forEach { o.onNext(it) }
-                    collection.nextPage?.buildRequest()?.get(this) ?: o.onComplete()
-                }
+            val itemsCallback: ICallback<IItemCollectionPage> =
+                object : ICallback<IItemCollectionPage> {
+                    override fun success(collection: IItemCollectionPage) {
+                        debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> success")
+                        collection.currentPage.forEach { o.onNext(it) }
+                        collection.nextPage?.buildRequest()?.get(this) ?: o.onComplete()
+                    }
 
-                override fun failure(ex: ClientException) {
-                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        //Creating path
-                        doRegister(subscriber) { o.onComplete() }
-                    } else {
-                        if (ex.isError(OneDriveErrorCodes.GeneralException) && ex.cause is UnknownHostException) {
-                            // Ignoring error "Host not found"
-                            // Maybe problem with the network
-                            o.onComplete()
+                    override fun failure(ex: ClientException) {
+                        if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
+                            //Creating path
+                            doRegister(subscriber) { o.onComplete() }
                         } else {
-                            debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
-                            logClientException(ex, "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
-                            o.onError(ex)
+                            if (ex.isError(OneDriveErrorCodes.GeneralException) && ex.cause is UnknownHostException) {
+                                // Ignoring error "Host not found"
+                                // Maybe problem with the network
+                                o.onComplete()
+                            } else {
+                                debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
+                                logClientException(
+                                    ex,
+                                    "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure"
+                                )
+                                o.onError(ex)
+                            }
                         }
                     }
                 }
-            }
             if (mClient == null) {
                 debugLog("getTransactions ($subscriber) -> Observable.create -> new client")
                 OneDriveClient.Builder()
-                        .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(
+                        mApp!!.get()!!.activity,
+                        object : ICallback<IOneDriveClient?> {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 debugLog("getTransactions ($subscriber) -> Observable.create -> new client -> success (get item)")
                                 mClient = oneDriveClient
                                 mClient?.logger?.loggingLevel = LoggerLevel.Debug
                                 mClient!!
-                                        .drive
-                                        .root
-                                        .getItemWithPath(path)
-                                        .children
-                                        .buildRequest()[itemsCallback]
+                                    .drive
+                                    .root
+                                    .getItemWithPath(path)
+                                    .children
+                                    .buildRequest()[itemsCallback]
                             }
 
                             override fun failure(ex: ClientException) {
                                 debugLog("getTransactions ($subscriber) -> Observable.create -> new client -> failure")
-                                logClientException(ex, "getTransactions ($subscriber) -> Observable.create -> new client -> failure")
+                                logClientException(
+                                    ex,
+                                    "getTransactions ($subscriber) -> Observable.create -> new client -> failure"
+                                )
                                 o.onError(ex)
                             }
                         })
             } else {
                 debugLog("getTransactions ($subscriber) -> Observable.create -> client (get item)")
                 mClient!!
-                        .drive
-                        .root
-                        .getItemWithPath(path)
-                        .children
-                        .buildRequest()[itemsCallback]
+                    .drive
+                    .root
+                    .getItemWithPath(path)
+                    .children
+                    .buildRequest()[itemsCallback]
             }
         }
-                .onErrorReturnItem(Item())
-                .filter { x: Item -> !x.id.isNullOrBlank() }
-                .subscribeOn(Schedulers.io())
-                .observeOn(Schedulers.io())
-                .concatMap { itemId: Item ->
-                    Observable.create { o: ObservableEmitter<StringStream> ->
-                        mClient!!
-                                .drive
-                                .getItems(itemId.id)
-                                .content
-                                .buildRequest()[object : ICallback<InputStream> {
-                            override fun success(inputStream: InputStream) {
-                                debugLog("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + itemId.name)
-                                o.onNext(StringStream(itemId.id, inputStream))
-                                o.onComplete()
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                if (ex.isError(OneDriveErrorCodes.ItemNotFound))
-                                    o.onComplete()
-                                else {
-                                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (get stream) -> failure")
-                                    logClientException(ex, "getTransactions item")
-                                    o.onError(ex)
-                                }
-                            }
-                        }]
-                    }
-                }
-                .onErrorReturnItem(StringStream("", null))
-                .filter { it.string.isNotBlank() }
-                .concatMap { pair ->
-                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (read stream)")
-                    Observable.create { o: ObservableEmitter<StringBytes> ->
-                        debugLog("ReadStreamTask ($subscriber) : ${pair.string}")
-                        val buffer = ByteArrayOutputStream()
-                        var nRead: Int
-                        val data = ByteArray(16384)
-                        try {
-                            while (pair.stream!!.read(data, 0, data.size).also { nRead = it } != -1) {
-                                buffer.write(data, 0, nRead)
-                            }
-                            buffer.flush()
-                            debugLog("ReadStreamTask ($subscriber) done")
-                            o.onNext(StringBytes(pair.string, buffer.toByteArray()))
+            .onErrorReturnItem(Item())
+            .filter { x: Item -> !x.id.isNullOrBlank() }
+            .subscribeOn(Schedulers.io())
+            .observeOn(Schedulers.io())
+            .concatMap { itemId: Item ->
+                Observable.create { o: ObservableEmitter<StringStream> ->
+                    mClient!!
+                        .drive
+                        .getItems(itemId.id)
+                        .content
+                        .buildRequest()[object : ICallback<InputStream> {
+                        override fun success(inputStream: InputStream) {
+                            debugLog("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + itemId.name)
+                            o.onNext(StringStream(itemId.id, inputStream))
                             o.onComplete()
-                        } catch (e: IOException) {
-                            debugLog("ReadStreamTask ($subscriber) catch error")
-                            o.onError(e)
                         }
-                    }.subscribeOn(Schedulers.io())
+
+                        override fun failure(ex: ClientException) {
+                            if (ex.isError(OneDriveErrorCodes.ItemNotFound))
+                                o.onComplete()
+                            else {
+                                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (get stream) -> failure")
+                                logClientException(ex, "getTransactions item")
+                                o.onError(ex)
+                            }
+                        }
+                    }]
                 }
-                .concatMap { data: StringBytes ->
-                    Observable.create { o: ObservableEmitter<ByteArray> ->
-                        val itemId = data.string
-                        val bytes = data.bytes
-                        debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item)")
-                        mClient!!.drive.getItems(itemId).buildRequest().delete(object : ICallback<Void?> {
+            }
+            .onErrorReturnItem(StringStream("", null))
+            .filter { it.string.isNotBlank() }
+            .concatMap { pair ->
+                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (read stream)")
+                Observable.create { o: ObservableEmitter<StringBytes> ->
+                    debugLog("ReadStreamTask ($subscriber) : ${pair.string}")
+                    val buffer = ByteArrayOutputStream()
+                    var nRead: Int
+                    val data = ByteArray(16384)
+                    try {
+                        while (pair.stream!!.read(data, 0, data.size).also { nRead = it } != -1) {
+                            buffer.write(data, 0, nRead)
+                        }
+                        buffer.flush()
+                        debugLog("ReadStreamTask ($subscriber) done")
+                        o.onNext(StringBytes(pair.string, buffer.toByteArray()))
+                        o.onComplete()
+                    } catch (e: IOException) {
+                        debugLog("ReadStreamTask ($subscriber) catch error")
+                        o.onError(e)
+                    }
+                }.subscribeOn(Schedulers.io())
+            }
+            .concatMap { data: StringBytes ->
+                Observable.create { o: ObservableEmitter<ByteArray> ->
+                    val itemId = data.string
+                    val bytes = data.bytes
+                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item)")
+                    mClient!!.drive.getItems(itemId).buildRequest()
+                        .delete(object : ICallback<Void?> {
                             override fun success(aVoid: Void?) {
                                 debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item) -> success")
                                 o.onNext(bytes)
@@ -736,28 +785,74 @@ class OneDriveClientWrapper(app: App) {
                                 }
                             }
                         })
-                    }
                 }
-                .subscribeOn(Schedulers.io())
-                .observeOn(Schedulers.io())
+            }
+            .subscribeOn(Schedulers.io())
+            .observeOn(Schedulers.io())
     }
 
     internal class StringStream(var string: String, var stream: InputStream?)
     internal class StringBytes(var string: String, var bytes: ByteArray)
 
+    fun getQuota(): Observable<Quota> {
+        return Observable.create { o: ObservableEmitter<Quota> ->
+            val callback: ICallback<Drive> = object : ICallback<Drive> {
+                override fun success(result: Drive) {
+                    debugLog("getQuota -> Observable.create -> callback -> success")
+                    o.onNext(result.quota)
+                    o.onComplete()
+                }
+
+                override fun failure(ex: ClientException) {
+                    debugLog("getQuota -> Observable.create -> callback -> failure")
+                    logClientException(ex, "getQuota -> Observable.create -> callback -> failure")
+                    o.onError(ex)
+                }
+
+            }
+
+            if (mClient == null) {
+                debugLog("getQuota -> Observable.create -> new client")
+                OneDriveClient.Builder()
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                        override fun success(oneDriveClient: IOneDriveClient?) {
+                            debugLog("getQuota -> Observable.create -> new client -> success (get drive)")
+                            mClient = oneDriveClient
+                            mClient?.logger?.loggingLevel = LoggerLevel.Debug
+                            mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
+                        }
+
+                        override fun failure(ex: ClientException) {
+                            debugLog("getQuota -> Observable.create -> new client -> failure")
+                            logClientException(ex, "getQuota -> Observable.create -> new client -> failure")
+                            o.onError(ex)
+                        }
+                    })
+            } else {
+                debugLog("getQuota -> Observable.create -> client (get drive)")
+                mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
+            }
+        }
+    }
+
     @Suppress("DEPRECATION")
     val isNetworkEnabled: Boolean
         get() {
             if (mApp?.get()?.activity == null) return false
-            val connectivityManager = mApp.get()?.activity?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val connectivityManager =
+                mApp.get()?.activity?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             if (connectivityManager != null) {
-                val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity).getBoolean("sync_use_wifi_only", false)
+                val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity)
+                    .getBoolean("sync_use_wifi_only", false)
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     val currentNetwork = connectivityManager.activeNetwork
                     val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
-                            ?: return false
-                    return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+                        ?: return false
+                    return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
+                        NetworkCapabilities.NET_CAPABILITY_VALIDATED
+                    ) &&
                             (!useWiFi || caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
                 }
 
@@ -773,10 +868,15 @@ class OneDriveClientWrapper(app: App) {
             val logger: ILogger = DefaultLogger()
             val executors: IExecutors = DefaultExecutors(logger)
             mMsaAuthenticator.init(
+                executors,
+                DefaultHttpProvider(
+                    DefaultSerializer(logger),
+                    AuthorizationInterceptor(mMsaAuthenticator, logger),
                     executors,
-                    DefaultHttpProvider(DefaultSerializer(logger), AuthorizationInterceptor(mMsaAuthenticator, logger), executors, logger),
-                    mApp!!.get()!!.activity,
                     logger
+                ),
+                mApp!!.get()!!.activity,
+                logger
             )
             return Single.create { source: SingleEmitter<Any> ->
                 if (mMsaAuthenticator.accountInfo != null && !mMsaAuthenticator.accountInfo.isExpired) {
@@ -792,7 +892,8 @@ class OneDriveClientWrapper(app: App) {
                         }
                     })
                 }
-            }.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).map { x: Any -> x as Boolean }
+            }.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
+                .map { x: Any -> x as Boolean }
         }
 
     /**
@@ -808,25 +909,25 @@ class OneDriveClientWrapper(app: App) {
             val folderCallback: ICallback<Item> = object : ICallback<Item> {
                 override fun success(item: Item) {
                     mClient!!
-                            .drive
-                            .getItems(item.id)
-                            .children
-                            .byId(filename)
-                            .content
-                            .buildRequest()
-                            .put(content, object : IProgressCallback<Item> {
-                                override fun progress(current: Long, max: Long) {
-                                    o.onNext((current / max.toDouble() * 100).toInt())
-                                }
+                        .drive
+                        .getItems(item.id)
+                        .children
+                        .byId(filename)
+                        .content
+                        .buildRequest()
+                        .put(content, object : IProgressCallback<Item> {
+                            override fun progress(current: Long, max: Long) {
+                                o.onNext((current / max.toDouble() * 100).toInt())
+                            }
 
-                                override fun success(item: Item) {
-                                    o.onComplete()
-                                }
+                            override fun success(item: Item) {
+                                o.onComplete()
+                            }
 
-                                override fun failure(ex: ClientException) {
-                                    o.onError(ex)
-                                }
-                            })
+                            override fun failure(ex: ClientException) {
+                                o.onError(ex)
+                            }
+                        })
                 }
 
                 override fun failure(ex: ClientException) {
@@ -839,12 +940,15 @@ class OneDriveClientWrapper(app: App) {
             }
             if (mClient == null) {
                 OneDriveClient.Builder()
-                        .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
+                    .fromConfig(mOneDriveConfig)
+                    .loginAndBuildClient(
+                        mApp!!.get()!!.activity,
+                        object : ICallback<IOneDriveClient?> {
                             override fun success(oneDriveClient: IOneDriveClient?) {
                                 mClient = oneDriveClient
                                 mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                mClient!!.drive.root.getItemWithPath(path).buildRequest()[folderCallback]
+                                mClient!!.drive.root.getItemWithPath(path)
+                                    .buildRequest()[folderCallback]
                             }
 
                             override fun failure(ex: ClientException) {
@@ -869,12 +973,18 @@ class OneDriveClientWrapper(app: App) {
         }
         if (exception is OneDriveServiceException) {
             map["OneDriveServiceException.message"] = exception.getMessage(true)
-            map["OneDriveServiceException.serviceError"] = GsonBuilder().create().toJson(exception.serviceError)
+            map["OneDriveServiceException.serviceError"] =
+                GsonBuilder().create().toJson(exception.serviceError)
         }
         logClientException(exception, source, map)
     }
 
-    private fun logClientException(exception: ClientException, source: String, other: Map<String, String>, vararg attachments: ErrorAttachmentLog) {
+    private fun logClientException(
+        exception: ClientException,
+        source: String,
+        other: Map<String, String>,
+        vararg attachments: ErrorAttachmentLog
+    ) {
         val properties = mutableMapOf("Source" to source)
         properties.putAll(other)
         for (field in ClientException::class.java.declaredFields) {
@@ -908,10 +1018,13 @@ class OneDriveClientWrapper(app: App) {
         private const val FIELD_REGISTERED = "Registered"
 
         private fun debugLog(message: String) {
-            android.util.Log.d(OneDriveClientWrapper::class.java.simpleName, "Thread " + Thread.currentThread().name + ": " + message)
+            android.util.Log.d(
+                OneDriveClientWrapper::class.java.simpleName,
+                "Thread " + Thread.currentThread().name + ": " + message
+            )
         }
 
-        fun isSyncEnabled(context: Context?): Boolean {
+        fun isSharedDataEnabled(context: Context?): Boolean {
             if (context != null) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
                 if (preferences != null) {
@@ -927,18 +1040,28 @@ class OneDriveClientWrapper(app: App) {
     init {
         mApp = WeakReference(app)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.activity)
-        preferences = app.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        preferences =
+            app.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         if (sharedPreferences.contains(OneDriveClientWrapper::class.java.name + FIELD_DEVICE_NAME)) {
             preferences.edit()
-                    .putString(FIELD_DEVICE_NAME, sharedPreferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")))
-                    .putBoolean(FIELD_REGISTERED, sharedPreferences.getBoolean(FIELD_REGISTERED, false))
-                    .apply()
+                .putString(
+                    FIELD_DEVICE_NAME,
+                    sharedPreferences.getString(
+                        FIELD_DEVICE_NAME,
+                        sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+                    )
+                )
+                .putBoolean(FIELD_REGISTERED, sharedPreferences.getBoolean(FIELD_REGISTERED, false))
+                .apply()
             sharedPreferences.edit()
-                    .remove(OneDriveClientWrapper::class.java.name + "." + FIELD_DEVICE_NAME)
-                    .remove(OneDriveClientWrapper::class.java.name + "." + FIELD_REGISTERED)
-                    .apply()
+                .remove(OneDriveClientWrapper::class.java.name + "." + FIELD_DEVICE_NAME)
+                .remove(OneDriveClientWrapper::class.java.name + "." + FIELD_REGISTERED)
+                .apply()
         }
-        mDeviceName = preferences.getString(FIELD_DEVICE_NAME, sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, ""))
+        mDeviceName = preferences.getString(
+            FIELD_DEVICE_NAME,
+            sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+        )
         isRegistered = preferences.getBoolean(FIELD_REGISTERED, false)
     }
 }

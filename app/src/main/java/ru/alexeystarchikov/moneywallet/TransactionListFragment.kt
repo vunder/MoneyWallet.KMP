@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
@@ -158,7 +158,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.delete_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
-                    AlertDialog.Builder(context)
+                    AlertDialog.Builder(requireContext())
                         .setTitle(R.string.transaction_delete_title)
                         .setMessage(
                             getString(
@@ -185,7 +185,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.confirm_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
-                    AlertDialog.Builder(context)
+                    AlertDialog.Builder(requireContext())
                         .setTitle(R.string.transaction_confirm_title)
                         .setMessage(
                             getString(

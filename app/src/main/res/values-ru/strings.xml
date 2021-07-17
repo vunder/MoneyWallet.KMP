@@ -905,4 +905,10 @@
     <string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%1$s)</string>
     <string name="mobile_services_store">Store</string>
 
+    <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
+    <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!
+На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)
+Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
+    <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
+
 </resources>

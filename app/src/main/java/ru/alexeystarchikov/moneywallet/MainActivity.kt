@@ -8,6 +8,7 @@ import android.content.IntentSender.SendIntentException
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Resources
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -15,6 +16,7 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.TaskStackBuilder
 import androidx.fragment.app.Fragment
@@ -36,25 +38,25 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
+import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -235,10 +237,30 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
-            oneDriveClientWrapper.signOut().flatMap { oneDriveClientWrapper.init() }.subscribe(
-                {},
-                {}
-            )
+            oneDriveClientWrapper.signOut()
+                .flatMap { oneDriveClientWrapper.init() }
+                .filter { it }
+                .flatMap { oneDriveClientWrapper.getQuota().singleOrError().toMaybe() }
+                .subscribe(
+                    {
+                        if (it.remaining <= 10_000_000) {
+                            //show insufficient space message
+                            AlertDialog.Builder(this)
+                                .setTitle(R.string.onedrive_insufficient_space_title)
+                                .setMessage(getString(R.string.onedrive_insufficient_space_message, it.remaining / 1024.0 / 1024.0))
+                                .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                    startActivity(
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                        )
+                                    )
+                                }
+                                .show()
+                        }
+                    },
+                    {}
+                )
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
 
@@ -305,7 +327,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     @Suppress("DEPRECATION")
     @SuppressLint("VisibleForTests")
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(
+        sharedPreferences: SharedPreferences,
+        key: String
+    ) {
         when (key) {
             "app_theme" ->                 //Recreating app main activity when changing theme
                 TaskStackBuilder.create(this)
@@ -325,7 +350,12 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                     .addNextIntent(this.intent)
                     .startActivities()
             }
-            "crash_reports_enabled" -> Crashes.setEnabled(sharedPreferences.getBoolean(key, true))
+            "crash_reports_enabled" -> Crashes.setEnabled(
+                sharedPreferences.getBoolean(
+                    key,
+                    true
+                )
+            )
             "crash_reports_auto_send" -> {
                 val autoSend = sharedPreferences.getBoolean(key, false)
                 if (autoSend) {
@@ -335,7 +365,12 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                         .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
                 }
             }
-            "analytics_enabled" -> Analytics.setEnabled(sharedPreferences.getBoolean(key, true))
+            "analytics_enabled" -> Analytics.setEnabled(
+                sharedPreferences.getBoolean(
+                    key,
+                    true
+                )
+            )
         }
     }
 
@@ -343,7 +378,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         super.onResume()
 
         syncTitle = getString(R.string.prefs_shared_data_message_title)
-        syncSendingAndReceiving = getString(R.string.prefs_shared_data_sending_and_receiving_data)
+        syncSendingAndReceiving =
+            getString(R.string.prefs_shared_data_sending_and_receiving_data)
         syncSending = getString(R.string.prefs_shared_data_sending_data)
         syncReceiving = getString(R.string.prefs_shared_data_receiving_data)
     }
@@ -475,8 +511,15 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         calendar[Calendar.HOUR_OF_DAY] = 12
         if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
         val scheduleRequest =
-            PeriodicWorkRequest.Builder(DatabaseMaintenanceWorker::class.java, 7, TimeUnit.DAYS)
-                .setInitialDelay(calendar.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
+            PeriodicWorkRequest.Builder(
+                DatabaseMaintenanceWorker::class.java,
+                7,
+                TimeUnit.DAYS
+            )
+                .setInitialDelay(
+                    calendar.timeInMillis - now.timeInMillis,
+                    TimeUnit.MILLISECONDS
+                )
                 .setBackoffCriteria(
                     BackoffPolicy.EXPONENTIAL,
                     PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
@@ -500,7 +543,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 .filter { it is AppUpdateResult.Available }
                 .map { it as AppUpdateResult.Available }
                 .collect {
-                    if (!activity.isFinishing && it.updateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                    if (!activity.isFinishing && it.updateInfo.isUpdateTypeAllowed(
+                            AppUpdateType.FLEXIBLE
+                        )
+                    ) {
                         try {
                             it.startFlexibleUpdate(activity, 1)
                         } catch (e: SendIntentException) {

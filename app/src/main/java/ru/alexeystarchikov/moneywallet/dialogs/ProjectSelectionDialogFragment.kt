@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -50,7 +50,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
             .setCancelable(true)
             .setView(binding.root)
             .create()

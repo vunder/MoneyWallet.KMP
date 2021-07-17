@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
@@ -10,6 +9,7 @@ import android.util.DisplayMetrics
 import android.view.*
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
@@ -498,7 +498,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         if (context != null && activity != null) {
             when (item.itemId) {
                 R.id.account_details_match_balance -> {
-                    AlertDialog.Builder(context)
+                    AlertDialog.Builder(requireContext())
                         .setTitle(R.string.account_details_match_balance)
                         .setMessage(R.string.account_details_match_balance_description)
                         .setCancelable(false)
@@ -527,7 +527,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                     .scaleByPowerOfTen(mCurrency!!.digits)
                                     .abs()
                                 if (diff > BigDecimal.ONE) {
-                                    AlertDialog.Builder(context)
+                                    AlertDialog.Builder(requireContext())
                                         .setTitle(R.string.account_details_matching_balance)
                                         .setMessage(
                                             String.format(
@@ -564,7 +564,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                         .setCancelable(false)
                                         .show()
                                 } else {
-                                    AlertDialog.Builder(context)
+                                    AlertDialog.Builder(requireContext())
                                         .setTitle(R.string.account_details_matching_balance)
                                         .setMessage(
                                             String.format(
@@ -595,7 +595,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     return true
                 }
                 R.id.account_details_menu_delete -> {
-                    AlertDialog.Builder(context)
+                    AlertDialog.Builder(requireContext())
                         .setTitle(R.string.account_delete_title)
                         .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                             val ids = mDatabase.accountDao.getRelatedAccounts(mAccount!!.id)
@@ -651,7 +651,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
                 R.id.delete_transaction -> {
                     if (tracker!!.hasSelection() && context != null) {
-                        AlertDialog.Builder(context)
+                        AlertDialog.Builder(requireContext())
                             .setTitle(R.string.transaction_delete_title)
                             .setMessage(
                                 getString(
@@ -680,8 +680,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     return true
                 }
                 R.id.confirm_transaction -> {
-                    if (tracker!!.hasSelection() && context != null) {
-                        AlertDialog.Builder(context)
+                    if (tracker!!.hasSelection()) {
+                        AlertDialog.Builder(requireContext())
                             .setTitle(R.string.transaction_confirm_title)
                             .setMessage(
                                 getString(
@@ -749,7 +749,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         fragment.setOnCategorySelectionDialogListener(
                             object : CategorySelectionDialogListener {
                                 override fun onCategorySelected(category: Category?) {
-                                    AlertDialog.Builder(activity)
+                                    AlertDialog.Builder(requireContext())
                                         .setTitle(R.string.transactions_change_category_title)
                                         .setMessage(
                                             getString(
@@ -783,52 +783,49 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     return true
                 }
                 R.id.change_project -> {
-                    if (activity != null) {
-                        val fragment = ProjectSelectionDialogFragment.newInstance(0)
-                        fragment.setOnProjectSelectionDialogListener { project: Project ->
-                            AlertDialog.Builder(activity)
-                                .setTitle(R.string.transactions_change_project_title)
-                                .setMessage(
-                                    getString(
-                                        R.string.transactions_change_project_message,
-                                        project.fullName,
-                                        tracker!!.selection.size()
-                                    )
-                                )
-                                .setNegativeButton(R.string.dialog_cancel, null)
-                                .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
-                                    val transactionDao = mDatabase.transactionDao
-                                    for (key in tracker!!.selection) {
-                                        val transaction = transactionDao[key.getId()]
-                                        transaction?.let { changeProjectTransaction(it, project) }
-                                    }
-                                    tracker!!.clearSelection()
-                                }
-                                .show()
-                        }
-                        fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
-                    }
-                    return true
-                }
-                R.id.remove_location -> {
-                    if (activity != null) {
-                        AlertDialog.Builder(activity)
-                            .setTitle(R.string.transactions_remove_location_title)
+                    val fragment = ProjectSelectionDialogFragment.newInstance(0)
+                    fragment.setOnProjectSelectionDialogListener { project: Project ->
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.transactions_change_project_title)
                             .setMessage(
                                 getString(
-                                    R.string.transactions_remove_location_message,
+                                    R.string.transactions_change_project_message,
+                                    project.fullName,
                                     tracker!!.selection.size()
                                 )
                             )
                             .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                            .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
+                                val transactionDao = mDatabase.transactionDao
                                 for (key in tracker!!.selection) {
-                                    removeTransactionLocation(key.getId())
+                                    val transaction = transactionDao[key.getId()]
+                                    transaction?.let { changeProjectTransaction(it, project) }
                                 }
                                 tracker!!.clearSelection()
                             }
                             .show()
                     }
+                    fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
+
+                    return true
+                }
+                R.id.remove_location -> {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.transactions_remove_location_title)
+                        .setMessage(
+                            getString(
+                                R.string.transactions_remove_location_message,
+                                tracker!!.selection.size()
+                            )
+                        )
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                            for (key in tracker!!.selection) {
+                                removeTransactionLocation(key.getId())
+                            }
+                            tracker!!.clearSelection()
+                        }
+                        .show()
                     return true
                 }
             }
