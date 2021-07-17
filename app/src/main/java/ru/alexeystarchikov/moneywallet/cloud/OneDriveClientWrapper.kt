@@ -911,7 +911,7 @@ class OneDriveClientWrapper(app: App) {
             android.util.Log.d(OneDriveClientWrapper::class.java.simpleName, "Thread " + Thread.currentThread().name + ": " + message)
         }
 
-        fun isSyncEnabled(context: Context?): Boolean {
+        fun isSharedDataEnabled(context: Context?): Boolean {
             if (context != null) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
                 if (preferences != null) {

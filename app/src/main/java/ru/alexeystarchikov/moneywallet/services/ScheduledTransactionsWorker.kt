@@ -51,7 +51,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
             executed = true
             val id = scheduledTransaction.execute(applicationContext, database)
-            if (OneDriveClientWrapper.isSyncEnabled(applicationContext)) {
+            if (OneDriveClientWrapper.isSharedDataEnabled(applicationContext)) {
                 val newTransaction = toTransactionModel(toNotification(database, database.transactionDao[id])!!)
                 saveToCache(applicationContext, null, newTransaction)
             }
