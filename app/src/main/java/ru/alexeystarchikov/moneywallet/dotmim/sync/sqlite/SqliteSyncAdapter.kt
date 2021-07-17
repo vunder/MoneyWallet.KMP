@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
