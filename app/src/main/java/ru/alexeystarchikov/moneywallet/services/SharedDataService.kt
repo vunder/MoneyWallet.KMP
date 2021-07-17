@@ -172,7 +172,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 folder.listFiles()?.let { files ->
                     disposeSend()
                     sendDisposable = Observable.fromArray(*files)
-                            .doOnNext { eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(true)) }
+                            .doOnNext { eventBus.publish(EventQueue.SHARED_DATA_SEND_EVENT, SharedDataSendingNotification(true)) }
                             .concatMap { file: File ->
                                 val total = StringBuilder()
                                 FileReader(file).use { fr ->
@@ -219,13 +219,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                     { error: Throwable ->
                                         CrashesHelper.logError(error, "Send transaction")
                                         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
+                                        eventBus.publish(EventQueue.SHARED_DATA_SEND_EVENT, SharedDataSendingNotification(false))
                                         mSending = false
                                         querySend()
                                     }
                             ) {
                                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                eventBus.publish(EventQueue.SYNC_SEND_EVENT, SharedDataSendingNotification(false))
+                                eventBus.publish(EventQueue.SHARED_DATA_SEND_EVENT, SharedDataSendingNotification(false))
                                 mSending = false
                                 querySend()
                             }
@@ -263,7 +263,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                             receiveDisposable = mWrapper.getTransactions(deviceName)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(Schedulers.io())
-                                    .doOnNext { eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(true)) }
+                                    .doOnNext { eventBus.publish(EventQueue.SHARED_DATA_RECEIVE_EVENT, SharedDataReceivingNotification(true)) }
                                     .subscribe(
                                             { bytes: ByteArray ->
                                                 receiveTransaction(bytes, object : SharedDataInterface {
@@ -282,13 +282,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                             },
                                             {
                                                 mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                                eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
+                                                eventBus.publish(EventQueue.SHARED_DATA_RECEIVE_EVENT, SharedDataReceivingNotification(false))
                                                 mReceiving = false
                                                 queryReceive()
                                             }
                                     ) {
                                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(EventQueue.SYNC_RECEIVE_EVENT, SharedDataReceivingNotification(false))
+                                        eventBus.publish(EventQueue.SHARED_DATA_RECEIVE_EVENT, SharedDataReceivingNotification(false))
                                         mReceiving = false
                                         queryReceive()
                                     }

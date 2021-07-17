@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingN
  * one event use smth like .take(1) to finish stream.
  */
 object EventQueue {
-    val SYNC_SEND_EVENT: Queue<SharedDataSendingNotification> = Queue.of(SharedDataSendingNotification::class.java).defaultEvent(SharedDataSendingNotification(false)).replay().get()
-    val SYNC_RECEIVE_EVENT: Queue<SharedDataReceivingNotification> = Queue.of(SharedDataReceivingNotification::class.java).defaultEvent(SharedDataReceivingNotification(false)).replay().get()
+    val SHARED_DATA_SEND_EVENT: Queue<SharedDataSendingNotification> = Queue.of(SharedDataSendingNotification::class.java).defaultEvent(SharedDataSendingNotification(false)).replay().get()
+    val SHARED_DATA_RECEIVE_EVENT: Queue<SharedDataReceivingNotification> = Queue.of(SharedDataReceivingNotification::class.java).defaultEvent(SharedDataReceivingNotification(false)).replay().get()
     val TRANSACTION_NOTIFICATION_EVENT: Queue<TransactionNotificationPair> = Queue.of(TransactionNotificationPair::class.java).get()
 }

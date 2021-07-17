@@ -109,10 +109,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
         (application as App).appComponent.inject(this)
 
-        eventBus.consumeReplayQueue(EventQueue.SYNC_SEND_EVENT)
-            .doOnNext(::onSyncSendingNotification).subscribe()
-        eventBus.consumeReplayQueue(EventQueue.SYNC_RECEIVE_EVENT)
-            .doOnNext(::onSyncReceivingNotification).subscribe()
+        eventBus.consumeReplayQueue(EventQueue.SHARED_DATA_SEND_EVENT)
+            .doOnNext(::onSharedDataSendingNotification).subscribe()
+        eventBus.consumeReplayQueue(EventQueue.SHARED_DATA_RECEIVE_EVENT)
+            .doOnNext(::onSharedDataReceivingNotification).subscribe()
 
         PreferencesHelper.fillDefaultValues(applicationContext)
         AppThemeHelper.changeTheme(this)
@@ -377,11 +377,11 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     override fun onResume() {
         super.onResume()
 
-        syncTitle = getString(R.string.prefs_shared_data_message_title)
-        syncSendingAndReceiving =
+        sharedDataTitle = getString(R.string.prefs_shared_data_message_title)
+        sharedDataSendingAndReceiving =
             getString(R.string.prefs_shared_data_sending_and_receiving_data)
-        syncSending = getString(R.string.prefs_shared_data_sending_data)
-        syncReceiving = getString(R.string.prefs_shared_data_receiving_data)
+        sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
+        sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -432,43 +432,43 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     private var sending = false
     private var receiving = false
-    private var syncTitle: String = ""
-    private var syncSendingAndReceiving: String = ""
-    private var syncReceiving: String = ""
-    private var syncSending: String = ""
+    private var sharedDataTitle: String = ""
+    private var sharedDataSendingAndReceiving: String = ""
+    private var sharedDataReceiving: String = ""
+    private var sharedDataSending: String = ""
 
-    private fun onSyncSendingNotification(syncNotification: SharedDataSendingNotification) {
+    private fun onSharedDataSendingNotification(syncNotification: SharedDataSendingNotification) {
         sending = syncNotification.active
-        refreshSyncNotification()
+        refreshsharedDataNotification()
     }
 
-    private fun onSyncReceivingNotification(syncNotification: SharedDataReceivingNotification) {
+    private fun onSharedDataReceivingNotification(syncNotification: SharedDataReceivingNotification) {
         receiving = syncNotification.active
-        refreshSyncNotification()
+        refreshsharedDataNotification()
     }
 
-    private var syncToast: Toast? = null
+    private var sharedDataToast: Toast? = null
 
-    private fun refreshSyncNotification() {
+    private fun refreshsharedDataNotification() {
         var message = ""
         if (receiving && sending) {
-            message = syncSendingAndReceiving
+            message = sharedDataSendingAndReceiving
         } else if (receiving) {
-            message += syncReceiving
+            message += sharedDataReceiving
         } else if (sending) {
-            message += syncSending
+            message += sharedDataSending
         }
         if (message.isNotBlank()) {
             val mainHandler = Handler(mainLooper)
             mainHandler.post {
-                if (syncToast == null)
-                    syncToast = Toast.makeText(applicationContext, "", Toast.LENGTH_SHORT)
-                syncToast?.setText("$syncTitle $message")
-                syncToast?.show()
+                if (sharedDataToast == null)
+                    sharedDataToast = Toast.makeText(applicationContext, "", Toast.LENGTH_SHORT)
+                sharedDataToast?.setText("$sharedDataTitle $message")
+                sharedDataToast?.show()
             }
         } else {
-//            syncToast?.cancel()
-            syncToast = null
+//            sharedDataToast?.cancel()
+            sharedDataToast = null
         }
     }
 
