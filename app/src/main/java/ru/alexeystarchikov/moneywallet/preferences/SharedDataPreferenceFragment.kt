@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.preferences
 
 import android.app.AlertDialog
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
@@ -33,9 +35,13 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_shared_data, rootKey)
         val preference = findPreference<Preference>(PreferencesHelper.SHARED_DATA_SUBSCRIBERS)
-        if (preference != null) preference.summary = preferenceManager.sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
+        if (preference != null) preference.summary = preferenceManager.sharedPreferences.getString(
+            PreferencesHelper.SHARED_DATA_SUBSCRIBERS,
+            ""
+        )
         if (!PreferencesHelper.isProVersion(requireContext())) {
-            val syncEnabledPreference = findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
+            val syncEnabledPreference =
+                findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
             if (syncEnabledPreference != null) syncEnabledPreference.isChecked = false
         }
     }
@@ -50,8 +56,10 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         if (dialogFragment != null) {
             // The dialog was created (it was one of our custom Preferences), show the dialog for it
             dialogFragment.setTargetFragment(this, 0)
-            dialogFragment.show(parentFragmentManager, "android.support.v7.preference" +
-                    ".PreferenceFragment.DIALOG")
+            dialogFragment.show(
+                parentFragmentManager, "android.support.v7.preference" +
+                        ".PreferenceFragment.DIALOG"
+            )
         } else {
             // Dialog creation could not be handled here. Try with the super method.
             super.onDisplayPreferenceDialog(preference)
@@ -62,23 +70,26 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         super.onResume()
 
         // Starting "sync enabled check" dialog
-        if (activity?.intent?.extras?.getBoolean("fromSync") != true && PreferencesHelper.getSyncEnabled(context)) {
+        if (activity?.intent?.extras?.getBoolean("fromSync") != true && PreferencesHelper.getSyncEnabled(
+                context
+            )
+        ) {
             AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.prefs_shared_data_sync_warning_title)
-                    .setMessage(R.string.prefs_shared_data_sync_warning_message)
-                    .setPositiveButton(R.string.prefs_shared_data_sync_warning_reconfigure){_,_ ->
-                        activity?.intent?.apply {
-                            putExtra("navigateTo", "sync_preferences")
-                        }
-                        activity?.onBackPressed()
+                .setTitle(R.string.prefs_shared_data_sync_warning_title)
+                .setMessage(R.string.prefs_shared_data_sync_warning_message)
+                .setPositiveButton(R.string.prefs_shared_data_sync_warning_reconfigure) { _, _ ->
+                    activity?.intent?.apply {
+                        putExtra("navigateTo", "sync_preferences")
                     }
-                    .setNegativeButton(R.string.prefs_shared_data_sync_warning_go_back) { _, _ ->
-                        PreferencesHelper.setSharedDataEnabled(context, false)
-                        activity?.onBackPressed()
-                    }
-                    .setNeutralButton(R.string.prefs_shared_data_sync_warning_leave, null)
-                    .setCancelable(false)
-                    .show()
+                    activity?.onBackPressed()
+                }
+                .setNegativeButton(R.string.prefs_shared_data_sync_warning_go_back) { _, _ ->
+                    PreferencesHelper.setSharedDataEnabled(context, false)
+                    activity?.onBackPressed()
+                }
+                .setNeutralButton(R.string.prefs_shared_data_sync_warning_leave, null)
+                .setCancelable(false)
+                .show()
         }
 
         preferenceScreen.sharedPreferences.registerOnSharedPreferenceChangeListener(this)
@@ -101,31 +112,58 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
             "button_cloud_provider" -> {
                 initDisposable?.dispose()
                 initDisposable = mWrapper.init()
-                        .doOnSuccess { updateUI(it) }
-                        .subscribe()
+                    .doOnSuccess {
+                        updateUI(it)
+                        mWrapper.getQuota().subscribe(
+                            {
+                                if (it.remaining <= 10_000_000) {
+                                    //show insufficient space message
+                                    AlertDialog.Builder(requireContext())
+                                        .setTitle(R.string.onedrive_insufficient_space_title)
+                                        .setMessage(
+                                            getString(
+                                                R.string.onedrive_insufficient_space_message,
+                                                it.remaining / 1024.0 / 1024.0
+                                            )
+                                        )
+                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                            startActivity(
+                                                Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                                )
+                                            )
+                                        }
+                                        .show()
+                                }
+                            },
+                            {}
+                        )
+                    }
+                    .subscribe()
                 return true
             }
             "button_cloud_provider_sign_out" -> {
                 AlertDialog.Builder(context)
-                        .setTitle(R.string.prefs_shared_data_cloud_provider_sign_out)
-                        .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .setPositiveButton(R.string.prefs_shared_data_cloud_provider_sign_out) { _: DialogInterface?, _: Int ->
-                            initDisposable?.dispose()
-                            initDisposable = null
-                            findPreference<Preference>(preference.key)?.isEnabled = false
-                            singOutDisposable?.dispose()
-                            singOutDisposable = mWrapper.signOut()
-                                    .doOnSuccess {
+                    .setTitle(R.string.prefs_shared_data_cloud_provider_sign_out)
+                    .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .setPositiveButton(R.string.prefs_shared_data_cloud_provider_sign_out) { _: DialogInterface?, _: Int ->
+                        initDisposable?.dispose()
+                        initDisposable = null
+                        findPreference<Preference>(preference.key)?.isEnabled = false
+                        singOutDisposable?.dispose()
+                        singOutDisposable = mWrapper.signOut()
+                            .doOnSuccess {
 //                                        preferenceManager.sharedPreferences.edit()
 //                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
 //                                                .apply()
-                                        updateUI(false)
-                                    }
-                                    .subscribe()
-                        }
-                        .setCancelable(true)
-                        .show()
+                                updateUI(false)
+                            }
+                            .subscribe()
+                    }
+                    .setCancelable(true)
+                    .show()
                 return true
             }
             else -> return super.onPreferenceTreeClick(preference)
@@ -142,69 +180,76 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 if (sharedPreferences.getBoolean(key, false)) {
                     activity?.let {
                         Toast.makeText(
-                                it,
-                                "Registering device \"$deviceName\"...",
-                                Toast.LENGTH_SHORT
+                            it,
+                            "Registering device \"$deviceName\"...",
+                            Toast.LENGTH_SHORT
                         ).show()
                     }
                     mWrapper
-                            .register(deviceName) { success: Boolean ->
-                                val keyPreference = findPreference<Preference>(key)
-                                keyPreference?.isEnabled = true
-                                activity?.let {
-                                    Toast.makeText(
-                                            it,
-                                            if (success) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"",
-                                            Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                                if (!success) {
-                                    (keyPreference as? SwitchPreference)?.isChecked = false
-                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply()
-                                }
+                        .register(deviceName) { success: Boolean ->
+                            val keyPreference = findPreference<Preference>(key)
+                            keyPreference?.isEnabled = true
+                            activity?.let {
+                                Toast.makeText(
+                                    it,
+                                    if (success) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
+                            if (!success) {
+                                (keyPreference as? SwitchPreference)?.isChecked = false
+                                sharedPreferences.edit()
+                                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+                                    .apply()
+                            }
+                        }
                 } else {
                     activity?.let {
                         Toast.makeText(
-                                it,
-                                "Unregistering device $deviceName...",
-                                Toast.LENGTH_SHORT
+                            it,
+                            "Unregistering device $deviceName...",
+                            Toast.LENGTH_SHORT
                         ).show()
                     }
                     mWrapper
-                            .unregister(deviceName) { success: Boolean ->
-                                findPreference<Preference>(key)?.isEnabled = true
-                                activity?.let {
-                                    Toast.makeText(
-                                            it,
-                                            if (success) "Unregistered with device name \"$deviceName\"!" else "Error while unregistering device \"$deviceName\"",
-                                            Toast.LENGTH_SHORT
-                                    ).show()
-                                }
+                        .unregister(deviceName) { success: Boolean ->
+                            findPreference<Preference>(key)?.isEnabled = true
+                            activity?.let {
+                                Toast.makeText(
+                                    it,
+                                    if (success) "Unregistered with device name \"$deviceName\"!" else "Error while unregistering device \"$deviceName\"",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
+                        }
                 }
             }
             PreferencesHelper.SHARED_DATA_DEVICE_NAME -> {
                 if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
-                    findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled = false
+                    findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
+                        false
                     mWrapper
-                            .register(deviceName) { success: Boolean ->
-                                findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled = true
-                                activity?.let {
-                                    Toast.makeText(
-                                            it,
-                                            if (success) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"",
-                                            Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                                if (!success) {
-                                    sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply()
-                                    findPreference<SwitchPreference>(key)?.isChecked = false
-                                }
+                        .register(deviceName) { success: Boolean ->
+                            findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
+                                true
+                            activity?.let {
+                                Toast.makeText(
+                                    it,
+                                    if (success) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
+                            if (!success) {
+                                sharedPreferences.edit()
+                                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+                                    .apply()
+                                findPreference<SwitchPreference>(key)?.isChecked = false
+                            }
+                        }
                 }
             }
-            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> findPreference<Preference>(key)?.summary = sharedPreferences.getString(key, "")
+            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> findPreference<Preference>(key)?.summary =
+                sharedPreferences.getString(key, "")
         }
         updateAvailability()
     }
@@ -212,13 +257,14 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     private fun updateAvailability() {
         initializedDisposable?.dispose()
         initializedDisposable = mWrapper.isInitialized
-                .doOnSuccess { updateUI(it) }
-                .subscribe()
+            .doOnSuccess { updateUI(it) }
+            .subscribe()
     }
 
     private fun updateUI(initialized: Boolean) {
         val sharedPreferences = preferenceScreen.sharedPreferences
-        val syncEnabledPreference = findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
+        val syncEnabledPreference =
+            findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
         findPreference<Preference>("button_cloud_provider_sign_out")?.apply {
             isEnabled = true
             isVisible = initialized
@@ -229,17 +275,23 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         val syncCategoryPreference = findPreference<Preference>("sync_category")
         if (syncCategoryPreference != null) syncCategoryPreference.isEnabled = initialized
         syncEnabledPreference.isEnabled = initialized &&
-                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "").isNullOrBlank() &&
-                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "").isNullOrBlank()
+                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+                    .isNullOrBlank() &&
+                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
+                    .isNullOrBlank()
         if (!initialized) {
             buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider)
             if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
-                sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false).apply()
+                sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+                    .apply()
             }
             buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_not_signed_in)
         } else {
-            buttonCloudProvider.title = getString(R.string.prefs_shared_data_cloud_provider) + " (OneDrive)"
-            if (sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "").isNullOrBlank()) {
+            buttonCloudProvider.title =
+                getString(R.string.prefs_shared_data_cloud_provider) + " (OneDrive)"
+            if (sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
+                    .isNullOrBlank()
+            ) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_no_subscribers)
             } else if (!syncEnabledPreference.isChecked) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_sync_disabled)

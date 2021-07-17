@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.app.AlertDialog
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
@@ -114,6 +117,31 @@ class SettingsActivity : SingleFragmentActivity(),
         if (enabled) {
             oneDriveWrapper.init().doOnSuccess {
                 if (it) {
+                    oneDriveWrapper.getQuota().subscribe(
+                        {
+                            if (it.remaining <= 10_000_000) {
+                                //show insufficient space message
+                                AlertDialog.Builder(this)
+                                    .setTitle(R.string.onedrive_insufficient_space_title)
+                                    .setMessage(
+                                        getString(
+                                            R.string.onedrive_insufficient_space_message,
+                                            it.remaining / 1024.0 / 1024.0
+                                        )
+                                    )
+                                    .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                        startActivity(
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                            )
+                                        )
+                                    }
+                                    .show()
+                            }
+                        },
+                        {}
+                    )
                     val constraints = Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build()
@@ -157,7 +185,9 @@ class SettingsActivity : SingleFragmentActivity(),
                     .filter { it == AuthState.SignedIn }
                     .filter { sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false) }
                     .collect {
-                        val period = sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")?.toInt() ?: 0
+                        val period =
+                            sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
+                                ?.toInt() ?: 0
                         SynchronizationWorker.launchPeriodically(
                             this@SettingsActivity,
                             2.0.pow(period).toInt(),

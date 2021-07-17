@@ -303,12 +303,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         mReceiving = false
                         queryReceive()
                     }
-                    .subscribe(
-                        {},
-                        {e ->
-                            Log.d("error", e.localizedMessage ?: "")
-                        }
-                    )
+                    .subscribe()
         } else {
             mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
             queryReceive()
