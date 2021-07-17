@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
 import android.content.DialogInterface
@@ -14,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -41,7 +41,7 @@ class TransactionFieldsReorderDialogFragment : DialogFragment() {
         touchHelper.attachToRecyclerView(binding.recyclerView)
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
                 .setCancelable(true)
                 .setTitle(R.string.transaction_editor_reordering_fields)
                 .setPositiveButton(R.string.dialog_ok) { di: DialogInterface?, w: Int ->

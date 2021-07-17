@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.app.AlertDialog
 import android.content.DialogInterface
 import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
@@ -10,6 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.*
 import androidx.activity.result.ActivityResult
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -101,7 +101,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         binding.buttonAdd.inflate(R.menu.menu_accounts_add_action)
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_account && actionItem.id != R.id.add_account_group) {
-                AlertDialog.Builder(context)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_create_title)
                     .setMessage(R.string.transaction_cannot_create_without_accounts)
                     .setPositiveButton(R.string.dialog_ok, null)
@@ -376,7 +376,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.account_item_menu_delete -> {
-                AlertDialog.Builder(context)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.account_delete_title)
                     .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                         val ids = mDatabase.accountDao.getRelatedAccounts(account!!.id)

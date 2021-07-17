@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -11,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
@@ -71,7 +71,7 @@ class ProjectDialogFragment : DialogFragment() {
             binding.projectDescription.setText(project.description)
         }
         setupDialog()
-        val dialog = AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(false)
             .setPositiveButton(R.string.dialog_save, null)
             .setNegativeButton(R.string.dialog_cancel, null)

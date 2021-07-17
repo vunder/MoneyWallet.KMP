@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.dialogs
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.DialogInterface
@@ -10,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.R
@@ -57,7 +57,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
         mDates[1] = calendar.time
         mViewModel!!.getDates(mDates)
         setupDialog()
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
                 .setTitle(R.string.report_settings_dates)
                 .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                     mViewModel!!.dateRange = mDateRange

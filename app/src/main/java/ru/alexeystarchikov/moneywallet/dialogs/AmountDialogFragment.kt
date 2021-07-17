@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -76,7 +76,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         setupDialog(
                 (savedInstanceState ?: if (arguments != null) arguments else Bundle())!!
         )
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
                 .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                     mViewModel!!.equals()
                     if (mAmountDialogListener != null) {

@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -54,7 +54,7 @@ class SplitEditDialogFragment : DialogFragment() {
         val isNewSplit = arguments?.containsKey(ARG_NEW_SPLIT) == true &&
                 arguments?.getBoolean(ARG_NEW_SPLIT) == true
         setupDialog(savedInstanceState ?: arguments ?: Bundle(), savedInstanceState == null)
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
                 .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->

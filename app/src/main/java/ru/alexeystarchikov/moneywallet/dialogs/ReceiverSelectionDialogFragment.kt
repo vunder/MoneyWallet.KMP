@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.pm.PackageManager
 import android.location.Location
@@ -11,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -79,7 +79,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogReceiverSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
             .setView(binding.root)
             .create()
     }

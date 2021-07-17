@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dialogs
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -9,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
@@ -56,7 +56,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
             .setCancelable(true)
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->

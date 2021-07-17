@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.dialogs
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -11,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
@@ -67,7 +67,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogReportAccountSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog()
-        val builder = AlertDialog.Builder(context)
+        val builder = AlertDialog.Builder(requireContext())
             .setCancelable(true)
             .setView(binding.root)
             .setTitle(R.string.report_settings_accounts)

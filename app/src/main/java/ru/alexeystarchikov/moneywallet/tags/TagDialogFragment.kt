@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.tags
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
@@ -37,7 +37,7 @@ class TagDialogFragment : DialogFragment() {
 
         val id = arguments?.getInt(ARG_TAG_ID, 0) ?: 0
 
-        val dialog: AlertDialog = AlertDialog.Builder(context)
+        val dialog: AlertDialog = AlertDialog.Builder(requireContext())
             .setCancelable(false)
             .setPositiveButton(R.string.dialog_save, null)
             .setNegativeButton(R.string.dialog_cancel, null)

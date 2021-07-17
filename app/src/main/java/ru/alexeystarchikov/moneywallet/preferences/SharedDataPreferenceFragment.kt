@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
-import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
@@ -8,6 +7,7 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -144,7 +144,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 return true
             }
             "button_cloud_provider_sign_out" -> {
-                AlertDialog.Builder(context)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.prefs_shared_data_cloud_provider_sign_out)
                     .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
                     .setNegativeButton(R.string.dialog_no, null)

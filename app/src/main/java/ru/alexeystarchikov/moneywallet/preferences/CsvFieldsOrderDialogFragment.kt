@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -12,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import android.widget.ImageView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -36,7 +36,7 @@ class CsvFieldsOrderDialogFragment : DialogFragment() {
         touchHelper.attachToRecyclerView(binding.recyclerView)
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
-        return AlertDialog.Builder(context)
+        return AlertDialog.Builder(requireContext())
                 .setCancelable(true)
                 .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> saveOrder() }
                 .setNegativeButton(R.string.dialog_cancel, null)
