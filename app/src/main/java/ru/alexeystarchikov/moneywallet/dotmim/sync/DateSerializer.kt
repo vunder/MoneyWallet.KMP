@@ -18,6 +18,11 @@ object DateSerializer : KSerializer<Date> {
         else
             "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZZZZZ"
 
+    private val gmtTimeZone = TimeZone.getTimeZone("GMT")
+
+    @SuppressLint("SimpleDateFormat")
+    private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
+
     override val descriptor = PrimitiveSerialDescriptor("Date", PrimitiveKind.STRING)
 
     override fun deserialize(decoder: Decoder): Date =
@@ -25,9 +30,4 @@ object DateSerializer : KSerializer<Date> {
 
     override fun serialize(encoder: Encoder, value: Date) =
         encoder.encodeString(simpleDateFormat.format(value))
-
-    private val gmtTimeZone = TimeZone.getTimeZone("GMT")
-
-    @SuppressLint("SimpleDateFormat")
-    private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
 }
