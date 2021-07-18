@@ -66,6 +66,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // minimum SDK 30 (Android 11)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.prefs_sync_min_sdk_title)
