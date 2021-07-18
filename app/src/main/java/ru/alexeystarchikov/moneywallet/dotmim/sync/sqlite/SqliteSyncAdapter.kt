@@ -383,7 +383,7 @@ class SqliteSyncAdapter(
             empty = "\n, "
         }
 
-        if (Build.VERSION.SDK_INT < 22){//Build.VERSION_CODES.R) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             // No support for "ON CONFLICT" in Android < 11 because this is supported in Sqlite after 3.24
             stringBuilder.appendLine("INSERT OR REPLACE INTO ${tableName.quoted()}")
             stringBuilder.appendLine("(${stringBuilderArguments})")
