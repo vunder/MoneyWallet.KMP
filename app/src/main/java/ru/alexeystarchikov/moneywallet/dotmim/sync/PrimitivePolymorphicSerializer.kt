@@ -20,7 +20,7 @@ object PrimitiveSerializer : KSerializer<Any> {
     private val uuidRegex =
         Regex("^(\\{)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(\\})?$")
     private val dateRegex =
-        Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}.[A-Za-z0-9+/]?\$")
+        Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\..?\$")
 
     private val dateFormat =
         // SDK 24
