@@ -20,9 +20,14 @@ object PrimitiveSerializer : KSerializer<Any> {
     private val uuidRegex =
         Regex("^(\\{)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(\\})?$")
     private val dateRegex =
+        Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\$")
+    private val dateZoneRegex =
         Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\..?\$")
 
-    private val dateFormat =
+    private val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    private const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+
+    private val dateZoneFormat =
         // SDK 24
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSX"
@@ -33,6 +38,8 @@ object PrimitiveSerializer : KSerializer<Any> {
 
     @SuppressLint("SimpleDateFormat")
     private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
+    @SuppressLint("SimpleDateFormat")
+    private val simpleDateZoneFormat = SimpleDateFormat(dateZoneFormat).apply { timeZone = gmtTimeZone }
 
     @ExperimentalSerializationApi
     @InternalSerializationApi
@@ -77,7 +84,13 @@ object PrimitiveSerializer : KSerializer<Any> {
                         }
                     dateRegex.matches(element.jsonPrimitive.content) ->
                         try {
-                            simpleDateFormat.parse(element.jsonPrimitive.content)
+                            sdf.format(simpleDateFormat.parse(element.jsonPrimitive.content)!!)
+                        } catch (exception: Throwable) {
+                            element.jsonPrimitive.content
+                        }
+                    dateZoneRegex.matches(element.jsonPrimitive.content) ->
+                        try {
+                            sdf.format(simpleDateZoneFormat.parse(element.jsonPrimitive.content)!!)
                         } catch (exception: Throwable) {
                             element.jsonPrimitive.content
                         }
