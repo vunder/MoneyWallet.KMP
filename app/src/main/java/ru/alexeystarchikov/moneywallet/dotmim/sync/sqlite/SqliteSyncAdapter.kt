@@ -219,7 +219,7 @@ class SqliteSyncAdapter(
 //            parameters.add(unquotedColumn)
         }
 
-        database.executeNonQuery(stringBuilder.toString(), parameters)
+        val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
         stringBuilder.clear()
         stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
@@ -236,7 +236,7 @@ class SqliteSyncAdapter(
         )
         stringBuilder.appendLine(" AND (select changes()) > 0")
 
-        return database.executeNonQuery(stringBuilder.toString(), parameters)
+        return op1 + database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun initializeRow(
@@ -302,7 +302,7 @@ class SqliteSyncAdapter(
             }
         }
 
-        database.executeNonQuery(stringBuilder.toString(), parameters)
+        val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
         //stringBuilder.AppendLine($"INSERT OR REPLACE INTO {tableName.Quoted().ToString()}");
         //stringBuilder.AppendLine($"({stringBuilderArguments.ToString()})");
@@ -340,7 +340,7 @@ class SqliteSyncAdapter(
         stringBuilder.append(" AND (select changes()) > 0")
         stringBuilder.appendLine(";")
 
-        return database.executeNonQuery(stringBuilder.toString(), parameters)
+        return op1 + database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun updateRow(
@@ -449,7 +449,7 @@ class SqliteSyncAdapter(
 //            parameters.add(unquotedColumn)
         }
 
-        database.executeNonQuery(stringBuilder.toString(), parameters)
+        val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
         stringBuilder.clear()
         stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
@@ -466,7 +466,7 @@ class SqliteSyncAdapter(
         )
         stringBuilder.appendLine(" AND (select changes()) > 0;")
 
-        return database.executeNonQuery(stringBuilder.toString(), parameters)
+        return op1 + database.executeNonQuery(stringBuilder.toString(), parameters)
     }
 
     override fun updateMetadata(
