@@ -65,6 +65,18 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.prefs_sync_min_sdk_title)
+                .setMessage(getString(R.string.prefs_sync_min_sdk_message, Build.VERSION.RELEASE))
+                .setPositiveButton(R.string.dialog_ok, null)
+                .setOnDismissListener { this.requireActivity().onBackPressed() }
+                .setCancelable(false)
+                .show()
+            return
+        }
+
         (activity?.application as App).appComponent.inject(this)
 
         if (activity?.intent?.extras?.getString("action") == "ResetLicense")

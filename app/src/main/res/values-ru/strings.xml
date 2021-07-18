@@ -237,6 +237,8 @@
     <string name="prefs_sync_button">Синхронизировать</string>
     <string name="prefs_sync_button_description">Запустить синхронизацию сейчас</string>
     <string name="prefs_sync_button_progress">Идет процесс синхронизации…</string>
+    <string name="prefs_sync_min_sdk_title">Несовместимая версия Android</string>
+    <string name="prefs_sync_min_sdk_message">Функция Синхронизации Базы данных требует наличия Android 7.0 или более новой.\nНа вашем устройстве установлен Android %1$s</string>
     <string name="title_schedule">План</string>
     <string name="schedule_transaction_create_title">Создать план</string>
     <string name="schedule_group_expired">Просрочены</string>
@@ -318,13 +320,13 @@
     <string name="dialog_contact_support">Обратиться в поддержку</string>
     <string name="dialog_ignore">Пропустить</string>
     <string name="dialog_permissions_location_request_title">Запрос разрешения на местоположение</string>
-    <string name="dialog_permissions_location_request_message">Для сохранения местоположения платежа приложению требуется доступ к данным о местоположении устройства.
+    <string name="dialog_permissions_location_request_message">Для сохранения местоположения платежа приложению требуется доступ к данным о местоположении устройства.\n
 Данные о местоположении позволят приложению определять ближайшего получателя и отображать, где именно были выполнены платежи</string>
     <string name="dialog_permissions_contacts_request_title">Запрос разрешения на чтения списка контактов</string>
     <string name="dialog_permissions_contacts_request_message">Чтобы выбирать значение поля контакт из списка в адресной книге, приложению требует доступ на чтение списка контактов</string>
     <string name="dialog_permissions_image_select_request_title">Запрос разрешения на чтение файлов и доступ к камере</string>
     <string name="dialog_permissions_image_select_request_message">Чтобы добавить изображение, приложению требуются разрешения на доступ к КАМЕРЕ и к ХРАНИЛИЩУ</string>
-    <string name="dialog_permissions_image_select_force_request_message">Чтобы добавить изображение, приложению требуются разрешения на доступ к КАМЕРЕ и к ХРАНИЛИЩУ.
+    <string name="dialog_permissions_image_select_force_request_message">Чтобы добавить изображение, приложению требуются разрешения на доступ к КАМЕРЕ и к ХРАНИЛИЩУ.\n
 Откройте настройки приложения, перейдите в раздел Разрешения и предоставьте доступ хотя бы к одному из разрешений: КАМЕРА, ХРАНИЛИЩЕ</string>
     <string name="dialog_permissions_request">Запросить</string>
     <string name="dialog_permissions_open_settings">Открыть настройки</string>
@@ -382,9 +384,9 @@
     <string name="prefs_restore">Восстановить</string>
     <string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
     <string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
-    <string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных (%1$s).
+    <string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных (%1$s).\n
 Приложение останется с текущей базой данных</string>
-    <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения
+    <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения\n
 Вы уверены, что хотите восстановить этот архив базы данных?</string>
     <string name="prefs_restore_incompatible">Восстановить</string>
     <string name="prefs_restore_restore_error_run_migration">Ошибка выполнения миграции</string>
@@ -538,7 +540,7 @@
     <string name="account_details_match_balance_description">Для сверки баланса счета необходимо будет ввести требуемое значение баланса счета (по-умолчанию значение равно текущему балансу счета). После этого приложение создаст новый платеж с суммой равной разнице между текущим балансом счета и введенным значением.</string>
     <string name="account_details_matching_balance">Сверка баланса счета</string>
     <string name="account_details_matching_balance_create_transaction">Вы хотите создать платеж с суммой %1$s, чтобы привести значение баланса счета "%2$s" к значению %3$s?</string>
-    <string name="account_details_matching_balance_nothing_to_match">Нечего сверять!
+    <string name="account_details_matching_balance_nothing_to_match">Нечего сверять!\n
 Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
 
     <string name="recurring_text">повторение</string>
@@ -870,9 +872,9 @@
     <string name="notifications_sync_progress">Обработка данных…</string>
     <string name="notifications_sync_progress_preparing_changes">Формирование списка изменений…</string>
     <string name="notifications_sync_failed_get_user_data">Ошибка при получении данных пользователя</string>
-    <string name="notifications_sync_changes">Всего записей выгружено: %1$d
-Всего записей загружено: %2$d
-Всего изменений применено: %3$d
+    <string name="notifications_sync_changes">Всего записей выгружено: %1$d\n
+Всего записей загружено: %2$d\n
+Всего изменений применено: %3$d\n
 Всего исправлено конфликтов: %4$d</string>
     <string name="notifications_sync_duration">Длительность: %s</string>
 
@@ -906,8 +908,8 @@
     <string name="mobile_services_store">Store</string>
 
     <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
-    <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!
-На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)
+    <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!\n
+На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)\n
 Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
     <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
 

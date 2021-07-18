@@ -205,13 +205,13 @@
     <string name="dialog_ignore">Ignore</string>
     <string name="dialog_purchase">Purchase</string>
     <string name="dialog_permissions_location_request_title">Location permissions required</string>
-    <string name="dialog_permissions_location_request_message">To save payment location app needs grant LOCATION PERMISSION.
+    <string name="dialog_permissions_location_request_message">To save payment location app needs grant LOCATION PERMISSION.\n
 Location data within payment information help app to detect closest receiver and show where use made the payment</string>
     <string name="dialog_permissions_contacts_request_title">Contacts permissions required</string>
     <string name="dialog_permissions_contacts_request_message">To select contact from existing items in address book app needs grant CONTACTS PERMISSION</string>
     <string name="dialog_permissions_image_select_request_title">Camera and Images permissions required</string>
     <string name="dialog_permissions_image_select_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS</string>
-    <string name="dialog_permissions_image_select_force_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS
+    <string name="dialog_permissions_image_select_force_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS\n
 Open app settings, follow the Permissions section and grand to app at least one of the CAMERA or STORAGE permission</string>
     <string name="dialog_permissions_request">Request</string>
     <string name="dialog_permissions_open_settings">Open settings</string>
@@ -338,6 +338,8 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_sync_button">Synchronize</string>
     <string name="prefs_sync_button_description">Run database sync right now</string>
     <string name="prefs_sync_button_progress">Sync is in progress…</string>
+    <string name="prefs_sync_min_sdk_title">Incompatible Android version</string>
+    <string name="prefs_sync_min_sdk_message">Database Synchronization feature requires Android 7.0 or newer.\nYour device has Android %1$s</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
     <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>
@@ -395,9 +397,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_restore">Restore</string>
     <string name="prefs_restore_description">Restore database from backup file</string>
     <string name="prefs_restore_restore_success">Restore successfully completed</string>
-    <string name="prefs_restore_restore_error">Error while restoring database backup (%1$s).
+    <string name="prefs_restore_restore_error">Error while restoring database backup (%1$s).\n
 App remains current database</string>
-    <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version
+    <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version\n
 Are you sure to restore this backup?</string>
     <string name="prefs_restore_incompatible">Restore anyway</string>
     <string name="prefs_restore_restore_error_run_migration">Database migration error</string>
@@ -554,7 +556,7 @@ Are you sure to restore this backup?</string>
     <string name="account_details_match_balance_description">To match account\'s balance you will need to input required balance value (default value is equals to current balance). After that application will create new transaction with amount equals to difference between current value and inputted.</string>
     <string name="account_details_matching_balance">Matching account balance</string>
     <string name="account_details_matching_balance_create_transaction">Would you like to create transaction with amount %1$s to match "%2$s" account balance to value %3$s?</string>
-    <string name="account_details_matching_balance_nothing_to_match">Nothing to match!
+    <string name="account_details_matching_balance_nothing_to_match">Nothing to match!\n
 Input value %1$s is equals to "%2$s" account balance %3$s</string>
 
     <string name="recurring_text">recurring</string>
@@ -887,9 +889,9 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_sync_progress">Processing data…</string>
     <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>
     <string name="notifications_sync_failed_get_user_data">Error while getting user data</string>
-    <string name="notifications_sync_changes">Total changes uploaded: %1$d
-Total changes downloaded: %2$d
-Total changes applied: %3$d
+    <string name="notifications_sync_changes">Total changes uploaded: %1$d\n
+Total changes downloaded: %2$d\n
+Total changes applied: %3$d\n
 Total resolved conflicts: %4$d</string>
     <string name="notifications_sync_duration">Duration: %s</string>
 
@@ -923,8 +925,8 @@ Total resolved conflicts: %4$d</string>
     <string name="mobile_services_store">Store</string>
 
     <string name="onedrive_insufficient_space_title">Not enough free space</string>
-    <string name="onedrive_insufficient_space_message">WARNING!
-Insufficient free space on your OneDrive account (%1$.1fMb available)
+    <string name="onedrive_insufficient_space_message">WARNING!\n
+Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
 
