@@ -37,8 +37,7 @@ object PrimitiveSerializer : KSerializer<Any> {
             is Float -> encoder.encodeFloat(value)
             is ByteArray -> encoder.encodeString(Base64.encodeToString(value, Base64.NO_WRAP))
             is UUID -> encoder.encodeString(value.toString().uppercase())
-            is Date ->
-                encoder.encodeString(simpleDateFormat.format(value))
+            is Date -> encoder.encodeString(simpleDateFormat.format(value))
             else -> encoder.encodeString(value.toString())
         }
     }
