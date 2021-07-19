@@ -3,11 +3,15 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
+import android.util.Base64
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 import kotlin.math.min
@@ -109,17 +113,12 @@ class SqliteSyncAdapter(
         stringBuilder.append("WHERE $stringBuilder1")
         stringBuilder.append(";")
 
-        val parameters = mutableMapOf<String, Any?>(
+        val parameters = mutableMapOf<String, Any?>()
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly },
+            primaryKeyRow
         )
-        val schemaTable = primaryKeyRow.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = primaryKeyRow[col]
-            }
-        }
 
         val f = processSqlWithArgs(stringBuilder.toString(), parameters)
         return database.rawQuery(f.first, f.second.map { it.toString() }.toTypedArray())
@@ -208,17 +207,11 @@ class SqliteSyncAdapter(
             "@sync_min_timestamp" to syncTimeStamp,
             "@sync_scope_id" to scopeId
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly },
+            row
+        )
 
         val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
@@ -294,14 +287,11 @@ class SqliteSyncAdapter(
             "@sync_min_timestamp" to syncTimeStamp,
             "@sync_scope_id" to scopeId
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.columns!!.filter { c -> !c.isReadOnly },
+            row
+        )
 
         val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
@@ -392,9 +382,23 @@ class SqliteSyncAdapter(
             stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
             stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
 
-            stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
+            stringBuilder.appendLine(
+                "WHERE (${
+                    SqliteManagementUtils.whereColumnAndParameters(
+                        this.tableDescription.primaryKeys,
+                        "[base]"
+                    )
+                } "
+            )
             stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
-            stringBuilder.appendLine("OR (${SqliteManagementUtils.whereColumnIsNull(this.tableDescription.primaryKeys, "[base]")} ")
+            stringBuilder.appendLine(
+                "OR (${
+                    SqliteManagementUtils.whereColumnIsNull(
+                        this.tableDescription.primaryKeys,
+                        "[base]"
+                    )
+                } "
+            )
             stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
             stringBuilder.appendLine("OR @sync_force_write = 1;")
         } else {
@@ -455,16 +459,11 @@ class SqliteSyncAdapter(
             "@sync_min_timestamp" to syncTimeStamp,
             "@sync_scope_id" to scopeId
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.columns!!.filter { c -> !c.isReadOnly },
+            row
+        )
 
         val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
@@ -529,17 +528,11 @@ class SqliteSyncAdapter(
             "@sync_scope_id" to scopeId,
             "@sync_row_is_tombstone" to isDeleted
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly },
+            row
+        )
 
         return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
@@ -591,6 +584,36 @@ class SqliteSyncAdapter(
 
     override fun getSelectChangesWithFilters(lastTimestamp: Long?): Cursor =
         getSelectChanges(lastTimestamp)
+
+    private fun fillParametersFromColumns(
+        parameters: MutableMap<String, Any?>,
+        columns: List<SyncColumn>,
+        row: SyncRow
+    ) {
+        val schemaTable = row.table
+        for (column in columns) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = convertToParameter(col, row[col])
+            }
+        }
+    }
+
+    private fun convertToParameter(column: SyncColumn, value: Any?): Any? {
+        if (value == null)
+            return null
+
+        return when (column.getDbType()) {
+            DbType.Binary ->
+                Base64.decode(value.toString(), Base64.NO_WRAP)
+            DbType.Date ->
+                DateTypeConverter.toDate(value.toString())
+            DbType.Guid ->
+                value.toString().uppercase()
+            else -> value
+        }
+    }
 
     private fun processSqlWithArgs(
         query: String,
