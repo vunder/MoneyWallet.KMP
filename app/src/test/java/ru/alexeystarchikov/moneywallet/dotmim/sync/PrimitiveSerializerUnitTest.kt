@@ -23,7 +23,7 @@ import java.util.*
 @PrepareForTest(Base64::class)
 class PrimitiveSerializerUnitTest {
     @Test
-    fun `should return ByteArray for base64`() {
+    fun `should return String for base64`() {
         val data = arrayOf<Byte>(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).toByteArray()
         val input = "AQIDBAUGBwgJCg=="
         val decoderMock = Mockito.mock(JsonDecoder::class.java)
@@ -34,32 +34,20 @@ class PrimitiveSerializerUnitTest {
         Mockito.`when`(Base64.decode(anyString(), anyInt())).thenReturn(data)
 
         val result = PrimitiveSerializer.deserialize(decoderMock)
-        Assert.assertTrue(result is ByteArray)
-        Assert.assertEquals(data, result)
+        Assert.assertTrue(result is String)
+        Assert.assertEquals(input, result)
     }
 
     @Test
-    fun `should return UUID for guid in lower-case`() {
+    fun `should return String for guid`() {
         val uuid = UUID.randomUUID()
         val decoderMock = Mockito.mock(JsonDecoder::class.java)
         val element = Json.encodeToJsonElement(uuid.toString().lowercase())
         Mockito.`when`(decoderMock.decodeJsonElement()).thenReturn(element)
 
         val result = PrimitiveSerializer.deserialize(decoderMock)
-        Assert.assertTrue(result is UUID)
-        Assert.assertEquals(uuid, result)
-    }
-
-    @Test
-    fun `should return UUID for guid in upper-case`() {
-        val uuid = UUID.randomUUID()
-        val decoderMock = Mockito.mock(JsonDecoder::class.java)
-        val element = Json.encodeToJsonElement(uuid.toString().uppercase())
-        Mockito.`when`(decoderMock.decodeJsonElement()).thenReturn(element)
-
-        val result = PrimitiveSerializer.deserialize(decoderMock)
-        Assert.assertTrue(result is UUID)
-        Assert.assertEquals(uuid, result)
+        Assert.assertTrue(result is String)
+        Assert.assertEquals(uuid.toString(), result)
     }
 
     @Test
