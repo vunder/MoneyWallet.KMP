@@ -2,11 +2,16 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.sqlite
 
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.os.Build
+import android.util.Base64
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DbSyncAdapter
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.ParserName
+import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncColumn
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
+import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.DbType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 import kotlin.math.min
@@ -108,17 +113,12 @@ class SqliteSyncAdapter(
         stringBuilder.append("WHERE $stringBuilder1")
         stringBuilder.append(";")
 
-        val parameters = mutableMapOf<String, Any?>(
+        val parameters = mutableMapOf<String, Any?>()
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly },
+            primaryKeyRow
         )
-        val schemaTable = primaryKeyRow.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = primaryKeyRow[col]
-            }
-        }
 
         val f = processSqlWithArgs(stringBuilder.toString(), parameters)
         return database.rawQuery(f.first, f.second.map { it.toString() }.toTypedArray())
@@ -207,17 +207,11 @@ class SqliteSyncAdapter(
             "@sync_min_timestamp" to syncTimeStamp,
             "@sync_scope_id" to scopeId
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly },
+            row
+        )
 
         val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
@@ -293,14 +287,11 @@ class SqliteSyncAdapter(
             "@sync_min_timestamp" to syncTimeStamp,
             "@sync_scope_id" to scopeId
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.columns!!.filter { c -> !c.isReadOnly },
+            row
+        )
 
         val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
@@ -382,72 +373,97 @@ class SqliteSyncAdapter(
             empty = "\n, "
         }
 
-        // create update statement without PK
-        var emptyUpdate = ""
-        var columnsToUpdate = false
-        val stringBuilderUpdateSet = StringBuilder()
-        for (mutableColumn in this.tableDescription.getMutableColumns(
-            includeAutoIncrement = false,
-            includePrimaryKeys = false
-        )) {
-            val columnName = ParserName.parse(mutableColumn).quoted().toString()
-            stringBuilderUpdateSet.append("${emptyUpdate}${columnName}=excluded.${columnName}")
-            emptyUpdate = "\n, "
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // No support for "ON CONFLICT" in Android < 11 because this is supported in Sqlite after 3.24
+            stringBuilder.appendLine("INSERT OR REPLACE INTO ${tableName.quoted()}")
+            stringBuilder.appendLine("(${stringBuilderArguments})")
+            stringBuilder.appendLine("SELECT $stringBuilderParameters ")
+            stringBuilder.appendLine("FROM (SELECT ${stringBuilderParametersValues}) as [c]")
+            stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
+            stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
 
-            columnsToUpdate = true
-        }
+            stringBuilder.appendLine(
+                "WHERE (${
+                    SqliteManagementUtils.whereColumnAndParameters(
+                        this.tableDescription.primaryKeys,
+                        "[base]"
+                    )
+                } "
+            )
+            stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id)) ")
+            stringBuilder.appendLine(
+                "OR (${
+                    SqliteManagementUtils.whereColumnIsNull(
+                        this.tableDescription.primaryKeys,
+                        "[base]"
+                    )
+                } "
+            )
+            stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
+            stringBuilder.appendLine("OR @sync_force_write = 1;")
+        } else {
+            // create update statement without PK
+            var emptyUpdate = ""
+            var columnsToUpdate = false
+            val stringBuilderUpdateSet = StringBuilder()
+            for (mutableColumn in this.tableDescription.getMutableColumns(
+                includeAutoIncrement = false,
+                includePrimaryKeys = false
+            )) {
+                val columnName = ParserName.parse(mutableColumn).quoted().toString()
+                stringBuilderUpdateSet.append("${emptyUpdate}${columnName}=excluded.${columnName}")
+                emptyUpdate = "\n, "
 
-        val primaryKeys = this.tableDescription.primaryKeys.joinToString(",") { name ->
-            ParserName.parse(name).quoted().toString()
-        }
+                columnsToUpdate = true
+            }
 
-        // add CTE
-        stringBuilder.appendLine("WITH CHANGESET as (SELECT $stringBuilderParameters ")
-        stringBuilder.appendLine("FROM (SELECT ${stringBuilderParametersValues}) as [c]")
-        stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
-        stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
+            val primaryKeys = this.tableDescription.primaryKeys.joinToString(",") { name ->
+                ParserName.parse(name).quoted().toString()
+            }
+
+            // add CTE
+            stringBuilder.appendLine("WITH CHANGESET as (SELECT $stringBuilderParameters ")
+            stringBuilder.appendLine("FROM (SELECT ${stringBuilderParametersValues}) as [c]")
+            stringBuilder.appendLine("LEFT JOIN ${trackingName.quoted()} AS [side] ON $str1")
+            stringBuilder.appendLine("LEFT JOIN ${tableName.quoted()} AS [base] ON $str2")
 //        stringBuilder.appendLine("WHERE (${SqliteManagementUtils.whereColumnAndParameters(this.tableDescription.primaryKeys, "[base]")} ")
-        stringBuilder.appendLine("WHERE ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id) ")
-        stringBuilder.append(
-            "OR (${
-                SqliteManagementUtils.whereColumnIsNull(
-                    this.tableDescription.primaryKeys,
-                    "[base]"
-                )
-            } "
-        )
-        stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
-        stringBuilder.append("OR @sync_force_write = 1")
-        stringBuilder.appendLine(")")
+            stringBuilder.appendLine("WHERE ([side].[timestamp] < @sync_min_timestamp OR [side].[update_scope_id] = @sync_scope_id) ")
+            stringBuilder.append(
+                "OR (${
+                    SqliteManagementUtils.whereColumnIsNull(
+                        this.tableDescription.primaryKeys,
+                        "[base]"
+                    )
+                } "
+            )
+            stringBuilder.appendLine("AND ([side].[timestamp] < @sync_min_timestamp OR [side].[timestamp] IS NULL)) ")
+            stringBuilder.append("OR @sync_force_write = 1")
+            stringBuilder.appendLine(")")
 
-        stringBuilder.appendLine("INSERT INTO ${tableName.quoted()}")
-        stringBuilder.appendLine("(${stringBuilderArguments})")
-        // use CTE here. The CTE is required in order to make the "ON CONFLICT" statement work. Otherwise SQLite cannot parse it
-        // Note, that we have to add the pseudo WHERE TRUE clause here, as otherwise the SQLite parser may confuse the following ON
-        // with a join clause, thus, throwing a parsing error
-        // See a detailed explanation here at the official SQLite documentation: "Parsing Ambiguity" on page https://www.sqlite.org/lang_UPSERT.html
-        stringBuilder.appendLine(" SELECT * from CHANGESET WHERE TRUE")
-        if (columnsToUpdate) {
-            stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO UPDATE SET ")
-            stringBuilder.append(stringBuilderUpdateSet).appendLine(";")
-        } else
-            stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO NOTHING; ")
+            stringBuilder.appendLine("INSERT INTO ${tableName.quoted()}")
+            stringBuilder.appendLine("(${stringBuilderArguments})")
+            // use CTE here. The CTE is required in order to make the "ON CONFLICT" statement work. Otherwise SQLite cannot parse it
+            // Note, that we have to add the pseudo WHERE TRUE clause here, as otherwise the SQLite parser may confuse the following ON
+            // with a join clause, thus, throwing a parsing error
+            // See a detailed explanation here at the official SQLite documentation: "Parsing Ambiguity" on page https://www.sqlite.org/lang_UPSERT.html
+            stringBuilder.appendLine(" SELECT * from CHANGESET WHERE TRUE")
+            if (columnsToUpdate) {
+                stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO UPDATE SET ")
+                stringBuilder.append(stringBuilderUpdateSet).appendLine(";")
+            } else
+                stringBuilder.appendLine(" ON CONFLICT (${primaryKeys}) DO NOTHING; ")
+        }
 
         val parameters = mutableMapOf<String, Any?>(
             "@sync_force_write" to forceWrite,
             "@sync_min_timestamp" to syncTimeStamp,
             "@sync_scope_id" to scopeId
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.columns!!.filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.columns!!.filter { c -> !c.isReadOnly },
+            row
+        )
 
         val op1 = database.executeNonQuery(stringBuilder.toString(), parameters)
 
@@ -512,17 +528,11 @@ class SqliteSyncAdapter(
             "@sync_scope_id" to scopeId,
             "@sync_row_is_tombstone" to isDeleted
         )
-        val schemaTable = row.table
-        for (column in this.tableDescription.getPrimaryKeysColumns()
-            .filter { c -> !c.isReadOnly }) {
-            val col = schemaTable.columns?.get(column.columnName)
-            if (col != null) {
-                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-                parameters["@$unquotedColumn"] = row[col]
-            }
-//            val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
-//            parameters.add(unquotedColumn)
-        }
+        fillParametersFromColumns(
+            parameters,
+            this.tableDescription.getPrimaryKeysColumns().filter { c -> !c.isReadOnly },
+            row
+        )
 
         return database.executeNonQuery(stringBuilder.toString(), parameters)
     }
@@ -574,6 +584,36 @@ class SqliteSyncAdapter(
 
     override fun getSelectChangesWithFilters(lastTimestamp: Long?): Cursor =
         getSelectChanges(lastTimestamp)
+
+    private fun fillParametersFromColumns(
+        parameters: MutableMap<String, Any?>,
+        columns: List<SyncColumn>,
+        row: SyncRow
+    ) {
+        val schemaTable = row.table
+        for (column in columns) {
+            val col = schemaTable.columns?.get(column.columnName)
+            if (col != null) {
+                val unquotedColumn = ParserName.parse(column).normalized().unquoted().toString()
+                parameters["@$unquotedColumn"] = convertToParameter(col, row[col])
+            }
+        }
+    }
+
+    private fun convertToParameter(column: SyncColumn, value: Any?): Any? {
+        if (value == null)
+            return null
+
+        return when (column.getDbType()) {
+            DbType.Binary ->
+                Base64.decode(value.toString(), Base64.NO_WRAP)
+            DbType.Date ->
+                DateTypeConverter.toDate(value.toString())
+            DbType.Guid ->
+                value.toString().uppercase()
+            else -> value
+        }
+    }
 
     private fun processSqlWithArgs(
         query: String,

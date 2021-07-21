@@ -1461,49 +1461,47 @@ abstract class BaseOrchestrator(
         schema: SyncTable
     ): SyncRow? {
         // Get the row in the local repository
+        syncAdapter.getSelectRow(primaryKeyRow).use { dataReader ->
 
-        val dataReader = syncAdapter.getSelectRow(primaryKeyRow)
+            // Create a select table based on the schema in parameter + scope columns
+            val changesSet = schema.schema!!.clone(false)
+            val selectTable = DbSyncAdapter.createChangesTable(schema, changesSet)
 
-        // Create a select table based on the schema in parameter + scope columns
-        val changesSet = schema.schema!!.clone(false)
-        val selectTable = DbSyncAdapter.createChangesTable(schema, changesSet)
-
-        if (!dataReader.moveToNext()) {
-            dataReader.close()
-            return null
-        }
-
-        // Create a new empty row
-        val syncRow = selectTable.newRow()
-        for (i in 0 until dataReader.columnCount) {
-            val columnName = dataReader.getColumnName(i)
-
-            // if we have the tombstone value, do not add it to the table
-            if (columnName == "sync_row_is_tombstone") {
-                val isTombstone =
-                    dataReader.getInt(i) > 0 // Convert.ToInt64(dataReader.getValue(i)) > 0
-                syncRow.rowState = if (isTombstone)
-                    DataRowState.Deleted
-                else
-                    DataRowState.Modified
-                continue
+            if (!dataReader.moveToNext()) {
+                dataReader.close()
+                return null
             }
-            if (columnName == "sync_update_scope_id")
-                continue
 
-            val columnValueObject = dataReader.getValue(i)
-            val columnValue = if (columnValueObject == null) null else columnValueObject
-            syncRow[columnName] = columnValue
+            // Create a new empty row
+            val syncRow = selectTable.newRow()
+            for (i in 0 until dataReader.columnCount) {
+                val columnName = dataReader.getColumnName(i)
+
+                // if we have the tombstone value, do not add it to the table
+                if (columnName == "sync_row_is_tombstone") {
+                    val isTombstone =
+                        dataReader.getInt(i) > 0 // Convert.ToInt64(dataReader.getValue(i)) > 0
+                    syncRow.rowState = if (isTombstone)
+                        DataRowState.Deleted
+                    else
+                        DataRowState.Modified
+                    continue
+                }
+                if (columnName == "sync_update_scope_id")
+                    continue
+
+//            val columnValueObject = dataReader.getValue(i)
+//            val columnValue = if (columnValueObject == null) null else columnValueObject //DBNull.Value
+                syncRow[columnName] = dataReader.getValue(i)
+            }
+
+
+            // if syncRow is not a deleted row, we can check for which kind of row it is.
+            if (syncRow != null && syncRow.rowState == DataRowState.Unchanged)
+                syncRow.rowState = DataRowState.Modified
+
+            return syncRow
         }
-
-
-        // if syncRow is not a deleted row, we can check for which kind of row it is.
-        if (syncRow != null && syncRow.rowState == DataRowState.Unchanged)
-            syncRow.rowState = DataRowState.Modified
-
-        dataReader.close()
-
-        return syncRow
     }
 
     /**
