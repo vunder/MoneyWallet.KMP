@@ -530,6 +530,11 @@ class SynchronizationWorker(
                     .bigText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
             )
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+			/// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
+			/// Notification.Action action = new Notification.Action.Builder(
+			///     Icon.createWithResource(this, R.drawable.ic_prev),
+			///     "action string",
+			///     pendingIntent).build();
             .addAction(
                 R.drawable.ic_shopping_cart_black_24dp,
                 getString(R.string.prefs_sync_buy_description),

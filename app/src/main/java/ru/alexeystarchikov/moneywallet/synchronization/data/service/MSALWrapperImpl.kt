@@ -179,13 +179,13 @@ class MSALWrapperImpl : MSALWrapper {
             msalApp = null
             authenticationResult = null
             commitState(AuthState.SignedOut)
-            channel.offer(true)
+            channel.trySend(true)
         }
 
         override fun onError(exception: MsalException) {
             exception.log()
             revertState()
-            channel.offer(false)
+            channel.trySend(false)
 //                error("Sign-out error\n${exception.message}")
         }
     }
