@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 import android.app.Application
 import dagger.Module
 import dagger.Provides
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticatorImpl
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
@@ -16,8 +17,13 @@ class InternalInfrastructureModule {
     @Provides
     @Singleton
     fun provideOneDriveClientWrapper(application: Application): OneDriveClientWrapper {
-        return OneDriveClientWrapper(application as App)
+        return OneDriveClientWrapper(application as App, OneDriveAuthenticatorImpl())
     }
+
+//    @Provides
+//    @Singleton
+//    fun provideOneDriveAuthenticator(): OneDriveAuthenticator =
+//        OneDriveAuthenticatorImpl()
 
     @Provides
     @Singleton

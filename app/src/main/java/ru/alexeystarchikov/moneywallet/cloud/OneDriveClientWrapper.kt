@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.preference.PreferenceManager
 import com.google.gson.GsonBuilder
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import com.onedrive.sdk.authentication.AuthorizationInterceptor
 import com.onedrive.sdk.authentication.ClientAuthenticatorException
@@ -19,20 +20,29 @@ import com.onedrive.sdk.concurrency.IProgressCallback
 import com.onedrive.sdk.core.ClientException
 import com.onedrive.sdk.core.DefaultClientConfig
 import com.onedrive.sdk.core.OneDriveErrorCodes
-import com.onedrive.sdk.extensions.*
 import com.onedrive.sdk.http.DefaultHttpProvider
 import com.onedrive.sdk.http.OneDriveServiceException
 import com.onedrive.sdk.logger.DefaultLogger
 import com.onedrive.sdk.logger.ILogger
 import com.onedrive.sdk.logger.LoggerLevel
 import com.onedrive.sdk.serializer.DefaultSerializer
+import com.onedrive.sdk.extensions.*
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.*
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.http.GET
+import ru.alexeystarchikov.moneywallet.cloud.models.Drive
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -40,7 +50,15 @@ import java.lang.ref.WeakReference
 import java.net.UnknownHostException
 import java.util.*
 
-class OneDriveClientWrapper(app: App) {
+class OneDriveClientWrapper(
+    app: App,
+    private val authenticator: OneDriveAuthenticator
+) {
+    private interface OneDriveInterface {
+        @GET("drive")
+        fun getDrive(): Drive
+    }
+
     private val mApp: WeakReference<App?>?
     var isRegistered: Boolean
         private set
@@ -48,85 +66,24 @@ class OneDriveClientWrapper(app: App) {
     private var mDeviceName: String?
     private val preferences: SharedPreferences
     private var mInitialising = false
+    private val job = Job()
+    private val scope = CoroutineScope(Dispatchers.IO + job)
+    private val service: OneDriveInterface
 
-    fun init(): Single<Boolean> {
+    fun init(): Flow<Boolean> {
         debugLog("init")
         mInitialising = true
-        val single = Single.create { source: SingleEmitter<Boolean> ->
-            debugLog("init -> Single.create")
-            if (mClient == null) {
-                OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(
-                        mApp!!.get()!!.activity,
-                        object : ICallback<IOneDriveClient?> {
-                            override fun success(oneDriveClient: IOneDriveClient?) {
-                                debugLog("init -> Single.create -> new client -> success")
-                                mClient = oneDriveClient
-                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                source.onSuccess(true)
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                debugLog("init -> Single.create -> new client -> failure")
-                                if (!ex.isError(OneDriveErrorCodes.AuthenticationCancelled) &&
-                                    (ex.cause?.message == null || !ex.cause!!.message!!.contains("The user cancelled the login operation") && !ex.cause!!.message!!.contains(
-                                        "The user has denied access to the scope requested by the client application"
-                                    ))
-                                ) {
-                                    logClientException(ex, "init new")
-                                }
-                                mClient = null
-                                //source.onError(ex);
-                                source.onSuccess(false)
-                            }
-                        })
-            } else {
-                if (mClient!!.authenticator.accountInfo.isExpired) {
-                    debugLog("init -> Single.create -> isExpired")
-                    mClient!!.authenticator.loginSilent(object : ICallback<IAccountInfo?> {
-                        override fun success(iAccountInfo: IAccountInfo?) {
-                            debugLog("init -> Single.create -> client -> success")
-                            source.onSuccess(true)
-                        }
-
-                        override fun failure(ex: ClientException) {
-                            debugLog("init -> Single.create -> client -> failure")
-                            logClientException(ex, "init renew")
-                            mClient = null
-                            //source.onError(ex);
-                            source.onSuccess(false)
-                        }
-                    })
-                } else {
-                    debugLog("init -> Single.create -> !isExpired")
-                    source.onSuccess(true)
-                }
-            }
-        }
-        return single
-            .doOnSuccess { mInitialising = false }
-            .doOnError { mInitialising = false }
+        authenticator.initialize(mApp!!.get()!!.activity!!, true)
+        return authenticator.state
+            .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
+            .map { it == AuthState.SignedIn }
+            .take(1)
+            .onEach { mInitialising = false }
+            .catch { mInitialising = false }
     }
 
-    fun signOut(): Single<Boolean> {
-        return Single.create { source: SingleEmitter<Boolean> ->
-            mClient?.authenticator?.logout(object : ICallback<Void> {
-                override fun success(result: Void?) {
-                    debugLog("signOut -> Single.create -> client -> success")
-                    mClient = null
-                    source.onSuccess(true)
-                }
-
-                override fun failure(ex: ClientException) {
-                    debugLog("signOut -> Single.create -> client -> failure")
-                    logClientException(ex, "sign-out")
-                    source.onSuccess(false)
-                }
-
-            }) ?: source.onSuccess(true)
-        }
-    }
+    fun signOut(): Flow<Boolean> =
+        authenticator.signOut()
 
     val subscribers: Observable<String>
         get() {
@@ -794,46 +751,54 @@ class OneDriveClientWrapper(app: App) {
     internal class StringStream(var string: String, var stream: InputStream?)
     internal class StringBytes(var string: String, var bytes: ByteArray)
 
-    fun getQuota(): Observable<Quota> {
-        return Observable.create { o: ObservableEmitter<Quota> ->
-            val callback: ICallback<Drive> = object : ICallback<Drive> {
-                override fun success(result: Drive) {
-                    debugLog("getQuota -> Observable.create -> callback -> success")
-                    o.onNext(result.quota)
-                    o.onComplete()
-                }
-
-                override fun failure(ex: ClientException) {
-                    debugLog("getQuota -> Observable.create -> callback -> failure")
-                    logClientException(ex, "getQuota -> Observable.create -> callback -> failure")
-                    o.onError(ex)
-                }
-
-            }
-
-            if (mClient == null) {
-                debugLog("getQuota -> Observable.create -> new client")
-                OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
-                        override fun success(oneDriveClient: IOneDriveClient?) {
-                            debugLog("getQuota -> Observable.create -> new client -> success (get drive)")
-                            mClient = oneDriveClient
-                            mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                            mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
-                        }
-
-                        override fun failure(ex: ClientException) {
-                            debugLog("getQuota -> Observable.create -> new client -> failure")
-                            logClientException(ex, "getQuota -> Observable.create -> new client -> failure")
-                            o.onError(ex)
-                        }
-                    })
-            } else {
-                debugLog("getQuota -> Observable.create -> client (get drive)")
-                mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
-            }
+    fun getQuota(): Flow<Quota> {
+        return flow {
+            service.getDrive().quota
         }
+//        return Observable.create { o: ObservableEmitter<Quota> ->
+//            val callback: ICallback<Drive> = object : ICallback<Drive> {
+//                override fun success(result: Drive) {
+//                    debugLog("getQuota -> Observable.create -> callback -> success")
+//                    o.onNext(result.quota)
+//                    o.onComplete()
+//                }
+//
+//                override fun failure(ex: ClientException) {
+//                    debugLog("getQuota -> Observable.create -> callback -> failure")
+//                    logClientException(ex, "getQuota -> Observable.create -> callback -> failure")
+//                    o.onError(ex)
+//                }
+//
+//            }
+//
+//            if (mClient == null) {
+//                debugLog("getQuota -> Observable.create -> new client")
+//                OneDriveClient.Builder()
+//                    .fromConfig(mOneDriveConfig)
+//                    .loginAndBuildClient(
+//                        mApp!!.get()!!.activity,
+//                        object : ICallback<IOneDriveClient?> {
+//                            override fun success(oneDriveClient: IOneDriveClient?) {
+//                                debugLog("getQuota -> Observable.create -> new client -> success (get drive)")
+//                                mClient = oneDriveClient
+//                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
+//                                mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
+//                            }
+//
+//                            override fun failure(ex: ClientException) {
+//                                debugLog("getQuota -> Observable.create -> new client -> failure")
+//                                logClientException(
+//                                    ex,
+//                                    "getQuota -> Observable.create -> new client -> failure"
+//                                )
+//                                o.onError(ex)
+//                            }
+//                        })
+//            } else {
+//                debugLog("getQuota -> Observable.create -> client (get drive)")
+//                mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
+//            }
+//        }
     }
 
     @Suppress("DEPRECATION")
@@ -1063,5 +1028,38 @@ class OneDriveClientWrapper(app: App) {
             sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         )
         isRegistered = preferences.getBoolean(FIELD_REGISTERED, false)
+        scope.launch {
+            authenticator.state.collect { }
+        }
+
+        val okHttpClient = OkHttpClient.Builder()
+//            .addInterceptor { chain: Interceptor.Chain ->
+//                val request = chain.request()
+//                val response = chain.proceed(request)
+//                if (!response.isSuccessful) {
+//                    CrashesHelper.logError(response, "ExchangeCurrencyListService")
+//                }
+//                if (response.code == 400) {
+//                    return@addInterceptor okhttp3.Response.Builder()
+//                        .code(200)
+//                        .request(request)
+//                        .protocol(response.protocol)
+//                        .message(response.message)
+//                        .body(response.body)
+//                        .build()
+//                }
+//                response
+//            }
+            .build()
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
+        val retrofit = Retrofit.Builder()
+            .baseUrl("https://graph.microsoft.com/v1.0/")
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+        service = retrofit.create(OneDriveInterface::class.java)
     }
 }
