@@ -1,0 +1,278 @@
+package ru.alexeystarchikov.moneywallet.cloud
+
+import android.app.Activity
+import android.content.Context
+import com.microsoft.identity.client.*
+import com.microsoft.identity.client.exception.MsalException
+import com.microsoft.identity.client.exception.MsalUiRequiredException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import java.util.*
+
+class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
+    private var _currentState = AuthState.Unknown
+    private val _state = MutableStateFlow(_currentState)
+    private val scopes = arrayOf("files.readwrite", "offline_access")
+    private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
+    private val authority = "https://login.microsoftonline.com/$tenant"
+    private var msalApp: ISingleAccountPublicClientApplication? = null
+    private var authenticationResult: IAuthenticationResult? = null
+    private val states = Stack<AuthState>().apply {
+        push(AuthState.Unknown)
+    }
+
+    override val state: StateFlow<AuthState>
+        get() = _state.asStateFlow()
+
+    override val currentState: AuthState
+        get() = _currentState
+
+    override val authHeader: String
+        get() = authenticationResult?.authorizationHeader ?: ""
+
+    override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
+        checkTokenExpiration()
+        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+            updateState(AuthState.GettingApp)
+            PublicClientApplication.createSingleAccountPublicClientApplication(
+                activity,
+                R.raw.auth_config_single_account,
+                getAppCreatedListener(activity, canUseInteractiveFlow)
+            )
+        }
+        return states.peek() == AuthState.SignedIn
+    }
+
+    override fun initialize(context: Context): Boolean {
+        checkTokenExpiration()
+        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+            updateState(AuthState.GettingApp)
+            PublicClientApplication.createSingleAccountPublicClientApplication(
+                context,
+                R.raw.auth_config_single_account,
+                getAppCreatedListener()
+            )
+        }
+        return states.peek() == AuthState.SignedIn
+    }
+
+    override fun signOut(): Flow<Boolean> {
+        if (msalApp == null)
+            return flow { emit(false) }
+
+        updateState(AuthState.SigningOut)
+        val channel = Channel<Boolean>()
+        msalApp?.signOut(getSignOutListener(channel))
+        return channel.consumeAsFlow()
+    }
+
+    private fun checkTokenExpiration() {
+        if (authenticationResult != null && Calendar.getInstance(Locale.getDefault()).time.after(
+                authenticationResult!!.expiresOn
+            )
+        ) {
+            authenticationResult = null
+            resetState()
+        }
+    }
+
+    private fun signIn(activity: Activity) {
+        updateState(AuthState.SigningIn)
+        msalApp?.signIn(activity, null, scopes, authenticationListener)
+    }
+
+    private fun getAppCreatedListener(
+        activity: Activity? = null,
+        canUseInteractiveFlow: Boolean = false
+    ): IPublicClientApplication.ISingleAccountApplicationCreatedListener =
+        object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
+            override fun onCreated(app: ISingleAccountPublicClientApplication) {
+                msalApp = app
+                commitState(AuthState.GotApp)
+                updateState(AuthState.GettingAccount)
+                msalApp?.getCurrentAccountAsync(
+                    getCurrentAccountListener(
+                        activity,
+                        canUseInteractiveFlow
+                    )
+                )
+            }
+
+            override fun onError(exception: MsalException) {
+                exception.log()
+                resetState()
+                //error("Error while trying to sign-in\n${exception.message}")
+            }
+        }
+
+    private fun getCurrentAccountListener(
+        activity: Activity? = null,
+        canUseInteractiveFlow: Boolean = false
+    ): ISingleAccountPublicClientApplication.CurrentAccountCallback =
+        object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
+            override fun onAccountLoaded(account: IAccount?) {
+                commitState(AuthState.GotAccount)
+                if (account == null) {
+                    if (canUseInteractiveFlow && activity != null) {
+                        signIn(activity)
+                    } else {
+                        updateState(AuthState.NeedToSignIn)
+                    }
+                } else {
+                    updateState(AuthState.GettingTokenSilently)
+                    msalApp?.acquireTokenSilentAsync(
+                        scopes,
+                        authority,
+                        getSilentTokenListener(activity, canUseInteractiveFlow)
+                    )
+                }
+            }
+
+            override fun onAccountChanged(priorAccount: IAccount?, currentAccount: IAccount?) {
+                commitState(AuthState.GotAccount)
+                if (currentAccount == null) {
+                    if (canUseInteractiveFlow && activity != null) {
+                        signIn(activity)
+                    } else {
+                        updateState(AuthState.NeedToSignIn)
+                    }
+                } else {
+                    updateState(AuthState.GettingTokenSilently)
+                    msalApp?.acquireTokenSilentAsync(
+                        scopes,
+                        authority,
+                        getSilentTokenListener(activity, canUseInteractiveFlow)
+                    )
+                }
+            }
+
+            override fun onError(excepion: MsalException) {
+                excepion.log()
+                resetState()
+//                error("Error while loading account")
+            }
+        }
+
+    private fun getSilentTokenListener(
+        activity: Activity? = null,
+        canUseInteractiveFlow: Boolean = false
+    ): SilentAuthenticationCallback =
+        object : SilentAuthenticationCallback {
+            override fun onSuccess(authenticationResult: IAuthenticationResult) {
+                this@OneDriveAuthenticatorImpl.authenticationResult = authenticationResult
+                commitState(AuthState.SignedIn)
+            }
+
+            override fun onError(exception: MsalException) {
+                if (exception is MsalUiRequiredException) {
+                    commitState(AuthState.NeedToSignIn)
+                    if (canUseInteractiveFlow && activity != null) {
+                        signIn(activity)
+                    }
+                } else {
+                    exception.log()
+                    resetState()
+                }
+            }
+        }
+
+    private val authenticationListener: AuthenticationCallback
+        get() = object : AuthenticationCallback {
+            override fun onSuccess(authenticationResult: IAuthenticationResult) {
+                this@OneDriveAuthenticatorImpl.authenticationResult = authenticationResult
+                commitState(AuthState.SignedIn)
+            }
+
+            override fun onError(exception: MsalException) {
+                exception.log()
+//                error("Sign-in error\n${exception.message}")
+                resetState()
+            }
+
+            override fun onCancel() {
+                resetState()
+            }
+        }
+
+    private fun getSignOutListener(channel: Channel<Boolean>): ISingleAccountPublicClientApplication.SignOutCallback =
+        object : ISingleAccountPublicClientApplication.SignOutCallback {
+            override fun onSignOut() {
+                msalApp = null
+                authenticationResult = null
+                commitState(AuthState.SignedOut)
+                channel.trySend(true)
+            }
+
+            override fun onError(exception: MsalException) {
+                exception.log()
+                revertState()
+                channel.trySend(false)
+//                error("Sign-out error\n${exception.message}")
+            }
+        }
+
+    private fun updateState(value: AuthState) {
+        states.push(value)
+        _currentState = value
+        _state.value = _currentState
+    }
+
+    private fun commitState(value: AuthState) {
+        // Removing prev state (it is intermediate)
+        states.pop()
+        // Updating current state
+        states.push(value)
+        while (states.size > 2)
+            states.removeAt(0)
+        _currentState = value
+        _state.value = _currentState
+    }
+
+    private fun revertState() {
+        states.pop()
+        _currentState = states.peek()
+        _state.value = _currentState
+    }
+
+    private fun resetState() {
+        states.clear()
+        states.push(AuthState.Unknown)
+        _currentState = AuthState.Unknown
+        _state.value = _currentState
+    }
+
+    private fun MsalException.log() {
+        val properties = hashMapOf<String, String>(
+            "exceptionClassName" to this::class.java.name,
+            "errorCode" to this.errorCode,
+            "msg" to (this.message ?: ""),
+            "speRing" to (this.speRing ?: ""),
+            "refreshTokenAge" to (this.refreshTokenAge ?: ""),
+            "cliTelemErrorCode" to (this.cliTelemErrorCode ?: ""),
+            "cliTelemSubErrorCode" to (this.cliTelemSubErrorCode ?: ""),
+            "correlationId" to (this.correlationId ?: ""),
+            "exceptionName" to this.exceptionName
+        )
+        if (this is com.microsoft.identity.client.exception.MsalDeclinedScopeException) {
+            properties["declinedScopes"] = this.declinedScopes.joinToString(",")
+            properties["grantedScopes"] = this.grantedScopes.joinToString(",")
+        }
+        if (this is com.microsoft.identity.client.exception.MsalServiceException) {
+            properties["httpStatusCode"] = this.httpStatusCode.toString()
+        }
+        if (this is com.microsoft.identity.client.exception.MsalIntuneAppProtectionPolicyRequiredException) {
+            properties["accountUpn"] = this.accountUpn
+            properties["accountUserId"] = this.accountUserId
+            properties["authorityUrl"] = this.authorityUrl
+            properties["tenantId"] = this.tenantId
+        }
+        if (this is com.microsoft.identity.client.exception.MsalArgumentException) {
+            properties["operationName"] = this.operationName
+            properties["argumentName"] = this.argumentName
+        }
+        CrashesHelper.logError(this, properties)
+    }
+}
