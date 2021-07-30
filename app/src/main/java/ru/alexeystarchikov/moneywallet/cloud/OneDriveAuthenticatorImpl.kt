@@ -15,7 +15,7 @@ import java.util.*
 class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
     private var _currentState = AuthState.Unknown
     private val _state = MutableStateFlow(_currentState)
-    private val scopes = arrayOf("files.readwrite", "offline_access")
+    private val scopes = arrayOf("files.readwrite")
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
