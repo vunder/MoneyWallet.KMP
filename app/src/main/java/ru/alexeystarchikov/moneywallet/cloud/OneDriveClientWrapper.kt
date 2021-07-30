@@ -34,11 +34,14 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.http.GET
+import retrofit2.http.Header
 import ru.alexeystarchikov.moneywallet.cloud.models.Drive
+import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -56,7 +59,7 @@ class OneDriveClientWrapper(
 ) : OneDriveService {
     private interface OneDriveInterface {
         @GET("drive")
-        fun getDrive(): Drive
+        suspend fun getDrive(@Header("AuthHeader") authHeader: String): Drive
     }
 
     private val mApp: WeakReference<App?>?
@@ -757,7 +760,8 @@ class OneDriveClientWrapper(
 
     override fun getQuota(): Flow<Quota> {
         return flow {
-            service.getDrive().quota
+            val drive = service.getDrive(authenticator.authHeader)
+            emit(drive.quota)
         }
 //        return Observable.create { o: ObservableEmitter<Quota> ->
 //            val callback: ICallback<Drive> = object : ICallback<Drive> {
@@ -992,18 +996,6 @@ class OneDriveClientWrapper(
                 "Thread " + Thread.currentThread().name + ": " + message
             )
         }
-
-        fun isSharedDataEnabled(context: Context?): Boolean {
-            if (context != null) {
-                val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                if (preferences != null) {
-                    return preferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
-                }
-            }
-            return false
-            //        return PreferenceManager.getDefaultSharedPreferences(mApp.get().getActivity())
-//                .getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false);
-        }
     }
 
     init {
@@ -1054,6 +1046,19 @@ class OneDriveClientWrapper(
 //                }
 //                response
 //            }
+            .addInterceptor { chain: Interceptor.Chain ->
+                val authHeader = chain.request().header("AuthHeader") ?: ""
+                val request = chain.request().newBuilder()
+                    .removeHeader("AuthHeader")
+                    .addHeader("Authorization", authHeader)
+                    .build()
+
+                val response = chain.proceed(request)
+                if (!response.isSuccessful)
+                    CrashesHelper.logError(response, "OneDriveClientWrapper.request")
+
+                return@addInterceptor response
+            }
             .build()
         val json = Json {
             ignoreUnknownKeys = true

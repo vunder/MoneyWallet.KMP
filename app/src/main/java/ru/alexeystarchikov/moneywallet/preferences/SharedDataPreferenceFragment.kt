@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
@@ -206,6 +207,31 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                 sharedPreferences.edit()
                                     .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                                     .apply()
+                            } else {
+                                lifecycleScope.launch {
+                                    mWrapper.getQuota().collect { quota ->
+                                        if (quota.remaining <= 10_000_000) {
+                                            //show insufficient space message
+                                            AlertDialog.Builder(requireContext())
+                                                .setTitle(R.string.onedrive_insufficient_space_title)
+                                                .setMessage(
+                                                    getString(
+                                                        R.string.onedrive_insufficient_space_message,
+                                                        quota.remaining / 1024.0 / 1024.0
+                                                    )
+                                                )
+                                                .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                                    startActivity(
+                                                        Intent(
+                                                            Intent.ACTION_VIEW,
+                                                            Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                                        )
+                                                    )
+                                                }
+                                                .show()
+                                        }
+                                    }
+                                }
                             }
                         }
                 } else {

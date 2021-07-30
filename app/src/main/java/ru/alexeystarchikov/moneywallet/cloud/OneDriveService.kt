@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import com.onedrive.sdk.extensions.Quota
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 
 interface OneDriveService {
     val isRegistered: Boolean
