@@ -84,8 +84,16 @@ class OneDriveClientWrapper(
         suspend fun listChildren(
             @Header("AuthHeader") authHeader: String,
             @Path("item-id") parentId: String
-        )
+        ):String
     }
+
+//    ### 1
+//    GET https://graph.microsoft.com/v1.0/drive/items/7DAD8155E739BA4C!203034/children
+//    Authorization: Bearer EwCQA8l6BAAU6k7+XVQzkGyMv7VHB/h4cHbJYRAAAXIly2B/PbYu2ue+4ze/6IgCeaHWJFs7x5i9IBU8uKidFvObb8cbkUHECqrniTXxTq3vEDvhpV9D8+8jTz/87a/VgyXcshZEEE97gz9sYFD8xZrOSRSQWLFI1P3Hy9kUKLVHVBoLwNawcrnAXP0HfLJxX/7VPHZkqi+tNhlSOGvd86RxOgTsKwD+ouExAU8gwoQNw1ym7d5ckxkWqSCAPSClKt0occZ0YTIaoD0tLzg8IQepsIdTYT7D5TrCW7W+ExFte/g8vk9VXdLOYqn4sewJJC+KUI9vywSKcnf/OnS2imhSvfjeyGAap18YCLUQaiDJYAbMdx/9E4V87qDCd6UDZgAACAlXBNnoStA1YAKw83/kRR/ygkCOXG1h6aaEWrx3xUZD9MO6wz3GMhdxt7vnwV1OOxXC9f6mPWiUADcTSJl5znh9HTUGTBaO1iUcQ2KkFkDpitTxiKkpEgaSOeCRcHS+88mRx+KTkOiTDk3mpeFCUMJqdcGBto3qmnOPzAXE5hP0lvWLpYLAg2O/fFs+Q6ON4bpAFFwfD1V9a6wXJTycDmOTJGwlkItKaFNvnXuNsDwXfFXwRHvQZTP7y8NRI6gh+Dx737+I6i8CzdAR1H8vhzsnpJHi23owiPVOfn0XB73xIczN8S1JHc3bduFWlcalLNut2e6HFdSUBo2vcnzkrB0BmtaDvsVv6DhnNMiGuvfhhYMo42/Wm28t/v7DWHDD14vVx0ElE/kH0qdpbCF3JkPfB5L6aERV9pgjmYaiW1kaL77fDg9/jgSnSXf9U7jKKfCCfGWNY+OnCGxI+n73RSlQHisQxW5laKuBDIUjFThgBirSjRJqOWPbPdOlRB84OUQJop4PbQLyD2paKx0QCV1Zfwx8R2CcW3dHvRRyuRkzNb23PX4YehAFUNq5hLUMaC4vRz3wGucPwBtwqAmTtO1uHrKd01BHCKs0JOMIWij+kcRQbWmYxkFs1Rc4Gw56Ljs8Vn6TF37DNe65r2nhrsxXFFKvr7UaVSeeVdLGluhi5AJEhcGErOyY9UNDTMDyG9W5r0NbF2f/RtaA4Hwdmm4DX1oqjTgfZImrUHyXGmnUQ7xhUuVRUHnBhndH4ydit0+wvHQ3Tu+Y5Ps7kNzvMxKtLm1zczE0pS0ePAn5FbE1SGk/fi5o2PLweJoC
+//
+//    ### 2
+//    GET https://graph.microsoft.com/v1.0/drive/root:/MoneyWallet
+//    Authorization: Bearer EwCQA8l6BAAU6k7+XVQzkGyMv7VHB/h4cHbJYRAAAXIly2B/PbYu2ue+4ze/6IgCeaHWJFs7x5i9IBU8uKidFvObb8cbkUHECqrniTXxTq3vEDvhpV9D8+8jTz/87a/VgyXcshZEEE97gz9sYFD8xZrOSRSQWLFI1P3Hy9kUKLVHVBoLwNawcrnAXP0HfLJxX/7VPHZkqi+tNhlSOGvd86RxOgTsKwD+ouExAU8gwoQNw1ym7d5ckxkWqSCAPSClKt0occZ0YTIaoD0tLzg8IQepsIdTYT7D5TrCW7W+ExFte/g8vk9VXdLOYqn4sewJJC+KUI9vywSKcnf/OnS2imhSvfjeyGAap18YCLUQaiDJYAbMdx/9E4V87qDCd6UDZgAACAlXBNnoStA1YAKw83/kRR/ygkCOXG1h6aaEWrx3xUZD9MO6wz3GMhdxt7vnwV1OOxXC9f6mPWiUADcTSJl5znh9HTUGTBaO1iUcQ2KkFkDpitTxiKkpEgaSOeCRcHS+88mRx+KTkOiTDk3mpeFCUMJqdcGBto3qmnOPzAXE5hP0lvWLpYLAg2O/fFs+Q6ON4bpAFFwfD1V9a6wXJTycDmOTJGwlkItKaFNvnXuNsDwXfFXwRHvQZTP7y8NRI6gh+Dx737+I6i8CzdAR1H8vhzsnpJHi23owiPVOfn0XB73xIczN8S1JHc3bduFWlcalLNut2e6HFdSUBo2vcnzkrB0BmtaDvsVv6DhnNMiGuvfhhYMo42/Wm28t/v7DWHDD14vVx0ElE/kH0qdpbCF3JkPfB5L6aERV9pgjmYaiW1kaL77fDg9/jgSnSXf9U7jKKfCCfGWNY+OnCGxI+n73RSlQHisQxW5laKuBDIUjFThgBirSjRJqOWPbPdOlRB84OUQJop4PbQLyD2paKx0QCV1Zfwx8R2CcW3dHvRRyuRkzNb23PX4YehAFUNq5hLUMaC4vRz3wGucPwBtwqAmTtO1uHrKd01BHCKs0JOMIWij+kcRQbWmYxkFs1Rc4Gw56Ljs8Vn6TF37DNe65r2nhrsxXFFKvr7UaVSeeVdLGluhi5AJEhcGErOyY9UNDTMDyG9W5r0NbF2f/RtaA4Hwdmm4DX1oqjTgfZImrUHyXGmnUQ7xhUuVRUHnBhndH4ydit0+wvHQ3Tu+Y5Ps7kNzvMxKtLm1zczE0pS0ePAn5FbE1SGk/fi5o2PLweJoC
 
     private val mApp: WeakReference<App?>?
     private var mClient: IOneDriveClient? = null
@@ -145,7 +153,7 @@ class OneDriveClientWrapper(
                         )
                     )
                 }
-                service.listChildren(
+                val items = service.listChildren(
                     authenticator.authHeader,
                     syncFolder.id!!
                 )
