@@ -13,18 +13,23 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import io.reactivex.rxjava3.disposables.Disposable
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import javax.inject.Inject
 
 class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
     @Inject
-    lateinit var mWrapper: OneDriveClientWrapper
-    private var initDisposable: Disposable? = null
-    private var singOutDisposable: Disposable? = null
+    lateinit var mWrapper: OneDriveService
+    private var initJob: Job? = null
+    private var singOutJob: Job? = null
     private var initializedDisposable: Disposable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,48 +104,46 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     override fun onPause() {
         super.onPause()
         preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
-        initDisposable?.dispose()
-        initDisposable = null
-        singOutDisposable?.dispose()
-        singOutDisposable = null
+        initJob?.cancel()
+        initJob = null
+        singOutJob?.cancel()
+        singOutJob = null
         initializedDisposable?.dispose()
-        initDisposable = null
+        initializedDisposable = null
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             "button_cloud_provider" -> {
-                initDisposable?.dispose()
-                initDisposable = mWrapper.init()
-                    .doOnSuccess {
+                initJob?.cancel()
+                initJob = Job()
+                CoroutineScope(Dispatchers.IO + initJob!!).launch {
+                    mWrapper.init().collect {
                         updateUI(it)
-                        mWrapper.getQuota().subscribe(
-                            {
-                                if (it.remaining <= 10_000_000) {
-                                    //show insufficient space message
-                                    AlertDialog.Builder(requireContext())
-                                        .setTitle(R.string.onedrive_insufficient_space_title)
-                                        .setMessage(
-                                            getString(
-                                                R.string.onedrive_insufficient_space_message,
-                                                it.remaining / 1024.0 / 1024.0
+                        mWrapper.getQuota().collect { quota ->
+                            if (quota.remaining <= 10_000_000) {
+                                //show insufficient space message
+                                AlertDialog.Builder(requireContext())
+                                    .setTitle(R.string.onedrive_insufficient_space_title)
+                                    .setMessage(
+                                        getString(
+                                            R.string.onedrive_insufficient_space_message,
+                                            quota.remaining / 1024.0 / 1024.0
+                                        )
+                                    )
+                                    .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                        startActivity(
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://onedrive.live.com/?v=managestorage")
                                             )
                                         )
-                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                            startActivity(
-                                                Intent(
-                                                    Intent.ACTION_VIEW,
-                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                                )
-                                            )
-                                        }
-                                        .show()
-                                }
-                            },
-                            {}
-                        )
+                                    }
+                                    .show()
+                            }
+                        }
                     }
-                    .subscribe()
+                }
                 return true
             }
             "button_cloud_provider_sign_out" -> {
@@ -149,18 +152,19 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
                     .setNegativeButton(R.string.dialog_no, null)
                     .setPositiveButton(R.string.prefs_shared_data_cloud_provider_sign_out) { _: DialogInterface?, _: Int ->
-                        initDisposable?.dispose()
-                        initDisposable = null
+                        initJob?.cancel()
+                        initJob = null
                         findPreference<Preference>(preference.key)?.isEnabled = false
-                        singOutDisposable?.dispose()
-                        singOutDisposable = mWrapper.signOut()
-                            .doOnSuccess {
+                        singOutJob?.cancel()
+                        singOutJob = Job()
+                        CoroutineScope(Dispatchers.IO + singOutJob!!).launch {
+                            mWrapper.signOut().collect {
 //                                        preferenceManager.sharedPreferences.edit()
 //                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
 //                                                .apply()
                                 updateUI(false)
                             }
-                            .subscribe()
+                        }
                     }
                     .setCancelable(true)
                     .show()
@@ -171,7 +175,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
-        val deviceName = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+        val deviceName =
+            sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         if (deviceName.isNullOrBlank())
             return
         when (key) {
@@ -225,7 +230,11 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 }
             }
             PreferencesHelper.SHARED_DATA_DEVICE_NAME -> {
-                if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
+                if (sharedPreferences.getBoolean(
+                        PreferencesHelper.SHARED_DATA_ENABLED,
+                        false
+                    )
+                ) {
                     findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                         false
                     mWrapper
@@ -282,7 +291,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         if (!initialized) {
             buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider)
             if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
-                sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+                sharedPreferences.edit()
+                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                     .apply()
             }
             buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_not_signed_in)
