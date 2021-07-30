@@ -5,10 +5,14 @@ import android.util.SparseBooleanArray
 import android.view.View
 import android.widget.ArrayAdapter
 import androidx.core.util.forEach
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.PreferenceManager
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefSharedDataBinding
@@ -34,37 +38,38 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
     override fun onBindDialogView(dialogView: View?) {
         super.onBindDialogView(dialogView)
         _binding = DialogPrefSharedDataBinding.bind(dialogView!!)
-        val deviceName = PreferenceManager.getDefaultSharedPreferences(context).getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+        val deviceName = PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         if (deviceName.isNullOrBlank()) return
-        val adapter = ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_multiple_choice)
+        val adapter = ArrayAdapter<String>(
+            requireContext(),
+            android.R.layout.simple_list_item_multiple_choice
+        )
         mSubscribers.clear()
-        mWrapper
-                .subscribers
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(
-                        {
-                            if (it != deviceName) {
-                                mSubscribers.add(it)
-                                adapter.add(it)
-                            }
-                        },
-                        {
-                            _binding?.syncDialogProgressBar?.visibility = View.GONE
-                        },
-                        {
-                            _binding?.syncDialogSubscribersList?.adapter = adapter
-                            for (item in items) {
-                                val pos = mSubscribers.indexOf(item)
-                                if (pos > -1) {
-                                    _binding?.syncDialogSubscribersList?.setItemChecked(pos, true)
-                                }
-                            }
-                            mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
-                            _binding?.syncDialogSubscribersList?.setOnItemClickListener { _, _, _, _ -> mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions }
-                            _binding?.syncDialogProgressBar?.visibility = View.GONE
+        lifecycleScope.launchWhenStarted {
+            mWrapper.subscribers
+                .catch { _binding?.syncDialogProgressBar?.visibility = View.GONE }
+                .onCompletion {
+                    _binding?.syncDialogSubscribersList?.adapter = adapter
+                    for (item in items) {
+                        val pos = mSubscribers.indexOf(item)
+                        if (pos > -1) {
+                            _binding?.syncDialogSubscribersList?.setItemChecked(pos, true)
                         }
-                )
+                    }
+                    mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
+                    _binding?.syncDialogSubscribersList?.setOnItemClickListener { _, _, _, _ ->
+                        mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
+                    }
+                    _binding?.syncDialogProgressBar?.visibility = View.GONE
+                }
+                .collect { items ->
+                    mSubscribers.addAll(items.filter { it != deviceName })
+                    withContext(Dispatchers.Main) {
+                        adapter.addAll(items.filter { it != deviceName })
+                    }
+                }
+        }
     }
 
     override fun onDialogClosed(positiveResult: Boolean) {

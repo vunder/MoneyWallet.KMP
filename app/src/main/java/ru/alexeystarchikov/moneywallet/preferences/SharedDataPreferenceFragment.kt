@@ -14,11 +14,8 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
@@ -120,7 +117,9 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 initJob = Job()
                 CoroutineScope(Dispatchers.IO + initJob!!).launch {
                     mWrapper.init().collect {
-                        updateUI(it)
+                        withContext(Dispatchers.Main) {
+                            updateUI(it)
+                        }
                         mWrapper.getQuota().collect { quota ->
                             if (quota.remaining <= 10_000_000) {
                                 //show insufficient space message
@@ -163,7 +162,9 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
 //                                        preferenceManager.sharedPreferences.edit()
 //                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
 //                                                .apply()
-                                updateUI(false)
+                                withContext(Dispatchers.Main) {
+                                    updateUI(false)
+                                }
                             }
                         }
                     }

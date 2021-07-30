@@ -18,7 +18,7 @@ data class Drive(
      * The Owner.
      */
     @SerialName("owner")
-    var owner: Owner,
+    var owner: IdentitySet,
 
     /**
      * The Quota.

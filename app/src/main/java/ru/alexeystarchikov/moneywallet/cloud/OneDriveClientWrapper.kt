@@ -38,9 +38,9 @@ import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.http.GET
-import retrofit2.http.Header
+import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.Drive
+import ru.alexeystarchikov.moneywallet.cloud.models.ItemsWrapper
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -60,6 +60,31 @@ class OneDriveClientWrapper(
     private interface OneDriveInterface {
         @GET("drive")
         suspend fun getDrive(@Header("AuthHeader") authHeader: String): Drive
+
+        @GET("me/drive/root:{item-path}")
+        suspend fun getItemByPath(
+            @Header("AuthHeader") authHeader: String,
+            @Path("item-path") path: String
+        ): ru.alexeystarchikov.moneywallet.cloud.models.Item?
+
+        @POST("me/drive/items/{parent-item-id}/children")
+        suspend fun createFolder(
+            @Header("AuthHeader") authHeader: String,
+            @Path("parent-item-id") parentId: String,
+            @Body item: ru.alexeystarchikov.moneywallet.cloud.models.Item
+        ): ru.alexeystarchikov.moneywallet.cloud.models.Item
+
+        @POST("me/drive/children")
+        suspend fun createRootFolder(
+            @Header("AuthHeader") authHeader: String,
+            @Body item: ru.alexeystarchikov.moneywallet.cloud.models.Item
+        ): ru.alexeystarchikov.moneywallet.cloud.models.Item
+
+        @GET("drive/items/{item-id}/children")
+        suspend fun listChildren(
+            @Header("AuthHeader") authHeader: String,
+            @Path("item-id") parentId: String
+        )
     }
 
     private val mApp: WeakReference<App?>?
@@ -88,94 +113,44 @@ class OneDriveClientWrapper(
     override fun signOut(): Flow<Boolean> =
         authenticator.signOut()
 
-    override val subscribers: Observable<String>
+    override val subscribers: Flow<List<String>>
         get() {
             debugLog("getSubscribers")
-            return Observable.create { o: ObservableEmitter<String> ->
-                debugLog("getSubscribers -> Observable.create")
-                val endFolder: ICallback<Item> = object : ICallback<Item> {
-                    override fun success(item: Item) {
-                        debugLog("getSubscribers -> Observable.create (endFolder) -> success")
-                        mClient!!
-                            .drive
-                            .getItems(item.id)
-                            .children
-                            .buildRequest()[object : ICallback<IItemCollectionPage> {
-                            override fun success(iItemCollectionPage: IItemCollectionPage) {
-                                debugLog("getSubscribers -> Observable.create (endFolder) -> success -> getChildren -> success")
-                                iItemCollectionPage.currentPage.forEach { o.onNext(it.name) }
-                                iItemCollectionPage.nextPage?.buildRequest()?.get(this)
-                                    ?: o.onComplete()
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                debugLog("getSubscribers -> Observable.create (endFolder) -> success -> getChildren -> failure")
-                                logClientException(ex, "getSubscribers get children")
-                                o.onError(ex)
-                            }
-                        }]
-                    }
-
-                    override fun failure(ex: ClientException) {
-                        debugLog("getSubscribers -> Observable.create (endFolder) -> failure")
-                        logClientException(ex, "getSubscribers ")
-                        o.onError(ex)
-                    }
+            return flow {
+                //createSubscriberFolder()
+                var mwFolder = service.getItemByPath(
+                    authenticator.authHeader,
+                    "/MoneyWallet"
+                )
+                if (mwFolder == null) {
+                    mwFolder = service.createRootFolder(
+                        authenticator.authHeader,
+                        ru.alexeystarchikov.moneywallet.cloud.models.Item(
+                            name = "MoneyWallet",
+                            folder = ru.alexeystarchikov.moneywallet.cloud.models.Folder()
+                        )
+                    )
                 }
-                val syncFolder: ICallback<Item> = object : ICallback<Item> {
-                    override fun success(item: Item) {
-                        debugLog("getSubscribers -> Observable.create (syncFolder) -> success")
-                        endFolder.success(item)
-                    }
-
-                    override fun failure(ex: ClientException) {
-                        debugLog("getSubscribers -> Observable.create (syncFolder) -> failure (create dest folder)")
-                        val sItem = Item()
-                        sItem.name = "Synchronization"
-                        sItem.folder = Folder()
-                        mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest()
-                            .post(sItem, this)
-                    }
+                var syncFolder = service.getItemByPath(
+                    authenticator.authHeader,
+                    "/MoneyWallet/Synchronization"
+                )
+                if (syncFolder == null) {
+                    syncFolder = service.createFolder(
+                        authenticator.authHeader,
+                        mwFolder.id!!,
+                        ru.alexeystarchikov.moneywallet.cloud.models.Item(
+                            name = "Synchronization",
+                            folder = ru.alexeystarchikov.moneywallet.cloud.models.Folder()
+                        )
+                    )
                 }
-                val mwFolder: ICallback<Item> = object : ICallback<Item> {
-                    override fun success(item: Item) {
-                        debugLog("getSubscribers -> Observable.create (mwFolder) -> success (get sync folder)")
-                        mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization")
-                            .buildRequest()[syncFolder]
-                    }
-
-                    override fun failure(ex: ClientException) {
-                        debugLog("getSubscribers -> Observable.create (mwFolder) -> failure (create mw folder)")
-                        val mwItem = Item()
-                        mwItem.name = "MoneyWallet"
-                        mwItem.folder = Folder()
-                        mClient!!.drive.root.children.buildRequest().post(mwItem, this)
-                    }
-                }
-                if (mClient == null) {
-                    debugLog("getSubscribers -> Observable.create -> new client")
-                    OneDriveClient.Builder()
-                        .fromConfig(mOneDriveConfig)
-                        .loginAndBuildClient(
-                            mApp!!.get()!!.activity,
-                            object : ICallback<IOneDriveClient?> {
-                                override fun success(oneDriveClient: IOneDriveClient?) {
-                                    debugLog("getSubscribers -> Observable.create -> new client -> success (get mw folder)")
-                                    mClient = oneDriveClient
-                                    mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                    mClient!!.drive.root.getItemWithPath("MoneyWallet")
-                                        .buildRequest()[mwFolder]
-                                }
-
-                                override fun failure(ex: ClientException) {
-                                    logClientException(ex, "getSubscribers new client")
-                                }
-                            })
-                } else {
-                    debugLog("getSubscribers -> Observable.create -> client (get mw folder)")
-                    mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
-                }
-            } //.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
+                service.listChildren(
+                    authenticator.authHeader,
+                    syncFolder.id!!
+                )
+                emit(listOf("123"))//.value.map { it.name })
+            }
         }
 
     override fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit)) {
@@ -763,50 +738,6 @@ class OneDriveClientWrapper(
             val drive = service.getDrive(authenticator.authHeader)
             emit(drive.quota)
         }
-//        return Observable.create { o: ObservableEmitter<Quota> ->
-//            val callback: ICallback<Drive> = object : ICallback<Drive> {
-//                override fun success(result: Drive) {
-//                    debugLog("getQuota -> Observable.create -> callback -> success")
-//                    o.onNext(result.quota)
-//                    o.onComplete()
-//                }
-//
-//                override fun failure(ex: ClientException) {
-//                    debugLog("getQuota -> Observable.create -> callback -> failure")
-//                    logClientException(ex, "getQuota -> Observable.create -> callback -> failure")
-//                    o.onError(ex)
-//                }
-//
-//            }
-//
-//            if (mClient == null) {
-//                debugLog("getQuota -> Observable.create -> new client")
-//                OneDriveClient.Builder()
-//                    .fromConfig(mOneDriveConfig)
-//                    .loginAndBuildClient(
-//                        mApp!!.get()!!.activity,
-//                        object : ICallback<IOneDriveClient?> {
-//                            override fun success(oneDriveClient: IOneDriveClient?) {
-//                                debugLog("getQuota -> Observable.create -> new client -> success (get drive)")
-//                                mClient = oneDriveClient
-//                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
-//                                mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
-//                            }
-//
-//                            override fun failure(ex: ClientException) {
-//                                debugLog("getQuota -> Observable.create -> new client -> failure")
-//                                logClientException(
-//                                    ex,
-//                                    "getQuota -> Observable.create -> new client -> failure"
-//                                )
-//                                o.onError(ex)
-//                            }
-//                        })
-//            } else {
-//                debugLog("getQuota -> Observable.create -> client (get drive)")
-//                mClient?.drive?.buildRequest()?.get(callback) ?: o.onComplete()
-//            }
-//        }
     }
 
     @Suppress("DEPRECATION")
@@ -1029,23 +960,6 @@ class OneDriveClientWrapper(
         }
 
         val okHttpClient = OkHttpClient.Builder()
-//            .addInterceptor { chain: Interceptor.Chain ->
-//                val request = chain.request()
-//                val response = chain.proceed(request)
-//                if (!response.isSuccessful) {
-//                    CrashesHelper.logError(response, "ExchangeCurrencyListService")
-//                }
-//                if (response.code == 400) {
-//                    return@addInterceptor okhttp3.Response.Builder()
-//                        .code(200)
-//                        .request(request)
-//                        .protocol(response.protocol)
-//                        .message(response.message)
-//                        .body(response.body)
-//                        .build()
-//                }
-//                response
-//            }
             .addInterceptor { chain: Interceptor.Chain ->
                 val authHeader = chain.request().header("AuthHeader") ?: ""
                 val request = chain.request().newBuilder()
@@ -1056,6 +970,16 @@ class OneDriveClientWrapper(
                 val response = chain.proceed(request)
                 if (!response.isSuccessful)
                     CrashesHelper.logError(response, "OneDriveClientWrapper.request")
+
+                if (response.code == 404) {
+                    return@addInterceptor okhttp3.Response.Builder()
+                        .code(200)
+                        .request(request)
+                        .protocol(response.protocol)
+                        .message(response.message)
+                        .body(response.body)
+                        .build()
+                }
 
                 return@addInterceptor response
             }

@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Owner(
+data class IdentitySet(
     @SerialName("application")
     var application: Identity? = null,
 
