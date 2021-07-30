@@ -16,11 +16,12 @@ import androidx.preference.PreferenceManager
 import androidx.work.*
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -32,7 +33,7 @@ import kotlin.math.pow
 class SettingsActivity : SingleFragmentActivity(),
     PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
     @Inject
-    lateinit var oneDriveWrapper: OneDriveClientWrapper
+    lateinit var oneDriveWrapper: OneDriveService
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
@@ -115,62 +116,120 @@ class SettingsActivity : SingleFragmentActivity(),
         val period =
             sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
         if (enabled) {
-            oneDriveWrapper.init().doOnSuccess {
-                if (it) {
-                    oneDriveWrapper.getQuota().subscribe(
-                        {
-                            if (it.remaining <= 10_000_000) {
-                                //show insufficient space message
-                                AlertDialog.Builder(this)
-                                    .setTitle(R.string.onedrive_insufficient_space_title)
-                                    .setMessage(
-                                        getString(
-                                            R.string.onedrive_insufficient_space_message,
-                                            it.remaining / 1024.0 / 1024.0
-                                        )
-                                    )
-                                    .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                        startActivity(
-                                            Intent(
-                                                Intent.ACTION_VIEW,
-                                                Uri.parse("https://onedrive.live.com/?v=managestorage")
+            lifecycleScope.launch {
+                oneDriveWrapper.init()
+                    .collect {
+                        if (it) {
+                            oneDriveWrapper.getQuota().collect { quota ->
+                                if (quota.remaining <= 10_000_000) {
+                                    //show insufficient space message
+                                    AlertDialog.Builder(this@SettingsActivity)
+                                        .setTitle(R.string.onedrive_insufficient_space_title)
+                                        .setMessage(
+                                            getString(
+                                                R.string.onedrive_insufficient_space_message,
+                                                quota.remaining / 1024.0 / 1024.0
                                             )
                                         )
-                                    }
-                                    .show()
+                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                            startActivity(
+                                                Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                                )
+                                            )
+                                        }
+                                        .show()
+                                }
                             }
-                        },
-                        {}
-                    )
-                    val constraints = Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
-                    val backupWorkRequest: PeriodicWorkRequest = PeriodicWorkRequest.Builder(
-                        BackupWorker::class.java,
-                        getDays(period),
-                        TimeUnit.DAYS
-                    )
-                        .setConstraints(constraints)
-                        .setInitialDelay(
-                            PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                            TimeUnit.MILLISECONDS
-                        )
-                        .setBackoffCriteria(
-                            BackoffPolicy.EXPONENTIAL,
-                            PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                            TimeUnit.MILLISECONDS
-                        )
-                        .build()
-                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                        BackupWorker.JOB_UNIQUE_NAME,
-                        ExistingPeriodicWorkPolicy.REPLACE,
-                        backupWorkRequest
-                    )
-                } else {
-                    sharedPreferences.edit()
-                        .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
-                }
-            }.subscribe()
+                            val constraints = Constraints.Builder()
+                                .setRequiredNetworkType(NetworkType.CONNECTED)
+                                .build()
+                            val backupWorkRequest: PeriodicWorkRequest =
+                                PeriodicWorkRequest.Builder(
+                                    BackupWorker::class.java,
+                                    getDays(period),
+                                    TimeUnit.DAYS
+                                )
+                                    .setConstraints(constraints)
+                                    .setInitialDelay(
+                                        PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                                        TimeUnit.MILLISECONDS
+                                    )
+                                    .setBackoffCriteria(
+                                        BackoffPolicy.EXPONENTIAL,
+                                        PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                                        TimeUnit.MILLISECONDS
+                                    )
+                                    .build()
+                            WorkManager.getInstance(this@SettingsActivity)
+                                .enqueueUniquePeriodicWork(
+                                    BackupWorker.JOB_UNIQUE_NAME,
+                                    ExistingPeriodicWorkPolicy.REPLACE,
+                                    backupWorkRequest
+                                )
+                        } else {
+                            sharedPreferences.edit()
+                                .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
+                        }
+                    }
+            }
+//            oneDriveWrapper.init().doOnSuccess {
+//                if (it) {
+//                    oneDriveWrapper.getQuota().subscribe(
+//                        {
+//                            if (it.remaining <= 10_000_000) {
+//                                //show insufficient space message
+//                                AlertDialog.Builder(this)
+//                                    .setTitle(R.string.onedrive_insufficient_space_title)
+//                                    .setMessage(
+//                                        getString(
+//                                            R.string.onedrive_insufficient_space_message,
+//                                            it.remaining / 1024.0 / 1024.0
+//                                        )
+//                                    )
+//                                    .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+//                                        startActivity(
+//                                            Intent(
+//                                                Intent.ACTION_VIEW,
+//                                                Uri.parse("https://onedrive.live.com/?v=managestorage")
+//                                            )
+//                                        )
+//                                    }
+//                                    .show()
+//                            }
+//                        },
+//                        {}
+//                    )
+//                    val constraints = Constraints.Builder()
+//                        .setRequiredNetworkType(NetworkType.CONNECTED)
+//                        .build()
+//                    val backupWorkRequest: PeriodicWorkRequest = PeriodicWorkRequest.Builder(
+//                        BackupWorker::class.java,
+//                        getDays(period),
+//                        TimeUnit.DAYS
+//                    )
+//                        .setConstraints(constraints)
+//                        .setInitialDelay(
+//                            PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+//                            TimeUnit.MILLISECONDS
+//                        )
+//                        .setBackoffCriteria(
+//                            BackoffPolicy.EXPONENTIAL,
+//                            PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+//                            TimeUnit.MILLISECONDS
+//                        )
+//                        .build()
+//                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+//                        BackupWorker.JOB_UNIQUE_NAME,
+//                        ExistingPeriodicWorkPolicy.REPLACE,
+//                        backupWorkRequest
+//                    )
+//                } else {
+//                    sharedPreferences.edit()
+//                        .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
+//                }
+//            }.subscribe()
         } else {
             WorkManager.getInstance(this).cancelUniqueWork(BackupWorker.JOB_UNIQUE_NAME)
         }
