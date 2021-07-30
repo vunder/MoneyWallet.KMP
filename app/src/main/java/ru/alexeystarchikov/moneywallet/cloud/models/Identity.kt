@@ -1,14 +1,16 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class Identity {
+@Serializable
+data class Identity(
     @SerialName("displayName")
-    var displayName: String? = null
+    var displayName: String,
 
     /**
      * The Id.
      */
     @SerialName("id")
-    var id: String? = null
-}
+    var id: String
+)

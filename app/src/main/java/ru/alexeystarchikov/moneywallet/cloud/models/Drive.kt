@@ -1,26 +1,28 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class Drive {
+@Serializable
+data class Drive(
     @SerialName("id")
-    var id: String? = null
+    var id: String,
 
     /**
      * The Drive Type.
      */
     @SerialName("driveType")
-    var driveType: String? = null
+    var driveType: String,
 
     /**
      * The Owner.
      */
     @SerialName("owner")
-    var owner: Owner? = null
+    var owner: Owner,
 
     /**
      * The Quota.
      */
     @SerialName("quota")
-    var quota: Quota? = null
-}
+    var quota: Quota
+)

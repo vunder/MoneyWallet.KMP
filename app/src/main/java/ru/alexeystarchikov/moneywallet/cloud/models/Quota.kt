@@ -1,32 +1,34 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class Quota(
+@Serializable
+data class Quota(
     @SerialName("deleted")
-    var deleted: Long? = null,
+    var deleted: Long,
 
     /**
      * The Remaining.
      */
     @SerialName("remaining")
-    var remaining: Long? = null,
+    var remaining: Long,
 
     /**
      * The State.
      */
     @SerialName("state")
-    var state: String? = null,
+    var state: String,
 
     /**
      * The Total.
      */
     @SerialName("total")
-    var total: Long? = null,
+    var total: Long,
 
     /**
      * The Used.
      */
     @SerialName("used")
-    var used: Long? = null
+    var used: Long
 )
