@@ -28,13 +28,13 @@ import androidx.work.*
 import io.reactivex.rxjava3.disposables.Disposable
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -56,7 +56,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    lateinit var mWrapper: OneDriveClientWrapper
+    lateinit var mWrapper: OneDriveService
 
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType

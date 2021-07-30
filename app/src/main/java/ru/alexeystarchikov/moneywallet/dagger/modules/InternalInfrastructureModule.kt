@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticatorImpl
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.eventbus.DefaultEventBus
@@ -16,7 +17,7 @@ import javax.inject.Singleton
 class InternalInfrastructureModule {
     @Provides
     @Singleton
-    fun provideOneDriveClientWrapper(application: Application): OneDriveClientWrapper {
+    fun provideOneDriveService(application: Application): OneDriveService {
         return OneDriveClientWrapper(application as App, OneDriveAuthenticatorImpl())
     }
 

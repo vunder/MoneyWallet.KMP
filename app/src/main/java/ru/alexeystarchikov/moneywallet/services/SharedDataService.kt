@@ -24,7 +24,7 @@ import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -53,7 +53,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    lateinit var mWrapper: OneDriveClientWrapper
+    lateinit var mWrapper: OneDriveService
 
     @Inject
     lateinit var eventBus: EventBus
@@ -115,7 +115,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun onTransactionNotification(pair: TransactionNotificationPair) {
-        if (!OneDriveClientWrapper.isSharedDataEnabled(mApp)
+        if (!PreferencesHelper.getSharedDataEnabled(mApp)
             || (pair.first?.FromSync == true)
             || (pair.second?.FromSync == true)
         )
@@ -142,7 +142,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun querySend() {
-        if (!OneDriveClientWrapper.isSharedDataEnabled(mApp)) return
+        if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
         if (mCalendarForSend == null && mWrapper.isRegistered) {
             sendCache()
         } else {
@@ -161,7 +161,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun queryReceive() {
-        if (!OneDriveClientWrapper.isSharedDataEnabled(mApp)) return
+        if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
         if (mCalendarForReceive == null && mWrapper.isRegistered) {
             receiveCache()
         } else {
@@ -180,7 +180,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun sendCache() {
-        if (OneDriveClientWrapper.isSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending) {
+        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending) {
             val folder = File(mApp.filesDir.path + "/SyncSend")
             if (folder.exists() && !mSending) {
                 mSending = true
@@ -271,10 +271,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun receiveCache() {
-        if (OneDriveClientWrapper.isSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mReceiving) {
+        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mReceiving) {
             mReceiving = true
             Log.d(
-                OneDriveClientWrapper::class.java.simpleName,
+                OneDriveService::class.java.simpleName,
                 "Thread " + Thread.currentThread().name + ": receiveCache"
             )
             scope.launch {

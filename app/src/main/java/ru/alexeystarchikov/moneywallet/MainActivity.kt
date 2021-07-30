@@ -41,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     lateinit var msalWrapper: MSALWrapper
 
     @Inject
-    lateinit var oneDriveClientWrapper: OneDriveClientWrapper
+    lateinit var oneDriveService: OneDriveService
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -236,10 +236,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
             CoroutineScope(Dispatchers.IO + Job()).launch {
-                oneDriveClientWrapper.signOut()
-                    .flatMapMerge { oneDriveClientWrapper.init() }
+                oneDriveService.signOut()
+                    .flatMapMerge { oneDriveService.init() }
                     .filter { it }
-                    .flatMapMerge { oneDriveClientWrapper.getQuota() }
+                    .flatMapMerge { oneDriveService.getQuota() }
                     .collect {
                         if (it.remaining <= 10_000_000) {
                             //show insufficient space message

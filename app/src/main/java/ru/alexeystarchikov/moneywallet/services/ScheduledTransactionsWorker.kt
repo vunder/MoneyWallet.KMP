@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,7 +11,6 @@ import androidx.core.app.TaskStackBuilder
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.MainActivity
@@ -51,7 +49,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
             executed = true
             val id = scheduledTransaction.execute(applicationContext, database)
-            if (OneDriveClientWrapper.isSharedDataEnabled(applicationContext)) {
+            if (PreferencesHelper.getSharedDataEnabled(applicationContext)) {
                 val newTransaction = toTransactionModel(toNotification(database, database.transactionDao[id])!!)
                 saveToCache(applicationContext, null, newTransaction)
             }

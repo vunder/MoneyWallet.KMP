@@ -53,15 +53,13 @@ import java.util.*
 class OneDriveClientWrapper(
     app: App,
     private val authenticator: OneDriveAuthenticator
-) {
+) : OneDriveService {
     private interface OneDriveInterface {
         @GET("drive")
         fun getDrive(): Drive
     }
 
     private val mApp: WeakReference<App?>?
-    var isRegistered: Boolean
-        private set
     private var mClient: IOneDriveClient? = null
     private var mDeviceName: String?
     private val preferences: SharedPreferences
@@ -70,7 +68,9 @@ class OneDriveClientWrapper(
     private val scope = CoroutineScope(Dispatchers.IO + job)
     private val service: OneDriveInterface
 
-    fun init(): Flow<Boolean> {
+    override var isRegistered: Boolean = false
+
+    override fun init(): Flow<Boolean> {
         debugLog("init")
         mInitialising = true
         authenticator.initialize(mApp!!.get()!!.activity!!, true)
@@ -82,10 +82,10 @@ class OneDriveClientWrapper(
             .catch { mInitialising = false }
     }
 
-    fun signOut(): Flow<Boolean> =
+    override fun signOut(): Flow<Boolean> =
         authenticator.signOut()
 
-    val subscribers: Observable<String>
+    override val subscribers: Observable<String>
         get() {
             debugLog("getSubscribers")
             return Observable.create { o: ObservableEmitter<String> ->
@@ -175,7 +175,7 @@ class OneDriveClientWrapper(
             } //.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
         }
 
-    fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit)) {
+    override fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit)) {
         val endFolder: ICallback<Item> = object : ICallback<Item> {
             override fun success(item: Item) {
                 mClient!!
@@ -377,7 +377,7 @@ class OneDriveClientWrapper(
         }
     }
 
-    fun register(deviceName: String, registerListener: ((Boolean) -> Unit)) {
+    override fun register(deviceName: String, registerListener: ((Boolean) -> Unit)) {
         if (isRegistered && mDeviceName != deviceName) {
             unregister(mDeviceName) { success ->
                 if (success) {
@@ -507,7 +507,11 @@ class OneDriveClientWrapper(
         }
     }
 
-    fun sendTransaction(subscriber: String, filename: String, content: ByteArray): Completable {
+    override fun sendTransaction(
+        subscriber: String,
+        filename: String,
+        content: ByteArray
+    ): Completable {
         debugLog("sendTransaction")
         return Completable.create { o: CompletableEmitter ->
             debugLog("sendTransaction -> Completable.create")
@@ -592,7 +596,7 @@ class OneDriveClientWrapper(
     }
 
     //    @SuppressWarnings("unchecked")
-    fun getTransactions(subscriber: String): Observable<ByteArray> {
+    override fun getTransactions(subscriber: String): Observable<ByteArray> {
         debugLog("getTransactions ($subscriber)")
         return Observable.create { o: ObservableEmitter<Item> ->
             debugLog("getTransactions ($subscriber) -> Observable.create")
@@ -751,7 +755,7 @@ class OneDriveClientWrapper(
     internal class StringStream(var string: String, var stream: InputStream?)
     internal class StringBytes(var string: String, var bytes: ByteArray)
 
-    fun getQuota(): Flow<Quota> {
+    override fun getQuota(): Flow<Quota> {
         return flow {
             service.getDrive().quota
         }
@@ -802,7 +806,7 @@ class OneDriveClientWrapper(
     }
 
     @Suppress("DEPRECATION")
-    val isNetworkEnabled: Boolean
+    override val isNetworkEnabled: Boolean
         get() {
             if (mApp?.get()?.activity == null) return false
             val connectivityManager =
@@ -827,7 +831,7 @@ class OneDriveClientWrapper(
             return false
         }
 
-    val isInitialized: Single<Boolean>
+    override val isInitialized: Single<Boolean>
         get() {
             if (mInitialising) return Single.just(false)
             val logger: ILogger = DefaultLogger()
@@ -868,7 +872,7 @@ class OneDriveClientWrapper(
      * @param filename Desired filename
      * @return Upload progress 0-100
      */
-    fun sendBackup(content: ByteArray?, filename: String?): Observable<Int> {
+    override fun sendBackup(content: ByteArray?, filename: String?): Observable<Int> {
         return Observable.create { o: ObservableEmitter<Int> ->
             val path = "MoneyWallet/Backup"
             val folderCallback: ICallback<Item> = object : ICallback<Item> {
