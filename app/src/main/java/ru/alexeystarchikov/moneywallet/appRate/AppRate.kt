@@ -32,16 +32,16 @@ class AppRate private constructor(context: Context) {
     }
 
     fun clearSettingsParam(): AppRate {
-        PreferenceHelper.setAgreeShowDialog(context, true)
-        PreferenceHelper.clearSharedPreferences(context)
+        AppRatePreferenceHelper.setAgreeShowDialog(context, true)
+        AppRatePreferenceHelper.clearSharedPreferences(context)
         return this
     }
 
     fun monitor() {
-        if (PreferenceHelper.isFirstLaunch(context)) {
-            PreferenceHelper.setInstallDate(context)
+        if (AppRatePreferenceHelper.isFirstLaunch(context)) {
+            AppRatePreferenceHelper.setInstallDate(context)
         }
-        PreferenceHelper.setLaunchTimes(context, PreferenceHelper.getLaunchTimes(context) + 1)
+        AppRatePreferenceHelper.setLaunchTimes(context, AppRatePreferenceHelper.getLaunchTimes(context) + 1)
     }
 
     fun showRateDialog(activity: Activity) {
@@ -59,21 +59,21 @@ class AppRate private constructor(context: Context) {
                                 reviewInfo.let {
                                     val flow = manager.launchReviewFlow(activity, it)
                                     flow.addOnSuccessListener {
-                                        PreferenceHelper.setAgreeShowDialog(context, false)
+                                        AppRatePreferenceHelper.setAgreeShowDialog(context, false)
                                     }
                                     flow.addOnFailureListener {
                                         //Error while review, postponing review to later
-                                        PreferenceHelper.setRemindInterval(context)
+                                        AppRatePreferenceHelper.setRemindInterval(context)
                                     }
                                 }
                             } else {
                                 // There was some problem, continue regardless of the result.
-                                PreferenceHelper.setRemindInterval(context)
+                                AppRatePreferenceHelper.setRemindInterval(context)
                             }
                         }
                     }
-                    .setNegativeButton(R.string.rate_dialog_no) { _, _ -> PreferenceHelper.setAgreeShowDialog(context, false) }
-                    .setNeutralButton(R.string.rate_dialog_cancel) { _, _ -> PreferenceHelper.setRemindInterval(context) }
+                    .setNegativeButton(R.string.rate_dialog_no) { _, _ -> AppRatePreferenceHelper.setAgreeShowDialog(context, false) }
+                    .setNeutralButton(R.string.rate_dialog_cancel) { _, _ -> AppRatePreferenceHelper.setRemindInterval(context) }
                     .setCancelable(false)
                     .create()
                     .show()
@@ -81,18 +81,18 @@ class AppRate private constructor(context: Context) {
     }
 
     fun shouldShowRateDialog(): Boolean {
-        return PreferenceHelper.getIsAgreeShowDialog(context) &&
+        return AppRatePreferenceHelper.getIsAgreeShowDialog(context) &&
                 isOverLaunchTimes &&
                 isOverInstallDate &&
                 isOverRemindDate
     }
 
     private val isOverLaunchTimes: Boolean
-        get() = PreferenceHelper.getLaunchTimes(context) >= launchTimes
+        get() = AppRatePreferenceHelper.getLaunchTimes(context) >= launchTimes
     private val isOverInstallDate: Boolean
-        get() = isOverDate(PreferenceHelper.getInstallDate(context), installDate)
+        get() = isOverDate(AppRatePreferenceHelper.getInstallDate(context), installDate)
     private val isOverRemindDate: Boolean
-        get() = isOverDate(PreferenceHelper.getRemindInterval(context), remindInterval)
+        get() = isOverDate(AppRatePreferenceHelper.getRemindInterval(context), remindInterval)
 
     fun setDebug(isDebug: Boolean): AppRate {
         this.isDebug = isDebug
