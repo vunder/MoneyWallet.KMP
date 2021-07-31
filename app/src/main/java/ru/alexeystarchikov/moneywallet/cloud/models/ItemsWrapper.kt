@@ -6,11 +6,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ItemsWrapper(
     @SerialName("@odata.context")
-    var context: String,
+    val context: String,
 
     @SerialName("@odata.count")
-    var count: Int,
+    val count: Int,
 
     @SerialName("value")
-    var value: List<Item>
+    var value: List<Item>,
+
+    @SerialName("@odata.nextLink")
+    val nextLink: String?
 )
