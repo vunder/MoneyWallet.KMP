@@ -9,7 +9,6 @@ import android.util.Log
 import androidx.preference.PreferenceManager
 import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import com.onedrive.sdk.authentication.ClientAuthenticatorException
 import com.onedrive.sdk.authentication.MSAAuthenticator
 import com.onedrive.sdk.concurrency.ICallback
 import com.onedrive.sdk.concurrency.IProgressCallback
@@ -86,23 +85,14 @@ class OneDriveClientWrapper(
     }
 
     override suspend fun getSubscribers(): List<String> {
-        //createSubscriberFolder()
-        val mwFolder = wrapper.getItemByPath("/MoneyWallet")
-            ?: wrapper.createRootFolder("MoneyWallet")
-
-        val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
-            ?: wrapper.createFolder(mwFolder.id, "Synchronization")
+        val syncFolder = getOrCreateSyncFolder()
 
         val items = wrapper.listChildren(syncFolder.id)
         return items.map { it.name }
     }
 
     override suspend fun unregister(deviceName: String): Boolean {
-        val mwFolder = wrapper.getItemByPath("/MoneyWallet")
-            ?: wrapper.createRootFolder("MoneyWallet")
-
-        val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
-            ?: wrapper.createFolder(mwFolder.id, "Synchronization")
+        val syncFolder = getOrCreateSyncFolder()
 
         return wrapper.listChildren(syncFolder.id).firstOrNull { it.name == deviceName }?.let {
             if (wrapper.deleteItem(it.id)) {
@@ -127,13 +117,7 @@ class OneDriveClientWrapper(
 
     private suspend fun doRegister(deviceName: String): Boolean {
         try {
-            val mwFolder = wrapper.getItemByPath("/MoneyWallet")
-                ?: wrapper.createRootFolder("MoneyWallet")
-
-            val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
-                ?: wrapper.createFolder(mwFolder.id, "Synchronization")
-
-            val folder = wrapper.createFolder(syncFolder.id, deviceName)
+            val folder = getOrCreateSubscriberFolder(deviceName)
 
             return if (folder.id.isNotBlank()) {
                 mDeviceName = deviceName
@@ -161,79 +145,27 @@ class OneDriveClientWrapper(
         }
     }
 
-    private fun createSubscriberFolder(subscriber: String?): Single<Item> {
-        debugLog("createSubscriberFolder")
-        return Single.create { o: SingleEmitter<Item> ->
-            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[object :
-                ICallback<Item> {
-                override fun success(mwItem: Item) {
-                    debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success")
-                    mClient!!.drive.getItems(mwItem.id).getItemWithPath("Synchronization")
-                        .buildRequest()[object : ICallback<Item> {
-                        override fun success(syncItem: Item) {
-                            debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success")
-                            mClient!!.drive.getItems(syncItem.id).getChildren(subscriber)
-                                .buildRequest()[object : ICallback<Item> {
-                                override fun success(item: Item) {
-                                    debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> success")
-                                    o.onSuccess(item)
-                                }
+    private suspend fun getOrCreateSubscriberFolder(subscriber: String): ru.alexeystarchikov.moneywallet.cloud.models.Item {
+        val path = "/MoneyWallet/Synchronization/$subscriber"
 
-                                override fun failure(ex: ClientException) {
-                                    debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> failure")
-                                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                                        debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> failure (create item)")
-                                        val newItem = Item()
-                                        newItem.name = subscriber
-                                        newItem.folder = Folder()
-                                        mClient!!.drive.getItems(syncItem.id).children.buildRequest()
-                                            .post(newItem, this)
-                                    } else {
-                                        debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> success -> get item -> failure (error)")
-                                        logClientException(
-                                            ex,
-                                            "createSubscriberFolder Synchronization -> get item"
-                                        )
-                                        o.onError(ex)
-                                    }
-                                }
-                            }]
-                        }
+        return wrapper.getItemByPath(path)
+            ?: run {
+                val syncFolder = getOrCreateSyncFolder()
 
-                        override fun failure(ex: ClientException) {
-                            debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> failure")
-                            if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                                debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> failure (create sync)")
-                                val newItem = Item()
-                                newItem.name = "Synchronization"
-                                newItem.folder = Folder()
-                                mClient!!.drive.getItems(mwItem.id).children.buildRequest()
-                                    .post(newItem, this)
-                            } else {
-                                debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> success -> Synchronization -> failure (error)")
-                                logClientException(ex, "createSubscriberFolder Synchronization")
-                                o.onError(ex)
-                            }
-                        }
-                    }]
-                }
+                return wrapper.getItemByPath(path)
+                    ?: wrapper.createFolder(syncFolder.id, subscriber)
+            }
+    }
 
-                override fun failure(ex: ClientException) {
-                    debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> failure")
-                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> failure (create folder)")
-                        val newItem = Item()
-                        newItem.name = "MoneyWallet"
-                        newItem.folder = Folder()
-                        mClient!!.drive.root.children.buildRequest().post(newItem, this)
-                    } else {
-                        debugLog("createSubscriberFolder -> Single.create -> MoneyWallet -> failure (error)")
-                        logClientException(ex, "createSubscriberFolder MoneyWallet")
-                        o.onError(ex)
-                    }
-                }
-            }]
-        }
+    private suspend fun getOrCreateSyncFolder(): ru.alexeystarchikov.moneywallet.cloud.models.Item {
+        val path = "/MoneyWallet/Synchronization"
+        return wrapper.getItemByPath(path)
+            ?: run {
+                val mwFolder = wrapper.getItemByPath("/MoneyWallet")
+                    ?: wrapper.createRootFolder("MoneyWallet")
+
+                wrapper.createFolder(mwFolder.id, "Synchronization")
+            }
     }
 
     private fun createBackupFolder(): Single<Item> {
@@ -277,92 +209,13 @@ class OneDriveClientWrapper(
         }
     }
 
-    override fun sendTransaction(
+    override suspend fun sendTransaction(
         subscriber: String,
         filename: String,
         content: ByteArray
-    ): Completable {
-        debugLog("sendTransaction")
-        return Completable.create { o: CompletableEmitter ->
-            debugLog("sendTransaction -> Completable.create")
-            val path = "MoneyWallet/Synchronization/$subscriber"
-            val folderCallback: ICallback<Item> = object : ICallback<Item> {
-                override fun success(item: Item) {
-                    debugLog("sendTransaction -> Completable.create -> folderCallback -> success")
-                    mClient!!
-                        .drive
-                        .getItems(item.id)
-                        .children
-                        .byId(filename)
-                        .content
-                        .buildRequest()
-                        .put(content, object : ICallback<Item?> {
-                            override fun success(item: Item?) {
-                                o.onComplete()
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                logClientException(ex, "sendTransaction content")
-                                o.onError(ex)
-                            }
-                        })
-                }
-
-                override fun failure(ex: ClientException) {
-                    debugLog("sendTransaction -> Completable.create -> folderCallback -> failure")
-                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (create folder)")
-                        createSubscriberFolder(subscriber).doOnSuccess { item: Item -> success(item) }
-                            .subscribe()
-                    } else {
-                        if (ex.cause is ClientAuthenticatorException) {
-                            mClient?.authenticator?.logout()
-                            mClient = null
-                            sendTransaction(subscriber, filename, content)
-                                .subscribe(
-                                    { o.onComplete() },
-                                    { t ->
-                                        CrashesHelper.logError(
-                                            t,
-                                            mutableMapOf("source" to "sendTransaction.ClientAuthenticatorException.sendTransaction")
-                                        )
-                                        o.onError(t)
-                                    }
-                                )
-                        } else {
-                            debugLog("sendTransaction -> Completable.create -> folderCallback -> failure (error)")
-                            logClientException(ex, "sendTransaction folderCallback")
-                            o.onError(ex)
-                        }
-                    }
-                }
-            }
-            if (mClient == null) {
-                debugLog("sendTransaction -> Completable.create -> new client")
-                OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(
-                        mApp!!.get()!!.activity,
-                        object : ICallback<IOneDriveClient?> {
-                            override fun success(oneDriveClient: IOneDriveClient?) {
-                                debugLog("sendTransaction -> Completable.create -> new client -> success (get folder)")
-                                mClient = oneDriveClient
-                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                mClient!!.drive.root.getItemWithPath(path)
-                                    .buildRequest()[folderCallback]
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                debugLog("sendTransaction -> Completable.create -> new client -> failure")
-                                logClientException(ex, "sendTransaction new client")
-                                o.onError(ex)
-                            }
-                        })
-            } else {
-                debugLog("sendTransaction -> Completable.create -> client -> get folder")
-                mClient!!.drive.root.getItemWithPath(path).buildRequest()[folderCallback]
-            }
-        }
+    ) {
+        val folder = getOrCreateSubscriberFolder(subscriber)
+        wrapper.upload(folder.id, filename, content)
     }
 
     //    @SuppressWarnings("unchecked")

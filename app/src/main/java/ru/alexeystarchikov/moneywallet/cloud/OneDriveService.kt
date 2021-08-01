@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.Single
-import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 
 interface OneDriveService {
@@ -13,7 +10,7 @@ interface OneDriveService {
     suspend fun getSubscribers(): List<String>
     suspend fun register(deviceName: String): Boolean
     suspend fun unregister(deviceName: String): Boolean
-    fun sendTransaction(subscriber: String, filename: String, content: ByteArray): Completable
+    suspend fun sendTransaction(subscriber: String, filename: String, content: ByteArray)
     fun getTransactions(subscriber: String): Observable<ByteArray>
     suspend fun getQuota(): Quota
     val isNetworkEnabled: Boolean

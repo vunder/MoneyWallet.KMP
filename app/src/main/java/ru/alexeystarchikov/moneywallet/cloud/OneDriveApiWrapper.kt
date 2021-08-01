@@ -3,11 +3,9 @@ package ru.alexeystarchikov.moneywallet.cloud
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
-import okhttp3.Interceptor
+import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Response
-import okhttp3.ResponseBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.Drive
@@ -61,6 +59,14 @@ class OneDriveApiWrapper(
             @Header("AuthHeader") authHeader: String,
             @Path("item-id") itemId: String
         ): retrofit2.Response<ResponseBody>
+
+        @PUT("me/drive/items/{parent-id}:/{filename}:/content")
+        suspend fun upload(
+            @Header("AuthHeader") authHeader: String,
+            @Path("parent-id") parentId: String,
+            @Path("filename") filename: String,
+            @Body content: RequestBody
+        ): ru.alexeystarchikov.moneywallet.cloud.models.Item?
     }
 
     private val httpClient: OkHttpClient
@@ -122,6 +128,13 @@ class OneDriveApiWrapper(
         val response = service.deleteItem(authHeader, itemId)
         return response.code() == 204
     }
+
+    suspend fun upload(
+        parentId: String,
+        filename: String,
+        content: ByteArray
+    ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
+        service.upload(authHeader, parentId, filename, content.toRequestBody())
 
     private fun debugLog(message: String) {
         Log.d(

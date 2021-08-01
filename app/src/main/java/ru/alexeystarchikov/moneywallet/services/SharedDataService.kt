@@ -6,8 +6,6 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.core.ObservableEmitter
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
 import io.reactivex.rxjava3.disposables.CompositeDisposable
@@ -57,7 +55,6 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     lateinit var eventBus: EventBus
 
     private val mCompositeDisposable = CompositeDisposable()
-    private var sendDisposable: Disposable? = null
     private var receiveDisposable: Disposable? = null
     private var mCalendarForSend: Calendar? = null
     private var mCalendarForReceive: Calendar? = null
@@ -129,8 +126,6 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
     private fun disposeSend() {
         mCalendarForSend = null
-        if (sendDisposable?.isDisposed == false) sendDisposable?.dispose()
-        sendDisposable = null
     }
 
     private fun disposeReceive() {
@@ -184,14 +179,14 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 mSending = true
                 folder.listFiles()?.let { files ->
                     disposeSend()
-                    sendDisposable = Observable.fromArray(*files)
-                        .doOnNext {
+                    scope.launch {
+                        mWrapper.init()
+                        files.forEach { file ->
                             eventBus.publish(
                                 EventQueue.SHARED_DATA_SEND_EVENT,
                                 SharedDataSendingNotification(true)
                             )
-                        }
-                        .concatMap { file: File ->
+
                             val total = StringBuilder()
                             FileReader(file).use { fr ->
                                 BufferedReader(fr).use { br ->
@@ -214,49 +209,29 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                     properties,
                                     ErrorAttachmentLog.attachmentWithText(text, file.absolutePath)
                                 )
-                                return@concatMap Observable.just(file)
-                            }
-                            val subscriber = text.substring(p1 + 6, p2)
-                            Observable.create { o: ObservableEmitter<File> ->
+                            } else {
+                                val subscriber = text.substring(p1 + 6, p2)
+
                                 mWrapper.sendTransaction(
                                     subscriber,
                                     file.name,
                                     text.toByteArray()
                                 )
-                                    .doOnEvent {
-                                        o.onNext(file)
-                                        o.onComplete()
-                                    }
-                                    .doOnError { error: Throwable? -> o.onError(error!!) }
-                                    .subscribe()
-                            }
-                        }
-                        .subscribe(
-                            { file: File ->
+
                                 if (!file.delete()) {
                                     mSending = false
                                     throw IOException("Cannot delete file " + file.name)
                                 }
-                            },
-                            { error: Throwable ->
-                                CrashesHelper.logError(error, "Send transaction")
-                                mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                                eventBus.publish(
-                                    EventQueue.SHARED_DATA_SEND_EVENT,
-                                    SharedDataSendingNotification(false)
-                                )
-                                mSending = false
-                                querySend()
                             }
-                        ) {
-                            mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                            eventBus.publish(
-                                EventQueue.SHARED_DATA_SEND_EVENT,
-                                SharedDataSendingNotification(false)
-                            )
-                            mSending = false
-                            querySend()
                         }
+                        mCalendarForSend = Calendar.getInstance(Locale.getDefault())
+                        eventBus.publish(
+                            EventQueue.SHARED_DATA_SEND_EVENT,
+                            SharedDataSendingNotification(false)
+                        )
+                        mSending = false
+                        querySend()
+                    }
                 }
             } else {
                 mCalendarForSend = Calendar.getInstance(Locale.getDefault())
