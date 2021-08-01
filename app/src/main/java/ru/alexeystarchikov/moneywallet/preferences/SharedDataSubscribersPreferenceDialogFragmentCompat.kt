@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
@@ -48,21 +49,29 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
         mSubscribers.clear()
         lifecycleScope.launchWhenStarted {
             mWrapper.subscribers
-                .catch { _binding?.syncDialogProgressBar?.visibility = View.GONE }
-                .onCompletion {
-                    _binding?.syncDialogSubscribersList?.adapter = adapter
-                    for (item in items) {
-                        val pos = mSubscribers.indexOf(item)
-                        if (pos > -1) {
-                            _binding?.syncDialogSubscribersList?.setItemChecked(pos, true)
-                        }
+                .catch {
+                    withContext(Dispatchers.Main) {
+                        _binding?.syncDialogProgressBar?.visibility = View.GONE
                     }
-                    mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
-                    _binding?.syncDialogSubscribersList?.setOnItemClickListener { _, _, _, _ ->
-                        mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
-                    }
-                    _binding?.syncDialogProgressBar?.visibility = View.GONE
                 }
+                .onCompletion {
+                    withContext(Dispatchers.Main) {
+                        _binding?.syncDialogSubscribersList?.adapter = adapter
+                        for (item in items) {
+                            val pos = mSubscribers.indexOf(item)
+                            if (pos > -1) {
+                                _binding?.syncDialogSubscribersList?.setItemChecked(pos, true)
+                            }
+                        }
+                        mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
+                        _binding?.syncDialogSubscribersList?.setOnItemClickListener { _, _, _, _ ->
+                            mCheckedItems =
+                                _binding?.syncDialogSubscribersList?.checkedItemPositions
+                        }
+                        _binding?.syncDialogProgressBar?.visibility = View.GONE
+                    }
+                }
+                .flowOn(Dispatchers.IO)
                 .collect { items ->
                     mSubscribers.addAll(items.filter { it != deviceName })
                     withContext(Dispatchers.Main) {

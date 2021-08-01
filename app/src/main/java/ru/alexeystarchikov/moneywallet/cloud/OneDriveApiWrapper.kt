@@ -2,20 +2,16 @@ package ru.alexeystarchikov.moneywallet.cloud
 
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.Drive
 import ru.alexeystarchikov.moneywallet.cloud.models.ItemsWrapper
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.readString
-import ru.gildor.coroutines.okhttp.await
 
 /**
  * Wraps retrofit and REST calls into user methods
@@ -46,11 +42,17 @@ class OneDriveApiWrapper(
             @Body item: ru.alexeystarchikov.moneywallet.cloud.models.Item
         ): ru.alexeystarchikov.moneywallet.cloud.models.Item
 
-//        @GET("drive/items/{item-id}/children")
-//        suspend fun listChildren(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("item-id") parentId: String
-//        ): ItemsWrapper
+        @GET("drive/items/{item-id}/children")
+        suspend fun listChildren(
+            @Header("AuthHeader") authHeader: String,
+            @Path("item-id") parentId: String
+        ): ItemsWrapper
+
+        @GET
+        suspend fun listChildrenNext(
+            @Header("AuthHeader") authHeader: String,
+            @Url nextList: String
+        ): ItemsWrapper
     }
 
     private val httpClient: OkHttpClient
@@ -96,21 +98,17 @@ class OneDriveApiWrapper(
             )
         )
 
-    suspend fun listChildren(parentId: String): ItemsWrapper =
-        try {
-            val request = Request.Builder()
-                .url("https://graph.microsoft.com/v1.0/drive/items/${parentId}/children")
-                .addHeader("Authentication", authHeader)
-                .get()
-                .build()
-            val response = httpClient.newCall(request).await()
-            val body = response.body?.readString() ?: ""
-            val items = json.decodeFromString<ItemsWrapper>(body)
-            items
-        } catch (error: Throwable) {
-            CrashesHelper.logError(error, "OneDriveApiWrapper.listChildren")
-            ItemsWrapper()
+    suspend fun listChildren(parentId: String): List<ru.alexeystarchikov.moneywallet.cloud.models.Item> {
+        val items = service.listChildren(authHeader, parentId)
+        val result = items.value.toMutableList()
+        var nextLink = items.nextLink
+        while (!nextLink.isNullOrBlank()) {
+            val nextItems = service.listChildrenNext(authHeader, nextLink)
+            result.addAll(nextItems.value)
+            nextLink = nextItems.nextLink
         }
+        return result
+    }
 
     private fun debugLog(message: String) {
         Log.d(

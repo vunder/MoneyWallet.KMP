@@ -96,7 +96,7 @@ class OneDriveClientWrapper(
                     ?: wrapper.createFolder(mwFolder.id!!, "Synchronization")
 
                 val items = wrapper.listChildren(syncFolder.id!!)
-                emit(listOf("123"))//.value.map { it.name })
+                emit(items.map { it.name })
             }
         }
 

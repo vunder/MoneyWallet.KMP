@@ -12,8 +12,8 @@ data class ItemsWrapper(
     val count: Int = 0,
 
     @SerialName("value")
-    var value: List<Item> = emptyList(),
+    val value: List<Item> = emptyList(),
 
     @SerialName("@odata.nextLink")
-    val nextLink: String? = null
+    var nextLink: String? = null
 )

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Identity(
     @SerialName("displayName")
-    var displayName: String,
+    var displayName: String? = null,
 
     /**
      * The Id.
