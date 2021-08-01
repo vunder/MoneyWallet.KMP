@@ -15,6 +15,9 @@ import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
@@ -55,7 +58,6 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     lateinit var eventBus: EventBus
 
     private val mCompositeDisposable = CompositeDisposable()
-    private var receiveDisposable: Disposable? = null
     private var mCalendarForSend: Calendar? = null
     private var mCalendarForReceive: Calendar? = null
     private var mSending = false
@@ -130,8 +132,6 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
     private fun disposeReceive() {
         mCalendarForReceive = null
-        if (receiveDisposable?.isDisposed == false) receiveDisposable?.dispose()
-        receiveDisposable = null
     }
 
     private fun querySend() {
@@ -266,18 +266,33 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                             }
                         }
                         disposeReceive()
-                        receiveDisposable = mWrapper.getTransactions(deviceName)
-                            .subscribeOn(Schedulers.io())
-                            .observeOn(Schedulers.io())
-                            .doOnNext {
-                                eventBus.publish(
-                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                    SharedDataReceivingNotification(true)
-                                )
-                            }
-                            .subscribe(
-                                { bytes: ByteArray ->
-                                    receiveTransaction(bytes, object : SharedDataInterface {
+                        scope.launch {
+                            mWrapper.getTransactions(deviceName)
+                                .catch {
+                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                    eventBus.publish(
+                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                        SharedDataReceivingNotification(false)
+                                    )
+                                    mReceiving = false
+                                    queryReceive()
+                                }
+                                .onCompletion {
+                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                    eventBus.publish(
+                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                        SharedDataReceivingNotification(false)
+                                    )
+                                    mReceiving = false
+                                    queryReceive()
+                                }
+                                .collect { content ->
+                                    eventBus.publish(
+                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                        SharedDataReceivingNotification(true)
+                                    )
+
+                                    receiveTransaction(content, object : SharedDataInterface {
                                         override fun onAddTransaction(model: TransactionModel) {
                                             addSyncTransaction(model)
                                         }
@@ -293,26 +308,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                             removeSyncTransaction(model)
                                         }
                                     })
-                                },
-                                {
-                                    mCalendarForReceive =
-                                        Calendar.getInstance(Locale.getDefault())
-                                    eventBus.publish(
-                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                        SharedDataReceivingNotification(false)
-                                    )
-                                    mReceiving = false
-                                    queryReceive()
                                 }
-                            ) {
-                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                eventBus.publish(
-                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                    SharedDataReceivingNotification(false)
-                                )
-                                mReceiving = false
-                                queryReceive()
-                            }
+                        }
                     } else {
                         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
                         mReceiving = false
@@ -368,7 +365,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         fun onRemoveTransaction(model: TransactionModel)
     }
 
-    private fun receiveTransaction(data: ByteArray, sync: SharedDataInterface) {
+        private fun receiveTransaction(data: ByteArray, sync: SharedDataInterface) {
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()

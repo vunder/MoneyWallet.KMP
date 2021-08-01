@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.cloud.models.Drive
 import ru.alexeystarchikov.moneywallet.cloud.models.ItemsWrapper
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.readByteArray
 
 /**
  * Wraps retrofit and REST calls into user methods
@@ -67,6 +68,12 @@ class OneDriveApiWrapper(
             @Path("filename") filename: String,
             @Body content: RequestBody
         ): ru.alexeystarchikov.moneywallet.cloud.models.Item?
+
+        @GET("me/drive/items/{item-id}/content")
+        suspend fun getContent(
+            @Header("AuthHeader") authHeader: String,
+            @Path("item-id") itemId: String
+        ): retrofit2.Response<ResponseBody>
     }
 
     private val httpClient: OkHttpClient
@@ -135,6 +142,13 @@ class OneDriveApiWrapper(
         content: String
     ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
         service.upload(authHeader, parentId, filename, content.toRequestBody("text/plain".toMediaType()))
+
+    suspend fun getContent(itemId: String): ByteArray? {
+        val response = service.getContent(authHeader, itemId)
+        if (!response.isSuccessful)
+            return null
+        return response.body()?.readByteArray()
+    }
 
     private fun debugLog(message: String) {
         Log.d(

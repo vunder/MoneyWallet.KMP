@@ -28,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import java.io.InputStream
 import java.lang.ref.WeakReference
 import java.util.*
 
@@ -219,165 +218,20 @@ class OneDriveClientWrapper(
     }
 
     //    @SuppressWarnings("unchecked")
-    override fun getTransactions(subscriber: String): Observable<ByteArray> {
-        return Observable.empty<ByteArray>()
-//        debugLog("getTransactions ($subscriber)")
-//        return Observable.create { o: ObservableEmitter<Item> ->
-//            debugLog("getTransactions ($subscriber) -> Observable.create")
-//            if (!isNetworkEnabled) {
-//                o.onComplete()
-//                return@create
-//            }
-//            val path = String.format("MoneyWallet/Synchronization/%s", subscriber)
-//            val itemsCallback: ICallback<IItemCollectionPage> =
-//                object : ICallback<IItemCollectionPage> {
-//                    override fun success(collection: IItemCollectionPage) {
-//                        debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> success")
-//                        collection.currentPage.forEach { o.onNext(it) }
-//                        collection.nextPage?.buildRequest()?.get(this) ?: o.onComplete()
-//                    }
-//
-//                    override fun failure(ex: ClientException) {
-//                        if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-//                            //Creating path
-//                            doRegister(subscriber) { o.onComplete() }
-//                        } else {
-//                            if (ex.isError(OneDriveErrorCodes.GeneralException) && ex.cause is UnknownHostException) {
-//                                // Ignoring error "Host not found"
-//                                // Maybe problem with the network
-//                                o.onComplete()
-//                            } else {
-//                                debugLog("getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure")
-//                                logClientException(
-//                                    ex,
-//                                    "getTransactions ($subscriber) -> Observable.create -> itemsCallback -> failure"
-//                                )
-//                                o.onError(ex)
-//                            }
-//                        }
-//                    }
-//                }
-//            if (mClient == null) {
-//                debugLog("getTransactions ($subscriber) -> Observable.create -> new client")
-//                OneDriveClient.Builder()
-//                    .fromConfig(mOneDriveConfig)
-//                    .loginAndBuildClient(
-//                        mApp!!.get()!!.activity,
-//                        object : ICallback<IOneDriveClient?> {
-//                            override fun success(oneDriveClient: IOneDriveClient?) {
-//                                debugLog("getTransactions ($subscriber) -> Observable.create -> new client -> success (get item)")
-//                                mClient = oneDriveClient
-//                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
-//                                mClient!!
-//                                    .drive
-//                                    .root
-//                                    .getItemWithPath(path)
-//                                    .children
-//                                    .buildRequest()[itemsCallback]
-//                            }
-//
-//                            override fun failure(ex: ClientException) {
-//                                debugLog("getTransactions ($subscriber) -> Observable.create -> new client -> failure")
-//                                logClientException(
-//                                    ex,
-//                                    "getTransactions ($subscriber) -> Observable.create -> new client -> failure"
-//                                )
-//                                o.onError(ex)
-//                            }
-//                        })
-//            } else {
-//                debugLog("getTransactions ($subscriber) -> Observable.create -> client (get item)")
-//                mClient!!
-//                    .drive
-//                    .root
-//                    .getItemWithPath(path)
-//                    .children
-//                    .buildRequest()[itemsCallback]
-//            }
-//        }
-//            .onErrorReturnItem(Item())
-//            .filter { x: Item -> !x.id.isNullOrBlank() }
-//            .subscribeOn(Schedulers.io())
-//            .observeOn(Schedulers.io())
-//            .concatMap { itemId: Item ->
-//                Observable.create { o: ObservableEmitter<StringStream> ->
-//                    mClient!!
-//                        .drive
-//                        .getItems(itemId.id)
-//                        .content
-//                        .buildRequest()[object : ICallback<InputStream> {
-//                        override fun success(inputStream: InputStream) {
-//                            debugLog("getTransactions (" + subscriber + ") -> Observable.create -> concatMap (get stream) -> success with " + itemId.name)
-//                            o.onNext(StringStream(itemId.id, inputStream))
-//                            o.onComplete()
-//                        }
-//
-//                        override fun failure(ex: ClientException) {
-//                            if (ex.isError(OneDriveErrorCodes.ItemNotFound))
-//                                o.onComplete()
-//                            else {
-//                                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (get stream) -> failure")
-//                                logClientException(ex, "getTransactions item")
-//                                o.onError(ex)
-//                            }
-//                        }
-//                    }]
-//                }
-//            }
-//            .onErrorReturnItem(StringStream("", null))
-//            .filter { it.string.isNotBlank() }
-//            .concatMap { pair ->
-//                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (read stream)")
-//                Observable.create { o: ObservableEmitter<StringBytes> ->
-//                    debugLog("ReadStreamTask ($subscriber) : ${pair.string}")
-//                    val buffer = ByteArrayOutputStream()
-//                    var nRead: Int
-//                    val data = ByteArray(16384)
-//                    try {
-//                        while (pair.stream!!.read(data, 0, data.size).also { nRead = it } != -1) {
-//                            buffer.write(data, 0, nRead)
-//                        }
-//                        buffer.flush()
-//                        debugLog("ReadStreamTask ($subscriber) done")
-//                        o.onNext(StringBytes(pair.string, buffer.toByteArray()))
-//                        o.onComplete()
-//                    } catch (e: IOException) {
-//                        debugLog("ReadStreamTask ($subscriber) catch error")
-//                        o.onError(e)
-//                    }
-//                }.subscribeOn(Schedulers.io())
-//            }
-//            .concatMap { data: StringBytes ->
-//                Observable.create { o: ObservableEmitter<ByteArray> ->
-//                    val itemId = data.string
-//                    val bytes = data.bytes
-//                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item)")
-//                    mClient!!.drive.getItems(itemId).buildRequest()
-//                        .delete(object : ICallback<Void?> {
-//                            override fun success(aVoid: Void?) {
-//                                debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item) -> success")
-//                                o.onNext(bytes)
-//                                o.onComplete()
-//                            }
-//
-//                            override fun failure(ex: ClientException) {
-//                                if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-//                                    o.onComplete()
-//                                } else {
-//                                    debugLog("getTransactions ($subscriber) -> Observable.create -> concatMap (delete item) -> failure")
-//                                    logClientException(ex, "getTransactions delete item")
-//                                    o.onError(ex)
-//                                }
-//                            }
-//                        })
-//                }
-//            }
-//            .subscribeOn(Schedulers.io())
-//            .observeOn(Schedulers.io())
-    }
-
-    internal class StringStream(var string: String, var stream: InputStream?)
-    internal class StringBytes(var string: String, var bytes: ByteArray)
+    override fun getTransactions(subscriber: String): Flow<ByteArray> =
+        flow {
+            val folder = getOrCreateSubscriberFolder(subscriber)
+            val items = wrapper.listChildren(folder.id)
+            items.forEach { item ->
+                val content = wrapper.getContent(item.id)
+                if (content != null && content.isNotEmpty()) {
+                    if (wrapper.deleteItem(item.id))
+                        emit(content)
+                    else
+                        return@flow
+                }
+            }
+        }
 
     override suspend fun getQuota(): Quota =
         wrapper.getQuota()
