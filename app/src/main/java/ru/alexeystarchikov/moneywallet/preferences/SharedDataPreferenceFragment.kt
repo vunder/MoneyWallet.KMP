@@ -184,8 +184,10 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                    mWrapper
-                        .register(deviceName) { success: Boolean ->
+
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val success = mWrapper.register(deviceName)
+                        withContext(Dispatchers.Main) {
                             val keyPreference = findPreference<Preference>(key)
                             keyPreference?.isEnabled = true
                             activity?.let {
@@ -201,31 +203,30 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                     .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                                     .apply()
                             } else {
-                                lifecycleScope.launch {
-                                    val quota = mWrapper.getQuota()
-                                    if (quota.remaining <= 10_000_000) {
-                                        //show insufficient space message
-                                        AlertDialog.Builder(requireContext())
-                                            .setTitle(R.string.onedrive_insufficient_space_title)
-                                            .setMessage(
-                                                getString(
-                                                    R.string.onedrive_insufficient_space_message,
-                                                    quota.remaining / 1024.0 / 1024.0
+                                val quota = mWrapper.getQuota()
+                                if (quota.remaining <= 10_000_000) {
+                                    //show insufficient space message
+                                    AlertDialog.Builder(requireContext())
+                                        .setTitle(R.string.onedrive_insufficient_space_title)
+                                        .setMessage(
+                                            getString(
+                                                R.string.onedrive_insufficient_space_message,
+                                                quota.remaining / 1024.0 / 1024.0
+                                            )
+                                        )
+                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                            startActivity(
+                                                Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
                                                 )
                                             )
-                                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                                startActivity(
-                                                    Intent(
-                                                        Intent.ACTION_VIEW,
-                                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                                    )
-                                                )
-                                            }
-                                            .show()
-                                    }
+                                        }
+                                        .show()
                                 }
                             }
                         }
+                    }
                 } else {
                     activity?.let {
                         Toast.makeText(
@@ -234,8 +235,9 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                    mWrapper
-                        .unregister(deviceName) { success: Boolean ->
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val success = mWrapper.unregister(deviceName)
+                        withContext(Dispatchers.Main) {
                             findPreference<Preference>(key)?.isEnabled = true
                             activity?.let {
                                 Toast.makeText(
@@ -245,6 +247,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                 ).show()
                             }
                         }
+                    }
                 }
             }
             PreferencesHelper.SHARED_DATA_DEVICE_NAME -> {
@@ -255,8 +258,9 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 ) {
                     findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                         false
-                    mWrapper
-                        .register(deviceName) { success: Boolean ->
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val success = mWrapper.register(deviceName)
+                        withContext(Dispatchers.Main) {
                             findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                                 true
                             activity?.let {
@@ -273,6 +277,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                 findPreference<SwitchPreference>(key)?.isChecked = false
                             }
                         }
+                    }
                 }
             }
             PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> findPreference<Preference>(key)?.summary =

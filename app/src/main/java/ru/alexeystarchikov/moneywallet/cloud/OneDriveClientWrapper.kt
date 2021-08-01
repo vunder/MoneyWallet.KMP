@@ -91,225 +91,73 @@ class OneDriveClientWrapper(
             ?: wrapper.createRootFolder("MoneyWallet")
 
         val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
-            ?: wrapper.createFolder(mwFolder.id!!, "Synchronization")
+            ?: wrapper.createFolder(mwFolder.id, "Synchronization")
 
-        val items = wrapper.listChildren(syncFolder.id!!)
+        val items = wrapper.listChildren(syncFolder.id)
         return items.map { it.name }
     }
 
-    override fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit)) {
-        val endFolder: ICallback<Item> = object : ICallback<Item> {
-            override fun success(item: Item) {
-                mClient!!
-                    .drive
-                    .getItems(item.id)
-                    .children
-                    .buildRequest()[object : ICallback<IItemCollectionPage> {
-                    override fun success(iItemCollectionPage: IItemCollectionPage) {
-                        var hasFolder = false
-                        iItemCollectionPage.currentPage.firstOrNull { it.name == deviceName }?.let {
-                            hasFolder = true
-                            mClient!!
-                                .drive
-                                .getItems(it.id)
-                                .buildRequest()
-                                .delete(object : ICallback<Void?> {
-                                    override fun success(aVoid: Void?) {
-                                        isRegistered = false
-                                        preferences
-                                            .edit()
-                                            .putBoolean(FIELD_REGISTERED, isRegistered)
-                                            .apply()
-                                        unRegisterListener.invoke(true)
-                                    }
+    override suspend fun unregister(deviceName: String): Boolean {
+        val mwFolder = wrapper.getItemByPath("/MoneyWallet")
+            ?: wrapper.createRootFolder("MoneyWallet")
 
-                                    override fun failure(ex: ClientException) {
-                                        logClientException(ex, "unregister folder removal")
-                                        unRegisterListener.invoke(false)
-                                    }
-                                })
-                        }
-                        if (!hasFolder) {
-                            isRegistered = false
-                            preferences
-                                .edit()
-                                .putBoolean(FIELD_REGISTERED, isRegistered)
-                                .apply()
-                            unRegisterListener.invoke(true)
-                        }
-                    }
+        val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
+            ?: wrapper.createFolder(mwFolder.id, "Synchronization")
 
-                    override fun failure(ex: ClientException) {
-                        unRegisterListener.invoke(false)
-                    }
-                }]
+        return wrapper.listChildren(syncFolder.id).firstOrNull { it.name == deviceName }?.let {
+            if (wrapper.deleteItem(it.id)) {
+                isRegistered = false
+                preferences
+                    .edit()
+                    .putBoolean(FIELD_REGISTERED, isRegistered)
+                    .apply()
+                true
+            } else {
+                false
             }
-
-            override fun failure(ex: ClientException) {
-                logClientException(ex, "unregister endFolder")
-                unRegisterListener.invoke(false)
-            }
-        }
-        val syncFolder: ICallback<Item> = object : ICallback<Item> {
-            override fun success(item: Item) {
-                endFolder.success(item)
-            }
-
-            override fun failure(ex: ClientException) {
-                val sItem = Item()
-                sItem.name = "Synchronization"
-                sItem.folder = Folder()
-                mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest()
-                    .post(sItem, this)
-            }
-        }
-        val mwFolder: ICallback<Item> = object : ICallback<Item> {
-            override fun success(item: Item) {
-                mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization")
-                    .buildRequest()[syncFolder]
-            }
-
-            override fun failure(ex: ClientException) {
-                val mwItem = Item()
-                mwItem.name = "MoneyWallet"
-                mwItem.folder = Folder()
-                mClient!!.drive.root.children.buildRequest().post(mwItem, this)
-            }
-        }
-        if (mClient == null) {
-            OneDriveClient.Builder()
-                .fromConfig(mOneDriveConfig)
-                .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
-                    override fun success(oneDriveClient: IOneDriveClient?) {
-                        mClient = oneDriveClient
-                        mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                        mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
-                    }
-
-                    override fun failure(ex: ClientException) {
-                        logClientException(ex, "unregister new client")
-                        unRegisterListener.invoke(false)
-                    }
-                })
-        } else {
-            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
+        } ?: run {
+            isRegistered = false
+            preferences
+                .edit()
+                .putBoolean(FIELD_REGISTERED, isRegistered)
+                .apply()
+            true
         }
     }
 
-    private fun doRegister(deviceName: String, registerListener: ((Boolean) -> Unit)) {
-        val endFolder: ICallback<Item> = object : ICallback<Item> {
-            override fun success(item: Item) {
-                val dItem = Item()
-                dItem.name = deviceName
-                dItem.folder = Folder()
-                mClient!!
-                    .drive
-                    .getItems(item.id)
-                    .children
-                    .buildRequest()
-                    .post(dItem, object : ICallback<Item?> {
-                        override fun success(item: Item?) {
-                            mDeviceName = deviceName
-                            isRegistered = true
-                            preferences
-                                .edit()
-                                .putString(FIELD_DEVICE_NAME, mDeviceName)
-                                .putBoolean(FIELD_REGISTERED, isRegistered)
-                                .apply()
-                            registerListener.invoke(true)
-                        }
+    private suspend fun doRegister(deviceName: String): Boolean {
+        try {
+            val mwFolder = wrapper.getItemByPath("/MoneyWallet")
+                ?: wrapper.createRootFolder("MoneyWallet")
 
-                        override fun failure(ex: ClientException) {
-                            logClientException(
-                                ex,
-                                "doRegister creating folder",
-                                hashMapOf(
-                                    "deviceName" to deviceName,
-                                    "item.id" to item.id,
-                                    "item.name" to item.name,
-                                    "item.webUrl" to item.webUrl,
-                                    "item.parentReference.id" to item.parentReference.id,
-                                    "item.parentReference.path" to item.parentReference.path,
-                                    "item.parentReference.driveId" to item.parentReference.driveId,
-                                    "item.parentReference.getRawObject().toString()" to item.parentReference.rawObject.toString(),
-                                    "item.getRawObject().toString()" to item.rawObject.toString()
-                                ),
-                                ErrorAttachmentLog.attachmentWithText(
-                                    item.rawObject.toString(),
-                                    "item.getRawObject"
-                                ),
-                                ErrorAttachmentLog.attachmentWithText(
-                                    item.parentReference.rawObject.toString(),
-                                    "item.parentReference.getRawObject"
-                                )
-                            )
-                            registerListener.invoke(false)
-                        }
-                    })
-            }
+            val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
+                ?: wrapper.createFolder(mwFolder.id, "Synchronization")
 
-            override fun failure(ex: ClientException) {
-                logClientException(ex, "doRegister endFolder")
-                registerListener.invoke(false)
-            }
-        }
-        val syncFolder: ICallback<Item> = object : ICallback<Item> {
-            override fun success(item: Item) {
-                endFolder.success(item)
-            }
+            val folder = wrapper.createFolder(syncFolder.id, deviceName)
 
-            override fun failure(ex: ClientException) {
-                val sItem = Item()
-                sItem.name = "Synchronization"
-                sItem.folder = Folder()
-                mClient!!.drive.root.getItemWithPath("MoneyWallet").children.buildRequest()
-                    .post(sItem, this)
+            return if (folder.id.isNotBlank()) {
+                mDeviceName = deviceName
+                isRegistered = true
+                preferences
+                    .edit()
+                    .putString(FIELD_DEVICE_NAME, mDeviceName)
+                    .putBoolean(FIELD_REGISTERED, isRegistered)
+                    .apply()
+                true
+            } else {
+                false
             }
-        }
-        val mwFolder: ICallback<Item> = object : ICallback<Item> {
-            override fun success(item: Item) {
-                mClient!!.drive.getItems(item.id).getItemWithPath("Synchronization")
-                    .buildRequest()[syncFolder]
-            }
-
-            override fun failure(ex: ClientException) {
-                val mwItem = Item()
-                mwItem.name = "MoneyWallet"
-                mwItem.folder = Folder()
-                mClient!!.drive.root.children.buildRequest().post(mwItem, this)
-            }
-        }
-        if (mClient == null) {
-            OneDriveClient.Builder()
-                .fromConfig(mOneDriveConfig)
-                .loginAndBuildClient(mApp!!.get()!!.activity, object : ICallback<IOneDriveClient?> {
-                    override fun success(oneDriveClient: IOneDriveClient?) {
-                        mClient = oneDriveClient
-                        mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                        mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
-                    }
-
-                    override fun failure(ex: ClientException) {
-                        logClientException(ex, "doRegister new client")
-                        registerListener.invoke(false)
-                    }
-                })
-        } else {
-            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[mwFolder]
+        } catch (error: Throwable) {
+            CrashesHelper.logError(error, "doRegister")
+            return false
         }
     }
 
-    override fun register(deviceName: String, registerListener: ((Boolean) -> Unit)) {
-        if (isRegistered && mDeviceName != deviceName) {
-            unregister(mDeviceName) { success ->
-                if (success) {
-                    doRegister(deviceName, registerListener)
-                } else {
-                    registerListener.invoke(false)
-                }
-            }
+    override suspend fun register(deviceName: String): Boolean {
+        return if (isRegistered && mDeviceName != deviceName) {
+            unregister(mDeviceName!!) && doRegister(deviceName)
         } else {
-            doRegister(deviceName, registerListener)
+            doRegister(deviceName)
         }
     }
 

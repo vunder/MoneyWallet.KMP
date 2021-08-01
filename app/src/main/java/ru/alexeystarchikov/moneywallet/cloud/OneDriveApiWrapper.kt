@@ -6,6 +6,8 @@ import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Response
+import okhttp3.ResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.Drive
@@ -53,6 +55,12 @@ class OneDriveApiWrapper(
             @Header("AuthHeader") authHeader: String,
             @Url nextList: String
         ): ItemsWrapper
+
+        @DELETE("me/drive/items/{item-id}")
+        suspend fun deleteItem(
+            @Header("AuthHeader") authHeader: String,
+            @Path("item-id") itemId: String
+        ): retrofit2.Response<ResponseBody>
     }
 
     private val httpClient: OkHttpClient
@@ -110,6 +118,11 @@ class OneDriveApiWrapper(
         return result
     }
 
+    suspend fun deleteItem(itemId: String): Boolean {
+        val response = service.deleteItem(authHeader, itemId)
+        return response.code() == 204
+    }
+
     private fun debugLog(message: String) {
         Log.d(
             OneDriveApiWrapper::class.java.simpleName,
@@ -136,7 +149,7 @@ class OneDriveApiWrapper(
                     CrashesHelper.logError(response, "OneDriveClientWrapper.request")
 
                 if (response.code == 404) {
-                    return@addInterceptor okhttp3.Response.Builder()
+                    return@addInterceptor Response.Builder()
                         .code(200)
                         .request(request)
                         .protocol(response.protocol)
@@ -149,10 +162,14 @@ class OneDriveApiWrapper(
             }
             .build()
         val retrofit = Retrofit.Builder()
-            .baseUrl("https://graph.microsoft.com/v1.0/")
+            .baseUrl(BASE_URL)
             .client(httpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
         service = retrofit.create(OneDriveRestApi::class.java)
+    }
+
+    companion object {
+        private const val BASE_URL = "https://graph.microsoft.com/v1.0/"
     }
 }

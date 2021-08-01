@@ -11,8 +11,8 @@ interface OneDriveService {
     suspend fun init(): Boolean
     suspend fun signOut(): Boolean
     suspend fun getSubscribers(): List<String>
-    fun register(deviceName: String, registerListener: ((Boolean) -> Unit))
-    fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit))
+    suspend fun register(deviceName: String): Boolean
+    suspend fun unregister(deviceName: String): Boolean
     fun sendTransaction(subscriber: String, filename: String, content: ByteArray): Completable
     fun getTransactions(subscriber: String): Observable<ByteArray>
     suspend fun getQuota(): Quota

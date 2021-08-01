@@ -37,7 +37,7 @@ data class Item(
      * The Id.
      */
     @SerialName("id")
-    var id: String? = null,
+    var id: String = "",
 
     /**
      * The Last Modified By.
