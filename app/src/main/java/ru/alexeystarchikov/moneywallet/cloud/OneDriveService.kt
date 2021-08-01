@@ -10,7 +10,7 @@ interface OneDriveService {
     suspend fun getSubscribers(): List<String>
     suspend fun register(deviceName: String): Boolean
     suspend fun unregister(deviceName: String): Boolean
-    suspend fun sendTransaction(subscriber: String, filename: String, content: ByteArray)
+    suspend fun sendTransaction(subscriber: String, filename: String, content: String)
     fun getTransactions(subscriber: String): Observable<ByteArray>
     suspend fun getQuota(): Quota
     val isNetworkEnabled: Boolean

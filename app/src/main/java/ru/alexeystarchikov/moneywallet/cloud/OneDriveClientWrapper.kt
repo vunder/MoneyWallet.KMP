@@ -212,7 +212,7 @@ class OneDriveClientWrapper(
     override suspend fun sendTransaction(
         subscriber: String,
         filename: String,
-        content: ByteArray
+        content: String
     ) {
         val folder = getOrCreateSubscriberFolder(subscriber)
         wrapper.upload(folder.id, filename, content)

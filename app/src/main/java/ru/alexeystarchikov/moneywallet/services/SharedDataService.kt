@@ -215,7 +215,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 mWrapper.sendTransaction(
                                     subscriber,
                                     file.name,
-                                    text.toByteArray()
+                                    text
                                 )
 
                                 if (!file.delete()) {

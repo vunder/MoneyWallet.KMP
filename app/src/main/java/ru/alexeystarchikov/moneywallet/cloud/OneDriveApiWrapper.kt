@@ -132,9 +132,9 @@ class OneDriveApiWrapper(
     suspend fun upload(
         parentId: String,
         filename: String,
-        content: ByteArray
+        content: String
     ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
-        service.upload(authHeader, parentId, filename, content.toRequestBody())
+        service.upload(authHeader, parentId, filename, content.toRequestBody("text/plain".toMediaType()))
 
     private fun debugLog(message: String) {
         Log.d(
