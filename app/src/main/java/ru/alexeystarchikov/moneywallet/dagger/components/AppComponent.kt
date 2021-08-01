@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActiv
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -104,4 +105,5 @@ interface AppComponent {
     fun inject(fragment: SynchronizationPreferenceFragment?)
     fun inject(app: App?)
     fun inject(worker: SynchronizationWorker?)
+    fun inject(wrapper: OneDriveClientWrapper?)
 }

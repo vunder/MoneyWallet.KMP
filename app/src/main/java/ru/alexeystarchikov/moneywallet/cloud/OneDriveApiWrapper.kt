@@ -143,6 +143,13 @@ class OneDriveApiWrapper(
     ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
         service.upload(authHeader, parentId, filename, content.toRequestBody("text/plain".toMediaType()))
 
+    suspend fun upload(
+        parentId: String,
+        filename: String,
+        content: ByteArray
+    ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
+        service.upload(authHeader, parentId, filename, content.toRequestBody())
+
     suspend fun getContent(itemId: String): ByteArray? {
         val response = service.getContent(authHeader, itemId)
         if (!response.isSuccessful)

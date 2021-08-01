@@ -9,17 +9,11 @@ import android.util.Log
 import androidx.preference.PreferenceManager
 import com.google.gson.GsonBuilder
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import com.onedrive.sdk.authentication.MSAAuthenticator
-import com.onedrive.sdk.concurrency.ICallback
-import com.onedrive.sdk.concurrency.IProgressCallback
 import com.onedrive.sdk.core.ClientException
-import com.onedrive.sdk.core.DefaultClientConfig
 import com.onedrive.sdk.core.OneDriveErrorCodes
 import com.onedrive.sdk.http.OneDriveServiceException
-import com.onedrive.sdk.logger.LoggerLevel
 import com.onedrive.sdk.extensions.*
 import io.reactivex.rxjava3.core.*
-import io.reactivex.rxjava3.core.Observable
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -30,10 +24,10 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.lang.ref.WeakReference
 import java.util.*
+import javax.inject.Inject
 
 class OneDriveClientWrapper(
-    app: App,
-    private val authenticator: OneDriveAuthenticator
+    app: App
 ) : OneDriveService {
 //    ### 1
 //    GET https://graph.microsoft.com/v1.0/drive/items/7DAD8155E739BA4C!203034/children
@@ -43,8 +37,10 @@ class OneDriveClientWrapper(
 //    GET https://graph.microsoft.com/v1.0/drive/root:/MoneyWallet
 //    Authorization: Bearer EwCQA8l6BAAU6k7+XVQzkGyMv7VHB/h4cHbJYRAAAXIly2B/PbYu2ue+4ze/6IgCeaHWJFs7x5i9IBU8uKidFvObb8cbkUHECqrniTXxTq3vEDvhpV9D8+8jTz/87a/VgyXcshZEEE97gz9sYFD8xZrOSRSQWLFI1P3Hy9kUKLVHVBoLwNawcrnAXP0HfLJxX/7VPHZkqi+tNhlSOGvd86RxOgTsKwD+ouExAU8gwoQNw1ym7d5ckxkWqSCAPSClKt0occZ0YTIaoD0tLzg8IQepsIdTYT7D5TrCW7W+ExFte/g8vk9VXdLOYqn4sewJJC+KUI9vywSKcnf/OnS2imhSvfjeyGAap18YCLUQaiDJYAbMdx/9E4V87qDCd6UDZgAACAlXBNnoStA1YAKw83/kRR/ygkCOXG1h6aaEWrx3xUZD9MO6wz3GMhdxt7vnwV1OOxXC9f6mPWiUADcTSJl5znh9HTUGTBaO1iUcQ2KkFkDpitTxiKkpEgaSOeCRcHS+88mRx+KTkOiTDk3mpeFCUMJqdcGBto3qmnOPzAXE5hP0lvWLpYLAg2O/fFs+Q6ON4bpAFFwfD1V9a6wXJTycDmOTJGwlkItKaFNvnXuNsDwXfFXwRHvQZTP7y8NRI6gh+Dx737+I6i8CzdAR1H8vhzsnpJHi23owiPVOfn0XB73xIczN8S1JHc3bduFWlcalLNut2e6HFdSUBo2vcnzkrB0BmtaDvsVv6DhnNMiGuvfhhYMo42/Wm28t/v7DWHDD14vVx0ElE/kH0qdpbCF3JkPfB5L6aERV9pgjmYaiW1kaL77fDg9/jgSnSXf9U7jKKfCCfGWNY+OnCGxI+n73RSlQHisQxW5laKuBDIUjFThgBirSjRJqOWPbPdOlRB84OUQJop4PbQLyD2paKx0QCV1Zfwx8R2CcW3dHvRRyuRkzNb23PX4YehAFUNq5hLUMaC4vRz3wGucPwBtwqAmTtO1uHrKd01BHCKs0JOMIWij+kcRQbWmYxkFs1Rc4Gw56Ljs8Vn6TF37DNe65r2nhrsxXFFKvr7UaVSeeVdLGluhi5AJEhcGErOyY9UNDTMDyG9W5r0NbF2f/RtaA4Hwdmm4DX1oqjTgfZImrUHyXGmnUQ7xhUuVRUHnBhndH4ydit0+wvHQ3Tu+Y5Ps7kNzvMxKtLm1zczE0pS0ePAn5FbE1SGk/fi5o2PLweJoC
 
+    @Inject
+    lateinit var authenticator: OneDriveAuthenticator
+
     private val mApp: WeakReference<App?>?
-    private var mClient: IOneDriveClient? = null
     private var mDeviceName: String?
     private val preferences: SharedPreferences
     private var mInitialising = false
@@ -150,9 +146,7 @@ class OneDriveClientWrapper(
         return wrapper.getItemByPath(path)
             ?: run {
                 val syncFolder = getOrCreateSyncFolder()
-
-                return wrapper.getItemByPath(path)
-                    ?: wrapper.createFolder(syncFolder.id, subscriber)
+                wrapper.createFolder(syncFolder.id, subscriber)
             }
     }
 
@@ -162,50 +156,8 @@ class OneDriveClientWrapper(
             ?: run {
                 val mwFolder = wrapper.getItemByPath("/MoneyWallet")
                     ?: wrapper.createRootFolder("MoneyWallet")
-
                 wrapper.createFolder(mwFolder.id, "Synchronization")
             }
-    }
-
-    private fun createBackupFolder(): Single<Item> {
-        return Single.create { o: SingleEmitter<Item> ->
-            mClient!!.drive.root.getItemWithPath("MoneyWallet").buildRequest()[object :
-                ICallback<Item> {
-                override fun success(mwItem: Item) {
-                    mClient!!.drive.getItems(mwItem.id).getItemWithPath("Backup")
-                        .buildRequest()[object : ICallback<Item> {
-                        override fun success(syncItem: Item) {
-                            o.onSuccess(syncItem)
-                        }
-
-                        override fun failure(ex: ClientException) {
-                            if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                                val newItem = Item()
-                                newItem.name = "Backup"
-                                newItem.folder = Folder()
-                                mClient!!.drive.getItems(mwItem.id).children.buildRequest()
-                                    .post(newItem, this)
-                            } else {
-                                logClientException(ex, "createBackupFolder MoneyWallet->Backup")
-                                o.onError(ex)
-                            }
-                        }
-                    }]
-                }
-
-                override fun failure(ex: ClientException) {
-                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        val newItem = Item()
-                        newItem.name = "MoneyWallet"
-                        newItem.folder = Folder()
-                        mClient!!.drive.root.children.buildRequest().post(newItem, this)
-                    } else {
-                        logClientException(ex, "createBackupFolder MoneyWallet")
-                        o.onError(ex)
-                    }
-                }
-            }]
-        }
     }
 
     override suspend fun sendTransaction(
@@ -262,62 +214,18 @@ class OneDriveClientWrapper(
             return false
         }
 
-    override fun sendBackup(content: ByteArray?, filename: String?): Observable<Int> {
-        return Observable.create { o: ObservableEmitter<Int> ->
-            val path = "MoneyWallet/Backup"
-            val folderCallback: ICallback<Item> = object : ICallback<Item> {
-                override fun success(item: Item) {
-                    mClient!!
-                        .drive
-                        .getItems(item.id)
-                        .children
-                        .byId(filename)
-                        .content
-                        .buildRequest()
-                        .put(content, object : IProgressCallback<Item> {
-                            override fun progress(current: Long, max: Long) {
-                                o.onNext((current / max.toDouble() * 100).toInt())
-                            }
-
-                            override fun success(item: Item) {
-                                o.onComplete()
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                o.onError(ex)
-                            }
-                        })
+    override fun sendBackup(content: ByteArray, filename: String): Flow<Int> {
+        return flow {
+            emit(0)
+            val folder = wrapper.getItemByPath("/MoneyWallet/Backup")
+                ?: run {
+                    val mvFolder = wrapper.getItemByPath("/MoneyWallet")
+                        ?: wrapper.createRootFolder("MoneyWallet")
+                    wrapper.createFolder(mvFolder.id, "Backup")
                 }
-
-                override fun failure(ex: ClientException) {
-                    if (ex.isError(OneDriveErrorCodes.ItemNotFound)) {
-                        createBackupFolder().doOnSuccess { item: Item -> success(item) }.subscribe()
-                    } else {
-                        o.onError(ex)
-                    }
-                }
-            }
-            if (mClient == null) {
-                OneDriveClient.Builder()
-                    .fromConfig(mOneDriveConfig)
-                    .loginAndBuildClient(
-                        mApp!!.get()!!.activity,
-                        object : ICallback<IOneDriveClient?> {
-                            override fun success(oneDriveClient: IOneDriveClient?) {
-                                mClient = oneDriveClient
-                                mClient?.logger?.loggingLevel = LoggerLevel.Debug
-                                mClient!!.drive.root.getItemWithPath(path)
-                                    .buildRequest()[folderCallback]
-                            }
-
-                            override fun failure(ex: ClientException) {
-                                o.onError(ex)
-                            }
-                        })
-            } else {
-                mClient!!.drive.root.getItemWithPath(path).buildRequest()[folderCallback]
-            }
-        }.distinctUntilChanged()
+            wrapper.upload(folder.id, filename, content)
+            emit(100)
+        }
     }
 
     private fun logClientException(exception: ClientException, source: String) {
@@ -360,17 +268,6 @@ class OneDriveClientWrapper(
         CrashesHelper.logError(exception, properties, *attachments)
     }
 
-    private val mMsaAuthenticator: MSAAuthenticator = object : MSAAuthenticator() {
-        override fun getClientId(): String {
-            return "30f8b66a-50e7-4c81-8090-ff3d2fd0b960"
-        }
-
-        override fun getScopes(): Array<String> {
-            return arrayOf("wl.offline_access", "onedrive.readwrite")
-        }
-    }
-    private val mOneDriveConfig = DefaultClientConfig.createWithAuthenticator(mMsaAuthenticator)
-
     companion object {
         private val PREFERENCES_NAME = OneDriveClientWrapper::class.java.name
         private const val FIELD_DEVICE_NAME = "DeviceName"
@@ -386,6 +283,7 @@ class OneDriveClientWrapper(
 
     init {
         mApp = WeakReference(app)
+        app.appComponent.inject(this)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.activity)
         preferences =
             app.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import io.reactivex.rxjava3.core.Observable
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 
@@ -23,5 +22,5 @@ interface OneDriveService {
      * @param filename Desired filename
      * @return Upload progress 0-100
      */
-    fun sendBackup(content: ByteArray?, filename: String?): Observable<Int>
+    fun sendBackup(content: ByteArray, filename: String): Flow<Int>
 }
