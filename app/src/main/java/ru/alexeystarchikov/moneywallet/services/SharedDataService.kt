@@ -17,8 +17,6 @@ import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
@@ -278,66 +276,52 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 "Thread " + Thread.currentThread().name + ": receiveCache"
             )
             scope.launch {
-                mWrapper.init()
-                    .catch {
-                        mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                        mReceiving = false
-                        queryReceive()
-                    }
-                    .collect { initialized ->
-                        val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp)
-                            .getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
-                        if (!deviceName.isNullOrBlank() && initialized) {
-                            val folder = File(mApp.filesDir.path + "/SyncReceive")
-                            if (!folder.exists()) {
-                                if (!folder.mkdir()) {
-                                    mReceiving = false
-                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                    queryReceive()
-                                    return@collect
-                                }
+                try {
+                    val initialized = mWrapper.init()
+                    val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp)
+                        .getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+                    if (!deviceName.isNullOrBlank() && initialized) {
+                        val folder = File(mApp.filesDir.path + "/SyncReceive")
+                        if (!folder.exists()) {
+                            if (!folder.mkdir()) {
+                                mReceiving = false
+                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                queryReceive()
+                                return@launch
                             }
-                            disposeReceive()
-                            receiveDisposable = mWrapper.getTransactions(deviceName)
-                                .subscribeOn(Schedulers.io())
-                                .observeOn(Schedulers.io())
-                                .doOnNext {
-                                    eventBus.publish(
-                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                        SharedDataReceivingNotification(true)
-                                    )
-                                }
-                                .subscribe(
-                                    { bytes: ByteArray ->
-                                        receiveTransaction(bytes, object : SharedDataInterface {
-                                            override fun onAddTransaction(model: TransactionModel) {
-                                                addSyncTransaction(model)
-                                            }
+                        }
+                        disposeReceive()
+                        receiveDisposable = mWrapper.getTransactions(deviceName)
+                            .subscribeOn(Schedulers.io())
+                            .observeOn(Schedulers.io())
+                            .doOnNext {
+                                eventBus.publish(
+                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                    SharedDataReceivingNotification(true)
+                                )
+                            }
+                            .subscribe(
+                                { bytes: ByteArray ->
+                                    receiveTransaction(bytes, object : SharedDataInterface {
+                                        override fun onAddTransaction(model: TransactionModel) {
+                                            addSyncTransaction(model)
+                                        }
 
-                                            override fun onEditTransaction(
-                                                oldModel: TransactionModel,
-                                                newModel: TransactionModel
-                                            ) {
-                                                editSyncTransaction(oldModel, newModel)
-                                            }
+                                        override fun onEditTransaction(
+                                            oldModel: TransactionModel,
+                                            newModel: TransactionModel
+                                        ) {
+                                            editSyncTransaction(oldModel, newModel)
+                                        }
 
-                                            override fun onRemoveTransaction(model: TransactionModel) {
-                                                removeSyncTransaction(model)
-                                            }
-                                        })
-                                    },
-                                    {
-                                        mCalendarForReceive =
-                                            Calendar.getInstance(Locale.getDefault())
-                                        eventBus.publish(
-                                            EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                            SharedDataReceivingNotification(false)
-                                        )
-                                        mReceiving = false
-                                        queryReceive()
-                                    }
-                                ) {
-                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                        override fun onRemoveTransaction(model: TransactionModel) {
+                                            removeSyncTransaction(model)
+                                        }
+                                    })
+                                },
+                                {
+                                    mCalendarForReceive =
+                                        Calendar.getInstance(Locale.getDefault())
                                     eventBus.publish(
                                         EventQueue.SHARED_DATA_RECEIVE_EVENT,
                                         SharedDataReceivingNotification(false)
@@ -345,12 +329,25 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                     mReceiving = false
                                     queryReceive()
                                 }
-                        } else {
-                            mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                            mReceiving = false
-                            queryReceive()
-                        }
+                            ) {
+                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                                eventBus.publish(
+                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                    SharedDataReceivingNotification(false)
+                                )
+                                mReceiving = false
+                                queryReceive()
+                            }
+                    } else {
+                        mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                        mReceiving = false
+                        queryReceive()
                     }
+                } catch (error: Throwable) {
+                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+                    mReceiving = false
+                    queryReceive()
+                }
             }
         } else {
             mCalendarForReceive = Calendar.getInstance(Locale.getDefault())

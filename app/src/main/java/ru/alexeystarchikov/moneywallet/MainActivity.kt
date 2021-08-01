@@ -237,31 +237,29 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
             CoroutineScope(Dispatchers.IO + Job()).launch {
                 oneDriveService.signOut()
-                    .flatMapMerge { oneDriveService.init() }
-                    .filter { it }
-                    .flatMapMerge { oneDriveService.getQuota() }
-                    .collect {
-                        if (it.remaining <= 10_000_000) {
-                            //show insufficient space message
-                            AlertDialog.Builder(this@MainActivity)
-                                .setTitle(R.string.onedrive_insufficient_space_title)
-                                .setMessage(
-                                    getString(
-                                        R.string.onedrive_insufficient_space_message,
-                                        it.remaining / 1024.0 / 1024.0
+                if (oneDriveService.init()) {
+                    val quota = oneDriveService.getQuota()
+                    if (quota.remaining <= 10_000_000) {
+                        //show insufficient space message
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle(R.string.onedrive_insufficient_space_title)
+                            .setMessage(
+                                getString(
+                                    R.string.onedrive_insufficient_space_message,
+                                    quota.remaining / 1024.0 / 1024.0
+                                )
+                            )
+                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
                                     )
                                 )
-                                .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                    startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                        )
-                                    )
-                                }
-                                .show()
-                        }
+                            }
+                            .show()
                     }
+                }
             }
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }

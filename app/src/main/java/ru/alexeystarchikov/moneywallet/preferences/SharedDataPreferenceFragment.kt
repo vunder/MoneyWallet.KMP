@@ -13,9 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
-import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.collect
 import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
@@ -28,7 +26,6 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     lateinit var mWrapper: OneDriveService
     private var initJob: Job? = null
     private var singOutJob: Job? = null
-    private var initializedDisposable: Disposable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,8 +103,6 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         initJob = null
         singOutJob?.cancel()
         singOutJob = null
-        initializedDisposable?.dispose()
-        initializedDisposable = null
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
@@ -116,32 +111,30 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 initJob?.cancel()
                 initJob = Job()
                 CoroutineScope(Dispatchers.IO + initJob!!).launch {
-                    mWrapper.init().collect {
-                        withContext(Dispatchers.Main) {
-                            updateUI(it)
-                        }
-                        mWrapper.getQuota().collect { quota ->
-                            if (quota.remaining <= 10_000_000) {
-                                //show insufficient space message
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(R.string.onedrive_insufficient_space_title)
-                                    .setMessage(
-                                        getString(
-                                            R.string.onedrive_insufficient_space_message,
-                                            quota.remaining / 1024.0 / 1024.0
-                                        )
+                    val initialized = mWrapper.init()
+                    withContext(Dispatchers.Main) {
+                        updateUI(initialized)
+                    }
+                    val quota = mWrapper.getQuota()
+                    if (quota.remaining <= 10_000_000) {
+                        //show insufficient space message
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.onedrive_insufficient_space_title)
+                            .setMessage(
+                                getString(
+                                    R.string.onedrive_insufficient_space_message,
+                                    quota.remaining / 1024.0 / 1024.0
+                                )
+                            )
+                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
                                     )
-                                    .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                        startActivity(
-                                            Intent(
-                                                Intent.ACTION_VIEW,
-                                                Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                            )
-                                        )
-                                    }
-                                    .show()
+                                )
                             }
-                        }
+                            .show()
                     }
                 }
                 return true
@@ -158,13 +151,12 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                         singOutJob?.cancel()
                         singOutJob = Job()
                         CoroutineScope(Dispatchers.IO + singOutJob!!).launch {
-                            mWrapper.signOut().collect {
+                            mWrapper.signOut()
 //                                        preferenceManager.sharedPreferences.edit()
 //                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
 //                                                .apply()
-                                withContext(Dispatchers.Main) {
-                                    updateUI(false)
-                                }
+                            withContext(Dispatchers.Main) {
+                                updateUI(false)
                             }
                         }
                     }
@@ -210,27 +202,26 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                     .apply()
                             } else {
                                 lifecycleScope.launch {
-                                    mWrapper.getQuota().collect { quota ->
-                                        if (quota.remaining <= 10_000_000) {
-                                            //show insufficient space message
-                                            AlertDialog.Builder(requireContext())
-                                                .setTitle(R.string.onedrive_insufficient_space_title)
-                                                .setMessage(
-                                                    getString(
-                                                        R.string.onedrive_insufficient_space_message,
-                                                        quota.remaining / 1024.0 / 1024.0
+                                    val quota = mWrapper.getQuota()
+                                    if (quota.remaining <= 10_000_000) {
+                                        //show insufficient space message
+                                        AlertDialog.Builder(requireContext())
+                                            .setTitle(R.string.onedrive_insufficient_space_title)
+                                            .setMessage(
+                                                getString(
+                                                    R.string.onedrive_insufficient_space_message,
+                                                    quota.remaining / 1024.0 / 1024.0
+                                                )
+                                            )
+                                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                                startActivity(
+                                                    Intent(
+                                                        Intent.ACTION_VIEW,
+                                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
                                                     )
                                                 )
-                                                .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                                    startActivity(
-                                                        Intent(
-                                                            Intent.ACTION_VIEW,
-                                                            Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                                        )
-                                                    )
-                                                }
-                                                .show()
-                                        }
+                                            }
+                                            .show()
                                     }
                                 }
                             }
@@ -291,10 +282,14 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     }
 
     private fun updateAvailability() {
-        initializedDisposable?.dispose()
-        initializedDisposable = mWrapper.isInitialized
-            .doOnSuccess { updateUI(it) }
-            .subscribe()
+        initJob?.cancel()
+        initJob = Job()
+        CoroutineScope(Dispatchers.IO + initJob!!).launch {
+            val initialized = mWrapper.init()
+            withContext(Dispatchers.Main) {
+                updateUI(initialized)
+            }
+        }
     }
 
     private fun updateUI(initialized: Boolean) {

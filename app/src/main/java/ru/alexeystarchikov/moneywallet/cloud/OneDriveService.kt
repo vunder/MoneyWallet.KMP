@@ -8,15 +8,22 @@ import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 
 interface OneDriveService {
     val isRegistered: Boolean
-    fun init(): Flow<Boolean>
-    fun signOut(): Flow<Boolean>
+    suspend fun init(): Boolean
+    suspend fun signOut(): Boolean
     val subscribers: Flow<List<String>>
     fun register(deviceName: String, registerListener: ((Boolean) -> Unit))
     fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit))
     fun sendTransaction(subscriber: String, filename: String, content: ByteArray): Completable
     fun getTransactions(subscriber: String): Observable<ByteArray>
-    fun getQuota(): Flow<Quota>
+    suspend fun getQuota(): Quota
     val isNetworkEnabled: Boolean
-    val isInitialized: Single<Boolean>
+
+    /**
+     * Send database backup file
+     *
+     * @param content  Bytes to end
+     * @param filename Desired filename
+     * @return Upload progress 0-100
+     */
     fun sendBackup(content: ByteArray?, filename: String?): Observable<Int>
 }
