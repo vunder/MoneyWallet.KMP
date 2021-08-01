@@ -10,7 +10,7 @@ interface OneDriveService {
     val isRegistered: Boolean
     suspend fun init(): Boolean
     suspend fun signOut(): Boolean
-    val subscribers: Flow<List<String>>
+    suspend fun getSubscribers(): List<String>
     fun register(deviceName: String, registerListener: ((Boolean) -> Unit))
     fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit))
     fun sendTransaction(subscriber: String, filename: String, content: ByteArray): Completable

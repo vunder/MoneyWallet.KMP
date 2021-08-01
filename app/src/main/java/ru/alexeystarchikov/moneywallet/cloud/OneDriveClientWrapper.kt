@@ -85,20 +85,17 @@ class OneDriveClientWrapper(
         return channel.receive()
     }
 
-    override val subscribers: Flow<List<String>>
-        get() {
-            return flow {
-                //createSubscriberFolder()
-                val mwFolder = wrapper.getItemByPath("/MoneyWallet")
-                    ?: wrapper.createRootFolder("MoneyWallet")
+    override suspend fun getSubscribers(): List<String> {
+        //createSubscriberFolder()
+        val mwFolder = wrapper.getItemByPath("/MoneyWallet")
+            ?: wrapper.createRootFolder("MoneyWallet")
 
-                val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
-                    ?: wrapper.createFolder(mwFolder.id!!, "Synchronization")
+        val syncFolder = wrapper.getItemByPath("/MoneyWallet/Synchronization")
+            ?: wrapper.createFolder(mwFolder.id!!, "Synchronization")
 
-                val items = wrapper.listChildren(syncFolder.id!!)
-                emit(items.map { it.name })
-            }
-        }
+        val items = wrapper.listChildren(syncFolder.id!!)
+        return items.map { it.name }
+    }
 
     override fun unregister(deviceName: String?, unRegisterListener: ((Boolean) -> Unit)) {
         val endFolder: ICallback<Item> = object : ICallback<Item> {
