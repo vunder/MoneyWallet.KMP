@@ -5,7 +5,6 @@ import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFact
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
-import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -17,7 +16,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
-import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 
@@ -208,7 +206,6 @@ class ReceiptInfoService {
                     ignoreUnknownKeys = true
                     isLenient = true
                 }.asConverterFactory("application/json".toMediaType()))
-                .addCallAdapterFactory(RxJava3CallAdapterFactory.createWithScheduler(Schedulers.io()))
                 .build()
         mApi = retrofit.create(FNSApi::class.java)
     }

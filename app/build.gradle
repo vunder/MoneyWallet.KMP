@@ -101,9 +101,9 @@ android {
         }
     }
     buildFeatures {
-        dataBinding = true
+        dataBinding true
         //https://developer.android.com/topic/libraries/view-binding?utm_medium=studio-assistant-stable&utm_source=android-studio-3-6
-        viewBinding = true
+        viewBinding true
     }
     lintOptions {
         abortOnError false
@@ -233,7 +233,6 @@ dependencies {
     implementation 'com.google.android.material:material:1.4.0'
     implementation 'com.google.android.play:core-ktx:1.8.1'
 
-    implementation 'com.google.code.gson:gson:2.8.7'
     implementation 'com.microsoft.identity.client:msal:2.0.10'
     implementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
@@ -248,8 +247,6 @@ dependencies {
 
     // Retrofit
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-    implementation 'com.squareup.retrofit2:adapter-rxjava3:2.9.0'
     implementation 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:0.8.0'
     implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.2'
 //    implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2'
