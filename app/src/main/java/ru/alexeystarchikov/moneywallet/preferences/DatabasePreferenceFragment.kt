@@ -10,9 +10,6 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
@@ -28,14 +25,12 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.work.*
-import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -45,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
@@ -56,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -69,9 +64,6 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
 
     @Inject
     lateinit var authenticator: OneDriveAuthenticator
-
-    @Inject
-    lateinit var mWrapper: OneDriveService
 
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
@@ -88,12 +80,6 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
         }
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-//        BackupWorker.getWorkInfosLiveData()
     }
 
     private val sharedPreferenceChangeListener =
@@ -252,67 +238,27 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun backupToOneDrive() {
-        BackupWorker.launchOnce(requireContext())
+        lifecycleScope.launch {
+            if (initOneDrive()) {
+                BackupWorker.cancelAllSingle(requireContext())
+                BackupWorker.launchOnce(requireContext())
+            }
+        }
+    }
 
-        val data = prepareDatabaseBackup()
-        if (data == null || data.isEmpty()) {
-            Toast.makeText(
-                activity,
-                "Error while preparing database backup for OneDrive",
-                Toast.LENGTH_LONG
-            ).show()
-            return
+    private suspend fun initOneDrive(): Boolean {
+        val channel = Channel<Boolean>()
+        authenticator.initialize(requireActivity(), true)
+        CoroutineScope(Dispatchers.IO + Job()).launch {
+            authenticator.state
+                .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
+                .map { it == AuthState.SignedIn }
+                .take(1)
+                .catch { channel.send(false) }
+                .collect { channel.send(it) }
         }
-        val snackbar = Snackbar.make(
-            requireView(),
-            "Upload progress: 0%%",
-            Snackbar.LENGTH_INDEFINITE
-        ).apply {
-            val item = ProgressBar(context)
-            (this.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(
-                item,
-                0
-            )
-            show()
-        }
-        lifecycleScope.launch(Dispatchers.IO) {
-            authenticator.initialize(requireActivity(), true)
-            mWrapper.init()
-            mWrapper.sendBackup(
-                data,
-                SimpleDateFormat(
-                    "yyyy-MM-dd-HH-mm-ss",
-                    Locale.getDefault()
-                ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
-            )
-                .catch { error ->
-                    withContext(Dispatchers.Main) {
-                    }
-                }
-                .onCompletion { error ->
-                    withContext(Dispatchers.Main) {
-                        (snackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)
-                            ?.removeViewAt(0)
-                        if (error != null)
-                            snackbar.setText(
-                                """
-                Upload error
-                ${error.message}
-                """.trimIndent()
-                            ).setAction(R.string.dialog_ok, null).show()
-                        else
-                            snackbar.setText(R.string.prefs_backup_backup_success)
-                                .setDuration(Snackbar.LENGTH_SHORT).show()
-                    }
-                }
-                .distinctUntilChanged()
-                .collect { progress ->
-                    Log.d("PROGRESS", progress.toString())
-                    withContext(Dispatchers.Main) {
-                        snackbar.setText("Upload progress: $progress%").show()
-                    }
-                }
-        }
+
+        return channel.receive()
     }
 
     private fun backupToOtherApp() {

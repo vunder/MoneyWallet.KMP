@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LiveData
 import androidx.work.*
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
@@ -76,8 +76,11 @@ class BackupWorker(
             updateNotification(R.string.notifications_backup_sending_file)
             val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
 
-            val filename =
-                "${sdf.format(Calendar.getInstance(Locale.getDefault()).time)}-auto.sqlite"
+            val timestamp = sdf.format(Calendar.getInstance(Locale.getDefault()).time)
+            val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
+                "$timestamp-auto.sqlite"
+            else
+                "$timestamp.sqlite"
             //Creating upload session
             val uploadSession = try {
                 wrapper.createUploadSession("/MoneyWallet/Backup", filename)
@@ -281,14 +284,16 @@ class BackupWorker(
     private suspend fun initOneDrive(): Boolean {
         val channel = Channel<Boolean>()
         authenticator.initialize(applicationContext)
-        authenticator.state
-            .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
-            .map { it == AuthState.SignedIn }
-            .take(1)
-            .catch {
-                channel.send(false)
-            }
-            .collect { channel.send(it) }
+        CoroutineScope(Dispatchers.IO + Job()).launch {
+            authenticator.state
+                .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
+                .map { it == AuthState.SignedIn }
+                .take(1)
+                .catch {
+                    channel.send(false)
+                }
+                .collect { channel.send(it) }
+        }
 
         return channel.receive()
     }
@@ -353,5 +358,8 @@ class BackupWorker(
 
         fun cancelPeriodically(context: Context) =
             WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_JOB_UNIQUE_NAME)
+
+        fun cancelAllSingle(context: Context) =
+            WorkManager.getInstance(context).cancelUniqueWork(JOB_UNIQUE_NAME)
     }
 }
