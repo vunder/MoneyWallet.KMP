@@ -6,7 +6,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.preference.PreferenceManager
-import com.onedrive.sdk.extensions.*
 import io.reactivex.rxjava3.core.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -19,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.lang.ref.WeakReference
 import java.util.*
 import javax.inject.Inject
-import kotlin.math.min
 
 class OneDriveClientWrapper(
     app: App
@@ -209,37 +207,6 @@ class OneDriveClientWrapper(
             return false
         }
 
-    override fun sendBackup(content: ByteArray, filename: String): Flow<Int> {
-        return flow {
-            emit(0)
-            wrapper.getItemByPath("/MoneyWallet/Backup")
-                ?: run {
-                    val mvFolder = wrapper.getItemByPath("/MoneyWallet")
-                        ?: wrapper.createRootFolder("MoneyWallet")
-                    wrapper.createFolder(mvFolder.id, "Backup")
-                }
-            val session = wrapper.createUploadSession("/MoneyWallet/Backup", filename)
-            try {
-                var position = 0
-                while (position < content.size) {
-                    val length = min(SESSION_PART_SIZE, content.size - position)
-                    wrapper.uploadBytesToSession(
-                        session.uploadUrl,
-                        content,
-                        position,
-                        length
-                    )
-                    emit((position * 100.0 / content.size).toInt())
-                    position += SESSION_PART_SIZE
-                }
-                emit(100)
-            } catch (error: Throwable) {
-                wrapper.cancelUploadSession(session.uploadUrl)
-                throw error
-            }
-        }
-    }
-
     init {
         mApp = WeakReference(app)
         app.appComponent.inject(this)
@@ -280,6 +247,5 @@ class OneDriveClientWrapper(
         private val PREFERENCES_NAME = OneDriveClientWrapper::class.java.name
         private const val FIELD_DEVICE_NAME = "DeviceName"
         private const val FIELD_REGISTERED = "Registered"
-        private const val SESSION_PART_SIZE = 327680
     }
 }

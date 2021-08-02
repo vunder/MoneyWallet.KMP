@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
-import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -78,6 +77,6 @@ data class Item(
     /**
      * The Folder.
      */
-    @SerializedName("folder")
+    @SerialName("folder")
     var folder: Folder? = null
 )

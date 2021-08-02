@@ -14,13 +14,4 @@ interface OneDriveService {
     fun getTransactions(subscriber: String): Flow<ByteArray>
     suspend fun getQuota(): Quota
     val isNetworkEnabled: Boolean
-
-    /**
-     * Send database backup file
-     *
-     * @param content  Bytes to end
-     * @param filename Desired filename
-     * @return Upload progress 0-100
-     */
-    fun sendBackup(content: ByteArray, filename: String): Flow<Int>
 }
