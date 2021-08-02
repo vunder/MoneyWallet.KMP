@@ -10,6 +10,9 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
@@ -25,9 +28,11 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.work.*
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -249,7 +254,18 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             ).show()
             return
         }
-        val toast = Toast.makeText(activity, "Upload progress: 0%%", Toast.LENGTH_SHORT)
+        val snackbar = Snackbar.make(
+            requireView(),
+            "Upload progress: 0%%",
+            Snackbar.LENGTH_INDEFINITE
+        ).apply {
+            val item = ProgressBar(context)
+            (this.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(
+                item,
+                0
+            )
+            show()
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             authenticator.initialize(requireActivity(), true)
             mWrapper.init()
@@ -261,31 +277,31 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                 ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
             )
                 .catch { error ->
-                    toast.cancel()
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            activity,
-                            """
+                    }
+                }
+                .onCompletion { error ->
+                    withContext(Dispatchers.Main) {
+                        (snackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)
+                            ?.removeViewAt(0)
+                        if (error != null)
+                            snackbar.setText(
+                                """
                 Upload error
                 ${error.message}
-                """.trimIndent(),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                """.trimIndent()
+                            ).setAction(R.string.dialog_ok, null).show()
+                        else
+                            snackbar.setText(R.string.prefs_backup_backup_success)
+                                .setDuration(Snackbar.LENGTH_SHORT).show()
                     }
                 }
-                .onCompletion {
-                    toast.cancel()
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            activity,
-                            R.string.prefs_backup_backup_success,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+                .distinctUntilChanged()
                 .collect { progress ->
-                    toast.setText("Upload progress: $progress%")
-                    toast.show()
+                    Log.d("PROGRESS", progress.toString())
+                    withContext(Dispatchers.Main) {
+                        snackbar.setText("Upload progress: $progress%").show()
+                    }
                 }
         }
     }

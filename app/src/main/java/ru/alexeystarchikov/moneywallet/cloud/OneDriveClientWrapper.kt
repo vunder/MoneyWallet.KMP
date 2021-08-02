@@ -5,13 +5,7 @@ import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
-import android.util.Log
 import androidx.preference.PreferenceManager
-import com.google.gson.GsonBuilder
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import com.onedrive.sdk.core.ClientException
-import com.onedrive.sdk.core.OneDriveErrorCodes
-import com.onedrive.sdk.http.OneDriveServiceException
 import com.onedrive.sdk.extensions.*
 import io.reactivex.rxjava3.core.*
 import kotlinx.coroutines.*
@@ -218,68 +212,32 @@ class OneDriveClientWrapper(
     override fun sendBackup(content: ByteArray, filename: String): Flow<Int> {
         return flow {
             emit(0)
-            val folder = wrapper.getItemByPath("/MoneyWallet/Backup")
+            wrapper.getItemByPath("/MoneyWallet/Backup")
                 ?: run {
                     val mvFolder = wrapper.getItemByPath("/MoneyWallet")
                         ?: wrapper.createRootFolder("MoneyWallet")
                     wrapper.createFolder(mvFolder.id, "Backup")
                 }
             val session = wrapper.createUploadSession("/MoneyWallet/Backup", filename)
-            var position = 0
-            while (position < content.size) {
-                val length = min(SESSION_PART_SIZE, content.size - position)
-                val progress = wrapper.uploadBytesToSession(
-                    session.uploadUrl,
-                    content,
-                    position,
-                    length
-                )
-                debugLog("Progress: ${progress.nextExpectedRanges.joinToString(",")}")
-                emit((position * 100.0 / content.size).toInt())
-                position += SESSION_PART_SIZE
-            }
-            emit(100)
-        }
-    }
-
-    private fun logClientException(exception: ClientException, source: String) {
-        val map: MutableMap<String, String> = HashMap()
-        for (code in OneDriveErrorCodes.values()) {
-            if (exception.isError(code)) {
-                map["Code name"] = code.name
-                map["Code string"] = code.toString()
-                map["Code int"] = code.ordinal.toString()
-                break
-            }
-        }
-        if (exception is OneDriveServiceException) {
-            map["OneDriveServiceException.message"] = exception.getMessage(true)
-            map["OneDriveServiceException.serviceError"] =
-                GsonBuilder().create().toJson(exception.serviceError)
-        }
-        logClientException(exception, source, map)
-    }
-
-    private fun logClientException(
-        exception: ClientException,
-        source: String,
-        other: Map<String, String>,
-        vararg attachments: ErrorAttachmentLog
-    ) {
-        val properties = mutableMapOf("Source" to source)
-        properties.putAll(other)
-        for (field in ClientException::class.java.declaredFields) {
-            if (field.name == "mErrorCode") {
-                field.isAccessible = true
-                try {
-                    val obj = field[exception]
-                    if (obj != null) properties["ErrorCode"] = obj.toString()
-                } catch (ignored: IllegalAccessException) {
+            try {
+                var position = 0
+                while (position < content.size) {
+                    val length = min(SESSION_PART_SIZE, content.size - position)
+                    wrapper.uploadBytesToSession(
+                        session.uploadUrl,
+                        content,
+                        position,
+                        length
+                    )
+                    emit((position * 100.0 / content.size).toInt())
+                    position += SESSION_PART_SIZE
                 }
-                break
+                emit(100)
+            } catch (error: Throwable) {
+                wrapper.cancelUploadSession(session.uploadUrl)
+                throw error
             }
         }
-        CrashesHelper.logError(exception, properties, *attachments)
     }
 
     init {
@@ -323,12 +281,5 @@ class OneDriveClientWrapper(
         private const val FIELD_DEVICE_NAME = "DeviceName"
         private const val FIELD_REGISTERED = "Registered"
         private const val SESSION_PART_SIZE = 327680
-
-        private fun debugLog(message: String) {
-            Log.d(
-                OneDriveClientWrapper::class.java.simpleName,
-                "Thread " + Thread.currentThread().name + ": " + message
-            )
-        }
     }
 }

@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class UploadProgress(
     @SerialName("expirationDateTime")
-    val expirationDateTime: String,
+    val expirationDateTime: String = "",
 
     @SerialName("nextExpectedRanges")
-    val nextExpectedRanges: Array<String>
+    val nextExpectedRanges: Array<String> = emptyArray()
 )

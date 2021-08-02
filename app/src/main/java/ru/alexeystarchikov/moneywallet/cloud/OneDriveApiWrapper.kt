@@ -182,7 +182,7 @@ class OneDriveApiWrapper(
     suspend fun createUploadSession(path: String, filename: String): UploadSession {
         return service.createUploadSession(
             authHeader,
-            path,
+            "$path/$filename",
             ("{\n" +
                     "  \"item\": {\n" +
                     "    \"@odata.type\": \"microsoft.graph.driveItemUploadableProperties\",\n" +
@@ -203,7 +203,7 @@ class OneDriveApiWrapper(
             authHeader,
             sessionUrl,
             byteCount,
-            "bytes $offset-${offset + byteCount}/${content.size}",
+            "bytes $offset-${offset + byteCount - 1}/${content.size}",
             content.toRequestBody(offset = offset, byteCount = byteCount)
         )
     }
