@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.lang.ref.WeakReference
 import java.util.*
 import javax.inject.Inject
+import kotlin.math.min
 
 class OneDriveClientWrapper(
     app: App
@@ -223,7 +224,20 @@ class OneDriveClientWrapper(
                         ?: wrapper.createRootFolder("MoneyWallet")
                     wrapper.createFolder(mvFolder.id, "Backup")
                 }
-            wrapper.upload(folder.id, filename, content)
+            val session = wrapper.createUploadSession("/MoneyWallet/Backup", filename)
+            var position = 0
+            while (position < content.size) {
+                val length = min(SESSION_PART_SIZE, content.size - position)
+                val progress = wrapper.uploadBytesToSession(
+                    session.uploadUrl,
+                    content,
+                    position,
+                    length
+                )
+                debugLog("Progress: ${progress.nextExpectedRanges.joinToString(",")}")
+                emit((position * 100.0 / content.size).toInt())
+                position += SESSION_PART_SIZE
+            }
             emit(100)
         }
     }
@@ -268,19 +282,6 @@ class OneDriveClientWrapper(
         CrashesHelper.logError(exception, properties, *attachments)
     }
 
-    companion object {
-        private val PREFERENCES_NAME = OneDriveClientWrapper::class.java.name
-        private const val FIELD_DEVICE_NAME = "DeviceName"
-        private const val FIELD_REGISTERED = "Registered"
-
-        private fun debugLog(message: String) {
-            Log.d(
-                OneDriveClientWrapper::class.java.simpleName,
-                "Thread " + Thread.currentThread().name + ": " + message
-            )
-        }
-    }
-
     init {
         mApp = WeakReference(app)
         app.appComponent.inject(this)
@@ -314,6 +315,20 @@ class OneDriveClientWrapper(
                 .collect {
                     wrapper.authHeader = authenticator.authHeader
                 }
+        }
+    }
+
+    companion object {
+        private val PREFERENCES_NAME = OneDriveClientWrapper::class.java.name
+        private const val FIELD_DEVICE_NAME = "DeviceName"
+        private const val FIELD_REGISTERED = "Registered"
+        private const val SESSION_PART_SIZE = 327680
+
+        private fun debugLog(message: String) {
+            Log.d(
+                OneDriveClientWrapper::class.java.simpleName,
+                "Thread " + Thread.currentThread().name + ": " + message
+            )
         }
     }
 }

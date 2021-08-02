@@ -8,9 +8,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.Retrofit
 import retrofit2.http.*
-import ru.alexeystarchikov.moneywallet.cloud.models.Drive
-import ru.alexeystarchikov.moneywallet.cloud.models.ItemsWrapper
-import ru.alexeystarchikov.moneywallet.cloud.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.models.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.readByteArray
 
@@ -28,20 +26,20 @@ class OneDriveApiWrapper(
         suspend fun getItemByPath(
             @Header("AuthHeader") authHeader: String,
             @Path("item-path") path: String
-        ): ru.alexeystarchikov.moneywallet.cloud.models.Item?
+        ): Item?
 
         @POST("me/drive/items/{parent-item-id}/children")
         suspend fun createFolder(
             @Header("AuthHeader") authHeader: String,
             @Path("parent-item-id") parentId: String,
-            @Body item: ru.alexeystarchikov.moneywallet.cloud.models.Item
-        ): ru.alexeystarchikov.moneywallet.cloud.models.Item
+            @Body item: Item
+        ): Item
 
         @POST("me/drive/children")
         suspend fun createRootFolder(
             @Header("AuthHeader") authHeader: String,
-            @Body item: ru.alexeystarchikov.moneywallet.cloud.models.Item
-        ): ru.alexeystarchikov.moneywallet.cloud.models.Item
+            @Body item: Item
+        ): Item
 
         @GET("drive/items/{item-id}/children")
         suspend fun listChildren(
@@ -67,13 +65,32 @@ class OneDriveApiWrapper(
             @Path("parent-id") parentId: String,
             @Path("filename") filename: String,
             @Body content: RequestBody
-        ): ru.alexeystarchikov.moneywallet.cloud.models.Item?
+        ): Item?
 
         @GET("me/drive/items/{item-id}/content")
         suspend fun getContent(
             @Header("AuthHeader") authHeader: String,
             @Path("item-id") itemId: String
         ): retrofit2.Response<ResponseBody>
+
+        @POST("drive/root:/{item-path}:/createUploadSession")
+        suspend fun createUploadSession(
+            @Header("AuthHeader") authHeader: String,
+            @Path("item-path") path: String,
+            @Body content: RequestBody
+        ): UploadSession
+
+        @PUT
+        suspend fun uploadBytesToSession(
+            @Header("AuthHeader") authHeader: String,
+            @Url sessionUrl: String,
+            @Header("Content-Length") byteCount: Int,
+            @Header("Content-Range") range: String,
+            @Body content: RequestBody
+        ): UploadProgress
+
+        @DELETE
+        suspend fun deleteUploadSession(@Url sessionUrl: String): retrofit2.Response<ResponseBody>
     }
 
     private val httpClient: OkHttpClient
@@ -91,35 +108,35 @@ class OneDriveApiWrapper(
         return drive.quota
     }
 
-    suspend fun getItemByPath(path: String): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
+    suspend fun getItemByPath(path: String): Item? =
         service.getItemByPath(
             authHeader,
             path
         )
 
-    suspend fun createRootFolder(folderName: String): ru.alexeystarchikov.moneywallet.cloud.models.Item =
+    suspend fun createRootFolder(folderName: String): Item =
         service.createRootFolder(
             authHeader,
-            ru.alexeystarchikov.moneywallet.cloud.models.Item(
+            Item(
                 name = folderName,
-                folder = ru.alexeystarchikov.moneywallet.cloud.models.Folder()
+                folder = Folder()
             )
         )
 
     suspend fun createFolder(
         parentId: String,
         folderName: String
-    ): ru.alexeystarchikov.moneywallet.cloud.models.Item =
+    ): Item =
         service.createFolder(
             authHeader,
             parentId,
-            ru.alexeystarchikov.moneywallet.cloud.models.Item(
+            Item(
                 name = folderName,
-                folder = ru.alexeystarchikov.moneywallet.cloud.models.Folder()
+                folder = Folder()
             )
         )
 
-    suspend fun listChildren(parentId: String): List<ru.alexeystarchikov.moneywallet.cloud.models.Item> {
+    suspend fun listChildren(parentId: String): List<Item> {
         val items = service.listChildren(authHeader, parentId)
         val result = items.value.toMutableList()
         var nextLink = items.nextLink
@@ -140,14 +157,19 @@ class OneDriveApiWrapper(
         parentId: String,
         filename: String,
         content: String
-    ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
-        service.upload(authHeader, parentId, filename, content.toRequestBody("text/plain".toMediaType()))
+    ): Item? =
+        service.upload(
+            authHeader,
+            parentId,
+            filename,
+            content.toRequestBody("text/plain".toMediaType())
+        )
 
     suspend fun upload(
         parentId: String,
         filename: String,
         content: ByteArray
-    ): ru.alexeystarchikov.moneywallet.cloud.models.Item? =
+    ): Item? =
         service.upload(authHeader, parentId, filename, content.toRequestBody())
 
     suspend fun getContent(itemId: String): ByteArray? {
@@ -155,6 +177,40 @@ class OneDriveApiWrapper(
         if (!response.isSuccessful)
             return null
         return response.body()?.readByteArray()
+    }
+
+    suspend fun createUploadSession(path: String, filename: String): UploadSession {
+        return service.createUploadSession(
+            authHeader,
+            path,
+            ("{\n" +
+                    "  \"item\": {\n" +
+                    "    \"@odata.type\": \"microsoft.graph.driveItemUploadableProperties\",\n" +
+                    "    \"@microsoft.graph.conflictBehavior\": \"rename\",\n" +
+                    "    \"name\": \"$filename\"\n" +
+                    "  }\n" +
+                    "}").toRequestBody("application/json".toMediaType())
+        )
+    }
+
+    suspend fun uploadBytesToSession(
+        sessionUrl: String,
+        content: ByteArray,
+        offset: Int,
+        byteCount: Int
+    ): UploadProgress {
+        return service.uploadBytesToSession(
+            authHeader,
+            sessionUrl,
+            byteCount,
+            "bytes $offset-${offset + byteCount}/${content.size}",
+            content.toRequestBody(offset = offset, byteCount = byteCount)
+        )
+    }
+
+    suspend fun cancelUploadSession(uploadUrl: String): Boolean {
+        val response = service.deleteUploadSession(uploadUrl)
+        return response.code() == 204
     }
 
     private fun debugLog(message: String) {
