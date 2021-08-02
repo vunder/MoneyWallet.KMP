@@ -4,8 +4,8 @@ buildscript {
     ext.kotlin_version = '1.5.21'
     repositories {
         google()
-        jcenter()
-//        mavenCentral()
+//        jcenter()
+        mavenCentral()
         maven { url 'https://developer.huawei.com/repo/' }
         maven { url "https://kotlin.bintray.com/kotlinx" }
     }
@@ -27,8 +27,8 @@ buildscript {
 allprojects {
     repositories {
         google()
-        jcenter()
-//        mavenCentral()
+//        jcenter()
+        mavenCentral()
         maven { url 'https://maven.google.com' }
         maven { url 'https://jitpack.io' }
         maven { url 'https://developer.huawei.com/repo/' }
