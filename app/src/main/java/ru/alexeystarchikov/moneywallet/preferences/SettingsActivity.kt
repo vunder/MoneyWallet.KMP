@@ -26,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.pow
 
@@ -139,39 +138,14 @@ class SettingsActivity : SingleFragmentActivity(),
                             }
                             .show()
                     }
-                    val constraints = Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
-                    val backupWorkRequest: PeriodicWorkRequest =
-                        PeriodicWorkRequest.Builder(
-                            BackupWorker::class.java,
-                            getDays(period),
-                            TimeUnit.DAYS
-                        )
-                            .setConstraints(constraints)
-                            .setInitialDelay(
-                                PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                                TimeUnit.MILLISECONDS
-                            )
-                            .setBackoffCriteria(
-                                BackoffPolicy.EXPONENTIAL,
-                                PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                                TimeUnit.MILLISECONDS
-                            )
-                            .build()
-                    WorkManager.getInstance(this@SettingsActivity)
-                        .enqueueUniquePeriodicWork(
-                            BackupWorker.JOB_UNIQUE_NAME,
-                            ExistingPeriodicWorkPolicy.REPLACE,
-                            backupWorkRequest
-                        )
+                    BackupWorker.launchPeriodically(this@SettingsActivity,getDays(period))
                 } else {
                     sharedPreferences.edit()
                         .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
                 }
             }
         } else {
-            WorkManager.getInstance(this).cancelUniqueWork(BackupWorker.JOB_UNIQUE_NAME)
+            BackupWorker.cancelPeriodically(this)
         }
     }
 
@@ -204,7 +178,7 @@ class SettingsActivity : SingleFragmentActivity(),
         }
     }
 
-    private fun getDays(value: String?): Long {
+    private fun getDays(value: String?): Int {
         when (value) {
             "1day" -> return 1
             "3days" -> return 3

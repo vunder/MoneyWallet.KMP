@@ -837,6 +837,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_backup_error_need_to_sign_in">Need to sign in to OneDrive</string>
     <string name="notifications_backup_error_sign_in_error">Error while signing in to OneDrive</string>
     <string name="notifications_backup_error_sign_in_request_error">Error while sending sing-in request</string>
+    <string name="notifications_backup_error_database_prepare">Error while preparing database backup file</string>
     <string name="notifications_backup_error_session_request_error">Error while sending initial upload request</string>
     <string name="notifications_backup_error_session_response_error">Error while initializing upload</string>
     <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>

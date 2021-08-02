@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.map.MapFragment
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
@@ -106,4 +107,5 @@ interface AppComponent {
     fun inject(app: App?)
     fun inject(worker: SynchronizationWorker?)
     fun inject(wrapper: OneDriveClientWrapper?)
+    fun inject(wrapper: BackupWorker?)
 }

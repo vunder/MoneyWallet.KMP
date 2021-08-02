@@ -61,6 +61,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
+import kotlin.math.max
 
 class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     @Inject
@@ -87,6 +88,12 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
         }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+//        BackupWorker.getWorkInfosLiveData()
     }
 
     private val sharedPreferenceChangeListener =
@@ -245,6 +252,8 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun backupToOneDrive() {
+        BackupWorker.launchOnce(requireContext())
+
         val data = prepareDatabaseBackup()
         if (data == null || data.isEmpty()) {
             Toast.makeText(
@@ -508,11 +517,23 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             return
         }
         try {
-            val info = WorkManager.getInstance(requireContext())
-                .getWorkInfosForUniqueWork(BackupWorker.JOB_UNIQUE_NAME).get()
-            if (info.isNotEmpty()) {
+            val info = BackupWorker.getPeriodicWorkInfos(requireContext())
+                .maxByOrNull { workInfo ->
+                    max(
+                        workInfo.progress.getLong(
+                            BasicCoroutineWorker.LAST_EXECUTED_TIME,
+                            0
+                        ),
+                        workInfo.outputData.getLong(
+                            BasicCoroutineWorker.LAST_EXECUTED_TIME,
+                            0
+                        )
+                    )
+                }
+
+            if (info != null) {
                 var timeStamp =
-                    info[0].outputData.getLong(BasicCoroutineWorker.LAST_EXECUTED_TIME, -1)
+                    info.outputData.getLong(BasicCoroutineWorker.LAST_EXECUTED_TIME, -1)
                 if (timeStamp <= 0) {
                     val workerResults =
                         BasicCoroutineWorker.getResults(requireContext().dataStore)
