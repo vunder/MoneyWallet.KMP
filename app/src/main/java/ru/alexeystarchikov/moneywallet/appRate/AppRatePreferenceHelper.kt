@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import java.util.*
 
-internal object PreferenceHelper {
+internal object AppRatePreferenceHelper {
     private const val PREF_FILE_NAME = "android_rate_pref_file"
     private const val PREF_KEY_INSTALL_DATE = "android_rate_install_date"
     private const val PREF_KEY_LAUNCH_TIMES = "android_rate_launch_times"

@@ -9,23 +9,23 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
-import io.reactivex.rxjava3.disposables.Disposable
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import javax.inject.Inject
 
 class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
     @Inject
-    lateinit var mWrapper: OneDriveClientWrapper
-    private var initDisposable: Disposable? = null
-    private var singOutDisposable: Disposable? = null
-    private var initializedDisposable: Disposable? = null
+    lateinit var mWrapper: OneDriveService
+    private var initJob: Job? = null
+    private var singOutJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,48 +99,44 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     override fun onPause() {
         super.onPause()
         preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
-        initDisposable?.dispose()
-        initDisposable = null
-        singOutDisposable?.dispose()
-        singOutDisposable = null
-        initializedDisposable?.dispose()
-        initDisposable = null
+        initJob?.cancel()
+        initJob = null
+        singOutJob?.cancel()
+        singOutJob = null
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             "button_cloud_provider" -> {
-                initDisposable?.dispose()
-                initDisposable = mWrapper.init()
-                    .doOnSuccess {
-                        updateUI(it)
-                        mWrapper.getQuota().subscribe(
-                            {
-                                if (it.remaining <= 10_000_000) {
-                                    //show insufficient space message
-                                    AlertDialog.Builder(requireContext())
-                                        .setTitle(R.string.onedrive_insufficient_space_title)
-                                        .setMessage(
-                                            getString(
-                                                R.string.onedrive_insufficient_space_message,
-                                                it.remaining / 1024.0 / 1024.0
-                                            )
-                                        )
-                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                            startActivity(
-                                                Intent(
-                                                    Intent.ACTION_VIEW,
-                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                                )
-                                            )
-                                        }
-                                        .show()
-                                }
-                            },
-                            {}
-                        )
+                initJob?.cancel()
+                initJob = Job()
+                CoroutineScope(Dispatchers.IO + initJob!!).launch {
+                    val initialized = mWrapper.init()
+                    withContext(Dispatchers.Main) {
+                        updateUI(initialized)
                     }
-                    .subscribe()
+                    val quota = mWrapper.getQuota()
+                    if (quota.remaining <= 10_000_000) {
+                        //show insufficient space message
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.onedrive_insufficient_space_title)
+                            .setMessage(
+                                getString(
+                                    R.string.onedrive_insufficient_space_message,
+                                    quota.remaining / 1024.0 / 1024.0
+                                )
+                            )
+                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                    )
+                                )
+                            }
+                            .show()
+                    }
+                }
                 return true
             }
             "button_cloud_provider_sign_out" -> {
@@ -149,18 +145,20 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
                     .setNegativeButton(R.string.dialog_no, null)
                     .setPositiveButton(R.string.prefs_shared_data_cloud_provider_sign_out) { _: DialogInterface?, _: Int ->
-                        initDisposable?.dispose()
-                        initDisposable = null
+                        initJob?.cancel()
+                        initJob = null
                         findPreference<Preference>(preference.key)?.isEnabled = false
-                        singOutDisposable?.dispose()
-                        singOutDisposable = mWrapper.signOut()
-                            .doOnSuccess {
+                        singOutJob?.cancel()
+                        singOutJob = Job()
+                        CoroutineScope(Dispatchers.IO + singOutJob!!).launch {
+                            mWrapper.signOut()
 //                                        preferenceManager.sharedPreferences.edit()
 //                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
 //                                                .apply()
+                            withContext(Dispatchers.Main) {
                                 updateUI(false)
                             }
-                            .subscribe()
+                        }
                     }
                     .setCancelable(true)
                     .show()
@@ -171,7 +169,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
-        val deviceName = sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+        val deviceName =
+            sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         if (deviceName.isNullOrBlank())
             return
         when (key) {
@@ -185,8 +184,10 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                    mWrapper
-                        .register(deviceName) { success: Boolean ->
+
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val success = mWrapper.register(deviceName)
+                        withContext(Dispatchers.Main) {
                             val keyPreference = findPreference<Preference>(key)
                             keyPreference?.isEnabled = true
                             activity?.let {
@@ -201,8 +202,31 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                 sharedPreferences.edit()
                                     .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                                     .apply()
+                            } else {
+                                val quota = mWrapper.getQuota()
+                                if (quota.remaining <= 10_000_000) {
+                                    //show insufficient space message
+                                    AlertDialog.Builder(requireContext())
+                                        .setTitle(R.string.onedrive_insufficient_space_title)
+                                        .setMessage(
+                                            getString(
+                                                R.string.onedrive_insufficient_space_message,
+                                                quota.remaining / 1024.0 / 1024.0
+                                            )
+                                        )
+                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                            startActivity(
+                                                Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
+                                                )
+                                            )
+                                        }
+                                        .show()
+                                }
                             }
                         }
+                    }
                 } else {
                     activity?.let {
                         Toast.makeText(
@@ -211,8 +235,9 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                    mWrapper
-                        .unregister(deviceName) { success: Boolean ->
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val success = mWrapper.unregister(deviceName)
+                        withContext(Dispatchers.Main) {
                             findPreference<Preference>(key)?.isEnabled = true
                             activity?.let {
                                 Toast.makeText(
@@ -222,14 +247,20 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                 ).show()
                             }
                         }
+                    }
                 }
             }
             PreferencesHelper.SHARED_DATA_DEVICE_NAME -> {
-                if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
+                if (sharedPreferences.getBoolean(
+                        PreferencesHelper.SHARED_DATA_ENABLED,
+                        false
+                    )
+                ) {
                     findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                         false
-                    mWrapper
-                        .register(deviceName) { success: Boolean ->
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val success = mWrapper.register(deviceName)
+                        withContext(Dispatchers.Main) {
                             findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                                 true
                             activity?.let {
@@ -246,6 +277,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                 findPreference<SwitchPreference>(key)?.isChecked = false
                             }
                         }
+                    }
                 }
             }
             PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> findPreference<Preference>(key)?.summary =
@@ -255,10 +287,14 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     }
 
     private fun updateAvailability() {
-        initializedDisposable?.dispose()
-        initializedDisposable = mWrapper.isInitialized
-            .doOnSuccess { updateUI(it) }
-            .subscribe()
+        initJob?.cancel()
+        initJob = Job()
+        CoroutineScope(Dispatchers.IO + initJob!!).launch {
+            val initialized = mWrapper.init()
+            withContext(Dispatchers.Main) {
+                updateUI(initialized)
+            }
+        }
     }
 
     private fun updateUI(initialized: Boolean) {
@@ -282,7 +318,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         if (!initialized) {
             buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider)
             if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
-                sharedPreferences.edit().putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
+                sharedPreferences.edit()
+                    .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                     .apply()
             }
             buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_not_signed_in)

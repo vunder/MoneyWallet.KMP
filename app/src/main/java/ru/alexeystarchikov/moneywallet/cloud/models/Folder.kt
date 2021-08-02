@@ -1,0 +1,10 @@
+package ru.alexeystarchikov.moneywallet.cloud.models
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Folder(
+    @SerialName("childCount")
+    var childCount: Int? = null
+)

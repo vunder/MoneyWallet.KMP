@@ -35,15 +35,13 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -76,7 +74,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     lateinit var msalWrapper: MSALWrapper
 
     @Inject
-    lateinit var oneDriveClientWrapper: OneDriveClientWrapper
+    lateinit var oneDriveService: OneDriveService
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -237,30 +235,32 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
-            oneDriveClientWrapper.signOut()
-                .flatMap { oneDriveClientWrapper.init() }
-                .filter { it }
-                .flatMap { oneDriveClientWrapper.getQuota().singleOrError().toMaybe() }
-                .subscribe(
-                    {
-                        if (it.remaining <= 10_000_000) {
-                            //show insufficient space message
-                            AlertDialog.Builder(this)
-                                .setTitle(R.string.onedrive_insufficient_space_title)
-                                .setMessage(getString(R.string.onedrive_insufficient_space_message, it.remaining / 1024.0 / 1024.0))
-                                .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                    startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                        )
+            CoroutineScope(Dispatchers.IO + Job()).launch {
+                oneDriveService.signOut()
+                if (oneDriveService.init()) {
+                    val quota = oneDriveService.getQuota()
+                    if (quota.remaining <= 10_000_000) {
+                        //show insufficient space message
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle(R.string.onedrive_insufficient_space_title)
+                            .setMessage(
+                                getString(
+                                    R.string.onedrive_insufficient_space_message,
+                                    quota.remaining / 1024.0 / 1024.0
+                                )
+                            )
+                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
+                                startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
                                     )
-                                }
-                                .show()
-                        }
-                    },
-                    {}
-                )
+                                )
+                            }
+                            .show()
+                    }
+                }
+            }
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
 
