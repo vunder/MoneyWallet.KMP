@@ -6,5 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Folder(
     @SerialName("childCount")
-    var childCount: Int? = null
+    var childCount: Int? = null,
+
+    @SerialName("@odata.type")
+    val type: String? = null
 )

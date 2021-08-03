@@ -76,7 +76,9 @@ class OneDriveClientWrapper(
         val syncFolder = getOrCreateSyncFolder()
 
         val items = wrapper.listChildren(syncFolder.id)
-        return items.map { it.name }
+        return items
+            .filter { it.file == null }
+            .map { it.name }
     }
 
     override suspend fun unregister(deviceName: String): Boolean {

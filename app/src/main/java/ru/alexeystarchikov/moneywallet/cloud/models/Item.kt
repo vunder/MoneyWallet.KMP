@@ -78,5 +78,11 @@ data class Item(
      * The Folder.
      */
     @SerialName("folder")
-    var folder: Folder? = null
+    var folder: Folder? = null,
+
+    @SerialName("file")
+    val file: File? = null,
+
+    @SerialName("content")
+    val content: Content? = null
 )
