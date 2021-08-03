@@ -10,7 +10,7 @@ import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
+import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefSharedDataBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -20,7 +20,7 @@ import javax.inject.Inject
 
 class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     @Inject
-    lateinit var mWrapper: OneDriveService
+    lateinit var mWrapper: CloudService
 
     private val mSubscribers = ArrayList<String>()
     private var mCheckedItems: SparseBooleanArray? = null

@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.cloud
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 
-interface OneDriveService {
+interface CloudService {
     val isRegistered: Boolean
     suspend fun init(): Boolean
     suspend fun signOut(): Boolean

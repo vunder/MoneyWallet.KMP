@@ -23,7 +23,7 @@ import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
+import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -52,7 +52,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    lateinit var mWrapper: OneDriveService
+    lateinit var mWrapper: CloudService
 
     @Inject
     lateinit var eventBus: EventBus
@@ -247,7 +247,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mReceiving) {
             mReceiving = true
             Log.d(
-                OneDriveService::class.java.simpleName,
+                CloudService::class.java.simpleName,
                 "Thread " + Thread.currentThread().name + ": receiveCache"
             )
             scope.launch {

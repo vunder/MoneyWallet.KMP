@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveService
+import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -32,7 +32,7 @@ import kotlin.math.pow
 class SettingsActivity : SingleFragmentActivity(),
     PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
     @Inject
-    lateinit var oneDriveWrapper: OneDriveService
+    lateinit var cloudWrapper: CloudService
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
@@ -116,8 +116,8 @@ class SettingsActivity : SingleFragmentActivity(),
             sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
         if (enabled) {
             lifecycleScope.launch {
-                if (oneDriveWrapper.init()) {
-                    val quota = oneDriveWrapper.getQuota()
+                if (cloudWrapper.init()) {
+                    val quota = cloudWrapper.getQuota()
                     if (quota.remaining <= 10_000_000) {
                         //show insufficient space message
                         AlertDialog.Builder(this@SettingsActivity)
