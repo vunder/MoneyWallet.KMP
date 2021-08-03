@@ -15,7 +15,6 @@ import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
@@ -153,6 +152,18 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         }
     }
 
+    private fun scheduleSend() {
+        mSending = false
+        mCalendarForSend = Calendar.getInstance(Locale.getDefault())
+        querySend()
+    }
+
+    private fun scheduleReceive() {
+        mReceiving = false
+        mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
+        queryReceive()
+    }
+
     private fun queryReceive() {
         if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
         if (mCalendarForReceive == null && mWrapper.isRegistered) {
@@ -180,7 +191,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 folder.listFiles()?.let { files ->
                     disposeSend()
                     scope.launch {
-                        mWrapper.init()
+                        if (!mWrapper.init()) {
+                            scheduleSend()
+                            return@launch
+                        }
                         files.forEach { file ->
                             eventBus.publish(
                                 EventQueue.SHARED_DATA_SEND_EVENT,
@@ -224,22 +238,18 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 }
                             }
                         }
-                        mCalendarForSend = Calendar.getInstance(Locale.getDefault())
                         eventBus.publish(
                             EventQueue.SHARED_DATA_SEND_EVENT,
                             SharedDataSendingNotification(false)
                         )
-                        mSending = false
-                        querySend()
+                        scheduleSend()
                     }
                 }
             } else {
-                mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-                querySend()
+                scheduleSend()
             }
         } else {
-            mCalendarForSend = Calendar.getInstance(Locale.getDefault())
-            querySend()
+            scheduleSend()
         }
     }
 
@@ -259,71 +269,53 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         val folder = File(mApp.filesDir.path + "/SyncReceive")
                         if (!folder.exists()) {
                             if (!folder.mkdir()) {
-                                mReceiving = false
-                                mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                queryReceive()
+                                scheduleReceive()
                                 return@launch
                             }
                         }
                         disposeReceive()
-                        scope.launch {
-                            mWrapper.getTransactions(deviceName)
-                                .catch {
-                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                    eventBus.publish(
-                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                        SharedDataReceivingNotification(false)
-                                    )
-                                    mReceiving = false
-                                    queryReceive()
-                                }
-                                .onCompletion {
-                                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                                    eventBus.publish(
-                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                        SharedDataReceivingNotification(false)
-                                    )
-                                    mReceiving = false
-                                    queryReceive()
-                                }
-                                .collect { content ->
-                                    eventBus.publish(
-                                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                        SharedDataReceivingNotification(true)
-                                    )
+                        mWrapper.getTransactions(deviceName)
+                            .onCompletion { error ->
+                                if (error != null)
+                                    CrashesHelper.logError(error, "receiveCache.getTransactions")
+                                eventBus.publish(
+                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                    SharedDataReceivingNotification(false)
+                                )
+                                scheduleReceive()
+                            }
+                            .collect { content ->
+                                eventBus.publish(
+                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                                    SharedDataReceivingNotification(true)
+                                )
 
-                                    receiveTransaction(content, object : SharedDataInterface {
-                                        override fun onAddTransaction(model: TransactionModel) {
-                                            addSyncTransaction(model)
-                                        }
+                                receiveTransaction(content, object : SharedDataInterface {
+                                    override fun onAddTransaction(model: TransactionModel) {
+                                        addSyncTransaction(model)
+                                    }
 
-                                        override fun onEditTransaction(
-                                            oldModel: TransactionModel,
-                                            newModel: TransactionModel
-                                        ) {
-                                            editSyncTransaction(oldModel, newModel)
-                                        }
+                                    override fun onEditTransaction(
+                                        oldModel: TransactionModel,
+                                        newModel: TransactionModel
+                                    ) {
+                                        editSyncTransaction(oldModel, newModel)
+                                    }
 
-                                        override fun onRemoveTransaction(model: TransactionModel) {
-                                            removeSyncTransaction(model)
-                                        }
-                                    })
-                                }
-                        }
+                                    override fun onRemoveTransaction(model: TransactionModel) {
+                                        removeSyncTransaction(model)
+                                    }
+                                })
+                            }
                     } else {
-                        mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                        mReceiving = false
-                        queryReceive()
+                        scheduleReceive()
                     }
                 } catch (error: Throwable) {
-                    mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-                    mReceiving = false
-                    queryReceive()
+                    scheduleReceive()
                 }
             }
         } else {
-            mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
-            queryReceive()
+            scheduleReceive()
         }
     }
 
@@ -365,7 +357,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         fun onRemoveTransaction(model: TransactionModel)
     }
 
-        private fun receiveTransaction(data: ByteArray, sync: SharedDataInterface) {
+    private fun receiveTransaction(data: ByteArray, sync: SharedDataInterface) {
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()

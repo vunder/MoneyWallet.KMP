@@ -19,7 +19,7 @@ import java.lang.ref.WeakReference
 import java.util.*
 import javax.inject.Inject
 
-class CloudClientWrapper(
+class CloudServiceWrapper(
     app: App
 ) : CloudService {
 //    ### 1
@@ -215,7 +215,7 @@ class CloudClientWrapper(
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.activity)
         preferences =
             app.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-        if (sharedPreferences.contains(CloudClientWrapper::class.java.name + FIELD_DEVICE_NAME)) {
+        if (sharedPreferences.contains(CloudServiceWrapper::class.java.name + FIELD_DEVICE_NAME)) {
             preferences.edit()
                 .putString(
                     FIELD_DEVICE_NAME,
@@ -227,8 +227,8 @@ class CloudClientWrapper(
                 .putBoolean(FIELD_REGISTERED, sharedPreferences.getBoolean(FIELD_REGISTERED, false))
                 .apply()
             sharedPreferences.edit()
-                .remove(CloudClientWrapper::class.java.name + "." + FIELD_DEVICE_NAME)
-                .remove(CloudClientWrapper::class.java.name + "." + FIELD_REGISTERED)
+                .remove(CloudServiceWrapper::class.java.name + "." + FIELD_DEVICE_NAME)
+                .remove(CloudServiceWrapper::class.java.name + "." + FIELD_REGISTERED)
                 .apply()
         }
         mDeviceName = preferences.getString(
@@ -246,7 +246,7 @@ class CloudClientWrapper(
     }
 
     companion object {
-        private val PREFERENCES_NAME = CloudClientWrapper::class.java.name
+        private val PREFERENCES_NAME = CloudServiceWrapper::class.java.name
         private const val FIELD_DEVICE_NAME = "DeviceName"
         private const val FIELD_REGISTERED = "Registered"
     }

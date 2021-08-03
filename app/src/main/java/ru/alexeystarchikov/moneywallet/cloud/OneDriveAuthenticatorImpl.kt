@@ -102,7 +102,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
+                exception.log("getAppCreatedListener.onError")
                 resetState()
                 //error("Error while trying to sign-in\n${exception.message}")
             }
@@ -150,7 +150,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(excepion: MsalException) {
-                excepion.log()
+                excepion.log("getCurrentAccountListener.onError")
                 resetState()
 //                error("Error while loading account")
             }
@@ -173,7 +173,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
                         signIn(activity)
                     }
                 } else {
-                    exception.log()
+                    exception.log("getSilentTokenListener.onError")
                     resetState()
                 }
             }
@@ -187,7 +187,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
+                exception.log("authenticationListener.onError")
 //                error("Sign-in error\n${exception.message}")
                 resetState()
             }
@@ -207,7 +207,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
+                exception.log("getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)
 //                error("Sign-out error\n${exception.message}")
@@ -244,8 +244,9 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
         _state.value = _currentState
     }
 
-    private fun MsalException.log() {
+    private fun MsalException.log(source: String) {
         val properties = hashMapOf<String, String>(
+            "source" to source,
             "exceptionClassName" to this::class.java.name,
             "errorCode" to this.errorCode,
             "msg" to (this.message ?: ""),

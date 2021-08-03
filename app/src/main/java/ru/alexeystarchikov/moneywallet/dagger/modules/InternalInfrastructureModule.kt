@@ -5,7 +5,7 @@ import dagger.Module
 import dagger.Provides
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticatorImpl
-import ru.alexeystarchikov.moneywallet.cloud.CloudClientWrapper
+import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
@@ -19,7 +19,7 @@ class InternalInfrastructureModule {
     @Provides
     @Singleton
     fun provideOneDriveService(application: Application): CloudService {
-        return CloudClientWrapper(application as App)
+        return CloudServiceWrapper(application as App)
     }
 
     @Provides

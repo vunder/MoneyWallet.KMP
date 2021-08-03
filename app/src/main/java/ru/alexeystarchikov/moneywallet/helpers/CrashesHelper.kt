@@ -154,6 +154,7 @@ object CrashesHelper {
             properties["Header \"$headerName\""] = this.request.headers[headerName] ?: ""
         }
         properties["Response code"] = this.code.toString()
+        properties["Request method"] = this.request.method
     }
 
     private fun MutableMap<String, String>.fillDeviceProperties() {
