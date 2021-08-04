@@ -221,10 +221,52 @@ class SynchronizationWorker(
         //No sync on client -> checking for unique SyncId
         if (scopeId == null)// && !hasServerData)
         {
+            var updated = 0
             for (table in syncSetup.tables) {
                 // Executing query to update all duplicated SyncId values
                 // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
                 helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM [${table.tableName}] GROUP BY SyncId HAVING COUNT(*)>1)")
+                updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
+                    .use { cursor ->
+                        if (cursor.moveToNext())
+                            cursor.getInt(0)
+                        else
+                            0
+                    }
+            }
+            if (updated == 0) {
+                val transactionsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Transaction`", null).use { cursor ->
+                    if (cursor.moveToNext())
+                        cursor.getInt(0)
+                    else
+                        0
+                }
+                val budgetsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Budget`", null).use { cursor ->
+                    if (cursor.moveToNext())
+                        cursor.getInt(0)
+                    else
+                        0
+                }
+                val scheduledTransactionsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `ScheduledTransaction`", null).use { cursor ->
+                    if (cursor.moveToNext())
+                        cursor.getInt(0)
+                    else
+                        0
+                }
+                val projectsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Projects`", null).use { cursor ->
+                    if (cursor.moveToNext())
+                        cursor.getInt(0)
+                    else
+                        0
+                }
+                if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
+                    //"Empty" database. Clearing all tables and processing sync
+                    for (table in syncSetup.tables) {
+                        // Executing query to update all duplicated SyncId values
+                        // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
+                        helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
+                    }
+                }
             }
         }
         if (scopeId == null && hasServerData) {
@@ -530,11 +572,11 @@ class SynchronizationWorker(
                     .bigText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
             )
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-			/// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
-			/// Notification.Action action = new Notification.Action.Builder(
-			///     Icon.createWithResource(this, R.drawable.ic_prev),
-			///     "action string",
-			///     pendingIntent).build();
+            /// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
+            /// Notification.Action action = new Notification.Action.Builder(
+            ///     Icon.createWithResource(this, R.drawable.ic_prev),
+            ///     "action string",
+            ///     pendingIntent).build();
             .addAction(
                 R.drawable.ic_shopping_cart_black_24dp,
                 getString(R.string.prefs_sync_buy_description),
