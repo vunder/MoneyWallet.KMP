@@ -173,7 +173,8 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
                         signIn(activity)
                     }
                 } else {
-                    exception.log("getSilentTokenListener.onError")
+                    if (exception.errorCode != "device_network_not_available")
+                        exception.log("getSilentTokenListener.onError")
                     resetState()
                 }
             }
