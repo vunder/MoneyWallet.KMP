@@ -42,6 +42,7 @@ import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
 import java.util.*
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
@@ -59,8 +60,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     private val mCompositeDisposable = CompositeDisposable()
     private var mCalendarForSend: Calendar? = null
     private var mCalendarForReceive: Calendar? = null
-    private var mSending = false
-    private var mReceiving = false
+    private val mSending = AtomicBoolean(false)
+    private val mReceiving = AtomicBoolean(false)
     private val mSubject = PublishSubject.create<Int>()
     private var notification: Disposable
     private val job = Job()
@@ -153,13 +154,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun scheduleSend() {
-        mSending = false
+        mSending.set(false)
         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
         querySend()
     }
 
     private fun scheduleReceive() {
-        mReceiving = false
+        mReceiving.set(false)
         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
         queryReceive()
     }
@@ -184,10 +185,9 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun sendCache() {
-        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending) {
+        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending.get()) {
             val folder = File(mApp.filesDir.path + "/SyncSend")
-            if (folder.exists() && !mSending) {
-                mSending = true
+            if (folder.exists() && mSending.compareAndSet(false, true)) {
                 folder.listFiles()?.let { files ->
                     disposeSend()
                     scope.launch {
@@ -233,7 +233,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 )
 
                                 if (!file.delete()) {
-                                    mSending = false
+                                    mSending.set(false)
                                     throw IOException("Cannot delete file " + file.name)
                                 }
                             }
@@ -254,8 +254,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun receiveCache() {
-        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mReceiving) {
-            mReceiving = true
+        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && mReceiving.compareAndSet(false, true)) {
             Log.d(
                 CloudService::class.java.simpleName,
                 "Thread " + Thread.currentThread().name + ": receiveCache"
