@@ -218,8 +218,9 @@ class SynchronizationWorker(
         }
 
         val hasServerData = userData.data.hasAnyData()
+        var clearCurrentData = inputData.getString(MainActivity.SCHEDULE_SYNC) == MainActivity.SYNC_REPLACE_DATA_FROM_SERVER
         //No sync on client -> checking for unique SyncId
-        if (scopeId == null)// && !hasServerData)
+        if (scopeId == null && !clearCurrentData)// && !hasServerData)
         {
             var updated = 0
             for (table in syncSetup.tables) {
@@ -235,46 +236,97 @@ class SynchronizationWorker(
                     }
             }
             if (updated == 0) {
-                val transactionsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Transaction`", null).use { cursor ->
+                val transactionsCount =
+                    helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Transaction`", null)
+                        .use { cursor ->
+                            if (cursor.moveToNext())
+                                cursor.getInt(0)
+                            else
+                                0
+                        }
+                val budgetsCount =
+                    helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Budget`", null)
+                        .use { cursor ->
+                            if (cursor.moveToNext())
+                                cursor.getInt(0)
+                            else
+                                0
+                        }
+                val scheduledTransactionsCount = helper.writableDatabase.rawQuery(
+                    "SELECT COUNT(*) FROM `ScheduledTransaction`",
+                    null
+                ).use { cursor ->
                     if (cursor.moveToNext())
                         cursor.getInt(0)
                     else
                         0
                 }
-                val budgetsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Budget`", null).use { cursor ->
-                    if (cursor.moveToNext())
-                        cursor.getInt(0)
-                    else
-                        0
-                }
-                val scheduledTransactionsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `ScheduledTransaction`", null).use { cursor ->
-                    if (cursor.moveToNext())
-                        cursor.getInt(0)
-                    else
-                        0
-                }
-                val projectsCount = helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Projects`", null).use { cursor ->
-                    if (cursor.moveToNext())
-                        cursor.getInt(0)
-                    else
-                        0
-                }
+                val projectsCount =
+                    helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Projects`", null)
+                        .use { cursor ->
+                            if (cursor.moveToNext())
+                                cursor.getInt(0)
+                            else
+                                0
+                        }
                 if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
                     //"Empty" database. Clearing all tables and processing sync
-                    for (table in syncSetup.tables) {
-                        // Executing query to update all duplicated SyncId values
-                        // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
-                        helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
-                    }
+                    clearCurrentData = true
                 }
             }
         }
-        if (scopeId == null && hasServerData) {
+        if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(MainActivity.SCHEDULE_SYNC) == null) {
             //Takes a lot of time
             //Options:
             // -get server changes
             // -replace server with local data
             // -process sync (may take several minutes)
+
+            val replaceDataFromServerIntent = TaskStackBuilder.create(applicationContext)
+                .addNextIntentWithParentStack(
+                    Intent(
+                        applicationContext,
+                        MainActivity::class.java
+                    ).apply {
+                        putExtra(
+                            MainActivity.SCHEDULE_SYNC,
+                            MainActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                        )
+                    })
+                .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+            val processSyncIntent = TaskStackBuilder.create(applicationContext)
+                .addNextIntentWithParentStack(
+                    Intent(
+                        applicationContext,
+                        MainActivity::class.java
+                    ).apply {
+                        putExtra(
+                            MainActivity.SCHEDULE_SYNC,
+                            MainActivity.SYNC_NORMAL
+                        )
+                    })
+                .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+            builder = createNotificationBuilder(CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_title))
+                .setContentText(getString(R.string.notifications_sync_data))
+                .setSubText(getString(R.string.notifications_sync_data_conflict))
+                .addAction(
+                    0,
+                    getString(R.string.notifications_sync_data_replace_data_from_server),
+                    replaceDataFromServerIntent
+                )
+                .addAction(
+                    0,
+                    getString(R.string.notifications_sync_data_normal_sync),
+                    processSyncIntent
+                )
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setAutoCancel(false)
+            notificationManager.notify(notificationId, builder.build())
+            notifyStatus(progress = false, success = false)
+            return Result.success()
         } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
             //No data on server!!!
             //Forcing sync to server
@@ -286,6 +338,13 @@ class SynchronizationWorker(
             R.string.notifications_sync_progress,
             R.string.notifications_sync_progress_preparing_changes
         )
+
+        if (clearCurrentData) {
+            for (table in syncSetup.tables) {
+                helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
+            }
+        }
+
         val serverOrchestrator =
             WebClientOrchestrator(authHeader, object : Converter {
                 override val key: String
@@ -638,7 +697,8 @@ class SynchronizationWorker(
             userId: String = "",
             authHeader: String = "",
             hideEmptyNotification: Boolean = false,
-            forceHideNotification: Boolean = false
+            forceHideNotification: Boolean = false,
+            scheduleSyncState: String = ""
         ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -652,6 +712,10 @@ class SynchronizationWorker(
                         .putString(AUTH_HEADER, authHeader)
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
                         .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
+                        .apply {
+                            if (scheduleSyncState.isNotEmpty())
+                                putString(MainActivity.SCHEDULE_SYNC, scheduleSyncState)
+                        }
                         .build()
                 )
                 .build()

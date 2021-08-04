@@ -878,6 +878,12 @@
 Всего изменений применено: %3$d\n
 Всего исправлено конфликтов: %4$d</string>
     <string name="notifications_sync_duration">Длительность: %s</string>
+    <string name="notifications_sync_data">Есть данные на сервере и клиента\n
+Вы можете продолжить синхронизацию, но это займет какое-то время\n
+Либо вы можете заменить текущие данные на данные с сервера</string>
+    <string name="notifications_sync_data_conflict">Конфликт данных</string>
+    <string name="notifications_sync_data_normal_sync">Продолжить</string>
+    <string name="notifications_sync_data_replace_data_from_server">Восстановить с сервера</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>

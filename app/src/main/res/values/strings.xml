@@ -895,6 +895,12 @@ Total changes downloaded: %2$d\n
 Total changes applied: %3$d\n
 Total resolved conflicts: %4$d</string>
     <string name="notifications_sync_duration">Duration: %s</string>
+    <string name="notifications_sync_data">There are data on server and client\n
+You can process sync, but that would take a lot of time\n
+Or you can restore all data from server</string>
+    <string name="notifications_sync_data_conflict">Data conflict</string>
+    <string name="notifications_sync_data_normal_sync">Process sync</string>
+    <string name="notifications_sync_data_replace_data_from_server">Restore from server</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Calendar</string>
