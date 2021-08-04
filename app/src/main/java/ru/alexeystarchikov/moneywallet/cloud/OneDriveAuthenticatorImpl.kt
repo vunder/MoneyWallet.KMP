@@ -24,8 +24,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
         push(AuthState.Unknown)
     }
 
-    override val state: StateFlow<AuthState>
-        get() = _state.asStateFlow()
+    override val state = _state.asStateFlow()
 
     override val currentState: AuthState
         get() = _currentState
@@ -211,14 +210,13 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
                 exception.log("getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)
-//                error("Sign-out error\n${exception.message}")
             }
         }
 
     private fun updateState(value: AuthState) {
         states.push(value)
         _currentState = value
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun commitState(value: AuthState) {
@@ -229,20 +227,20 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
         while (states.size > 2)
             states.removeAt(0)
         _currentState = value
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun revertState() {
         states.pop()
         _currentState = states.peek()
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun resetState() {
         states.clear()
         states.push(AuthState.Unknown)
         _currentState = AuthState.Unknown
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun MsalException.log(source: String) {
