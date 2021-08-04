@@ -255,10 +255,6 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
     private fun receiveCache() {
         if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && mReceiving.compareAndSet(false, true)) {
-            Log.d(
-                CloudService::class.java.simpleName,
-                "Thread " + Thread.currentThread().name + ": receiveCache"
-            )
             scope.launch {
                 try {
                     val initialized = mWrapper.init()

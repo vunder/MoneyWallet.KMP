@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.*
@@ -112,7 +113,9 @@ class OneDriveApiWrapper(
         service.getItemByPath(
             authHeader,
             path
-        )
+        )?.let {
+            return if (it.eTag == "<not exists>") null else it
+        }
 
     suspend fun createRootFolder(folderName: String): Item =
         service.createRootFolder(
@@ -213,13 +216,6 @@ class OneDriveApiWrapper(
         return response.code() == 204
     }
 
-    private fun debugLog(message: String) {
-        Log.d(
-            OneDriveApiWrapper::class.java.simpleName,
-            "Thread " + Thread.currentThread().name + ": " + message
-        )
-    }
-
     init {
         httpClient = OkHttpClient.Builder()
             .addInterceptor { chain: Interceptor.Chain ->
@@ -230,13 +226,8 @@ class OneDriveApiWrapper(
                     .removeHeader("AuthHeader")
                     .header("Authorization", authHeader)
                     .build()
-                debugLog("auth: $authHeader")
-                debugLog("url ${request.url}")
 
                 val response = chain.proceed(request)
-                debugLog("response code=${response.code} message=${response.message}")
-                if (!response.isSuccessful)
-                    CrashesHelper.logError(response, "OneDriveClientWrapper.request")
 
                 if (response.code == 404) {
                     return@addInterceptor Response.Builder()
@@ -244,9 +235,10 @@ class OneDriveApiWrapper(
                         .request(request)
                         .protocol(response.protocol)
                         .message(response.message)
-                        .body(response.body)
+                        .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                         .build()
-                }
+                } else if (!response.isSuccessful)
+                    CrashesHelper.logError(response, "OneDriveClientWrapper.request")
 
                 return@addInterceptor response
             }
