@@ -264,6 +264,11 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
         }
 
+        if (!intent?.extras?.getString(SCHEDULE_SYNC, "").isNullOrBlank()) {
+            SynchronizationWorker.launchOnce(this, scheduleSyncState = intent?.extras?.getString(SCHEDULE_SYNC) ?: "")
+            intent?.removeExtra(SCHEDULE_SYNC)
+        }
+
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
 
@@ -560,6 +565,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     companion object {
         const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
         const val SIGN_IN_ID = "SIGN-IN"
+        const val SCHEDULE_SYNC = "SCHEDULE_SYNC"
+        const val SYNC_REPLACE_DATA_FROM_SERVER = "SYNC_REPLACE_DATA_FROM_SERVER"
+        const val SYNC_NORMAL = "SYNC_NORMAL"
         const val SUPPORT_REQUEST_ID = "SupportRequest"
         const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
     }
