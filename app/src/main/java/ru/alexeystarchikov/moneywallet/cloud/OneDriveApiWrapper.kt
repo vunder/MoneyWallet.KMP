@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.*
