@@ -448,7 +448,7 @@ class SynchronizationWorker(
         notifyStatus(progress = false, success = true)
 
         // Resetting dashboard data
-        if (s1.hasChanges)
+        if (s1.hasChanges || clearCurrentData)
             PreferencesHelper.resetReview(applicationContext)
 
         return Result.success(resultData)
