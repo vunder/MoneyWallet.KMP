@@ -236,7 +236,7 @@ class SynchronizationWorker(
                                 0
                         }
                 }
-                if (updated == 0) {
+                if (updated == 0 && hasServerData) {
                     val transactionsCount =
                         helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Transaction`", null)
                             .use { cursor ->
