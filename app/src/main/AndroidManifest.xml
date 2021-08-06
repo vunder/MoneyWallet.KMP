@@ -124,6 +124,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".SyncHandlerActivity"
+            android:exported="true"/>
+
         <receiver
             android:name=".accountsWidget.AccountsBalanceWidget"
             android:label="@string/widget_accounts_label"

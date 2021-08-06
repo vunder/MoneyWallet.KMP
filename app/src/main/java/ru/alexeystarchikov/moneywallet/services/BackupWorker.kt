@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -271,7 +272,7 @@ class BackupWorker(
                     Date().time.toInt(),
                     Intent(applicationContext, MainActivity::class.java).apply {
                         putExtra(
-                            MainActivity.SHARED_DATA_SIGN_IN,
+                            SyncHandlerActivity.SHARED_DATA_SIGN_IN,
                             true
                         )
                     },

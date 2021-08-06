@@ -8,15 +8,12 @@ import android.content.IntentSender.SendIntentException
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Resources
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.TaskStackBuilder
 import androidx.fragment.app.Fragment
@@ -34,7 +31,6 @@ import com.google.android.play.core.ktx.requestUpdateFlow
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -55,8 +51,6 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -161,117 +155,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
 
-        if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
-            if (!msalWrapper.initialize(this, true)) {
-                val msalChannel = Channel<AuthState>()
-                val scope = CoroutineScope(Dispatchers.IO + Job())
-                scope.launch {
-                    var unknownCounter = 0
-                    msalWrapper.state
-                        .filter { state ->
-                            if (state == AuthState.Unknown && unknownCounter == 0) {
-                                // Skipping first Unknown as an  initial state
-                                // Next one could be an error
-                                ++unknownCounter
-                                false
-                            } else
-                                state == AuthState.NeedToSignIn || state == AuthState.SignedIn
-                        }
-                        .collect { state ->
-                            msalChannel.send(state)
-                            this.cancel()
-                        }
-                }
-                scope.launch {
-                    if (msalChannel.receive() == AuthState.SignedIn) {
-                        SynchronizationWorker.launchOnce(
-                            this@MainActivity,
-                            msalWrapper.userId,
-                            msalWrapper.authHeader
-                        )
-                        finish()
-                    }
-                }
-            }
-            intent?.removeExtra(SIGN_IN_ID)
-        } else if (PreferencesHelper.getSyncEnabled(this))
+        if (PreferencesHelper.getSyncEnabled(this))
             msalWrapper.initialize(this, false)
-
-        if (intent?.extras?.containsKey(SUPPORT_REQUEST_ID) == true) {
-            val messageBuilder = StringBuilder()
-            when (intent?.extras?.getString(SUPPORT_REQUEST_ID)) {
-                "BackgroundSync" -> {
-                    messageBuilder
-                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
-                        .appendLine("Error while checking server license")
-                        .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
-                        .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine()
-                        .appendLine()
-                }
-                "LicenseInvalid" -> {
-                    messageBuilder
-                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
-                        .appendLine("License was not approved")
-                        .appendLine("UserId=${intent?.extras?.getString("UserId", "")}")
-                        .appendLine("Error: ${intent?.extras?.getString("Error", "")}").appendLine()
-                        .appendLine()
-                }
-            }
-            messageBuilder
-                .appendLine("App ${BuildConfig.VERSION_NAME}")
-                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
-                .append(if (PreferencesHelper.isProVersion(this@MainActivity)) "Pro" else "(NoPro)")
-
-            val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                type = "plain/text"
-                putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
-                putExtra(
-                    Intent.EXTRA_SUBJECT,
-                    String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
-                )
-                putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
-            }
-            startActivity(Intent.createChooser(emailIntent, "Send email..."))
-            intent?.removeExtra(SUPPORT_REQUEST_ID)
-            finish()
-        }
-
-        if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
-            CoroutineScope(Dispatchers.IO + Job()).launch {
-                cloudService.signOut()
-                if (cloudService.init()) {
-                    val quota = cloudService.getQuota()
-                    if (quota.remaining <= 10_000_000) {
-                        //show insufficient space message
-                        AlertDialog.Builder(this@MainActivity)
-                            .setTitle(R.string.onedrive_insufficient_space_title)
-                            .setMessage(
-                                getString(
-                                    R.string.onedrive_insufficient_space_message,
-                                    quota.remaining / 1024.0 / 1024.0
-                                )
-                            )
-                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                    )
-                                )
-                                finish()
-                            }
-                            .show()
-                    }
-                }
-            }
-            intent?.removeExtra(SHARED_DATA_SIGN_IN)
-        }
-
-        if (!intent?.extras?.getString(SCHEDULE_SYNC, "").isNullOrBlank()) {
-            SynchronizationWorker.launchOnce(this, scheduleSyncState = intent?.extras?.getString(SCHEDULE_SYNC) ?: "")
-            intent?.removeExtra(SCHEDULE_SYNC)
-            finish()
-        }
 
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
@@ -568,11 +453,5 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     companion object {
         const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
-        const val SIGN_IN_ID = "SIGN-IN"
-        const val SCHEDULE_SYNC = "SCHEDULE_SYNC"
-        const val SYNC_REPLACE_DATA_FROM_SERVER = "SYNC_REPLACE_DATA_FROM_SERVER"
-        const val SYNC_NORMAL = "SYNC_NORMAL"
-        const val SUPPORT_REQUEST_ID = "SupportRequest"
-        const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
     }
 }

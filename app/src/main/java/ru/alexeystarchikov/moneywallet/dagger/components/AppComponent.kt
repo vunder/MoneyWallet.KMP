@@ -108,4 +108,5 @@ interface AppComponent {
     fun inject(worker: SynchronizationWorker?)
     fun inject(wrapper: CloudServiceWrapper?)
     fun inject(wrapper: BackupWorker?)
+    fun inject(activity: SyncHandlerActivity?)
 }
