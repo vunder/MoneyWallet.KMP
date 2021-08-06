@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -163,22 +164,30 @@ class BackupWorker(
             notifyStatus(progress = false, success = true)
             return Result.success(resultData)
         } catch (exception: Throwable) {
-            if (exception !is CancellationException) {
-                CrashesHelper.logError(exception, "BackupWorker.exception")
-                builder!!
-                    .setContentText("Unknown error: ${exception.message}")
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(true)
-                notificationManager!!.notify(notificationId, builder!!.build())
-            } else {
-                builder!!
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(true)
-                notificationManager!!.notify(notificationId, builder!!.build())
+            when (exception) {
+                is UnauthorizedException -> {
+                    signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
+                    notifyStatus(progress = false, success = false)
+                    return Result.failure(resultData)
+                }
+                !is CancellationException -> {
+                    CrashesHelper.logError(exception, "BackupWorker.exception")
+                    builder!!
+                        .setContentText("Unknown error: ${exception.message}")
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(true)
+                    notificationManager!!.notify(notificationId, builder!!.build())
+                }
+                else -> {
+                    builder!!
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(true)
+                    notificationManager!!.notify(notificationId, builder!!.build())
+                }
             }
             notifyStatus(progress = false, success = true)
             return Result.failure(resultData)

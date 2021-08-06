@@ -228,16 +228,18 @@ class OneDriveApiWrapper(
 
                 val response = chain.proceed(request)
 
-                if (response.code == 404) {
-                    return@addInterceptor Response.Builder()
+                when (response.code) {
+                    404 -> return@addInterceptor Response.Builder()
                         .code(200)
                         .request(request)
                         .protocol(response.protocol)
                         .message(response.message)
                         .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                         .build()
-                } else if (!response.isSuccessful)
-                    CrashesHelper.logError(response, "OneDriveClientWrapper.request")
+                    401 -> throw UnauthorizedException()
+                    else -> if (!response.isSuccessful)
+                        CrashesHelper.logError(response, "OneDriveClientWrapper.request")
+                }
 
                 return@addInterceptor response
             }
@@ -254,3 +256,5 @@ class OneDriveApiWrapper(
         private const val BASE_URL = "https://graph.microsoft.com/v1.0/"
     }
 }
+
+class UnauthorizedException : Exception()
