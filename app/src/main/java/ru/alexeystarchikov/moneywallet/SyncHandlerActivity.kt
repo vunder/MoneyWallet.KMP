@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -67,12 +68,20 @@ class SyncHandlerActivity : AppCompatActivity() {
                 }
                 scope.launch {
                     if (msalChannel.receive() == AuthState.SignedIn) {
-                        SynchronizationWorker.launchOnce(
-                            this@SyncHandlerActivity,
-                            msalWrapper.userId,
-                            msalWrapper.authHeader
-                        )
-                        onBackPressed()
+                        when (intent?.extras?.getString(ACTION_AFTER)) {
+                            SYNC_NORMAL ->
+                                SynchronizationWorker.launchOnce(
+                                    this@SyncHandlerActivity,
+                                    msalWrapper.userId,
+                                    msalWrapper.authHeader
+                                )
+                            BACKUP ->
+                                BackupWorker.launchOnce(
+                                    this@SyncHandlerActivity,
+                                    msalWrapper.authHeader
+                                )
+                        }
+                        finish()
                     }
                 }
             }
@@ -115,7 +124,7 @@ class SyncHandlerActivity : AppCompatActivity() {
             }
             startActivity(Intent.createChooser(emailIntent, "Send email..."))
             intent?.removeExtra(SUPPORT_REQUEST_ID)
-            onBackPressed()
+            finish()
         }
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
@@ -140,7 +149,7 @@ class SyncHandlerActivity : AppCompatActivity() {
                                         Uri.parse("https://onedrive.live.com/?v=managestorage")
                                     )
                                 )
-                                onBackPressed()
+                                finish()
                             }
                             .show()
                     }
@@ -150,11 +159,13 @@ class SyncHandlerActivity : AppCompatActivity() {
         }
 
         if (!intent?.extras?.getString(SCHEDULE_SYNC, "").isNullOrBlank()) {
-            SynchronizationWorker.launchOnce(this, scheduleSyncState = intent?.extras?.getString(
-                SCHEDULE_SYNC
-            ) ?: "")
+            SynchronizationWorker.launchOnce(
+                this, scheduleSyncState = intent?.extras?.getString(
+                    SCHEDULE_SYNC
+                ) ?: ""
+            )
             intent?.removeExtra(SCHEDULE_SYNC)
-            onBackPressed()
+            finish()
         }
     }
 
@@ -166,5 +177,7 @@ class SyncHandlerActivity : AppCompatActivity() {
         const val SUPPORT_REQUEST_ID = "SupportRequest"
         const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
         const val NOTIFICATION_ID = "NOTIFICATION_ID"
+        const val ACTION_AFTER = "ACTION_AFTER"
+        const val BACKUP = "BACKUP"
     }
 }

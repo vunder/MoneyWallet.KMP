@@ -62,12 +62,17 @@ class BackupWorker(
         updateNotification(R.string.notifications_backup_preparing)
 
         try {
-            if (!initOneDrive()) {
-                signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
-                notifyStatus(progress = false, success = false)
-                return Result.failure(resultData)
+            var authHeader = inputData.getString(AUTH_HEADER)
+            if (authHeader.isNullOrBlank()) {
+                if (!initOneDrive()) {
+                    signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
+                    notifyStatus(progress = false, success = false)
+                    return Result.failure(resultData)
+                } else {
+                    authHeader = authenticator.authHeader
+                }
             }
-            val wrapper = OneDriveApiWrapper(authenticator.authHeader)
+            val wrapper = OneDriveApiWrapper(authHeader)
 
             setProgress(resultDataBuilder.putInt(PROGRESS, 0).build())
 
@@ -271,6 +276,7 @@ class BackupWorker(
                     Intent(applicationContext, SyncHandlerActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
+                        putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.BACKUP)
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT
                 )
@@ -301,14 +307,20 @@ class BackupWorker(
         const val PROGRESS = "progress"
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
+        private const val AUTH_HEADER = "AuthHeader"
 
-        fun launchOnce(context: Context) {
+        fun launchOnce(context: Context, authHeader: String = "") {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
             val syncRequest = OneTimeWorkRequest.Builder(BackupWorker::class.java)
                 .setConstraints(constraints)
                 .addTag(JOB_UNIQUE_NAME)
+                .setInputData(
+                    Data.Builder()
+                        .putString(AUTH_HEADER, authHeader)
+                        .build()
+                )
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(

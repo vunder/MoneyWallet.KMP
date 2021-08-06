@@ -45,7 +45,9 @@ class SettingsActivity : SingleFragmentActivity(),
 
         if (intent?.extras?.containsKey(SyncHandlerActivity.NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(this)
-            notificationManager.cancel(intent?.extras?.getInt(SyncHandlerActivity.NOTIFICATION_ID) ?: -1)
+            notificationManager.cancel(
+                intent?.extras?.getInt(SyncHandlerActivity.NOTIFICATION_ID) ?: -1
+            )
         }
     }
 
@@ -145,7 +147,7 @@ class SettingsActivity : SingleFragmentActivity(),
                             }
                             .show()
                     }
-                    BackupWorker.launchPeriodically(this@SettingsActivity,getDays(period))
+                    BackupWorker.launchPeriodically(this@SettingsActivity, getDays(period))
                 } else {
                     sharedPreferences.edit()
                         .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()

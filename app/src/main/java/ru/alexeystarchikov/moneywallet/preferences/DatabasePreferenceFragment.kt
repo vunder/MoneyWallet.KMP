@@ -241,7 +241,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
         lifecycleScope.launch {
             if (initOneDrive()) {
                 BackupWorker.cancelAllSingle(requireContext())
-                BackupWorker.launchOnce(requireContext())
+                BackupWorker.launchOnce(requireContext(), authenticator.authHeader)
             }
         }
     }

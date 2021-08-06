@@ -563,6 +563,7 @@ class SynchronizationWorker(
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra(SyncHandlerActivity.SIGN_IN_ID, true)
             putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+            putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.SYNC_NORMAL)
         }
         val resultPendingIntent = PendingIntent.getActivity(
             applicationContext,
