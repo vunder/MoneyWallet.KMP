@@ -608,6 +608,8 @@
     <string name="review_title_month_incomes">Доходы за месяц</string>
     <string name="review_title_month_expenses">Расходы за месяц</string>
     <string name="review_title_all_transactions">Все платежи</string>
+    <string name="review_main_currency_null_title">Основная валюта недоступна</string>
+    <string name="review_main_currency_null_message">Возможно, база данных повреждена. Приложение выполнить сборос базы данных. Все текущие данные будут потеряны</string>
 
     <!-- Category editor -->
     <string name="category_new_category">Новая категория</string>

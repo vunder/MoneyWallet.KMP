@@ -624,6 +624,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="review_title_month_incomes">This month incomes</string>
     <string name="review_title_month_expenses">This month expenses</string>
     <string name="review_title_all_transactions">All transactions</string>
+    <string name="review_main_currency_null_title">Main currency is not available</string>
+    <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>
 
     <!-- Category editor -->
     <string name="category_new_category">New category</string>

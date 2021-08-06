@@ -4,6 +4,7 @@ import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
+import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -69,9 +71,15 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
 
         (requireActivity().application as App).appComponent.inject(this)
         observer = ScanQRCodeLifecycleObserver(
-                requireActivity().activityResultRegistry,
-                { result: ActivityResult -> processScanResult(requireActivity(), result.resultCode, result.data) },
-                selectMobileServiceType
+            requireActivity().activityResultRegistry,
+            { result: ActivityResult ->
+                processScanResult(
+                    requireActivity(),
+                    result.resultCode,
+                    result.data
+                )
+            },
+            selectMobileServiceType
         )
         lifecycle.addObserver(observer!!)
         updateValues()
@@ -85,22 +93,22 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
         mTotalBalanceOld = mTotalBalance
         if (context != null) {
             PreferenceManager.getDefaultSharedPreferences(context)
-                    .registerOnSharedPreferenceChangeListener(this)
+                .registerOnSharedPreferenceChangeListener(this)
         }
         mDisposable = mPreferencesObservable
-                .debounce(800, TimeUnit.MILLISECONDS)
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe {
-                    if (context != null) {
-                        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                        if (preferences.contains("review_total_balance")) {
-                            readValues(preferences)
-                        } else {
-                            updateValues()
-                        }
-                        updateView()
+            .debounce(800, TimeUnit.MILLISECONDS)
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe {
+                if (context != null) {
+                    val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                    if (preferences.contains("review_total_balance")) {
+                        readValues(preferences)
+                    } else {
+                        updateValues()
                     }
+                    updateView()
                 }
+            }
     }
 
     override fun onDestroy() {
@@ -110,6 +118,21 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
 
     private fun updateValues() {
         mCurrency = mDatabase.currencyDao.mainCurrency
+        if (mCurrency == null) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.review_main_currency_null_title)
+                .setMessage(R.string.review_main_currency_null_message)
+                .setNegativeButton(R.string.dialog_no, null)
+                .setPositiveButton(R.string.dialog_ok) { _, _ ->
+                    mDatabase.close()
+                    SQLiteDatabase.deleteDatabase(requireContext().getDatabasePath("moneywallet.sqlite"))
+                    PreferencesHelper.readyToRestore(context)
+                    AppHelper.triggerRebirth(requireContext(), MainActivity::class.java)
+                }
+                .setCancelable(false)
+                .show()
+            return
+        }
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
         mCurrency!!.setPreserveDecimals(preserveDecimals)
@@ -122,29 +145,42 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
         val reviewHelper = DashboardHelper()
         if (calendar.time.before(reviewHelper.dayStart) ||
-                calendar.time.after(reviewHelper.dayEnd) ||
-                calendar.time.before(reviewHelper.weekStart) ||
-                calendar.time.after(reviewHelper.weekEnd) ||
-                calendar.time.before(reviewHelper.monthStart) ||
-                calendar.time.after(reviewHelper.monthEnd)) {
+            calendar.time.after(reviewHelper.dayEnd) ||
+            calendar.time.before(reviewHelper.weekStart) ||
+            calendar.time.after(reviewHelper.weekEnd) ||
+            calendar.time.before(reviewHelper.monthStart) ||
+            calendar.time.after(reviewHelper.monthEnd)
+        ) {
             val incomesQuery = StringBuilder()
-                    .append("SELECT total(\"Transaction\".Amount * (")
-                    .append(currencyRateStatement)
-                    .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount > 0)")
+                .append("SELECT total(\"Transaction\".Amount * (")
+                .append(currencyRateStatement)
+                .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount > 0)")
             val expensesQuery = StringBuilder()
-                    .append("SELECT total(\"Transaction\".Amount * (")
-                    .append(currencyRateStatement)
-                    .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
+                .append("SELECT total(\"Transaction\".Amount * (")
+                .append(currencyRateStatement)
+                .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
             val editor = preferences.edit()
             if (calendar.time.before(reviewHelper.dayStart) || calendar.time.after(reviewHelper.dayEnd)) {
-                mDatabase.query(incomesQuery.toString(), arrayOf(DateTypeConverter.toString(reviewHelper.dayStart), DateTypeConverter.toString(reviewHelper.dayEnd))).use { cursor ->
+                mDatabase.query(
+                    incomesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.dayStart),
+                        DateTypeConverter.toString(reviewHelper.dayEnd)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext()) {
                         mDayIncomeOld = mDayIncome
                         mDayIncome = BigDecimal.valueOf(cursor.getDouble(0))
                         editor.putString("review_day_income", mDayIncome.toString())
                     }
                 }
-                mDatabase.query(expensesQuery.toString(), arrayOf(DateTypeConverter.toString(reviewHelper.dayStart), DateTypeConverter.toString(reviewHelper.dayEnd))).use { cursor ->
+                mDatabase.query(
+                    expensesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.dayStart),
+                        DateTypeConverter.toString(reviewHelper.dayEnd)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext()) {
                         mDayExpenseOld = mDayExpense
                         mDayExpense = BigDecimal.valueOf(cursor.getDouble(0))
@@ -153,14 +189,26 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 }
             }
             if (calendar.time.before(reviewHelper.weekStart) || calendar.time.after(reviewHelper.weekEnd)) {
-                mDatabase.query(incomesQuery.toString(), arrayOf(DateTypeConverter.toString(reviewHelper.weekStart), DateTypeConverter.toString(reviewHelper.weekEnd))).use { cursor ->
+                mDatabase.query(
+                    incomesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.weekStart),
+                        DateTypeConverter.toString(reviewHelper.weekEnd)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext()) {
                         mWeekIncomeOld = mWeekIncome
                         mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0))
                         editor.putString("review_week_income", mWeekIncome.toString())
                     }
                 }
-                mDatabase.query(expensesQuery.toString(), arrayOf(DateTypeConverter.toString(reviewHelper.weekStart), DateTypeConverter.toString(reviewHelper.weekEnd))).use { cursor ->
+                mDatabase.query(
+                    expensesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.weekStart),
+                        DateTypeConverter.toString(reviewHelper.weekEnd)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext()) {
                         mWeekExpenseOld = mWeekExpense
                         mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0))
@@ -169,14 +217,26 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 }
             }
             if (calendar.time.before(reviewHelper.monthStart) || calendar.time.after(reviewHelper.monthEnd)) {
-                mDatabase.query(incomesQuery.toString(), arrayOf(DateTypeConverter.toString(reviewHelper.monthStart), DateTypeConverter.toString(reviewHelper.monthEnd))).use { cursor ->
+                mDatabase.query(
+                    incomesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.monthStart),
+                        DateTypeConverter.toString(reviewHelper.monthEnd)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext()) {
                         mMonthIncomeOld = mMonthIncome
                         mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0))
                         editor.putString("review_month_income", mMonthIncome.toString())
                     }
                 }
-                mDatabase.query(expensesQuery.toString(), arrayOf(DateTypeConverter.toString(reviewHelper.monthStart), DateTypeConverter.toString(reviewHelper.monthEnd))).use { cursor ->
+                mDatabase.query(
+                    expensesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.monthStart),
+                        DateTypeConverter.toString(reviewHelper.monthEnd)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext()) {
                         mMonthExpenseOld = mMonthExpense
                         mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0))
@@ -199,8 +259,11 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                     editor.putString("review_total_balance", mTotalBalance.toString())
                 }
             }
-            editor.putLong("review_last_update_date", Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                    .apply()
+            editor.putLong(
+                "review_last_update_date",
+                Calendar.getInstance(Locale.getDefault()).timeInMillis
+            )
+                .apply()
         }
         readValues(preferences)
     }
@@ -231,87 +294,109 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             return
         }
         val interpolator: TimeInterpolator = DecelerateInterpolator()
-        val dayIncomeValueAnimator = ValueAnimator.ofFloat(mDayIncomeOld.toFloat(), mDayIncome.toFloat())
+        val dayIncomeValueAnimator =
+            ValueAnimator.ofFloat(mDayIncomeOld.toFloat(), mDayIncome.toFloat())
         dayIncomeValueAnimator.duration = 500
         dayIncomeValueAnimator.interpolator = interpolator
         dayIncomeValueAnimator.addUpdateListener { valueAnimator: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesDay.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesDay.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         dayIncomeValueAnimator.start()
-        val dayExpenseValueAnimator = ValueAnimator.ofFloat(mDayExpenseOld.toFloat(), mDayExpense.toFloat())
+        val dayExpenseValueAnimator =
+            ValueAnimator.ofFloat(mDayExpenseOld.toFloat(), mDayExpense.toFloat())
         dayExpenseValueAnimator.duration = 500
         dayExpenseValueAnimator.interpolator = interpolator
         dayExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesDay.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesDay.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         dayExpenseValueAnimator.start()
-        val weekIncomeValueAnimator = ValueAnimator.ofFloat(mWeekIncomeOld.toFloat(), mWeekIncome.toFloat())
+        val weekIncomeValueAnimator =
+            ValueAnimator.ofFloat(mWeekIncomeOld.toFloat(), mWeekIncome.toFloat())
         weekIncomeValueAnimator.duration = 500
         weekIncomeValueAnimator.interpolator = interpolator
         weekIncomeValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesWeek.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesWeek.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         weekIncomeValueAnimator.start()
-        val weekExpenseValueAnimator = ValueAnimator.ofFloat(mWeekExpenseOld.toFloat(), mWeekExpense.toFloat())
+        val weekExpenseValueAnimator =
+            ValueAnimator.ofFloat(mWeekExpenseOld.toFloat(), mWeekExpense.toFloat())
         weekExpenseValueAnimator.duration = 500
         weekExpenseValueAnimator.interpolator = interpolator
         weekExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesWeek.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesWeek.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         weekExpenseValueAnimator.start()
-        val monthIncomeValueAnimator = ValueAnimator.ofFloat(mMonthIncomeOld.toFloat(), mMonthIncome.toFloat())
+        val monthIncomeValueAnimator =
+            ValueAnimator.ofFloat(mMonthIncomeOld.toFloat(), mMonthIncome.toFloat())
         monthIncomeValueAnimator.duration = 500
         monthIncomeValueAnimator.interpolator = interpolator
         monthIncomeValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesMonth.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesMonth.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         monthIncomeValueAnimator.start()
-        val monthExpenseValueAnimator = ValueAnimator.ofFloat(mMonthExpenseOld.toFloat(), mMonthExpense.toFloat())
+        val monthExpenseValueAnimator =
+            ValueAnimator.ofFloat(mMonthExpenseOld.toFloat(), mMonthExpense.toFloat())
         monthExpenseValueAnimator.duration = 500
         monthExpenseValueAnimator.interpolator = interpolator
         monthExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesMonth.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesMonth.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         monthExpenseValueAnimator.start()
-        val totalBalanceValueAnimator = ValueAnimator.ofFloat(mTotalBalanceOld.toFloat(), mTotalBalance.toFloat())
+        val totalBalanceValueAnimator =
+            ValueAnimator.ofFloat(mTotalBalanceOld.toFloat(), mTotalBalance.toFloat())
         totalBalanceValueAnimator.duration = 500
         totalBalanceValueAnimator.interpolator = interpolator
         totalBalanceValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
             if (mCurrency != null) {
                 val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewTotalBalance.text = mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewTotalBalance.text =
+                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
             }
         }
         totalBalanceValueAnimator.start()
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
         val calendar = Calendar.getInstance(Locale.getDefault())
-        binding.reviewDayTitle.text = SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
-        binding.reviewWeekTitle.text = String.format(Locale.getDefault(), getString(R.string.review_week_text), calendar[Calendar.WEEK_OF_YEAR])
-        binding.reviewMonthTitle.text = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+        binding.reviewDayTitle.text =
+            SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
+        binding.reviewWeekTitle.text = String.format(
+            Locale.getDefault(),
+            getString(R.string.review_week_text),
+            calendar[Calendar.WEEK_OF_YEAR]
+        )
+        binding.reviewMonthTitle.text =
+            SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
         binding.buttonReviewAddTransaction.inflate(R.menu.menu_review_add_action)
         //        speedDialView.setOnChangeListener(new SpeedDialView.OnChangeListener() {
 //            @Override
@@ -331,10 +416,10 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             if (!mDatabase.accountDao.hasItems()) {
                 if (context != null) {
                     AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.transaction_create_title)
-                            .setMessage(R.string.transaction_cannot_create_without_accounts)
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
+                        .setTitle(R.string.transaction_create_title)
+                        .setMessage(R.string.transaction_cannot_create_without_accounts)
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .show()
                 }
                 return@setOnActionSelectedListener false
             }
@@ -344,7 +429,8 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                     startActivity(transactionIntent)
                 }
                 R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(context, 0)
+                    val scheduledTransactionIntent =
+                        TransactionActivity.newScheduledIntent(context, 0)
                     startActivity(scheduledTransactionIntent)
                 }
                 R.id.scan_qrcode -> observer!!.scan()
@@ -386,7 +472,10 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
-        if (key.startsWith("review_") && (key.endsWith("_income") || key.endsWith("_expense") || key.endsWith("_balance"))) {
+        if (key.startsWith("review_") && (key.endsWith("_income") || key.endsWith("_expense") || key.endsWith(
+                "_balance"
+            ))
+        ) {
             mPreferencesObservable.onNext(key)
         }
     }
