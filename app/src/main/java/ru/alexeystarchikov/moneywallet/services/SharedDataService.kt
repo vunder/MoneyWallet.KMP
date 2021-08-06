@@ -188,14 +188,15 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending.get()) {
             val folder = File(mApp.filesDir.path + "/SyncSend")
             if (folder.exists() && mSending.compareAndSet(false, true)) {
-                folder.listFiles()?.let { files ->
-                    disposeSend()
-                    scope.launch {
-                        if (!mWrapper.init()) {
-                            scheduleSend()
-                            return@launch
-                        }
-                        files.forEach { file ->
+                disposeSend()
+                scope.launch {
+                    if (!mWrapper.init()) {
+                        scheduleSend()
+                        return@launch
+                    }
+                    var files = folder.listFiles()
+                    do {
+                        files?.forEach { file ->
                             eventBus.publish(
                                 EventQueue.SHARED_DATA_SEND_EVENT,
                                 SharedDataSendingNotification(true)
@@ -238,12 +239,14 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 }
                             }
                         }
-                        eventBus.publish(
-                            EventQueue.SHARED_DATA_SEND_EVENT,
-                            SharedDataSendingNotification(false)
-                        )
-                        scheduleSend()
-                    }
+
+                        files = folder.listFiles()
+                    } while (files != null && files.isNotEmpty())
+                    eventBus.publish(
+                        EventQueue.SHARED_DATA_SEND_EVENT,
+                        SharedDataSendingNotification(false)
+                    )
+                    scheduleSend()
                 }
             } else {
                 scheduleSend()
@@ -254,7 +257,11 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun receiveCache() {
-        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && mReceiving.compareAndSet(false, true)) {
+        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && mReceiving.compareAndSet(
+                false,
+                true
+            )
+        ) {
             scope.launch {
                 try {
                     val initialized = mWrapper.init()
