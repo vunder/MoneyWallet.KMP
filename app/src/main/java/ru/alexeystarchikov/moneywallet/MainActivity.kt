@@ -233,6 +233,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             }
             startActivity(Intent.createChooser(emailIntent, "Send email..."))
             intent?.removeExtra(SUPPORT_REQUEST_ID)
+            finish()
         }
 
         if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
