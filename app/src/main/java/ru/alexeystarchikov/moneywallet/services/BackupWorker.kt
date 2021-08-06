@@ -15,7 +15,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
@@ -270,11 +269,9 @@ class BackupWorker(
                 PendingIntent.getActivity(
                     applicationContext,
                     Date().time.toInt(),
-                    Intent(applicationContext, MainActivity::class.java).apply {
-                        putExtra(
-                            SyncHandlerActivity.SHARED_DATA_SIGN_IN,
-                            true
-                        )
+                    Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT
                 )

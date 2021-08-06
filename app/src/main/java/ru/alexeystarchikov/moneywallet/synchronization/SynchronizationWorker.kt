@@ -299,32 +299,32 @@ class SynchronizationWorker(
             // -replace server with local data
             // -process sync (may take several minutes)
 
-            val replaceDataFromServerIntent = TaskStackBuilder.create(applicationContext)
-                .addNextIntentWithParentStack(
-                    Intent(
-                        applicationContext,
-                        SyncHandlerActivity::class.java
-                    ).apply {
-                        putExtra(
-                            SyncHandlerActivity.SCHEDULE_SYNC,
-                            SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-                        )
-                        putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-                    })
-                .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
-            val processSyncIntent = TaskStackBuilder.create(applicationContext)
-                .addNextIntentWithParentStack(
-                    Intent(
-                        applicationContext,
-                        SyncHandlerActivity::class.java
-                    ).apply {
-                        putExtra(
-                            SyncHandlerActivity.SCHEDULE_SYNC,
-                            SyncHandlerActivity.SYNC_NORMAL
-                        )
-                        putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-                    })
-                .getPendingIntent(1, PendingIntent.FLAG_UPDATE_CURRENT)
+            val replaceIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra(
+                    SyncHandlerActivity.SCHEDULE_SYNC,
+                    SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                )
+                putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+            }
+            val replaceDataFromServerIntent = PendingIntent.getActivity(
+                applicationContext,
+                0,
+                replaceIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT
+            )
+
+            val processIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra(SyncHandlerActivity.SCHEDULE_SYNC, SyncHandlerActivity.SYNC_NORMAL)
+                putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+            }
+            val processSyncPendingIntent = PendingIntent.getActivity(
+                applicationContext,
+                0,
+                processIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT
+            )
             builder = createNotificationBuilder(CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
@@ -338,7 +338,7 @@ class SynchronizationWorker(
                 .addAction(
                     0,
                     getString(R.string.notifications_sync_data_normal_sync),
-                    processSyncIntent
+                    processSyncPendingIntent
                 )
                 .setAutoCancel(false)
             notificationManager.notify(notificationId, builder.build())
@@ -560,15 +560,16 @@ class SynchronizationWorker(
     private fun authErrorNotification() {
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra(SyncHandlerActivity.SIGN_IN_ID, true)
             putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
         }
-        // Create the TaskStackBuilder and add the intent, which inflates the back stack
-        val stackBuilder = TaskStackBuilder.create(applicationContext)
-        stackBuilder.addNextIntentWithParentStack(resultIntent)
-        // Get the PendingIntent containing the entire back stack
-        val resultPendingIntent =
-            stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+        val resultPendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            0,
+            resultIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT
+        )
 
         builder
             .setStyle(
@@ -588,17 +589,19 @@ class SynchronizationWorker(
     private fun licenseErrorNotification(userId: String, error: String, validity: Validity) {
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra(SyncHandlerActivity.SUPPORT_REQUEST_ID, "LicenseInvalid")
             putExtra("UserId", userId)
             putExtra("Error", "$error. License validity is $validity")
             putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
         }
-        // Create the TaskStackBuilder and add the intent, which inflates the back stack
-        val stackBuilder = TaskStackBuilder.create(applicationContext)
-        stackBuilder.addNextIntentWithParentStack(resultIntent)
-        // Get the PendingIntent containing the entire back stack
         val resultPendingIntent =
-            stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+            PendingIntent.getActivity(
+                applicationContext,
+                0,
+                resultIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT
+            )
         builder
             .setStyle(
                 Notification.BigTextStyle()
@@ -621,17 +624,19 @@ class SynchronizationWorker(
     private fun noLicenseErrorNotification(userId: String, error: String, hasLicense: Boolean) {
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra(SyncHandlerActivity.SUPPORT_REQUEST_ID, "BackgroundSync")
             putExtra("UserId", userId)
             putExtra("Error", error)
             putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
         }
-        // Create the TaskStackBuilder and add the intent, which inflates the back stack
-        val stackBuilder = TaskStackBuilder.create(applicationContext)
-        stackBuilder.addNextIntentWithParentStack(resultIntent)
         // Get the PendingIntent containing the entire back stack
-        val supportPendingIntent =
-            stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+        val supportPendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            0,
+            resultIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT
+        )
 
         val purchaseIntent = Intent(applicationContext, SettingsActivity::class.java).apply {
             putExtra("navigateTo", "sync_preferences")
