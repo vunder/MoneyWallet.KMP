@@ -330,16 +330,16 @@ class SynchronizationWorker(
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setContentText(getString(R.string.notifications_sync_data))
                 .setSubText(getString(R.string.notifications_sync_data_conflict))
-                .addAction(
+                .addAction(createNotificationAction(
                     0,
-                    getString(R.string.notifications_sync_data_replace_data_from_server),
+                    R.string.notifications_sync_data_replace_data_from_server,
                     replaceDataFromServerIntent
-                )
-                .addAction(
+                ))
+                .addAction(createNotificationAction(
                     0,
-                    getString(R.string.notifications_sync_data_normal_sync),
+                    R.string.notifications_sync_data_normal_sync,
                     processSyncPendingIntent
-                )
+                ))
                 .setAutoCancel(false)
             notificationManager.notify(notificationId, builder.build())
             notifyStatus(progress = false, success = false)
@@ -610,11 +610,11 @@ class SynchronizationWorker(
                     .bigText(getString(R.string.notifications_sync_failed_license_check))
             )
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-            .addAction(
+            .addAction(createNotificationAction(
                 R.drawable.ic_support_black_24,
-                getString(R.string.prefs_sync_support_request),
+                R.string.prefs_sync_support_request,
                 resultPendingIntent
-            )
+            ))
             .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
@@ -649,7 +649,7 @@ class SynchronizationWorker(
         purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
         // Get the PendingIntent containing the entire back stack
         val purchasePendingIntent =
-            purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+            purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
         builder
             .setStyle(
@@ -663,16 +663,16 @@ class SynchronizationWorker(
             ///     Icon.createWithResource(this, R.drawable.ic_prev),
             ///     "action string",
             ///     pendingIntent).build();
-            .addAction(
+            .addAction(createNotificationAction(
                 R.drawable.ic_shopping_cart_black_24dp,
-                getString(R.string.prefs_sync_buy_description),
+                R.string.prefs_sync_buy_description,
                 purchasePendingIntent
-            )
-            .addAction(
+            ))
+            .addAction(createNotificationAction(
                 R.drawable.ic_support_black_24,
-                getString(R.string.prefs_sync_support_request),
+                R.string.prefs_sync_support_request,
                 supportPendingIntent
-            )
+            ))
             .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)

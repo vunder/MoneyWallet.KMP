@@ -276,9 +276,9 @@ class BackupWorker(
             .setOngoing(true)
             .setOnlyAlertOnce(false)
             .setAutoCancel(false)
-            .addAction(
+            .addAction(createNotificationAction(
                 0,
-                getString(R.string.notifications_backup_signin),
+                R.string.notifications_backup_signin,
                 PendingIntent.getActivity(
                     applicationContext,
                     Date().time.toInt(),
@@ -289,7 +289,7 @@ class BackupWorker(
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT
                 )
-            )
+            ))
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 

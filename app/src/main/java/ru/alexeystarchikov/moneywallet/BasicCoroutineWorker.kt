@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.content.Context
+import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
@@ -54,6 +56,26 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             Notification.Builder(applicationContext, channelId)
         else Notification.Builder(applicationContext))
             .setSmallIcon(R.drawable.ic_stat_tile)
+
+    protected fun createNotificationAction(
+        iconId: Int,
+        buttonText: Int,
+        intent: PendingIntent
+    ): Notification.Action {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Notification.Action.Builder(
+                Icon.createWithResource(applicationContext, iconId),
+                getString(buttonText),
+                intent
+            ).build()
+        } else {
+            Notification.Action(
+                iconId,
+                getString(buttonText),
+                intent
+            )
+        }
+    }
 
     companion object {
         const val LAST_EXECUTED_TIME = "last_executed_time"
