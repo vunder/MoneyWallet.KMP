@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
-import androidx.lifecycle.LiveData
 import androidx.work.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -339,6 +338,7 @@ class BackupWorker(
                         PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
                         TimeUnit.MILLISECONDS
                     )
+                    .addTag(JOB_UNIQUE_NAME)
                     .build()
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
@@ -348,11 +348,8 @@ class BackupWorker(
                 )
         }
 
-        fun getPeriodicWorkInfos(context: Context): List<WorkInfo> =
-            WorkManager.getInstance(context).getWorkInfosByTag(PERIODIC_JOB_UNIQUE_NAME).get()
-
-        fun getWorkInfosLiveData(context: Context): LiveData<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(JOB_UNIQUE_NAME)
+        fun getAllWorkInfos(context: Context): List<WorkInfo> =
+            WorkManager.getInstance(context).getWorkInfosByTag(JOB_UNIQUE_NAME).get()
 
         fun cancelPeriodically(context: Context) =
             WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_JOB_UNIQUE_NAME)

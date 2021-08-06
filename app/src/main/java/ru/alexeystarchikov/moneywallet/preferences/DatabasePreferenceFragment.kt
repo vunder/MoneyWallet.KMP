@@ -463,7 +463,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             return
         }
         try {
-            val info = BackupWorker.getPeriodicWorkInfos(requireContext())
+            val info = BackupWorker.getAllWorkInfos(requireContext())
                 .maxByOrNull { workInfo ->
                     max(
                         workInfo.progress.getLong(
