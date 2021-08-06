@@ -189,6 +189,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                             msalWrapper.userId,
                             msalWrapper.authHeader
                         )
+                        finish()
                     }
                 }
             }
@@ -256,6 +257,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                                         Uri.parse("https://onedrive.live.com/?v=managestorage")
                                     )
                                 )
+                                finish()
                             }
                             .show()
                     }
@@ -267,6 +269,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         if (!intent?.extras?.getString(SCHEDULE_SYNC, "").isNullOrBlank()) {
             SynchronizationWorker.launchOnce(this, scheduleSyncState = intent?.extras?.getString(SCHEDULE_SYNC) ?: "")
             intent?.removeExtra(SCHEDULE_SYNC)
+            finish()
         }
 
         createDatabaseCheckWorker(this)
