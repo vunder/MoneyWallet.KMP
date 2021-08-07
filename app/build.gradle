@@ -84,6 +84,7 @@ android {
             buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
             buildConfigField 'String', "AzureHubName", AzureHubName
             buildConfigField 'String', "AzureHubConnectionString", AzureHubConnectionString
+            buildConfigField 'String', "FnsClientSecret", FnsClientSecret
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
