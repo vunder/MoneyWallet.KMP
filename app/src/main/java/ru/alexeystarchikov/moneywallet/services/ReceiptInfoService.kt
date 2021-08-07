@@ -5,6 +5,7 @@ import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFact
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -17,20 +18,23 @@ import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.http.*
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 
 class LoginException(cause: Throwable?) : Throwable(cause)
 class TicketException(cause: Throwable?) : Throwable(cause)
 class DetailsException(cause: Throwable?) : Throwable(cause)
 
-// http://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
-// http://leftjoin.ru/all/nalog-ru-client/
+// https://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
+// https://leftjoin.ru/all/nalog-ru-client/
 // https://github.com/valiotti/get-receipts
 class ReceiptInfoService {
     @Serializable
-    class LoginData internal constructor(val inn: String, val password: String) {
-        val client_secret = "IyvrAbKt9h/8p6a7QPh8gpkXYQ4="
-    }
+    class LoginData(
+        val inn: String,
+        val password: String,
+        val client_secret: String
+    )
 
     @Serializable
     class SessionInfo {
@@ -93,20 +97,29 @@ class ReceiptInfoService {
 
         @POST("/v2/ticket")
         @Headers("device-id: Android", "device-os: Android")
-        fun getTicket(@Header("sessionId") sessionId: String?, @Body qr: QRInfo?): Call<ReceiptInfo?>
+        fun getTicket(
+            @Header("sessionId") sessionId: String?,
+            @Body qr: QRInfo?
+        ): Call<ReceiptInfo?>
 
         @GET("/v2/tickets/{ticket}")
         @Headers("device-id: Android", "device-os: Android")
-        fun getReceipt(@Header("sessionId") sessionId: String?, @Path("ticket") ticket: String?): Call<RootObject?>
+        fun getReceipt(
+            @Header("sessionId") sessionId: String?,
+            @Path("ticket") ticket: String?
+        ): Call<RootObject?>
     }
 
     private val mApi: FNSApi
 
     fun login(login: String, password: String): Single<String> {
-        val data = LoginData(login, password)
+        val data = LoginData(login, password, BuildConfig.FnsClientSecret)
         return Single.create { s: SingleEmitter<String> ->
             mApi.login(data).enqueue(object : Callback<SessionInfo?> {
-                override fun onResponse(call: Call<SessionInfo?>, response: Response<SessionInfo?>) {
+                override fun onResponse(
+                    call: Call<SessionInfo?>,
+                    response: Response<SessionInfo?>
+                ) {
                     s.onSuccess(response.body()?.sessionId ?: "")
                 }
 
@@ -120,15 +133,18 @@ class ReceiptInfoService {
     fun getTicket(sessionId: String?, qr: String): Single<String> {
         return Single.create { s: SingleEmitter<String> ->
             mApi.getTicket(sessionId, QRInfo(qr))
-                    .enqueue(object : Callback<ReceiptInfo?> {
-                        override fun onResponse(call: Call<ReceiptInfo?>, response: Response<ReceiptInfo?>) {
-                            s.onSuccess(response.body()?.id ?: "")
-                        }
+                .enqueue(object : Callback<ReceiptInfo?> {
+                    override fun onResponse(
+                        call: Call<ReceiptInfo?>,
+                        response: Response<ReceiptInfo?>
+                    ) {
+                        s.onSuccess(response.body()?.id ?: "")
+                    }
 
-                        override fun onFailure(call: Call<ReceiptInfo?>, t: Throwable) {
-                            s.onError(TicketException(t))
-                        }
-                    })
+                    override fun onFailure(call: Call<ReceiptInfo?>, t: Throwable) {
+                        s.onError(TicketException(t))
+                    }
+                })
         }
     }
 
@@ -136,22 +152,25 @@ class ReceiptInfoService {
         return Single.create { s: SingleEmitter<Receipt?> ->
             Log.d(TAG, "sending getReceipt request")
             mApi.getReceipt(sessionId, ticket)
-                    .enqueue(object : Callback<RootObject?> {
-                        override fun onResponse(call: Call<RootObject?>, response: Response<RootObject?>) {
-                            if (response.body() != null) {
-                                val receipt: Receipt?
-                                if (response.body()?.ticket?.document?.receipt != null) {
-                                    receipt = response.body()!!.ticket!!.document!!.receipt
-                                    val sign = if (receipt!!.taxationType == 1) -1 else 1
-                                    receipt.totalSum /= 100.0 * sign
-                                    receipt.cashTotalSum /= 100.0 * sign
-                                    receipt.ecashTotalSum /= 100.0 * sign
-                                    for (item in receipt.items) {
-                                        item.price /= 100.0 * sign
-                                        item.sum /= 100.0 * sign
-                                    }
-                                    s.onSuccess(receipt)
-                                } else {
+                .enqueue(object : Callback<RootObject?> {
+                    override fun onResponse(
+                        call: Call<RootObject?>,
+                        response: Response<RootObject?>
+                    ) {
+                        if (response.body() != null) {
+                            val receipt: Receipt?
+                            if (response.body()?.ticket?.document?.receipt != null) {
+                                receipt = response.body()!!.ticket!!.document!!.receipt
+                                val sign = if (receipt!!.taxationType == 1) -1 else 1
+                                receipt.totalSum /= 100.0 * sign
+                                receipt.cashTotalSum /= 100.0 * sign
+                                receipt.ecashTotalSum /= 100.0 * sign
+                                for (item in receipt.items) {
+                                    item.price /= 100.0 * sign
+                                    item.sum /= 100.0 * sign
+                                }
+                                s.onSuccess(receipt)
+                            } else {
 //                                    val attachments: MutableList<ErrorAttachmentLog> = ArrayList()
 //                                    if (response.errorBody() != null) {
 //                                        try {
@@ -160,18 +179,18 @@ class ReceiptInfoService {
 //                                        }
 //                                    }
 //                                    logError(response.raw(), "getReceipt: null body (some part)", *attachments.toTypedArray())
-                                    s.onError(Throwable())
-                                }
-                            } else {
-                                logError(response.raw(), "getReceipt: null body")
                                 s.onError(Throwable())
                             }
+                        } else {
+                            logError(response.raw(), "getReceipt: null body")
+                            s.onError(Throwable())
                         }
+                    }
 
-                        override fun onFailure(call: Call<RootObject?>, t: Throwable) {
-                            s.onError(DetailsException(t))
-                        }
-                    })
+                    override fun onFailure(call: Call<RootObject?>, t: Throwable) {
+                        s.onError(DetailsException(t))
+                    }
+                })
         }
     }
 
@@ -183,30 +202,36 @@ class ReceiptInfoService {
 
     init {
         val okHttpClient = OkHttpClient.Builder()
-                .addInterceptor { chain: Interceptor.Chain ->
-                    val request = chain.request()
-                    val response = chain.proceed(request)
-                    if (!response.isSuccessful) {
-                        val reqCopy = request.newBuilder().build()
-                        val buffer = Buffer()
-                        reqCopy.body?.writeTo(buffer)
-                        val requestJson = buffer.readUtf8()
-                        val respCopy = response.newBuilder().build()
-                        buffer.clear()
-                        val responseJson = respCopy.body?.toString()
-                        logError(response, "ReceiptInfoService -> Interceptor", ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"), ErrorAttachmentLog.attachmentWithText(responseJson, "response.json"))
-                    }
-                    response
+            .addInterceptor { chain: Interceptor.Chain ->
+                val request = chain.request()
+                val response = chain.proceed(request)
+                if (!response.isSuccessful) {
+                    val reqCopy = request.newBuilder().build()
+                    val buffer = Buffer()
+                    reqCopy.body?.writeTo(buffer)
+                    val requestJson = buffer.readUtf8()
+                    val respCopy = response.newBuilder().build()
+                    buffer.clear()
+                    val responseJson = respCopy.body?.toString()
+                    logError(
+                        response,
+                        "ReceiptInfoService -> Interceptor",
+                        ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"),
+                        ErrorAttachmentLog.attachmentWithText(responseJson, "response.json")
+                    )
                 }
-                .build()
+                response
+            }
+            .build()
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
         val retrofit = Retrofit.Builder()
-                .baseUrl(BASE_URL)
-                .client(okHttpClient)
-                .addConverterFactory(Json {
-                    ignoreUnknownKeys = true
-                    isLenient = true
-                }.asConverterFactory("application/json".toMediaType()))
-                .build()
+            .baseUrl(BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
         mApi = retrofit.create(FNSApi::class.java)
     }
 }
