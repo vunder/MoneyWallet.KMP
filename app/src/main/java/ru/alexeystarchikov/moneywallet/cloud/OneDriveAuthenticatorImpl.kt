@@ -103,7 +103,6 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             override fun onError(exception: MsalException) {
                 exception.log("getAppCreatedListener.onError")
                 resetState()
-                //error("Error while trying to sign-in\n${exception.message}")
             }
         }
 
@@ -149,9 +148,9 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(excepion: MsalException) {
-                excepion.log("getCurrentAccountListener.onError")
+                if (excepion.message != "timeout")
+                    excepion.log("getCurrentAccountListener.onError")
                 resetState()
-//                error("Error while loading account")
             }
         }
 
@@ -188,7 +187,6 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
             override fun onError(exception: MsalException) {
                 exception.log("authenticationListener.onError")
-//                error("Sign-in error\n${exception.message}")
                 resetState()
             }
 
