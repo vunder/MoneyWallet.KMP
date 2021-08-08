@@ -13,6 +13,8 @@ import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.readBodyString
+import ru.alexeystarchikov.moneywallet.helpers.readString
 import kotlin.math.pow
 
 class LoginException(cause: Throwable?) : Throwable(cause)
@@ -21,6 +23,8 @@ class DetailsException(cause: Throwable?) : Throwable(cause)
 
 // https://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // https://leftjoin.ru/all/nalog-ru-client/
+// https://github.com/valiotti/get-receipts
+// Описание данных: https://ofd.ru/razrabotchikam/cheki-i-kkt
 // https://github.com/valiotti/get-receipts
 class ReceiptInfoService {
     @Serializable
@@ -54,7 +58,7 @@ class ReceiptInfoService {
         var totalSum = 0.0
         var cashTotalSum = 0.0
         var ecashTotalSum = 0.0
-        var taxationType = 0
+        val operationType = 0
         var items: Array<ReceiptItem> = emptyArray()
     }
 
@@ -134,7 +138,7 @@ class ReceiptInfoService {
             val root = mApi.getReceipt(sessionId, ticket)
             val receipt = root.ticket?.document?.receipt
             if (receipt != null) {
-                val sign = if (receipt.taxationType == 1) -1 else 1
+                val sign = if (receipt.operationType == 1) -1 else 1
                 receipt.totalSum /= 100.0 * sign
                 receipt.cashTotalSum /= 100.0 * sign
                 receipt.ecashTotalSum /= 100.0 * sign
@@ -155,14 +159,15 @@ class ReceiptInfoService {
             .addInterceptor { chain: Interceptor.Chain ->
                 val request = chain.request()
                 val response = chain.proceed(request)
+
                 if (!response.isSuccessful) {
                     val reqCopy = request.newBuilder().build()
                     val buffer = Buffer()
                     reqCopy.body?.writeTo(buffer)
-                    val requestJson = buffer.readUtf8()
+                    val requestJson = reqCopy.readBodyString()
                     val respCopy = response.newBuilder().build()
                     buffer.clear()
-                    val responseJson = respCopy.body?.toString()
+                    val responseJson = respCopy.body?.readString()
                     logError(
                         response,
                         "ReceiptInfoService -> Interceptor",
