@@ -124,6 +124,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             if (pair.second != null) TransactionModel.toTransactionModel(pair.second) else null
         saveToCache(mApp, oldTransaction, newTransaction)
         sendCache()
+        receiveCache()
     }
 
     private fun disposeSend() {
@@ -257,10 +258,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun receiveCache() {
-        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && mReceiving.compareAndSet(
-                false,
-                true
-            )
+        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled
+            && mReceiving.compareAndSet(false, true)
         ) {
             scope.launch {
                 try {
