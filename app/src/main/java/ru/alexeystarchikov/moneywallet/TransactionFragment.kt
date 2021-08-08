@@ -14,20 +14,19 @@ import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Single
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.LocationSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
-import ru.alexeystarchikov.moneywallet.services.DetailsException
-import ru.alexeystarchikov.moneywallet.services.LoginException
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
-import ru.alexeystarchikov.moneywallet.services.TicketException
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -60,15 +59,16 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
     private lateinit var scanObserver: ScannerHelper.ScanQRCodeLifecycleObserver
-    private val locationPermissionObserver = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
-    { allow ->
-        if (allow.values.all { it }) {
-            val value = viewModel!!.canTrackLocation().value
-            if (value == true) {
-                lookupForLocation()
+    private val locationPermissionObserver =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
+        { allow ->
+            if (allow.values.all { it }) {
+                val value = viewModel!!.canTrackLocation().value
+                if (value == true) {
+                    lookupForLocation()
+                }
             }
         }
-    }
     private var _binding: FragmentTransactionBinding? = null
     private val binding get() = _binding!!
 
@@ -80,13 +80,22 @@ class TransactionFragment : Fragment(), OnBackPressed {
         if (viewModelFactory is ViewModelFactory) {
             (viewModelFactory as ViewModelFactory).clear()
         }
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        ).get(TransactionEditViewModel::class.java)
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getInt(ARG_TRANSACTION_ID, 0)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
-            viewModel!!.init(transactionId, duplicate, scheduleMode, editAndExecute, requireArguments())
+            viewModel!!.init(
+                transactionId,
+                duplicate,
+                scheduleMode,
+                editAndExecute,
+                requireArguments()
+            )
             val extras = activity?.intent?.extras
             if (extras != null) {
                 if (extras.containsKey(TransactionActivity.EXTRA_RECEIPT_INFO)) {
@@ -94,18 +103,26 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 }
                 //Initializing shortcut data
                 if (ShortcutsHelper.hasData(extras)) {
-                    viewModel!!.initFromTransaction(ShortcutsHelper.bundleToTransaction(extras), ShortcutsHelper.bundleToTags(extras))
+                    viewModel!!.initFromTransaction(
+                        ShortcutsHelper.bundleToTransaction(extras),
+                        ShortcutsHelper.bundleToTags(extras)
+                    )
                 }
             }
         }
         scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
-                requireActivity().activityResultRegistry,
-                { result -> processQRCodeScanResult(result.resultCode, result.data) },
-                selectMobileServiceType)
+            requireActivity().activityResultRegistry,
+            { result -> processQRCodeScanResult(result.resultCode, result.data) },
+            selectMobileServiceType
+        )
         lifecycle.addObserver(scanObserver)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         setHasOptionsMenu(true)
         _binding = FragmentTransactionBinding.inflate(inflater, container, false)
         binding.viewpager.adapter = object : FragmentStateAdapter(requireActivity()) {
@@ -166,33 +183,67 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     private fun lookupForLocation() {
         if (activity != null) {
-            if (ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_DENIED) {
-                if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) || ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            if (ActivityCompat.checkSelfPermission(
+                    requireActivity(),
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(
+                    requireActivity(),
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_DENIED
+            ) {
+                if (ActivityCompat.shouldShowRequestPermissionRationale(
+                        requireActivity(),
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                        requireActivity(),
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                ) {
                     AlertDialog.Builder(requireActivity())
-                            .setTitle(R.string.dialog_permissions_location_request_title)
-                            .setMessage(R.string.dialog_permissions_location_request_message)
-                            .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> locationPermissionObserver.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
-                            .setNegativeButton(R.string.dialog_permissions_deny, null)
-                            .show()
+                        .setTitle(R.string.dialog_permissions_location_request_title)
+                        .setMessage(R.string.dialog_permissions_location_request_message)
+                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                            locationPermissionObserver.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                )
+                            )
+                        }
+                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                        .show()
                 } else {
-                    locationPermissionObserver.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    locationPermissionObserver.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
+                    )
                 }
                 return
             }
             if (locationObserver == null) {
                 locationRepository.getAvailableObserver(requireActivity())
-                        .subscribe({
-                            locationObserver = it
-                            locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
-                        }, {
-                            locationObserver = null
-                            CrashesHelper.logError(it, "TransactionFragment.locationRepository.getAvailableObserver")
-                            AlertDialog.Builder(requireActivity())
-                                    .setTitle(R.string.transaction_set_location)
-                                    .setMessage(getString(R.string.mobile_services_select_error, getString(R.string.transaction_set_location)))
-                                    .setPositiveButton(R.string.dialog_ok, null)
-                                    .show()
-                        })
+                    .subscribe({
+                        locationObserver = it
+                        locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
+                    }, {
+                        locationObserver = null
+                        CrashesHelper.logError(
+                            it,
+                            "TransactionFragment.locationRepository.getAvailableObserver"
+                        )
+                        AlertDialog.Builder(requireActivity())
+                            .setTitle(R.string.transaction_set_location)
+                            .setMessage(
+                                getString(
+                                    R.string.mobile_services_select_error,
+                                    getString(R.string.transaction_set_location)
+                                )
+                            )
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                    })
             } else {
                 locationObserver?.removeObserver(mLocationObserverOwner)
                 locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
@@ -204,19 +255,30 @@ class TransactionFragment : Fragment(), OnBackPressed {
         locationObserver?.removeObserver(mLocationObserverOwner)
     }
 
-    private val mLocationObserverOwner: Observer<Location> = Observer { location -> viewModel?.location = location }
+    private val mLocationObserverOwner: Observer<Location> =
+        Observer { location -> viewModel?.location = location }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_transaction, menu)
         optionsMenu = menu
         viewModel!!.hasLocation().removeObservers(this)
-        viewModel!!.hasLocation().observe(this, { flag: Boolean? -> optionsMenu!!.findItem(R.id.menu_transaction_remove_location).isVisible = flag!! })
+        viewModel!!.hasLocation().observe(
+            this,
+            { flag: Boolean? ->
+                optionsMenu!!.findItem(R.id.menu_transaction_remove_location).isVisible = flag!!
+            })
         viewModel!!.canChangeLocation().removeObservers(this)
         viewModel!!.canChangeLocation().observe(this, { flag: Boolean? ->
             optionsMenu!!.findItem(R.id.menu_transaction_location).isVisible = flag!!
-                    && context?.let { ActivityCompat.checkSelfPermission(it, Manifest.permission.ACCESS_FINE_LOCATION) } == PackageManager.PERMISSION_GRANTED
+                    && context?.let {
+                ActivityCompat.checkSelfPermission(
+                    it,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            } == PackageManager.PERMISSION_GRANTED
         })
-        optionsMenu!!.findItem(R.id.menu_transaction_images).isVisible = !viewModel!!.isScheduledMode
+        optionsMenu!!.findItem(R.id.menu_transaction_images).isVisible =
+            !viewModel!!.isScheduledMode
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -227,28 +289,39 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
             R.id.menu_transaction_location -> if (activity != null) {
                 selectMobileServiceType(SelectMobileServiceType.Case.Map)
-                        .toSingle()
-                        .subscribe({
-                            val dialog = LocationSelectionDialogFragment.newInstance(
-                                    it,
-                                    viewModel?.location?.latitude,
-                                    viewModel?.location?.longitude,
-                                    viewModel?.hasNoFixedLocation() ?: true
+                    .toSingle()
+                    .subscribe({
+                        val dialog = LocationSelectionDialogFragment.newInstance(
+                            it,
+                            viewModel?.location?.latitude,
+                            viewModel?.location?.longitude,
+                            viewModel?.hasNoFixedLocation() ?: true
+                        )
+                        dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                            viewModel?.setManualLocation(
+                                lat,
+                                lon
                             )
-                            dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double -> viewModel?.setManualLocation(lat, lon) }
-                            dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
-                        }, {
-                            val dialog = LocationSelectionDialogFragment.newInstance(null)
-                            dialog.show(requireActivity().supportFragmentManager, "LocationSelectionDialog")
-                        })
+                        }
+                        dialog.show(
+                            requireActivity().supportFragmentManager,
+                            "LocationSelectionDialog"
+                        )
+                    }, {
+                        val dialog = LocationSelectionDialogFragment.newInstance(null)
+                        dialog.show(
+                            requireActivity().supportFragmentManager,
+                            "LocationSelectionDialog"
+                        )
+                    })
             }
             R.id.menu_transaction_remove_location -> if (activity != null) {
                 AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.transaction_remove_location)
-                        .setMessage(R.string.transaction_remove_location_message)
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
-                        .show()
+                    .setTitle(R.string.transaction_remove_location)
+                    .setMessage(R.string.transaction_remove_location_message)
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
+                    .show()
             }
             R.id.menu_transaction_scan_qr -> scanObserver.scan()
         }
@@ -259,22 +332,23 @@ class TransactionFragment : Fragment(), OnBackPressed {
         if (forceClosure) return true
         val activity = activity ?: return true
         val confirmCancellation = PreferenceManager.getDefaultSharedPreferences(activity)
-                .getBoolean(
-                        PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
-                        true
-                )
+            .getBoolean(
+                PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
+                true
+            )
         if (hasChanged && confirmCancellation) {
             AlertDialog.Builder(activity)
-                    .setTitle(R.string.transaction_editor_has_changed)
-                    .setMessage(R.string.transaction_editor_cancel_changes)
-                    .setPositiveButton(R.string.transaction_editor_confirm_cancel
-                    ) { _: DialogInterface?, _: Int ->
-                        forceClosure = true
-                        activity.setResult(Activity.RESULT_OK)
-                        activity.finish()
-                    }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
+                .setTitle(R.string.transaction_editor_has_changed)
+                .setMessage(R.string.transaction_editor_cancel_changes)
+                .setPositiveButton(
+                    R.string.transaction_editor_confirm_cancel
+                ) { _: DialogInterface?, _: Int ->
+                    forceClosure = true
+                    activity.setResult(Activity.RESULT_OK)
+                    activity.finish()
+                }
+                .setNegativeButton(R.string.dialog_no, null)
+                .show()
             return false
         }
         return true
@@ -283,7 +357,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private fun saveTransactionClick() {
         if (activity == null) return
         viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess {
-            activity?.setResult(Activity.RESULT_OK, Intent().apply { putExtra("Changed", hasChanged) })
+            activity?.setResult(
+                Activity.RESULT_OK,
+                Intent().apply { putExtra("Changed", hasChanged) })
             activity?.finish()
             hasChanged = false
         }?.subscribe()
@@ -292,7 +368,9 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private fun processQRCodeScanResult(resultCode: Int, data: Intent?) {
         if (resultCode == Activity.RESULT_OK && data != null) {
             val format = data.getStringExtra("SCAN_RESULT_FORMAT")
-            if (!format.isNullOrBlank() && format.uppercase(Locale.getDefault()).compareTo("QR_CODE") == 0) {
+            if (!format.isNullOrBlank() && format.uppercase(Locale.getDefault())
+                    .compareTo("QR_CODE") == 0
+            ) {
                 val scanResult = data.getStringExtra("SCAN_RESULT")
                 if (scanResult != null) {
                     val content = scanResult.trim { it <= ' ' }.replace("\u0000", "")
@@ -307,10 +385,10 @@ class TransactionFragment : Fragment(), OnBackPressed {
                         scanSplits(receiptInfo)
                     } else {
                         AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.qrcode_error)
-                                .setMessage(receiptInfo.getError(requireContext()))
-                                .setPositiveButton(R.string.dialog_ok, null)
-                                .show()
+                            .setTitle(R.string.qrcode_error)
+                            .setMessage(receiptInfo.getError(requireContext()))
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
                     }
                 }
             }
@@ -325,10 +403,10 @@ class TransactionFragment : Fragment(), OnBackPressed {
             scanSplits(receiptInfo)
         else {
             AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.qrcode_error)
-                    .setMessage(receiptInfo.getError(requireContext()))
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
+                .setTitle(R.string.qrcode_error)
+                .setMessage(receiptInfo.getError(requireContext()))
+                .setPositiveButton(R.string.dialog_ok, null)
+                .show()
         }
     }
 
@@ -340,79 +418,93 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
         if (login.isBlank() || password.isBlank()) {
             AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.receipt_no_fns_login_title)
-                    .setMessage(R.string.receipt_no_fns_login_message)
-                    .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
-                        startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
-                            putExtra("navigateTo", "transactions_preferences")
-                            putExtra("scrollTo", "fns_login_key")
-                        })
-                    }
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .show()
-            return;
+                .setTitle(R.string.receipt_no_fns_login_title)
+                .setMessage(R.string.receipt_no_fns_login_message)
+                .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
+                    startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
+                        putExtra("navigateTo", "transactions_preferences")
+                        putExtra("scrollTo", "fns_login_key")
+                    })
+                }
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .show()
+            return
         }
 
-        val svc = ReceiptInfoService()
-        svc.login(login, password)
-                .retryWhen(RetryWithDelay(3))
-                .flatMap { sessionId: String ->
-                    if (sessionId.isNotBlank()) {
-                        return@flatMap svc.getTicket(sessionId, receiptInfo.qr).retryWhen(RetryWithDelay(4)).map { ticket -> Pair(sessionId, ticket) }
-                    }
-                    Single.never()
-                }
-                .flatMap { pair: Pair<String, String> ->
-                    if (pair.first.isNotBlank() && pair.second.isNotBlank()) {
-                        return@flatMap svc.getReceipt(pair.first, pair.second).retryWhen(RetryWithDelay(4))
-                    }
-                    if (context != null) {
-                        AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.receipt_not_found_title)
-                                .setMessage(R.string.receipt_not_found_message)
-                                .setNeutralButton(R.string.dialog_ok, null)
-                                .show()
-                    }
-                    Single.never()
-                }
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnSuccess { receipt: ReceiptInfoService.Receipt? ->
-                    if (receipt?.items != null && context != null) {
-                        viewModel!!.resetSplits()
-                        val splits: MutableList<Split> = ArrayList()
-                        for (item in receipt.items) {
-                            val split = Split()
-                            split.amount = BigDecimal.valueOf(item.sum)
-                            split.memo = """${item.price} x ${item.quantity}
+        lifecycleScope.launch(Dispatchers.IO) {
+            val svc = ReceiptInfoService()
+            val sessionResult = svc.retry({ svc.login(login, password) }, 3)
+            if (sessionResult !is ReceiptInfoService.NetworkResult.Success) {
+                receiptError(
+                    requireContext().getString(
+                        R.string.receipt_error_login,
+                        sessionResult.error?.message
+                    )
+                )
+                return@launch
+            }
+            if (sessionResult.data?.isBlank() == true)
+                return@launch
+
+            val ticketResult = svc.retry({ svc.getTicket(sessionResult.data!!, receiptInfo.qr) }, 4)
+            if (ticketResult !is ReceiptInfoService.NetworkResult.Success) {
+                receiptError(
+                    requireContext().getString(
+                        R.string.receipt_error_ticket,
+                        ticketResult.error?.message
+                    )
+                )
+                return@launch
+            }
+            if (ticketResult.data?.isBlank() == true) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.receipt_not_found_title)
+                    .setMessage(R.string.receipt_not_found_message)
+                    .setNeutralButton(R.string.dialog_ok, null)
+                    .show()
+                return@launch
+            }
+
+            val receiptResult =
+                svc.retry({ svc.getReceipt(sessionResult.data!!, ticketResult.data!!) }, 4)
+            if (receiptResult !is ReceiptInfoService.NetworkResult.Success) {
+                receiptError(
+                    requireContext().getString(
+                        R.string.receipt_error_details,
+                        receiptResult.error?.message
+                    )
+                )
+                return@launch
+            }
+            if (receiptResult.data?.items == null) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.receipt_no_data_title)
+                    .setMessage(R.string.receipt_no_data_message)
+                    .setNeutralButton(R.string.dialog_ok, null)
+                    .show()
+                return@launch
+            }
+            withContext(Dispatchers.Main) {
+                viewModel?.resetSplits()
+                val splits: MutableList<Split> = ArrayList()
+                for (item in receiptResult.data.items) {
+                    val split = Split()
+                    split.amount = BigDecimal.valueOf(item.sum)
+                    split.memo = """${item.price} x ${item.quantity}
 ${item.name}"""
-                            splits.add(split)
-                        }
-                        viewModel!!.addSplits(splits)
-                    } else if (context != null && receipt?.skipError == false) {
-                        AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.receipt_no_data_title)
-                                .setMessage(R.string.receipt_no_data_message)
-                                .setNeutralButton(R.string.dialog_ok, null)
-                                .show()
-                    }
+                    splits.add(split)
                 }
-                .onErrorReturn { error ->
-                    if (context != null) {
-                        val message = when (error) {
-                            is LoginException -> requireContext().getString(R.string.receipt_error_login, error.message)
-                            is TicketException -> requireContext().getString(R.string.receipt_error_ticket, error.message)
-                            is DetailsException -> requireContext().getString(R.string.receipt_error_details, error.message)
-                            else -> requireContext().getString(R.string.receipt_error_message, error.message)
-                        }
-                        AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.receipt_error_title)
-                                .setMessage(message)
-                                .setNeutralButton(R.string.dialog_ok, null)
-                                .show()
-                    }
-                    return@onErrorReturn ReceiptInfoService.Receipt().apply { skipError = true }
-                }
-                .subscribe()
+                viewModel?.addSplits(splits)
+            }
+        }
+    }
+
+    private fun receiptError(message: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.receipt_error_title)
+            .setMessage(message)
+            .setNeutralButton(R.string.dialog_ok, null)
+            .show()
     }
 
     companion object {
@@ -423,8 +515,17 @@ ${item.name}"""
         val ARG_AMOUNT = TransactionFragment::class.java.name + ".AMOUNT"
         val ARG_ACCOUNT_ID = TransactionFragment::class.java.name + ".ACCOUNT_ID"
         val ARG_RECEIPT_INFO = TransactionFragment::class.java.name + ".RECEIPT_INFO"
-        private val ARG_EDIT_AND_EXECUTE = TransactionFragment::class.java.name + ".EDIT_AND_EXECUTE"
-        fun newInstance(transactionId: Int, isScheduled: Boolean, duplicate: Boolean, accountId: Int?, execute: Boolean, date: Date?): TransactionFragment {
+        private val ARG_EDIT_AND_EXECUTE =
+            TransactionFragment::class.java.name + ".EDIT_AND_EXECUTE"
+
+        fun newInstance(
+            transactionId: Int,
+            isScheduled: Boolean,
+            duplicate: Boolean,
+            accountId: Int?,
+            execute: Boolean,
+            date: Date?
+        ): TransactionFragment {
             val fragment = TransactionFragment()
             val args = Bundle()
             args.putInt(ARG_TRANSACTION_ID, transactionId)
@@ -440,7 +541,11 @@ ${item.name}"""
             return fragment
         }
 
-        fun newInstance(date: Date?, amount: BigDecimal?, receiptInfo: String?): TransactionFragment {
+        fun newInstance(
+            date: Date?,
+            amount: BigDecimal?,
+            receiptInfo: String?
+        ): TransactionFragment {
             val fragment = TransactionFragment()
             val args = Bundle()
             args.putSerializable(ARG_DATE, date)

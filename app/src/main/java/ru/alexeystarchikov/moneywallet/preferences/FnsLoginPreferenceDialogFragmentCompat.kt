@@ -8,7 +8,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -50,22 +52,19 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
             val okButton = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
             okButton.isEnabled = login.isNotBlank() && password.isNotBlank()
             okButton.setOnClickListener {
-                val svc = ReceiptInfoService()
-                svc.login(login, password)
-                    .onErrorReturn { "" }
-                    .doOnSuccess { x ->
-                        if (!x.isNullOrBlank()) {
-                            this.onDialogClosed(true)
-                            this.dismiss()
-                        } else {
-                            AlertDialog.Builder(requireContext())
-                                .setTitle("ЛК ФНС")
-                                .setMessage("Ошибка входа в сервис")
-                                .setPositiveButton(R.string.dialog_ok, null)
-                                .show()
-                        }
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val loginResult = ReceiptInfoService().login(login, password)
+                    if (loginResult is ReceiptInfoService.NetworkResult.Error || loginResult.data.isNullOrBlank()) {
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("ЛК ФНС")
+                            .setMessage("Ошибка входа в сервис")
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                    } else {
+                        this@FnsLoginPreferenceDialogFragmentCompat.onDialogClosed(true)
+                        this@FnsLoginPreferenceDialogFragmentCompat.dismiss()
                     }
-                    .subscribe()
+                }
             }
         }
         return dialog
