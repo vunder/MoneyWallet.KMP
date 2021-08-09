@@ -9,6 +9,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbStoredProcedureTyp
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.interceptors.InterceptorWrapper
+import ru.alexeystarchikov.moneywallet.dotmim.sync.interceptors.Interceptors
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
@@ -22,6 +24,7 @@ import java.io.File
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
+import kotlin.reflect.typeOf
 
 abstract class BaseOrchestrator(
     /**
@@ -41,6 +44,9 @@ abstract class BaseOrchestrator(
      */
     var scopeName: String = SyncOptions.DefaultScopeName
 ) {
+    // Collection of Interceptors
+    private val interceptors: Interceptors? = Interceptors()
+
     var syncContext: SyncContext? = null
 
     /**
@@ -52,6 +58,19 @@ abstract class BaseOrchestrator(
      * Gets or Sets the end time for this orchestrator
      */
     var completeTime: Long? = null
+
+    /**
+     * Returns the Task associated with given type of BaseArgs
+     * Because we are not doing anything else than just returning a task, no need to use async / await. Just return the Task itself
+     */
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
+    internal inline fun <reified T : ProgressArgs> intercept(args: T) {
+        if (this.interceptors == null)
+            return
+
+        val interceptor = this.interceptors.getInterceptor<T>()
+        interceptor.run(args)
+    }
 
     protected fun getContext(): SyncContext {
         return syncContext ?: SyncContext(
