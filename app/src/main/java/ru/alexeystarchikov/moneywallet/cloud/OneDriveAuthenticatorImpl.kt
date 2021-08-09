@@ -101,7 +101,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("getAppCreatedListener.onError")
+                exception.log("OneDriveAuthenticatorImpl.getAppCreatedListener.onError")
                 resetState()
             }
         }
@@ -149,7 +149,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
             override fun onError(excepion: MsalException) {
                 if (excepion.message != "timeout")
-                    excepion.log("getCurrentAccountListener.onError")
+                    excepion.log("OneDriveAuthenticatorImpl.getCurrentAccountListener.onError")
                 resetState()
             }
         }
@@ -171,8 +171,8 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
                         signIn(activity)
                     }
                 } else {
-                    if (exception.errorCode != "device_network_not_available")
-                        exception.log("getSilentTokenListener.onError")
+                    if (exception.errorCode != "device_network_not_available" && exception.errorCode != "io_error")
+                        exception.log("OneDriveAuthenticatorImpl.getSilentTokenListener.onError")
                     resetState()
                 }
             }
@@ -186,7 +186,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("authenticationListener.onError")
+                exception.log("OneDriveAuthenticatorImpl.authenticationListener.onError")
                 resetState()
             }
 
@@ -205,7 +205,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("getSignOutListener.onError")
+                exception.log("OneDriveAuthenticatorImpl.getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)
             }

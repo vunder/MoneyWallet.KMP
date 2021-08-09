@@ -109,7 +109,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
+                exception.log("MSALWrapperImpl.getAppCreatedListener.onError")
                 resetState()
             }
         }
@@ -157,7 +157,7 @@ class MSALWrapperImpl : MSALWrapper {
 
             override fun onError(excepion: MsalException) {
                 if (excepion.message != "timeout")
-                    excepion.log()
+                    excepion.log("MSALWrapperImpl.getCurrentAccountListener.onError")
                 resetState()
             }
         }
@@ -179,7 +179,8 @@ class MSALWrapperImpl : MSALWrapper {
                         signIn(activity)
                     }
                 } else {
-                    exception.log()
+                    if (exception.errorCode != "device_network_not_available" && exception.errorCode != "io_error")
+                        exception.log("MSALWrapperImpl.getSilentTokenListener.onError")
                     resetState()
                 }
             }
@@ -193,7 +194,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
+                exception.log("MSALWrapperImpl.authenticationListener.onError")
                 resetState()
             }
 
@@ -212,7 +213,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log()
+                exception.log("MSALWrapperImpl.getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)
             }
@@ -248,8 +249,9 @@ class MSALWrapperImpl : MSALWrapper {
         _state.value = _currentState
     }
 
-    private fun MsalException.log() {
+    private fun MsalException.log(source: String) {
         val properties = hashMapOf<String, String>(
+            "source" to source,
             "exceptionClassName" to this::class.java.name,
             "errorCode" to this.errorCode,
             "msg" to (this.message ?: ""),
