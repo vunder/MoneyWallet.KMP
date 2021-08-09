@@ -12,12 +12,9 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.PublishSubject
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.launch
 import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
@@ -154,14 +151,16 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         }
     }
 
-    private fun scheduleSend() {
-        mSending.set(false)
+    private fun scheduleSend(resetState: Boolean) {
+        if (resetState)
+            mSending.set(false)
         mCalendarForSend = Calendar.getInstance(Locale.getDefault())
         querySend()
     }
 
-    private fun scheduleReceive() {
-        mReceiving.set(false)
+    private fun scheduleReceive(resetState: Boolean) {
+        if (resetState)
+            mReceiving.set(false)
         mCalendarForReceive = Calendar.getInstance(Locale.getDefault())
         queryReceive()
     }
@@ -192,7 +191,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 disposeSend()
                 scope.launch {
                     if (!mWrapper.init()) {
-                        scheduleSend()
+                        scheduleSend(resetState = true)
                         return@launch
                     }
                     var files = folder.listFiles()
@@ -247,13 +246,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         EventQueue.SHARED_DATA_SEND_EVENT,
                         SharedDataSendingNotification(false)
                     )
-                    scheduleSend()
+                    scheduleSend(resetState = true)
                 }
             } else {
-                scheduleSend()
+                scheduleSend(!mSending.get())
             }
         } else {
-            scheduleSend()
+            scheduleSend(!mSending.get())
         }
     }
 
@@ -270,20 +269,20 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         val folder = File(mApp.filesDir.path + "/SyncReceive")
                         if (!folder.exists()) {
                             if (!folder.mkdir()) {
-                                scheduleReceive()
+                                scheduleReceive(resetState = true)
                                 return@launch
                             }
                         }
                         disposeReceive()
                         mWrapper.getTransactions(deviceName)
                             .onCompletion { error ->
-                                if (error != null)
+                                if (error != null && error !is CancellationException)
                                     CrashesHelper.logError(error, "receiveCache.getTransactions")
                                 eventBus.publish(
                                     EventQueue.SHARED_DATA_RECEIVE_EVENT,
                                     SharedDataReceivingNotification(false)
                                 )
-                                scheduleReceive()
+                                scheduleReceive(resetState = true)
                             }
                             .collect { content ->
                                 eventBus.publish(
@@ -309,14 +308,14 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                                 })
                             }
                     } else {
-                        scheduleReceive()
+                        scheduleReceive(resetState = true)
                     }
                 } catch (error: Throwable) {
-                    scheduleReceive()
+                    scheduleReceive(resetState = true)
                 }
             }
         } else {
-            scheduleReceive()
+            scheduleReceive(resetState = !mReceiving.get())
         }
     }
 
