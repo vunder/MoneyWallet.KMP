@@ -276,7 +276,7 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                         disposeReceive()
                         mWrapper.getTransactions(deviceName)
                             .onCompletion { error ->
-                                if (error != null && error !is CancellationException)
+                                if (error != null && error !is CancellationException && error.message?.startsWith("Unable to resolve host") == false)
                                     CrashesHelper.logError(error, "receiveCache.getTransactions")
                                 eventBus.publish(
                                     EventQueue.SHARED_DATA_RECEIVE_EVENT,
