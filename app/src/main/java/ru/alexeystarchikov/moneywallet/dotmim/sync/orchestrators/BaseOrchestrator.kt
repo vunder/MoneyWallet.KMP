@@ -45,7 +45,7 @@ abstract class BaseOrchestrator(
     var scopeName: String = SyncOptions.DefaultScopeName
 ) {
     // Collection of Interceptors
-    private val interceptors: Interceptors? = Interceptors()
+    private val interceptors: Interceptors = Interceptors()
 
     var syncContext: SyncContext? = null
 
@@ -60,17 +60,28 @@ abstract class BaseOrchestrator(
     var completeTime: Long? = null
 
     /**
+     * Set an interceptor to get info on the current sync process
+     */
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
+    internal inline fun <reified T : ProgressArgs> on(noinline action: (T) -> Unit) =
+        this.interceptors.getInterceptor<T>().set(action)
+
+    /**
      * Returns the Task associated with given type of BaseArgs
      * Because we are not doing anything else than just returning a task, no need to use async / await. Just return the Task itself
      */
     @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
     internal inline fun <reified T : ProgressArgs> intercept(args: T) {
-        if (this.interceptors == null)
-            return
-
         val interceptor = this.interceptors.getInterceptor<T>()
         interceptor.run(args)
     }
+
+    /**
+     * Affect an interceptor
+     */
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
+    internal inline fun <reified T : ProgressArgs> setInterceptor(noinline action: (T) -> Unit) =
+        this.on(action)
 
     protected fun getContext(): SyncContext {
         return syncContext ?: SyncContext(
@@ -876,7 +887,7 @@ abstract class BaseOrchestrator(
         message.changes.clear(cleanFolder)
 
         val databaseChangesAppliedArgs = DatabaseChangesAppliedArgs(context, changesApplied)
-//        await this.InterceptAsync(databaseChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
+        this.intercept(databaseChangesAppliedArgs)
         this.reportProgress(context, progress, databaseChangesAppliedArgs)
 
         return Pair(context, changesApplied)
