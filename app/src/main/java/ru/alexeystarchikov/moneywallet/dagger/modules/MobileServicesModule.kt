@@ -11,6 +11,8 @@ import ru.alexeystarchikov.moneywallet.data.source.availability.HuaweiServicesAv
 import ru.alexeystarchikov.moneywallet.data.source.availability.MobileServicesAvailabilityDataSource
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
+import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.repository.MobileServicesRepository
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import javax.inject.Singleton
@@ -38,4 +40,9 @@ class MobileServicesModule {
     fun provideLocationObserver(application: Application): LocationObserver {
         return LocationObserverImpl((application as App).activity!!, true)
     }
+
+    @Provides
+    @Singleton
+    fun provideAppUpdateCheck(): AppUpdateCheck =
+        ApplicationUpdateChecker()
 }

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.IntentSender.SendIntentException
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Resources
@@ -24,14 +23,9 @@ import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.play.core.appupdate.AppUpdateManagerFactory
-import com.google.android.play.core.install.model.AppUpdateType
-import com.google.android.play.core.ktx.AppUpdateResult
-import com.google.android.play.core.ktx.requestUpdateFlow
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
@@ -42,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -69,6 +64,9 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
     @Inject
     lateinit var cloudService: CloudService
+
+    @Inject
+    lateinit var appUpdateCheck: AppUpdateCheck
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -432,22 +430,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             return
 
         lifecycleScope.launch {
-            val appUpdateManager = AppUpdateManagerFactory.create(activity)
-            appUpdateManager.requestUpdateFlow()
-                .filter { it is AppUpdateResult.Available }
-                .map { it as AppUpdateResult.Available }
-                .collect {
-                    if (!activity.isFinishing && it.updateInfo.isUpdateTypeAllowed(
-                            AppUpdateType.FLEXIBLE
-                        )
-                    ) {
-                        try {
-                            it.startFlexibleUpdate(activity, 1)
-                        } catch (e: SendIntentException) {
-//                                CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
-                        }
-                    }
-                }
+            appUpdateCheck.checkForUpdate(activity)
         }
     }
 
