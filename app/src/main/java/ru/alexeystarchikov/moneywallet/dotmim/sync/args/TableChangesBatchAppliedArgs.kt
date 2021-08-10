@@ -9,14 +9,17 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrato
  */
 class TableChangesBatchAppliedArgs(
     context: SyncContext,
+
+    /**
+     * Table changes applied
+     */
     val tableChangesApplied: TableChangesApplied
 ) : ProgressArgs(context) {
-    override val message: String
-        get() = "[${this.tableChangesApplied.tableName}] [${this.tableChangesApplied.state}] " +
+    override val message: String =
+        "[${this.tableChangesApplied.tableName}] [${this.tableChangesApplied.state}] " +
                 "Applied:(${this.tableChangesApplied.applied}) Total:(${this.tableChangesApplied.totalAppliedCount}/${this.tableChangesApplied.totalRowsCount.toDouble()})."
 
-    override val eventId: Int
-        get() = 13150
+    override val eventId: Int = 13150
 }
 
 /**

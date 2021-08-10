@@ -11,11 +11,10 @@ class DeprovisionedArgs(
     val provision: EnumSet<SyncProvision>,
     val schema: SyncSet
 ) : ProgressArgs(context) {
-    override val message: String
-        get() = "Deprovisioned ${schema.tables.size} Tables. Provision: $provision."
+    override val message: String =
+        "Deprovisioned ${schema.tables.size} Tables. Provision: $provision."
 
-    override val eventId: Int
-        get() = 5150
+    override val eventId: Int = 5150
 }
 
 

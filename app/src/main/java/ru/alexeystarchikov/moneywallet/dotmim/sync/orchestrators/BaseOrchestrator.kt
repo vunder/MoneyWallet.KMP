@@ -1117,7 +1117,7 @@ abstract class BaseOrchestrator(
                 // Report the batch changes applied
                 // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
                 if (tableChangesBatchAppliedArgs.tableChangesApplied.applied > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.failed > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.resolvedConflicts > 0) {
-                    //await this.InterceptAsync(tableChangesBatchAppliedArgs, cancellationToken).ConfigureAwait(false)
+                    this.intercept(tableChangesBatchAppliedArgs)
                     this.reportProgress(context, progress, tableChangesBatchAppliedArgs)
                 }
             }
@@ -2071,7 +2071,7 @@ abstract class BaseOrchestrator(
         }
 
         val args = DeprovisionedArgs(ctx, provision, schema)
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        this.intercept(args)
         this.reportProgress(ctx, progress, args);
 
         return true
