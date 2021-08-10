@@ -33,5 +33,5 @@ class TableChangesApplyingArgs(
 /**
  * Intercept the provider action when a table starts to apply changes
  */
-fun BaseOrchestrator.onTableChangesApplying(func: (TableChangesApplyingArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onTableChangesApplying(action: (TableChangesApplyingArgs) -> Unit) =
+    this.setInterceptor(action)

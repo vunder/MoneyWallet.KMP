@@ -22,5 +22,5 @@ class DeprovisionedArgs(
 /**
  * Intercept the provider after it has deprovisioned a database
  */
-fun BaseOrchestrator.onDeprovisioned(func: (DeprovisionedArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onDeprovisioned(action: (DeprovisionedArgs) -> Unit) =
+    this.setInterceptor(action)

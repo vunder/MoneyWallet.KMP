@@ -22,5 +22,5 @@ class DatabaseChangesAppliedArgs(
 /**
  * Intercept the provider action when changes are applied on each table defined in the configuration schema
  */
-fun BaseOrchestrator.onDatabaseChangesApplied(func: (DatabaseChangesAppliedArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onDatabaseChangesApplied(action: (DatabaseChangesAppliedArgs) -> Unit) =
+    this.setInterceptor(action)

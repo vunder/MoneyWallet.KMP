@@ -71,5 +71,5 @@ class ApplyChangesFailedArgs(
 /**
  * Intercept the provider when an apply change is failing
  */
-fun BaseOrchestrator.onApplyChangesFailed(func: (ApplyChangesFailedArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onApplyChangesFailed(action: (ApplyChangesFailedArgs) -> Unit) =
+    this.setInterceptor(action)

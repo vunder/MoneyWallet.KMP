@@ -22,5 +22,5 @@ class TableChangesBatchAppliedArgs(
 /**
  * Intercept the provider action when a batch changes is applied on a datasource table
  */
-fun BaseOrchestrator.onTableChangesBatchApplied(func: (TableChangesBatchAppliedArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onTableChangesBatchApplied(action: (TableChangesBatchAppliedArgs) -> Unit) =
+    this.setInterceptor(action)

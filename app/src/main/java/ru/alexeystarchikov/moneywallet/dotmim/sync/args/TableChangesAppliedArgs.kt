@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync.args
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
@@ -23,5 +22,5 @@ class TableChangesAppliedArgs(
 /**
  * Intercept the provider action when a all changes have been applied on a datasource table
  */
-fun BaseOrchestrator.onTableChangesApplied(func: (TableChangesAppliedArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onTableChangesApplied(action: (TableChangesAppliedArgs) -> Unit) =
+    this.setInterceptor(action)

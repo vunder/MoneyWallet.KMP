@@ -31,5 +31,5 @@ class TableChangesSelectedArgs(
 /**
  * Intercept the provider action when changes are selected on each table defined in the configuration schema
  */
-fun BaseOrchestrator.onTableChangesSelected(func: (TableChangesSelectedArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onTableChangesSelected(action: (TableChangesSelectedArgs) -> Unit) =
+    this.setInterceptor(action)

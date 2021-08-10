@@ -29,5 +29,5 @@ class ProvisioningArgs(
 /**
  * Intercept the provider before it begins a database provisioning
  */
-fun BaseOrchestrator.onProvisioning(func: (ProvisioningArgs) -> Unit) =
-    this.on(func)
+fun BaseOrchestrator.onProvisioning(action: (ProvisioningArgs) -> Unit) =
+    this.setInterceptor(action)
