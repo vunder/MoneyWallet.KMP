@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
@@ -31,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
-import ru.alexeystarchikov.moneywallet.dotmim.sync.args.onDatabaseChangesApplied
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.onTableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
@@ -367,6 +366,7 @@ class SynchronizationWorker(
                 helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
             }
         }
+        var currencyUpdated = false
 
         val serverOrchestrator = WebClientOrchestrator(
             authHeader,
@@ -386,8 +386,11 @@ class SynchronizationWorker(
         val clientProvider = SqliteSyncProvider(applicationContext, helper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
         val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
-            localOrchestrator.onDatabaseChangesApplied { args ->
-                Log.d("ORCHESTRATOR", "Changes applied. ${args.message}")
+            localOrchestrator.onTableChangesApplied { args ->
+                if (args.tableChangesApplied.tableName == "CurrencyRate"
+                    || args.tableChangesApplied.tableName == "Currency"
+                )
+                    currencyUpdated = true
             }
         }
 
@@ -460,7 +463,7 @@ class SynchronizationWorker(
         notifyStatus(progress = false, success = true)
 
         // Resetting dashboard data
-        if (s1.hasChanges || clearCurrentData)
+        if (s1.hasChanges || clearCurrentData || currencyUpdated)
             PreferencesHelper.resetReview(applicationContext)
 
         return Result.success(resultData)
