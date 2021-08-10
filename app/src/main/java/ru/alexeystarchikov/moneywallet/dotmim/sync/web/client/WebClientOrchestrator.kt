@@ -165,8 +165,8 @@ class WebClientOrchestrator(
 //            val binaryData3 = await serializer3.SerializeAsync(changesToSend3)
 //            val step3 = HttpStep.GetMoreChanges
 
-//            val args2 = HttpGettingServerChangesRequestArgs(bpi.index, serverBatchInfo.batchPartsInfo!!.size, summaryResponseContent.syncContext, this.getServiceHost())
-//            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
+            val args2 = HttpGettingServerChangesRequestArgs(bpi.index, serverBatchInfo.batchPartsInfo!!.size, summaryResponseContent.syncContext, this.getServiceHost())
+            this.intercept(args2)
 
             val response = service.moreChanges(authHeader, changesToSend3, converter)
 
@@ -183,7 +183,7 @@ class WebClientOrchestrator(
                 summaryResponseContent.syncContext,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
+            this.intercept(args3)
             this.reportProgress(ctx, progress, args3)
         }
 
@@ -197,7 +197,7 @@ class WebClientOrchestrator(
             utcNow(),
             this.getServiceHost()
         )
-//        await this.InterceptAsync(args4, cancellationToken).ConfigureAwait(false)
+        this.intercept(args4)
         this.reportProgress(ctx, progress, args4)
 
         return Triple(
@@ -384,7 +384,7 @@ class WebClientOrchestrator(
                 summaryResponseContent.syncContext,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
+            this.intercept(args3)
             this.reportProgress(ctx, progress, args3)
 
             return Tuple(
@@ -421,7 +421,7 @@ class WebClientOrchestrator(
             serverBatchInfo,
             this.getServiceHost()
         )
-//        await this.InterceptAsync(args1, cancellationToken).ConfigureAwait(false)
+        this.intercept(args1)
         this.reportProgress(ctx, progress, args1)
 
         val dl: (suspend (BatchPartInfo) -> Unit) = { bpi: BatchPartInfo ->

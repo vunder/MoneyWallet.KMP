@@ -15,17 +15,14 @@ class HttpGettingServerChangesResponseArgs(
     syncContext: SyncContext,
     val host: String,
 ) : ProgressArgs(syncContext) {
-    override val source: String
-        get() = this.host
+    override val source: String = this.host
+    override val eventId: Int = 20150
 
     override val message: String
         get() {
             val batchesCount = this.batchInfo.batchPartsInfo?.size ?: 1
             return "Downloaded Batch Changes. (${this.batchIndex + 1}/${batchesCount}). Rows:($batchRowsCount/${this.batchInfo.rowsCount})."
         }
-
-    override val eventId: Int
-        get() = 20150
 }
 
 /**
