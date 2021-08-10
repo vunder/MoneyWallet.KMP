@@ -132,8 +132,8 @@ android {
 //        main.java.srcDirs += 'src/main/kotlin'
 //        test.java.srcDirs += 'src/test/kotlin'
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
-        huawei.java.srcDirs += 'src/hms/java'
-        google.java.srcDirs += 'src/gms/java'
+        google.java.srcDirs += 'src/google/java'
+        huawei.java.srcDirs += 'src/huawei/java'
     }
     packagingOptions {
         exclude 'repackage/**'
@@ -279,12 +279,9 @@ dependencies {
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
 
-//if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google")) {
-//    apply plugin: 'com.google.gms.google-services'
-//} else {
-//    apply plugin: 'com.huawei.agconnect'
-//    apply plugin: 'com.huawei.agconnect.apms'
-//}
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.huawei.agconnect'
-apply plugin: 'com.huawei.agconnect.apms'
+if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google")) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    apply plugin: 'com.huawei.agconnect'
+    apply plugin: 'com.huawei.agconnect.apms'
+}
