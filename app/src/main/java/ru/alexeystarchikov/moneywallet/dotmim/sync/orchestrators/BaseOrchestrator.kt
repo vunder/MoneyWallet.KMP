@@ -1818,8 +1818,12 @@ abstract class BaseOrchestrator(
                         continue
 
                     // Check interceptor
-//                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected, connection, transaction)
-//                    await this.InterceptAsync(batchTableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
+                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(
+                        context,
+                        changesSetTable,
+                        tableChangesSelected
+                    )
+                    this.intercept(batchTableChangesSelectedArgs)
 
                     // add changes to batchinfo
                     batchInfo.addChanges(changesSet, batchIndex, false, this)
@@ -1927,7 +1931,7 @@ abstract class BaseOrchestrator(
         scope: Any?,
         progress: Progress<ProgressArgs>? = null
     ): Boolean {
-//        await this.InterceptAsync(new DeprovisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(DeprovisioningArgs(ctx, provision, schema))
 
         // get Database builder
         var builder = this.provider.getDatabaseBuilder()

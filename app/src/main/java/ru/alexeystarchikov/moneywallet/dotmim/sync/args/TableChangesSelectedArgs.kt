@@ -21,11 +21,10 @@ class TableChangesSelectedArgs(
      */
     val tableChangesSelected: TableChangesSelected
 ) : ProgressArgs(context) {
-    override val message: String
-        get() = "[${this.tableChangesSelected.tableName}] [Total] Upserts:${this.tableChangesSelected.upserts}. Deletes:${this.tableChangesSelected.deletes}. Total:${this.tableChangesSelected.totalChanges}."
+    override val message: String =
+        "[${this.tableChangesSelected.tableName}] [Total] Upserts:${this.tableChangesSelected.upserts}. Deletes:${this.tableChangesSelected.deletes}. Total:${this.tableChangesSelected.totalChanges}."
 
-    override val eventId: Int
-        get() = 13050
+    override val eventId: Int = 13050
 }
 
 /**
