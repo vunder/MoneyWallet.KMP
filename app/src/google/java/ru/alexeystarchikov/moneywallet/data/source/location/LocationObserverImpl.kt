@@ -7,9 +7,9 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 
-class GoogleLocationObserver(
+class LocationObserverImpl(
         context: Context,
-        checkLastKnowLocation: Boolean
+        checkLastKnowLocation: Boolean = true
 ) : LocationObserver(context, checkLastKnowLocation) {
     private var locationManager: LocationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
 

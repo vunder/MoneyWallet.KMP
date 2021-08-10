@@ -11,9 +11,9 @@ import com.huawei.hms.location.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 
-class HuaweiLocationObserver(
-        private val activity: Activity,
-        checkLastKnowLocation: Boolean
+class LocationObserverImpl(
+        activity: Activity,
+        checkLastKnowLocation: Boolean = true
 ) : LocationObserver(activity, checkLastKnowLocation) {
     private val fusedLocationProviderClient: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
 

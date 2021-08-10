@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
-import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -48,12 +47,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     @Inject
-    lateinit var locationRepository: LocationRepository
+    lateinit var locationObserver: LocationObserver
 
     @Inject
     lateinit var selectMobileServiceType: SelectMobileServiceType
 
-    private var locationObserver: LocationObserver? = null
     private var optionsMenu: Menu? = null
     private var hasChanged = false
     private var forceClosure = false
@@ -182,77 +180,52 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun lookupForLocation() {
-        if (activity != null) {
-            if (ActivityCompat.checkSelfPermission(
+
+        if (ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED
+        ) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(
+                ) || ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_DENIED
+                )
             ) {
-                if (ActivityCompat.shouldShowRequestPermissionRationale(
-                        requireActivity(),
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    ) || ActivityCompat.shouldShowRequestPermissionRationale(
-                        requireActivity(),
+                AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.dialog_permissions_location_request_title)
+                    .setMessage(R.string.dialog_permissions_location_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                        locationPermissionObserver.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                    .show()
+            } else {
+                locationPermissionObserver.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.ACCESS_COARSE_LOCATION
                     )
-                ) {
-                    AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.dialog_permissions_location_request_title)
-                        .setMessage(R.string.dialog_permissions_location_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
-                            locationPermissionObserver.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                )
-                            )
-                        }
-                        .setNegativeButton(R.string.dialog_permissions_deny, null)
-                        .show()
-                } else {
-                    locationPermissionObserver.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
-                }
-                return
+                )
             }
-            if (locationObserver == null) {
-                locationRepository.getAvailableObserver(requireActivity())
-                    .subscribe({
-                        locationObserver = it
-                        locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
-                    }, {
-                        locationObserver = null
-                        CrashesHelper.logError(
-                            it,
-                            "TransactionFragment.locationRepository.getAvailableObserver"
-                        )
-                        AlertDialog.Builder(requireActivity())
-                            .setTitle(R.string.transaction_set_location)
-                            .setMessage(
-                                getString(
-                                    R.string.mobile_services_select_error,
-                                    getString(R.string.transaction_set_location)
-                                )
-                            )
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
-                    })
-            } else {
-                locationObserver?.removeObserver(mLocationObserverOwner)
-                locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
-            }
+            return
         }
+
+        locationObserver.observe(viewLifecycleOwner, mLocationObserverOwner)
     }
 
     private fun stopLocation() {
-        locationObserver?.removeObserver(mLocationObserverOwner)
+        locationObserver.removeObserver(mLocationObserverOwner)
     }
 
     private val mLocationObserverOwner: Observer<Location> =

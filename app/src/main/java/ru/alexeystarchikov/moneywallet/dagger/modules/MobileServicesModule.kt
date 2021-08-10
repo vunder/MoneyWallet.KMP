@@ -3,13 +3,13 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 import android.app.Application
 import dagger.Module
 import dagger.Provides
-import ru.alexeystarchikov.moneywallet.data.repository.LocationRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.repository.MobileServicesRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 import ru.alexeystarchikov.moneywallet.data.source.availability.GoogleServicesAvailabilityDataSource
 import ru.alexeystarchikov.moneywallet.data.source.availability.HuaweiServicesAvailabilityDataSource
 import ru.alexeystarchikov.moneywallet.data.source.availability.MobileServicesAvailabilityDataSource
-import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.repository.MobileServicesRepository
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import javax.inject.Singleton
@@ -34,7 +34,7 @@ class MobileServicesModule {
 
     @Provides
     @Singleton
-    fun provideLocationRepository(selectMobileServiceType: SelectMobileServiceType): LocationRepository {
-        return LocationRepositoryImpl(selectMobileServiceType)
+    fun provideLocationObserver(application: Application): LocationObserver {
+        return LocationObserverImpl(application, true)
     }
 }
