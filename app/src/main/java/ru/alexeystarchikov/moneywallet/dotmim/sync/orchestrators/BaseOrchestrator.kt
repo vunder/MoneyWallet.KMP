@@ -266,7 +266,7 @@ abstract class BaseOrchestrator(
         if (setup == null || setup.tables.size <= 0)
             throw MissingTablesException()
 
-//        await this.InterceptAsync(new SchemaLoadingArgs(context, setup, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(SchemaLoadingArgs(context, setup))
 
         // Create the schema
         val schema = SyncSet()
@@ -292,7 +292,7 @@ abstract class BaseOrchestrator(
         schema.ensureSchema()
 
         val schemaArgs = SchemaLoadedArgs(context, schema)
-//        await this.InterceptAsync(schemaArgs, cancellationToken).ConfigureAwait(false)
+        this.intercept(schemaArgs)
         this.reportProgress(context, progress, schemaArgs)
 
         return schema
