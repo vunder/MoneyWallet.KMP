@@ -92,8 +92,7 @@ class SyncResult(
             this.changesAppliedOnServer?.totalResolvedConflicts ?: 0
         )
 
-    val durationString: String
-        get() = getVConfDuration(startTime, completeTime)
+    val durationString: String = getVConfDuration(startTime, completeTime)
 
     val hasChanges: Boolean =
         this.totalChangesUploaded > 0 ||
@@ -124,31 +123,33 @@ class SyncResult(
         return super.toString()
     }
 
-    private fun getVConfDuration(startTime: Long, endTime: Long): String {
-        val duration = endTime - startTime
-        if (duration <= 0) {
-            return "00:00:00"
-        } /*from ww w.j a v  a2 s  .  co  m*/
-        val h = duration / 60 / 60 / 1000
-        val moH = duration % (60 * 60 * 1000)
-        val m = moH / 60 / 1000
-        val moM = moH % (60 * 1000)
-        val s = moM / 1000
-        val sb = StringBuffer()
-        if (h < 10) {
-            sb.append(0)
+    companion object {
+        fun getVConfDuration(startTime: Long, endTime: Long): String {
+            val duration = endTime - startTime
+            if (duration <= 0) {
+                return "00:00:00"
+            } /*from ww w.j a v  a2 s  .  co  m*/
+            val h = duration / 60 / 60 / 1000
+            val moH = duration % (60 * 60 * 1000)
+            val m = moH / 60 / 1000
+            val moM = moH % (60 * 1000)
+            val s = moM / 1000
+            val sb = StringBuffer()
+            if (h < 10) {
+                sb.append(0)
+            }
+            sb.append(h)
+            sb.append(":")
+            if (m < 10) {
+                sb.append(0)
+            }
+            sb.append(m)
+            sb.append(":")
+            if (s < 10) {
+                sb.append(0)
+            }
+            sb.append(s)
+            return sb.toString()
         }
-        sb.append(h)
-        sb.append(":")
-        if (m < 10) {
-            sb.append(0)
-        }
-        sb.append(m)
-        sb.append(":")
-        if (s < 10) {
-            sb.append(0)
-        }
-        sb.append(s)
-        return sb.toString()
     }
 }

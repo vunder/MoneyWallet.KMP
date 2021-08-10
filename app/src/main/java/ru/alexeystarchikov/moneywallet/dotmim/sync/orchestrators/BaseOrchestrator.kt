@@ -4,10 +4,7 @@ import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbStoredProcedureType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.interceptors.Interceptors
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
@@ -23,7 +20,6 @@ import java.io.File
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashSet
-import kotlin.reflect.typeOf
 
 abstract class BaseOrchestrator(
     /**
@@ -210,19 +206,25 @@ abstract class BaseOrchestrator(
                 clientScopeInfo.lastServerSyncTimestamp!! < serverScopeInfo.lastCleanupTimestamp
 
         // Get a chance to make the sync even if it's outdated
-//        if (isOutdated)
-//        {
-//            var outdatedArgs = new OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo)
-//
-//            // Interceptor
-//            await this.InterceptAsync(outdatedArgs, cancellationToken).ConfigureAwait(false)
-//
-//            if (outdatedArgs.Action != OutdatedAction.Rollback)
-//                ctx.SyncType = outdatedArgs.Action == OutdatedAction.Reinitialize ? SyncType.Reinitialize : SyncType.ReinitializeWithUpload
-//
-//            if (outdatedArgs.Action == OutdatedAction.Rollback)
-//                throw new OutOfDateException(clientScopeInfo.LastServerSyncTimestamp, serverScopeInfo.LastCleanupTimestamp)
-//        }
+        if (isOutdated) {
+            val outdatedArgs = OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo)
+
+            // Interceptor
+            this.intercept(outdatedArgs)
+
+            if (outdatedArgs.action != OutdatedAction.Rollback)
+                ctx.syncType =
+                    if (outdatedArgs.action == OutdatedAction.Reinitialize)
+                        SyncType.Reinitialize
+                    else
+                        SyncType.ReinitializeWithUpload
+
+            if (outdatedArgs.action == OutdatedAction.Rollback)
+                throw OutOfDateException(
+                    clientScopeInfo.lastServerSyncTimestamp,
+                    serverScopeInfo.lastCleanupTimestamp
+                )
+        }
 
         return isOutdated
     }
@@ -232,13 +234,24 @@ abstract class BaseOrchestrator(
      */
     internal fun internalCreateScopeInfoTable(
         ctx: SyncContext,
+        scopeType: DbScopeType,
         scopeBuilder: DbScopeBuilder,
         progress: Progress<ProgressArgs>? = null
     ): Boolean {
-//        var action = new ScopeTableCreatingArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, command, connection, transaction);
-//        await this.InterceptAsync(action, cancellationToken).ConfigureAwait(false);
+        val action = ScopeTableCreatingArgs(
+            ctx,
+            scopeBuilder.scopeInfoTableName.toString(),
+            scopeType
+        )
+        this.intercept(action)
         scopeBuilder.createScopeInfoTable()
-//        await this.InterceptAsync(new ScopeTableCreatedArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(
+            ScopeTableCreatedArgs(
+                ctx,
+                scopeBuilder.scopeInfoTableName.toString(),
+                scopeType
+            )
+        )
         return true
     }
 
@@ -1495,7 +1508,7 @@ abstract class BaseOrchestrator(
     /**
      * We have a conflict, try to get the source row and generate a conflict
      */
-    private fun getConflict(remoteConflictRow: SyncRow?, localConflictRow: SyncRow?):SyncConflict {
+    private fun getConflict(remoteConflictRow: SyncRow?, localConflictRow: SyncRow?): SyncConflict {
         var dbConflictType = ConflictType.ErrorsOccurred
 
         if (remoteConflictRow == null)

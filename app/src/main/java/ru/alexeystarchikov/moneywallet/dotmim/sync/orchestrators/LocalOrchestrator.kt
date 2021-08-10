@@ -8,6 +8,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SessionBeginArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SessionEndArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
@@ -64,7 +65,7 @@ class LocalOrchestrator(
         val scopeBuilder = getScopeBuilder(this.options.scopeInfoTableName)
         val exists = scopeBuilder.existsScopeInfoTable()
         if (!exists)
-            internalCreateScopeInfoTable(ctx, scopeBuilder, progress)
+            internalCreateScopeInfoTable(ctx, DbScopeType.Client, scopeBuilder, progress)
         return internalGetClientScope(this.getContext(), scopeName, scopeBuilder, progress)
     }
 
