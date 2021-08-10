@@ -16,5 +16,8 @@
         <meta-data
             android:name="com.huawei.hms.client.cpid"
             android:value="cpid=5190420000024337632" />
+		<meta-data
+            android:name="com.huawei.hms.client.channel.androidMarket"  
+            android:value="false" />
     </application>
 </manifest>

@@ -271,10 +271,9 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:4.1.1'
     implementation 'com.microsoft.appcenter:appcenter-crashes:4.1.1'
-    implementation 'com.huawei.hms:hianalytics:5.1.0.300'
-    implementation 'com.huawei.agconnect:agconnect-crash:1.4.2.301'
-    implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.305'
-    //APM SDK (app launch performance data and app screen rendering performance data)
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.1.0.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.0.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.304'
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
