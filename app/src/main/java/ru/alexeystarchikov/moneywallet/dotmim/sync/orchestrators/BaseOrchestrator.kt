@@ -1856,7 +1856,7 @@ abstract class BaseOrchestrator(
             // even if no rows raise the interceptor
             val tableChangesSelectedArgs =
                 TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
-//            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
+            this.intercept(tableChangesSelectedArgs)
 
             context.progressPercentage =
                 currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
@@ -1879,12 +1879,16 @@ abstract class BaseOrchestrator(
         batchInfo.ensureLastBatch()
 
         // Raise database changes selected
-//        if (changesSelected.totalChangesSelected > 0 || changesSelected.totalChangesSelectedDeletes > 0 || changesSelected.totalChangesSelectedUpdates > 0)
-//        {
-//            val databaseChangesSelectedArgs =  DatabaseChangesSelectedArgs(context, message.lastTimestamp, batchInfo, changesSelected)
-//            this.ReportProgress(context, progress, databaseChangesSelectedArgs)
-//            await this.InterceptAsync(databaseChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
-//        }
+        if (changesSelected.totalChangesSelected > 0 || changesSelected.totalChangesSelectedDeletes > 0 || changesSelected.totalChangesSelectedUpdates > 0) {
+            val databaseChangesSelectedArgs = DatabaseChangesSelectedArgs(
+                context,
+                message.lastTimestamp,
+                batchInfo,
+                changesSelected
+            )
+            this.reportProgress(context, progress, databaseChangesSelectedArgs)
+            this.intercept(databaseChangesSelectedArgs)
+        }
 
         return Triple(context, batchInfo, changesSelected)
     }

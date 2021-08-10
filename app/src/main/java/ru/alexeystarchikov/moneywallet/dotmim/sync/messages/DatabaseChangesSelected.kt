@@ -14,21 +14,21 @@ class DatabaseChangesSelected(
      */
     @Transient
     val totalChangesSelected: Int
-        get() = this.tableChangesSelected.sumBy { it.totalChanges }
+        get() = this.tableChangesSelected.sumOf { it.totalChanges }
 
     /**
      * Gets the total number of deletes that are to be applied during the synchronization session.
      */
     @Transient
     val totalChangesSelectedDeletes: Int
-        get() = this.tableChangesSelected.sumBy { it.deletes }
+        get() = this.tableChangesSelected.sumOf { it.deletes }
 
     /**
      * Gets the total number of updates OR inserts that are to be applied during the synchronization session.
      */
     @Transient
     val totalChangesSelectedUpdates
-        get() = this.tableChangesSelected.sumBy { it.upserts }
+        get() = this.tableChangesSelected.sumOf { it.upserts }
 
     override fun toString(): String =
             "${this.totalChangesSelected} changes selected for ${this.tableChangesSelected.size} tables"

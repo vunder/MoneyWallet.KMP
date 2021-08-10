@@ -146,7 +146,7 @@ class BatchInfo() {
             return true
 
         if (!inMemory && batchPartsInfo != null && batchPartsInfo!!.isNotEmpty()) {
-            val rowsCount = batchPartsInfo!!.sumBy { bpi -> bpi.rowsCount }
+            val rowsCount = batchPartsInfo!!.sumOf { bpi -> bpi.rowsCount }
 
             return rowsCount > 0
         }
@@ -180,7 +180,7 @@ class BatchInfo() {
                 return false
 
 
-            return bptis.sumBy { bpti -> bpti.rowsCount } > 0
+            return bptis.sumOf { bpti -> bpti.rowsCount } > 0
         }
 
         return false

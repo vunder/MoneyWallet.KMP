@@ -206,7 +206,7 @@ class BatchPartInfo {
                         t.rows.size
                     )
                 }.toList()
-                bpi.rowsCount = set.tables.sumBy { t -> t.rows.size }
+                bpi.rowsCount = set.tables.sumOf { t -> t.rows.size }
             }
 
             return bpi
