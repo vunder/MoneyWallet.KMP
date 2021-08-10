@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.args
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.DataRowState
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
+import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 
 /**
  * Event args raised when all changes for a table have been applied on a datasource
@@ -11,18 +11,10 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 class TableChangesAppliedArgs(
     context: SyncContext,
 
-    /**
-     * Gets the RowState of the applied rows
-     */
-    val state: DataRowState,
-
-    /**
-     * Gets the changes to be applied into the database
-     */
-    val table: SyncTable
+    val tableChangesApplied: TableChangesApplied
 ) : ProgressArgs(context) {
     override val message: String
-        get() = "Applying Changes To ${table.getFullName()}"
+        get() = "[${tableChangesApplied.tableName}] Changes ${tableChangesApplied.state} Applied:${tableChangesApplied.applied}. Resolved Conflicts:${tableChangesApplied.resolvedConflicts}."
 
     override val eventId: Int
         get() = 13150

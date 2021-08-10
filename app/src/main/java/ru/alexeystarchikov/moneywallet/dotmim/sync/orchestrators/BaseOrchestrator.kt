@@ -1021,7 +1021,7 @@ abstract class BaseOrchestrator(
             if (args.cancel)
                 return
 
-            var tableChangesApplied: TableChangesApplied?
+            var tableChangesApplied: TableChangesApplied? = null
 
             val enumerableOfTables =
                 message.changes.getTable(schemaTable.tableName, schemaTable.schemaName, this)
@@ -1110,13 +1110,13 @@ abstract class BaseOrchestrator(
             }
 
             // Report the overall changes applied for the current table
-//            if (tableChangesApplied != null) {
-//                var tableChangesAppliedArgs = new TableChangesAppliedArgs (context, tableChangesApplied, connection, transaction)
-//
-//                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
-//                if (tableChangesAppliedArgs.TableChangesApplied.Applied > 0 || tableChangesAppliedArgs.TableChangesApplied.Failed > 0 || tableChangesAppliedArgs.TableChangesApplied.ResolvedConflicts > 0)
-//                    await this.InterceptAsync(tableChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
-//            }
+            if (tableChangesApplied != null) {
+                val tableChangesAppliedArgs = TableChangesAppliedArgs(context, tableChangesApplied)
+
+                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
+                if (tableChangesAppliedArgs.tableChangesApplied.applied > 0 || tableChangesAppliedArgs.tableChangesApplied.failed > 0 || tableChangesAppliedArgs.tableChangesApplied.resolvedConflicts > 0)
+                    this.intercept(tableChangesAppliedArgs)
+            }
         }
     }
 
@@ -1426,50 +1426,60 @@ abstract class BaseOrchestrator(
         senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
-        val resolution =
+        var resolution =
             if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
 
         // if ConflictAction is ServerWins or MergeRow it's Ok to set to Continue
         var action = ApplyAction.Continue
 
         // check the interceptor
-//        var interceptor = this.interceptors.GetInterceptor<ApplyChangesFailedArgs>()
+        val interceptor = this.interceptors.getInterceptor<ApplyChangesFailedArgs>()
 
-        val finalRow: SyncRow? = null
-        val localRow: SyncRow? = null
-        val finalSenderScopeId: UUID? = senderScopeId
+        var finalRow: SyncRow? = null
+        var localRow: SyncRow? = null
+        var finalSenderScopeId: UUID? = senderScopeId
 
         // default conflict type
-        val conflictType =
-            if (conflictRow.rowState == DataRowState.Deleted) ConflictType.RemoteIsDeletedLocalExists else ConflictType.RemoteExistsLocalExists
+        var conflictType =
+            if (conflictRow.rowState == DataRowState.Deleted)
+                ConflictType.RemoteIsDeletedLocalExists
+            else
+                ConflictType.RemoteExistsLocalExists
 
         // if is not empty, get the conflict and intercept
-        //TODO: uncomment this!!!!
-//        if (!interceptor.IsEmpty)
-//        {
-//            // Get the localRow
-//            localRow = this.internalGetConflictRow(context, syncAdapter, localScopeId, conflictRow, schemaChangesTable)
-//            // Get the conflict
-//            var conflict = this.getConflict(conflictRow, localRow)
-//
-//            // Interceptor
-//            var arg =  ApplyChangesFailedArgs(context, conflict, resolution, senderScopeId)
-//            this.InterceptAsync(arg, cancellationToken).ConfigureAwait(false)
-//
-//            resolution = arg.resolution
-//            finalRow = if(arg.resolution == ConflictResolution.MergeRow) arg.FinalRow else null
-//            finalSenderScopeId = arg.SenderScopeId
-//            conflictType = arg.Conflict.Type
-//        }
-//        else
-//        {
+        if (!interceptor.isEmpty) {
+            // Get the localRow
+            localRow = this.internalGetConflictRow(
+                context,
+                syncAdapter,
+                localScopeId!!,
+                conflictRow,
+                schemaChangesTable
+            )
+            // Get the conflict
+            val conflict = this.getConflict(conflictRow, localRow)
+
+            // Interceptor
+            val arg = ApplyChangesFailedArgs(context, conflict, resolution, senderScopeId)
+            this.intercept(arg)
+
+            resolution = arg.resolution
+            finalRow = if (arg.resolution == ConflictResolution.MergeRow) arg.finalRow else null
+            finalSenderScopeId = arg.senderScopeId
+            conflictType = arg.conflict.type
+//        } else {
 //            // Check logger, because we make some reflection here
-//            if (this.Logger.IsEnabled(LogLevel.Debug))
-//            {
-//                var args = new { Row = conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction }
-//                this.Logger.LogDebug(new EventId(SyncEventsId.ApplyChangesFailed.Id, "ApplyChangesFailed"), args)
+//            if (this.Logger.IsEnabled(LogLevel.Debug)) {
+//                var args = new {
+//                    Row =
+//                        conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction
+//                }
+//                this.Logger.LogDebug(
+//                    new EventId (SyncEventsId.ApplyChangesFailed.Id,
+//                    "ApplyChangesFailed"
+//                ), args)
 //            }
-//        }
+        }
 
         // Change action only if we choose ClientWins or Rollback.
         // for ServerWins or MergeRow, action is Continue
@@ -1480,6 +1490,47 @@ abstract class BaseOrchestrator(
 
         // returning the action to take, and actually the finalRow if action is set to Merge
         return Tuple(action, conflictType, localRow, finalRow, finalSenderScopeId)
+    }
+
+    /**
+     * We have a conflict, try to get the source row and generate a conflict
+     */
+    private fun getConflict(remoteConflictRow: SyncRow?, localConflictRow: SyncRow?):SyncConflict {
+        var dbConflictType = ConflictType.ErrorsOccurred
+
+        if (remoteConflictRow == null)
+            throw UnknownException("THAT can't happen...")
+
+
+        // local row is null
+        if (localConflictRow == null && remoteConflictRow.rowState == DataRowState.Modified)
+            dbConflictType = ConflictType.RemoteExistsLocalNotExists
+        else if (localConflictRow == null && remoteConflictRow.rowState == DataRowState.Deleted)
+            dbConflictType = ConflictType.RemoteIsDeletedLocalNotExists
+
+        //// remote row is null. Can't happen
+        //else if (remoteConflictRow == null && localConflictRow.RowState == DataRowState.Modified)
+        //    dbConflictType = ConflictType.RemoteNotExistsLocalExists;
+        //else if (remoteConflictRow == null && localConflictRow.RowState == DataRowState.Deleted)
+        //    dbConflictType = ConflictType.RemoteNotExistsLocalIsDeleted;
+
+        else if (remoteConflictRow.rowState == DataRowState.Deleted && localConflictRow?.rowState == DataRowState.Deleted)
+            dbConflictType = ConflictType.RemoteIsDeletedLocalIsDeleted
+        else if (remoteConflictRow.rowState == DataRowState.Modified && localConflictRow?.rowState == DataRowState.Deleted)
+            dbConflictType = ConflictType.RemoteExistsLocalIsDeleted
+        else if (remoteConflictRow.rowState == DataRowState.Deleted && localConflictRow?.rowState == DataRowState.Modified)
+            dbConflictType = ConflictType.RemoteIsDeletedLocalExists
+        else if (remoteConflictRow.rowState == DataRowState.Modified && localConflictRow?.rowState == DataRowState.Modified)
+            dbConflictType = ConflictType.RemoteExistsLocalExists
+
+        // Generate the conflict
+        val conflict = SyncConflict(dbConflictType)
+        conflict.addRemoteRow(remoteConflictRow)
+
+        if (localConflictRow != null)
+            conflict.addLocalRow(localConflictRow)
+
+        return conflict
     }
 
     private fun internalGetConflictRow(

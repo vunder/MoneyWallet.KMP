@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
@@ -30,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.onDatabaseChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
 import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
@@ -330,16 +332,20 @@ class SynchronizationWorker(
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setContentText(getString(R.string.notifications_sync_data))
                 .setSubText(getString(R.string.notifications_sync_data_conflict))
-                .addAction(createNotificationAction(
-                    0,
-                    R.string.notifications_sync_data_replace_data_from_server,
-                    replaceDataFromServerIntent
-                ))
-                .addAction(createNotificationAction(
-                    0,
-                    R.string.notifications_sync_data_normal_sync,
-                    processSyncPendingIntent
-                ))
+                .addAction(
+                    createNotificationAction(
+                        0,
+                        R.string.notifications_sync_data_replace_data_from_server,
+                        replaceDataFromServerIntent
+                    )
+                )
+                .addAction(
+                    createNotificationAction(
+                        0,
+                        R.string.notifications_sync_data_normal_sync,
+                        processSyncPendingIntent
+                    )
+                )
                 .setAutoCancel(false)
             notificationManager.notify(notificationId, builder.build())
             notifyStatus(progress = false, success = false)
@@ -362,8 +368,9 @@ class SynchronizationWorker(
             }
         }
 
-        val serverOrchestrator =
-            WebClientOrchestrator(authHeader, object : Converter {
+        val serverOrchestrator = WebClientOrchestrator(
+            authHeader,
+            object : Converter {
                 override val key: String
                     get() = "UserId"
 
@@ -374,10 +381,15 @@ class SynchronizationWorker(
                 override fun afterDeserialized(row: SyncRow) {
                     row["UserId"] = null
                 }
-            })
+            }
+        )
         val clientProvider = SqliteSyncProvider(applicationContext, helper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
-        val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
+        val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
+            localOrchestrator.onDatabaseChangesApplied { args ->
+                Log.d("ORCHESTRATOR", "Changes applied. ${args.message}")
+            }
+        }
 
         if (deleteMetaData) {
             agent.localOrchestrator.deleteMetadatas()
@@ -610,11 +622,13 @@ class SynchronizationWorker(
                     .bigText(getString(R.string.notifications_sync_failed_license_check))
             )
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-            .addAction(createNotificationAction(
-                R.drawable.ic_support_black_24,
-                R.string.prefs_sync_support_request,
-                resultPendingIntent
-            ))
+            .addAction(
+                createNotificationAction(
+                    R.drawable.ic_support_black_24,
+                    R.string.prefs_sync_support_request,
+                    resultPendingIntent
+                )
+            )
             .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
@@ -663,16 +677,20 @@ class SynchronizationWorker(
             ///     Icon.createWithResource(this, R.drawable.ic_prev),
             ///     "action string",
             ///     pendingIntent).build();
-            .addAction(createNotificationAction(
-                R.drawable.ic_shopping_cart_black_24dp,
-                R.string.prefs_sync_buy_description,
-                purchasePendingIntent
-            ))
-            .addAction(createNotificationAction(
-                R.drawable.ic_support_black_24,
-                R.string.prefs_sync_support_request,
-                supportPendingIntent
-            ))
+            .addAction(
+                createNotificationAction(
+                    R.drawable.ic_shopping_cart_black_24dp,
+                    R.string.prefs_sync_buy_description,
+                    purchasePendingIntent
+                )
+            )
+            .addAction(
+                createNotificationAction(
+                    R.drawable.ic_support_black_24,
+                    R.string.prefs_sync_support_request,
+                    supportPendingIntent
+                )
+            )
             .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
