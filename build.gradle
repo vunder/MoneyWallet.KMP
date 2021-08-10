@@ -21,10 +21,8 @@ buildscript {
         if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
             classpath 'com.google.gms:google-services:4.3.8'
 
-        if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei")) {
-//            classpath 'com.huawei.agconnect:agconnect-apms-plugin:1.4.1.305'
+        if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei"))
             classpath 'com.huawei.agconnect:agcp:1.6.0.300'
-        }
     }
 }
 
