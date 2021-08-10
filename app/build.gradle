@@ -237,7 +237,7 @@ dependencies {
     testImplementation 'androidx.arch.core:core-testing:2.1.0'
 
     //HMS
-    implementation 'com.huawei.hms:location:5.1.0.300'
+    huaweiImplementation 'com.huawei.hms:location:5.1.0.300'
     implementation 'com.huawei.hms:maps:5.1.0.300'
     implementation 'com.huawei.hms:iap:5.1.0.300'
     //Google

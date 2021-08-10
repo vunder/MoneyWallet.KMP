@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 import android.app.Application
 import dagger.Module
 import dagger.Provides
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.repository.MobileServicesRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 import ru.alexeystarchikov.moneywallet.data.source.availability.GoogleServicesAvailabilityDataSource
@@ -35,6 +36,6 @@ class MobileServicesModule {
     @Provides
     @Singleton
     fun provideLocationObserver(application: Application): LocationObserver {
-        return LocationObserverImpl(application, true)
+        return LocationObserverImpl((application as App).activity!!, true)
     }
 }
