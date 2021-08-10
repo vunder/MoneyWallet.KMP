@@ -2,13 +2,14 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.args
 
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncContext
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.TableChangesApplied
+import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 
 /**
  * Event args raised when a batch changes is applied on a datasource
  */
 class TableChangesBatchAppliedArgs(
-        context: SyncContext,
-        val tableChangesApplied: TableChangesApplied
+    context: SyncContext,
+    val tableChangesApplied: TableChangesApplied
 ) : ProgressArgs(context) {
     override val message: String
         get() = "[${this.tableChangesApplied.tableName}] [${this.tableChangesApplied.state}] " +
@@ -17,3 +18,9 @@ class TableChangesBatchAppliedArgs(
     override val eventId: Int
         get() = 13150
 }
+
+/**
+ * Intercept the provider action when a batch changes is applied on a datasource table
+ */
+fun BaseOrchestrator.onTableChangesBatchApplied(func: (TableChangesBatchAppliedArgs) -> Unit) =
+    this.on(func)

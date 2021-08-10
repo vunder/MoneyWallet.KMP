@@ -9,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbStoredProcedureTyp
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
-import ru.alexeystarchikov.moneywallet.dotmim.sync.interceptors.InterceptorWrapper
 import ru.alexeystarchikov.moneywallet.dotmim.sync.interceptors.Interceptors
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
@@ -116,7 +115,7 @@ abstract class BaseOrchestrator(
         if (schema?.tables == null || !schema.hasTables)
             throw MissingTablesException()
 
-//        await this.InterceptAsync(new ProvisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(ProvisioningArgs(ctx, provision, schema))
 
         val builder = this.provider.getDatabaseBuilder()
 
@@ -181,7 +180,7 @@ abstract class BaseOrchestrator(
         }
 
         val args = ProvisionedArgs(ctx, provision, schema)
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        this.intercept(args)
         this.reportProgress(ctx, progress, args)
 
         return schema
@@ -1016,11 +1015,11 @@ abstract class BaseOrchestrator(
         // Each table in the messages contains scope columns. Don't forget it
         if (hasChanges) {
             // launch interceptor if any
-//            var args = new TableChangesApplyingArgs (context, schemaTable, applyType, connection, transaction)
-//            await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false)
-//
-//            if (args.Cancel)
-//                return
+            val args = TableChangesApplyingArgs(context, schemaTable, applyType)
+            this.intercept(args)
+
+            if (args.cancel)
+                return
 
             var tableChangesApplied: TableChangesApplied?
 
