@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="ru.alexeystarchikov.moneywallet">
+
+    <uses-permission android:name="com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA"/>
+
+    <application tools:ignore="AllowBackup">
+
+        <meta-data
+            android:name="AppGallery"
+            android:value="AppGallery" />
+        <meta-data
+            android:name="com.huawei.hms.client.appid"
+            android:value="appid=101970299" />
+        <meta-data
+            android:name="com.huawei.hms.client.cpid"
+            android:value="cpid=5190420000024337632" />
+    </application>
+</manifest>

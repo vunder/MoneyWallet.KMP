@@ -77,15 +77,27 @@ android {
             v2SigningEnabled true
         }
     }
+    flavorDimensions 'store'
+    productFlavors {
+        huawei {
+            dimension 'store'
+//            applicationIdSuffix '.huawei'
+        }
+        google {
+            dimension 'store'
+        }
+    }
     buildTypes {
         all {
-            buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
+            if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
+                buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
             buildConfigField 'String', "ShortVersion", getVersionTag()
             buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
             buildConfigField 'String', "AzureHubName", AzureHubName
             buildConfigField 'String', "AzureHubConnectionString", AzureHubConnectionString
             buildConfigField 'String', "FnsClientSecret", FnsClientSecret
-            resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
+            if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
+                resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
             resValue 'string', "app_copyright", "Copyright © 2018-2021"
@@ -120,6 +132,8 @@ android {
 //        main.java.srcDirs += 'src/main/kotlin'
 //        test.java.srcDirs += 'src/test/kotlin'
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
+        huawei.java.srcDirs += 'src/hms/java'
+        google.java.srcDirs += 'src/gms/java'
     }
     packagingOptions {
         exclude 'repackage/**'
@@ -227,12 +241,12 @@ dependencies {
     implementation 'com.huawei.hms:maps:5.1.0.300'
     implementation 'com.huawei.hms:iap:5.1.0.300'
     //Google
-    implementation 'com.google.android.gms:play-services-base:17.6.0'
-    implementation 'com.google.android.gms:play-services-maps:17.0.1'
-    implementation 'com.google.android.gms:play-services-basement:17.6.0'
-    implementation 'com.google.android.gms:play-services-location:18.0.0'
-    implementation 'com.google.android.material:material:1.4.0'
-    implementation 'com.google.android.play:core-ktx:1.8.1'
+    googleImplementation 'com.google.android.gms:play-services-base:17.6.0'
+    googleImplementation 'com.google.android.gms:play-services-maps:17.0.1'
+    googleImplementation 'com.google.android.gms:play-services-basement:17.6.0'
+    googleImplementation 'com.google.android.gms:play-services-location:18.0.0'
+    googleImplementation 'com.google.android.material:material:1.4.0'
+    googleImplementation 'com.google.android.play:core-ktx:1.8.1'
 
     implementation 'com.microsoft.identity.client:msal:2.0.10'
     implementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
@@ -258,11 +272,18 @@ dependencies {
     implementation 'com.microsoft.appcenter:appcenter-crashes:4.1.1'
     implementation 'com.huawei.hms:hianalytics:5.1.0.300'
     implementation 'com.huawei.agconnect:agconnect-crash:1.4.2.301'
-    implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.305' //APM SDK (app launch performance data and app screen rendering performance data)
+    implementation 'com.huawei.agconnect:agconnect-apms:1.4.1.305'
+    //APM SDK (app launch performance data and app screen rendering performance data)
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
 
+//if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google")) {
+//    apply plugin: 'com.google.gms.google-services'
+//} else {
+//    apply plugin: 'com.huawei.agconnect'
+//    apply plugin: 'com.huawei.agconnect.apms'
+//}
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.huawei.agconnect'
 apply plugin: 'com.huawei.agconnect.apms'
