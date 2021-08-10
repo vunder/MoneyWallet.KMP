@@ -82,7 +82,7 @@ abstract class BaseOrchestrator(
     internal inline fun <reified T : ProgressArgs> setInterceptor(noinline action: (T) -> Unit) =
         this.on(action)
 
-    protected fun getContext(): SyncContext {
+    open fun getContext(): SyncContext {
         return syncContext ?: SyncContext(
             sessionId = UUID.randomUUID(),
             scopeName = this.scopeName
