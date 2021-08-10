@@ -85,19 +85,17 @@ android {
         }
         google {
             dimension 'store'
+            buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
+            resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
         }
     }
     buildTypes {
         all {
-            if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
-                buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
             buildConfigField 'String', "ShortVersion", getVersionTag()
             buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
             buildConfigField 'String', "AzureHubName", AzureHubName
             buildConfigField 'String', "AzureHubConnectionString", AzureHubConnectionString
             buildConfigField 'String', "FnsClientSecret", FnsClientSecret
-            if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
-                resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
             resValue 'string', "app_copyright", "Copyright © 2018-2021"
