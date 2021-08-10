@@ -1160,12 +1160,12 @@ abstract class BaseOrchestrator(
 //        // Get command
 //        var command = await syncAdapter.GetCommandAsync(dbCommandType, connection, transaction)
 
-//        // Launch any interceptor if available
-//        var args = new TableChangesBatchApplyingArgs(context, changesTable, applyType, command, connection, transaction)
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false)
-//
-//        if (args.Cancel || args.Command == null)
-//            return (0, 0)
+        // Launch any interceptor if available
+        val args = TableChangesBatchApplyingArgs(context, changesTable, applyType)
+        this.intercept(args)
+
+        if (args.cancel)// || args.Command == null)
+            return Pair(0, 0)
 //
 //        // get the correct pointer to the command from the interceptor in case user change the whole instance
 //        command = args.Command
