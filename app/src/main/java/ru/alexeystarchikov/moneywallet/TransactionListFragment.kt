@@ -175,7 +175,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                             tracker!!.clearSelection()
                             val activity: Activity? = activity
                             if (activity != null) {
-                                PreferencesHelper.resetReview(activity)
+                                PreferencesHelper.resetDashboard(activity)
                                 updateAllWidgets(activity)
                             }
                         }

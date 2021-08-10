@@ -3,27 +3,28 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.set
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
+import java.io.Closeable
 
 @Serializable
 class SyncSet(
-        /**
-         * Gets or Sets the sync set tables
-         */
-        @SerialName("t")
-        var tables: SyncTables,
+    /**
+     * Gets or Sets the sync set tables
+     */
+    @SerialName("t")
+    var tables: SyncTables,
 
-        /**
-         * Gets or Sets an array of every SchemaRelation belong to this Schema
-         */
-        @SerialName("r")
-        var relations: SyncRelations,
+    /**
+     * Gets or Sets an array of every SchemaRelation belong to this Schema
+     */
+    @SerialName("r")
+    var relations: SyncRelations,
 
-        /**
-         * Filters applied on tables
-         */
-        @SerialName("f")
-        var filters: SyncFilters
-) {
+    /**
+     * Filters applied on tables
+     */
+    @SerialName("f")
+    var filters: SyncFilters
+) : Closeable {
     /**
      * Create a new SyncSet, empty
      */
@@ -39,7 +40,14 @@ class SyncSet(
     constructor(setup: SyncSetup) : this() {
         setup.filters.forEach { filter -> this.filters.add(filter) }
 
-        setup.tables.forEach { setupTable -> this.tables.add(SyncTable(setupTable.tableName, setupTable.schemaName)) }
+        setup.tables.forEach { setupTable ->
+            this.tables.add(
+                SyncTable(
+                    setupTable.tableName,
+                    setupTable.schemaName
+                )
+            )
+        }
 
         this.ensureSchema()
     }
@@ -67,9 +75,9 @@ class SyncSet(
      */
     fun clone(includeTables: Boolean = true): SyncSet {
         val clone = SyncSet(
-                SyncTables(),
-                SyncRelations(),
-                SyncFilters()
+            SyncTables(),
+            SyncRelations(),
+            SyncFilters()
         )
 
         if (!includeTables)
@@ -121,5 +129,12 @@ class SyncSet(
         this.tables.clear()
         this.relations.clear()
         this.filters.clear()
+    }
+
+    override fun close() {
+        clear()
+        this.tables.schema = null
+        this.relations.schema = null
+        this.filters.schema = null
     }
 }

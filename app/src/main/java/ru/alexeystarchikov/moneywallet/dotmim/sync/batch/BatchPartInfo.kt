@@ -3,12 +3,12 @@ package ru.alexeystarchikov.moneywallet.dotmim.sync.batch
 import kotlinx.serialization.*
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dotmim.sync.MissingFileException
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.DeserializingSetArgs
+import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SerializingSetArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.orchestrators.BaseOrchestrator
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import java.io.File
-import java.io.FileReader
-import java.io.FileWriter
 
 /**
  * Info about a BatchPart
@@ -52,7 +52,11 @@ class BatchPartInfo {
     /**
      * Loads the batch file and import the rows in a SyncSet instance
      */
-    fun loadBatch(sanitizedSchema: SyncSet, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
+    fun loadBatch(
+        sanitizedSchema: SyncSet,
+        directoryFullPath: String,
+        orchestrator: BaseOrchestrator? = null
+    ) {
         if (this.data == null)
             return
 
@@ -79,11 +83,65 @@ class BatchPartInfo {
         this.data = null
     }
 
+    private fun deserialize(
+        fileName: String,
+        directoryFullPath: String,
+        orchestrator: BaseOrchestrator? = null
+    ): ContainerSet {
+        if (fileName.isBlank())
+            throw Exception("ArgumentNullException: fileName")
+
+        val file = File(directoryFullPath, fileName)
+        //val fullPath = Path.Combine(directoryFullPath, fileName)
+
+        if (!file.exists())
+            throw MissingFileException(file.absolutePath)
+
+        //var jsonConverter = new Utf8JsonConverter<ContainerSet>()
+
+        // backward compatibility
+        if (serializedType == null)
+            serializedType = ContainerSet::class.java
+
+        var set: ContainerSet? = null
+
+        if (orchestrator != null) {
+            val interceptorArgs = DeserializingSetArgs(
+                orchestrator.getContext(),
+                file.outputStream(),
+                fileName,
+                directoryFullPath
+            )
+            orchestrator.intercept(interceptorArgs)
+            set = interceptorArgs.result
+        }
+
+        if (set == null) {
+            val json = Json {
+                ignoreUnknownKeys = true
+                isLenient = true
+            }
+            set = if (serializedType == ContainerSet::class.java) {
+                json.decodeFromString(file.readText())
+            } else {
+                val jsonString: ContainerSetBoilerPlate = json.decodeFromString(file.readText())
+                jsonString.changes
+            }
+        }
+
+        return set!!
+    }
+
     companion object {
         /**
          * Serialize a container set instance
          */
-        fun serialize(set: ContainerSet?, fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null) {
+        private fun serialize(
+            set: ContainerSet?,
+            fileName: String,
+            directoryFullPath: String,
+            orchestrator: BaseOrchestrator? = null
+        ) {
             if (set == null)
                 return
 
@@ -94,67 +152,38 @@ class BatchPartInfo {
 
             val file = File(directoryFullPath, fileName)
 
-//            byte[] serializedBytes = null;
+            var serializedBytes: ByteArray? = null
 
-//            if (orchestrator != null)
-//            {
-//                var interceptorArgs = new SerializingSetArgs(orchestrator.GetContext(), set, fileName, directoryFullPath);
-//                await orchestrator.InterceptAsync(interceptorArgs, default);
-//                serializedBytes = interceptorArgs.Result;
-//            }
+            if (orchestrator != null) {
+                val interceptorArgs =
+                    SerializingSetArgs(orchestrator.getContext(), set, fileName, directoryFullPath)
+                orchestrator.intercept(interceptorArgs)
+                serializedBytes = interceptorArgs.result
+            }
 
-//            if (serializedBytes == null)
-//                serializedBytes = await jsonConverter.SerializeAsync(set);
-//
-//
-//            f.Write(serializedBytes, 0, serializedBytes.Length);
-
-            FileWriter(file).use {
+            if (serializedBytes == null) {
                 val json = Json {
                     ignoreUnknownKeys = true
                     isLenient = true
                 }
-                it.write(json.encodeToString(set))
-                it.flush()
-            }
-        }
-
-        fun deserialize(fileName: String, directoryFullPath: String, orchestrator: BaseOrchestrator? = null): ContainerSet {
-            if (fileName.isBlank())
-                throw Exception("ArgumentNullException: fileName")
-
-            val file = File(directoryFullPath, fileName)
-            //val fullPath = Path.Combine(directoryFullPath, fileName)
-
-            if (!file.exists())
-                throw MissingFileException(file.absolutePath)
-
-            //var jsonConverter = new Utf8JsonConverter<ContainerSet>()
-
-            var set: ContainerSet? = null
-
-//            if (orchestrator != null)
-//            {
-//                val interceptorArgs = new DeserializingSetArgs(orchestrator.GetContext(), fs, fileName, directoryFullPath)
-//                await orchestrator.InterceptAsync(interceptorArgs, default)
-//                set = interceptorArgs.Result
-//            }
-
-            if (set == null) {
-                val json = Json {
-                    ignoreUnknownKeys = true
-                    isLenient = true
-                }
-                set = json.decodeFromString(FileReader(file).readText())
+                val jsonString = json.encodeToString(set)
+                serializedBytes = jsonString.toByteArray()
             }
 
-            return set!!
+            file.writeBytes(serializedBytes)
         }
 
         /**
          * Create a new BPI, and serialize the changeset if not in memory
          */
-        internal fun createBatchPartInfo(batchIndex: Int, set: SyncSet?, fileName: String, directoryFullPath: String, isLastBatch: Boolean, orchestrator: BaseOrchestrator? = null): BatchPartInfo {
+        internal fun createBatchPartInfo(
+            batchIndex: Int,
+            set: SyncSet?,
+            fileName: String,
+            directoryFullPath: String,
+            isLastBatch: Boolean,
+            orchestrator: BaseOrchestrator? = null
+        ): BatchPartInfo {
             val bpi: BatchPartInfo
 
             // Create a batch part
@@ -170,8 +199,14 @@ class BatchPartInfo {
 
             // Even if the set is empty (serialized on disk), we should retain the tables names
             if (set != null) {
-                bpi.tables = set.tables.map { t -> BatchPartTableInfo(t.tableName, t.schemaName, t.rows.size) }.toList()
-                bpi.rowsCount = set.tables.sumBy { t -> t.rows.size }
+                bpi.tables = set.tables.map { t ->
+                    BatchPartTableInfo(
+                        t.tableName,
+                        t.schemaName,
+                        t.rows.size
+                    )
+                }.toList()
+                bpi.rowsCount = set.tables.sumOf { t -> t.rows.size }
             }
 
             return bpi
@@ -187,6 +222,7 @@ class BatchPartInfo {
          * Gets the BatchParInfo send from the server
          */
         @SerialName("changes")
-        var changes: ContainerSet? = null // BE CAREFUL : Order is coming from "HttpMessageSendChangesResponse"
+        var changes: ContainerSet? =
+            null // BE CAREFUL : Order is coming from "HttpMessageSendChangesResponse"
     }
 }

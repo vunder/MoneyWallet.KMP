@@ -611,7 +611,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                 ++i
                             }
                             //Clearing "Review" data
-                            PreferencesHelper.resetReview(activity)
+                            PreferencesHelper.resetDashboard(activity)
                             activity?.onBackPressed()
                         }
                         .setNegativeButton(R.string.dialog_cancel, null)
@@ -672,7 +672,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                 adapter?.waitForList(maxPosition - tracker!!.selection.size() + 1)
                                 tracker?.clearSelection()
 //                                adapter?.refresh()
-                                PreferencesHelper.resetReview(activity)
+                                PreferencesHelper.resetDashboard(activity)
                                 updateAllWidgets(activity)
                             }
                             .show()

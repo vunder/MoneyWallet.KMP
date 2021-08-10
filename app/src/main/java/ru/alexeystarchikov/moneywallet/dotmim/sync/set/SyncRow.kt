@@ -60,6 +60,19 @@ class SyncRow(@Transient val length: Int = 0) {
         return array
     }
 
+    /**
+     * Import a raw array, containing state on Index 0
+     */
+    fun fromArray(row: Array<Any?>) {
+        val length = table.columns?.size ?: 0
+
+        if (row.size != length + 1)
+            throw Exception("row must contains State on position 0 and UpdateScopeId on position 1")
+
+        System.arraycopy(row, 1, buffer, 0, length)
+        this.rowState = row[0] as DataRowState
+    }
+
     fun clear() {
         Arrays.fill(buffer, null)
         //this.table = null

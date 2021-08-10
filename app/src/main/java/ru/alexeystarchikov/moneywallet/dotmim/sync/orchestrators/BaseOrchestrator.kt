@@ -4,11 +4,9 @@ import android.database.Cursor
 import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbStoredProcedureType
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTableBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbTriggerType
+import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.interceptors.Interceptors
 import ru.alexeystarchikov.moneywallet.dotmim.sync.manager.DbRelationDefinition
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.parameter.SyncParameters
@@ -41,6 +39,9 @@ abstract class BaseOrchestrator(
      */
     var scopeName: String = SyncOptions.DefaultScopeName
 ) {
+    // Collection of Interceptors
+    private val interceptors: Interceptors = Interceptors()
+
     var syncContext: SyncContext? = null
 
     /**
@@ -53,7 +54,31 @@ abstract class BaseOrchestrator(
      */
     var completeTime: Long? = null
 
-    protected fun getContext(): SyncContext {
+    /**
+     * Set an interceptor to get info on the current sync process
+     */
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
+    internal inline fun <reified T : ProgressArgs> on(noinline action: (T) -> Unit) =
+        this.interceptors.getInterceptor<T>().set(action)
+
+    /**
+     * Returns the Task associated with given type of BaseArgs
+     * Because we are not doing anything else than just returning a task, no need to use async / await. Just return the Task itself
+     */
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
+    internal inline fun <reified T : ProgressArgs> intercept(args: T) {
+        val interceptor = this.interceptors.getInterceptor<T>()
+        interceptor.run(args)
+    }
+
+    /**
+     * Affect an interceptor
+     */
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR")
+    internal inline fun <reified T : ProgressArgs> setInterceptor(noinline action: (T) -> Unit) =
+        this.on(action)
+
+    open fun getContext(): SyncContext {
         return syncContext ?: SyncContext(
             sessionId = UUID.randomUUID(),
             scopeName = this.scopeName
@@ -86,7 +111,7 @@ abstract class BaseOrchestrator(
         if (schema?.tables == null || !schema.hasTables)
             throw MissingTablesException()
 
-//        await this.InterceptAsync(new ProvisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(ProvisioningArgs(ctx, provision, schema))
 
         val builder = this.provider.getDatabaseBuilder()
 
@@ -151,7 +176,7 @@ abstract class BaseOrchestrator(
         }
 
         val args = ProvisionedArgs(ctx, provision, schema)
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        this.intercept(args)
         this.reportProgress(ctx, progress, args)
 
         return schema
@@ -181,19 +206,25 @@ abstract class BaseOrchestrator(
                 clientScopeInfo.lastServerSyncTimestamp!! < serverScopeInfo.lastCleanupTimestamp
 
         // Get a chance to make the sync even if it's outdated
-//        if (isOutdated)
-//        {
-//            var outdatedArgs = new OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo)
-//
-//            // Interceptor
-//            await this.InterceptAsync(outdatedArgs, cancellationToken).ConfigureAwait(false)
-//
-//            if (outdatedArgs.Action != OutdatedAction.Rollback)
-//                ctx.SyncType = outdatedArgs.Action == OutdatedAction.Reinitialize ? SyncType.Reinitialize : SyncType.ReinitializeWithUpload
-//
-//            if (outdatedArgs.Action == OutdatedAction.Rollback)
-//                throw new OutOfDateException(clientScopeInfo.LastServerSyncTimestamp, serverScopeInfo.LastCleanupTimestamp)
-//        }
+        if (isOutdated) {
+            val outdatedArgs = OutdatedArgs(ctx, clientScopeInfo, serverScopeInfo)
+
+            // Interceptor
+            this.intercept(outdatedArgs)
+
+            if (outdatedArgs.action != OutdatedAction.Rollback)
+                ctx.syncType =
+                    if (outdatedArgs.action == OutdatedAction.Reinitialize)
+                        SyncType.Reinitialize
+                    else
+                        SyncType.ReinitializeWithUpload
+
+            if (outdatedArgs.action == OutdatedAction.Rollback)
+                throw OutOfDateException(
+                    clientScopeInfo.lastServerSyncTimestamp,
+                    serverScopeInfo.lastCleanupTimestamp
+                )
+        }
 
         return isOutdated
     }
@@ -203,13 +234,24 @@ abstract class BaseOrchestrator(
      */
     internal fun internalCreateScopeInfoTable(
         ctx: SyncContext,
+        scopeType: DbScopeType,
         scopeBuilder: DbScopeBuilder,
         progress: Progress<ProgressArgs>? = null
     ): Boolean {
-//        var action = new ScopeTableCreatingArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, command, connection, transaction);
-//        await this.InterceptAsync(action, cancellationToken).ConfigureAwait(false);
+        val action = ScopeTableCreatingArgs(
+            ctx,
+            scopeBuilder.scopeInfoTableName.toString(),
+            scopeType
+        )
+        this.intercept(action)
         scopeBuilder.createScopeInfoTable()
-//        await this.InterceptAsync(new ScopeTableCreatedArgs(ctx, scopeBuilder.ScopeInfoTableName.ToString(), scopeType, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(
+            ScopeTableCreatedArgs(
+                ctx,
+                scopeBuilder.scopeInfoTableName.toString(),
+                scopeType
+            )
+        )
         return true
     }
 
@@ -224,7 +266,7 @@ abstract class BaseOrchestrator(
         if (setup == null || setup.tables.size <= 0)
             throw MissingTablesException()
 
-//        await this.InterceptAsync(new SchemaLoadingArgs(context, setup, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(SchemaLoadingArgs(context, setup))
 
         // Create the schema
         val schema = SyncSet()
@@ -250,7 +292,7 @@ abstract class BaseOrchestrator(
         schema.ensureSchema()
 
         val schemaArgs = SchemaLoadedArgs(context, schema)
-//        await this.InterceptAsync(schemaArgs, cancellationToken).ConfigureAwait(false)
+        this.intercept(schemaArgs)
         this.reportProgress(context, progress, schemaArgs)
 
         return schema
@@ -857,7 +899,7 @@ abstract class BaseOrchestrator(
         message.changes.clear(cleanFolder)
 
         val databaseChangesAppliedArgs = DatabaseChangesAppliedArgs(context, changesApplied)
-//        await this.InterceptAsync(databaseChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
+        this.intercept(databaseChangesAppliedArgs)
         this.reportProgress(context, progress, databaseChangesAppliedArgs)
 
         return Pair(context, changesApplied)
@@ -986,13 +1028,13 @@ abstract class BaseOrchestrator(
         // Each table in the messages contains scope columns. Don't forget it
         if (hasChanges) {
             // launch interceptor if any
-//            var args = new TableChangesApplyingArgs (context, schemaTable, applyType, connection, transaction)
-//            await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false)
-//
-//            if (args.Cancel)
-//                return
+            val args = TableChangesApplyingArgs(context, schemaTable, applyType)
+            this.intercept(args)
 
-            var tableChangesApplied: TableChangesApplied?
+            if (args.cancel)
+                return
+
+            var tableChangesApplied: TableChangesApplied? = null
 
             val enumerableOfTables =
                 message.changes.getTable(schemaTable.tableName, schemaTable.schemaName, this)
@@ -1075,19 +1117,19 @@ abstract class BaseOrchestrator(
                 // Report the batch changes applied
                 // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
                 if (tableChangesBatchAppliedArgs.tableChangesApplied.applied > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.failed > 0 || tableChangesBatchAppliedArgs.tableChangesApplied.resolvedConflicts > 0) {
-                    //await this.InterceptAsync(tableChangesBatchAppliedArgs, cancellationToken).ConfigureAwait(false)
+                    this.intercept(tableChangesBatchAppliedArgs)
                     this.reportProgress(context, progress, tableChangesBatchAppliedArgs)
                 }
             }
 
             // Report the overall changes applied for the current table
-//            if (tableChangesApplied != null) {
-//                var tableChangesAppliedArgs = new TableChangesAppliedArgs (context, tableChangesApplied, connection, transaction)
-//
-//                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
-//                if (tableChangesAppliedArgs.TableChangesApplied.Applied > 0 || tableChangesAppliedArgs.TableChangesApplied.Failed > 0 || tableChangesAppliedArgs.TableChangesApplied.ResolvedConflicts > 0)
-//                    await this.InterceptAsync(tableChangesAppliedArgs, cancellationToken).ConfigureAwait(false)
-//            }
+            if (tableChangesApplied != null) {
+                val tableChangesAppliedArgs = TableChangesAppliedArgs(context, tableChangesApplied)
+
+                // We don't report progress if we do not have applied any changes on the table, to limit verbosity of Progress
+                if (tableChangesAppliedArgs.tableChangesApplied.applied > 0 || tableChangesAppliedArgs.tableChangesApplied.failed > 0 || tableChangesAppliedArgs.tableChangesApplied.resolvedConflicts > 0)
+                    this.intercept(tableChangesAppliedArgs)
+            }
         }
     }
 
@@ -1118,12 +1160,12 @@ abstract class BaseOrchestrator(
 //        // Get command
 //        var command = await syncAdapter.GetCommandAsync(dbCommandType, connection, transaction)
 
-//        // Launch any interceptor if available
-//        var args = new TableChangesBatchApplyingArgs(context, changesTable, applyType, command, connection, transaction)
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false)
-//
-//        if (args.Cancel || args.Command == null)
-//            return (0, 0)
+        // Launch any interceptor if available
+        val args = TableChangesBatchApplyingArgs(context, changesTable, applyType)
+        this.intercept(args)
+
+        if (args.cancel)// || args.Command == null)
+            return Pair(0, 0)
 //
 //        // get the correct pointer to the command from the interceptor in case user change the whole instance
 //        command = args.Command
@@ -1397,50 +1439,60 @@ abstract class BaseOrchestrator(
         senderScopeId: UUID?
     ): Tuple<ApplyAction, ConflictType, SyncRow?, SyncRow?, UUID?> {
         // default action
-        val resolution =
+        var resolution =
             if (policy == ConflictResolutionPolicy.ClientWins) ConflictResolution.ClientWins else ConflictResolution.ServerWins
 
         // if ConflictAction is ServerWins or MergeRow it's Ok to set to Continue
         var action = ApplyAction.Continue
 
         // check the interceptor
-//        var interceptor = this.interceptors.GetInterceptor<ApplyChangesFailedArgs>()
+        val interceptor = this.interceptors.getInterceptor<ApplyChangesFailedArgs>()
 
-        val finalRow: SyncRow? = null
-        val localRow: SyncRow? = null
-        val finalSenderScopeId: UUID? = senderScopeId
+        var finalRow: SyncRow? = null
+        var localRow: SyncRow? = null
+        var finalSenderScopeId: UUID? = senderScopeId
 
         // default conflict type
-        val conflictType =
-            if (conflictRow.rowState == DataRowState.Deleted) ConflictType.RemoteIsDeletedLocalExists else ConflictType.RemoteExistsLocalExists
+        var conflictType =
+            if (conflictRow.rowState == DataRowState.Deleted)
+                ConflictType.RemoteIsDeletedLocalExists
+            else
+                ConflictType.RemoteExistsLocalExists
 
         // if is not empty, get the conflict and intercept
-        //TODO: uncomment this!!!!
-//        if (!interceptor.IsEmpty)
-//        {
-//            // Get the localRow
-//            localRow = this.internalGetConflictRow(context, syncAdapter, localScopeId, conflictRow, schemaChangesTable)
-//            // Get the conflict
-//            var conflict = this.getConflict(conflictRow, localRow)
-//
-//            // Interceptor
-//            var arg =  ApplyChangesFailedArgs(context, conflict, resolution, senderScopeId)
-//            this.InterceptAsync(arg, cancellationToken).ConfigureAwait(false)
-//
-//            resolution = arg.resolution
-//            finalRow = if(arg.resolution == ConflictResolution.MergeRow) arg.FinalRow else null
-//            finalSenderScopeId = arg.SenderScopeId
-//            conflictType = arg.Conflict.Type
-//        }
-//        else
-//        {
+        if (!interceptor.isEmpty) {
+            // Get the localRow
+            localRow = this.internalGetConflictRow(
+                context,
+                syncAdapter,
+                localScopeId!!,
+                conflictRow,
+                schemaChangesTable
+            )
+            // Get the conflict
+            val conflict = this.getConflict(conflictRow, localRow)
+
+            // Interceptor
+            val arg = ApplyChangesFailedArgs(context, conflict, resolution, senderScopeId)
+            this.intercept(arg)
+
+            resolution = arg.resolution
+            finalRow = if (arg.resolution == ConflictResolution.MergeRow) arg.finalRow else null
+            finalSenderScopeId = arg.senderScopeId
+            conflictType = arg.conflict.type
+//        } else {
 //            // Check logger, because we make some reflection here
-//            if (this.Logger.IsEnabled(LogLevel.Debug))
-//            {
-//                var args = new { Row = conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction }
-//                this.Logger.LogDebug(new EventId(SyncEventsId.ApplyChangesFailed.Id, "ApplyChangesFailed"), args)
+//            if (this.Logger.IsEnabled(LogLevel.Debug)) {
+//                var args = new {
+//                    Row =
+//                        conflictRow, Resolution = resolution, Connection = connection, Transaction = transaction
+//                }
+//                this.Logger.LogDebug(
+//                    new EventId (SyncEventsId.ApplyChangesFailed.Id,
+//                    "ApplyChangesFailed"
+//                ), args)
 //            }
-//        }
+        }
 
         // Change action only if we choose ClientWins or Rollback.
         // for ServerWins or MergeRow, action is Continue
@@ -1451,6 +1503,47 @@ abstract class BaseOrchestrator(
 
         // returning the action to take, and actually the finalRow if action is set to Merge
         return Tuple(action, conflictType, localRow, finalRow, finalSenderScopeId)
+    }
+
+    /**
+     * We have a conflict, try to get the source row and generate a conflict
+     */
+    private fun getConflict(remoteConflictRow: SyncRow?, localConflictRow: SyncRow?): SyncConflict {
+        var dbConflictType = ConflictType.ErrorsOccurred
+
+        if (remoteConflictRow == null)
+            throw UnknownException("THAT can't happen...")
+
+
+        // local row is null
+        if (localConflictRow == null && remoteConflictRow.rowState == DataRowState.Modified)
+            dbConflictType = ConflictType.RemoteExistsLocalNotExists
+        else if (localConflictRow == null && remoteConflictRow.rowState == DataRowState.Deleted)
+            dbConflictType = ConflictType.RemoteIsDeletedLocalNotExists
+
+        //// remote row is null. Can't happen
+        //else if (remoteConflictRow == null && localConflictRow.RowState == DataRowState.Modified)
+        //    dbConflictType = ConflictType.RemoteNotExistsLocalExists;
+        //else if (remoteConflictRow == null && localConflictRow.RowState == DataRowState.Deleted)
+        //    dbConflictType = ConflictType.RemoteNotExistsLocalIsDeleted;
+
+        else if (remoteConflictRow.rowState == DataRowState.Deleted && localConflictRow?.rowState == DataRowState.Deleted)
+            dbConflictType = ConflictType.RemoteIsDeletedLocalIsDeleted
+        else if (remoteConflictRow.rowState == DataRowState.Modified && localConflictRow?.rowState == DataRowState.Deleted)
+            dbConflictType = ConflictType.RemoteExistsLocalIsDeleted
+        else if (remoteConflictRow.rowState == DataRowState.Deleted && localConflictRow?.rowState == DataRowState.Modified)
+            dbConflictType = ConflictType.RemoteIsDeletedLocalExists
+        else if (remoteConflictRow.rowState == DataRowState.Modified && localConflictRow?.rowState == DataRowState.Modified)
+            dbConflictType = ConflictType.RemoteExistsLocalExists
+
+        // Generate the conflict
+        val conflict = SyncConflict(dbConflictType)
+        conflict.addRemoteRow(remoteConflictRow)
+
+        if (localConflictRow != null)
+            conflict.addLocalRow(localConflictRow)
+
+        return conflict
     }
 
     private fun internalGetConflictRow(
@@ -1725,8 +1818,12 @@ abstract class BaseOrchestrator(
                         continue
 
                     // Check interceptor
-//                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected, connection, transaction)
-//                    await this.InterceptAsync(batchTableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
+                    val batchTableChangesSelectedArgs = TableChangesSelectedArgs(
+                        context,
+                        changesSetTable,
+                        tableChangesSelected
+                    )
+                    this.intercept(batchTableChangesSelectedArgs)
 
                     // add changes to batchinfo
                     batchInfo.addChanges(changesSet, batchIndex, false, this)
@@ -1759,7 +1856,7 @@ abstract class BaseOrchestrator(
             // even if no rows raise the interceptor
             val tableChangesSelectedArgs =
                 TableChangesSelectedArgs(context, changesSetTable, tableChangesSelected)
-//            await this.InterceptAsync(tableChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
+            this.intercept(tableChangesSelectedArgs)
 
             context.progressPercentage =
                 currentProgress + (cptSyncTable * 0.2 / message.schema.tables.size)
@@ -1782,12 +1879,16 @@ abstract class BaseOrchestrator(
         batchInfo.ensureLastBatch()
 
         // Raise database changes selected
-//        if (changesSelected.totalChangesSelected > 0 || changesSelected.totalChangesSelectedDeletes > 0 || changesSelected.totalChangesSelectedUpdates > 0)
-//        {
-//            val databaseChangesSelectedArgs =  DatabaseChangesSelectedArgs(context, message.lastTimestamp, batchInfo, changesSelected)
-//            this.ReportProgress(context, progress, databaseChangesSelectedArgs)
-//            await this.InterceptAsync(databaseChangesSelectedArgs, cancellationToken).ConfigureAwait(false)
-//        }
+        if (changesSelected.totalChangesSelected > 0 || changesSelected.totalChangesSelectedDeletes > 0 || changesSelected.totalChangesSelectedUpdates > 0) {
+            val databaseChangesSelectedArgs = DatabaseChangesSelectedArgs(
+                context,
+                message.lastTimestamp,
+                batchInfo,
+                changesSelected
+            )
+            this.reportProgress(context, progress, databaseChangesSelectedArgs)
+            this.intercept(databaseChangesSelectedArgs)
+        }
 
         return Triple(context, batchInfo, changesSelected)
     }
@@ -1834,7 +1935,7 @@ abstract class BaseOrchestrator(
         scope: Any?,
         progress: Progress<ProgressArgs>? = null
     ): Boolean {
-//        await this.InterceptAsync(new DeprovisioningArgs(ctx, provision, schema, connection, transaction), cancellationToken).ConfigureAwait(false);
+        this.intercept(DeprovisioningArgs(ctx, provision, schema))
 
         // get Database builder
         var builder = this.provider.getDatabaseBuilder()
@@ -1978,7 +2079,7 @@ abstract class BaseOrchestrator(
         }
 
         val args = DeprovisionedArgs(ctx, provision, schema)
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        this.intercept(args)
         this.reportProgress(ctx, progress, args);
 
         return true

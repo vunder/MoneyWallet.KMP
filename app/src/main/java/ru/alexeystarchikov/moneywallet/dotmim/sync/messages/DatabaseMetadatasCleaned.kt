@@ -23,7 +23,7 @@ class DatabaseMetadatasCleaned(
      */
     @Transient
     val rowsCleanedCount: Int
-        get() = this.tables.sumBy { tcs -> tcs.rowsCleanedCount }
+        get() = this.tables.sumOf { tcs -> tcs.rowsCleanedCount }
 
     override fun toString(): String =
             "${this.rowsCleanedCount} rows cleaned."

@@ -41,7 +41,7 @@ class WebClientOrchestrator(
 
         // Raise progress for sending request and waiting server response
         val sendingRequestArgs = HttpGettingSchemaRequestArgs(ctx, this.getServiceHost())
-//        await this.InterceptAsync(sendingRequestArgs, cancellationToken).ConfigureAwait(false)
+        this.intercept(sendingRequestArgs)
         this.reportProgress(ctx, progress, sendingRequestArgs)
 
         val httpMessage = HttpMessageEnsureScopesRequest(ctx)
@@ -65,8 +65,13 @@ class WebClientOrchestrator(
         setContext(ensureScopesResponse.syncContext)
 
         // Report progress
-//        var args = new HttpGettingSchemaResponseArgs(ensureScopesResponse.ServerScopeInfo, ensureScopesResponse.Schema, ensureScopesResponse.SyncContext, this.GetServiceHost());
-//        await this.InterceptAsync(args, cancellationToken).ConfigureAwait(false);
+        val args = HttpGettingSchemaResponseArgs(
+            ensureScopesResponse.serverScopeInfo,
+            ensureScopesResponse.schema,
+            ensureScopesResponse.syncContext,
+            this.getServiceHost()
+        )
+        this.intercept(args)
 
         // Return scopes and new shema
         return ensureScopesResponse.serverScopeInfo
@@ -84,7 +89,7 @@ class WebClientOrchestrator(
 
         // Raise progress for sending request and waiting server response
         val sendingRequestArgs = HttpGettingScopeRequestArgs(ctx, this.getServiceHost())
-//        await this.InterceptAsync(sendingRequestArgs, cancellationToken).ConfigureAwait(false)
+        this.intercept(sendingRequestArgs)
         this.reportProgress(ctx, progress, sendingRequestArgs)
 
         val args = HttpMessageEnsureScopesRequest(ctx)
@@ -148,7 +153,7 @@ class WebClientOrchestrator(
             serverBatchInfo,
             this.getServiceHost()
         )
-//        await this.InterceptAsync(args1, cancellationToken).ConfigureAwait(false)
+        this.intercept(args1)
         this.reportProgress(ctx, progress, args1)
 
         serverBatchInfo.batchPartsInfo?.forEach { bpi ->
@@ -160,8 +165,8 @@ class WebClientOrchestrator(
 //            val binaryData3 = await serializer3.SerializeAsync(changesToSend3)
 //            val step3 = HttpStep.GetMoreChanges
 
-//            val args2 = HttpGettingServerChangesRequestArgs(bpi.index, serverBatchInfo.batchPartsInfo!!.size, summaryResponseContent.syncContext, this.getServiceHost())
-//            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
+            val args2 = HttpGettingServerChangesRequestArgs(bpi.index, serverBatchInfo.batchPartsInfo!!.size, summaryResponseContent.syncContext, this.getServiceHost())
+            this.intercept(args2)
 
             val response = service.moreChanges(authHeader, changesToSend3, converter)
 
@@ -178,7 +183,7 @@ class WebClientOrchestrator(
                 summaryResponseContent.syncContext,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
+            this.intercept(args3)
             this.reportProgress(ctx, progress, args3)
         }
 
@@ -192,7 +197,7 @@ class WebClientOrchestrator(
             utcNow(),
             this.getServiceHost()
         )
-//        await this.InterceptAsync(args4, cancellationToken).ConfigureAwait(false)
+        this.intercept(args4)
         this.reportProgress(ctx, progress, args4)
 
         return Triple(
@@ -272,7 +277,7 @@ class WebClientOrchestrator(
                 inMemoryRowsCount,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false);
+            this.intercept(args2)
             this.reportProgress(ctx, progress, args2)
 
             httpMessageContent = service.sendChanges(authHeader, changesToSend, this.converter)
@@ -308,7 +313,7 @@ class WebClientOrchestrator(
                     clientBatchInfo.rowsCount,
                     this.getServiceHost()
                 )
-//                await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
+                this.intercept(args2)
                 this.reportProgress(ctx, progress, args2)
 
                 // serialize message
@@ -379,7 +384,7 @@ class WebClientOrchestrator(
                 summaryResponseContent.syncContext,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
+            this.intercept(args3)
             this.reportProgress(ctx, progress, args3)
 
             return Tuple(
@@ -416,7 +421,7 @@ class WebClientOrchestrator(
             serverBatchInfo,
             this.getServiceHost()
         )
-//        await this.InterceptAsync(args1, cancellationToken).ConfigureAwait(false)
+        this.intercept(args1)
         this.reportProgress(ctx, progress, args1)
 
         val dl: (suspend (BatchPartInfo) -> Unit) = { bpi: BatchPartInfo ->
@@ -428,7 +433,7 @@ class WebClientOrchestrator(
                 summaryResponseContent.syncContext,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args2, cancellationToken).ConfigureAwait(false)
+            this.intercept(args2)
 
             // Raise get changes request
             ctx.progressPercentage =
@@ -449,7 +454,7 @@ class WebClientOrchestrator(
                 summaryResponseContent.syncContext,
                 this.getServiceHost()
             )
-//            await this.InterceptAsync(args3, cancellationToken).ConfigureAwait(false)
+            this.intercept(args3)
             this.reportProgress(ctx, progress, args3)
         }
 
@@ -480,7 +485,7 @@ class WebClientOrchestrator(
             utcNow(),
             this.getServiceHost()
         )
-//        await this.InterceptAsync(args4, cancellationToken).ConfigureAwait(false)
+        this.intercept(args4)
         this.reportProgress(ctx, progress, args4)
 
         return Tuple(
