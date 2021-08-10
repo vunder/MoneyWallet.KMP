@@ -395,7 +395,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                             DatabaseMaintenanceWorker.runManually(requireContext())
                         }
                         //Clearing "Review" data
-                        PreferencesHelper.resetReview(activity)
+                        PreferencesHelper.resetDashboard(activity)
                         updateAllWidgets(activity)
                     }
                     .setNegativeButton(R.string.dialog_cancel, null)

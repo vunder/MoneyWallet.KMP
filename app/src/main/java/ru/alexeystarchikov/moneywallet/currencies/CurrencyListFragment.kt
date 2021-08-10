@@ -104,7 +104,7 @@ class CurrencyListFragment : Fragment() {
                     .onCompletion {
                         withContext(Dispatchers.Main) {
                             mAdapter!!.notifyDataSetChanged()
-                            PreferencesHelper.resetReview(this@CurrencyListFragment)
+                            PreferencesHelper.resetDashboard(this@CurrencyListFragment)
                             snackBar.dismiss()
                         }
                     }
@@ -188,7 +188,7 @@ class CurrencyListFragment : Fragment() {
                                 mDatabase.currencyRateDao.removeRates(currency.id)
                                 mDatabase.currencyDao.remove(currency)
                                 //Clearing "Review" data
-                                PreferencesHelper.resetReview(this)
+                                PreferencesHelper.resetDashboard(this)
                             }
                             .show()
                     }
@@ -268,7 +268,7 @@ class CurrencyListFragment : Fragment() {
                         currency.isMain = true
                         mDatabase.currencyDao.update(currency)
                         //Clearing "Review" data
-                        PreferencesHelper.resetReview(this)
+                        PreferencesHelper.resetDashboard(this)
                     }
                     .show()
                 return true
@@ -313,7 +313,7 @@ class CurrencyListFragment : Fragment() {
                                 mDatabase.currencyRateDao.add(rate)
                                 withContext(Dispatchers.Main) {
                                     mAdapter!!.notifyItemChanged(position)
-                                    PreferencesHelper.resetReview(this@CurrencyListFragment)
+                                    PreferencesHelper.resetDashboard(this@CurrencyListFragment)
                                 }
                             } else {
                                 withContext(Dispatchers.Main) {

@@ -464,7 +464,7 @@ class SynchronizationWorker(
 
         // Resetting dashboard data
         if (s1.hasChanges || clearCurrentData || currencyUpdated)
-            PreferencesHelper.resetReview(applicationContext)
+            PreferencesHelper.resetDashboard(applicationContext)
 
         return Result.success(resultData)
     }

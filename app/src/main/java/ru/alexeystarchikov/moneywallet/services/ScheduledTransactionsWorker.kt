@@ -56,7 +56,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             notifyAutoExecutedTransaction(id, database)
         }
         if (executed) {
-            PreferencesHelper.resetReview(applicationContext)
+            PreferencesHelper.resetDashboard(applicationContext)
         }
     }
 

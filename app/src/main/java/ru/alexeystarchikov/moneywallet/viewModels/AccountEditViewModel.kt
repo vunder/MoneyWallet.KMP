@@ -225,9 +225,9 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
         account.currencyId = currency!!.id
         account.image = image
         if (accountId > 0) {
-            val needResetReview = database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
+            val needResetDashboard = database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
             database.accountDao.update(account)
-            if (needResetReview) PreferencesHelper.resetReview(context)
+            if (needResetDashboard) PreferencesHelper.resetDashboard(context)
         } else {
             account.id = database.accountDao.add(account)
             if (initialBalance!!.compareTo(BigDecimal.ZERO) != 0) {
