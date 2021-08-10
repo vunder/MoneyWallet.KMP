@@ -8,21 +8,22 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SessionBeginArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.SessionEndArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.batch.BatchInfo
 import ru.alexeystarchikov.moneywallet.dotmim.sync.builders.DbScopeBuilder
-import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.*
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.ConflictResolutionPolicy
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncStage
+import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncWay
 import ru.alexeystarchikov.moneywallet.dotmim.sync.messages.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.scopes.ScopeInfo
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.ContainerTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncSet
 import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncTable
 import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
-import java.io.File
 import java.util.*
 
 class LocalOrchestrator(
-        provider: CoreProvider,
-        options: SyncOptions,
-        setup: SyncSetup,
-        scopeName: String = SyncOptions.DefaultScopeName
+    provider: CoreProvider,
+    options: SyncOptions,
+    setup: SyncSetup,
+    scopeName: String = SyncOptions.DefaultScopeName
 ) : BaseOrchestrator(provider, options, setup, scopeName) {
     fun beginSession(progress: Progress<ProgressArgs>?) {
         if (startTime == null)
@@ -33,7 +34,7 @@ class LocalOrchestrator(
 
         // Progress & interceptor
         val sessionArgs = SessionBeginArgs(ctx)
-//        await this.InterceptAsync(sessionArgs, cancellationToken)
+        this.intercept(sessionArgs)
         this.reportProgress(ctx, progress, sessionArgs)
     }
 
@@ -49,7 +50,7 @@ class LocalOrchestrator(
 
         // Progress & interceptor
         val sessionArgs = SessionEndArgs(ctx)
-//        await this.InterceptAsync(sessionArgs, cancellationToken)
+        this.intercept(sessionArgs)
         this.reportProgress(ctx, progress, sessionArgs)
     }
 
@@ -138,7 +139,10 @@ class LocalOrchestrator(
     /**
      * Get changes from local database
      */
-    fun getChanges(localScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>?): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
+    fun getChanges(
+        localScopeInfo: ScopeInfo? = null,
+        progress: Progress<ProgressArgs>?
+    ): Triple<Long, BatchInfo?, DatabaseChangesSelected?> {
         val ctx = getContext()
         ctx.syncStage = SyncStage.ChangesSelecting
         var scopeInfo = localScopeInfo
@@ -181,14 +185,14 @@ class LocalOrchestrator(
 
         // Creating the message
         val message = MessageGetChangesBatch(
-                remoteScopeId,
-                scopeInfo.id,
-                isNew,
-                lastSyncTS,
-                scopeInfo.schema!!,
-                this.setup,
-                this.options.batchSize,
-                this.options.batchDirectory
+            remoteScopeId,
+            scopeInfo.id,
+            isNew,
+            lastSyncTS,
+            scopeInfo.schema!!,
+            this.setup,
+            this.options.batchSize,
+            this.options.batchDirectory
         )
 
         // Locally, if we are new, no need to get changes
@@ -205,9 +209,11 @@ class LocalOrchestrator(
         return Triple(clientTimestamp, clientBatchInfo, clientChangesSelected)
     }
 
-    private fun internalUpgrade(context: SyncContext, schema: SyncSet, setup: SyncSetup,
-                                scopeInfo: ScopeInfo, builder: DbScopeBuilder,
-                                progress: Progress<ProgressArgs>?): ScopeInfo {
+    private fun internalUpgrade(
+        context: SyncContext, schema: SyncSet, setup: SyncSetup,
+        scopeInfo: ScopeInfo, builder: DbScopeBuilder,
+        progress: Progress<ProgressArgs>?
+    ): ScopeInfo {
         val version = SyncVersion.ensureVersion(scopeInfo.version)
         val oldVersion = version
 
@@ -237,10 +243,12 @@ class LocalOrchestrator(
     /**
      * Apply a snapshot locally
      */
-    internal fun applySnapshot(clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?,
-                               clientTimestamp: Long, remoteClientTimestamp: Long,
-                               databaseChangesSelected: DatabaseChangesSelected,
-                               progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
+    internal fun applySnapshot(
+        clientScopeInfo: ScopeInfo, serverBatchInfo: BatchInfo?,
+        clientTimestamp: Long, remoteClientTimestamp: Long,
+        databaseChangesSelected: DatabaseChangesSelected,
+        progress: Progress<ProgressArgs>?
+    ): Pair<DatabaseChangesApplied, ScopeInfo> {
         if (serverBatchInfo == null)
             return Pair(DatabaseChangesApplied(), clientScopeInfo)
 
@@ -253,8 +261,17 @@ class LocalOrchestrator(
         ctx.syncStage = SyncStage.SnapshotApplying
 
         // Applying changes and getting the new client scope info
-        val (changesApplied, newClientScopeInfo) = this.applyChanges(clientScopeInfo, clientScopeInfo.schema!!, serverBatchInfo,
-                clientTimestamp, remoteClientTimestamp, ConflictResolutionPolicy.ServerWins, false, databaseChangesSelected, progress)
+        val (changesApplied, newClientScopeInfo) = this.applyChanges(
+            clientScopeInfo,
+            clientScopeInfo.schema!!,
+            serverBatchInfo,
+            clientTimestamp,
+            remoteClientTimestamp,
+            ConflictResolutionPolicy.ServerWins,
+            false,
+            databaseChangesSelected,
+            progress
+        )
 
         // re-apply scope is new flag
         newClientScopeInfo.isNewScope = isNew
@@ -265,11 +282,13 @@ class LocalOrchestrator(
     /**
      * Apply changes locally
      */
-    internal fun applyChanges(scope: ScopeInfo, schema: SyncSet, serverBatchInfo: BatchInfo,
-                              clientTimestamp: Long, remoteClientTimestamp: Long,
-                              policy: ConflictResolutionPolicy, snapshotApplied: Boolean,
-                              allChangesSelected: DatabaseChangesSelected,
-                              progress: Progress<ProgressArgs>?): Pair<DatabaseChangesApplied, ScopeInfo> {
+    internal fun applyChanges(
+        scope: ScopeInfo, schema: SyncSet, serverBatchInfo: BatchInfo,
+        clientTimestamp: Long, remoteClientTimestamp: Long,
+        policy: ConflictResolutionPolicy, snapshotApplied: Boolean,
+        allChangesSelected: DatabaseChangesSelected,
+        progress: Progress<ProgressArgs>?
+    ): Pair<DatabaseChangesApplied, ScopeInfo> {
         var ctx = getContext()
         ctx.syncStage = SyncStage.ChangesApplying
 
@@ -283,13 +302,28 @@ class LocalOrchestrator(
         ctx.syncWay = SyncWay.Download
 
         // Create the message containing everything needed to apply changes
-        val applyChanges = MessageApplyChanges(scope.id, UUID.fromString("00000000-0000-0000-0000-000000000000"), isNew, lastSyncTS, schema, this.setup, policy,
-                this.options.disableConstraintsOnApplyChanges,
-                this.options.useBulkOperations, this.options.cleanMetadatas, this.options.cleanFolder, snapshotApplied,
-                serverBatchInfo)
+        val applyChanges = MessageApplyChanges(
+            scope.id,
+            UUID.fromString("00000000-0000-0000-0000-000000000000"),
+            isNew,
+            lastSyncTS,
+            schema,
+            this.setup,
+            policy,
+            this.options.disableConstraintsOnApplyChanges,
+            this.options.useBulkOperations,
+            this.options.cleanMetadatas,
+            this.options.cleanFolder,
+            snapshotApplied,
+            serverBatchInfo
+        )
 
         // Call apply changes on provider
-        val (ctxNew, clientChangesAppliedNew) = this.internalApplyChanges(ctx, applyChanges, progress)
+        val (ctxNew, clientChangesAppliedNew) = this.internalApplyChanges(
+            ctx,
+            applyChanges,
+            progress
+        )
         ctx = ctxNew
         clientChangesApplied = clientChangesAppliedNew
 
@@ -339,12 +373,18 @@ class LocalOrchestrator(
      * Internal update untracked rows routine
      */
     private fun internalUpdateUntrackedRows(ctx: SyncContext, syncAdapter: DbSyncAdapter): Int =
-            syncAdapter.updateUntrackedRows()
+        syncAdapter.updateUntrackedRows()
 
     /**
      * Provision the local database based on the schema parameter, and the provision enumeration
      */
-    fun provision(schema: SyncSet, provision: EnumSet<SyncProvision>, overwrite: Boolean = false, clientScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>?): SyncSet {
+    fun provision(
+        schema: SyncSet,
+        provision: EnumSet<SyncProvision>,
+        overwrite: Boolean = false,
+        clientScopeInfo: ScopeInfo? = null,
+        progress: Progress<ProgressArgs>?
+    ): SyncSet {
         val ctx = getContext()
         ctx.syncStage = SyncStage.Provisioning
 
@@ -381,7 +421,11 @@ class LocalOrchestrator(
     /**
      * Deprovision the orchestrator database based on the provision enumeration
      */
-    open fun deprovision(provision: EnumSet<SyncProvision>, clientScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>? = null) {
+    open fun deprovision(
+        provision: EnumSet<SyncProvision>,
+        clientScopeInfo: ScopeInfo? = null,
+        progress: Progress<ProgressArgs>? = null
+    ) {
         // Create a temporary SyncSet for attaching to the schemaTable
         val tmpSchema = SyncSet()
 
@@ -401,7 +445,12 @@ class LocalOrchestrator(
     /**
      * Deprovision the orchestrator database based on the schema argument, and the provision enumeration
      */
-    fun deprovision(schema: SyncSet, provision: EnumSet<SyncProvision>, clientScopeInfo: ScopeInfo? = null, progress: Progress<ProgressArgs>? = null) {
+    fun deprovision(
+        schema: SyncSet,
+        provision: EnumSet<SyncProvision>,
+        clientScopeInfo: ScopeInfo? = null,
+        progress: Progress<ProgressArgs>? = null
+    ) {
         val ctx = getContext()
         ctx.syncStage = SyncStage.Deprovisioning
 
@@ -413,10 +462,12 @@ class LocalOrchestrator(
             val exists = scopeBuilder.existsScopeInfoTable()
 
             if (exists)
-                clientScopeInfo = this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
+                clientScopeInfo =
+                    this.internalGetClientScope(ctx, this.scopeName, scopeBuilder, progress)
         }
 
-        val isDeprovisioned = internalDeprovision(ctx, schema, this.setup, provision, clientScopeInfo, progress)
+        val isDeprovisioned =
+            internalDeprovision(ctx, schema, this.setup, provision, clientScopeInfo, progress)
 
 //        return isDeprovisioned
     }
