@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import com.google.android.gms.common.GoogleApiAvailability
-import com.huawei.hms.api.HuaweiApiAvailability
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
@@ -169,19 +168,19 @@ object CrashesHelper {
     }
 
     fun MutableMap<String, String>.fillOSProperties(context: Context) {
-        this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
-        this["InstallerPackageName"] =
-            (context.packageManager.getInstallerPackageName(context.packageName)
-                ?: "")
-        this["isGooglePlayServicesAvailable"] =
-            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context).toString()
-        this["getClientVersion"] =
-            GoogleApiAvailability.getInstance().getClientVersion(context).toString()
-        this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
-        this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
-        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
-            GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
-        this["isHuaweiMobileServicesAvailable"] =
-            HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
+//        this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+//        this["InstallerPackageName"] =
+//            (context.packageManager.getInstallerPackageName(context.packageName)
+//                ?: "")
+//        this["isGooglePlayServicesAvailable"] =
+//            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context).toString()
+//        this["getClientVersion"] =
+//            GoogleApiAvailability.getInstance().getClientVersion(context).toString()
+//        this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
+//        this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
+//        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
+//            GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
+//        this["isHuaweiMobileServicesAvailable"] =
+//            HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
     }
 }
