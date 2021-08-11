@@ -8,7 +8,7 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import okhttp3.Response
 import retrofit2.HttpException
-import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
+//import ru.alexeystarchikov.moneywallet.data.source.availability.EmuiDataSource
 
 object CrashesHelper {
     @JvmStatic
@@ -160,11 +160,11 @@ object CrashesHelper {
         this["Device"] = "${Build.MANUFACTURER} ${Build.MODEL}"
         this["OSVersion"] =
             "Android ${Build.VERSION.CODENAME} ${Build.VERSION.RELEASE} ${Build.VERSION.SDK_INT}"
-        this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
-        this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
-        this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
-        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
-            GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
+//        this["EmuiApiLevel"] = EmuiDataSource().getEmuiApiLevel().blockingGet(-1).toString()
+//        this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
+//        this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
+//        this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
+//            GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
     }
 
     fun MutableMap<String, String>.fillOSProperties(context: Context) {
