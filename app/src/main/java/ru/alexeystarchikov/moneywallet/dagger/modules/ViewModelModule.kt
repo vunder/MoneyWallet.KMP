@@ -7,7 +7,6 @@ import dagger.Module
 import dagger.multibindings.IntoMap
 import ru.alexeystarchikov.moneywallet.dagger.ViewModelKey
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
-import ru.alexeystarchikov.moneywallet.dialogs.viewModels.MapViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
 import ru.alexeystarchikov.moneywallet.viewModels.*
 
@@ -130,11 +129,6 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(TransactionEditViewModel::class)
     abstract fun bindTransactionEditViewModel(viewModel: TransactionEditViewModel): ViewModel
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(MapViewModel::class)
-    abstract fun bindMapViewModel(viewModel: MapViewModel): ViewModel
 
     @Binds
     @IntoMap
