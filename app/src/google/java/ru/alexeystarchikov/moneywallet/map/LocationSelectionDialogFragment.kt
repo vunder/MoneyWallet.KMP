@@ -16,7 +16,6 @@ import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogLocationSelectionBinding
-import ru.alexeystarchikov.moneywallet.dialogs.LocationSelectionDialogFragment
 
 class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), OnMapReadyCallback {
     private var _binding: DialogLocationSelectionBinding? = null
