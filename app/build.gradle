@@ -155,17 +155,6 @@ android {
         exclude 'META-INF/maven/**'
     }
 }
-//
-//configurations.all {
-//    resolutionStrategy.eachDependency { DependencyResolveDetails details ->
-//        def requested = details.requested
-//        if (requested.group == 'com.android.support') {
-//            if (!requested.name.startsWith('multidex')) {
-//                details.useVersion '26.+'
-//            }
-//        }
-//    }
-//}
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
@@ -235,6 +224,9 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
     testImplementation 'androidx.arch.core:core-testing:2.1.0'
 
+    //Material
+    implementation 'com.google.android.material:material:1.4.0'
+
     //HMS
     huaweiImplementation 'com.huawei.hms:location:5.1.0.300'
     implementation 'com.huawei.hms:maps:5.1.0.300'
@@ -245,7 +237,6 @@ dependencies {
     googleImplementation 'com.google.android.gms:play-services-maps:17.0.1'
     googleImplementation 'com.google.android.gms:play-services-basement:17.6.0'
     googleImplementation 'com.google.android.gms:play-services-location:18.0.0'
-    googleImplementation 'com.google.android.material:material:1.4.0'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
 
     implementation 'com.microsoft.identity.client:msal:2.0.10'
