@@ -95,7 +95,6 @@ interface AppComponent {
     fun inject(fragment: DatabaseExcelExportPreferenceDialogFragmentCompat?)
     fun inject(activity: ReportWidgetConfigureActivity?)
     fun inject(fragment: CalendarViewFragment?)
-    fun inject(dialogFragment: LocationSelectionDialogFragment?)
     fun inject(fragment: MapFragment?)
     fun inject(fragment: AppAboutFragment?)
     fun inject(fragment: SettingsFragment?)

@@ -229,8 +229,8 @@ dependencies {
 
     //HMS
     huaweiImplementation 'com.huawei.hms:location:5.1.0.300'
-    implementation 'com.huawei.hms:maps:5.1.0.300'
-    implementation 'com.huawei.hms:iap:5.1.0.300'
+    huaweiImplementation 'com.huawei.hms:maps:5.1.0.300'
+    huaweiImplementation 'com.huawei.hms:iap:5.1.0.300'
     huaweiImplementation 'com.huawei.hms:appservice:5.0.4.303'
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:17.6.0'
@@ -262,6 +262,7 @@ dependencies {
     implementation 'com.microsoft.appcenter:appcenter-analytics:4.1.1'
     implementation 'com.microsoft.appcenter:appcenter-crashes:4.1.1'
     huaweiImplementation 'com.huawei.hms:hianalytics:6.1.0.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.304'
 
@@ -272,5 +273,5 @@ if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().cont
     apply plugin: 'com.google.gms.google-services'
 if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei")) {
     apply plugin: 'com.huawei.agconnect'
-    apply plugin: 'com.huawei.agconnect.apms'
+//    apply plugin: 'com.huawei.agconnect.apms'
 }

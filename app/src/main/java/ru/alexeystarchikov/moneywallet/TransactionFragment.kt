@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.LocationSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
@@ -33,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
+import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import java.math.BigDecimal
@@ -260,33 +260,22 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 activity?.startActivity(TransactionImagesActivity.newIntent(requireContext()))
                 return true
             }
-            R.id.menu_transaction_location -> if (activity != null) {
-                selectMobileServiceType(SelectMobileServiceType.Case.Map)
-                    .toSingle()
-                    .subscribe({
-                        val dialog = LocationSelectionDialogFragment.newInstance(
-                            it,
-                            viewModel?.location?.latitude,
-                            viewModel?.location?.longitude,
-                            viewModel?.hasNoFixedLocation() ?: true
-                        )
-                        dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                            viewModel?.setManualLocation(
-                                lat,
-                                lon
-                            )
-                        }
-                        dialog.show(
-                            requireActivity().supportFragmentManager,
-                            "LocationSelectionDialog"
-                        )
-                    }, {
-                        val dialog = LocationSelectionDialogFragment.newInstance(null)
-                        dialog.show(
-                            requireActivity().supportFragmentManager,
-                            "LocationSelectionDialog"
-                        )
-                    })
+            R.id.menu_transaction_location -> {
+                val dialog = LocationSelectionDialogFragmentBase.newInstance(
+                    viewModel?.location?.latitude,
+                    viewModel?.location?.longitude,
+                    viewModel?.hasNoFixedLocation() ?: true
+                )
+                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                    viewModel?.setManualLocation(
+                        lat,
+                        lon
+                    )
+                }
+                dialog.show(
+                    requireActivity().supportFragmentManager,
+                    "LocationSelectionDialog"
+                )
             }
             R.id.menu_transaction_remove_location -> if (activity != null) {
                 AlertDialog.Builder(requireActivity())
