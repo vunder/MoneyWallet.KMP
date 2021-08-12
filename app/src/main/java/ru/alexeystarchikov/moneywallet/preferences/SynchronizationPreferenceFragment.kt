@@ -888,18 +888,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 )?.let { purchase ->
                                     purchaseService.googlePurchase(
                                         msalWrapper.authHeader,
-                                        GooglePurchaseModel(
-                                            purchase.orderId,
-                                            purchase.isAutoRenewing,
-                                            purchase.purchaseToken,
-                                            purchase.signature,
-                                            purchase.skus.first(),
-                                            purchase.purchaseTime,
-                                            purchase.originalJson,
-                                            purchase.purchaseState,
-                                            purchase.developerPayload,
-                                            isFree = true
-                                        )
+                                        purchase.copy(isFree = true)
                                     )
                                 }
                             } else if (it == MobileServiceType.Huawei) {

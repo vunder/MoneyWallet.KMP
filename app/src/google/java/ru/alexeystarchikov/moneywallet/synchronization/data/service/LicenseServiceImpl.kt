@@ -12,34 +12,23 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.android.billingclient.api.*
-import com.huawei.hms.iap.Iap
-import com.huawei.hms.iap.IapClient
-import com.huawei.hms.iap.entity.InAppPurchaseData
-import com.huawei.hms.iap.entity.OwnedPurchasesReq
-import com.huawei.hms.iap.entity.OwnedPurchasesResult
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
 
 class LicenseServiceImpl(
     private val msalWrapper: MSALWrapper,
-    private val purchaseService: PurchaseService,
-    private val selectMobileServiceType: SelectMobileServiceType
+    private val purchaseService: PurchaseService
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,
@@ -76,7 +65,10 @@ class LicenseServiceImpl(
     override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
         loadLicense(context)
 
-    override suspend fun getGooglePurchase(context: Context, productId: String): Purchase? {
+    override suspend fun getGooglePurchase(
+        context: Context,
+        productId: String
+    ): GooglePurchaseModel? {
         val googlePurchaseChannel =
             createGoogleBilling(context, productId, productId == SyncInfo.SUBSCRIPTION_ID)
         val purchase = googlePurchaseChannel.receive()
@@ -89,17 +81,7 @@ class LicenseServiceImpl(
     override suspend fun getHuaweiPurchase(
         context: Context,
         productId: String
-    ): Pair<String, String>? {
-        val huaweiPurchaseChannel =
-            createHuaweiBilling(context, productId, productId == SyncInfo.HUAWEI_SUBSCRIPTION_ID)
-        val purchase = huaweiPurchaseChannel.receive()
-        huaweiPurchaseChannel.close()
-
-        return if (purchase?.first.isNullOrBlank()) null else Pair(
-            purchase!!.first,
-            purchase.second
-        )
-    }
+    ): Pair<String, String>? = null
 
     override suspend fun resetSavedLicense(context: Context) =
         saveLicense(context, null)
@@ -162,43 +144,17 @@ class LicenseServiceImpl(
                 if (license == null) {
                     //Checking local purchases
                     setCurrentStatus(LicenseCheckState.GettingLocalLicense)
-                    val serviceType =
-                        selectMobileServiceType(SelectMobileServiceType.Case.Store).blockingGet()
-                    if (serviceType == MobileServiceType.Google) {
-                        val googlePurchaseChannel =
-                            createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
-                        val purchase = googlePurchaseChannel.receive()
-                        googlePurchaseChannel.close()
-                        destroyGoogleBillingClient()
-                        //Notifying about purchase
-                        if (purchase != null)
-                            purchaseService.googlePurchase(
-                                msalWrapper.authHeader,
-                                GooglePurchaseModel(
-                                    purchase.orderId,
-                                    purchase.isAutoRenewing,
-                                    purchase.purchaseToken,
-                                    purchase.signature,
-                                    purchase.skus.first(),
-                                    purchase.purchaseTime,
-                                    purchase.originalJson,
-                                    purchase.purchaseState,
-                                    purchase.developerPayload,
-                                    isFree = false
-                                )
-                            )
-                    } else if (serviceType == MobileServiceType.Huawei) {
-                        val huaweiPurchaseChannel =
-                            createHuaweiBilling(context, SyncInfo.HUAWEI_SUBSCRIPTION_ID, true)
-                        val purchase = huaweiPurchaseChannel.receive()
-                        huaweiPurchaseChannel.close()
-                        //Notifying about purchase
-                        if (purchase != null)
-                            purchaseService.huaweiPurchase(
-                                msalWrapper.authHeader,
-                                HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third)
-                            )
-                    }
+                    val googlePurchaseChannel =
+                        createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
+                    val purchase = googlePurchaseChannel.receive()
+                    googlePurchaseChannel.close()
+                    destroyGoogleBillingClient()
+                    //Notifying about purchase
+                    if (purchase != null)
+                        purchaseService.googlePurchase(
+                            msalWrapper.authHeader,
+                            purchase
+                        )
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
                     checkServerLicense(context)
                 }
@@ -265,8 +221,8 @@ class LicenseServiceImpl(
         context: Context,
         productId: String,
         isSubscription: Boolean
-    ): Channel<Purchase?> {
-        val channel = Channel<Purchase?>()
+    ): Channel<GooglePurchaseModel?> {
+        val channel = Channel<GooglePurchaseModel?>()
 
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(context)
@@ -294,12 +250,12 @@ class LicenseServiceImpl(
                                 googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
                                     if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
                                         scope.launch {
-                                            channel.send(subscriptionPurchase)
+                                            channel.send(subscriptionPurchase?.toGooglePurchaseModel())
                                         }
                                 }
                             } else
                                 scope.launch {
-                                    channel.send(subscriptionPurchase)
+                                    channel.send(subscriptionPurchase?.toGooglePurchaseModel())
                                 }
                         } else {
                             scope.launch {
@@ -336,64 +292,6 @@ class LicenseServiceImpl(
         googleBillingClient = null
     }
 
-    private fun createHuaweiBilling(
-        context: Context,
-        productId: String,
-        isSubscription: Boolean
-    ): Channel<Triple<String, String, Boolean>?> {
-        val channel = Channel<Triple<String, String, Boolean>?>()
-        Iap.getIapClient(context)
-            .isEnvReady
-            .addOnSuccessListener {
-                val req = OwnedPurchasesReq().apply {
-                    priceType =
-                        if (isSubscription) IapClient.PriceType.IN_APP_SUBSCRIPTION else IapClient.PriceType.IN_APP_NONCONSUMABLE
-                }
-                Iap.getIapClient(context).obtainOwnedPurchases(req)
-                    .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                        if (pr.status.isSuccess && pr.itemList.contains(productId)) {
-                            val index = pr.itemList.indexOf(productId)
-                            val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                            scope.launch {
-                                if (iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED)
-                                    channel.send(
-                                        Triple(
-                                            pr.inAppPurchaseDataList[index],
-                                            pr.inAppSignature[index],
-                                            iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
-                                        )
-                                    )
-                                else
-                                    channel.send(null)
-                            }
-                        }
-                    }
-                    .addOnFailureListener {
-                        error("Error getting current purchases")
-                        val properties =
-                            hashMapOf<String, String>().apply { fillOSProperties(context) }
-                        CrashesHelper.logError(
-                            it,
-                            "LicenseServiceImpl.getIapClient.obtainOwnedPurchases",
-                            properties
-                        )
-                        scope.launch {
-                            channel.send(null)
-                        }
-                    }
-            }
-            .addOnFailureListener { e ->
-                error("Cannot access AppGallery (${e.message})")
-                val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
-                CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
-                scope.launch {
-                    channel.send(null)
-                }
-            }
-
-        return channel
-    }
-
     private fun error(message: String) {
         Log.e(TAG, message)
         //Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
@@ -419,6 +317,20 @@ class LicenseServiceImpl(
         }
         return false
     }
+
+    private fun Purchase.toGooglePurchaseModel() =
+        GooglePurchaseModel(
+            this.orderId,
+            this.isAutoRenewing,
+            this.purchaseToken,
+            this.signature,
+            this.skus.first(),
+            this.purchaseTime,
+            this.originalJson,
+            this.purchaseState,
+            this.developerPayload,
+            isFree = false
+        )
 
     companion object {
         private val TAG = LicenseService::class.java.simpleName

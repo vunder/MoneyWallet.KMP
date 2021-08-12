@@ -21,8 +21,8 @@ class SynchronizationModule {
 
     @Provides
     @Singleton
-    fun provideLicenseService(msalWrapper: MSALWrapper, purchaseService: PurchaseService, selectMobileServiceType: SelectMobileServiceType): LicenseService =
-            LicenseServiceImpl(msalWrapper, purchaseService, selectMobileServiceType)
+    fun provideLicenseService(msalWrapper: MSALWrapper, purchaseService: PurchaseService): LicenseService =
+            LicenseServiceImpl(msalWrapper, purchaseService)
 
     @Provides
     @Singleton
