@@ -23,9 +23,6 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -47,9 +44,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     @Inject
     lateinit var purchaseService: PurchaseService
-
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     @Inject
     lateinit var licenseService: LicenseService
@@ -476,56 +470,16 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             .setMessage(R.string.prefs_sync_free_message)
             .setNegativeButton(R.string.dialog_cancel, null)
             .setPositiveButton(R.string.prefs_sync_free_agree) { _, _ ->
-                selectMobileServiceType(SelectMobileServiceType.Case.Store)
-                    .toSingle()
-                    .subscribe({
-                        lifecycleScope.launch {
-                            // Purchase
-                            if (it == MobileServiceType.Google) {
-                                licenseService.getGooglePurchase(
-                                    requireContext(),
-                                    PreferencesHelper.PRO_VERSION
-                                )?.let { purchase ->
-                                    purchaseService.googlePurchase(
-                                        msalWrapper.authHeader,
-                                        purchase.copy(isFree = true)
-                                    )
-                                }
-                            } else if (it == MobileServiceType.Huawei) {
-                                licenseService.getHuaweiPurchase(
-                                    requireContext(),
-                                    PreferencesHelper.PRO_VERSION_HMS
-                                )?.let { purchase ->
-                                    purchaseService.huaweiPurchase(
-                                        msalWrapper.authHeader,
-                                        HuaweiPurchaseModel(
-                                            purchaseData = purchase.first,
-                                            dataSignature = purchase.second,
-                                            isFree = true
-                                        )
-                                    )
-                                }
-                            }
-                            // Update license
-                            licenseService.refreshLicenceStatus(requireContext())
-                        }
-
-                    }, {
-                        CrashesHelper.logError(
-                            it,
-                            "SynchronizationPreferenceFragment.checkPurchase.selectMobileServiceType"
-                        )
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.transaction_set_location)
-                            .setMessage(
-                                getString(
-                                    R.string.mobile_services_select_error,
-                                    getString(R.string.mobile_services_store)
-                                )
-                            )
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
-                    })
+                lifecycleScope.launch {
+                    purchaseProVersion(
+                        requireContext(),
+                        licenseService,
+                        purchaseService,
+                        msalWrapper
+                    )
+                    // Update license
+                    licenseService.refreshLicenceStatus(requireContext())
+                }
             }
             .setCancelable(false)
             .show()

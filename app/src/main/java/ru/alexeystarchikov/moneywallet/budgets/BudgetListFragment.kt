@@ -24,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -44,9 +43,6 @@ class BudgetListFragment : Fragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
-
     private var mAdapter: BudgetAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
 
@@ -58,16 +54,14 @@ class BudgetListFragment : Fragment() {
 
         (activity?.application as App).appComponent.inject(this)
         observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry,
-            { result: ActivityResult ->
-                processScanResult(
-                    requireActivity(),
-                    result.resultCode,
-                    result.data
-                )
-            },
-            selectMobileServiceType
-        )
+            requireActivity().activityResultRegistry
+        ) { result: ActivityResult ->
+            processScanResult(
+                requireActivity(),
+                result.resultCode,
+                result.data
+            )
+        }
         lifecycle.addObserver(observer!!)
     }
 

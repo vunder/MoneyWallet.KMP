@@ -21,7 +21,6 @@ import io.reactivex.rxjava3.subjects.PublishSubject
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -41,9 +40,6 @@ import javax.inject.Inject
 class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     private var mCurrency: Currency? = null
     private var mDayIncome = BigDecimal.ZERO
@@ -71,16 +67,14 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
 
         (requireActivity().application as App).appComponent.inject(this)
         observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry,
-            { result: ActivityResult ->
-                processScanResult(
-                    requireActivity(),
-                    result.resultCode,
-                    result.data
-                )
-            },
-            selectMobileServiceType
-        )
+            requireActivity().activityResultRegistry
+        ) { result: ActivityResult ->
+            processScanResult(
+                requireActivity(),
+                result.resultCode,
+                result.data
+            )
+        }
         lifecycle.addObserver(observer!!)
         updateValues()
         //Reassigning values to avoid animation at startup

@@ -14,7 +14,6 @@ import androidx.lifecycle.LifecycleOwner
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -138,8 +137,7 @@ object ScannerHelper {
 
     class ScanQRCodeLifecycleObserver(
             private val registry: ActivityResultRegistry,
-            private val scanCodeCallback: ActivityResultCallback<ActivityResult>,
-            private val selectMobileService: SelectMobileServiceType
+            private val scanCodeCallback: ActivityResultCallback<ActivityResult>
     ) : DefaultLifecycleObserver {
         private lateinit var scanLauncher: ActivityResultLauncher<Intent>
 

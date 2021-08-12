@@ -28,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
@@ -41,9 +40,6 @@ import javax.inject.Inject
 class AccountListFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     private var mAdapter: AccountAdapter? = null
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
@@ -59,16 +55,14 @@ class AccountListFragment : Fragment(), OnBackPressed {
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
         observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry,
-            { result: ActivityResult ->
-                processScanResult(
-                    requireActivity(),
-                    result.resultCode,
-                    result.data
-                )
-            },
-            selectMobileServiceType
-        )
+            requireActivity().activityResultRegistry
+        ) { result: ActivityResult ->
+            processScanResult(
+                requireActivity(),
+                result.resultCode,
+                result.data
+            )
+        }
         lifecycle.addObserver(observer)
     }
 

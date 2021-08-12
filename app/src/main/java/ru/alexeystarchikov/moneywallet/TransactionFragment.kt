@@ -31,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -48,9 +47,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     @Inject
     lateinit var locationObserver: LocationObserver
-
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     private var optionsMenu: Menu? = null
     private var hasChanged = false
@@ -109,10 +105,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
         }
         scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry,
-            { result -> processQRCodeScanResult(result.resultCode, result.data) },
-            selectMobileServiceType
-        )
+            requireActivity().activityResultRegistry
+        ) { result -> processQRCodeScanResult(result.resultCode, result.data) }
         lifecycle.addObserver(scanObserver)
     }
 

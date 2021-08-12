@@ -4,34 +4,14 @@ import android.app.Application
 import dagger.Module
 import dagger.Provides
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.data.repository.MobileServicesRepositoryImpl
-import ru.alexeystarchikov.moneywallet.data.source.availability.MobileServicesAvailabilityDataSource
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
-import ru.alexeystarchikov.moneywallet.domain.repository.MobileServicesRepository
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import javax.inject.Singleton
 
 @Module
 class MobileServicesModule {
-    @Provides
-    @Singleton
-    fun provideMobileServicesRepository(application: Application): MobileServicesRepository {
-        val mobileServices: Set<MobileServicesAvailabilityDataSource> = setOf(
-//            HuaweiServicesAvailabilityDataSource(application, EmuiDataSource()),
-//            GoogleServicesAvailabilityDataSource(application)
-        )
-        return MobileServicesRepositoryImpl(mobileServices)
-    }
-
-    @Provides
-    @Singleton
-    fun provideSelectMobileServiceType(mobileServicesRepository: MobileServicesRepository): SelectMobileServiceType {
-        return SelectMobileServiceType(mobileServicesRepository)
-    }
-
     @Provides
     @Singleton
     fun provideLocationObserver(application: Application): LocationObserver {
