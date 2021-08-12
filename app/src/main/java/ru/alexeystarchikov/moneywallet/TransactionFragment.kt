@@ -167,6 +167,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        optionsMenu = null
     }
 
     override fun onDestroy() {
@@ -233,11 +234,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel!!.hasLocation().observe(
             this,
             { flag: Boolean? ->
-                optionsMenu!!.findItem(R.id.menu_transaction_remove_location).isVisible = flag!!
+                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag!!
             })
         viewModel!!.canChangeLocation().removeObservers(this)
         viewModel!!.canChangeLocation().observe(this, { flag: Boolean? ->
-            optionsMenu!!.findItem(R.id.menu_transaction_location).isVisible = flag!!
+            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag!!
                     && context?.let {
                 ActivityCompat.checkSelfPermission(
                     it,
@@ -245,7 +246,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 )
             } == PackageManager.PERMISSION_GRANTED
         })
-        optionsMenu!!.findItem(R.id.menu_transaction_images).isVisible =
+        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !viewModel!!.isScheduledMode
     }
 
