@@ -1,0 +1,248 @@
+package ru.alexeystarchikov.moneywallet.helpers
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.view.View
+import com.android.billingclient.api.*
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.io.Closeable
+import java.util.*
+
+class SubscriptionHelper(
+    private val purchaseService: PurchaseService,
+    private val licenseService: LicenseService,
+    private val msalWrapper: MSALWrapper,
+    private val scope: CoroutineScope
+) : Closeable {
+    private var googleBillingClient: BillingClient? = null
+    private var showProgressHandler: ((String) -> Unit)? = null
+    private var hideProgressHandler: (() -> Unit)? = null
+    private var successHandler: (() -> Unit)? = null
+
+    fun setShowProgressHandler(handler: ((String) -> Unit)?) {
+        this.showProgressHandler = handler
+    }
+
+    fun setHideProgressHandler(handler: (() -> Unit)?) {
+        this.hideProgressHandler = handler
+    }
+
+    fun setSuccessHandler(handler: (() -> Unit)?) {
+        this.successHandler = handler
+    }
+
+    fun launchBilling(activity: Activity, view: View) {
+        destroyGoogleBillingClient()
+        googleBillingClient = BillingClient.newBuilder(activity)
+            .setListener { billingResult, purchases ->
+                var subscriptionPurchase: Purchase? = null
+                if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {
+                    for (p in purchases) {
+                        if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
+                            subscriptionPurchase = p
+                            break
+                        }
+                    }
+                }
+                if (subscriptionPurchase != null) {
+                    if (!subscriptionPurchase.isAcknowledged) {
+                        val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
+                            .setPurchaseToken(subscriptionPurchase.purchaseToken)
+                        googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) {
+                            if (it.responseCode == BillingClient.BillingResponseCode.OK)
+                                googlePayComplete(
+                                    activity,
+                                    subscriptionPurchase!!.orderId,
+                                    subscriptionPurchase!!.isAutoRenewing,
+                                    subscriptionPurchase!!.purchaseToken,
+                                    subscriptionPurchase!!.signature,
+                                    subscriptionPurchase!!.skus.first(),
+                                    subscriptionPurchase!!.purchaseTime,
+                                    subscriptionPurchase!!.originalJson,
+                                    subscriptionPurchase!!.purchaseState,
+                                    subscriptionPurchase!!.developerPayload
+                                )
+                        }
+                    } else
+                        googlePayComplete(
+                            activity,
+                            subscriptionPurchase.orderId,
+                            subscriptionPurchase.isAutoRenewing,
+                            subscriptionPurchase.purchaseToken,
+                            subscriptionPurchase.signature,
+                            subscriptionPurchase.skus.first(),
+                            subscriptionPurchase.purchaseTime,
+                            subscriptionPurchase.originalJson,
+                            subscriptionPurchase.purchaseState,
+                            subscriptionPurchase.developerPayload
+                        )
+                } else {
+                    destroyGoogleBillingClient()
+                }
+            }
+            .enablePendingPurchases()
+            .build()
+        googleBillingClient?.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(billingResult: BillingResult) {
+                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    var subscriptionPurchase: Purchase? = null
+                    googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.SUBS) { purchasesResult, purchasesList ->
+                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
+                            for (p in purchasesList) {
+                                if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
+                                    subscriptionPurchase = p
+                                    break
+                                }
+                            }
+                        }
+                        if (subscriptionPurchase != null)
+                            if (!subscriptionPurchase!!.isAcknowledged) {
+                                val acknowledgePurchaseParams =
+                                    AcknowledgePurchaseParams.newBuilder()
+                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
+                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                                        googlePayComplete(
+                                            activity,
+                                            subscriptionPurchase!!.orderId,
+                                            subscriptionPurchase!!.isAutoRenewing,
+                                            subscriptionPurchase!!.purchaseToken,
+                                            subscriptionPurchase!!.signature,
+                                            subscriptionPurchase!!.skus.first(),
+                                            subscriptionPurchase!!.purchaseTime,
+                                            subscriptionPurchase!!.originalJson,
+                                            subscriptionPurchase!!.purchaseState,
+                                            subscriptionPurchase!!.developerPayload
+                                        )
+                                }
+                            } else
+                                googlePayComplete(
+                                    activity,
+                                    subscriptionPurchase!!.orderId,
+                                    subscriptionPurchase!!.isAutoRenewing,
+                                    subscriptionPurchase!!.purchaseToken,
+                                    subscriptionPurchase!!.signature,
+                                    subscriptionPurchase!!.skus.first(),
+                                    subscriptionPurchase!!.purchaseTime,
+                                    subscriptionPurchase!!.originalJson,
+                                    subscriptionPurchase!!.purchaseState,
+                                    subscriptionPurchase!!.developerPayload
+                                )
+                        else
+                            querySkuDetails(activity)
+                    }
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+                    Snackbar.make(
+                        view,
+                        R.string.prefs_purchase_google_error,
+                        Snackbar.LENGTH_LONG
+                    )
+                        .setAction(R.string.prefs_purchase_google_sign_in) {
+                            val appPackageName: String =
+                                activity.packageName // getPackageName() from Context or Activity object
+                            try {
+                                activity.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("market://details?id=$appPackageName")
+                                    )
+                                )
+                            } catch (anfe: ActivityNotFoundException) {
+                                activity.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
+                                    )
+                                )
+                            }
+                        }
+                        .show()
+                    destroyGoogleBillingClient()
+                } else {
+                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
+                }
+            }
+
+            override fun onBillingServiceDisconnected() {
+                destroyGoogleBillingClient()
+            }
+        })
+    }
+
+    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {}
+
+    private fun querySkuDetails(activity: Activity) {
+        val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
+        val skuList: MutableList<String> = ArrayList()
+        skuList.add(SyncInfo.SUBSCRIPTION_ID)
+        skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.SUBS)
+        googleBillingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                val billingFlowParams = BillingFlowParams.newBuilder()
+                    .setSkuDetails(list!!.first { it.sku == SyncInfo.SUBSCRIPTION_ID })
+                    .build()
+                googleBillingClient?.launchBillingFlow(activity, billingFlowParams)
+            } else {
+                error("Error while getting sku details " + billingResult.debugMessage)
+            }
+        }
+    }
+
+    private fun googlePayComplete(
+        context: Context,
+        orderId: String,
+        isAutoRenewal: Boolean,
+        purchaseToken: String,
+        signature: String,
+        sku: String,
+        purchaseTime: Long,
+        originJson: String,
+        purchaseState: Int,
+        developerPayload: String
+    ) {
+        showProgressHandler?.invoke(context.getString(R.string.prefs_sync_license_finishing_google_purchase))
+        scope.launch {
+            val response = purchaseService.googlePurchase(
+                msalWrapper.authHeader,
+                GooglePurchaseModel(
+                    orderId,
+                    isAutoRenewal,
+                    purchaseToken,
+                    signature,
+                    sku,
+                    purchaseTime,
+                    originJson,
+                    purchaseState,
+                    developerPayload,
+                    false
+                )
+            )
+            delay(1000)
+            hideProgressHandler?.invoke()
+            if (response.succeed)
+                successHandler?.invoke()
+            licenseService.refreshLicenceStatus(context)
+        }
+    }
+
+    private fun destroyGoogleBillingClient() {
+        googleBillingClient?.endConnection()
+        googleBillingClient = null
+    }
+
+    override fun close() {
+        destroyGoogleBillingClient()
+    }
+}

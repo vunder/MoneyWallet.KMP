@@ -1,28 +1,20 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.IntentSender
 import android.graphics.drawable.AnimatedVectorDrawable
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import androidx.work.*
-import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
-import com.huawei.hms.iap.*
-import com.huawei.hms.iap.entity.*
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -34,10 +26,9 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.text.DateFormat
@@ -49,7 +40,7 @@ import kotlin.math.max
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var hasLicense: Boolean = false
     private var licenseData: LicenseStatusResponse? = null
-    private var googleBillingClient: BillingClient? = null
+    private var subscriptionHelper: SubscriptionHelper? = null
 
     @Inject
     lateinit var msalWrapper: MSALWrapper
@@ -236,29 +227,20 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 return true
             }
             "purchase_subscription" -> {
-                selectMobileServiceType(SelectMobileServiceType.Case.Store)
-                    .toSingle()
-                    .subscribe({
-                        if (it == MobileServiceType.Google)
-                            createGoogleBilling()
-                        else if (it == MobileServiceType.Huawei)
-                            createHuaweiBilling()
-                    }, {
-                        CrashesHelper.logError(
-                            it,
-                            "SynchronizationPreferenceFragment.checkPurchase.selectMobileServiceType"
-                        )
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.transaction_set_location)
-                            .setMessage(
-                                getString(
-                                    R.string.mobile_services_select_error,
-                                    getString(R.string.mobile_services_store)
-                                )
-                            )
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
-                    })
+                subscriptionHelper?.close()
+                subscriptionHelper = SubscriptionHelper(
+                    purchaseService,
+                    licenseService,
+                    msalWrapper,
+                    lifecycleScope
+                ).apply {
+                    setShowProgressHandler { text -> showProgress(text) }
+                    setHideProgressHandler { hideProgress() }
+                    setSuccessHandler {
+                        findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
+                    }
+                }
+                subscriptionHelper?.launchBilling(requireActivity(), requireView())
                 return true
             }
             "license_status" -> {
@@ -347,8 +329,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+
         hideProgress()
-        destroyGoogleBillingClient()
+        subscriptionHelper?.close()
+        subscriptionHelper = null
     }
 
     private fun signedInState() {
@@ -468,395 +452,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun createGoogleBilling() {
-        destroyGoogleBillingClient()
-        googleBillingClient = BillingClient.newBuilder(requireActivity())
-            .setListener { billingResult, purchases ->
-                var subscriptionPurchase: Purchase? = null
-                if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {
-                    for (p in purchases) {
-                        if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
-                            subscriptionPurchase = p
-                            break
-                        }
-                    }
-                }
-                if (subscriptionPurchase != null) {
-                    if (!subscriptionPurchase.isAcknowledged) {
-                        val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
-                            .setPurchaseToken(subscriptionPurchase.purchaseToken)
-                        googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) {
-                            if (it.responseCode == BillingClient.BillingResponseCode.OK)
-                                googlePayComplete(
-                                    subscriptionPurchase!!.orderId,
-                                    subscriptionPurchase!!.isAutoRenewing,
-                                    subscriptionPurchase!!.purchaseToken,
-                                    subscriptionPurchase!!.signature,
-                                    subscriptionPurchase!!.skus.first(),
-                                    subscriptionPurchase!!.purchaseTime,
-                                    subscriptionPurchase!!.originalJson,
-                                    subscriptionPurchase!!.purchaseState,
-                                    subscriptionPurchase!!.developerPayload
-                                )
-                        }
-                    } else
-                        googlePayComplete(
-                            subscriptionPurchase.orderId,
-                            subscriptionPurchase.isAutoRenewing,
-                            subscriptionPurchase.purchaseToken,
-                            subscriptionPurchase.signature,
-                            subscriptionPurchase.skus.first(),
-                            subscriptionPurchase.purchaseTime,
-                            subscriptionPurchase.originalJson,
-                            subscriptionPurchase.purchaseState,
-                            subscriptionPurchase.developerPayload
-                        )
-                } else {
-                    destroyGoogleBillingClient()
-                }
-            }
-            .enablePendingPurchases()
-            .build()
-        googleBillingClient?.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(billingResult: BillingResult) {
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    var subscriptionPurchase: Purchase? = null
-                    googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.SUBS) { purchasesResult, purchasesList ->
-                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
-                            for (p in purchasesList) {
-                                if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
-                                    subscriptionPurchase = p
-                                    break
-                                }
-                            }
-                        }
-                        if (subscriptionPurchase != null)
-                            if (!subscriptionPurchase!!.isAcknowledged) {
-                                val acknowledgePurchaseParams =
-                                    AcknowledgePurchaseParams.newBuilder()
-                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
-                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
-                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                        googlePayComplete(
-                                            subscriptionPurchase!!.orderId,
-                                            subscriptionPurchase!!.isAutoRenewing,
-                                            subscriptionPurchase!!.purchaseToken,
-                                            subscriptionPurchase!!.signature,
-                                            subscriptionPurchase!!.skus.first(),
-                                            subscriptionPurchase!!.purchaseTime,
-                                            subscriptionPurchase!!.originalJson,
-                                            subscriptionPurchase!!.purchaseState,
-                                            subscriptionPurchase!!.developerPayload
-                                        )
-                                }
-                            } else
-                                googlePayComplete(
-                                    subscriptionPurchase!!.orderId,
-                                    subscriptionPurchase!!.isAutoRenewing,
-                                    subscriptionPurchase!!.purchaseToken,
-                                    subscriptionPurchase!!.signature,
-                                    subscriptionPurchase!!.skus.first(),
-                                    subscriptionPurchase!!.purchaseTime,
-                                    subscriptionPurchase!!.originalJson,
-                                    subscriptionPurchase!!.purchaseState,
-                                    subscriptionPurchase!!.developerPayload
-                                )
-                        else
-                            querySkuDetails()
-                    }
-                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    Snackbar.make(
-                        requireView(),
-                        R.string.prefs_purchase_google_error,
-                        Snackbar.LENGTH_LONG
-                    )
-                        .setAction(R.string.prefs_purchase_google_sign_in) {
-                            val appPackageName: String =
-                                requireActivity().packageName // getPackageName() from Context or Activity object
-                            try {
-                                activity?.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("market://details?id=$appPackageName")
-                                    )
-                                )
-                            } catch (anfe: ActivityNotFoundException) {
-                                activity?.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
-                                    )
-                                )
-                            }
-                        }
-                        .show()
-                    destroyGoogleBillingClient()
-                } else {
-                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
-                }
-            }
-
-            override fun onBillingServiceDisconnected() {
-                destroyGoogleBillingClient()
-            }
-        })
-    }
-
-    private fun querySkuDetails() {
-        val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
-        val skuList: MutableList<String> = ArrayList()
-        skuList.add(SyncInfo.SUBSCRIPTION_ID)
-        skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.SUBS)
-        googleBillingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                val billingFlowParams = BillingFlowParams.newBuilder()
-                    .setSkuDetails(list!!.first { it.sku == SyncInfo.SUBSCRIPTION_ID })
-                    .build()
-                googleBillingClient?.launchBillingFlow(requireActivity(), billingFlowParams)
-            } else {
-                error("Error while getting sku details " + billingResult.debugMessage)
-            }
-        }
-    }
-
-    private fun googlePayComplete(
-        orderId: String,
-        isAutoRenewal: Boolean,
-        purchaseToken: String,
-        signature: String,
-        sku: String,
-        purchaseTime: Long,
-        originJson: String,
-        purchaseState: Int,
-        developerPayload: String
-    ) {
-        showProgress(getString(R.string.prefs_sync_license_finishing_google_purchase))
-        lifecycleScope.launch {
-            val response = purchaseService.googlePurchase(
-                msalWrapper.authHeader,
-                GooglePurchaseModel(
-                    orderId,
-                    isAutoRenewal,
-                    purchaseToken,
-                    signature,
-                    sku,
-                    purchaseTime,
-                    originJson,
-                    purchaseState,
-                    developerPayload,
-                    false
-                )
-            )
-            delay(1000)
-            hideProgress()
-            if (response.succeed)
-                findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
-            licenseService.refreshLicenceStatus(requireContext())
-        }
-    }
-
-    private fun destroyGoogleBillingClient() {
-        googleBillingClient?.endConnection()
-        googleBillingClient = null
-    }
-
-    private fun createHuaweiBilling() {
-        Iap.getIapClient(activity)
-            .isEnvReady
-            .addOnSuccessListener {
-                val req = OwnedPurchasesReq().apply {
-                    priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
-                }
-                Iap.getIapClient(activity).obtainOwnedPurchases(req)
-                    .addOnSuccessListener { pr: OwnedPurchasesResult ->
-                        var purchased = false
-                        if (pr.status.isSuccess && pr.itemList.contains(SyncInfo.HUAWEI_SUBSCRIPTION_ID)) {
-                            val index = pr.itemList.indexOf(SyncInfo.HUAWEI_SUBSCRIPTION_ID)
-                            val iapData = InAppPurchaseData(pr.inAppPurchaseDataList[index])
-                            purchased =
-                                iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
-
-                            if (purchased)
-                                huaweiPayComplete(
-                                    pr.inAppPurchaseDataList[index],
-                                    pr.inAppSignature[index],
-                                    iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
-                                )
-                        }
-                        if (!purchased) {
-                            launchHuaweiBilling()
-                        }
-                    }
-                    .addOnFailureListener {
-                        error("Error getting current purchases")
-                        val properties =
-                            hashMapOf<String, String>().apply { fillOSProperties(requireActivity()) }
-                        CrashesHelper.logError(
-                            it,
-                            "SynchronizationPreferenceFragment.getIapClient.obtainOwnedPurchases",
-                            properties
-                        )
-                    }
-            }
-            .addOnFailureListener { e ->
-                if (e is IapApiException) {
-                    if (e.status.hasResolution()) {
-                        try {
-                            e.status.startResolutionForResult(
-                                this.activity,
-                                111
-                            )//Constant.REQUEST_CODE_LOGIN)
-                        } catch (ex: IntentSender.SendIntentException) {
-                            error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                            val properties = hashMapOf(
-                                "SourceStatusCode" to e.statusCode.toString(),
-                                "SourceStatusErrorString" to e.status.errorString,
-                                "SourceStatusStatusMessage" to e.status.statusMessage,
-                            ).apply { fillOSProperties(requireActivity()) }
-                            CrashesHelper.logError(
-                                e,
-                                "SynchronizationPreferenceFragment.getIapClient.isEnvReady_resolution",
-                                properties
-                            )
-                        }
-                    } else {
-                        when (e.status.statusCode) {
-                            OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
-                                error("You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
-                            }
-                            OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
-                                error("This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
-                            }
-                            else -> {
-                                error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                                val properties = hashMapOf(
-                                    "Source" to "SynchronizationPreferenceFragment.getIapClient.isEnvReady_unknown",
-                                    "StatusCode" to e.status.statusCode.toString(),
-                                    "ErrorString" to e.status.errorString,
-                                    "StatusMessage" to e.status.statusMessage,
-                                    "HasResolution" to e.status.hasResolution().toString(),
-                                ).apply { fillOSProperties(requireActivity()) }
-                                CrashesHelper.logError(e, properties)
-                            }
-                        }
-                    }
-                } else {
-                    error("Cannot access AppGallery (${e.message})")
-                    val properties =
-                        hashMapOf<String, String>().apply { fillOSProperties(requireActivity()) }
-                    CrashesHelper.logError(
-                        e,
-                        "SynchronizationPreferenceFragment.getIapClient.isEnvReady",
-                        properties
-                    )
-                }
-            }
-    }
-
-    private fun launchHuaweiBilling() {
-        val req = PurchaseIntentReq().apply {
-            productId = SyncInfo.HUAWEI_SUBSCRIPTION_ID
-            priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
-        }
-        Iap.getIapClient(activity).createPurchaseIntent(req)
-            .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
-                if (purchaseIntentResult.status.hasResolution()) {
-                    try {
-                        // 6666 is an int constant defined by the developer.
-                        purchaseIntentResult.status.startResolutionForResult(activity, 6666)
-                    } catch (exp: IntentSender.SendIntentException) {
-                        val properties = hashMapOf(
-                            "StatusReturnCode" to purchaseIntentResult.returnCode.toString(),
-                            "StatusErrMsg" to purchaseIntentResult.errMsg,
-                            "StatusErrorString" to purchaseIntentResult.status.errorString,
-                            "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
-                        ).apply { fillOSProperties(requireActivity()) }
-                        CrashesHelper.logError(
-                            exp,
-                            "SynchronizationPreferenceFragment.startResolutionForResult",
-                            properties
-                        )
-                    }
-                }
-            }
-            .addOnFailureListener { e ->
-                CrashesHelper.logError(
-                    e,
-                    "SynchronizationPreferenceFragment.launchHuaweiBilling.createPurchaseIntent"
-                )
-            }
-    }
-
-    private fun huaweiPayComplete(
-        purchaseData: String,
-        purchaseSignature: String,
-        isFree: Boolean
-    ) {
-        showProgress(getString(R.string.prefs_sync_license_finishing_huawei_purchase))
-
-        lifecycleScope.launch {
-            val response = purchaseService.huaweiPurchase(
-                msalWrapper.authHeader,
-                HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree)
-            )
-            delay(1000)
-            hideProgress()
-            if (response.succeed)
-                findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
-            licenseService.refreshLicenceStatus(requireContext())
-        }
-    }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
 
-        Log.d("HMS", data?.extras?.keySet()?.joinToString(",") { "$it=${data.extras?.get(it)}" }
-            ?: "")
-
-        if (requestCode == 6666) {
-            if (data == null) {
-                Toast.makeText(requireContext(), "No data", Toast.LENGTH_LONG).show()
-                return
-            }
-            val purchaseResultInfo =
-                Iap.getIapClient(activity).parsePurchaseResultInfoFromIntent(data)
-            val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
-            val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
-            when (purchaseResultInfo.returnCode) {
-//                OrderStatusCode.ORDER_STATE_CANCEL -> {
-//                }
-//                OrderStatusCode.ORDER_STATE_FAILED -> {
-//                }
-                OrderStatusCode.ORDER_PRODUCT_OWNED, OrderStatusCode.ORDER_STATE_SUCCESS -> {
-                    // pay success
-                    val iapData = InAppPurchaseData(inAppPurchaseData)
-                    huaweiPayComplete(
-                        inAppPurchaseData,
-                        inAppPurchaseDataSignature,
-                        iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
-                    )
-                }
-                OrderStatusCode.ORDER_STATE_CANCEL -> {
-                    // Cancelled purchase
-                    Toast.makeText(
-                        requireContext(),
-                        "You've cancelled the purchase process",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                else -> {
-                    Toast.makeText(
-                        requireContext(),
-                        "Unknown result code ${purchaseResultInfo.returnCode} (${purchaseResultInfo.errMsg})",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        } else if (requestCode == 111 && data?.extras?.getInt("returnCode") == 0) {
-            //After correct Huawei sign-in re-starting payment flow
-            createHuaweiBilling()
-        }
+        subscriptionHelper?.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun error(message: String) {
