@@ -345,6 +345,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                             .setTitle(R.string.qrcode_error)
                             .setMessage(receiptInfo.getError(requireContext()))
                             .setPositiveButton(R.string.dialog_ok, null)
+                            .setCancelable(false)
                             .show()
                     }
                 }
@@ -363,6 +364,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 .setTitle(R.string.qrcode_error)
                 .setMessage(receiptInfo.getError(requireContext()))
                 .setPositiveButton(R.string.dialog_ok, null)
+                .setCancelable(false)
                 .show()
         }
     }
