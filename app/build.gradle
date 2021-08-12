@@ -272,5 +272,7 @@ if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().cont
     apply plugin: 'com.google.gms.google-services'
 if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei")) {
     apply plugin: 'com.huawei.agconnect'
-//    apply plugin: 'com.huawei.agconnect.apms'
+    agcp {
+        enableAPMS true
+    }
 }

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
+import com.huawei.agconnect.apms.APMS
 import com.huawei.agconnect.crash.AGConnectCrash
 import com.huawei.hms.analytics.HiAnalytics
 
@@ -16,6 +17,22 @@ object AnalyticsHelper {
             CrashesHelper.logError(
                 e,
                 "PreferencesHelper.configureAnalytics.HiAnalytics",
+                hashMapOf<String, String>().apply { fillOSProperties(context) })
+        }
+        try {
+            APMS.getInstance().enableAnrMonitor(crashReportsEnabled)
+        } catch (e: Throwable) {
+            CrashesHelper.logError(
+                e,
+                "PreferencesHelper.configureAnalytics.enableAnrMonitor",
+                hashMapOf<String, String>().apply { fillOSProperties(context) })
+        }
+        try {
+            APMS.getInstance().enableCollection(analyticsEnabled)
+        } catch (e: Throwable) {
+            CrashesHelper.logError(
+                e,
+                "PreferencesHelper.configureAnalytics.enableCollection",
                 hashMapOf<String, String>().apply { fillOSProperties(context) })
         }
         try {
