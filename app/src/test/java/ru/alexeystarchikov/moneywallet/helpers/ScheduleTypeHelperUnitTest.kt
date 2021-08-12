@@ -317,13 +317,13 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (1 shl 8), false, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (1 shl 8)), false, mLocale)
         Assert.assertEquals("10.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (1 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (1 shl 8)), false, mLocale)
         Assert.assertEquals("not payed", "08.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (1 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (1 shl 8)), false, mLocale)
         Assert.assertEquals("08.03.2018", sdf.format(date))
     }
 
@@ -333,13 +333,13 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (1 shl 8), true, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (1 shl 8)), true, mLocale)
         Assert.assertEquals("12.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (1 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (1 shl 8)), true, mLocale)
         Assert.assertEquals("not payed", "08.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (1 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (1 shl 8)), true, mLocale)
         Assert.assertEquals("08.03.2018", sdf.format(date))
     }
 
@@ -349,13 +349,13 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (2 shl 8), false, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (2 shl 8)), false, mLocale)
         Assert.assertEquals("17.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (2 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (2 shl 8)), false, mLocale)
         Assert.assertEquals("not payed", "15.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (2 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (2 shl 8)), false, mLocale)
         Assert.assertEquals("15.03.2018", sdf.format(date))
     }
 
@@ -365,13 +365,13 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (2 shl 8), true, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (2 shl 8)), true, mLocale)
         Assert.assertEquals("19.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (2 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (2 shl 8)), true, mLocale)
         Assert.assertEquals("not payed", "15.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (2 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (2 shl 8)), true, mLocale)
         Assert.assertEquals("15.03.2018", sdf.format(date))
     }
 
@@ -381,13 +381,13 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (3 shl 8), false, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (3 shl 8)), false, mLocale)
         Assert.assertEquals("24.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (3 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (3 shl 8)), false, mLocale)
         Assert.assertEquals("not payed", "22.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (3 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (3 shl 8)), false, mLocale)
         Assert.assertEquals("22.03.2018", sdf.format(date))
     }
 
@@ -397,13 +397,13 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (3 shl 8), true, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (3 shl 8)), true, mLocale)
         Assert.assertEquals("26.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (3 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (3 shl 8)), true, mLocale)
         Assert.assertEquals("not payed", "22.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (3 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (3 shl 8)), true, mLocale)
         Assert.assertEquals("22.03.2018", sdf.format(date))
     }
 
@@ -413,19 +413,19 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (4 shl 8), false, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (4 shl 8)), false, mLocale)
         Assert.assertEquals("31.03.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (4 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (4 shl 8)), false, mLocale)
         Assert.assertEquals("not payed", "22.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (4 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (4 shl 8)), false, mLocale)
         Assert.assertEquals("29.03.2018", sdf.format(date))
 
         //Tue
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 2 + (4 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (2 + (4 shl 8)), false, mLocale)
         Assert.assertEquals("not payed", "27.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 2 + (4 shl 8), false, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (2 + (4 shl 8)), false, mLocale)
         Assert.assertEquals("27.03.2018", sdf.format(date))
     }
 
@@ -435,19 +435,19 @@ class ScheduleTypeHelperUnitTest {
         calendar[2018, 1] = 1
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 6 + (4 shl 8), true, mLocale)
+        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (6 + (4 shl 8)), true, mLocale)
         Assert.assertEquals("02.04.2018", sdf.format(date))
 
         //Thu
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 4 + (4 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (4 + (4 shl 8)), true, mLocale)
         Assert.assertEquals("not payed", "22.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 4 + (4 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (4 + (4 shl 8)), true, mLocale)
         Assert.assertEquals("29.03.2018", sdf.format(date))
 
         //Tue
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, 2 + (4 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 0, (2 + (4 shl 8)), true, mLocale)
         Assert.assertEquals("not payed", "27.02.2018", sdf.format(date))
-        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, 2 + (4 shl 8), true, mLocale)
+        date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(calendar.time, calendar.time, 1, (2 + (4 shl 8)), true, mLocale)
         Assert.assertEquals("27.03.2018", sdf.format(date))
     }
 

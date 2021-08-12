@@ -1,47 +1,32 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import ru.alexeystarchikov.moneywallet.Encryption.encrypt
-import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import android.annotation.SuppressLint
-import android.content.SharedPreferences
 import android.app.Activity
 import android.content.Context
+import android.content.SharedPreferences
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
-import com.microsoft.appcenter.crashes.Crashes
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import com.microsoft.appcenter.analytics.Analytics
-import com.huawei.hms.analytics.HiAnalytics
-import com.huawei.agconnect.crash.AGConnectCrash
+import com.microsoft.appcenter.crashes.Crashes
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.Encryption.decrypt
+import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.File
 import java.io.StringReader
-import java.lang.Exception
-import java.lang.NumberFormatException
-import java.lang.StringBuilder
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -1346,23 +1331,8 @@ object PreferencesHelper {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
                 .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
         }
-        // HMS
-        try {
-            HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
-        } catch (e: Throwable) {
-            CrashesHelper.logError(
-                e,
-                "PreferencesHelper.configureAnalytics.HiAnalytics",
-                hashMapOf<String, String>().apply { fillOSProperties(context) })
-        }
-        try {
-            AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
-        } catch (e: Throwable) {
-            CrashesHelper.logError(
-                e,
-                "PreferencesHelper.configureAnalytics.AGConnectCrash",
-                hashMapOf<String, String>().apply { fillOSProperties(context) })
-        }
+
+        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {

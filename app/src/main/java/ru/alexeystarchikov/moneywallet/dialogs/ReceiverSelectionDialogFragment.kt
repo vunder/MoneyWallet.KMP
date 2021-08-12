@@ -28,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
-import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
@@ -44,7 +43,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     lateinit var database: MoneyWalletDatabase
 
     @Inject
-    lateinit var locationRepository: LocationRepository
+    lateinit var locationObserver: LocationObserver
 
     private var receiverSelectionDialogListener: ((Receiver) -> Unit)? = null
     private var adapter: ReceiverAdapter? = null
@@ -52,7 +51,6 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     private var locateReceiver = false
     private var latitude: Double? = null
     private var longitude: Double? = null
-    private var locationObserver: LocationObserver? = null
     private var _binding: DialogReceiverSelectionBinding? = null
     private val binding get() = _binding!!
 
@@ -73,6 +71,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             latitude = arguments?.getDouble(ARG_LATITUDE)
             longitude = arguments?.getDouble(ARG_LONGITUDE)
         }
+        locationObserver.checkLastKnowLocation = latitude == null || longitude == null
     }
 
     @SuppressLint("InflateParams")
@@ -91,7 +90,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
 
     override fun onDestroy() {
         super.onDestroy()
-        locationObserver?.removeObservers(this)
+        locationObserver.removeObservers(this)
         receiverSelectionDialogListener = null
     }
 
@@ -101,18 +100,11 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         adapterClosest = ClosestReceiverAdapter()
         binding.recyclerView.adapter = ConcatAdapter(adapterClosest, adapter)
         val locationChannel = Channel<Location>()
-        if (locateReceiver && activity != null) {
-            locationRepository.getAvailableObserver(
-                requireActivity(),
-                latitude == null || longitude == null
-            )
-                .doOnSuccess { observer: LocationObserver? ->
-                    locationObserver = observer
-                    locationObserver!!.observe(
-                        this,
-                        { t -> lifecycleScope.launch { locationChannel.send(t) } })
-                }
-                .subscribe()
+        if (locateReceiver) {
+            locationObserver.checkLastKnowLocation = latitude == null || longitude == null
+            locationObserver.observe(
+                this,
+                { t -> lifecycleScope.launch { locationChannel.send(t) } })
         }
         val initialLocation = Location("NULL")
         if (latitude != null && longitude != null) {

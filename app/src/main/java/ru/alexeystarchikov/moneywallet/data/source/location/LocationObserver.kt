@@ -9,7 +9,7 @@ import androidx.lifecycle.LiveData
 
 abstract class LocationObserver(
         protected val context: Context,
-        private val checkLastKnowLocation: Boolean
+        var checkLastKnowLocation: Boolean
 ) : LiveData<Location>() {
     private var location: Location? = null
     private var temporaryValue = false

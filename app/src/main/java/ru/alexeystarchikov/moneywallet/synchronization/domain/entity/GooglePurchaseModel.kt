@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 import kotlinx.serialization.Serializable
 
 @Serializable
-class GooglePurchaseModel(
+data class GooglePurchaseModel(
         val orderId: String,
         val isAutoRenewal: Boolean,
         val purchaseToken: String,

@@ -223,7 +223,11 @@ class App : Application(), ActivityLifecycleCallbacks,
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
         if (key == PreferencesHelper.SYNC_ENABLED || key == PreferencesHelper.AUTO_SYNC) {
-            if (sharedPreferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)) {
+            if (sharedPreferences.getBoolean(
+                    PreferencesHelper.SYNC_ENABLED,
+                    false
+                ) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
+            ) {
                 subscribeToTransactions()
             } else {
                 transactionsTrackingSubscription?.dispose()
@@ -299,15 +303,16 @@ class App : Application(), ActivityLifecycleCallbacks,
         }
 
     private fun createRateAppReminder(activity: Activity) {
-        AppRate.with(activity)
+        AppRate(activity)
             .setInstallDays(3) // default 10, 0 means install day.
             .setLaunchTimes(10) // default 10
             .setRemindInterval(2) // default 1
-            .setDebug(false) // default false
-            .monitor()
+            .setDebug(false).apply {  // default false
+                monitor()
 
-        // Show a dialog if meets conditions
-        AppRate.showRateDialogIfMeetsConditions(activity)
+                // Show a dialog if meets conditions
+                showRateDialogIfMeetsConditions(activity)
+            }
     }
 
     private fun subscribeToTransactions() {
@@ -320,8 +325,12 @@ class App : Application(), ActivityLifecycleCallbacks,
 
     private fun onTransactionNotification() {
         PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
-            if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false) && preferences.getBoolean(PreferencesHelper.AUTO_SYNC, false))
-                // Do not keep sync notification
+            if (preferences.getBoolean(
+                    PreferencesHelper.SYNC_ENABLED,
+                    false
+                ) && preferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
+            )
+            // Do not keep sync notification
                 SynchronizationWorker.launchOnce(this, forceHideNotification = true)
         }
     }

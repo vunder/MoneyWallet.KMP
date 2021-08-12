@@ -11,6 +11,8 @@
 .settings
 app/build
 app/release
+app/google/release
+app/huawei/release
 .project
 app/.classpath
 .idea

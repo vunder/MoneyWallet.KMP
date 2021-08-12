@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
@@ -15,8 +14,6 @@ import androidx.lifecycle.LifecycleOwner
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.domain.entity.MobileServiceType
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -140,8 +137,7 @@ object ScannerHelper {
 
     class ScanQRCodeLifecycleObserver(
             private val registry: ActivityResultRegistry,
-            private val scanCodeCallback: ActivityResultCallback<ActivityResult>,
-            private val selectMobileService: SelectMobileServiceType
+            private val scanCodeCallback: ActivityResultCallback<ActivityResult>
     ) : DefaultLifecycleObserver {
         private lateinit var scanLauncher: ActivityResultLauncher<Intent>
 
@@ -156,17 +152,7 @@ object ScannerHelper {
             try {
                 scanLauncher.launch(intent)
             } catch (e: Exception) {
-                selectMobileService(SelectMobileServiceType.Case.Store)
-                        .toSingle()
-                        .subscribe(
-                                {
-                                    val prefix = if (it == MobileServiceType.Google) "market" else "appmarket"
-                                    val marketUri = Uri.parse("$prefix://details?id=com.google.zxing.client.android")
-                                    //appmarket://details?id=
-                                    val marketIntent = Intent(Intent.ACTION_VIEW, marketUri)
-                                    scanLauncher.launch(marketIntent)
-                                },
-                                {})
+                tryToDownloadApp(scanLauncher)
             }
         }
     }

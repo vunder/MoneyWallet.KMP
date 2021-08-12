@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.LocationSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
@@ -32,8 +31,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
-import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
+import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.retry
@@ -49,12 +47,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     @Inject
-    lateinit var locationRepository: LocationRepository
+    lateinit var locationObserver: LocationObserver
 
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
-
-    private var locationObserver: LocationObserver? = null
     private var optionsMenu: Menu? = null
     private var hasChanged = false
     private var forceClosure = false
@@ -112,10 +106,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
         }
         scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry,
-            { result -> processQRCodeScanResult(result.resultCode, result.data) },
-            selectMobileServiceType
-        )
+            requireActivity().activityResultRegistry
+        ) { result -> processQRCodeScanResult(result.resultCode, result.data) }
         lifecycle.addObserver(scanObserver)
     }
 
@@ -183,77 +175,52 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun lookupForLocation() {
-        if (activity != null) {
-            if (ActivityCompat.checkSelfPermission(
+
+        if (ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED
+        ) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(
+                ) || ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_DENIED
+                )
             ) {
-                if (ActivityCompat.shouldShowRequestPermissionRationale(
-                        requireActivity(),
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    ) || ActivityCompat.shouldShowRequestPermissionRationale(
-                        requireActivity(),
+                AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.dialog_permissions_location_request_title)
+                    .setMessage(R.string.dialog_permissions_location_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                        locationPermissionObserver.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                    .show()
+            } else {
+                locationPermissionObserver.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.ACCESS_COARSE_LOCATION
                     )
-                ) {
-                    AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.dialog_permissions_location_request_title)
-                        .setMessage(R.string.dialog_permissions_location_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
-                            locationPermissionObserver.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                )
-                            )
-                        }
-                        .setNegativeButton(R.string.dialog_permissions_deny, null)
-                        .show()
-                } else {
-                    locationPermissionObserver.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
-                }
-                return
+                )
             }
-            if (locationObserver == null) {
-                locationRepository.getAvailableObserver(requireActivity())
-                    .subscribe({
-                        locationObserver = it
-                        locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
-                    }, {
-                        locationObserver = null
-                        CrashesHelper.logError(
-                            it,
-                            "TransactionFragment.locationRepository.getAvailableObserver"
-                        )
-                        AlertDialog.Builder(requireActivity())
-                            .setTitle(R.string.transaction_set_location)
-                            .setMessage(
-                                getString(
-                                    R.string.mobile_services_select_error,
-                                    getString(R.string.transaction_set_location)
-                                )
-                            )
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
-                    })
-            } else {
-                locationObserver?.removeObserver(mLocationObserverOwner)
-                locationObserver?.observe(viewLifecycleOwner, mLocationObserverOwner)
-            }
+            return
         }
+
+        locationObserver.observe(viewLifecycleOwner, mLocationObserverOwner)
     }
 
     private fun stopLocation() {
-        locationObserver?.removeObserver(mLocationObserverOwner)
+        locationObserver.removeObserver(mLocationObserverOwner)
     }
 
     private val mLocationObserverOwner: Observer<Location> =
@@ -288,33 +255,22 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 activity?.startActivity(TransactionImagesActivity.newIntent(requireContext()))
                 return true
             }
-            R.id.menu_transaction_location -> if (activity != null) {
-                selectMobileServiceType(SelectMobileServiceType.Case.Map)
-                    .toSingle()
-                    .subscribe({
-                        val dialog = LocationSelectionDialogFragment.newInstance(
-                            it,
-                            viewModel?.location?.latitude,
-                            viewModel?.location?.longitude,
-                            viewModel?.hasNoFixedLocation() ?: true
-                        )
-                        dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                            viewModel?.setManualLocation(
-                                lat,
-                                lon
-                            )
-                        }
-                        dialog.show(
-                            requireActivity().supportFragmentManager,
-                            "LocationSelectionDialog"
-                        )
-                    }, {
-                        val dialog = LocationSelectionDialogFragment.newInstance(null)
-                        dialog.show(
-                            requireActivity().supportFragmentManager,
-                            "LocationSelectionDialog"
-                        )
-                    })
+            R.id.menu_transaction_location -> {
+                val dialog = LocationSelectionDialogFragmentBase.newInstance(
+                    viewModel?.location?.latitude,
+                    viewModel?.location?.longitude,
+                    viewModel?.hasNoFixedLocation() ?: true
+                )
+                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                    viewModel?.setManualLocation(
+                        lat,
+                        lon
+                    )
+                }
+                dialog.show(
+                    requireActivity().supportFragmentManager,
+                    "LocationSelectionDialog"
+                )
             }
             R.id.menu_transaction_remove_location -> if (activity != null) {
                 AlertDialog.Builder(requireActivity())

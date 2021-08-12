@@ -66,7 +66,7 @@ assembleRelease:
   interruptible: true
   stage: build
   script:
-    - ./gradlew assembleRelease
+    - ./gradlew assembleGoogle
   artifacts:
     paths:
       - app/build/outputs/
@@ -76,4 +76,4 @@ releaseTests:
   interruptible: true
   stage: test
   script:
-    - ./gradlew -Pci --console=plain :app:testRelease
+    - ./gradlew -Pci --console=plain :app:testGoogleReleaseUnitTest

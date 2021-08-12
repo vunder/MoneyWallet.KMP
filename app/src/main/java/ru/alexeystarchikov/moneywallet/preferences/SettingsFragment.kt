@@ -14,15 +14,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import javax.inject.Inject
 
 class SettingsFragment : PreferenceFragmentCompat() {
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
-
     private var billingHelper: BillingHelper? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -90,7 +85,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun createBillingClient(purchase: Boolean) {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
-        billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
+        billingHelper = BillingHelper(requireActivity()).apply {
             setOnPurchaseListener { purchased: Boolean ->
                 context?.let { PreferencesHelper.fulfillProVersion(it, purchased) }
                 findPreference<Preference>("purchase_pro_version")?.isVisible = !purchased

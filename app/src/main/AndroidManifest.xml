@@ -12,7 +12,6 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <uses-permission android:name="com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA"/>
 
     <uses-feature android:name="android.hardware.location.gps" />
     <uses-feature android:name="android.hardware.location.network" />
@@ -30,18 +29,6 @@
         android:theme="@style/AppTheme"
         android:largeHeap="true"
         tools:ignore="GoogleAppIndexingWarning">
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="@string/maps_api_key" />
-        <meta-data
-            android:name="AppGallery"
-            android:value="AppGallery" />
-        <meta-data
-            android:name="com.huawei.hms.client.appid"
-            android:value="appid=101970299" />
-        <meta-data
-            android:name="com.huawei.hms.client.cpid"
-            android:value="cpid=5190420000024337632" />
 
         <activity
             android:name=".MainActivity"

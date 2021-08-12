@@ -58,8 +58,8 @@ class ReportConfigurationUnitTest {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar[2017, 3] = 23
         val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
-        Assert.assertEquals("Start date is incorrect", dateFormat.format(calendar.time), dateFormat.format(dates[0]))
+        Assert.assertEquals("Start date is incorrect", dateFormat.format(calendar.time), dateFormat.format(dates[0]!!))
         calendar[2018, 1] = 16
-        Assert.assertEquals("End date is incorrect", dateFormat.format(calendar.time), dateFormat.format(dates[1]))
+        Assert.assertEquals("End date is incorrect", dateFormat.format(calendar.time), dateFormat.format(dates[1]!!))
     }
 }

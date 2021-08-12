@@ -13,16 +13,11 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
-import javax.inject.Inject
 
 class AppAboutFragment : Fragment() {
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
-
     private var _binding: FragmentApplicationAboutBinding? = null
     private val binding get() = _binding!!
     private var billingHelper: BillingHelper? = null
@@ -105,7 +100,7 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun createBillingClient(purchase: Boolean) {
-        billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
+        billingHelper = BillingHelper(requireActivity()).apply {
             setOnPurchaseListener { purchased: Boolean ->
                 setCurrentStatus(purchased, context)
                 billingHelper = null

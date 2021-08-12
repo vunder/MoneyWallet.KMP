@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 
 import android.content.Context
-import com.android.billingclient.api.Purchase
 import kotlinx.coroutines.flow.SharedFlow
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 
 interface LicenseService {
@@ -17,6 +17,6 @@ interface LicenseService {
     suspend fun savedLicense(context: Context): LicenseStatusResponse?
     suspend fun resetSavedLicense(context: Context)
 
-    suspend fun getGooglePurchase(context: Context, productId: String): Purchase?
+    suspend fun getGooglePurchase(context: Context, productId: String): GooglePurchaseModel?
     suspend fun getHuaweiPurchase(context: Context, productId: String): Pair<String, String>?
 }

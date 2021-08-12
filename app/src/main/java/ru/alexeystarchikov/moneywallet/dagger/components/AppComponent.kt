@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.currencies.CurrencyFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
-import ru.alexeystarchikov.moneywallet.map.MapFragment
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
@@ -95,8 +94,6 @@ interface AppComponent {
     fun inject(fragment: DatabaseExcelExportPreferenceDialogFragmentCompat?)
     fun inject(activity: ReportWidgetConfigureActivity?)
     fun inject(fragment: CalendarViewFragment?)
-    fun inject(dialogFragment: LocationSelectionDialogFragment?)
-    fun inject(fragment: MapFragment?)
     fun inject(fragment: AppAboutFragment?)
     fun inject(fragment: SettingsFragment?)
     fun inject(fragment: TagsCatalogFragment?)
