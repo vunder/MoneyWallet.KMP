@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.services
 
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
@@ -143,23 +142,9 @@ class ReceiptInfoService {
 
     suspend fun login(login: String, password: String): NetworkResult<String> =
         try {
-            Analytics.trackEvent(
-                "ReceiptInfoService.login",
-                mutableMapOf(
-                    "StackTrace" to Thread.currentThread().stackTrace.toString()
-                )
-            )
-            Log.d(TAG, "Logging into service: ${Thread.currentThread().stackTrace}")
+            Log.d(TAG, "Logging into service: ${Thread.currentThread().stackTrace.joinToString("|")}")
             val data = LoginData(login, password, BuildConfig.FnsClientSecret)
             val session = mApi.login(data)
-            Analytics.trackEvent(
-                "ReceiptInfoService.login done",
-                mutableMapOf(
-                    "StackTrace" to Thread.currentThread().stackTrace.toString(),
-                    "sessionId" to session.sessionId?.substring(0, 5),
-                    "refreshToken" to session.refresh_token?.substring(0, 5)
-                )
-            )
             Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
             NetworkResult.Success(session.sessionId ?: "")
         } catch (error: Throwable) {
@@ -168,24 +153,8 @@ class ReceiptInfoService {
 
     suspend fun getTicket(sessionId: String, qr: String): NetworkResult<String> =
         try {
-            Analytics.trackEvent(
-                "ReceiptInfoService.getTicket",
-                mutableMapOf(
-                    "StackTrace" to Thread.currentThread().stackTrace.toString(),
-                    "qr" to qr
-                )
-            )
-            Log.d(TAG, "Getting ticket qr=$qr: ${Thread.currentThread().stackTrace}")
+            Log.d(TAG, "Getting ticket qr=$qr: ${Thread.currentThread().stackTrace.joinToString("|")}")
             val receiptInfo = mApi.getTicket(sessionId, QRInfo(qr))
-            Analytics.trackEvent(
-                "ReceiptInfoService.getTicket",
-                mutableMapOf(
-                    "StackTrace" to Thread.currentThread().stackTrace.toString(),
-                    "id" to receiptInfo.id?.substring(0, 5),
-                    "kind" to receiptInfo.kind,
-                    "status" to receiptInfo.status.toString()
-                )
-            )
             Log.d(TAG, "Got ticket: id=${receiptInfo.id?.substring(0, 5)} kind=${receiptInfo.kind} status=${receiptInfo.status}")
             NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
@@ -194,26 +163,13 @@ class ReceiptInfoService {
 
     suspend fun getReceipt(sessionId: String, ticket: String): NetworkResult<Receipt> =
         try {
-            Analytics.trackEvent(
-                "ReceiptInfoService.getReceipt",
-                mutableMapOf(
-                    "StackTrace" to Thread.currentThread().stackTrace.toString()
-                )
-            )
-            Log.d(TAG, "Getting receipt: ${Thread.currentThread().stackTrace}")
+            Log.d(TAG, "Getting receipt: ${Thread.currentThread().stackTrace.joinToString("|")}")
             val root = mApi.getReceipt(sessionId, ticket)
             val receipt = root.ticket?.document?.receipt
             if (receipt != null) {
-                Analytics.trackEvent(
-                    "ReceiptInfoService.getReceipt done",
-                    mutableMapOf(
-                        "StackTrace" to Thread.currentThread().stackTrace.toString(),
-                        "Receipt" to Json.encodeToString(receipt)
-                    )
-                )
                 Log.d(
                     TAG,
-                    "Got receipt: ${Thread.currentThread().stackTrace} (${
+                    "Got receipt: ${Thread.currentThread().stackTrace.joinToString("|")} (${
                         Json.encodeToString(receipt)
                     })"
                 )
@@ -279,16 +235,6 @@ suspend fun <T> (suspend () -> ReceiptInfoService.NetworkResult<T>).retry(
     var retryCount = 0
     var result = this.invoke()
     while (result is ReceiptInfoService.NetworkResult.Error && retryCount++ < maxRetries) {
-        Analytics.trackEvent(
-            "NetworkResult.retry",
-            mutableMapOf(
-                "this" to this.toString(),
-                "retryCount" to retryCount.toString(),
-                "maxRetries" to maxRetries.toString(),
-                "retryDelayMillis" to retryDelayMillis.toString(),
-                "Result" to result.toString()
-            )
-        )
         Log.d(
             ReceiptInfoService.TAG,
             "Retry network operation ($this): retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"

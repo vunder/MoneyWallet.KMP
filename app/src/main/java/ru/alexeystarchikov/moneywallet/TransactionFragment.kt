@@ -332,7 +332,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 if (scanResult != null) {
                     val content = scanResult.trim { it <= ' ' }.replace("\u0000", "")
                     val receiptInfo = content.parseReceipt()
-                    if (!receiptInfo.hasError()) {
+                    if (receiptInfo !is ReceiptInfo.Error) {
                         //Transaction
                         val sign = if (receiptInfo.type == 1) -1 else 1
                         val amount = BigDecimal.valueOf(receiptInfo.amount * sign)
@@ -357,7 +357,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         if (content.isNullOrBlank())
             return
         val receiptInfo = content.parseReceipt()
-        if (!receiptInfo.hasError())
+        if (receiptInfo !is ReceiptInfo.Error)
             scanSplits(receiptInfo)
         else {
             AlertDialog.Builder(requireContext())

@@ -28,10 +28,10 @@ fun String.parseReceipt(): ReceiptInfo {
         val exception = Exception("Wrong info")
         exception.stackTrace = Thread.currentThread().stackTrace
         CrashesHelper.logError(exception, properties, ErrorAttachmentLog.attachmentWithText(this, "scan-data.txt"))
-        return ReceiptInfo(R.string.qrcode_error_wrong_data)
+        return ReceiptInfo.Error(R.string.qrcode_error_wrong_data)
     }
     val tokens = StringTokenizer(this, "&")
-    val result = ReceiptInfo(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
+    val result = ReceiptInfo.Success(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
     val locale = Locale.getDefault()
     while (tokens.hasMoreTokens()) {
         val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
@@ -59,14 +59,14 @@ fun String.parseReceipt(): ReceiptInfo {
 //                        val exception = Exception("Date is null")
 //                        exception.stackTrace = Thread.currentThread().stackTrace
 //                        Crashes.trackError(exception, properties, null)
-                        return ReceiptInfo(R.string.qrcode_error_no_date, this)
+                        return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
                     }
                 }
                 name.lowercase(locale).compareTo("s") == 0 -> {
                     try {
                         result.amount = value.toDouble()
                     } catch (ignored: NumberFormatException) {
-                        return ReceiptInfo(R.string.qrcode_error_wrong_amount, value)
+                        return ReceiptInfo.Error(R.string.qrcode_error_wrong_amount, value)
                     }
                 }
                 name.lowercase(locale).compareTo("fn") == 0 -> {
@@ -91,7 +91,7 @@ fun String.parseReceipt(): ReceiptInfo {
 //        val exception = Exception("fn is null")
 //        exception.stackTrace = Thread.currentThread().stackTrace
 //        Crashes.trackError(exception, properties, null)
-        return ReceiptInfo(R.string.qrcode_error_no_fn, this)
+        return ReceiptInfo.Error(R.string.qrcode_error_no_fn, this)
     }
     return result
 }
@@ -119,7 +119,7 @@ object ScannerHelper {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
                 if (!content.isNullOrBlank()) {
                     val receipt = content.parseReceipt()
-                    if (receipt.hasError()) {
+                    if (receipt is ReceiptInfo.Error) {
                         AlertDialog.Builder(context)
                                 .setTitle(R.string.qrcode_error)
                                 .setMessage(receipt.getError(context))
