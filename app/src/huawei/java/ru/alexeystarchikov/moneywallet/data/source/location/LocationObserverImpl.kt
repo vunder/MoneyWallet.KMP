@@ -9,7 +9,7 @@ import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
+import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 
 class LocationObserverImpl(
     private val activity: Activity,

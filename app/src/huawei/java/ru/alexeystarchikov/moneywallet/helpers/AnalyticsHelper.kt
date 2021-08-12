@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.content.Context
 import com.huawei.agconnect.crash.AGConnectCrash
 import com.huawei.hms.analytics.HiAnalytics
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.fillOSProperties
 
 object AnalyticsHelper {
     fun configureAnalytics(
