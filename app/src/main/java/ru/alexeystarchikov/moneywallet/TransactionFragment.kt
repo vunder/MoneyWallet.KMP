@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.repository.LocationRepository
 import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.services.retry
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -433,7 +434,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val svc = ReceiptInfoService()
-            val sessionResult = svc.retry({ svc.login(login, password) }, 3)
+            val sessionResult = suspend { svc.login(login, password) }.retry(3)
             if (sessionResult !is ReceiptInfoService.NetworkResult.Success) {
                 receiptError(
                     requireContext().getString(
@@ -446,7 +447,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
             if (sessionResult.data?.isBlank() == true)
                 return@launch
 
-            val ticketResult = svc.retry({ svc.getTicket(sessionResult.data!!, receiptInfo.qr) }, 4)
+            val ticketResult =
+                suspend { svc.getTicket(sessionResult.data!!, receiptInfo.qr) }.retry(4)
             if (ticketResult !is ReceiptInfoService.NetworkResult.Success) {
                 receiptError(
                     requireContext().getString(
@@ -466,7 +468,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
 
             val receiptResult =
-                svc.retry({ svc.getReceipt(sessionResult.data!!, ticketResult.data!!) }, 4)
+                suspend { svc.getReceipt(sessionResult.data!!, ticketResult.data!!) }.retry(4)
             if (receiptResult !is ReceiptInfoService.NetworkResult.Success) {
                 receiptError(
                     requireContext().getString(
