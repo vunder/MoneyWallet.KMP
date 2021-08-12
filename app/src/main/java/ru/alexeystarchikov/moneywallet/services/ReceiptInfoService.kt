@@ -5,7 +5,6 @@ import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFact
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -16,11 +15,6 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.readBodyString
 import ru.alexeystarchikov.moneywallet.helpers.readString
-import kotlin.math.pow
-
-class LoginException(cause: Throwable?) : Throwable(cause)
-class TicketException(cause: Throwable?) : Throwable(cause)
-class DetailsException(cause: Throwable?) : Throwable(cause)
 
 // https://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // https://leftjoin.ru/all/nalog-ru-client/
@@ -138,41 +132,51 @@ class ReceiptInfoService {
         ): RootObject
     }
 
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
     private val mApi: FNSApi
 
     suspend fun login(login: String, password: String): NetworkResult<String> =
         try {
-            Log.d(TAG, "Logging into service: ${Thread.currentThread().stackTrace.joinToString("|")}")
+            Log.d(
+                TAG,
+                "Logging into service: ${Thread.currentThread().stackTrace.joinToString("|")}"
+            )
             val data = LoginData(login, password, BuildConfig.FnsClientSecret)
             val session = mApi.login(data)
             Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
             NetworkResult.Success(session.sessionId ?: "")
         } catch (error: Throwable) {
-            NetworkResult.Error(LoginException(error))
+            NetworkResult.Error(error)
         }
 
     suspend fun getTicket(sessionId: String, qr: String): NetworkResult<String> =
         try {
-            Log.d(TAG, "Getting ticket qr=$qr: ${Thread.currentThread().stackTrace.joinToString("|")}")
+            Log.d(
+                TAG,
+                "Getting ticket qr=$qr: ${Thread.currentThread().stackTrace.joinToString("|")}"
+            )
             val receiptInfo = mApi.getTicket(sessionId, QRInfo(qr))
-            Log.d(TAG, "Got ticket: id=${receiptInfo.id?.substring(0, 5)} kind=${receiptInfo.kind} status=${receiptInfo.status}")
+            Log.d(
+                TAG,
+                "Got ticket: id=${
+                    receiptInfo.id?.substring(0, 5)
+                } kind=${receiptInfo.kind} status=${receiptInfo.status}"
+            )
             NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
-            NetworkResult.Error(TicketException(error))
+            NetworkResult.Error(error)
         }
 
     suspend fun getReceipt(sessionId: String, ticket: String): NetworkResult<Receipt> =
         try {
-            Log.d(TAG, "Getting receipt: ${Thread.currentThread().stackTrace.joinToString("|")}")
+            Log.d(TAG, "Getting receipt")
             val root = mApi.getReceipt(sessionId, ticket)
             val receipt = root.ticket?.document?.receipt
             if (receipt != null) {
-                Log.d(
-                    TAG,
-                    "Got receipt: ${Thread.currentThread().stackTrace.joinToString("|")} (${
-                        Json.encodeToString(receipt)
-                    })"
-                )
+                Log.d(TAG, "Got receipt: totalSum=${receipt.totalSum} items=${receipt.items.size}")
                 val sign = if (receipt.operationType == 1) -1 else 1
                 receipt.totalSum /= 100.0 * sign
                 receipt.cashTotalSum /= 100.0 * sign
@@ -186,7 +190,7 @@ class ReceiptInfoService {
                 NetworkResult.Error(Throwable("No receipt value"))
             }
         } catch (error: Throwable) {
-            NetworkResult.Error(DetailsException(error))
+            NetworkResult.Error(error)
         }
 
     init {
@@ -208,10 +212,6 @@ class ReceiptInfoService {
                 response
             }
             .build()
-        val json = Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
         val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
@@ -235,11 +235,13 @@ suspend fun <T> (suspend () -> ReceiptInfoService.NetworkResult<T>).retry(
     var retryCount = 0
     var result = this.invoke()
     while (result is ReceiptInfoService.NetworkResult.Error && retryCount++ < maxRetries) {
+//        val delay = retryDelayMillis * 2.0.pow(retryCount - 1.0)
+        val delay = retryDelayMillis * retryCount
         Log.d(
             ReceiptInfoService.TAG,
-            "Retry network operation ($this): retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"
+            "Retry network operation ($this): delay=$delay retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"
         )
-        delay((retryDelayMillis * (retryCount - 1).toDouble().pow(2.0)).toLong())
+        delay(delay.toLong())
         result = this.invoke()
     }
     return result
