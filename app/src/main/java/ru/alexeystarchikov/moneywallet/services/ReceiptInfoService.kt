@@ -152,6 +152,15 @@ class ReceiptInfoService {
             Log.d(TAG, "Logging into service: ${Thread.currentThread().stackTrace}")
             val data = LoginData(login, password, BuildConfig.FnsClientSecret)
             val session = mApi.login(data)
+            Analytics.trackEvent(
+                "ReceiptInfoService.login done",
+                mutableMapOf(
+                    "StackTrace" to Thread.currentThread().stackTrace.toString(),
+                    "sessionId" to session.sessionId?.substring(0, 5),
+                    "refreshToken" to session.refresh_token?.substring(0, 5)
+                )
+            )
+            Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
             NetworkResult.Success(session.sessionId ?: "")
         } catch (error: Throwable) {
             NetworkResult.Error(LoginException(error))
@@ -168,6 +177,16 @@ class ReceiptInfoService {
             )
             Log.d(TAG, "Getting ticket qr=$qr: ${Thread.currentThread().stackTrace}")
             val receiptInfo = mApi.getTicket(sessionId, QRInfo(qr))
+            Analytics.trackEvent(
+                "ReceiptInfoService.getTicket",
+                mutableMapOf(
+                    "StackTrace" to Thread.currentThread().stackTrace.toString(),
+                    "id" to receiptInfo.id?.substring(0, 5),
+                    "kind" to receiptInfo.kind,
+                    "status" to receiptInfo.status.toString()
+                )
+            )
+            Log.d(TAG, "Got ticket: id=${receiptInfo.id?.substring(0, 5)} kind=${receiptInfo.kind} status=${receiptInfo.status}")
             NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
             NetworkResult.Error(TicketException(error))
