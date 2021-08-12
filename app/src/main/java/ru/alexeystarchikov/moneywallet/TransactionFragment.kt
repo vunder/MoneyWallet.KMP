@@ -461,11 +461,13 @@ ${item.name}"""
     }
 
     private fun receiptError(message: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.receipt_error_title)
-            .setMessage(message)
-            .setNeutralButton(R.string.dialog_ok, null)
-            .show()
+        lifecycleScope.launch(Dispatchers.Main) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.receipt_error_title)
+                .setMessage(message)
+                .setNeutralButton(R.string.dialog_ok, null)
+                .show()
+        }
     }
 
     companion object {
