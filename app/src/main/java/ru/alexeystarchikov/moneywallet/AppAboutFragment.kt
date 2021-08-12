@@ -105,7 +105,7 @@ class AppAboutFragment : Fragment() {
     }
 
     private fun createBillingClient(purchase: Boolean) {
-        billingHelper = BillingHelper(requireActivity(), selectMobileServiceType).apply {
+        billingHelper = BillingHelper(requireActivity()).apply {
             setOnPurchaseListener { purchased: Boolean ->
                 setCurrentStatus(purchased, context)
                 billingHelper = null

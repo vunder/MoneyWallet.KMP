@@ -42,7 +42,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.domain.usecase.SelectMobileServiceType
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
@@ -64,9 +63,6 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
 
     @Inject
     lateinit var authenticator: OneDriveAuthenticator
-
-    @Inject
-    lateinit var selectMobileServiceType: SelectMobileServiceType
 
     private var contentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
@@ -195,7 +191,7 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
                         .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
                         .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
                         .setPositiveButton(R.string.prefs_purchase) { _: DialogInterface?, _: Int ->
-                            BillingHelper(activity, selectMobileServiceType)
+                            BillingHelper(activity)
                                 .setOnPurchaseListener { x: Boolean ->
                                     if (x) preference.performClick()
                                 }
