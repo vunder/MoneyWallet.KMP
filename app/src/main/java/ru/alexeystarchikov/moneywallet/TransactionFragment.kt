@@ -230,15 +230,15 @@ class TransactionFragment : Fragment(), OnBackPressed {
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_transaction, menu)
         optionsMenu = menu
-        viewModel!!.hasLocation().removeObservers(this)
-        viewModel!!.hasLocation().observe(
+        viewModel?.hasLocation()?.removeObservers(this)
+        viewModel?.hasLocation()?.observe(
             this,
             { flag: Boolean? ->
-                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag!!
+                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag ?: false
             })
-        viewModel!!.canChangeLocation().removeObservers(this)
-        viewModel!!.canChangeLocation().observe(this, { flag: Boolean? ->
-            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag!!
+        viewModel?.canChangeLocation()?.removeObservers(this)
+        viewModel?.canChangeLocation()?.observe(this, { flag: Boolean? ->
+            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = (flag ?: false)
                     && context?.let {
                 ActivityCompat.checkSelfPermission(
                     it,
@@ -247,7 +247,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             } == PackageManager.PERMISSION_GRANTED
         })
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
-            !viewModel!!.isScheduledMode
+            !(viewModel?.isScheduledMode ?: true)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
