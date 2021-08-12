@@ -1331,24 +1331,8 @@ object PreferencesHelper {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
                 .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
         }
-        // HMS
-        /// TODO: Add code for huawei flavor
-//        try {
-//            HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
-//        } catch (e: Throwable) {
-//            CrashesHelper.logError(
-//                e,
-//                "PreferencesHelper.configureAnalytics.HiAnalytics",
-//                hashMapOf<String, String>().apply { fillOSProperties(context) })
-//        }
-//        try {
-//            AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
-//        } catch (e: Throwable) {
-//            CrashesHelper.logError(
-//                e,
-//                "PreferencesHelper.configureAnalytics.AGConnectCrash",
-//                hashMapOf<String, String>().apply { fillOSProperties(context) })
-//        }
+
+        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
