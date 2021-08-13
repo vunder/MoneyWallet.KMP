@@ -119,13 +119,13 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         val hasNavigation = viewModel!!.hasLineView() || viewModel!!.hasBarView()
                 || viewModel!!.hasPieView() || viewModel!!.hasListView()
         if (hasNavigation) {
-            binding.reportSelection.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
+            binding.reportSelection.setOnItemSelectedListener { menuItem: MenuItem ->
                 changeCurrentView(menuItem.itemId)
                 true
             }
             binding.reportSelection.visibility = View.VISIBLE
         } else {
-            binding.reportSelection.setOnNavigationItemSelectedListener(null)
+            binding.reportSelection.setOnItemSelectedListener(null)
             binding.reportSelection.visibility = View.GONE
         }
     }
