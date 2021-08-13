@@ -77,6 +77,7 @@ class ReceiptInfoService {
 
     @Serializable
     class RootObject {
+        val status: Int? = null
         var ticket: Ticket? = null
     }
 
@@ -140,10 +141,7 @@ class ReceiptInfoService {
 
     suspend fun login(login: String, password: String): NetworkResult<String> =
         try {
-            Log.d(
-                TAG,
-                "Logging into service: ${Thread.currentThread().stackTrace.joinToString("|")}"
-            )
+            Log.d(TAG, "Logging into service")
             val data = LoginData(login, password, BuildConfig.FnsClientSecret)
             val session = mApi.login(data)
             Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
@@ -154,10 +152,7 @@ class ReceiptInfoService {
 
     suspend fun getTicket(sessionId: String, qr: String): NetworkResult<String> =
         try {
-            Log.d(
-                TAG,
-                "Getting ticket qr=$qr: ${Thread.currentThread().stackTrace.joinToString("|")}"
-            )
+            Log.d(TAG, "Getting ticket qr=$qr")
             val receiptInfo = mApi.getTicket(sessionId, QRInfo(qr))
             Log.d(
                 TAG,
@@ -165,7 +160,10 @@ class ReceiptInfoService {
                     receiptInfo.id?.substring(0, 5)
                 } kind=${receiptInfo.kind} status=${receiptInfo.status}"
             )
-            NetworkResult.Success(receiptInfo.id ?: "")
+            if (receiptInfo.status == 3)
+                NetworkResult.Error(Throwable("No receipt information yet"))
+            else
+                NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
             NetworkResult.Error(error)
         }
@@ -174,6 +172,7 @@ class ReceiptInfoService {
         try {
             Log.d(TAG, "Getting receipt")
             val root = mApi.getReceipt(sessionId, ticket)
+            Log.d(TAG, "Got root: status=${root.status}")
             val receipt = root.ticket?.document?.receipt
             if (receipt != null) {
                 Log.d(TAG, "Got receipt: totalSum=${receipt.totalSum} items=${receipt.items.size}")
@@ -186,6 +185,8 @@ class ReceiptInfoService {
                     item.sum /= 100.0 * sign
                 }
                 NetworkResult.Success(receipt)
+            } else if (root.status == 3) {
+                NetworkResult.Error(Throwable("No receipt details yet"))
             } else {
                 NetworkResult.Error(Throwable("No receipt value"))
             }
@@ -199,6 +200,7 @@ class ReceiptInfoService {
                 val request = chain.request()
                 val response = chain.proceed(request)
 
+                Log.d("responseJson", response.body?.readString() ?: "")
                 if (!response.isSuccessful) {
                     val requestJson = request.readBodyString()
                     val responseJson = response.body?.readString()
@@ -235,11 +237,13 @@ suspend fun <T> (suspend () -> ReceiptInfoService.NetworkResult<T>).retry(
     var retryCount = 0
     var result = this.invoke()
     while (result is ReceiptInfoService.NetworkResult.Error && retryCount++ < maxRetries) {
-//        val delay = retryDelayMillis * 2.0.pow(retryCount - 1.0)
-        val delay = retryDelayMillis * retryCount
+//        val delay = retryDelayMillis * 2.0.pow(retryCount - 1.0) // retryDelayMillis * 2^x
+//        val delay = retryDelayMillis * retryCount // retryDelayMillis * x
+        val delay = retryDelayMillis
+        val stackTrace = Thread.currentThread().stackTrace.joinToString("|")
         Log.d(
             ReceiptInfoService.TAG,
-            "Retry network operation ($this): delay=$delay retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"
+            "Retry network operation ($stackTrace): delay=$delay retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"
         )
         delay(delay.toLong())
         result = this.invoke()

@@ -38,14 +38,14 @@ fun utcNow(): Long {
     try {
         val dateFormat = SimpleDateFormat("yyyy.MM.dd HH:mm:ss", Locale.getDefault())
         val date = Date(time)
-        dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"))
+        dateFormat.timeZone = TimeZone.getTimeZone("UTC")
         val strDate = dateFormat.format(date)
 //            System.out.println("Local Millis * " + date.getTime() + "  ---UTC time  " + strDate);//correct
 
         val dateFormatLocal = SimpleDateFormat("yyyy.MM.dd HH:mm:ss", Locale.getDefault())
         val utcDate = dateFormatLocal.parse(strDate)
 //            System.out.println("UTC Millis * " + utcDate.getTime() + " ------  " + dateFormatLocal.format(utcDate));
-        val utcMillis = utcDate.time
+        val utcMillis = utcDate?.time ?: Date().time
         return utcMillis
     } catch (e: Exception) {
         e.printStackTrace()
