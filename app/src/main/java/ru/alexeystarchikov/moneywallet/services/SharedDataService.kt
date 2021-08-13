@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.services
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.util.Log
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
@@ -185,80 +184,88 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun sendCache() {
-        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled && !mSending.get()) {
+        if (!PreferencesHelper.getSharedDataEnabled(mApp))
+            return
+
+        if (mWrapper.isNetworkEnabled && mSending.compareAndSet(false, true)) {
             val folder = File(mApp.filesDir.path + "/SyncSend")
-            if (folder.exists() && mSending.compareAndSet(false, true)) {
-                disposeSend()
-                scope.launch {
-                    try {
-                        if (!mWrapper.init()) {
-                            scheduleSend(resetState = true)
-                            return@launch
-                        }
-                        var files = folder.listFiles()
-                        do {
-                            files?.forEach { file ->
-                                eventBus.publish(
-                                    EventQueue.SHARED_DATA_SEND_EVENT,
-                                    SharedDataSendingNotification(true)
-                                )
+            if (!folder.exists()) {
+                scheduleSend(resetState = true)
+                return
+            }
+            disposeSend()
+            scope.launch {
+                try {
+                    if (!mWrapper.init()) {
+                        scheduleSend(resetState = true)
+                        return@launch
+                    }
+                    var files = folder.listFiles()
+                    do {
+                        files?.forEach { file ->
+                            eventBus.publish(
+                                EventQueue.SHARED_DATA_SEND_EVENT,
+                                SharedDataSendingNotification(true)
+                            )
 
-                                val total = StringBuilder()
-                                FileReader(file).use { fr ->
-                                    BufferedReader(fr).use { br ->
-                                        var line: String?
-                                        while (br.readLine().also { line = it } != null) {
-                                            total.append(line).append('\n')
-                                        }
-                                    }
-                                }
-                                val text = total.toString()
-                                val p1 = text.indexOf("<Dest>")
-                                val p2 = text.indexOf("</Dest>")
-                                if (p1 < 0 || p2 < 0) {
-                                    val properties = hashMapOf(
-                                        "Source" to "sendCache",
-                                        "File" to file.name
-                                    )
-                                    CrashesHelper.logError(
-                                        java.lang.Exception("Did not find Dest"),
-                                        properties,
-                                        ErrorAttachmentLog.attachmentWithText(
-                                            text,
-                                            file.absolutePath
-                                        )
-                                    )
-                                } else {
-                                    val subscriber = text.substring(p1 + 6, p2)
-
-                                    mWrapper.sendTransaction(
-                                        subscriber,
-                                        file.name,
-                                        text
-                                    )
-
-                                    if (!file.delete()) {
-                                        mSending.set(false)
-                                        throw IOException("Cannot delete file " + file.name)
+                            val total = StringBuilder()
+                            FileReader(file).use { fr ->
+                                BufferedReader(fr).use { br ->
+                                    var line: String?
+                                    while (br.readLine().also { line = it } != null) {
+                                        total.append(line).append('\n')
                                     }
                                 }
                             }
+                            val text = total.toString()
+                            val p1 = text.indexOf("<Dest>")
+                            val p2 = text.indexOf("</Dest>")
+                            if (p1 < 0 || p2 < 0) {
+                                val properties = hashMapOf(
+                                    "Source" to "sendCache",
+                                    "File" to file.name
+                                )
+                                CrashesHelper.logError(
+                                    java.lang.Exception("Did not find Dest"),
+                                    properties,
+                                    ErrorAttachmentLog.attachmentWithText(
+                                        text,
+                                        file.absolutePath
+                                    )
+                                )
+                            } else {
+                                val subscriber = text.substring(p1 + 6, p2)
 
-                            files = folder.listFiles()
-                        } while (files != null && files.isNotEmpty())
-                        scheduleSend(resetState = true)
-                    } catch (error: Throwable) {
-                        CrashesHelper.logError(error, "SharedDataService.sendCache")
-                        scheduleSend(resetState = true)
-                    } finally {
-                        eventBus.publish(
-                            EventQueue.SHARED_DATA_SEND_EVENT,
-                            SharedDataSendingNotification(false)
-                        )
-                    }
+                                mWrapper.sendTransaction(
+                                    subscriber,
+                                    file.name,
+                                    text
+                                )
+
+                                if (!file.delete()) {
+                                    mSending.set(false)
+                                    throw IOException("Cannot delete file " + file.name)
+                                }
+                            }
+                        }
+
+                        files = folder.listFiles()
+                    } while (files != null && files.isNotEmpty())
+
+                    eventBus.publish(
+                        EventQueue.SHARED_DATA_SEND_EVENT,
+                        SharedDataSendingNotification(false)
+                    )
+                    scheduleSend(resetState = true)
+                } catch (error: Throwable) {
+                    CrashesHelper.logError(error, "SharedDataService.sendCache")
+
+                    eventBus.publish(
+                        EventQueue.SHARED_DATA_SEND_EVENT,
+                        SharedDataSendingNotification(false)
+                    )
+                    scheduleSend(resetState = true)
                 }
-            } else {
-                scheduleSend(!mSending.get())
             }
         } else {
             scheduleSend(!mSending.get())
@@ -266,9 +273,10 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
     }
 
     private fun receiveCache() {
-        if (PreferencesHelper.getSharedDataEnabled(mApp) && mWrapper.isNetworkEnabled
-            && mReceiving.compareAndSet(false, true)
-        ) {
+        if (!PreferencesHelper.getSharedDataEnabled(mApp))
+            return
+
+        if (mWrapper.isNetworkEnabled && mReceiving.compareAndSet(false, true)) {
             scope.launch {
                 try {
                     val initialized = mWrapper.init()
@@ -1019,18 +1027,18 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             if (sharedPreferences!!.getBoolean(key, false)) {
                 querySend()
                 queryReceive()
-            } else {
-                val folder = File(mApp.filesDir.path + "/SyncSend")
-                if (folder.exists()) {
-                    val files = folder.listFiles()
-                    if (files != null) {
-                        for (file in files) {
-                            if (!file.delete()) {
-                                Log.d("", file.name)
-                            }
-                        }
-                    }
-                }
+//            } else {
+//                val folder = File(mApp.filesDir.path + "/SyncSend")
+//                if (folder.exists()) {
+//                    val files = folder.listFiles()
+//                    if (files != null) {
+//                        for (file in files) {
+//                            if (!file.delete()) {
+//                                Log.d("", file.name)
+//                            }
+//                        }
+//                    }
+//                }
             }
         }
     }
