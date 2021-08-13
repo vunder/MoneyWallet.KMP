@@ -156,7 +156,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(excepion: MsalException) {
-                if (excepion.message != "timeout")
+                if (excepion.message != "timeout" && excepion.errorCode != "io_error")
                     excepion.log("MSALWrapperImpl.getCurrentAccountListener.onError")
                 resetState()
             }

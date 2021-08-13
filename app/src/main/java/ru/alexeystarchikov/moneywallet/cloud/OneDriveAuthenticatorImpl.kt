@@ -148,7 +148,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(excepion: MsalException) {
-                if (excepion.message != "timeout")
+                if (excepion.message != "timeout" && excepion.errorCode != "io_error")
                     excepion.log("OneDriveAuthenticatorImpl.getCurrentAccountListener.onError")
                 resetState()
             }
