@@ -13,7 +13,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.CombinedLoadStates
@@ -168,78 +167,81 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
             }
         })
-        if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
-            binding.confirmedBalanceLayout.visibility = View.VISIBLE
-            mDatabase.accountDao.getConfirmedBalance(mAccount!!.id)
-                .removeObservers(viewLifecycleOwner)
-            mDatabase.accountDao.getConfirmedBalance(mAccount!!.id).observe(
-                viewLifecycleOwner,
-                { confirmedBalance: BigDecimal? ->
-                    binding.accountConfirmedBalance.text =
-                        mCurrency!!.amountToText(confirmedBalance)
-                }
-            )
-        } else {
-            binding.confirmedBalanceLayout.visibility = View.GONE
-        }
-        mDatabase.accountDao.getLive(mAccount!!.id).removeObservers(viewLifecycleOwner)
-        mDatabase.accountDao.getLive(mAccount!!.id)
-            .observe(viewLifecycleOwner, Observer { account: Account? ->
-                if (account == null) return@Observer
-                mAccount = account
-                adapter!!.setAccount(account)
-                mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
-                mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-                if (mAccount!!.hasImage() && mAccount!!.image != null) {
-                    try {
-                        val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
-                        binding.image.setImageBitmap(bmp)
-                    } catch (e: Exception) {
+        lifecycleScope.launchWhenStarted {
+            if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
+                binding.confirmedBalanceLayout.visibility = View.VISIBLE
+                mDatabase.accountDao.getConfirmedBalance(mAccount!!.id)
+                    .collect { confirmedBalance: BigDecimal? ->
+                        binding.accountConfirmedBalance.text =
+                            mCurrency!!.amountToText(confirmedBalance)
+                    }
+            } else {
+                binding.confirmedBalanceLayout.visibility = View.GONE
+            }
+
+            mDatabase.accountDao.getLive(mAccount!!.id)
+                .collect { account: Account? ->
+                    if (account == null) return@collect
+
+                    mAccount = account
+                    adapter?.setAccount(account)
+                    mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
+                    mCurrency?.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(
+                            requireContext()
+                        )
+                    )
+                    if (mAccount!!.hasImage() && mAccount!!.image != null) {
+                        try {
+                            val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
+                            binding.image.setImageBitmap(bmp)
+                        } catch (e: Exception) {
+                            binding.image.setImageResource(mAccount!!.type.getImageResource())
+                        }
+                    } else {
                         binding.image.setImageResource(mAccount!!.type.getImageResource())
                     }
-                } else {
-                    binding.image.setImageResource(mAccount!!.type.getImageResource())
-                }
-                val searchView =
-                    optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                val searchModeActive = searchView?.isIconified == false
+                    val searchView =
+                        optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+                    val searchModeActive = searchView?.isIconified == false
 
-                val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val windowMetrics = requireActivity().windowManager.currentWindowMetrics
-                    val insets = windowMetrics.windowInsets
-                        .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
-                    windowMetrics.bounds.width() - insets.left - insets.right
-                } else {
-                    val displayMetrics = DisplayMetrics()
-                    requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
-                    displayMetrics.widthPixels
-                }
-
-                val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
-                binding.name.apply {
-                    maxWidth = screenWidth - px
-                    text = if (searchModeActive) null else mAccount!!.name
-                }
-                if (mAccount!!.balance == null) {
-                    mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                }
-                val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
-                    mAccount!!.balance = balance
-                    mDatabase.accountDao.update(mAccount!!)
-                    return@Observer
-                }
-                binding.balance.text = if (searchModeActive) null else balanceText
-                if (account.description != null && account.description!!.trim { it <= ' ' }
-                        .isNotEmpty()) {
-                    binding.memo.apply {
-                        visibility = View.VISIBLE
-                        text = account.description!!.trim { it <= ' ' }
+                    val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        val windowMetrics = requireActivity().windowManager.currentWindowMetrics
+                        val insets = windowMetrics.windowInsets
+                            .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                        windowMetrics.bounds.width() - insets.left - insets.right
+                    } else {
+                        val displayMetrics = DisplayMetrics()
+                        requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
+                        displayMetrics.widthPixels
                     }
-                } else {
-                    binding.memo.visibility = View.GONE
+
+                    val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
+                    binding.name.apply {
+                        maxWidth = screenWidth - px
+                        text = if (searchModeActive) null else mAccount!!.name
+                    }
+                    if (mAccount!!.balance == null) {
+                        mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                    }
+                    val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                    if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
+                        mAccount!!.balance = balance
+                        mDatabase.accountDao.update(mAccount!!)
+                        return@collect
+                    }
+                    binding.balance.text = if (searchModeActive) null else balanceText
+                    if (account.description != null && account.description!!.trim { it <= ' ' }
+                            .isNotEmpty()) {
+                        binding.memo.apply {
+                            visibility = View.VISIBLE
+                            text = account.description!!.trim { it <= ' ' }
+                        }
+                    } else {
+                        binding.memo.visibility = View.GONE
+                    }
                 }
-            })
+        }
     }
 
     private var mLastFilterState: String? = null

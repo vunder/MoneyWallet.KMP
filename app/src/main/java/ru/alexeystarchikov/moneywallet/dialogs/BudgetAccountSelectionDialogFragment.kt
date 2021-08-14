@@ -16,10 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -84,9 +81,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         mAdapter = AccountAdapter(ids)
         binding.recyclerView.adapter = mAdapter
         lifecycleScope.launchWhenStarted {
-            mDatabase
-                .accountDao
-                .allFlow
+            mDatabase.accountDao.all
                 .collect { accounts ->
                     if (ids.isEmpty()) {
                         ids.addAll(accounts.map { it.id })
@@ -99,15 +94,9 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             binding.searchView.queryTextChangeFlow(this)
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .collectLatest { queryAccounts(it) }
+                .flatMapLatest { mDatabase.accountDao.query(it) }
+                .collect { mAdapter?.setItems(it) }
         }
-    }
-
-    private fun queryAccounts(searchText: String) {
-        mDatabase
-            .accountDao
-            .getAll(searchText)
-            .observe(this, { mAdapter!!.setItems(it) })
     }
 
     private interface AccountListener {

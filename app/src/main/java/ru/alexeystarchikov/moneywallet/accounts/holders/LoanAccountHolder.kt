@@ -1,18 +1,26 @@
 package ru.alexeystarchikov.moneywallet.accounts.holders
 
-import android.app.Activity
+import android.view.MenuInflater
 import android.view.View
 import android.widget.TextView
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 
-internal class LoanAccountHolder(activity: Activity, view: View) : AccountHolder(activity, view) {
+internal class LoanAccountHolder(
+    view: View,
+    menuInflater: MenuInflater
+) : AccountHolder(view, menuInflater) {
     private val mBalanceCaption = itemView.findViewById<TextView>(R.id.account_balance_caption)
 
-    override fun bind(account: Account, currency: Currency, reorder: Boolean, accountDao: AccountDao) {
+    override fun bind(
+        account: Account,
+        currency: Currency,
+        reorder: Boolean,
+        accountDao: AccountDao
+    ) {
         super.bind(account, currency, reorder, accountDao)
 
         mBalanceTextView.text = currency.amountToText(account.balance?.abs() ?: BigDecimal.ZERO)

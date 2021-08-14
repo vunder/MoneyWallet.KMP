@@ -21,12 +21,12 @@ import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
@@ -73,7 +73,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
-        mAdapter = AccountAdapter(requireActivity(), mDatabase)
+        mAdapter = AccountAdapter(mDatabase, requireActivity().menuInflater)
         val helper = TouchHelper(mAdapter!!)
         val touchHelper = ItemTouchHelper(helper)
         mAdapter!!.setTouchHelper(touchHelper)
@@ -255,7 +255,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         if (context == null) return
 
         lifecycleScope.launchWhenStarted {
-            mDatabase.accountDao.allFlow
+            mDatabase.accountDao.all
                 .map { it.toMutableList() }
                 .collect {
                     PreferencesHelper.reorderAccountList(it, context)

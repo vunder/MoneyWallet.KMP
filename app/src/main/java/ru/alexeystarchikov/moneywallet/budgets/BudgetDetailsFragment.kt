@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
@@ -55,20 +56,23 @@ class BudgetDetailsFragment : Fragment() {
         // Inflate the layout for this fragment
         _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
         if (arguments != null) {
-            database.budgetDao.getLive(requireArguments().getInt(ARG_BUDGET_ID))
-                .observe(viewLifecycleOwner, { budget: Budget? ->
-                    if (budget != null) {
-                        viewModel.setBudget(budget)
-                        if (activity != null) {
-                            val actionBar = (activity as SingleFragmentActivity?)!!.supportActionBar
-                            actionBar?.title = String.format(
-                                Locale.getDefault(),
-                                getString(R.string.budget_details_title),
-                                budget.name.replace("\"", "\\\"")
-                            )
+            lifecycleScope.launchWhenStarted {
+                database.budgetDao.getLive(requireArguments().getInt(ARG_BUDGET_ID))
+                    .collect { budget: Budget? ->
+                        if (budget != null) {
+                            viewModel.setBudget(budget)
+                            if (activity != null) {
+                                val actionBar =
+                                    (activity as SingleFragmentActivity?)!!.supportActionBar
+                                actionBar?.title = String.format(
+                                    Locale.getDefault(),
+                                    getString(R.string.budget_details_title),
+                                    budget.name.replace("\"", "\\\"")
+                                )
+                            }
                         }
                     }
-                })
+            }
             binding.budgetDetailsEdit.setOnClickListener {
                 val budgetIntent = newIntent(context, requireArguments().getInt(ARG_BUDGET_ID))
                 startActivity(budgetIntent)

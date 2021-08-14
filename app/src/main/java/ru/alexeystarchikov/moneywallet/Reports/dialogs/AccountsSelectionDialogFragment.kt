@@ -118,8 +118,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         val adapter = AccountAdapter()
         binding.recyclerView.adapter = adapter
         lifecycleScope.launchWhenStarted {
-            database.accountDao
-                .allFlow
+            database.accountDao.all
                 .collect { list ->
                     items = list
                     adapter.setItems(list)

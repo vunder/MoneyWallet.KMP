@@ -11,19 +11,16 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.map
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -73,14 +70,14 @@ class CategorySelectionDialogFragment : DialogFragment() {
         adapter = CategoryAdapter()
         frequentAdapter = FrequentCategoryAdapter()
         binding.recyclerView.adapter = ConcatAdapter(frequentAdapter, adapter)
-        if (context != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-            val topFrequentCategories = database.categoryDao.topFrequentCategories
-            frequentAdapter.setCategories(topFrequentCategories)
-            database
-                .categoryDao
-                .all
-                .observe(this, { categories: List<Category> ->
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val topFrequentCategories = database.categoryDao.topFrequentCategories
+        frequentAdapter.setCategories(topFrequentCategories)
+
+        lifecycleScope.launchWhenStarted {
+            database.categoryDao.allFlow
+                .take(1)
+                .collect { categories: List<Category> ->
                     adapter.setCategories(categories, "")
                     var categoryId = 0
                     if (bundle.containsKey(ARG_CATEGORY_ID)) {
@@ -112,47 +109,47 @@ class CategorySelectionDialogFragment : DialogFragment() {
                         database
                             .accountDao
                             .all
+                            .take(1)
                             .map { it.toMutableList() }
-                            .observe(this, { accounts ->
-                                if (accounts != null) {
-                                    PreferencesHelper.reorderAccountList(accounts, context)
-                                    adapter.setAccounts(accounts, database.currencyDao.all)
-                                    if (finalCategoryId == 0) {
-                                        var accountId = 0
-                                        if (bundle.containsKey(ARG_ACCOUNT_ID)) {
-                                            accountId = bundle.getInt(ARG_ACCOUNT_ID)
-                                        } else if (preferences.contains("last_used_transfer_account_id")) {
-                                            accountId = preferences.getInt(
-                                                "last_used_transfer_account_id",
-                                                0
-                                            )
-                                        }
-                                        if (accountId > 0) {
-                                            for (i in accounts.indices) {
-                                                if (accounts[i].id == accountId) {
-                                                    (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                                        topFrequentCategories.size + categories.size + i,
-                                                        20
-                                                    )
-                                                    break
-                                                }
+                            .collect { accounts ->
+                                PreferencesHelper.reorderAccountList(accounts, context)
+                                adapter.setAccounts(accounts, database.currencyDao.all)
+                                if (finalCategoryId == 0) {
+                                    var accountId = 0
+                                    if (bundle.containsKey(ARG_ACCOUNT_ID)) {
+                                        accountId = bundle.getInt(ARG_ACCOUNT_ID)
+                                    } else if (preferences.contains("last_used_transfer_account_id")) {
+                                        accountId = preferences.getInt(
+                                            "last_used_transfer_account_id",
+                                            0
+                                        )
+                                    }
+                                    if (accountId > 0) {
+                                        for (i in accounts.indices) {
+                                            if (accounts[i].id == accountId) {
+                                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                                    topFrequentCategories.size + categories.size + i,
+                                                    20
+                                                )
+                                                break
                                             }
                                         }
                                     }
                                 }
-                            })
+                            }
                     }
-                })
-            lifecycleScope.launchWhenStarted {
-                binding.searchView.queryTextChangeFlow(this)
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-                    .collectLatest { searchText -> queryCategories(searchText) }
-            }
-            if (preferences.getBoolean("activate_category_search", false)) {
-                binding.searchView.isIconified = false
-            }
+                }
         }
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeFlow(this)
+                .debounce(Settings.SEARCH_DELAY)
+                .distinctUntilChanged()
+                .collectLatest { searchText -> queryCategories(searchText) }
+        }
+        if (preferences.getBoolean("activate_category_search", false)) {
+            binding.searchView.isIconified = false
+        }
+
         binding.toolbar.inflateMenu(R.menu.menu_category_selection)
         val addMenuItem = binding.toolbar.menu.findItem(R.id.category_add)
         addMenuItem.setOnMenuItemClickListener {
@@ -177,32 +174,33 @@ class CategorySelectionDialogFragment : DialogFragment() {
         } else {
             frequentAdapter.setCategories(null)
         }
-        if (context != null) {
-            database
-                    .categoryDao
-                    .all
-                    .observe(this, { categories: List<Category> ->
-                        adapter.setCategories(categories, searchText)
-                        if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
-                            database
-                                    .accountDao
-                                    .all
-                                    .map { it.toMutableList() }
-                                    .observe(this, { accounts ->
-                                        PreferencesHelper.reorderAccountList(accounts, context)
-                                        var i = 0
-                                        val text = searchText.lowercase(Locale.getDefault())
-                                        while (i < accounts.size) {
-                                            if (!accounts[i].name.lowercase(Locale.getDefault()).contains(text)) {
-                                                accounts.removeAt(i)
-                                            } else {
-                                                ++i
-                                            }
-                                        }
-                                        adapter.setAccounts(accounts, database.currencyDao.all)
-                                    })
-                        }
-                    })
+
+        lifecycleScope.launchWhenStarted {
+            database.categoryDao.allFlow
+                .take(1)
+                .collect { categories: List<Category> ->
+                    adapter.setCategories(categories, searchText)
+                    if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
+                        database.accountDao.all
+                            .take(1)
+                            .map { it.toMutableList() }
+                            .collect { accounts ->
+                                PreferencesHelper.reorderAccountList(accounts, context)
+                                var i = 0
+                                val text = searchText.lowercase(Locale.getDefault())
+                                while (i < accounts.size) {
+                                    if (!accounts[i].name.lowercase(Locale.getDefault())
+                                            .contains(text)
+                                    ) {
+                                        accounts.removeAt(i)
+                                    } else {
+                                        ++i
+                                    }
+                                }
+                                adapter.setAccounts(accounts, database.currencyDao.all)
+                            }
+                    }
+                }
         }
     }
 
@@ -396,7 +394,11 @@ class CategorySelectionDialogFragment : DialogFragment() {
             notifyDataSetChanged()
         }
 
-        private fun categoryHasText(item: CategoryItem, filter: String, allItems: List<CategoryItem>): Boolean {
+        private fun categoryHasText(
+            item: CategoryItem,
+            filter: String,
+            allItems: List<CategoryItem>
+        ): Boolean {
             var result = hasFilter(filter, item.Category!!.name.lowercase(Locale.getDefault()))
             if (!result) {
                 val subs = item.Subcategories

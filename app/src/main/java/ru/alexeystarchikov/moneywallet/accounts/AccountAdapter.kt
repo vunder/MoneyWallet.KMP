@@ -1,18 +1,15 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
-import android.app.Activity
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.holders.AccountHolder
 import ru.alexeystarchikov.moneywallet.accounts.holders.CreditCardAccountHolder
 import ru.alexeystarchikov.moneywallet.accounts.holders.DebitCardAccountHolder
 import ru.alexeystarchikov.moneywallet.accounts.holders.LoanAccountHolder
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -21,12 +18,15 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.lang.ref.WeakReference
 import java.util.*
 
-internal class AccountAdapter(activity: Activity, private val database: MoneyWalletDatabase) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
+internal class AccountAdapter(
+    private val database: MoneyWalletDatabase,
+    menuInflater: MenuInflater
+) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
     val mAccounts: MutableList<Account> = ArrayList()
-    private val activity: WeakReference<Activity> = WeakReference<Activity>(activity)
     private val mCurrencies: Dictionary<Int, Currency?> = Hashtable()
     private var reorder = false
     private var touchHelper: ItemTouchHelper? = null
+    private val menuInflaterReference = WeakReference(menuInflater)
     var position = 0
 
     override fun getItemCount(): Int {
@@ -39,7 +39,7 @@ internal class AccountAdapter(activity: Activity, private val database: MoneyWal
         var currency = mCurrencies[account.currencyId]
         if (currency == null) {
             currency = database.currencyDao[account.currencyId] ?: database.currencyDao.mainCurrency
-            currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(activity.get()!!))
+            currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(holder.itemView.context))
             mCurrencies.put(account.currencyId, currency)
         }
         holder.bind(account, currency!!, reorder, database.accountDao)
@@ -53,12 +53,36 @@ internal class AccountAdapter(activity: Activity, private val database: MoneyWal
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
-        val layoutInflater = activity.get()!!.layoutInflater
+        val layoutInflater = LayoutInflater.from(parent.context)
         val viewHolder = when (AccountType.fromInt(viewType)) {
-            AccountType.Loan -> LoanAccountHolder(activity.get()!!, layoutInflater.inflate(R.layout.list_item_account, parent, false))
-            AccountType.DebitCard -> DebitCardAccountHolder(activity.get()!!, layoutInflater.inflate(R.layout.list_item_account_debit_card, parent, false))
-            AccountType.CreditCard -> CreditCardAccountHolder(activity.get()!!, layoutInflater.inflate(R.layout.list_item_account_credit_card, parent, false))
-            else -> AccountHolder(activity.get()!!, layoutInflater.inflate(R.layout.list_item_account, parent, false))
+            AccountType.Loan -> LoanAccountHolder(
+                layoutInflater.inflate(
+                    R.layout.list_item_account,
+                    parent,
+                    false
+                ),
+                menuInflaterReference.get()!!
+            )
+            AccountType.DebitCard -> DebitCardAccountHolder(
+                layoutInflater.inflate(
+                    R.layout.list_item_account_debit_card,
+                    parent,
+                    false
+                ),
+                menuInflaterReference.get()!!
+            )
+            AccountType.CreditCard -> CreditCardAccountHolder(
+                layoutInflater.inflate(
+                    R.layout.list_item_account_credit_card,
+                    parent,
+                    false
+                ),
+                menuInflaterReference.get()!!
+            )
+            else -> AccountHolder(
+                layoutInflater.inflate(R.layout.list_item_account, parent, false),
+                menuInflaterReference.get()!!
+            )
         }
         viewHolder.itemView.setOnLongClickListener {
             position = viewHolder.bindingAdapterPosition

@@ -17,7 +17,7 @@ class AccountDetailsViewModel @Inject internal constructor(private val mDatabase
     private val mBalanceTextData = MutableLiveData<String>()
 
     fun setAccountId(accountId: Int) {
-        val accountLive = mDatabase.accountDao.getLive(accountId)
+//        val accountLive = mDatabase.accountDao.getLive(accountId)
         //        Transformations.switchMap(accountLive, account -> {
 //            mAccount = account;
 //            mTitleData.postValue(mAccount.getName());

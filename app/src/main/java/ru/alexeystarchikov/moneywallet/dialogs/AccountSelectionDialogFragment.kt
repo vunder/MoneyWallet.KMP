@@ -75,12 +75,10 @@ class AccountSelectionDialogFragment : DialogFragment() {
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .flatMapMerge {
-                    mDatabase.accountDao.allFlow.map { a ->
-                        Pair(
-                            a.toMutableList(),
-                            it
-                        )
-                    }
+                    mDatabase.accountDao.all
+                        .map { a ->
+                            Pair(a.toMutableList(), it)
+                        }
                 }
                 .collectLatest { list ->
                     setAccounts(list.first, list.second ?: "", list.second == null)

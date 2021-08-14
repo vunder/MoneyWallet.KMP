@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import java.math.BigDecimal
 
 @Dao
@@ -60,22 +62,19 @@ abstract class AccountDao {
     abstract fun remove(pair: AccountGroupPair)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
-    abstract val all: LiveData<List<Account>>
-
-    @get:Query("SELECT * FROM Account ORDER BY Name")
-    abstract val allFlow: Flow<List<Account>>
+    abstract val all: Flow<List<Account>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun all(): List<Account>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun getAll(query: String): LiveData<List<Account>>
+    abstract fun query(query: String): Flow<List<Account>>
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     abstract operator fun get(id: Int): Account?
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getLive(id: Int): LiveData<Account?>
+    abstract fun getLive(id: Int): Flow<Account?>
 
     @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
     abstract fun hasItems(): Boolean
@@ -86,7 +85,7 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun getConfirmedBalance(accountId: Int): LiveData<BigDecimal>
+    abstract fun getConfirmedBalance(accountId: Int): Flow<BigDecimal>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String?): Account?

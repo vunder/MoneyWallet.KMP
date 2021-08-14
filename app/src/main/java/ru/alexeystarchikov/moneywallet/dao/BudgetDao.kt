@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
-import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.models.Transaction
 
 @Dao
 abstract class BudgetDao {
@@ -80,7 +76,7 @@ abstract class BudgetDao {
     abstract operator fun get(budgetId: Int): Budget?
 
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
-    abstract fun getLive(budgetId: Int): LiveData<Budget?>
+    abstract fun getLive(budgetId: Int): Flow<Budget?>
 
     @get:Query("SELECT * FROM Budget")
     abstract val all: List<Budget>
@@ -123,7 +119,4 @@ abstract class BudgetDao {
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
     abstract fun removeEmptyReceiver(budgetId: Int)
-
-    @RawQuery(observedEntities = [Transaction::class])
-    abstract fun getBudgetTransactions(query: SupportSQLiteQuery?): LiveData<List<Transaction>>
 }
