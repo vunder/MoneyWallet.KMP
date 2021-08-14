@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 
@@ -45,6 +46,9 @@ abstract class CurrencyDao {
 
     @get:Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
     abstract val mainCurrency: Currency?
+
+    @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
+    abstract fun mainCurrency(): Flow<Currency>
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract fun getRates(currencyId: Int): List<CurrencyRate>

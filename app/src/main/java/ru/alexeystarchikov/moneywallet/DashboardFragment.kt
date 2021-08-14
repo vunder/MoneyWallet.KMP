@@ -75,7 +75,6 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             )
         }
         lifecycle.addObserver(observer!!)
-        updateValues()
         //Reassigning values to avoid animation at startup
         mDayIncomeOld = mDayIncome
         mDayExpenseOld = mDayExpense
@@ -112,7 +111,6 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun updateValues() {
-        mCurrency = mDatabase.currencyDao.mainCurrency
         if (mCurrency == null) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.review_main_currency_null_title)
@@ -281,13 +279,9 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun updateView() {
-        if (mCurrency == null) {
-            mCurrency = mDatabase.currencyDao.mainCurrency
-            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-        }
-        if (mCurrency == null) {
+        if (mCurrency == null)
             return
-        }
+
         val interpolator: TimeInterpolator = DecelerateInterpolator()
         val dayIncomeValueAnimator =
             ValueAnimator.ofFloat(mDayIncomeOld.toFloat(), mDayIncome.toFloat())
@@ -461,7 +455,18 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             startActivity(intent)
         }
 
-        updateView()
+        lifecycleScope.launchWhenStarted {
+            mDatabase.currencyDao.mainCurrency()
+                .collect {
+                    mCurrency = it
+                    mCurrency?.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+
+                    updateValues()
+                    updateView()
+                }
+        }
 
         return binding.root
     }
