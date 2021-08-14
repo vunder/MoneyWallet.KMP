@@ -78,19 +78,25 @@ class AccountListFragment : Fragment(), OnBackPressed {
         val touchHelper = ItemTouchHelper(helper)
         mAdapter!!.setTouchHelper(touchHelper)
         touchHelper.attachToRecyclerView(binding.accountRecyclerView)
-        mGroupsAdapter = AccountsGroupsAdapter(
-            mDatabase,
-            null,
-            PreferencesHelper.getPreserveDecimals(requireContext())
-        )
-        if (mViewGroups) {
-            val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
-            layoutManager.elevateHeaders(true)
-            binding.accountRecyclerView.layoutManager = layoutManager
-            binding.accountRecyclerView.adapter = mGroupsAdapter
-        } else {
-            binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
-            binding.accountRecyclerView.adapter = mAdapter
+
+        lifecycleScope.launchWhenStarted {
+            mDatabase.currencyDao.mainCurrency()
+                .collect { mainCurrency ->
+                    mGroupsAdapter = AccountsGroupsAdapter(
+                        mDatabase,
+                        mainCurrency,
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+                    if (mViewGroups) {
+                        val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
+                        layoutManager.elevateHeaders(true)
+                        binding.accountRecyclerView.layoutManager = layoutManager
+                        binding.accountRecyclerView.adapter = mGroupsAdapter
+                    } else {
+                        binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
+                        binding.accountRecyclerView.adapter = mAdapter
+                    }
+                }
         }
         binding.buttonAdd.inflate(R.menu.menu_accounts_add_action)
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
@@ -265,10 +271,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         lifecycleScope.launchWhenStarted {
             mDatabase.accountDao.groups
                 .collect {
-                    mGroupsAdapter?.setItems(
-                        it,
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
+                    mGroupsAdapter?.setItems(it)
                     binding.noAccountGroups.visibility =
                         if (mViewGroups && it.isEmpty()) View.VISIBLE else View.GONE
                 }

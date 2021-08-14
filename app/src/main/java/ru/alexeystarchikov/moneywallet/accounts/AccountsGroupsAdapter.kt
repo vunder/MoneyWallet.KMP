@@ -31,12 +31,11 @@ import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
     private val mDatabase: MoneyWalletDatabase,
-    groups: List<AccountsGroup>?,
-    preserveDecimals: Boolean
+    private val mainCurrency: Currency,
+    private val preserveDecimals: Boolean
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems: MutableList<ListItem> = ArrayList()
-    private val mCurrencies: Dictionary<Int, Currency?> = Hashtable()
-    private var mMainCurrency: Currency? = null
+    private val mCurrencies = Hashtable<Int, Currency?>()
 
     var position = 0
 
@@ -75,7 +74,7 @@ class AccountsGroupsAdapter internal constructor(
             return
 
         if (mItems[position].isHeader)
-            (holder as GroupHolder).bind(mItems[position] as HeaderItem, mMainCurrency)
+            (holder as GroupHolder).bind(mItems[position] as HeaderItem, mainCurrency)
         else
             (holder as AccountHolder).bind(mItems[position] as AccountItem)
     }
@@ -93,12 +92,7 @@ class AccountsGroupsAdapter internal constructor(
     override fun getAdapterData(): List<*> =
         mItems
 
-    fun setItems(items: List<AccountsGroup>, preserveDecimals: Boolean) {
-        mMainCurrency = mDatabase.currencyDao.mainCurrency
-        if (mMainCurrency != null) {
-            mMainCurrency!!.setPreserveDecimals(preserveDecimals)
-            mCurrencies.put(mMainCurrency!!.id, mMainCurrency)
-        }
+    fun setItems(items: List<AccountsGroup>) {
         mItems.clear()
         val dao = mDatabase.accountDao
         for (group in items) {
@@ -113,7 +107,7 @@ class AccountsGroupsAdapter internal constructor(
                 if (currency == null) {
                     currency = mDatabase.currencyDao[account.currencyId]
                     currency!!.setPreserveDecimals(preserveDecimals)
-                    mCurrencies.put(currency.id, currency)
+                    mCurrencies[currency.id] = currency
                 }
                 val currencyRate = mDatabase.currencyRateDao[currency.id]
                 val rate =
@@ -269,6 +263,7 @@ class AccountsGroupsAdapter internal constructor(
         RecyclerView.ViewHolder(binding.root)
 
     init {
-        groups?.let { setItems(it, preserveDecimals) }
+        mainCurrency.setPreserveDecimals(preserveDecimals)
+        mCurrencies[mainCurrency.id] = mainCurrency
     }
 }

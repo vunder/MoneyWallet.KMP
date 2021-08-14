@@ -17,15 +17,13 @@ import androidx.work.*
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.collect
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
-import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduleExecuteIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
+import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
@@ -33,6 +31,8 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduleTransactionItem
+import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -114,13 +114,25 @@ class ScheduledTransactionListFragment : Fragment() {
             false
         }
 
-        mAdapter = ScheduledTransactionAdapter(
-            requireContext(),
-            mDatabase
-        ) { id -> contract.launch(id) }
-        binding.scheduledTransactionRecyclerView.apply {
-            layoutManager = StickyLayoutManager(context, mAdapter).apply { elevateHeaders(true) }
-            adapter = mAdapter
+        lifecycleScope.launchWhenStarted {
+            mDatabase.currencyDao.mainCurrency()
+                .collect {
+                    mAdapter = ScheduledTransactionAdapter(
+                        mDatabase,
+                        it,
+                        PreferencesHelper.getPreserveDecimals(requireContext()),
+                        PreferencesHelper.getTransactionDateFormat(
+                            PreferenceManager.getDefaultSharedPreferences(
+                                requireContext()
+                            )
+                        )
+                    ) { id -> contract.launch(id) }
+                    binding.scheduledTransactionRecyclerView.apply {
+                        layoutManager =
+                            StickyLayoutManager(context, mAdapter).apply { elevateHeaders(true) }
+                        adapter = mAdapter
+                    }
+                }
         }
 
         return binding.root
@@ -133,7 +145,7 @@ class ScheduledTransactionListFragment : Fragment() {
             mDatabase.scheduledTransactionDao
                 .liveSchedule
                 .collect {
-                    mAdapter?.setItems(it)
+                    mAdapter?.setItems(it, requireContext())
                     launchBackgroundTasks(requireContext(), it.isNotEmpty())
                     binding.noScheduledTransactions.visibility =
                         if (it.isNotEmpty()) View.GONE else View.VISIBLE

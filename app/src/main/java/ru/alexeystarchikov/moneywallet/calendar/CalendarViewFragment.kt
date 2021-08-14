@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -21,7 +22,7 @@ import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.Schedu
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.viewModels.CalendarViewModel
@@ -78,7 +80,20 @@ class CalendarViewFragment : Fragment() {
                     refreshEvents()
                 }
                 lifecycleScope.launch {
-                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+                    database.currencyDao.mainCurrency().collect {
+                        scheduledTransactionAdapter = ScheduledTransactionAdapter(
+                            database,
+                            it,
+                            PreferencesHelper.getPreserveDecimals(requireContext()),
+                            PreferencesHelper.getTransactionDateFormat(
+                                PreferenceManager.getDefaultSharedPreferences(
+                                    requireContext()
+                                )
+                            )
+                        ) { id -> editScheduledTransactionObserver.launch(id) }
+
+                        showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+                    }
                 }
             }
         }
@@ -123,12 +138,13 @@ class CalendarViewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         lifecycleScope.launch {
             refreshEvents()
         }
-        lifecycleScope.launch {
-            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-        }
+//        lifecycleScope.launch {
+//            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+//        }
     }
 
     override fun onDestroy() {
@@ -214,16 +230,14 @@ class CalendarViewFragment : Fragment() {
             job.cancel()
         job = Job()
 
-        if (scheduledTransactionAdapter == null)
-            scheduledTransactionAdapter = ScheduledTransactionAdapter(
-                requireContext(),
-                database
-            ) { editScheduledTransactionObserver.launch(it) }
-        scheduledTransactionAdapter?.setItems(
-            database.scheduledTransactionDao.getSchedule(
-                DateTypeConverter.toString(selectedDate)
-            ), false
-        )
+        database.scheduledTransactionDao
+            .liveSchedule
+            .take(1)
+            .collect {
+                withContext(Dispatchers.Main) {
+                    scheduledTransactionAdapter?.setItems(it, requireContext())
+                }
+            }
 
         val query = SimpleSQLiteQuery(
             "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
