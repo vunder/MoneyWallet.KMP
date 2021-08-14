@@ -75,14 +75,6 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             )
         }
         lifecycle.addObserver(observer!!)
-        //Reassigning values to avoid animation at startup
-        mDayIncomeOld = mDayIncome
-        mDayExpenseOld = mDayExpense
-        mWeekIncomeOld = mWeekIncome
-        mWeekExpenseOld = mWeekExpense
-        mMonthIncomeOld = mMonthIncome
-        mMonthExpenseOld = mMonthExpense
-        mTotalBalanceOld = mTotalBalance
         if (context != null) {
             PreferenceManager.getDefaultSharedPreferences(context)
                 .registerOnSharedPreferenceChangeListener(this)
@@ -464,6 +456,16 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                     )
 
                     updateValues()
+
+                    //Reassigning values to avoid animation at startup
+                    mDayIncomeOld = mDayIncome
+                    mDayExpenseOld = mDayExpense
+                    mWeekIncomeOld = mWeekIncome
+                    mWeekExpenseOld = mWeekExpense
+                    mMonthIncomeOld = mMonthIncome
+                    mMonthExpenseOld = mMonthExpense
+                    mTotalBalanceOld = mTotalBalance
+
                     updateView()
                 }
         }
