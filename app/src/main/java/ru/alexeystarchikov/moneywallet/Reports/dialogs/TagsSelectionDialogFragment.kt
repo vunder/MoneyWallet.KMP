@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
@@ -22,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
+import kotlinx.coroutines.flow.collect
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -114,55 +116,60 @@ class TagsSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = TagAdapter()
         binding.recyclerView.adapter = adapter
-        val list = database.tagDao.all()
-        items = list
-        adapter.setItems(list)
-        if (list.isNotEmpty()) {
-            tracker = SelectionTracker.Builder(
-                    "mySelection",
-                    binding.recyclerView,
-                    MyStableIdKeyProvider(binding.recyclerView),
-                    object : ItemDetailsLookup<Long>() {
-                        override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                            val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                            if (view != null) {
-                                val vh = binding.recyclerView.getChildViewHolder(view)
-                                if (vh != null) {
-                                    return object : ItemDetails<Long>() {
-                                        override fun getPosition(): Int {
-                                            return vh.bindingAdapterPosition
-                                        }
 
-                                        override fun getSelectionKey(): Long {
-                                            return vh.itemId
+        lifecycleScope.launchWhenStarted {
+            database.tagDao.observeAll()
+                .collect { list ->
+                    items = list
+                    adapter.setItems(list)
+                    if (list.isNotEmpty()) {
+                        tracker = SelectionTracker.Builder(
+                            "mySelection",
+                            binding.recyclerView,
+                            MyStableIdKeyProvider(binding.recyclerView),
+                            object : ItemDetailsLookup<Long>() {
+                                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                                    if (view != null) {
+                                        val vh = binding.recyclerView.getChildViewHolder(view)
+                                        if (vh != null) {
+                                            return object : ItemDetails<Long>() {
+                                                override fun getPosition(): Int {
+                                                    return vh.bindingAdapterPosition
+                                                }
+
+                                                override fun getSelectionKey(): Long {
+                                                    return vh.itemId
+                                                }
+                                            }
                                         }
                                     }
+                                    return null
                                 }
+                            },
+                            StorageStrategy.createLongStorage()
+                        )
+                            .build()
+                        val ids = viewModel.configuration.tags
+                        if (ids != null) {
+                            for (id in ids) {
+                                tracker!!.select(id.toLong())
                             }
-                            return null
+                        } else {
+                            for (i in list.indices) {
+                                tracker!!.select(list[i].id.toLong())
+                            }
                         }
-                    },
-                    StorageStrategy.createLongStorage()
-            )
-                    .build()
-            val ids = viewModel.configuration.tags
-            if (ids != null) {
-                for (id in ids) {
-                    tracker!!.select(id.toLong())
-                }
-            } else {
-                for (i in list.indices) {
-                    tracker!!.select(list[i].id.toLong())
-                }
-            }
-            tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long?>() {
-                override fun onSelectionChanged() {
+                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long?>() {
+                            override fun onSelectionChanged() {
+                                raiseNoneSelected()
+                            }
+                        })
+                        adapter.setTracker(tracker)
+                    }
                     raiseNoneSelected()
                 }
-            })
-            adapter.setTracker(tracker)
         }
-        raiseNoneSelected()
     }
 
     private fun saveState() {
