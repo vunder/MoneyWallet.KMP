@@ -788,12 +788,12 @@ class TransactionEditViewModel @Inject constructor(application: Application, pri
         //Checking for currency transfer
         if (mOtherAccount != null) {
             val otherCurrency = mDatabase.currencyDao[mOtherAccount!!.currencyId]
-            if (mCurrency!!.id != otherCurrency!!.id) {
+            if (mCurrency?.id != otherCurrency?.id) {
                 return CurrencyTransferDialogFragment.transfer(
                         ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
                         mAmount,
                         mCurrency!!.id,
-                        otherCurrency.id
+                        otherCurrency!!.id
                 )
                         .doOnSuccess { setOtherAmount(it) }
                         .toSingle()

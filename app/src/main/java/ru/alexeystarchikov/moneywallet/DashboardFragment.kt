@@ -13,11 +13,12 @@ import android.view.animation.DecelerateInterpolator
 import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.subjects.PublishSubject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
@@ -34,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
@@ -56,8 +56,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
     private var mMonthExpenseOld = BigDecimal.ZERO
     private var mTotalBalance = BigDecimal.ZERO
     private var mTotalBalanceOld = BigDecimal.ZERO
-    private val mPreferencesObservable = PublishSubject.create<String>()
-    private var mDisposable: Disposable? = null
+    private val mPreferencesChannel = Channel<String>()
     private var observer: ScanQRCodeLifecycleObserver? = null
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
@@ -89,25 +88,27 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             PreferenceManager.getDefaultSharedPreferences(context)
                 .registerOnSharedPreferenceChangeListener(this)
         }
-        mDisposable = mPreferencesObservable
-            .debounce(800, TimeUnit.MILLISECONDS)
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe {
-                if (context != null) {
-                    val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                    if (preferences.contains("review_total_balance")) {
-                        readValues(preferences)
-                    } else {
-                        updateValues()
+        lifecycleScope.launchWhenStarted {
+            mPreferencesChannel.receiveAsFlow()
+                .debounce(800)
+                .flowOn(Dispatchers.Main)
+                .collect {
+                    if (context != null) {
+                        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                        if (preferences.contains("review_total_balance")) {
+                            readValues(preferences)
+                        } else {
+                            updateValues()
+                        }
+                        updateView()
                     }
-                    updateView()
                 }
-            }
+        }
     }
 
     override fun onDestroy() {
+        mPreferencesChannel.close()
         super.onDestroy()
-        mDisposable!!.dispose()
     }
 
     private fun updateValues() {
@@ -470,7 +471,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 "_balance"
             ))
         ) {
-            mPreferencesObservable.onNext(key)
+            mPreferencesChannel.trySend(key)
         }
     }
 
