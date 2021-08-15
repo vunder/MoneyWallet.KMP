@@ -220,11 +220,11 @@ class CalendarViewFragment : Fragment() {
         if (scheduledTransactionAdapter == null)
             database.currencyDao.mainCurrency()
                 .take(1)
-                .collect {
+                .collect { mainCurrency ->
+                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                    mainCurrency.setPreserveDecimals(preserveDecimals)
                     scheduledTransactionAdapter = ScheduledTransactionAdapter(
-                        database,
-                        it,
-                        PreferencesHelper.getPreserveDecimals(requireContext()),
+                        mainCurrency,
                         PreferencesHelper.getTransactionDateFormat(
                             PreferenceManager.getDefaultSharedPreferences(
                                 requireContext()

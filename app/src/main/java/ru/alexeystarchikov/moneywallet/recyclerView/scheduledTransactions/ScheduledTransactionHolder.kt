@@ -14,19 +14,24 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
 class ScheduledTransactionHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup,
-        addMargins: Boolean,
-        dateFormat: String,
-        private val clickListener: ((Int) -> Unit)?
-) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transaction, parent, false)), OnCreateContextMenuListener {
+    inflater: LayoutInflater,
+    parent: ViewGroup,
+    addMargins: Boolean,
+    dateFormat: String,
+    private val clickListener: ((Int) -> Unit)?
+) : RecyclerView.ViewHolder(
+    inflater.inflate(
+        R.layout.list_item_scheduled_transaction,
+        parent,
+        false
+    )
+), OnCreateContextMenuListener {
     private val mYearTextView: TextView = itemView.findViewById(R.id.schedule_date_year)
     private val mDateTextView: TextView = itemView.findViewById(R.id.schedule_date)
     private val mIconTextView: ImageView = itemView.findViewById(R.id.schedule_icon)
@@ -40,9 +45,7 @@ class ScheduledTransactionHolder(
     private val dateFormat: SimpleDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     private var transactionId: Int = -1
 
-    fun bind(transaction: ScheduledTransactionDetails,
-             currencies: Dictionary<Int?, Currency>,
-             hasSplits: Boolean) {
+    fun bind(transaction: ScheduledTransactionDetails) {
         transactionId = transaction.transaction.id
 
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -51,15 +54,30 @@ class ScheduledTransactionHolder(
         val highLightCalendar = Calendar.getInstance(Locale.getDefault())
         highLightCalendar.resetTime()
         if (calendar < highLightCalendar)
-            highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.amountNegative))
+            highlight.setBackgroundColor(
+                ContextCompat.getColor(
+                    itemView.context,
+                    R.color.amountNegative
+                )
+            )
         else if (calendar == highLightCalendar) {
             highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.today))
         } else {
             highLightCalendar.add(Calendar.DATE, 2)
             if (calendar <= highLightCalendar)
-                highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.amountPositive))
+                highlight.setBackgroundColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        R.color.amountPositive
+                    )
+                )
             else
-                highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.transparent))
+                highlight.setBackgroundColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        R.color.transparent
+                    )
+                )
         }
 
         val once = transaction.transaction.type === ScheduleType.Once
@@ -72,11 +90,21 @@ class ScheduledTransactionHolder(
             mYearTextView.visibility = View.GONE
         }
         mDateTextView.text = dateFormat.format(transaction.transaction.nextPayDate)
-        mAmountTextView.text = currencies[transaction.transaction.accountId].amountToText(transaction.transaction.amount)
+        mAmountTextView.text = transaction.currency?.amountToText(transaction.transaction.amount)
         if (transaction.transaction.amount < BigDecimal.ZERO) {
-            mAmountTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.amountNegative))
+            mAmountTextView.setTextColor(
+                ContextCompat.getColor(
+                    itemView.context,
+                    R.color.amountNegative
+                )
+            )
         } else {
-            mAmountTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.amountPositive))
+            mAmountTextView.setTextColor(
+                ContextCompat.getColor(
+                    itemView.context,
+                    R.color.amountPositive
+                )
+            )
         }
         mAccountTextView.text = transaction.account?.name
         if (transaction.receiver != null) {
@@ -90,7 +118,7 @@ class ScheduledTransactionHolder(
                 mCategoryTextView.text = transaction.category?.fullName
                 mCategoryTextView.visibility = View.VISIBLE
             }
-            hasSplits -> {
+            transaction.hasSplits -> {
                 mCategoryTextView.setText(R.string.has_splits_text)
                 mCategoryTextView.visibility = View.VISIBLE
             }
@@ -103,7 +131,7 @@ class ScheduledTransactionHolder(
                 mProjectTextView.text = transaction.project?.fullName
                 mProjectTextView.visibility = View.VISIBLE
             }
-            hasSplits -> {
+            transaction.hasSplits -> {
                 mProjectTextView.setText(R.string.has_splits_text)
                 mProjectTextView.visibility = View.VISIBLE
             }
@@ -113,8 +141,10 @@ class ScheduledTransactionHolder(
         }
         var memo = transaction.transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
-            memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
-                    transaction.transaction.nextPayDate)
+            memo = MemoTemplatesHelper.processTemplates(
+                itemView.context, memo,
+                transaction.transaction.nextPayDate
+            )
             mMemoTextView.text = memo
             mMemoTextView.visibility = View.VISIBLE
         } else {

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 
 @Dao
@@ -37,6 +38,9 @@ abstract class CurrencyRateDao {
 
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     abstract fun getRateForCurrency(currencyId: Int): Double
+
+    @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date DESC) GROUP BY ParentCurrencyCurrencyID")
+    abstract fun latestRates(): Flow<List<CurrencyRate>>
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     abstract fun getLatestCurrencyRate(currencyId: Int): CurrencyRate?

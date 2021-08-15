@@ -63,9 +63,19 @@ abstract class ScheduledTransactionDao {
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
     abstract fun getScheduleFlow(date: String): Flow<List<ScheduledTransactionDetails>>
 
+    /**
+     * Returns list of actual recurrences with details
+     */
     @get:Transaction
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     abstract val liveScheduleDetails: Flow<List<ScheduledTransactionDetails>>
+
+    /**
+     * Returns list of actual transfer recurrences with details
+     */
+    @get:Transaction
+    @get:Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID IN (SELECT OtherTransactionScheduleID FROM ScheduledTransaction WHERE Type<>0 AND OtherTransactionScheduleID IS NOT NULL) ORDER BY NextPayDate")
+    abstract val liveScheduleTransferDetails: Flow<List<ScheduledTransactionDetails>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract operator fun get(id: Int): ScheduledTransaction?

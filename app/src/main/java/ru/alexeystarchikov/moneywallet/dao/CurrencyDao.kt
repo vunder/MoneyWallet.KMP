@@ -33,12 +33,8 @@ abstract class CurrencyDao {
     @get:Query("SELECT * FROM Currency")
     abstract val all: List<Currency>
 
-    @get:Transaction
-    @get:Query("SELECT * FROM Currency")
-    abstract val allWithRate: Flow<List<CurrencyWithRate>>
-
     @Query("SELECT * FROM Currency ORDER BY NOT IsMain, Name")
-    abstract fun observeAll(): LiveData<List<Currency>>
+    abstract fun observeAll(): Flow<List<Currency>>
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
     abstract operator fun get(id: Int): Currency?

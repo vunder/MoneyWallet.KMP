@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -15,18 +14,11 @@ import java.math.BigDecimal
 import java.util.*
 
 class ScheduledTransactionAdapter(
-    private val database: MoneyWalletDatabase,
     private val mainCurrency: Currency,
-    private val preserveDecimals: Boolean,
     private val dateFormat: String,
     private val clickListener: ((Int) -> Unit)?
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems = ArrayList<ScheduleItem>()
-    private val mCurrencies = Hashtable<Int?, Currency>()
-    private val mAccounts = Hashtable<Int?, String?>()
-    private val mReceivers = Hashtable<Int?, String?>()
-    private val mCategories = Hashtable<Int?, String?>()
-    private val mProjects = Hashtable<Int?, String?>()
     private var showHeaders = false
     var position = 0
 
@@ -91,11 +83,9 @@ class ScheduledTransactionAdapter(
                 when (item) {
                     is ScheduleHeader -> header = item
                     is ScheduleTransactionItem -> if (header != null) {
-                        val (id) = database.currencyDao.getForAccount(item.transaction.transaction.accountId)
-                        val rate = database.currencyRateDao.getRateForCurrency(id)
                         header.Amount = header.Amount.add(
                             item.transaction.transaction.amount.multiply(
-                                BigDecimal.valueOf(rate)
+                                BigDecimal.valueOf(item.transaction.rate)
                             )
                         )
                     }
@@ -119,47 +109,6 @@ class ScheduledTransactionAdapter(
         return if (item.javaClass == ScheduleTransferItem::class.java) 2 else 1
     }
 
-    private fun processCurrencyForAccount(accountId: Int) {
-        var currency = mCurrencies[accountId]
-        if (currency == null) {
-            currency = database.currencyDao.getForAccount(accountId)
-            currency.setPreserveDecimals(preserveDecimals)
-            mCurrencies[accountId] = currency
-        }
-    }
-
-    private fun processAccount(accountId: Int) {
-        var account = mAccounts[accountId]
-        if (account == null) {
-            account = database.accountDao[accountId]!!.name
-            mAccounts[accountId] = account
-        }
-    }
-
-    private fun processReceiver(receiverId: Int) {
-        var receiver = mReceivers[receiverId]
-        if (receiver == null) {
-            receiver = database.receiverDao[receiverId]!!.name
-            mReceivers[receiverId] = receiver
-        }
-    }
-
-    private fun processCategory(categoryId: Int) {
-        var category = mCategories[categoryId]
-        if (category == null) {
-            category = database.categoryDao[categoryId]!!.fullName
-            mCategories[categoryId] = category ?: ""
-        }
-    }
-
-    private fun processProject(projectId: Int) {
-        var project = mProjects[projectId]
-        if (project == null) {
-            project = database.projectDao[projectId]!!.fullName
-            mProjects[projectId] = project ?: ""
-        }
-    }
-
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = mItems[position]) {
             is ScheduleHeader -> (holder as ScheduledTransactionGroupHolder).bind(
@@ -167,37 +116,11 @@ class ScheduledTransactionAdapter(
                 mainCurrency
             )
             is ScheduleTransactionItem -> {
-                var hasSplits = false
                 val transaction = item.transaction
-                processCurrencyForAccount(transaction.transaction.accountId)
-                processAccount(transaction.transaction.accountId)
-                if (transaction.otherTransaction != null) {
-                    processCurrencyForAccount(transaction.otherTransaction!!.accountId)
-                    processAccount(transaction.otherTransaction!!.accountId)
-                    if (transaction.otherTransaction!!.projectId != null) {
-                        processProject(transaction.otherTransaction!!.projectId!!)
-                    }
-                } else {
-                    if (transaction.transaction.receiverId != null) {
-                        processReceiver(transaction.transaction.receiverId!!)
-                    }
-                    if (transaction.transaction.categoryId != null) {
-                        processCategory(transaction.transaction.categoryId!!)
-                    } else {
-                        hasSplits =
-                            database.scheduledTransactionDao.hasSplits(transaction.transaction.id)
-                    }
-                }
-                if (transaction.transaction.projectId != null) {
-                    processProject(transaction.transaction.projectId!!)
-                }
                 if (transaction.otherTransaction == null) {
-                    (holder as ScheduledTransactionHolder).bind(transaction, mCurrencies, hasSplits)
+                    (holder as ScheduledTransactionHolder).bind(transaction)
                 } else {
-                    (holder as ScheduledTransferHolder).bind(
-                        transaction.transaction, transaction.otherTransaction!!,
-                        mCurrencies, mAccounts, transaction.project
-                    )
+                    (holder as ScheduledTransferHolder).bind(transaction)
                 }
             }
         }
@@ -232,8 +155,4 @@ class ScheduledTransactionAdapter(
     override fun getAdapterData(): List<*> =
         mItems
 
-    init {
-        mainCurrency.setPreserveDecimals(preserveDecimals)
-        mCurrencies[mainCurrency.id] = mainCurrency
-    }
 }

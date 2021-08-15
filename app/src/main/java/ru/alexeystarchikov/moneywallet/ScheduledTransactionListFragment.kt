@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.work.*
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduleExecuteIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
@@ -117,10 +117,11 @@ class ScheduledTransactionListFragment : Fragment() {
         lifecycleScope.launchWhenStarted {
             mDatabase.currencyDao.mainCurrency()
                 .collect {
+                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                    it.setPreserveDecimals(preserveDecimals)
                     mAdapter = ScheduledTransactionAdapter(
                         mDatabase,
                         it,
-                        PreferencesHelper.getPreserveDecimals(requireContext()),
                         PreferencesHelper.getTransactionDateFormat(
                             PreferenceManager.getDefaultSharedPreferences(
                                 requireContext()
@@ -142,8 +143,55 @@ class ScheduledTransactionListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         lifecycleScope.launchWhenStarted {
+            val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             mDatabase.scheduledTransactionDao
                 .liveScheduleDetails
+                .flatMapMerge {
+                    mDatabase.scheduledTransactionDao.liveScheduleTransferDetails
+                        .map { d1 -> Pair(it, d1) }
+                }
+                .map { pair ->
+                    pair.first
+                        .filter { it.otherTransaction != null }
+                        .forEach { item ->
+                            pair.second.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
+                                ?.let { otherItem ->
+                                    item.otherAccount = otherItem.account
+                                    item.otherReceiver = otherItem.receiver
+                                    item.otherCategory = otherItem.category
+                                    item.otherProject = otherItem.project
+                                }
+                        }
+                    pair.first
+                }
+                .flatMapMerge { list ->
+                    mDatabase.currencyDao.observeAll()
+                        .flatMapMerge { currencies ->
+                            mDatabase.currencyRateDao.latestRates()
+                                .map { rates -> Pair(currencies, rates) }
+                        }
+                        .map { pair ->
+                            pair.first.forEach { it.setPreserveDecimals(preserveDecimals) }
+                            val mainCurrency = pair.first.first { it.isMain }
+                            list.forEach { item ->
+                                item.currency =
+                                    pair.first.firstOrNull { it.id == item.account?.currencyId }
+                                        ?: mainCurrency
+                                item.rate =
+                                    pair.second.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+                                        ?: 1.0
+                            }
+                            list
+                        }
+                }
+                .onEach {
+                    mDatabase.query("SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0", null).use { cursor ->
+                        while (cursor.moveToNext()) {
+                            val id = cursor.getInt(0)
+                            it.firstOrNull { item -> item.transaction.id == id }?.hasSplits = cursor.getInt(1) > 0
+                        }
+                    }
+                }
                 .collect {
                     mAdapter?.setItems(it, requireContext())
                     launchBackgroundTasks(requireContext(), it.isNotEmpty())
