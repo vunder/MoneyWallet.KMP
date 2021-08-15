@@ -80,20 +80,7 @@ class CalendarViewFragment : Fragment() {
                     refreshEvents()
                 }
                 lifecycleScope.launch {
-                    database.currencyDao.mainCurrency().collect {
-                        scheduledTransactionAdapter = ScheduledTransactionAdapter(
-                            database,
-                            it,
-                            PreferencesHelper.getPreserveDecimals(requireContext()),
-                            PreferencesHelper.getTransactionDateFormat(
-                                PreferenceManager.getDefaultSharedPreferences(
-                                    requireContext()
-                                )
-                            )
-                        ) { id -> editScheduledTransactionObserver.launch(id) }
-
-                        showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-                    }
+                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
                 }
             }
         }
@@ -142,9 +129,9 @@ class CalendarViewFragment : Fragment() {
         lifecycleScope.launch {
             refreshEvents()
         }
-//        lifecycleScope.launch {
-//            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-//        }
+        lifecycleScope.launch {
+            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+        }
     }
 
     override fun onDestroy() {
@@ -230,12 +217,28 @@ class CalendarViewFragment : Fragment() {
             job.cancel()
         job = Job()
 
+        if (scheduledTransactionAdapter == null)
+            database.currencyDao.mainCurrency()
+                .take(1)
+                .collect {
+                    scheduledTransactionAdapter = ScheduledTransactionAdapter(
+                        database,
+                        it,
+                        PreferencesHelper.getPreserveDecimals(requireContext()),
+                        PreferencesHelper.getTransactionDateFormat(
+                            PreferenceManager.getDefaultSharedPreferences(
+                                requireContext()
+                            )
+                        )
+                    ) { id -> editScheduledTransactionObserver.launch(id) }
+                }
+
         database.scheduledTransactionDao
-            .liveScheduleDetails
+            .getScheduleFlow(DateTypeConverter.toString(selectedDate))
             .take(1)
             .collect {
                 withContext(Dispatchers.Main) {
-                    scheduledTransactionAdapter?.setItems(it, requireContext())
+                    scheduledTransactionAdapter?.setItems(it, false, requireContext())
                 }
             }
 
