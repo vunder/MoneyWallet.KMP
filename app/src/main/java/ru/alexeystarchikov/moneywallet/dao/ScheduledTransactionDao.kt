@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 
@@ -58,8 +59,13 @@ abstract class ScheduledTransactionDao {
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
     abstract fun getSchedule(date: String): List<ScheduledTransaction>
 
+    @Transaction
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
+    abstract fun getScheduleFlow(date: String): Flow<List<ScheduledTransactionDetails>>
+
+    @get:Transaction
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
-    abstract val liveSchedule: Flow<List<ScheduledTransaction>>
+    abstract val liveScheduleDetails: Flow<List<ScheduledTransactionDetails>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract operator fun get(id: Int): ScheduledTransaction?

@@ -12,10 +12,10 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
@@ -40,17 +40,13 @@ class ScheduledTransactionHolder(
     private val dateFormat: SimpleDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     private var transactionId: Int = -1
 
-    fun bind(transaction: ScheduledTransaction,
+    fun bind(transaction: ScheduledTransactionDetails,
              currencies: Dictionary<Int?, Currency>,
-             accounts: Dictionary<Int?, String?>,
-             receivers: Dictionary<Int?, String?>,
-             categories: Dictionary<Int?, String?>,
-             projects: Dictionary<Int?, String?>,
              hasSplits: Boolean) {
-        transactionId = transaction.id
+        transactionId = transaction.transaction.id
 
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = transaction.nextPayDate
+        calendar.time = transaction.transaction.nextPayDate
         calendar.resetTime()
         val highLightCalendar = Calendar.getInstance(Locale.getDefault())
         highLightCalendar.resetTime()
@@ -66,32 +62,32 @@ class ScheduledTransactionHolder(
                 highlight.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.transparent))
         }
 
-        val once = transaction.type === ScheduleType.Once
+        val once = transaction.transaction.type === ScheduleType.Once
         mIconTextView.setImageResource(if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp)
-        val year = transaction.nextPayDate.getDateYear()
+        val year = transaction.transaction.nextPayDate.getDateYear()
         if (year != DateTimeHelper.year) {
             mYearTextView.text = year.toString()
             mYearTextView.visibility = View.VISIBLE
         } else {
             mYearTextView.visibility = View.GONE
         }
-        mDateTextView.text = dateFormat.format(transaction.nextPayDate)
-        mAmountTextView.text = currencies[transaction.accountId].amountToText(transaction.amount)
-        if (transaction.amount < BigDecimal.ZERO) {
+        mDateTextView.text = dateFormat.format(transaction.transaction.nextPayDate)
+        mAmountTextView.text = currencies[transaction.transaction.accountId].amountToText(transaction.transaction.amount)
+        if (transaction.transaction.amount < BigDecimal.ZERO) {
             mAmountTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.amountNegative))
         } else {
             mAmountTextView.setTextColor(ContextCompat.getColor(itemView.context, R.color.amountPositive))
         }
-        mAccountTextView.text = accounts[transaction.accountId]
-        if (transaction.receiverId != null) {
-            mReceiverTextView.text = receivers[transaction.receiverId]
+        mAccountTextView.text = transaction.account?.name
+        if (transaction.receiver != null) {
+            mReceiverTextView.text = transaction.receiver?.name
             mReceiverTextView.visibility = View.VISIBLE
         } else {
             mReceiverTextView.visibility = View.GONE
         }
         when {
-            transaction.categoryId != null -> {
-                mCategoryTextView.text = categories[transaction.categoryId]
+            transaction.category != null -> {
+                mCategoryTextView.text = transaction.category?.fullName
                 mCategoryTextView.visibility = View.VISIBLE
             }
             hasSplits -> {
@@ -103,8 +99,8 @@ class ScheduledTransactionHolder(
             }
         }
         when {
-            transaction.projectId != null -> {
-                mProjectTextView.text = projects[transaction.projectId]
+            transaction.project != null -> {
+                mProjectTextView.text = transaction.project?.fullName
                 mProjectTextView.visibility = View.VISIBLE
             }
             hasSplits -> {
@@ -115,10 +111,10 @@ class ScheduledTransactionHolder(
                 mProjectTextView.visibility = View.GONE
             }
         }
-        var memo = transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
+        var memo = transaction.transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
             memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
-                    transaction.nextPayDate)
+                    transaction.transaction.nextPayDate)
             mMemoTextView.text = memo
             mMemoTextView.visibility = View.VISIBLE
         } else {

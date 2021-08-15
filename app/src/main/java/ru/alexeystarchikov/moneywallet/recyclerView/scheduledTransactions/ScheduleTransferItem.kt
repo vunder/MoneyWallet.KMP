@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions
 
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 
-class ScheduleTransferItem(transaction: ScheduledTransaction, val otherTransaction: ScheduledTransaction) : ScheduleTransactionItem(transaction)
+class ScheduleTransferItem(transaction: ScheduledTransactionDetails) :
+    ScheduleTransactionItem(transaction)

@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -56,32 +57,31 @@ class ScheduledTransactionAdapter(
         )
     }
 
-    fun setItems(scheduledTransactions: List<ScheduledTransaction>, context: Context) {
+    fun setItems(scheduledTransactions: List<ScheduledTransactionDetails>, context: Context) {
         setItems(scheduledTransactions, true, context)
     }
 
     fun setItems(
-        scheduledTransactions: List<ScheduledTransaction>,
+        scheduledTransactions: List<ScheduledTransactionDetails>,
         createHeaders: Boolean,
         context: Context
     ) {
         showHeaders = createHeaders
         mItems.clear()
         var title = ""
-        val scheduleDao = database.scheduledTransactionDao
         for (transaction in scheduledTransactions) {
             if (createHeaders) {
-                val newTitle = getTitle(transaction, context)
+                val newTitle = getTitle(transaction.transaction, context)
                 if (title.isEmpty() || title != newTitle) {
                     title = newTitle
                     val item: ScheduleItem = ScheduleHeader(newTitle, BigDecimal.valueOf(0))
                     mItems.add(item)
                 }
             }
-            val item = if (transaction.otherTransactionId == null) {
+            val item = if (transaction.otherTransaction == null) {
                 ScheduleTransactionItem(transaction)
             } else {
-                ScheduleTransferItem(transaction, scheduleDao[transaction.otherTransactionId!!]!!)
+                ScheduleTransferItem(transaction)
             }
             mItems.add(item)
         }
@@ -91,10 +91,10 @@ class ScheduledTransactionAdapter(
                 when (item) {
                     is ScheduleHeader -> header = item
                     is ScheduleTransactionItem -> if (header != null) {
-                        val (id) = database.currencyDao.getForAccount(item.transaction.accountId)
+                        val (id) = database.currencyDao.getForAccount(item.transaction.transaction.accountId)
                         val rate = database.currencyRateDao.getRateForCurrency(id)
                         header.Amount = header.Amount.add(
-                            item.transaction.amount.multiply(
+                            item.transaction.transaction.amount.multiply(
                                 BigDecimal.valueOf(rate)
                             )
                         )
@@ -169,37 +169,33 @@ class ScheduledTransactionAdapter(
             is ScheduleTransactionItem -> {
                 var hasSplits = false
                 val transaction = item.transaction
-                processCurrencyForAccount(transaction.accountId)
-                processAccount(transaction.accountId)
-                var otherTransaction: ScheduledTransaction? = null
-                if (transaction.otherTransactionId != null) {
-                    otherTransaction = (mItems[position] as ScheduleTransferItem).otherTransaction
-                    processCurrencyForAccount(otherTransaction.accountId)
-                    processAccount(otherTransaction.accountId)
-                    if (otherTransaction.projectId != null) {
-                        processProject(otherTransaction.projectId!!)
+                processCurrencyForAccount(transaction.transaction.accountId)
+                processAccount(transaction.transaction.accountId)
+                if (transaction.otherTransaction != null) {
+                    processCurrencyForAccount(transaction.otherTransaction!!.accountId)
+                    processAccount(transaction.otherTransaction!!.accountId)
+                    if (transaction.otherTransaction!!.projectId != null) {
+                        processProject(transaction.otherTransaction!!.projectId!!)
                     }
                 } else {
-                    if (transaction.receiverId != null) {
-                        processReceiver(transaction.receiverId!!)
+                    if (transaction.transaction.receiverId != null) {
+                        processReceiver(transaction.transaction.receiverId!!)
                     }
-                    if (transaction.categoryId != null) {
-                        processCategory(transaction.categoryId!!)
+                    if (transaction.transaction.categoryId != null) {
+                        processCategory(transaction.transaction.categoryId!!)
                     } else {
-                        hasSplits = database.scheduledTransactionDao.hasSplits(transaction.id)
+                        hasSplits =
+                            database.scheduledTransactionDao.hasSplits(transaction.transaction.id)
                     }
                 }
-                if (transaction.projectId != null) {
-                    processProject(transaction.projectId!!)
+                if (transaction.transaction.projectId != null) {
+                    processProject(transaction.transaction.projectId!!)
                 }
-                if (transaction.otherTransactionId == null) {
-                    (holder as ScheduledTransactionHolder).bind(
-                        transaction,
-                        mCurrencies, mAccounts, mReceivers, mCategories, mProjects, hasSplits
-                    )
+                if (transaction.otherTransaction == null) {
+                    (holder as ScheduledTransactionHolder).bind(transaction, mCurrencies, hasSplits)
                 } else {
                     (holder as ScheduledTransferHolder).bind(
-                        transaction, otherTransaction!!,
+                        transaction.transaction, transaction.otherTransaction!!,
                         mCurrencies, mAccounts, mProjects
                     )
                 }

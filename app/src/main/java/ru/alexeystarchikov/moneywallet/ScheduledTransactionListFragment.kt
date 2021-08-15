@@ -143,7 +143,7 @@ class ScheduledTransactionListFragment : Fragment() {
 
         lifecycleScope.launchWhenStarted {
             mDatabase.scheduledTransactionDao
-                .liveSchedule
+                .liveScheduleDetails
                 .collect {
                     mAdapter?.setItems(it, requireContext())
                     launchBackgroundTasks(requireContext(), it.isNotEmpty())
@@ -184,7 +184,7 @@ class ScheduledTransactionListFragment : Fragment() {
         if (position >= mAdapter!!.itemCount) return super.onContextItemSelected(item)
         val transaction =
             (mAdapter!!.getItem(position) as? ScheduleTransactionItem)?.transaction ?: return false
-        val currency = mDatabase.currencyDao.getForAccount(transaction.accountId)
+        val currency = mDatabase.currencyDao.getForAccount(transaction.transaction.accountId)
         currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         val sdf = SimpleDateFormat(
             PreferencesHelper.getTransactionDateFormat(
@@ -193,7 +193,8 @@ class ScheduledTransactionListFragment : Fragment() {
         )
         when (item.itemId) {
             R.id.schedule_item_menu_edit -> {
-                val scheduledTransactionIntent = newScheduledIntent(context, transaction.id)
+                val scheduledTransactionIntent =
+                    newScheduledIntent(context, transaction.transaction.id)
                 startActivity(scheduledTransactionIntent)
                 return true
             }
@@ -207,8 +208,8 @@ class ScheduledTransactionListFragment : Fragment() {
                             .setMessage(
                                 String.format(
                                     getString(R.string.schedule_execute_message),
-                                    sdf.format(transaction.nextPayDate),
-                                    currency.amountToText(transaction.amount)
+                                    sdf.format(transaction.transaction.nextPayDate),
+                                    currency.amountToText(transaction.transaction.amount)
                                 )
                             )
                             .setNegativeButton(R.string.dialog_no, null)
@@ -216,18 +217,23 @@ class ScheduledTransactionListFragment : Fragment() {
                                 executeScheduledTransaction(
                                     requireContext(),
                                     mDatabase,
-                                    transaction
+                                    transaction.transaction
                                 )
                             }
                             .show()
                     } else {
-                        executeScheduledTransaction(requireContext(), mDatabase, transaction)
+                        executeScheduledTransaction(
+                            requireContext(),
+                            mDatabase,
+                            transaction.transaction
+                        )
                     }
                 }
                 return true
             }
             R.id.schedule_item_menu_edit_and_execute -> {
-                val transactionIntent = newScheduleExecuteIntent(context, transaction.id)
+                val transactionIntent =
+                    newScheduleExecuteIntent(context, transaction.transaction.id)
                 startActivity(transactionIntent)
                 return true
             }
@@ -237,29 +243,27 @@ class ScheduledTransactionListFragment : Fragment() {
                     .setMessage(
                         String.format(
                             getString(R.string.schedule_skip_message),
-                            sdf.format(transaction.nextPayDate),
-                            currency.amountToText(transaction.amount)
+                            sdf.format(transaction.transaction.nextPayDate),
+                            currency.amountToText(transaction.transaction.amount)
                         )
                     )
                     .setNegativeButton(R.string.dialog_no, null)
                     .setPositiveButton(R.string.schedule_skip) { _: DialogInterface?, _: Int ->
                         //Skipping item
                         val scheduledSplits =
-                            mDatabase.scheduledTransactionDao.getSplits(transaction.id)
-                        val otherTransaction =
-                            if (transaction.otherTransactionId != null) mDatabase.scheduledTransactionDao[transaction.otherTransactionId!!] else null
-                        transaction.skip(mDatabase, otherTransaction)
+                            mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
+                        transaction.transaction.skip(mDatabase, transaction.otherTransaction)
                         //Updating history
-                        transaction.updateHistory(
+                        transaction.transaction.updateHistory(
                             mDatabase,
-                            otherTransaction,
+                            transaction.otherTransaction,
                             scheduledSplits,
                             ScheduleEditHistory.Skip
                         )
-                        if (transaction.isNothingToExecute()) {
-                            transaction.updateHistory(
+                        if (transaction.transaction.isNothingToExecute()) {
+                            transaction.transaction.updateHistory(
                                 mDatabase,
-                                otherTransaction,
+                                transaction.otherTransaction,
                                 scheduledSplits,
                                 ScheduleEditHistory.NothingToExecute
                             )
@@ -270,9 +274,10 @@ class ScheduledTransactionListFragment : Fragment() {
             }
             R.id.schedule_item_menu_postpone -> {
                 if (activity != null) {
-                    val dialog = SchedulePostponeDialogFragment.newInstance(transaction.nextPayDate)
+                    val dialog =
+                        SchedulePostponeDialogFragment.newInstance(transaction.transaction.nextPayDate)
                     dialog.setListener { date ->
-                        if (date.before(transaction.nextPayDate)) {
+                        if (date.before(transaction.transaction.nextPayDate)) {
                             AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.schedule_postpone_wrong_date_title)
                                 .setMessage(R.string.schedule_postpone_wrong_date_message)
@@ -280,14 +285,16 @@ class ScheduledTransactionListFragment : Fragment() {
                         } else {
                             //Postponing item
                             val scheduledSplits =
-                                mDatabase.scheduledTransactionDao.getSplits(transaction.id)
-                            val otherTransaction =
-                                if (transaction.otherTransactionId != null) mDatabase.scheduledTransactionDao[transaction.otherTransactionId!!] else null
-                            postponeScheduledTransaction(transaction, otherTransaction, date)
+                                mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
+                            postponeScheduledTransaction(
+                                transaction.transaction,
+                                transaction.otherTransaction,
+                                date
+                            )
                             //Updating history
-                            transaction.updateHistory(
+                            transaction.transaction.updateHistory(
                                 mDatabase,
-                                otherTransaction,
+                                transaction.otherTransaction,
                                 scheduledSplits,
                                 ScheduleEditHistory.Postpone
                             )
@@ -303,22 +310,20 @@ class ScheduledTransactionListFragment : Fragment() {
                     .setMessage(
                         String.format(
                             getString(R.string.schedule_delete_message),
-                            sdf.format(transaction.nextPayDate),
-                            currency.amountToText(transaction.amount)
+                            sdf.format(transaction.transaction.nextPayDate),
+                            currency.amountToText(transaction.transaction.amount)
                         )
                     )
                     .setNegativeButton(R.string.dialog_no, null)
                     .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
                         //Removing items
                         val scheduledSplits =
-                            mDatabase.scheduledTransactionDao.getSplits(transaction.id)
-                        val otherTransaction =
-                            if (transaction.otherTransactionId != null) mDatabase.scheduledTransactionDao[transaction.otherTransactionId!!] else null
-                        transaction.delete(mDatabase, otherTransaction)
+                            mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
+                        transaction.transaction.delete(mDatabase, transaction.otherTransaction)
                         //Updating history
-                        transaction.updateHistory(
+                        transaction.transaction.updateHistory(
                             mDatabase,
-                            otherTransaction,
+                            transaction.otherTransaction,
                             scheduledSplits,
                             ScheduleEditHistory.Delete
                         )
@@ -327,7 +332,8 @@ class ScheduledTransactionListFragment : Fragment() {
                 return true
             }
             R.id.schedule_item_menu_duplicate -> {
-                val scheduledTransactionIntent = newScheduledIntent(context, transaction.id, true)
+                val scheduledTransactionIntent =
+                    newScheduledIntent(context, transaction.transaction.id, true)
                 startActivity(scheduledTransactionIntent)
                 return true
             }

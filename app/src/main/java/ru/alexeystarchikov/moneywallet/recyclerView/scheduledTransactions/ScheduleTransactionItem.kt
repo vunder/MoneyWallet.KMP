@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions
 
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 
-open class ScheduleTransactionItem(var transaction: ScheduledTransaction) : ScheduleItem(false) {
+open class ScheduleTransactionItem(var transaction: ScheduledTransactionDetails) :
+    ScheduleItem(false) {
 }
