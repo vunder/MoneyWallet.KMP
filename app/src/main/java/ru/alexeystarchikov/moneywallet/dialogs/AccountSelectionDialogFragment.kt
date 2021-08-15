@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -75,7 +76,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .flatMapMerge {
-                    mDatabase.accountDao.all
+                    mDatabase.accountDao.allWithCurrency
                         .map { a ->
                             Pair(a.toMutableList(), it)
                         }
@@ -92,7 +93,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setAccounts(
-        list: MutableList<Account>,
+        list: MutableList<AccountWithCurrency>,
         searchText: String = "",
         scrollList: Boolean = true
     ) {
@@ -102,7 +103,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
             var i = 0
             val text = searchText.lowercase(Locale.getDefault())
             while (i < list.size) {
-                if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
+                if (!list[i].account.name.lowercase(Locale.getDefault()).contains(text)) {
                     list.removeAt(i)
                 } else {
                     ++i
@@ -111,12 +112,12 @@ class AccountSelectionDialogFragment : DialogFragment() {
         }
 
         val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList()
-        mAdapter?.setItems(list.filter { !exclude.contains(it.id) })
+        mAdapter?.setItems(list.filter { !exclude.contains(it.account.id) }.map { it.account })
 
         if (scrollList) {
             arguments?.getInt(ARG_ACCOUNT_ID).let {
                 for (i in list.indices) {
-                    if (list[i].id == it) {
+                    if (list[i].account.id == it) {
                         (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
                             i,
                             20

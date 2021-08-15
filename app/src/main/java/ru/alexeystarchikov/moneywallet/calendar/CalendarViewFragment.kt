@@ -231,7 +231,7 @@ class CalendarViewFragment : Fragment() {
         job = Job()
 
         database.scheduledTransactionDao
-            .liveSchedule
+            .liveScheduleDetails
             .take(1)
             .collect {
                 withContext(Dispatchers.Main) {

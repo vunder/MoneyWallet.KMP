@@ -20,6 +20,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
@@ -73,31 +74,28 @@ class AccountListFragment : Fragment(), OnBackPressed {
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
-        mAdapter = AccountAdapter(mDatabase, requireActivity().menuInflater)
+
+        mAdapter =
+            AccountAdapter(mDatabase, requireActivity().menuInflater)
         val helper = TouchHelper(mAdapter!!)
         val touchHelper = ItemTouchHelper(helper)
         mAdapter!!.setTouchHelper(touchHelper)
         touchHelper.attachToRecyclerView(binding.accountRecyclerView)
 
-        lifecycleScope.launchWhenStarted {
-            mDatabase.currencyDao.mainCurrency()
-                .collect { mainCurrency ->
-                    mGroupsAdapter = AccountsGroupsAdapter(
-                        mDatabase,
-                        mainCurrency,
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
-                    if (mViewGroups) {
-                        val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
-                        layoutManager.elevateHeaders(true)
-                        binding.accountRecyclerView.layoutManager = layoutManager
-                        binding.accountRecyclerView.adapter = mGroupsAdapter
-                    } else {
-                        binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
-                        binding.accountRecyclerView.adapter = mAdapter
-                    }
-                }
+        mGroupsAdapter = AccountsGroupsAdapter(
+            mDatabase,
+            PreferencesHelper.getPreserveDecimals(requireContext())
+        )
+        if (mViewGroups) {
+            val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
+            layoutManager.elevateHeaders(true)
+            binding.accountRecyclerView.layoutManager = layoutManager
+            binding.accountRecyclerView.adapter = mGroupsAdapter
+        } else {
+            binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
+            binding.accountRecyclerView.adapter = mAdapter
         }
+
         binding.buttonAdd.inflate(R.menu.menu_accounts_add_action)
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_account && actionItem.id != R.id.add_account_group) {
@@ -261,7 +259,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         if (context == null) return
 
         lifecycleScope.launchWhenStarted {
-            mDatabase.accountDao.all
+            mDatabase.accountDao.allWithCurrency
                 .map { it.toMutableList() }
                 .collect {
                     PreferencesHelper.reorderAccountList(it, context)
@@ -269,11 +267,19 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 }
         }
         lifecycleScope.launchWhenStarted {
-            mDatabase.accountDao.groups
+            mDatabase.accountDao.groupsWithDetails
+                .flatMapMerge { groups ->
+                    mDatabase.currencyDao.allWithRate.map { currencies ->
+                        Pair(
+                            groups,
+                            currencies
+                        )
+                    }
+                }
                 .collect {
-                    mGroupsAdapter?.setItems(it)
+                    mGroupsAdapter?.setItems(it.first, it.second)
                     binding.noAccountGroups.visibility =
-                        if (mViewGroups && it.isEmpty()) View.VISIBLE else View.GONE
+                        if (mViewGroups && it.first.isEmpty()) View.VISIBLE else View.GONE
                 }
         }
     }
@@ -334,7 +340,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .putString(
                     PreferencesHelper.ACCOUNTS_ORDER,
-                    mAdapter!!.mAccounts.joinToString(",") { it.id.toString() })
+                    mAdapter!!.mAccounts.joinToString(",") { it.account.id.toString() })
                 .apply()
         }
         mAdapter!!.setReorderMode(false)
@@ -360,7 +366,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(
                     item
                 )
-                account = mAdapter!!.mAccounts[position]
+                account = mAdapter!!.mAccounts[position].account
             }
         } catch (e: Exception) {
             Log.d(TAG, e.localizedMessage, e)

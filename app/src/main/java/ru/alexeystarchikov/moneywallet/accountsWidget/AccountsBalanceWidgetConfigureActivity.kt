@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -34,7 +35,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
     lateinit var mDatabase: MoneyWalletDatabase
 
     private var mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-    private lateinit var mAccounts: List<Account>
+    private lateinit var mAccounts: List<AccountWithCurrency>
     private var myItemsListAdapter: ItemsListAdapter? = null
     private lateinit var binding: AccountsBalanceWidgetConfigureBinding
 
@@ -113,7 +114,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
 
     private fun updateView() {
         lifecycleScope.launch {
-            mDatabase.accountDao.all
+            mDatabase.accountDao.allWithCurrency
                 .map { it.toMutableList() }
                 .collect { list ->
                     PreferencesHelper.reorderAccountList(
@@ -127,17 +128,17 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                     Arrays.sort(ids)
                     var count = 0
                     for (account in mAccounts) {
-                        var balance = account.balance
+                        var balance = account.account.balance
                         if (balance == null) {
-                            balance = mDatabase.accountDao.getBalance(account.id)
+                            balance = mDatabase.accountDao.getBalance(account.account.id)
                         }
-                        val currency = mDatabase.currencyDao[account.currencyId]
-                        currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
-                        val index = Arrays.binarySearch(ids, account.id)
+                        val currency = account.currency
+                        currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
+                        val index = Arrays.binarySearch(ids, account.account.id)
                         items.add(
                             Item(
-                                account,
-                                currency!!.amountToText(balance),
+                                account.account,
+                                currency.amountToText(balance),
                                 index >= 0 || ids.isEmpty() && count++ < 3
                             )
                         )

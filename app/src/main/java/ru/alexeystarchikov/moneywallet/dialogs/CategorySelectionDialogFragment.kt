@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -108,12 +109,12 @@ class CategorySelectionDialogFragment : DialogFragment() {
                         val finalCategoryId = categoryId
                         database
                             .accountDao
-                            .all
+                            .allWithCurrency
                             .take(1)
                             .map { it.toMutableList() }
                             .collect { accounts ->
                                 PreferencesHelper.reorderAccountList(accounts, context)
-                                adapter.setAccounts(accounts, database.currencyDao.all)
+                                adapter.setAccounts(accounts)
                                 if (finalCategoryId == 0) {
                                     var accountId = 0
                                     if (bundle.containsKey(ARG_ACCOUNT_ID)) {
@@ -126,7 +127,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                     }
                                     if (accountId > 0) {
                                         for (i in accounts.indices) {
-                                            if (accounts[i].id == accountId) {
+                                            if (accounts[i].account.id == accountId) {
                                                 (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
                                                     topFrequentCategories.size + categories.size + i,
                                                     20
@@ -181,7 +182,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 .collect { categories: List<Category> ->
                     adapter.setCategories(categories, searchText)
                     if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
-                        database.accountDao.all
+                        database.accountDao.allWithCurrency
                             .take(1)
                             .map { it.toMutableList() }
                             .collect { accounts ->
@@ -189,7 +190,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                 var i = 0
                                 val text = searchText.lowercase(Locale.getDefault())
                                 while (i < accounts.size) {
-                                    if (!accounts[i].name.lowercase(Locale.getDefault())
+                                    if (!accounts[i].account.name.lowercase(Locale.getDefault())
                                             .contains(text)
                                     ) {
                                         accounts.removeAt(i)
@@ -197,7 +198,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                                         ++i
                                     }
                                 }
-                                adapter.setAccounts(accounts, database.currencyDao.all)
+                                adapter.setAccounts(accounts)
                             }
                     }
                 }
@@ -453,26 +454,15 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
-        fun setAccounts(accounts: List<Account>, currencies: List<Currency>) {
+        fun setAccounts(accounts: List<AccountWithCurrency>) {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+            accounts.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
             while (mCategories.size > 0 && mCategories[mCategories.size - 1].Account != null) {
                 mCategories.removeAt(mCategories.size - 1)
             }
             val shift = mCategories.size
-            val currencyHashtable: Dictionary<Int, Currency?> = Hashtable()
             for (i in accounts.indices) {
-                var currency = currencyHashtable[accounts[i].currencyId]
-                if (currency == null) {
-                    for (j in currencies.indices) {
-                        if (currencies[j].id == accounts[i].currencyId) {
-                            currency = currencies[j]
-                            currencyHashtable.put(currency.id, currency)
-                            break
-                        }
-                    }
-                }
-                mCategories.add(i + shift, CategoryItem(accounts[i], currency))
+                mCategories.add(i + shift, CategoryItem(accounts[i].account, accounts[i].currency))
             }
             notifyDataSetChanged()
         }

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dao
 import androidx.lifecycle.LiveData
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 
@@ -32,11 +33,18 @@ abstract class CurrencyDao {
     @get:Query("SELECT * FROM Currency")
     abstract val all: List<Currency>
 
+    @get:Transaction
+    @get:Query("SELECT * FROM Currency")
+    abstract val allWithRate: Flow<List<CurrencyWithRate>>
+
     @Query("SELECT * FROM Currency ORDER BY NOT IsMain, Name")
     abstract fun observeAll(): LiveData<List<Currency>>
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
     abstract operator fun get(id: Int): Currency?
+
+    @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
+    abstract fun byId(id: Int): Flow<Currency?>
 
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
     abstract fun getForAccount(accountId: Int): Currency

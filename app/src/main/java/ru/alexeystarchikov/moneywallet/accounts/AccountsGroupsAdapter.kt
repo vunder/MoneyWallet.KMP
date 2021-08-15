@@ -16,6 +16,8 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountsGroupHeaderBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemNoAccountsBinding
@@ -31,11 +33,10 @@ import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
     private val mDatabase: MoneyWalletDatabase,
-    private val mainCurrency: Currency,
     private val preserveDecimals: Boolean
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems: MutableList<ListItem> = ArrayList()
-    private val mCurrencies = Hashtable<Int, Currency?>()
+    private lateinit var mainCurrency: Currency
 
     var position = 0
 
@@ -92,26 +93,25 @@ class AccountsGroupsAdapter internal constructor(
     override fun getAdapterData(): List<*> =
         mItems
 
-    fun setItems(items: List<AccountsGroup>) {
+    fun foo(items: List<AccountGroupDetails>) {
+
+    }
+
+    fun setItems(items: List<AccountGroupDetails>, currencies: List<CurrencyWithRate>) {
         mItems.clear()
+        mainCurrency = currencies.first { it.currency.isMain }.currency
+        mainCurrency.setPreserveDecimals(preserveDecimals)
         val dao = mDatabase.accountDao
         for (group in items) {
-            val item = HeaderItem(group)
+            val item = HeaderItem(group.accountsGroup)
             mItems.add(item)
             var balance = BigDecimal.ZERO
-            val accounts = dao.getGroupAccounts(group.id)
-            if (accounts.isEmpty())
+            if (group.accounts.isEmpty())
                 mItems.add(EmptyItem())
-            for (account in accounts) {
-                var currency = mCurrencies[account.currencyId]
-                if (currency == null) {
-                    currency = mDatabase.currencyDao[account.currencyId]
-                    currency!!.setPreserveDecimals(preserveDecimals)
-                    mCurrencies[currency.id] = currency
-                }
-                val currencyRate = mDatabase.currencyRateDao[currency.id]
-                val rate =
-                    if (currency.isMain || currencyRate == null || currencyRate.rate == null) 1.0 else currencyRate.rate!!
+            for (account in group.accounts) {
+                val currency = currencies.firstOrNull { it.currency.id == account.currencyId }
+                currency?.currency?.setPreserveDecimals(preserveDecimals)
+                val rate = 1.0//if (currency == null || currency.currency.isMain) 1.0 else currency.rate
                 balance = balance.add(
                     if (account.balance != null) account.balance!!.multiply(
                         BigDecimal.valueOf(
@@ -119,7 +119,7 @@ class AccountsGroupsAdapter internal constructor(
                         )
                     ) else dao.getBalance(account.id).multiply(BigDecimal.valueOf(rate))
                 )
-                mItems.add(AccountItem(account, currency))
+                mItems.add(AccountItem(account, currency?.currency ?: mainCurrency))
             }
             item.amount = balance
         }
@@ -261,9 +261,4 @@ class AccountsGroupsAdapter internal constructor(
 
     private inner class EmptyHolder(binding: ListItemNoAccountsBinding) :
         RecyclerView.ViewHolder(binding.root)
-
-    init {
-        mainCurrency.setPreserveDecimals(preserveDecimals)
-        mCurrencies[mainCurrency.id] = mainCurrency
-    }
 }

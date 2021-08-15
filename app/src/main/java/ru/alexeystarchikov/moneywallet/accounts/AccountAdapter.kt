@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.accounts.holders.CreditCardAccountHolder
 import ru.alexeystarchikov.moneywallet.accounts.holders.DebitCardAccountHolder
 import ru.alexeystarchikov.moneywallet.accounts.holders.LoanAccountHolder
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -22,27 +23,26 @@ internal class AccountAdapter(
     private val database: MoneyWalletDatabase,
     menuInflater: MenuInflater
 ) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
-    val mAccounts: MutableList<Account> = ArrayList()
-    private val mCurrencies: Dictionary<Int, Currency?> = Hashtable()
+    val mAccounts = mutableListOf<AccountWithCurrency>()
+    var position = 0
     private var reorder = false
     private var touchHelper: ItemTouchHelper? = null
     private val menuInflaterReference = WeakReference(menuInflater)
-    var position = 0
 
     override fun getItemCount(): Int {
         return mAccounts.size
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     override fun onBindViewHolder(holder: AccountHolder, position: Int) {
-        val account = mAccounts[position]
-        var currency = mCurrencies[account.currencyId]
-        if (currency == null) {
-            currency = database.currencyDao[account.currencyId] ?: database.currencyDao.mainCurrency
-            currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(holder.itemView.context))
-            mCurrencies.put(account.currencyId, currency)
-        }
-        holder.bind(account, currency!!, reorder, database.accountDao)
+        val account = mAccounts[position].account
+        val currency = mAccounts[position].currency
+        currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(holder.itemView.context))
+        doBind(holder, account, currency)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun doBind(holder: AccountHolder, account: Account, currency: Currency) {
+        holder.bind(account, currency, reorder, database.accountDao)
         holder.mReorderImageView.setOnLongClickListener { true }
         holder.mReorderImageView.setOnTouchListener { _: View?, motionEvent: MotionEvent ->
             if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN) {
@@ -92,10 +92,10 @@ internal class AccountAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return mAccounts[position].type.int
+        return mAccounts[position].account.type.int
     }
 
-    fun setItems(accounts: List<Account>?) {
+    fun setItems(accounts: List<AccountWithCurrency>?) {
 //            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(accounts, mAccounts));
 //            diffResult.dispatchUpdatesTo(this);
 //            mAccounts = accounts;
