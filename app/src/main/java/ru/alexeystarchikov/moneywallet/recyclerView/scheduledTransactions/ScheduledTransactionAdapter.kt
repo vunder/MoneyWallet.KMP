@@ -196,7 +196,7 @@ class ScheduledTransactionAdapter(
                 } else {
                     (holder as ScheduledTransferHolder).bind(
                         transaction.transaction, transaction.otherTransaction!!,
-                        mCurrencies, mAccounts, mProjects
+                        mCurrencies, mAccounts, transaction.project
                     )
                 }
             }

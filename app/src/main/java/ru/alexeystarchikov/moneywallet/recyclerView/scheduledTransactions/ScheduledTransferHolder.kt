@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.math.BigDecimal
@@ -44,7 +45,7 @@ class ScheduledTransferHolder(
              otherTransaction: ScheduledTransaction,
              currencies: Dictionary<Int?, Currency>,
              accounts: Dictionary<Int?, String?>,
-             projects: Dictionary<Int?, String?>) {
+             project: Project?) {
         transactionId = transaction.id
 
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -86,7 +87,7 @@ class ScheduledTransferHolder(
                 accounts[if (transaction.amount < BigDecimal.ZERO) transaction.accountId else otherTransaction.accountId]
         )
         if (transaction.projectId != null) {
-            mProjectTextView.text = projects[transaction.projectId]
+            mProjectTextView.text = project?.fullName
             mProjectTextView.visibility = View.VISIBLE
         } else {
             mProjectTextView.visibility = View.GONE
