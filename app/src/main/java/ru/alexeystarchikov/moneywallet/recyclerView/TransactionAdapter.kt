@@ -39,14 +39,15 @@ class TransactionAdapter(
 }) {
     private val mTransactionsDao: TransactionDao = mDatabase.transactionDao
     private val mCurrencies: Dictionary<Int?, Currency> = Hashtable()
-    private val preserveDecimals: Boolean
-    private val dateFormat: String
+    private val preserveDecimals: Boolean = PreferencesHelper.getPreserveDecimals(context)
+    private val dateFormat: String = PreferencesHelper.getTransactionDateFormat(context)
     private val mAccounts: Dictionary<Int?, String?> = Hashtable()
     private val mAccounts1: Dictionary<Int?, Boolean?> = Hashtable()
     private val mReceivers: Dictionary<Int?, String?> = Hashtable()
     private val mCategories: Dictionary<Int?, String?> = Hashtable()
     private val mProjects: Dictionary<Int?, String?> = Hashtable()
-    private val showTime: Boolean
+    private val showTime: Boolean = PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     private var tracker: SelectionTracker<String>? = null
     private var _transactionsPager: Pager<Int, Transaction>? = null
     val transactionsPager: Pager<Int, Transaction>
@@ -150,7 +151,12 @@ class TransactionAdapter(
                 hasSplits,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(createSelectionKey(position, transaction.id))
+                tracker != null && tracker!!.isSelected(
+                    createSelectionKey(
+                        position,
+                        transaction.id
+                    )
+                )
             )
         } else {
             (holder as TransferHolder).bind(
@@ -163,7 +169,12 @@ class TransactionAdapter(
                 mProjects,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(createSelectionKey(position, transaction.id))
+                tracker != null && tracker!!.isSelected(
+                    createSelectionKey(
+                        position,
+                        transaction.id
+                    )
+                )
             )
         }
     }
@@ -207,11 +218,6 @@ class TransactionAdapter(
     }
 
     init {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        dateFormat = PreferencesHelper.getTransactionDateFormat(preferences)
-        showTime = PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
         setDataSourceFactory(factory)
     }
 }

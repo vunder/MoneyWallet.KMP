@@ -225,11 +225,7 @@ class CalendarViewFragment : Fragment() {
                     mainCurrency.setPreserveDecimals(preserveDecimals)
                     scheduledTransactionAdapter = ScheduledTransactionAdapter(
                         mainCurrency,
-                        PreferencesHelper.getTransactionDateFormat(
-                            PreferenceManager.getDefaultSharedPreferences(
-                                requireContext()
-                            )
-                        )
+                        PreferencesHelper.getTransactionDateFormat(requireContext())
                     ) { id -> editScheduledTransactionObserver.launch(id) }
                 }
 

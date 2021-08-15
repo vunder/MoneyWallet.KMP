@@ -74,8 +74,23 @@ class BudgetListFragment : Fragment() {
         _binding = FragmentBudgetListBinding.inflate(inflater, container, false)
 
         binding.budgetRecyclerView.layoutManager = LinearLayoutManager(context)
-        mAdapter = BudgetAdapter(requireContext(), null)
-        binding.budgetRecyclerView.adapter = mAdapter
+        lifecycleScope.launchWhenStarted {
+            mDatabase.currencyDao.mainCurrency()
+                .collect { mainCurrency ->
+                    mainCurrency.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(
+                            requireContext()
+                        )
+                    )
+                    mAdapter = BudgetAdapter(
+                        requireContext(),
+                        mainCurrency,
+                        PreferencesHelper.getTransactionDateFormat(requireContext()),
+                        null
+                    )
+                    binding.budgetRecyclerView.adapter = mAdapter
+                }
+        }
         binding.buttonAdd.inflate(R.menu.menu_budgets_add_action)
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_budget && context != null) {
@@ -263,12 +278,14 @@ class BudgetListFragment : Fragment() {
         }
     }
 
-    private inner class BudgetAdapter(context: Context, var mBudgets: List<Budget>?) :
-        RecyclerView.Adapter<BudgetHolder>() {
-        private val dateFormat: String
-        private val mCurrency: Currency? = mDatabase.currencyDao.mainCurrency
-
+    private inner class BudgetAdapter(
+        context: Context,
+        private val mCurrency: Currency,
+        private val dateFormat: String,
+        var mBudgets: List<Budget>?
+    ) : RecyclerView.Adapter<BudgetHolder>() {
         var position = 0
+
         override fun getItemCount(): Int {
             return if (mBudgets != null) mBudgets!!.size else 0
         }
@@ -290,13 +307,6 @@ class BudgetListFragment : Fragment() {
         fun setData(budgets: List<Budget>?) {
             mBudgets = budgets
             notifyDataSetChanged()
-        }
-
-        init {
-            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(context))
-            dateFormat = PreferencesHelper.getTransactionDateFormat(
-                PreferenceManager.getDefaultSharedPreferences(context)
-            )
         }
     }
 

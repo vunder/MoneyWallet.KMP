@@ -121,11 +121,7 @@ class ScheduledTransactionListFragment : Fragment() {
                     mainCurrency.setPreserveDecimals(preserveDecimals)
                     mAdapter = ScheduledTransactionAdapter(
                         mainCurrency,
-                        PreferencesHelper.getTransactionDateFormat(
-                            PreferenceManager.getDefaultSharedPreferences(
-                                requireContext()
-                            )
-                        )
+                        PreferencesHelper.getTransactionDateFormat(requireContext())
                     ) { id -> contract.launch(id) }
                     binding.scheduledTransactionRecyclerView.apply {
                         layoutManager =
@@ -184,10 +180,14 @@ class ScheduledTransactionListFragment : Fragment() {
                         }
                 }
                 .onEach {
-                    mDatabase.query("SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0", null).use { cursor ->
+                    mDatabase.query(
+                        "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+                        null
+                    ).use { cursor ->
                         while (cursor.moveToNext()) {
                             val id = cursor.getInt(0)
-                            it.firstOrNull { item -> item.transaction.id == id }?.hasSplits = cursor.getInt(1) > 0
+                            it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
+                                cursor.getInt(1) > 0
                         }
                     }
                 }
@@ -234,9 +234,8 @@ class ScheduledTransactionListFragment : Fragment() {
         val currency = mDatabase.currencyDao.getForAccount(transaction.transaction.accountId)
         currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         val sdf = SimpleDateFormat(
-            PreferencesHelper.getTransactionDateFormat(
-                PreferenceManager.getDefaultSharedPreferences(context)
-            ), Locale.getDefault()
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            Locale.getDefault()
         )
         when (item.itemId) {
             R.id.schedule_item_menu_edit -> {

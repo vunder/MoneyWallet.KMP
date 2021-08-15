@@ -845,6 +845,9 @@ object PreferencesHelper {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
     }
 
+    fun getTransactionDateFormat(context: Context): String =
+        getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
+
     fun getExportDateFormat(context: Context?): String {
         return PreferenceManager.getDefaultSharedPreferences(context)
             .getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString())!!
