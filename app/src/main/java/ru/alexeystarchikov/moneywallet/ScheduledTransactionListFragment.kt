@@ -116,12 +116,11 @@ class ScheduledTransactionListFragment : Fragment() {
 
         lifecycleScope.launchWhenStarted {
             mDatabase.currencyDao.mainCurrency()
-                .collect {
+                .collect { mainCurrency ->
                     val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-                    it.setPreserveDecimals(preserveDecimals)
+                    mainCurrency.setPreserveDecimals(preserveDecimals)
                     mAdapter = ScheduledTransactionAdapter(
-                        mDatabase,
-                        it,
+                        mainCurrency,
                         PreferencesHelper.getTransactionDateFormat(
                             PreferenceManager.getDefaultSharedPreferences(
                                 requireContext()

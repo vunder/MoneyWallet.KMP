@@ -32,8 +32,7 @@ import java.math.BigDecimal
 import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val preserveDecimals: Boolean
+    private val mDatabase: MoneyWalletDatabase
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems: MutableList<ListItem> = ArrayList()
     private lateinit var mainCurrency: Currency
@@ -93,14 +92,9 @@ class AccountsGroupsAdapter internal constructor(
     override fun getAdapterData(): List<*> =
         mItems
 
-    fun foo(items: List<AccountGroupDetails>) {
-
-    }
-
     fun setItems(items: List<AccountGroupDetails>, currencies: List<CurrencyWithRate>) {
         mItems.clear()
         mainCurrency = currencies.first { it.currency.isMain }.currency
-        mainCurrency.setPreserveDecimals(preserveDecimals)
         val dao = mDatabase.accountDao
         for (group in items) {
             val item = HeaderItem(group.accountsGroup)
@@ -110,8 +104,7 @@ class AccountsGroupsAdapter internal constructor(
                 mItems.add(EmptyItem())
             for (account in group.accounts) {
                 val currency = currencies.firstOrNull { it.currency.id == account.currencyId }
-                currency?.currency?.setPreserveDecimals(preserveDecimals)
-                val rate = 1.0//if (currency == null || currency.currency.isMain) 1.0 else currency.rate
+                val rate = currency?.rate ?: 1.0
                 balance = balance.add(
                     if (account.balance != null) account.balance!!.multiply(
                         BigDecimal.valueOf(

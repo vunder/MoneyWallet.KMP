@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
@@ -82,10 +83,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         mAdapter!!.setTouchHelper(touchHelper)
         touchHelper.attachToRecyclerView(binding.accountRecyclerView)
 
-        mGroupsAdapter = AccountsGroupsAdapter(
-            mDatabase,
-            PreferencesHelper.getPreserveDecimals(requireContext())
-        )
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -267,14 +265,28 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 }
         }
         lifecycleScope.launchWhenStarted {
+            val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             mDatabase.accountDao.groupsWithDetails
                 .flatMapMerge { groups ->
-                    mDatabase.currencyDao.allWithRate.map { currencies ->
-                        Pair(
-                            groups,
-                            currencies
-                        )
-                    }
+                    mDatabase.currencyDao.observeAll()
+                        .flatMapMerge { currencies ->
+                            mDatabase.currencyRateDao.latestRates()
+                                .map { rates -> Pair(currencies, rates) }
+                        }
+                        .map { pair ->
+                            Pair(
+                                groups,
+                                pair.first.map {
+                                    it.setPreserveDecimals(preserveDecimals)
+                                    CurrencyWithRate().apply {
+                                        currency = it
+                                        rate =
+                                            pair.second.firstOrNull { rate -> rate.parentCurrencyId == it.id }?.rate
+                                                ?: 1.0
+                                    }
+                                }
+                            )
+                        }
                 }
                 .collect {
                     mGroupsAdapter?.setItems(it.first, it.second)

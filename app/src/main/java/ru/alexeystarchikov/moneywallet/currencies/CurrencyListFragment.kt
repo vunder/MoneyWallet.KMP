@@ -15,10 +15,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyListBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -31,6 +32,9 @@ import javax.inject.Inject
 import kotlin.math.max
 
 class CurrencyListFragment : Fragment() {
+    private var _binding: FragmentCurrencyListBinding? = null
+    private val binding get() = _binding!!
+
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -50,13 +54,13 @@ class CurrencyListFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         setHasOptionsMenu(true)
-        val view = inflater.inflate(R.layout.fragment_currency_list, container, false)
-        updateUI(view)
-        view.findViewById<View>(R.id.floatingActionButton).setOnClickListener {
+        _binding = FragmentCurrencyListBinding.inflate(inflater, container, false)
+        updateUI()
+        binding.floatingActionButton.setOnClickListener {
             val intent = newIntent(context, 0)
             startActivity(intent)
         }
-        return view
+        return binding.root
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -103,7 +107,7 @@ class CurrencyListFragment : Fragment() {
                     .onStart { snackBar.show() }
                     .onCompletion {
                         withContext(Dispatchers.Main) {
-                            mAdapter!!.notifyDataSetChanged()
+                            mAdapter?.notifyDataSetChanged()
                             PreferencesHelper.resetDashboard(this@CurrencyListFragment)
                             snackBar.dismiss()
                         }
@@ -333,18 +337,15 @@ class CurrencyListFragment : Fragment() {
         return super.onContextItemSelected(item)
     }
 
-    private fun updateUI(view: View?) {
-        if (view == null) {
-            return
-        }
+    private fun updateUI() {
         mAdapter = CurrencyAdapter()
-        val recyclerView: RecyclerView = view.findViewById(R.id.currency_recycler_view)
-        recyclerView.layoutManager = LinearLayoutManager(context)
-        recyclerView.adapter = mAdapter
-        mDatabase.currencyDao.observeAll().removeObservers(viewLifecycleOwner)
-        mDatabase.currencyDao.observeAll().observe(
-            viewLifecycleOwner,
-            { currencies: List<Currency>? -> mAdapter!!.setItems(currencies) })
+        binding.currencyRecyclerView.layoutManager = LinearLayoutManager(context)
+        binding.currencyRecyclerView.adapter = mAdapter
+
+        lifecycleScope.launchWhenStarted {
+            mDatabase.currencyDao.observeAll()
+                .collect { currencies -> mAdapter!!.setItems(currencies) }
+        }
     }
 
     private inner class CurrencyHolder(private val binding: ListItemCurrencyBinding) :
