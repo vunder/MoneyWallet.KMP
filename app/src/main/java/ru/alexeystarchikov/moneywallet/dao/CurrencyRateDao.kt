@@ -39,7 +39,9 @@ abstract class CurrencyRateDao {
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     abstract fun getRateForCurrency(currencyId: Int): Double
 
-    @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date DESC) GROUP BY ParentCurrencyCurrencyID")
+    // Do not sorting internal query by DESC because on Android results are vice versa:
+    // with DESC sort we're getting the oldest rates
+    @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date) GROUP BY ParentCurrencyCurrencyID")
     abstract fun latestRates(): Flow<List<CurrencyRate>>
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")

@@ -20,7 +20,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
@@ -266,33 +266,26 @@ class AccountListFragment : Fragment(), OnBackPressed {
         }
         lifecycleScope.launchWhenStarted {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            mDatabase.accountDao.groupsWithDetails
-                .flatMapMerge { groups ->
-                    mDatabase.currencyDao.observeAll()
-                        .flatMapMerge { currencies ->
-                            mDatabase.currencyRateDao.latestRates()
-                                .map { rates -> Pair(currencies, rates) }
-                        }
-                        .map { pair ->
-                            Pair(
-                                groups,
-                                pair.first.map {
-                                    it.setPreserveDecimals(preserveDecimals)
-                                    CurrencyWithRate().apply {
-                                        currency = it
-                                        rate =
-                                            pair.second.firstOrNull { rate -> rate.parentCurrencyId == it.id }?.rate
-                                                ?: 1.0
-                                    }
-                                }
-                            )
-                        }
+            combine(
+                mDatabase.accountDao.groupsWithDetails,
+                mDatabase.currencyDao.observeAll(),
+                mDatabase.currencyRateDao.latestRates()
+            ) { groups, currencies, rates ->
+                val currenciesWithDetails = currencies.map {
+                    it.setPreserveDecimals(preserveDecimals)
+                    CurrencyWithRate().apply {
+                        currency = it
+                        rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }?.rate
+                            ?: 1.0
+                    }
                 }
-                .collect {
-                    mGroupsAdapter?.setItems(it.first, it.second)
-                    binding.noAccountGroups.visibility =
-                        if (mViewGroups && it.first.isEmpty()) View.VISIBLE else View.GONE
-                }
+
+                Pair(groups, currenciesWithDetails)
+            }.collect { pair ->
+                mGroupsAdapter?.setItems(pair.first, pair.second)
+                binding.noAccountGroups.visibility =
+                    if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
+            }
         }
     }
 

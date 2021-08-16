@@ -139,64 +139,51 @@ class ScheduledTransactionListFragment : Fragment() {
 
         lifecycleScope.launchWhenStarted {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            mDatabase.scheduledTransactionDao
-                .liveScheduleDetails
-                .flatMapMerge {
-                    mDatabase.scheduledTransactionDao.liveScheduleTransferDetails
-                        .map { d1 -> Pair(it, d1) }
-                }
-                .map { pair ->
-                    pair.first
-                        .filter { it.otherTransaction != null }
-                        .forEach { item ->
-                            pair.second.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                                ?.let { otherItem ->
-                                    item.otherAccount = otherItem.account
-                                    item.otherReceiver = otherItem.receiver
-                                    item.otherCategory = otherItem.category
-                                    item.otherProject = otherItem.project
-                                }
-                        }
-                    pair.first
-                }
-                .flatMapMerge { list ->
-                    mDatabase.currencyDao.observeAll()
-                        .flatMapMerge { currencies ->
-                            mDatabase.currencyRateDao.latestRates()
-                                .map { rates -> Pair(currencies, rates) }
-                        }
-                        .map { pair ->
-                            pair.first.forEach { it.setPreserveDecimals(preserveDecimals) }
-                            val mainCurrency = pair.first.first { it.isMain }
-                            list.forEach { item ->
-                                item.currency =
-                                    pair.first.firstOrNull { it.id == item.account?.currencyId }
-                                        ?: mainCurrency
-                                item.rate =
-                                    pair.second.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                                        ?: 1.0
+            combine(
+                mDatabase.scheduledTransactionDao.liveScheduleDetails,
+                mDatabase.scheduledTransactionDao.liveScheduleTransferDetails,
+                mDatabase.currencyDao.observeAll(),
+                mDatabase.currencyRateDao.latestRates()
+            ) { details, otherDetails, currencies, rates ->
+                details.filter { it.otherTransaction != null }
+                    .forEach { item ->
+                        otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
+                            ?.let { otherItem ->
+                                item.otherAccount = otherItem.account
+                                item.otherReceiver = otherItem.receiver
+                                item.otherCategory = otherItem.category
+                                item.otherProject = otherItem.project
                             }
-                            list
-                        }
+                    }
+                currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+                val mainCurrency = currencies.first { it.isMain }
+                details.forEach { item ->
+                    item.currency =
+                        currencies.firstOrNull { it.id == item.account?.currencyId }
+                            ?: mainCurrency
+                    item.rate =
+                        rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+                            ?: 1.0
                 }
-                .onEach {
-                    mDatabase.query(
-                        "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
-                        null
-                    ).use { cursor ->
-                        while (cursor.moveToNext()) {
-                            val id = cursor.getInt(0)
-                            it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                                cursor.getInt(1) > 0
-                        }
+
+                details
+            }.onEach {
+                mDatabase.query(
+                    "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+                    null
+                ).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val id = cursor.getInt(0)
+                        it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
+                            cursor.getInt(1) > 0
                     }
                 }
-                .collect {
-                    mAdapter?.setItems(it, requireContext())
-                    launchBackgroundTasks(requireContext(), it.isNotEmpty())
-                    binding.noScheduledTransactions.visibility =
-                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
-                }
+            }.collect {
+                mAdapter?.setItems(it, requireContext())
+                launchBackgroundTasks(requireContext(), it.isNotEmpty())
+                binding.noScheduledTransactions.visibility =
+                    if (it.isNotEmpty()) View.GONE else View.VISIBLE
+            }
         }
     }
 
