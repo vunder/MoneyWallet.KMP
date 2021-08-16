@@ -13,16 +13,18 @@ import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -93,28 +95,34 @@ class BudgetListFragment : Fragment() {
         }
         binding.buttonAdd.inflate(R.menu.menu_budgets_add_action)
         binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
-            if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_budget && context != null) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transaction_create_title)
-                    .setMessage(R.string.transaction_cannot_create_without_accounts)
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-                return@setOnActionSelectedListener false
-            }
-            when (actionItem.id) {
-                R.id.add_budget -> {
-                    val budgetIntent = BudgetActivity.newIntent(context, 0)
-                    startActivity(budgetIntent)
+            lifecycleScope.launch(Dispatchers.IO) {
+                val hasItems = mDatabase.accountDao.hasItems()
+                if (!hasItems && actionItem.id != R.id.add_budget && context != null) {
+                    withContext(Dispatchers.Main) {
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.transaction_create_title)
+                            .setMessage(R.string.transaction_cannot_create_without_accounts)
+                            .setPositiveButton(R.string.dialog_ok, null)
+                            .show()
+                    }
+                    return@launch
                 }
-                R.id.add_transaction -> {
-                    val transactionIntent = newIntent(context)
-                    startActivity(transactionIntent)
+
+                when (actionItem.id) {
+                    R.id.add_budget -> {
+                        val budgetIntent = BudgetActivity.newIntent(context, 0)
+                        startActivity(budgetIntent)
+                    }
+                    R.id.add_transaction -> {
+                        val transactionIntent = newIntent(context)
+                        startActivity(transactionIntent)
+                    }
+                    R.id.add_scheduled_transaction -> {
+                        val scheduledTransactionIntent = newScheduledIntent(context, 0)
+                        startActivity(scheduledTransactionIntent)
+                    }
+                    R.id.scan_qrcode -> observer!!.scan()
                 }
-                R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent = newScheduledIntent(context, 0)
-                    startActivity(scheduledTransactionIntent)
-                }
-                R.id.scan_qrcode -> observer!!.scan()
             }
             false
         }
@@ -126,24 +134,29 @@ class BudgetListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         lifecycleScope.launchWhenStarted {
-            mDatabase.budgetDao.allObservable.collect { budgets ->
-                for (budget in budgets) {
-                    val budgetTypeHelper = BudgetTypeHelper(
-                        budget.type,
-                        budget.startDate,
-                        budget.endDate
-                    )
-                    val date = budget.lastUpdate
-                    if (date != null && date < budgetTypeHelper.dateStart) {
-                        budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
-                        budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
-                        mDatabase.budgetDao.update(budget)
-                        return@collect
+            mDatabase.budgetDao.allObservable
+                .collect { budgets ->
+                    for (budget in budgets) {
+                        val budgetTypeHelper = BudgetTypeHelper(
+                            budget.type,
+                            budget.startDate,
+                            budget.endDate
+                        )
+                        if (budget.lastUpdate != null && budget.lastUpdate!! < budgetTypeHelper.dateStart) {
+                            withContext(Dispatchers.IO) {
+                                val balance =
+                                    BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
+                                budget.balance = balance
+                                budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
+                                mDatabase.budgetDao.update(budget)
+                            }
+                            return@collect
+                        }
                     }
+                    mAdapter?.setData(budgets)
+                    binding.noBudgets.visibility =
+                        if (budgets.isNotEmpty()) View.GONE else View.VISIBLE
                 }
-                mAdapter?.setData(budgets)
-                binding.noBudgets.visibility = if (budgets.isNotEmpty()) View.GONE else View.VISIBLE
-            }
         }
     }
 
