@@ -373,8 +373,19 @@ class LocalOrchestrator(
     /**
      * Internal update untracked rows routine
      */
-    private fun internalUpdateUntrackedRows(ctx: SyncContext, syncAdapter: DbSyncAdapter): Int =
-        syncAdapter.updateUntrackedRows()
+    private fun internalUpdateUntrackedRows(ctx: SyncContext, syncAdapter: DbSyncAdapter): Int {
+        // Get table builder
+        val tableBuilder = getTableBuilder(syncAdapter.tableDescription, syncAdapter.setup)
+
+        // Check if tracking table exists
+        val trackingTableExists = tableBuilder.existsTrackingTable()
+
+        if (!trackingTableExists)
+            throw MissingTrackingTableException(tableBuilder.tableDescription.getFullName())
+
+
+        return syncAdapter.updateUntrackedRows()
+    }
 
     /**
      * Provision the local database based on the schema parameter, and the provision enumeration

@@ -471,6 +471,7 @@ class SqliteSyncAdapter(
         stringBuilder.appendLine("UPDATE OR IGNORE ${trackingName.quoted()} SET ")
         stringBuilder.appendLine("[update_scope_id] = @sync_scope_id,")
         stringBuilder.appendLine("[sync_row_is_tombstone] = 0,")
+        stringBuilder.appendLine("[timestamp] = ${SqliteTableBuilder.TimestampValue},")
         stringBuilder.appendLine("[last_change_datetime] = datetime('now')")
         stringBuilder.appendLine(
             "WHERE ${

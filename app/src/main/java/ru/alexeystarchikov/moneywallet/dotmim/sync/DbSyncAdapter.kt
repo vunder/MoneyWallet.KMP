@@ -8,8 +8,8 @@ import ru.alexeystarchikov.moneywallet.dotmim.sync.setup.SyncSetup
 import java.util.*
 
 abstract class DbSyncAdapter(
-    protected val tableDescription: SyncTable,
-    protected val setup: SyncSetup
+    val tableDescription: SyncTable,
+    val setup: SyncSetup
 ) {
     abstract fun getSelectInitializedChangesWithFilters(): Cursor
     abstract fun getSelectInitializedChanges(): Cursor

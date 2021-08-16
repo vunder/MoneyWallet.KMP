@@ -95,7 +95,7 @@ class SqliteTableBuilder(
 
         val unquotedTableName = this.tableName.unquoted().toString()
         val relationsTable =
-            // may not work on old Android
+        // may not work on old Android
 //            database.rawQuery("SELECT * FROM pragma_foreign_key_list('$unquotedTableName')", null)
             database.rawQuery("pragma foreign_key_list('$unquotedTableName')", null)
                 .use { cursor ->
@@ -502,8 +502,47 @@ class SqliteTableBuilder(
                 throw  Exception("this DbType ${dbType} is not supported")
         }
 
-    private fun getStringFromOwnerDbType(ownerType: Any): String =
-        this.getStringFromDbType(ownerType as DbType)
+    private fun getStringFromOwnerDbType(ownerType: Any): String {
+        val dbType = validateDbType(ownerType.toString(), true, true, 0)
+        return this.getStringFromDbType(dbType)
+    }
+
+    private fun validateDbType(
+        typeName: String,
+        isUnsigned: Boolean,
+        isUnicode: Boolean,
+        maxLength: Long
+    ): DbType {
+        var typeName = typeName
+        if (typeName.contains("("))
+            typeName = typeName.substring(0, typeName.indexOf("("));
+
+        when (typeName.lowercase()) {
+            "bit" ->
+                return DbType.Boolean
+            "integer",
+            "bigint" ->
+                return DbType.Int64
+            "numeric",
+            "real",
+            "float" ->
+                return DbType.Double
+            "decimal" ->
+                return DbType.Decimal
+            "blob",
+            "image" ->
+                return DbType.Binary
+            "datetime" ->
+                return DbType.DateTime
+            "time" ->
+                return DbType.Time
+            "text",
+            "varchar" ->
+                return DbType.String
+
+        }
+        throw Exception("this type name $typeName is not supported")
+    }
 
     private fun validateOwnerDbType(
         typeName: String,
