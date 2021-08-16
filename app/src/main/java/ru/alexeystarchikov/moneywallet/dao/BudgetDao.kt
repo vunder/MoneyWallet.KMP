@@ -88,7 +88,7 @@ abstract class BudgetDao {
     abstract fun getCategories(budgetId: Int): List<Category>
 
     @Query("SELECT Project.* FROM BudgetProject INNER JOIN Project ON Project.ProjectID=BudgetProject.ProjectProjectID WHERE BudgetProject.ParentBudgetBudgetID=:budgetId")
-    abstract fun getProjects(budgetId: Int): MutableList<Project?>
+    abstract fun getProjects(budgetId: Int): List<Project?>
 
     @Query("SELECT COUNT(*)>0 FROM BudgetProject WHERE BudgetProject.ParentBudgetBudgetID=:budgetId AND BudgetProject.ProjectProjectID IS NULL")
     abstract fun hasNullProject(budgetId: Int): Boolean
@@ -97,7 +97,7 @@ abstract class BudgetDao {
     abstract fun getAccounts(budgetId: Int): List<Account>
 
     @Query("SELECT Receiver.* FROM BudgetReceiver INNER JOIN Receiver ON Receiver.ReceiverID=BudgetReceiver.ReceiverReceiverID WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId")
-    abstract fun getReceivers(budgetId: Int): MutableList<Receiver?>
+    abstract fun getReceivers(budgetId: Int): List<Receiver?>
 
     @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.ReceiverReceiverID IS NULL")
     abstract fun hasNullReceiver(budgetId: Int): Boolean

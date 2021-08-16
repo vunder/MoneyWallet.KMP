@@ -463,7 +463,7 @@ class BudgetFragment : Fragment() {
             }
 
             //Checking projects to remove
-            val currentBudgetProjects = mDatabase.budgetDao.getProjects(mBudget!!.id)
+            val currentBudgetProjects = mDatabase.budgetDao.getProjects(mBudget!!.id).toMutableList()
             if (mDatabase.budgetDao.hasNullProject(mBudget!!.id)) {
                 currentBudgetProjects.add(null)
             }
@@ -491,7 +491,7 @@ class BudgetFragment : Fragment() {
             }
 
             //Checking receivers to remove
-            val currentBudgetReceivers = mDatabase.budgetDao.getReceivers(mBudget!!.id)
+            val currentBudgetReceivers = mDatabase.budgetDao.getReceivers(mBudget!!.id).toMutableList()
             if (mDatabase.budgetDao.hasNullReceiver(mBudget!!.id)) {
                 currentBudgetReceivers.add(null)
             }

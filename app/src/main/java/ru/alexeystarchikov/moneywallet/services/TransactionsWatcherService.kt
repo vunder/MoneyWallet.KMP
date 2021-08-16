@@ -135,11 +135,11 @@ class TransactionsWatcherService(private val mApp: App) {
                     notification.Transaction!!.Date!! < budgetTypeHelper.dateEnd) {
                 val categories = mDatabase.budgetDao.getCategories(budget.id)
                 val accounts = mDatabase.budgetDao.getAccounts(budget.id)
-                val projects = mDatabase.budgetDao.getProjects(budget.id)
+                val projects = mDatabase.budgetDao.getProjects(budget.id).toMutableList()
                 if (mDatabase.budgetDao.hasNullProject(budget.id) && !projects.contains(null)) {
                     projects.add(null)
                 }
-                val receivers = mDatabase.budgetDao.getReceivers(budget.id)
+                val receivers = mDatabase.budgetDao.getReceivers(budget.id).toMutableList()
                 if (mDatabase.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
                     receivers.add(null)
                 }
