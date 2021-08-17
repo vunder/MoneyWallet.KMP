@@ -11,8 +11,11 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Triggers
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.File
 import java.lang.Exception
+import java.text.SimpleDateFormat
+import java.util.*
 
 const val DB_VERSION = 11
 
@@ -91,10 +94,17 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     .build()
             } catch (error: Exception) {
                 CrashesHelper.logError(error, "MoneyWalletDatabaseInternal.createInstance")
+                val savedFilesDir = File(context.filesDir.path + "/Copies")
+                if (!savedFilesDir.exists())
+                    savedFilesDir.mkdir()
+
                 // Removing file
-                val dbFile = File(databaseName)
-                if (dbFile.exists())
+                val dbFile = context.getDatabasePath(databaseName)
+                if (dbFile.exists()) {
+                    val date = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Date())
+                    dbFile.copyTo(File("${savedFilesDir.path}/$date.sqlite"))
                     dbFile.delete()
+                }
 
                 return createInstance(context, databaseName)
             }
