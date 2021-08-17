@@ -13,9 +13,9 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.File
-import java.lang.Exception
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.Exception
 
 const val DB_VERSION = 11
 
@@ -88,6 +88,23 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             super.onOpen(db)
+
+                            var checkResult = db.query("PRAGMA integrity_check;").use { cursor ->
+                                cursor.moveToNext()
+                                cursor.getString(0)
+                            }
+                            if (checkResult.lowercase() == "ok")
+                                return
+
+                            if (checkResult.isBlank()) {
+                                checkResult = db.query("PRAGMA quick_check;").use { cursor ->
+                                    cursor.moveToNext()
+                                    cursor.getString(0)
+                                }
+                                if (checkResult.isBlank() || checkResult.lowercase() == "ok")
+                                    return
+                            }
+                            throw Exception("Integrity check: $checkResult")
                         }
                     })
                     .allowMainThreadQueries()
