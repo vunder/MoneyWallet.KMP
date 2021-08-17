@@ -904,6 +904,13 @@ Or you can restore all data from server</string>
     <string name="notifications_sync_data_normal_sync">Process sync</string>
     <string name="notifications_sync_data_replace_data_from_server">Restore from server</string>
 
+    <!-- Database error notifications -->
+    <string name="notifications_db_error_channel_name">Database errors</string>
+    <string name="notifications_db_error_channel_description">Errors while loading database or checking database integrity</string>
+    <string name="notifications_db_error_load_title">Database load error</string>
+    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, \"Database\" section, \"Saved backups\" item</string>
+    <string name="notifications_db_error_load_again_message">There was an error while crying to re-create database. Application was interrupted</string>
+
     <!-- Calendar view -->
     <string name="calendar_view_title">Calendar</string>
     <string name="material_calendar_monday">Mo</string>

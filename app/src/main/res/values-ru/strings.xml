@@ -887,6 +887,13 @@
     <string name="notifications_sync_data_normal_sync">Продолжить</string>
     <string name="notifications_sync_data_replace_data_from_server">Восстановить с сервера</string>
 
+    <!-- Database error notifications -->
+    <string name="notifications_db_error_channel_name">Ошибки базы данных</string>
+    <string name="notifications_db_error_channel_description">Сообщения при загрузке базы данных или проверке ее целостности</string>
+    <string name="notifications_db_error_load_title">Ошибка загрузки базы данных</string>
+    <string name="notifications_db_error_load_message">При проверке базы данных произошла ошибка.\nПриложение создаст новую базу данных. Текущие данные будут сохранены во внутреннем хранилище. Вы можете найти копию данных в настройках приложения, раздел "База данных", подпункт "Копии базы данных"</string>
+    <string name="notifications_db_error_load_again_message">Произошла ошибка при пересоздании базы данных. Работа приложение была прервана</string>
+
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>
     <string name="material_calendar_monday">Пн</string>
