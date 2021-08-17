@@ -230,6 +230,7 @@ dependencies {
     huaweiImplementation 'com.huawei.hms:maps:5.1.0.300'
     huaweiImplementation 'com.huawei.hms:iap:5.1.0.300'
     huaweiImplementation 'com.huawei.hms:appservice:5.0.4.303'
+    huaweiImplementation 'com.huawei.hms:push:5.3.0.304'
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:17.6.0'
     googleImplementation 'com.google.android.gms:play-services-maps:17.0.1'
