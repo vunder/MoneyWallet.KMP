@@ -15,14 +15,12 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
-import com.microsoft.windowsazure.messaging.notificationhubs.NotificationHub
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.CustomNotificationListener
 import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
@@ -35,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -92,8 +91,7 @@ class App : Application(), ActivityLifecycleCallbacks,
         }
 
         // Initializing notifications
-        NotificationHub.setListener(CustomNotificationListener())
-        NotificationHub.start(this, BuildConfig.AzureHubName, BuildConfig.AzureHubConnectionString)
+        initNotifications()
 
         PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
             preferences.registerOnSharedPreferenceChangeListener(this)

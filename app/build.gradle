@@ -83,6 +83,8 @@ android {
             isDefault true
             dimension 'store'
             buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
+            buildConfigField 'String', "AzureHubName", AzureHubName
+            buildConfigField 'String', "AzureHubConnectionString", AzureHubConnectionString
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
         }
         huawei {
@@ -94,8 +96,6 @@ android {
         all {
             buildConfigField 'String', "ShortVersion", getVersionTag()
             buildConfigField 'String', "AppCenterSecret", APP_CENTER_SECRET
-            buildConfigField 'String', "AzureHubName", AzureHubName
-            buildConfigField 'String', "AzureHubConnectionString", AzureHubConnectionString
             buildConfigField 'String', "FnsClientSecret", FnsClientSecret
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
@@ -239,7 +239,7 @@ dependencies {
     googleImplementation 'com.android.billingclient:billing:4.0.0'
 
     implementation 'com.microsoft.identity.client:msal:2.0.10'
-    implementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
+    googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
     //Third-party
     implementation 'de.hdodenhof:circleimageview:3.1.0'

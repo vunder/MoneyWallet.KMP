@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
-import com.google.android.gms.common.GoogleApiAvailability
 import com.huawei.hms.api.HuaweiApiAvailability
 
 const val EMUI_API = "ro.build.hw_emui_api_level"
@@ -21,11 +20,6 @@ internal fun MutableMap<String, String>.fillDeviceProperties() {
     val get = clazz.getMethod("getInt", String::class.java, Int::class.java)
     val currentApiLevel = get.invoke(clazz, EMUI_API, UNKNOWN_API_LEVEL) as Int
     this["EmuiApiLevel"] = currentApiLevel.toString()
-
-    this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
-    this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
-    this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
-        GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
 }
 
 @SuppressLint("PrivateApi")
@@ -43,14 +37,6 @@ internal fun MutableMap<String, String>.fillOSProperties(context: Context) {
         context.packageManager.getInstallerPackageName(context.packageName)
     this["InstallerPackageName"] = source ?: ""
 
-    this["isGooglePlayServicesAvailable"] =
-        GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context).toString()
-    this["getClientVersion"] =
-        GoogleApiAvailability.getInstance().getClientVersion(context).toString()
-    this["GOOGLE_PLAY_SERVICES_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_SERVICES_PACKAGE
-    this["GOOGLE_PLAY_STORE_PACKAGE"] = GoogleApiAvailability.GOOGLE_PLAY_STORE_PACKAGE
-    this["GOOGLE_PLAY_SERVICES_VERSION_CODE"] =
-        GoogleApiAvailability.GOOGLE_PLAY_SERVICES_VERSION_CODE.toString()
     this["isHuaweiMobileServicesAvailable"] =
         HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
 }
