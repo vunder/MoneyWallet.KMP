@@ -44,13 +44,12 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         super.onResume()
         viewModel.transactionLocation().removeObservers(viewLifecycleOwner)
         viewModel.editMode().removeObservers(viewLifecycleOwner)
-        if (context != null) {
-            if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
-            } else {
-                binding.confirmationAndLocationField.useLocation.visibility = View.GONE
-            }
+
+        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
+            viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+        } else {
+            binding.confirmationAndLocationField.useLocation.visibility = View.GONE
         }
     }
 
@@ -212,14 +211,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         viewModel.categoryText().observe(viewLifecycleOwner, { binding.categoryField.category.text = it })
         viewModel.receiverText().observe(viewLifecycleOwner, { binding.receiverField.receiver.text = it })
         viewModel.projectText().observe(viewLifecycleOwner, { binding.projectField.project.text = it })
-        if (context != null) {
-            if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
-                viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
-            } else {
-                binding.confirmationAndLocationField.useLocation.visibility = View.GONE
-            }
-        }
+
         viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.memoField.memo.text?.toString()
             if (text != oldText) {
