@@ -234,17 +234,19 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel?.hasLocation()?.observe(
             this,
             { flag: Boolean? ->
-                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag ?: false
+                if (flag != null)
+                    optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
             })
         viewModel?.canChangeLocation()?.removeObservers(this)
         viewModel?.canChangeLocation()?.observe(this, { flag: Boolean? ->
-            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = (flag ?: false)
-                    && context?.let {
-                ActivityCompat.checkSelfPermission(
-                    it,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                )
-            } == PackageManager.PERMISSION_GRANTED
+            if (flag != null)
+                optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag
+                        && context?.let {
+                    ActivityCompat.checkSelfPermission(
+                        it,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    )
+                } == PackageManager.PERMISSION_GRANTED
         })
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !(viewModel?.isScheduledMode ?: true)
@@ -288,22 +290,24 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
     override fun onBackPressed(): Boolean {
         if (forceClosure) return true
-        val activity = activity ?: return true
+
         val confirmCancellation = PreferenceManager.getDefaultSharedPreferences(activity)
             .getBoolean(
                 PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
                 true
             )
         if (hasChanged && confirmCancellation) {
-            AlertDialog.Builder(activity)
+            AlertDialog.Builder(requireContext())
                 .setTitle(R.string.transaction_editor_has_changed)
                 .setMessage(R.string.transaction_editor_cancel_changes)
                 .setPositiveButton(
                     R.string.transaction_editor_confirm_cancel
                 ) { _: DialogInterface?, _: Int ->
                     forceClosure = true
-                    activity.setResult(Activity.RESULT_OK)
-                    activity.finish()
+                    requireActivity().apply {
+                        setResult(Activity.RESULT_OK)
+                        finish()
+                    }
                 }
                 .setNegativeButton(R.string.dialog_no, null)
                 .show()
