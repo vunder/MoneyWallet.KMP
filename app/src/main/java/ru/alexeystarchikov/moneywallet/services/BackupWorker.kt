@@ -54,7 +54,6 @@ class BackupWorker(
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
-        @Suppress("DEPRECATION")
         builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
