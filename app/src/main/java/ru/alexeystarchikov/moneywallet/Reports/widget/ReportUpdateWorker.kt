@@ -9,7 +9,6 @@ import android.graphics.Paint
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -41,7 +40,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) :
         } catch (e: ClassNotFoundException) {
             return Result.failure()
         }
-        val database = createInstance(applicationContext)
+        val database = MoneyWalletDatabase.createInstance(applicationContext)
         try {
             val ctor = clazz.getConstructor(MoneyWalletDatabase::class.java)
             val vm = ctor.newInstance(database)

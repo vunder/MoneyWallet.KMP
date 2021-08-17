@@ -11,7 +11,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -29,7 +28,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         notifyStatus(progress = true, success = true)
         //Creating notification
         createNotificationChannel()
-        val database = createInstance(applicationContext)
+        val database = MoneyWalletDatabase.createInstance(applicationContext)
         val helper = database.openHelper.writableDatabase
         checkCategoriesFullName(helper)
         checkProjectsFullName(helper)
