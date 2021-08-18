@@ -16,12 +16,9 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
@@ -66,29 +63,38 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
 
         binding.filename.text = filename
         binding.backup.setOnClickListener {
-            upload(encrypt = true)
-            dismissAllowingStateLoss()
+            lifecycleScope.launch {
+                delay(200)
+                upload(encrypt = true)
+                dismissAllowingStateLoss()
+            }
         }
         binding.upload.setOnClickListener {
-            upload()
-            dismissAllowingStateLoss()
+            lifecycleScope.launch {
+                delay(200)
+                upload()
+                dismissAllowingStateLoss()
+            }
         }
         binding.delete.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.prefs_database_saved_backups_file_delete_title)
-                .setMessage(
-                    getString(
-                        R.string.prefs_database_saved_backups_file_delete_message,
-                        filename
+            lifecycleScope.launch {
+                delay(200)
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.prefs_database_saved_backups_file_delete_title)
+                    .setMessage(
+                        getString(
+                            R.string.prefs_database_saved_backups_file_delete_message,
+                            filename
+                        )
                     )
-                )
-                .setPositiveButton(R.string.prefs_database_saved_backups_file_delete_yes) { _, _ ->
-                    deleteFile()
-                    filesUpdatedHandler?.invoke()
-                }
-                .setNegativeButton(R.string.dialog_no, null)
-                .show()
-            dismissAllowingStateLoss()
+                    .setPositiveButton(R.string.prefs_database_saved_backups_file_delete_yes) { _, _ ->
+                        deleteFile()
+                        filesUpdatedHandler?.invoke()
+                    }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
+                dismissAllowingStateLoss()
+            }
         }
 
         return binding.root
