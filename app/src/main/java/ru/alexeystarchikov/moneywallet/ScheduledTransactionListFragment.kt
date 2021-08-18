@@ -17,6 +17,7 @@ import androidx.work.*
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduleExecuteIntent
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
@@ -114,7 +115,7 @@ class ScheduledTransactionListFragment : Fragment() {
             false
         }
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.currencyDao.mainCurrency()
                 .collect { mainCurrency ->
                     val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
@@ -137,7 +138,7 @@ class ScheduledTransactionListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             combine(
                 mDatabase.scheduledTransactionDao.liveScheduleDetails,

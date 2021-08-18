@@ -448,7 +448,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         adapter!!.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
             val currency = mDatabase.currencyDao.mainCurrency
-            lifecycleScope.launchWhenStarted {
+            lifecycleScope.launch {
                 mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter)
                     .collect { amount ->
                         val text = getString(

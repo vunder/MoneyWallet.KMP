@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -83,7 +84,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
         mAdapter = CategoryAdapter(ids)
         binding.recyclerView.adapter = mAdapter
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.categoryDao
                 .allFlow
                 .collect { categories ->

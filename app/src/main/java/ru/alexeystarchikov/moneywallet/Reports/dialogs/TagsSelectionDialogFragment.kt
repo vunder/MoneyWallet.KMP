@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -117,7 +118,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
         val adapter = TagAdapter()
         binding.recyclerView.adapter = adapter
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             database.tagDao.observeAll()
                 .collect { list ->
                     items = list

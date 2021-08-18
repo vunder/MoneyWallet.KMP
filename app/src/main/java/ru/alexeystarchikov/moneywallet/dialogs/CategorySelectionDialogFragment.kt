@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -75,7 +76,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         val topFrequentCategories = database.categoryDao.topFrequentCategories
         frequentAdapter.setCategories(topFrequentCategories)
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             database.categoryDao.allFlow
                 .take(1)
                 .collect { categories: List<Category> ->
@@ -176,7 +177,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             frequentAdapter.setCategories(null)
         }
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             database.categoryDao.allFlow
                 .take(1)
                 .collect { categories: List<Category> ->

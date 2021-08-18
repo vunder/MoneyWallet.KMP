@@ -76,7 +76,7 @@ class BudgetListFragment : Fragment() {
         _binding = FragmentBudgetListBinding.inflate(inflater, container, false)
 
         binding.budgetRecyclerView.layoutManager = LinearLayoutManager(context)
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.currencyDao.mainCurrency()
                 .collect { mainCurrency ->
                     mainCurrency.setPreserveDecimals(
@@ -133,7 +133,7 @@ class BudgetListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.budgetDao.allObservable
                 .collect { budgets ->
                     for (budget in budgets) {

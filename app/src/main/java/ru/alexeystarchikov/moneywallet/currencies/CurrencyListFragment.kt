@@ -342,7 +342,7 @@ class CurrencyListFragment : Fragment() {
         binding.currencyRecyclerView.layoutManager = LinearLayoutManager(context)
         binding.currencyRecyclerView.adapter = mAdapter
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.currencyDao.observeAll()
                 .collect { currencies -> mAdapter!!.setItems(currencies) }
         }

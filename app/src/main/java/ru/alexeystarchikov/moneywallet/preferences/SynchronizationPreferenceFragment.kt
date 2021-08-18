@@ -73,7 +73,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         msalWrapper.initialize(requireContext())
         updateLicenseStatus()
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             msalWrapper.state.collect {
                 Log.d("Synchronization", "CurrentState=${it.name}")
                 when {
@@ -111,7 +111,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
             }
         }
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             licenseService.status.collect {
                 Log.d("Synchronization", "LicenseCheckState=${it.name}")
                 when (it) {
@@ -130,7 +130,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
             }
         }
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             licenseService.licenseStatus.collect {
                 hasLicense = true
                 licenseData = it
@@ -138,7 +138,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 freeMonthDialog()
             }
         }
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             licenseService.licenseDataStatus.filter { !it.succeed }.collect {
                 error(it.error ?: "")
                 if (it.statusCode == "401") {
@@ -146,7 +146,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
             }
         }
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             licenseService.savedLicense(requireContext())?.let {
                 licenseData = it
                 hasLicense = true

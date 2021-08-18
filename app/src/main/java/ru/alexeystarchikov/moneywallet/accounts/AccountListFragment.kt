@@ -22,6 +22,7 @@ import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
@@ -256,7 +257,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
     private fun updateList() {
         if (context == null) return
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.accountDao.allWithCurrency
                 .map { it.toMutableList() }
                 .collect {
@@ -264,7 +265,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     mAdapter?.setItems(it)
                 }
         }
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             combine(
                 mDatabase.accountDao.groupsWithDetails,

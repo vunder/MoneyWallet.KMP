@@ -167,7 +167,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
             }
         })
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
                 binding.confirmedBalanceLayout.visibility = View.VISIBLE
                 mDatabase.accountDao.getConfirmedBalance(mAccount!!.id)
@@ -344,7 +344,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         }
         adapter?.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
-            lifecycleScope.launchWhenStarted {
+            lifecycleScope.launch {
                 mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter)
                     .collect { amount ->
                         val text = getString(

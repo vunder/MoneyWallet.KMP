@@ -24,6 +24,7 @@ import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import io.reactivex.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -117,7 +118,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = AccountAdapter()
         binding.recyclerView.adapter = adapter
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             database.accountDao.all
                 .collect { list ->
                     items = list

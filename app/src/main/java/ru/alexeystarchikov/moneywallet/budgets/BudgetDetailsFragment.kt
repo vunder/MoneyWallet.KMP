@@ -56,7 +56,7 @@ class BudgetDetailsFragment : Fragment() {
         // Inflate the layout for this fragment
         _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
         if (arguments != null) {
-            lifecycleScope.launchWhenStarted {
+            lifecycleScope.launch {
                 database.budgetDao.getLive(requireArguments().getInt(ARG_BUDGET_ID))
                     .collect { budget: Budget? ->
                         if (budget != null) {

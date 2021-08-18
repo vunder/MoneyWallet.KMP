@@ -19,6 +19,7 @@ import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
@@ -447,7 +448,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             startActivity(intent)
         }
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             mDatabase.currencyDao.mainCurrency()
                 .collect {
                     mCurrency = it
