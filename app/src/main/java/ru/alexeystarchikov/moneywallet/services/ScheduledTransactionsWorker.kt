@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -62,7 +62,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     private fun notifyAutoExecutedTransaction(id: Int, database: MoneyWalletDatabase) {
         val transaction = database.transactionDao[id]
         val currency = database.currencyDao.getForAccount(transaction!!.accountId)
-        val activityIntent = newIntent(applicationContext, id)
+        val activityIntent = TransactionActivity.newIntent(applicationContext, id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83

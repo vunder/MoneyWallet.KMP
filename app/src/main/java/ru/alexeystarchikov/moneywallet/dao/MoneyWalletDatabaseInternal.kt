@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet.dao
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.room.Database
@@ -11,6 +13,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.migrations.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -165,8 +168,14 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         dbFile.delete()
                     }
 
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("navigateTo", "database_preferences")
+                        putExtra("scrollTo", "saved_backups")
+                    }
+                    val contentIntent = PendingIntent.getActivity(context, Random.nextInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT)
                     notificationBuilder
                         .setContentText(context.getString(R.string.notifications_db_error_load_message))
+                        .setContentIntent(contentIntent)
                     NotificationManagerCompat.from(context)
                         .notify(Random.nextInt(), notificationBuilder.build())
 

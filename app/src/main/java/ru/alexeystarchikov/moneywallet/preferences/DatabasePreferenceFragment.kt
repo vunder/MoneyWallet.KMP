@@ -54,7 +54,7 @@ import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 import kotlin.math.max
 
-class DatabasePreferenceFragment : PreferenceFragmentCompat() {
+class DatabasePreferenceFragment : PreferenceFragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

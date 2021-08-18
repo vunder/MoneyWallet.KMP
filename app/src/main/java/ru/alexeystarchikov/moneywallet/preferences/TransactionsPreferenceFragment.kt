@@ -16,20 +16,9 @@ import ru.alexeystarchikov.moneywallet.preferences.FnsLoginPreferenceDialogFragm
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
-class TransactionsPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
+class TransactionsPreferenceFragment : PreferenceFragmentBase(), OnSharedPreferenceChangeListener {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_transactions, rootKey)
-
-        val extras = activity?.intent?.extras
-        if (extras?.containsKey("scrollTo") == true) {
-            val destination = extras.getString("scrollTo", "")
-            // Removing navigation key
-            activity?.intent?.removeExtra("scrollTo")
-            lifecycleScope.launch {
-                delay(200)
-                scrollToPreference(destination)
-            }
-        }
     }
 
     override fun onDisplayPreferenceDialog(preference: Preference?) {
