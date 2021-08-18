@@ -183,6 +183,9 @@
     </string-array>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
     <string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
+    <string name="prefs_database_saved_backups">Копии базы данных</string>
+    <string name="prefs_database_saved_backups_description">Найдено %1$d сохраненных копий базы данных</string>
+    <string name="prefs_database_saved_backups_file">Размер файла %1$.2fКб</string>
     <string name="prefs_database_shrink">Сжать данные</string>
     <string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных\nТекущий размер базы данных %1$.2fКб</string>
     <string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$.2fKb</string>

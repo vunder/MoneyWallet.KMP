@@ -284,6 +284,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     </string-array>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
+    <string name="prefs_database_saved_backups">Saved backups</string>
+    <string name="prefs_database_saved_backups_description">Existuje %1$d uložených kopií databáze</string>
+    <string name="prefs_database_saved_backups_file">Velikost souboru je %1$.2fKb</string>
     <string name="prefs_sync">Synchronization</string>
     <string name="prefs_sync_sign_in">Sign In</string>
     <string name="prefs_sync_sign_out">Sign Out</string>

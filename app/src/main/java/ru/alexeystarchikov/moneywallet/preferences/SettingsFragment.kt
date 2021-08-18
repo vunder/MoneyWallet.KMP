@@ -24,7 +24,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         (requireActivity().application as App).appComponent.inject(this)
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
-            findPreference<Preference>("shortcuts_key")?.isVisible = false
+            findPreference<Preference>("shortcuts_preferences")?.isVisible = false
         }
         //Do not add "purchase" is case there is no info in options
         //It means that purchase history processing failed in the main activity

@@ -20,10 +20,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.PreferenceManager
-import androidx.preference.SwitchPreference
+import androidx.preference.*
 import androidx.work.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +72,31 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             disableAccountSensitive("database_export_excel")
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
+        }
+        findPreference<PreferenceCategory>("saved_backups")?.apply {
+            val savedFilesDir = File(context.filesDir.path + "/Copies")
+            if (!savedFilesDir.exists() || savedFilesDir.list()?.isNotEmpty() != true) {
+                isVisible = false
+            } else {
+                isVisible = true
+                summary = getString(
+                    R.string.prefs_database_saved_backups_description,
+                    savedFilesDir.list()?.size
+                )
+                savedFilesDir.list()?.forEach {
+                    val preference = Preference(requireContext()).apply {
+                        key = "saved_backup_$it"
+                        title = it
+                        isSingleLineTitle = true
+                        summary = getString(
+                            R.string.prefs_database_saved_backups_file,
+                            File("${savedFilesDir.path}/$it").length() / 1024f
+                        )
+                        isIconSpaceReserved = false
+                    }
+                    addPreference(preference)
+                }
+            }
         }
     }
 
@@ -205,6 +227,11 @@ class DatabasePreferenceFragment : PreferenceFragmentCompat() {
             "run_database_check" -> {
                 DatabaseMaintenanceWorker.runManually(activity)
                 return true
+            }
+            else -> {
+                if (preference.key.startsWith("saved_backup_")) {
+                    val filename = preference.key.removePrefix("saved_backup_")
+                }
             }
         }
         return super.onPreferenceTreeClick(preference)

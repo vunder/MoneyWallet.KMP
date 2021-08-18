@@ -42,6 +42,13 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:key="saved_backups"
+        app:icon="@drawable/ic_file_copy_black_24dp"
+        app:title="@string/prefs_database_saved_backups"
+        app:initialExpandedChildrenCount="0"
+        />
+
     <!--<Preference-->
     <!--app:title="import QIF"/>-->
 
