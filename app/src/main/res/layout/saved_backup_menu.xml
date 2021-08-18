@@ -1,43 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/filename"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="0dp"
-        android:padding="15dp"
-        tools:text="File: ddd.sqlite"
-        android:textStyle="bold"
-        android:textSize="22sp"
+        android:ellipsize="end"
         android:maxLines="1"
-        android:ellipsize="end"/>
+        android:padding="15dp"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        tools:text="File: ddd.sqlite" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="2dp"
-        android:background="?android:attr/colorButtonNormal"/>
+        android:background="?android:attr/colorButtonNormal" />
 
-    <androidx.appcompat.widget.AppCompatTextView
+    <LinearLayout
         android:id="@+id/backup"
-        style="@style/BottomSheetItem"
-        android:drawableStart="@drawable/ic_backup_black_24dp"
-        android:text="@string/prefs_backup"/>
+        android:orientation="vertical"
+        style="@style/BottomSheetItem">
 
-    <androidx.appcompat.widget.AppCompatTextView
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BottomSheetItem"
+            android:drawableStart="@drawable/ic_backup_black_24dp"
+            android:text="@string/prefs_backup"
+            android:padding="0dp"/>
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/TextAppearance.AppCompat.Subhead"
+            android:text="@string/prefs_database_saved_backups_file_backup_description" />
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/upload"
-        style="@style/BottomSheetItem"
-        android:drawableStart="@drawable/ic_cloud_download_black_24dp"
-        android:text="@string/prefs_database_saved_backups_file_upload"/>
+        android:orientation="vertical"
+        style="@style/BottomSheetItem">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BottomSheetItem"
+            android:drawableStart="@drawable/ic_cloud_download_black_24dp"
+            android:text="@string/prefs_database_saved_backups_file_upload"
+            android:padding="0dp"/>
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/TextAppearance.AppCompat.Subhead"
+            android:text="@string/prefs_database_saved_backups_file_upload_description" />
+    </LinearLayout>
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/delete"
         style="@style/BottomSheetItem"
         android:drawableStart="@drawable/ic_delete_black_24dp"
-        android:text="@string/budget_delete"/>
+        android:text="@string/budget_delete" />
 
 </LinearLayout>

@@ -284,6 +284,8 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_database_saved_backups_description">There are %1$d saved database copies</string>
     <string name="prefs_database_saved_backups_file">File size is %1$.2fKb</string>
     <string name="prefs_database_saved_backups_file_upload">Upload</string>
+    <string name="prefs_database_saved_backups_file_upload_description">Upload data \"as is\"</string>
+    <string name="prefs_database_saved_backups_file_backup_description">Encrypt data and upload</string>
     <string name="prefs_database_saved_backups_file_delete_title">Delete file</string>
     <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
     <string name="prefs_database_saved_backups_file_delete_yes">Delete file</string>
