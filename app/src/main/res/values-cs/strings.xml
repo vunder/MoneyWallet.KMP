@@ -284,6 +284,15 @@ Open app settings, follow the Permissions section and grand to app at least one 
     </string-array>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
+    <string name="prefs_database_saved_backups">Saved backups</string>
+    <string name="prefs_database_saved_backups_description">Existuje %1$d uložených kopií databáze</string>
+    <string name="prefs_database_saved_backups_file">Velikost souboru je %1$.2fKb</string>
+    <string name="prefs_database_saved_backups_file_upload">Upload</string>
+    <string name="prefs_database_saved_backups_file_upload_description">Upload data \"as is\"</string>
+    <string name="prefs_database_saved_backups_file_backup_description">Encrypt data and upload</string>
+    <string name="prefs_database_saved_backups_file_delete_title">Smazat soubor</string>
+    <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
+    <string name="prefs_database_saved_backups_file_delete_yes">Smazat soubor</string>
     <string name="prefs_sync">Synchronization</string>
     <string name="prefs_sync_sign_in">Sign In</string>
     <string name="prefs_sync_sign_out">Sign Out</string>
@@ -886,6 +895,13 @@ Or you can restore all data from server</string>
     <string name="notifications_sync_data_conflict">Data conflict</string>
     <string name="notifications_sync_data_normal_sync">Process sync</string>
     <string name="notifications_sync_data_replace_data_from_server">Restore from server</string>
+
+    <!-- Database error notifications -->
+    <string name="notifications_db_error_channel_name">Database errors</string>
+    <string name="notifications_db_error_channel_description">Errors while loading database or checking database integrity</string>
+    <string name="notifications_db_error_load_title">Database load error</string>
+    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, \"Database\" section, \"Saved backups\" item</string>
+    <string name="notifications_db_error_load_again_message">There was an error while crying to re-create database. Application was interrupted</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Kalendář</string>

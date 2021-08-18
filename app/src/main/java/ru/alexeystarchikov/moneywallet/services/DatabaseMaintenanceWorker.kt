@@ -11,9 +11,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase.Companion.createInstance
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.RoundingMode
@@ -29,7 +28,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         notifyStatus(progress = true, success = true)
         //Creating notification
         createNotificationChannel()
-        val database = createInstance(applicationContext)
+        val database = MoneyWalletDatabase.createInstance(applicationContext)
         val helper = database.openHelper.writableDatabase
         checkCategoriesFullName(helper)
         checkProjectsFullName(helper)
@@ -98,7 +97,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         val cursor = database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
         while (cursor.moveToNext()) {
             val id = cursor.getInt(cursor.getColumnIndex("TransactionID"))
-            val activityIntent = newIntent(applicationContext, id)
+            val activityIntent = TransactionActivity.newIntent(applicationContext, id)
             // Using different requestCode to avoid the same intent for all notifications
             // Other way - set different action for activityIntent
             // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -165,7 +164,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
-        val activityIntent = newIntent(applicationContext, transaction.id)
+        val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -189,7 +188,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun notifyWrongTransactionAccount(transaction: Transaction, digits: Int) {
-        val activityIntent = newIntent(applicationContext, transaction.id)
+        val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83

@@ -160,7 +160,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         checkForUpdate(this)
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
-//            putExtra("navigateTo", "sync_preferences")
+//            putExtra("navigateTo", "database_preferences")
+//            putExtra("scrollTo", "saved_backups")
 //        })
     }
 

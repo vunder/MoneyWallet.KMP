@@ -183,6 +183,15 @@
     </string-array>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
     <string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
+    <string name="prefs_database_saved_backups">Копии базы данных</string>
+    <string name="prefs_database_saved_backups_description">Найдено %1$d сохраненных копий базы данных</string>
+    <string name="prefs_database_saved_backups_file">Размер файла %1$.2fКб</string>
+    <string name="prefs_database_saved_backups_file_upload">Выгрузить</string>
+    <string name="prefs_database_saved_backups_file_upload_description">Выгрузить данные \"как есть\"</string>
+    <string name="prefs_database_saved_backups_file_backup_description">Зашифровать данные и выгрузить файл</string>
+    <string name="prefs_database_saved_backups_file_delete_title">Удалить файл</string>
+    <string name="prefs_database_saved_backups_file_delete_message">Удалить файл копии базы данных %1$s</string>
+    <string name="prefs_database_saved_backups_file_delete_yes">Удалить файл</string>
     <string name="prefs_database_shrink">Сжать данные</string>
     <string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных\nТекущий размер базы данных %1$.2fКб</string>
     <string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$.2fKb</string>
@@ -886,6 +895,13 @@
     <string name="notifications_sync_data_conflict">Конфликт данных</string>
     <string name="notifications_sync_data_normal_sync">Продолжить</string>
     <string name="notifications_sync_data_replace_data_from_server">Восстановить с сервера</string>
+
+    <!-- Database error notifications -->
+    <string name="notifications_db_error_channel_name">Ошибки базы данных</string>
+    <string name="notifications_db_error_channel_description">Сообщения при загрузке базы данных или проверке ее целостности</string>
+    <string name="notifications_db_error_load_title">Ошибка загрузки базы данных</string>
+    <string name="notifications_db_error_load_message">При проверке базы данных произошла ошибка.\nПриложение создаст новую базу данных. Текущие данные будут сохранены во внутреннем хранилище. Вы можете найти копию данных в настройках приложения, раздел "База данных", подпункт "Копии базы данных"</string>
+    <string name="notifications_db_error_load_again_message">Произошла ошибка при пересоздании базы данных. Работа приложение была прервана</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>

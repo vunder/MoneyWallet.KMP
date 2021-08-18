@@ -21,7 +21,7 @@
         app:title="@string/prefs_transactions" />
 
     <Preference
-        app:key="shortcuts_key"
+        app:key="shortcuts_preferences"
         app:icon="@drawable/ic_shortcut_black_24dp"
         app:summary="@string/prefs_shortcuts_description"
         app:title="@string/prefs_shortcuts">
@@ -38,6 +38,7 @@
 
 
     <Preference
+        app:key="database_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.DatabasePreferenceFragment"
         app:icon="@drawable/ic_data_usage_black_24dp"
         app:summary="@string/prefs_database_description"
