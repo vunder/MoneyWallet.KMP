@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/filename"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="0dp"
+        android:padding="15dp"
+        tools:text="File: ddd.sqlite"
+        android:textStyle="bold"
+        android:textSize="22sp"
+        android:maxLines="1"
+        android:ellipsize="end"/>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:background="?android:attr/colorButtonNormal"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/backup"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_backup_black_24dp"
+        android:text="@string/prefs_backup"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/upload"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_cloud_download_black_24dp"
+        android:text="@string/prefs_database_saved_backups_file_upload"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/delete"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_delete_black_24dp"
+        android:text="@string/budget_delete"/>
+
+</LinearLayout>

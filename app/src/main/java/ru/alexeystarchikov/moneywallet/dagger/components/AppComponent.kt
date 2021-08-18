@@ -106,4 +106,5 @@ interface AppComponent {
     fun inject(wrapper: CloudServiceWrapper?)
     fun inject(wrapper: BackupWorker?)
     fun inject(activity: SyncHandlerActivity?)
+    fun inject(fragment: SavedBackupBottomSheetFragment?)
 }

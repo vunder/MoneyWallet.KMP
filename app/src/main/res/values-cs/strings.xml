@@ -287,6 +287,10 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_database_saved_backups">Saved backups</string>
     <string name="prefs_database_saved_backups_description">Existuje %1$d uložených kopií databáze</string>
     <string name="prefs_database_saved_backups_file">Velikost souboru je %1$.2fKb</string>
+    <string name="prefs_database_saved_backups_file_upload">Upload</string>
+    <string name="prefs_database_saved_backups_file_delete_title">Smazat soubor</string>
+    <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
+    <string name="prefs_database_saved_backups_file_delete_yes">Smazat soubor</string>
     <string name="prefs_sync">Synchronization</string>
     <string name="prefs_sync_sign_in">Sign In</string>
     <string name="prefs_sync_sign_out">Sign Out</string>

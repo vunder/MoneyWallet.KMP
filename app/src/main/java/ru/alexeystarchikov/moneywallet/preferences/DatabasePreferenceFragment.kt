@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
@@ -20,31 +21,29 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.*
-import androidx.work.*
+import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceManager
+import androidx.preference.SwitchPreference
+import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.Encryption.decrypt
-import ru.alexeystarchikov.moneywallet.Encryption.encrypt
-import ru.alexeystarchikov.moneywallet.MainActivity
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.*
@@ -72,31 +71,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             disableAccountSensitive("database_export_excel")
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
-        }
-        findPreference<PreferenceCategory>("saved_backups")?.apply {
-            val savedFilesDir = File(context.filesDir.path + "/Copies")
-            if (!savedFilesDir.exists() || savedFilesDir.list()?.isNotEmpty() != true) {
-                isVisible = false
-            } else {
-                isVisible = true
-                summary = getString(
-                    R.string.prefs_database_saved_backups_description,
-                    savedFilesDir.list()?.size
-                )
-                savedFilesDir.list()?.forEach {
-                    val preference = Preference(requireContext()).apply {
-                        key = "saved_backup_$it"
-                        title = it
-                        isSingleLineTitle = true
-                        summary = getString(
-                            R.string.prefs_database_saved_backups_file,
-                            File("${savedFilesDir.path}/$it").length() / 1024f
-                        )
-                        isIconSpaceReserved = false
-                    }
-                    addPreference(preference)
-                }
-            }
         }
     }
 
@@ -231,6 +205,12 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             else -> {
                 if (preference.key.startsWith("saved_backup_")) {
                     val filename = preference.key.removePrefix("saved_backup_")
+                    this.requireActivity().supportFragmentManager.let {
+                        SavedBackupBottomSheetFragment.newInstance(filename).apply {
+                            show(it, tag)
+                            setFilesUpdatedHandler { refreshSavedBackups() }
+                        }
+                    }
                 }
             }
         }
@@ -243,6 +223,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             refreshLastAutoBackup()
         }
         refreshShrink()
+        refreshSavedBackups()
     }
 
     private fun prepareDatabaseBackup(): ByteArray? {
@@ -252,7 +233,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         var data: ByteArray? = null
         try {
             `is` = FileInputStream(requireActivity().getDatabasePath("moneywallet.sqlite"))
-            data = encrypt(`is`)
+            data = Encryption.encrypt(`is`)
             `is`.close()
         } catch (e: Exception) {
             logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
@@ -285,14 +266,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     }
 
     private fun backupToOtherApp() {
-        val shareIntent = Intent()
-        shareIntent.action = Intent.ACTION_SEND
-        val filename = SimpleDateFormat(
-            "yyyy-MM-dd-HH-mm-ss",
-            Locale.getDefault()
-        ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
-        shareIntent.type = "application/octet-stream"
-        if (activity == null) return
         val backupFolder = File(requireActivity().filesDir.path + "/backups")
         if (!backupFolder.exists()) {
             if (!backupFolder.mkdir()) {
@@ -308,6 +281,10 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 }
             }
         }
+        val filename = SimpleDateFormat(
+            "yyyy-MM-dd-HH-mm-ss",
+            Locale.getDefault()
+        ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
         try {
             val data = prepareDatabaseBackup()
             if (data == null || data.isEmpty()) {
@@ -326,16 +303,31 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             return
         }
         val file = File(backupFolder, filename)
-        shareIntent.putExtra(
-            Intent.EXTRA_STREAM,
-            FileProvider.getUriForFile(requireActivity(), BuildConfig.APPLICATION_ID, file)
-        )
-        startActivity(
-            Intent.createChooser(
-                shareIntent,
-                resources.getText(R.string.prefs_database_backup_select_target_title)
+        val uri = FileProvider.getUriForFile(requireActivity(), BuildConfig.APPLICATION_ID, file)
+        val shareIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            type = "application/octet-stream"
+            putExtra(
+                Intent.EXTRA_STREAM,
+                uri
             )
+            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+        }
+        val chooser = Intent.createChooser(
+            shareIntent,
+            resources.getText(R.string.prefs_database_backup_select_target_title)
         )
+        val resInfoList = requireActivity().packageManager
+            .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+        for (resolveInfo in resInfoList) {
+            val packageName = resolveInfo.activityInfo.packageName
+            requireActivity().grantUriPermission(
+                packageName,
+                uri,
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        }
+        startActivity(chooser)
     }
 
     private fun restoreDatabaseFromUri(uri: Uri?) {
@@ -362,7 +354,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 if (`is` != null && read > 0) {
                     if (String(header) != "SQLite format 3") {
                         //No SQLite header - decrypting
-                        decrypt(`is`, os)
+                        Encryption.decrypt(`is`, os)
                     } else {
                         //SQLite header - coping file "as is"
                         os.write(header, 0, header.size)
@@ -470,6 +462,35 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             R.string.prefs_database_shrink_description,
             requireActivity().getDatabasePath("moneywallet.sqlite").length() / 1024.0
         )
+    }
+
+    private fun refreshSavedBackups() {
+        findPreference<PreferenceCategory>("saved_backups")?.apply {
+            removeAll()
+            val savedFilesDir = File(context.filesDir.path + "/Copies")
+            if (!savedFilesDir.exists() || savedFilesDir.list()?.isNotEmpty() != true) {
+                isVisible = false
+            } else {
+                isVisible = true
+                summary = getString(
+                    R.string.prefs_database_saved_backups_description,
+                    savedFilesDir.list()?.size
+                )
+                savedFilesDir.list()?.forEach {
+                    val preference = Preference(requireContext()).apply {
+                        key = "saved_backup_$it"
+                        title = it
+                        isSingleLineTitle = true
+                        summary = getString(
+                            R.string.prefs_database_saved_backups_file,
+                            File("${savedFilesDir.path}/$it").length() / 1024f
+                        )
+                        isIconSpaceReserved = false
+                    }
+                    addPreference(preference)
+                }
+            }
+        }
     }
 
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(

@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
 import java.net.ConnectException
@@ -81,10 +82,24 @@ class BackupWorker(
             val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
 
             val timestamp = sdf.format(Calendar.getInstance(Locale.getDefault()).time)
-            val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
+            var filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
                 "$timestamp-auto.sqlite"
             else
                 "$timestamp.sqlite"
+
+            val sourceFilename = inputData.getString(FILENAME)
+            val bytes = if (sourceFilename.isNullOrBlank()) {
+                prepareDatabaseBackup()
+            } else {
+                val file = File(sourceFilename)
+                filename = file.name
+                file.readBytes()
+            }
+            if (bytes == null) {
+                errorNotification(R.string.notifications_backup_error_database_prepare)
+                return Result.failure(resultData)
+            }
+
             //Creating upload session
             val uploadSession = try {
                 wrapper.createUploadSession("/MoneyWallet/Backup", filename)
@@ -95,11 +110,6 @@ class BackupWorker(
                 }
                 notifyStatus(progress = false, success = false)
                 return Result.retry()
-            }
-            val bytes = prepareDatabaseBackup()
-            if (bytes == null) {
-                errorNotification(R.string.notifications_backup_error_database_prepare)
-                return Result.failure(resultData)
             }
             //Uploading data by SESSION_PART_SIZE
             var position = 0
@@ -275,20 +285,22 @@ class BackupWorker(
             .setOngoing(true)
             .setOnlyAlertOnce(false)
             .setAutoCancel(false)
-            .addAction(createNotificationAction(
-                0,
-                R.string.notifications_backup_signin,
-                PendingIntent.getActivity(
-                    applicationContext,
-                    Date().time.toInt(),
-                    Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
-                        putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.BACKUP)
-                    },
-                    PendingIntent.FLAG_UPDATE_CURRENT
+            .addAction(
+                createNotificationAction(
+                    0,
+                    R.string.notifications_backup_signin,
+                    PendingIntent.getActivity(
+                        applicationContext,
+                        Date().time.toInt(),
+                        Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
+                            putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.BACKUP)
+                        },
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                    )
                 )
-            ))
+            )
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
@@ -316,6 +328,7 @@ class BackupWorker(
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
         private const val AUTH_HEADER = "AuthHeader"
+        private const val FILENAME = "Filename"
 
         fun launchOnce(context: Context, authHeader: String = "") {
             val constraints = Constraints.Builder()
@@ -333,6 +346,28 @@ class BackupWorker(
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
                     JOB_UNIQUE_NAME,
+                    ExistingWorkPolicy.APPEND_OR_REPLACE,
+                    syncRequest
+                )
+        }
+
+        fun launchOnce(context: Context, filename: String, authHeader: String = "") {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val syncRequest = OneTimeWorkRequest.Builder(BackupWorker::class.java)
+                .setConstraints(constraints)
+                .addTag(JOB_UNIQUE_NAME + FILENAME)
+                .setInputData(
+                    Data.Builder()
+                        .putString(AUTH_HEADER, authHeader)
+                        .putString(FILENAME, filename)
+                        .build()
+                )
+                .build()
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork(
+                    JOB_UNIQUE_NAME + filename,
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     syncRequest
                 )

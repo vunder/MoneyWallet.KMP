@@ -283,6 +283,10 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_database_saved_backups">Saved backups</string>
     <string name="prefs_database_saved_backups_description">There are %1$d saved database copies</string>
     <string name="prefs_database_saved_backups_file">File size is %1$.2fKb</string>
+    <string name="prefs_database_saved_backups_file_upload">Upload</string>
+    <string name="prefs_database_saved_backups_file_delete_title">Delete file</string>
+    <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
+    <string name="prefs_database_saved_backups_file_delete_yes">Delete file</string>
     <string name="prefs_database_reset">Reset database</string>
     <string name="prefs_database_reset_description">Delete data and create new database with sample data</string>
     <string name="prefs_database_reset_all_data">Delete all data</string>

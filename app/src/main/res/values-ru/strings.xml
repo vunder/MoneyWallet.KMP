@@ -186,6 +186,10 @@
     <string name="prefs_database_saved_backups">Копии базы данных</string>
     <string name="prefs_database_saved_backups_description">Найдено %1$d сохраненных копий базы данных</string>
     <string name="prefs_database_saved_backups_file">Размер файла %1$.2fКб</string>
+    <string name="prefs_database_saved_backups_file_upload">Выгрузить</string>
+    <string name="prefs_database_saved_backups_file_delete_title">Удалить файл</string>
+    <string name="prefs_database_saved_backups_file_delete_message">Удалить файл копии базы данных %1$s</string>
+    <string name="prefs_database_saved_backups_file_delete_yes">Удалить файл</string>
     <string name="prefs_database_shrink">Сжать данные</string>
     <string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных\nТекущий размер базы данных %1$.2fКб</string>
     <string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$.2fKb</string>
