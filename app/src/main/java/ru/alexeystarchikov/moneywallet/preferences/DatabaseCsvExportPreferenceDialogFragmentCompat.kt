@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -192,22 +193,32 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             }
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
+                val uri = FileProvider.getUriForFile(appContext, "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/csv"
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     putExtra(
                         Intent.EXTRA_STREAM,
-                        FileProvider.getUriForFile(appContext, BuildConfig.APPLICATION_ID, file)
+                        uri
                     )
                 }
-                appContext.startActivity(
-                    Intent.createChooser(
-                        shareIntent,
-                        appContext.getString(R.string.prefs_database_export_csv_select_target_title)
-                    ).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                )
+                val chooser = Intent.createChooser(
+                    shareIntent,
+                    appContext.getString(R.string.prefs_database_export_csv_select_target_title)
+                ).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                val resInfoList = requireActivity().packageManager
+                    .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+                for (resolveInfo in resInfoList) {
+                    val packageName = resolveInfo.activityInfo.packageName
+                    requireActivity().grantUriPermission(
+                        packageName,
+                        uri,
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                }
+                appContext.startActivity(chooser)
             }
         }
     }

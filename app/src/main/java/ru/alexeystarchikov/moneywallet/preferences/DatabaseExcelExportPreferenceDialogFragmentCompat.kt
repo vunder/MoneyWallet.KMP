@@ -13,6 +13,7 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import android.app.DatePickerDialog
+import android.content.pm.PackageManager
 import android.view.MotionEvent
 import android.os.Build
 import android.text.format.DateFormat
@@ -148,15 +149,25 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             }
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
+                val uri = FileProvider.getUriForFile(appContext, "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.ms-excel"
-                    putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(appContext, BuildConfig.APPLICATION_ID, file))
+                    putExtra(Intent.EXTRA_STREAM, uri)
                 }
-                appContext.startActivity(
-                        Intent.createChooser(shareIntent, appContext.getString(R.string.prefs_database_export_excel_select_target_title)).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        }
-                )
+                val chooser = Intent.createChooser(shareIntent, appContext.getString(R.string.prefs_database_export_excel_select_target_title)).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                val resInfoList = requireActivity().packageManager
+                    .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+                for (resolveInfo in resInfoList) {
+                    val packageName = resolveInfo.activityInfo.packageName
+                    requireActivity().grantUriPermission(
+                        packageName,
+                        uri,
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                }
+                appContext.startActivity(chooser)
             }
         }
     }

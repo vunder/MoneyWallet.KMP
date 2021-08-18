@@ -303,7 +303,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             return
         }
         val file = File(backupFolder, filename)
-        val uri = FileProvider.getUriForFile(requireActivity(), BuildConfig.APPLICATION_ID, file)
+        val uri = FileProvider.getUriForFile(requireActivity(), "${BuildConfig.APPLICATION_ID}.provider", file)
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND
             type = "application/octet-stream"
