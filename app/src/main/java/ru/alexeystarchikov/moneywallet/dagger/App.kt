@@ -242,8 +242,8 @@ class App : Application(), ActivityLifecycleCallbacks,
         get() = object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
                 if (activity == null) return true
-                val builder = AlertDialog.Builder(activity!!)
-                builder
+
+                AlertDialog.Builder(activity!!)
                     .setTitle(R.string.crash_confirmation_dialog_title)
                     .setMessage(R.string.crash_confirmation_dialog_message)
                     .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
@@ -261,45 +261,31 @@ class App : Application(), ActivityLifecycleCallbacks,
                             .putBoolean("crash_reports_auto_send", true).apply()
                         Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
                     }
-                builder.create().show()
+                    .create().show()
+
                 return true
             }
 
-            //            @Override
-            //            public Iterable<ErrorAttachmentLog> getErrorAttachments(ErrorReport report) {
-            //
-            ////                /* Attach some text. */
-            //                ErrorAttachmentLog textLog = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", "text.txt");
-            ////
-            ////                /* Attach app icon to test binary. */
-            //                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
-            //                ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            //                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
-            //                byte[] bitMapData = stream.toByteArray();
-            //                ErrorAttachmentLog binaryLog = ErrorAttachmentLog.attachmentWithBinary(bitMapData, "icon.jpeg", "image/jpeg");
-            //
-            //                /* Return attachments as list. */
-            //                return Arrays.asList(textLog, binaryLog);
-            //            }
             override fun onBeforeSending(report: ErrorReport) {
-                if (activity != null) {
-                    Toast.makeText(activity, R.string.crash_before_sending, Toast.LENGTH_SHORT)
+                activity?.let {
+                    Toast.makeText(it, R.string.crash_before_sending, Toast.LENGTH_SHORT)
                         .show()
                 }
             }
 
             override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                if (activity != null) {
-                    Toast.makeText(activity, R.string.crash_sent_failed, Toast.LENGTH_SHORT).show()
+                activity?.let {
+                    Toast.makeText(it, R.string.crash_sent_failed, Toast.LENGTH_SHORT).show()
                 }
             }
 
             override fun onSendingSucceeded(report: ErrorReport) {
-                if (activity != null) {
-//                    val message = "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}\r\n${report.stackTrace}"
-                    val message =
-                        "${getString(R.string.crash_sent_succeeded)}\r\nCrash ID: ${report.id}"
-                    Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+                activity?.let {
+                    Toast.makeText(
+                        it,
+                        getString(R.string.crash_sent_succeeded, report.id),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
