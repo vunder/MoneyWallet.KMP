@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.content.DialogInterface
-import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -14,11 +12,12 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import kotlinx.coroutines.*
-import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import javax.inject.Inject
 
 class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
@@ -116,26 +115,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                         updateUI(initialized)
                     }
                     val quota = mWrapper.getQuota()
-                    if (quota.remaining <= 10_000_000) {
-                        //show insufficient space message
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.onedrive_insufficient_space_title)
-                            .setMessage(
-                                getString(
-                                    R.string.onedrive_insufficient_space_message,
-                                    quota.remaining / 1024.0 / 1024.0
-                                )
-                            )
-                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                    )
-                                )
-                            }
-                            .show()
-                    }
+                    quota.checkQuotaAndShowDialog(requireContext())
                 }
                 return true
             }
@@ -204,26 +184,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                                     .apply()
                             } else {
                                 val quota = mWrapper.getQuota()
-                                if (quota.remaining <= 10_000_000) {
-                                    //show insufficient space message
-                                    AlertDialog.Builder(requireContext())
-                                        .setTitle(R.string.onedrive_insufficient_space_title)
-                                        .setMessage(
-                                            getString(
-                                                R.string.onedrive_insufficient_space_message,
-                                                quota.remaining / 1024.0 / 1024.0
-                                            )
-                                        )
-                                        .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                            startActivity(
-                                                Intent(
-                                                    Intent.ACTION_VIEW,
-                                                    Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                                )
-                                            )
-                                        }
-                                        .show()
-                                }
+                                quota.checkQuotaAndShowDialog(requireContext())
                             }
                         }
                     }

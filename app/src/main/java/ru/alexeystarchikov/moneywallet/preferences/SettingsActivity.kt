@@ -5,9 +5,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Resources
-import android.net.Uri
 import android.os.Bundle
-import androidx.appcompat.app.AlertDialog
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.fragment.app.Fragment
@@ -28,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -169,26 +168,7 @@ class SettingsActivity : SingleFragmentActivity(),
             lifecycleScope.launch {
                 if (cloudWrapper.init()) {
                     val quota = cloudWrapper.getQuota()
-                    if (quota.remaining <= 10_000_000) {
-                        //show insufficient space message
-                        AlertDialog.Builder(this@SettingsActivity)
-                            .setTitle(R.string.onedrive_insufficient_space_title)
-                            .setMessage(
-                                getString(
-                                    R.string.onedrive_insufficient_space_message,
-                                    quota.remaining / 1024.0 / 1024.0
-                                )
-                            )
-                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                    )
-                                )
-                            }
-                            .show()
-                    }
+                    quota.checkQuotaAndShowDialog(this@SettingsActivity)
                     BackupWorker.launchPeriodically(this@SettingsActivity, getDays(period))
                 } else {
                     sharedPreferences.edit()

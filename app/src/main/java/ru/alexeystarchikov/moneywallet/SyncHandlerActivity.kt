@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.*
@@ -12,6 +10,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
@@ -132,27 +131,7 @@ class SyncHandlerActivity : AppCompatActivity() {
                 cloudService.signOut()
                 if (cloudService.init()) {
                     val quota = cloudService.getQuota()
-                    if (quota.remaining <= 10_000_000) {
-                        //show insufficient space message
-                        AlertDialog.Builder(this@SyncHandlerActivity)
-                            .setTitle(R.string.onedrive_insufficient_space_title)
-                            .setMessage(
-                                getString(
-                                    R.string.onedrive_insufficient_space_message,
-                                    quota.remaining / 1024.0 / 1024.0
-                                )
-                            )
-                            .setPositiveButton(R.string.onedrive_insufficient_space_button) { _, _ ->
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://onedrive.live.com/?v=managestorage")
-                                    )
-                                )
-                                finish()
-                            }
-                            .show()
-                    }
+                    quota.checkQuotaAndShowDialog(this@SyncHandlerActivity) { finish() }
                 }
             }
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
