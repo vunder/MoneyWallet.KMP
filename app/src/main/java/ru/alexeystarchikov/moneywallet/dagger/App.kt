@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dagger
 import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
+import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -33,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
@@ -98,6 +100,8 @@ class App : Application(), ActivityLifecycleCallbacks,
             if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
                 subscribeToTransactions()
         }
+
+        triggerWidgetsOnAppUpdate(this)
     }
 
     override fun onTerminate() {
@@ -330,6 +334,18 @@ class App : Application(), ActivityLifecycleCallbacks,
             )
             // Do not keep sync notification
                 SynchronizationWorker.launchOnce(this, forceHideNotification = true)
+        }
+    }
+
+    private fun triggerWidgetsOnAppUpdate(context: Context) {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val key = "APP_VERSION_TO_CHECK"
+        val latestVersion = preferences.getString(key, "")
+        if (latestVersion != BuildConfig.VERSION_NAME) {
+            WidgetHelper.updateAllWidgets(context)
+            preferences.edit()
+                .putString(key, BuildConfig.VERSION_NAME)
+                .apply()
         }
     }
 }
