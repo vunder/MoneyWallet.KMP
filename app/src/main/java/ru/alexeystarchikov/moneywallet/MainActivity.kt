@@ -33,7 +33,7 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
                 finish()
                 return
             }
-            updateAllWidgets(this)
+            WidgetHelper.updateAllWidgets(this)
             PreferencesHelper.restoreDone(this)
         }
         setContentView(R.layout.activity_main)
@@ -377,6 +377,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
+        private const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
+
+        fun scrollToScheduleIntent(context: Context) =
+            Intent(context, MainActivity::class.java).apply {
+                putExtra(SELECTED_TAB_ID, 2)
+            }
     }
 }

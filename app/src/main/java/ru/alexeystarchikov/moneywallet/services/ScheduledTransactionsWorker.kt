@@ -115,9 +115,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                 info.add(applicationContext.getString(R.string.notifications_schedule_reminder_today_count, executeCount))
             }
             // Create an Intent for the activity you want to start
-            val resultIntent = Intent(applicationContext, MainActivity::class.java).apply {
-                putExtra(MainActivity.SELECTED_TAB_ID, 2)
-            }
+            val resultIntent = MainActivity.scrollToScheduleIntent(applicationContext)
             // Create the TaskStackBuilder and add the intent, which inflates the back stack
             val stackBuilder = TaskStackBuilder.create(applicationContext)
             stackBuilder.addNextIntentWithParentStack(resultIntent)
