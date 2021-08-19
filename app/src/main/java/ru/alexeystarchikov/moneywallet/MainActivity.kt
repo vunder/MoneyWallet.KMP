@@ -243,12 +243,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                     .addNextIntent(this.intent)
                     .startActivities()
             }
-            "crash_reports_enabled" -> Crashes.setEnabled(
-                sharedPreferences.getBoolean(
-                    key,
-                    true
-                )
-            )
             "crash_reports_auto_send" -> {
                 val autoSend = sharedPreferences.getBoolean(key, false)
                 if (autoSend) {
@@ -258,12 +252,13 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                         .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
                 }
             }
-            "analytics_enabled" -> Analytics.setEnabled(
-                sharedPreferences.getBoolean(
-                    key,
-                    true
-                )
-            )
+            "analytics_enabled", "crash_reports_enabled" -> {
+                val analyticsEnabled = sharedPreferences.getBoolean(key, true)
+                val crashReportsEnabled = sharedPreferences.getBoolean(key, true)
+                Analytics.setEnabled(analyticsEnabled)
+                Crashes.setEnabled(crashReportsEnabled)
+                AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
+            }
         }
     }
 
