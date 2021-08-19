@@ -166,7 +166,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     }
 
                     lifecycleScope.launch(Dispatchers.IO) {
-                        val success = mWrapper.register(deviceName)
+                        val success = mWrapper.init() && mWrapper.register(deviceName)
                         withContext(Dispatchers.Main) {
                             val keyPreference = findPreference<Preference>(key)
                             keyPreference?.isEnabled = true
@@ -220,7 +220,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                         false
                     lifecycleScope.launch(Dispatchers.IO) {
-                        val success = mWrapper.register(deviceName)
+                        val success = mWrapper.init() && mWrapper.register(deviceName)
                         withContext(Dispatchers.Main) {
                             findPreference<Preference>(PreferencesHelper.SHARED_DATA_ENABLED)?.isEnabled =
                                 true

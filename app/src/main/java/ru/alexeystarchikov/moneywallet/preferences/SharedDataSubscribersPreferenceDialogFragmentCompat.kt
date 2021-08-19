@@ -45,7 +45,10 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
         mSubscribers.clear()
         lifecycleScope.launchWhenStarted {
             try {
-                val subscribers = withContext(Dispatchers.IO) { mWrapper.getSubscribers() }
+                val subscribers = withContext(Dispatchers.IO) {
+                    mWrapper.init()
+                    mWrapper.getSubscribers()
+                }
                 mSubscribers.addAll(subscribers.filter { it != deviceName })
                 adapter.addAll(subscribers.filter { it != deviceName })
 
