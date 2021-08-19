@@ -398,11 +398,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
         lifecycleScope.launch(Dispatchers.IO) {
             val svc = ReceiptInfoService()
             val sessionResult = suspend { svc.login(login, password) }.retry(3)
-            if (sessionResult !is ReceiptInfoService.NetworkResult.Success) {
+            if (sessionResult is ReceiptInfoService.NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_login,
-                        sessionResult.error?.message
+                        sessionResult.error.message
                     )
                 )
                 return@launch
@@ -412,11 +412,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
             val ticketResult =
                 suspend { svc.getTicket(sessionResult.data!!, receiptInfo.qr) }.retry(4)
-            if (ticketResult !is ReceiptInfoService.NetworkResult.Success) {
+            if (ticketResult is ReceiptInfoService.NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_ticket,
-                        ticketResult.error?.message
+                        ticketResult.error.message
                     )
                 )
                 return@launch
@@ -432,11 +432,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
 
             val receiptResult =
                 suspend { svc.getReceipt(sessionResult.data!!, ticketResult.data!!) }.retry(4)
-            if (receiptResult !is ReceiptInfoService.NetworkResult.Success) {
+            if (receiptResult is ReceiptInfoService.NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_details,
-                        receiptResult.error?.message
+                        receiptResult.error.message
                     )
                 )
                 return@launch

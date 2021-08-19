@@ -82,12 +82,11 @@ class ReceiptInfoService {
     }
 
     sealed class NetworkResult<T>(
-        val data: T? = null,
-        val error: Throwable? = null
+        val data: T?
     ) {
         class Success<T>(data: T) : NetworkResult<T>(data)
 
-        class Error<T>(error: Throwable) : NetworkResult<T>(null, error)
+        class Error<T>(val error: Throwable) : NetworkResult<T>(null)
 
         override fun toString(): String {
             val sb = StringBuilder(300)
@@ -99,7 +98,7 @@ class ReceiptInfoService {
                     sb.append("Data is NULL;")
             } else {
                 var level = 0
-                var exception = error
+                var exception = (this as? Error<T>)?.error
                 while (exception != null) {
                     sb.append("level=$level ")
                     sb.append("type=${exception.javaClass.name} ")
