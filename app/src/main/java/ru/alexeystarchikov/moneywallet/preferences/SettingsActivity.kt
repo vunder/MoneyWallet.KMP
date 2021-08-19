@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.TaskStackBuilder
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
@@ -15,19 +18,24 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.work.*
+import com.microsoft.appcenter.analytics.Analytics
+import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
 
@@ -96,13 +104,47 @@ class SettingsActivity : SingleFragmentActivity(),
         return true
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
         when (key) {
+            "app_theme" ->                 //Recreating app main activity when changing theme
+                TaskStackBuilder.create(this)
+                    .addNextIntent(Intent(this, MainActivity::class.java))
+                    .addNextIntent(this.intent)
+                    .startActivities()
+            "app_language" -> {
+                val res = resources
+                val dm = res.displayMetrics
+                val conf = res.configuration
+                val lang = sharedPreferences.getString(key, "System")
+                conf.locale =
+                    if (!lang.isNullOrBlank() && lang != "System") Locale(lang) else Resources.getSystem().configuration.locale
+                res.updateConfiguration(conf, dm)
+                TaskStackBuilder.create(this)
+                    .addNextIntent(Intent(this, MainActivity::class.java))
+                    .addNextIntent(this.intent)
+                    .startActivities()
+            }
+            "crash_reports_auto_send" -> {
+                val autoSend = sharedPreferences.getBoolean(key, false)
+                if (autoSend) {
+                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                } else {
+                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
+                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+                }
+            }
+            "analytics_enabled", "crash_reports_enabled" -> {
+                val analyticsEnabled = sharedPreferences.getBoolean(key, true)
+                val crashReportsEnabled = sharedPreferences.getBoolean(key, true)
+                Analytics.setEnabled(analyticsEnabled)
+                Crashes.setEnabled(crashReportsEnabled)
+                AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
+            }
             PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
-                configureAutoBackup(sharedPreferences!!)
+                configureAutoBackup(sharedPreferences)
             }
             PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
-                configureAutoSync(sharedPreferences!!)
+                configureAutoSync(sharedPreferences)
             }
         }
     }

@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.content.res.Resources
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
@@ -14,17 +10,13 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.TaskStackBuilder
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -52,7 +44,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
+class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -129,8 +121,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
             PreferencesHelper.restoreDone(this)
         }
         setContentView(R.layout.activity_main)
-        PreferenceManager.getDefaultSharedPreferences(applicationContext)
-            .registerOnSharedPreferenceChangeListener(this)
         val navigation = findViewById<BottomNavigationView>(R.id.main_navigation)
         navigation.setOnItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
         viewPager = findViewById(R.id.fragment_container_main)
@@ -215,50 +205,6 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
                 true
             }
             else -> super.onOptionsItemSelected(item)
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    @SuppressLint("VisibleForTests")
-    override fun onSharedPreferenceChanged(
-        sharedPreferences: SharedPreferences,
-        key: String
-    ) {
-        when (key) {
-            "app_theme" ->                 //Recreating app main activity when changing theme
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(this.intent)
-                    .startActivities()
-            "app_language" -> {
-                val res = resources
-                val dm = res.displayMetrics
-                val conf = res.configuration
-                val lang = sharedPreferences.getString(key, "System")
-                conf.locale =
-                    if (!lang.isNullOrBlank() && lang != "System") Locale(lang) else Resources.getSystem().configuration.locale
-                res.updateConfiguration(conf, dm)
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(this.intent)
-                    .startActivities()
-            }
-            "crash_reports_auto_send" -> {
-                val autoSend = sharedPreferences.getBoolean(key, false)
-                if (autoSend) {
-                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                } else {
-                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
-                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
-                }
-            }
-            "analytics_enabled", "crash_reports_enabled" -> {
-                val analyticsEnabled = sharedPreferences.getBoolean(key, true)
-                val crashReportsEnabled = sharedPreferences.getBoolean(key, true)
-                Analytics.setEnabled(analyticsEnabled)
-                Crashes.setEnabled(crashReportsEnabled)
-                AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
-            }
         }
     }
 
