@@ -187,7 +187,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         if (!PreferencesHelper.getSharedDataEnabled(mApp))
             return
 
-        if (mWrapper.isNetworkEnabled && mSending.compareAndSet(false, true)) {
+        if (!mWrapper.isNetworkEnabled) {
+            if (!mSending.get())
+                scheduleSend(resetState = true)
+            return
+        }
+
+        if (mSending.compareAndSet(false, true)) {
             val folder = File(mApp.filesDir.path + "/SyncSend")
             if (!folder.exists()) {
                 scheduleSend(resetState = true)
@@ -276,7 +282,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         if (!PreferencesHelper.getSharedDataEnabled(mApp))
             return
 
-        if (mWrapper.isNetworkEnabled && mReceiving.compareAndSet(false, true)) {
+        if (!mWrapper.isNetworkEnabled) {
+            if (!mReceiving.get())
+                scheduleReceive(resetState = true)
+            return
+        }
+
+        if (mReceiving.compareAndSet(false, true)) {
             scope.launch {
                 try {
                     val initialized = mWrapper.init()
