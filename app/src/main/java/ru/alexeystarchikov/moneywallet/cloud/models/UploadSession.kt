@@ -10,4 +10,4 @@ data class UploadSession(
 
     @SerialName("expirationDateTime")
     val expirationDateTime: String
-)
+) : ModelBase()

@@ -10,4 +10,4 @@ data class UploadProgress(
 
     @SerialName("nextExpectedRanges")
     val nextExpectedRanges: Array<String> = emptyArray()
-)
+) : ModelBase()
