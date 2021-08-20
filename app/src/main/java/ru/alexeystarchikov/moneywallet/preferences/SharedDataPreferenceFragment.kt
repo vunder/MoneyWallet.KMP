@@ -10,6 +10,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.R
@@ -252,6 +253,15 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         initJob = Job()
         CoroutineScope(Dispatchers.IO + initJob!!).launch {
             val initialized = mWrapper.init()
+            if (initialized
+                && !mWrapper.isRegistered
+                && PreferencesHelper.getSharedDataEnabled(requireContext())
+            ) {
+                mWrapper.register(
+                    PreferenceManager.getDefaultSharedPreferences(requireContext())
+                        .getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "") ?: ""
+                )
+            }
             withContext(Dispatchers.Main) {
                 updateUI(initialized)
             }
