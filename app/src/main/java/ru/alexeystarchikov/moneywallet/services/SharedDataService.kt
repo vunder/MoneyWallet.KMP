@@ -69,16 +69,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             .registerOnSharedPreferenceChangeListener(this)
         notification = eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
             .doOnNext(::onTransactionNotification).subscribe()
-        mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-            .observeOn(Schedulers.io())
-            .delay(1, TimeUnit.MILLISECONDS)
-            .subscribe { _: Any? -> querySend() })
-        mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-            .observeOn(Schedulers.io())
-            .delay(1, TimeUnit.MILLISECONDS)
-            .subscribe { _: Any? -> queryReceive() })
-        mCompositeDisposable.add(
-            mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
+
+        restart()
     }
 
     fun destroy() {
