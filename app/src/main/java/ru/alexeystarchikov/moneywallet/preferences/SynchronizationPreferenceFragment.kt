@@ -381,6 +381,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var progress: Snackbar? = null
 
     private fun showProgress(message: String) {
+        if (view == null) {
+            hideProgress()
+            return
+        }
+
         if (progress == null) {
             progress = Snackbar.make(requireView(), message, Snackbar.LENGTH_INDEFINITE)
             val item = ProgressBar(context)
