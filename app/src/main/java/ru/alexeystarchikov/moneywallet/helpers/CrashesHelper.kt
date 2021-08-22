@@ -18,7 +18,7 @@ object CrashesHelper {
         val content = logResponse(response, properties)
 
         val throwable: Throwable = Exception("Request error")
-        throwable.stackTrace = Thread.currentThread().stackTrace
+        throwable.stackTrace = Thread.currentThread().stackTrace.drop(2).toTypedArray()
         val logs = if (content != null)
             attachments.filterNotNull().union(content)
         else
