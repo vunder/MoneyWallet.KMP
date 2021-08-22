@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.currencies.CurrencyFragment
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
+import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
@@ -107,4 +108,5 @@ interface AppComponent {
     fun inject(wrapper: BackupWorker?)
     fun inject(activity: SyncHandlerActivity?)
     fun inject(fragment: SavedBackupBottomSheetFragment?)
+    fun inject(fragment: LocationSelectionDialogFragmentBase?)
 }

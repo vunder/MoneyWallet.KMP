@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.map
 
 import android.Manifest
-import android.app.Dialog
-import android.content.DialogInterface
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
-import androidx.appcompat.app.AlertDialog
+import android.view.View
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -14,7 +12,6 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogLocationSelectionBinding
 
 class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), OnMapReadyCallback {
@@ -29,25 +26,18 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
         _binding = DialogLocationSelectionBinding.inflate(LayoutInflater.from(context))
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return AlertDialog.Builder(requireContext())
-            .setCancelable(true)
-            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                if (mChanged) {
-                    locationSelectionDialogListener?.invoke(mLatitude!!, mLongitude!!)
-                }
-                dialogInterface.dismiss()
-            }
-            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-            .setView(binding.root)
-            .create()
-    }
+    override fun bindingView(): View = binding.root
 
     override fun setupDialog(bundle: Bundle?) {
         super.setupDialog(bundle)
 
         binding.gMap.onCreate(bundle)
         binding.gMap.getMapAsync(this)
+    }
+
+    override fun moveCameraTo(lat: Double, lon: Double) {
+        val gLatLng = LatLng(lat, lon)
+        gMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(gLatLng, ZOOM_LEVEL))
     }
 
     override fun onMapReady(map: GoogleMap) {
@@ -67,18 +57,14 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
             map.isMyLocationEnabled = true
 
         if (mLatitude != null && mLongitude != null) {
+            moveCameraTo(mLatitude!!, mLongitude!!)
             val gLatLng = LatLng(mLatitude!!, mLongitude!!)
-            map.moveCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    gLatLng,
-                    ZOOM_LEVEL
-                )
-            )
-            val alpha =
-                if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
-            gMarker = map.addMarker(
-                MarkerOptions().position(gLatLng).alpha(alpha)
-            )
+            val alpha = if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
+            gMarker = map.addMarker(MarkerOptions().position(gLatLng).alpha(alpha))
+        } else if (currentLocation != null) {
+            moveCameraTo(currentLocation!!.latitude, currentLocation!!.longitude)
+        } else {
+            needMoveCamera = true
         }
 
         map.setOnMapClickListener {

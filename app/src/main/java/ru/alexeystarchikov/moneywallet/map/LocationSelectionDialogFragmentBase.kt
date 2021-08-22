@@ -1,14 +1,39 @@
 package ru.alexeystarchikov.moneywallet.map
 
+import android.app.Dialog
+import android.content.DialogInterface
+import android.location.Location
 import android.os.Bundle
+import android.view.View
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Observer
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import javax.inject.Inject
 
-open class LocationSelectionDialogFragmentBase : DialogFragment() {
-    protected var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =
+abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
+    private val locationObserverOwner: Observer<Location> =
+        Observer {
+            currentLocation = it
+            if (needMoveCamera) {
+                moveCameraTo(it.latitude, it.longitude)
+                needMoveCamera = false
+            }
+            run { locationObserver.removeObserver(locationObserverOwner) }
+        }
+
+    private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =
         null
     protected var mLatitude: Double? = null
     protected var mLongitude: Double? = null
     protected var mChanged = false
+    protected var needMoveCamera = false
+    protected var currentLocation : Location? = null
+
+    @Inject
+    lateinit var locationObserver: LocationObserver
 
     fun setOnLocationSelectionDialogListener(listener: ((latitude: Double, longitude: Double) -> Unit)?) {
         locationSelectionDialogListener = listener
@@ -17,10 +42,26 @@ open class LocationSelectionDialogFragmentBase : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mLatitude = savedInstanceState?.getDouble(ARG_LATITUDE)
-        mLongitude = savedInstanceState?.getDouble(ARG_LONGITUDE)
-        mChanged = savedInstanceState?.getBoolean(FIELD_CHANGED, false) ?: false
+        (activity?.application as App).appComponent.inject(this)
+
+        loadFromBundle(savedInstanceState)
+
+        if (savedInstanceState == null || !savedInstanceState.containsKey(ARG_LATITUDE))
+            locationObserver.observe(this, locationObserverOwner)
     }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+        AlertDialog.Builder(requireContext())
+            .setCancelable(true)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                if (mChanged) {
+                    locationSelectionDialogListener?.invoke(mLatitude!!, mLongitude!!)
+                }
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
+            .setView(bindingView())
+            .create()
 
     @Suppress("DEPRECATION")
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -29,9 +70,29 @@ open class LocationSelectionDialogFragmentBase : DialogFragment() {
         setupDialog(savedInstanceState ?: arguments)
     }
 
+    override fun onDestroy() {
+        locationObserver.removeObserver(locationObserverOwner)
+        super.onDestroy()
+    }
+
     protected open fun setupDialog(bundle: Bundle?) {
-        mLatitude = bundle?.getDouble(ARG_LATITUDE)
-        mLongitude = bundle?.getDouble(ARG_LONGITUDE)
+        loadFromBundle(bundle)
+    }
+
+    protected abstract fun bindingView(): View
+
+    protected abstract fun moveCameraTo(lat: Double, lon: Double)
+
+    private fun loadFromBundle(bundle: Bundle?) {
+        if (bundle != null) {
+            mLatitude =
+                if (bundle.containsKey(ARG_LATITUDE)) bundle.getDouble(ARG_LATITUDE) else null
+            mLongitude =
+                if (bundle.containsKey(ARG_LONGITUDE)) bundle.getDouble(ARG_LONGITUDE) else null
+        } else {
+            mLatitude = null
+            mLongitude = null
+        }
         mChanged = bundle?.getBoolean(FIELD_CHANGED, false) ?: false
     }
 

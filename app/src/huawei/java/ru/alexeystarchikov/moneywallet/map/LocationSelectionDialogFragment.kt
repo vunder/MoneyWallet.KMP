@@ -26,25 +26,18 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
         _binding = DialogLocationSelectionBinding.inflate(LayoutInflater.from(context))
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return AlertDialog.Builder(requireContext())
-            .setCancelable(true)
-            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                if (mChanged) {
-                    locationSelectionDialogListener?.invoke(mLatitude!!, mLongitude!!)
-                }
-                dialogInterface.dismiss()
-            }
-            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-            .setView(binding.root)
-            .create()
-    }
+    override fun bindingView(): View = binding.root
 
     override fun setupDialog(bundle: Bundle?) {
         super.setupDialog(bundle)
 
         binding.hMap.onCreate(bundle?.getBundle("MapViewBundleKey"))
         binding.hMap.getMapAsync(this)
+    }
+
+    override fun moveCameraTo(lat: Double, lon: Double) {
+        val gLatLng = LatLng(lat, lon)
+        hMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(gLatLng, ZOOM_LEVEL))
     }
 
     override fun onMapReady(map: HuaweiMap) {
@@ -55,18 +48,14 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
         map.isMyLocationEnabled = true
 
         if (mLatitude != null && mLongitude != null) {
+            moveCameraTo(mLatitude!!, mLongitude!!)
             val hLatLng = LatLng(mLatitude!!, mLongitude!!)
-            map.moveCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    hLatLng,
-                    ZOOM_LEVEL
-                )
-            )
-            val alpha =
-                if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
-            hMarker = map.addMarker(
-                MarkerOptions().position(hLatLng).alpha(alpha)
-            )
+            val alpha = if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
+            hMarker = map.addMarker(MarkerOptions().position(hLatLng).alpha(alpha))
+        } else if (currentLocation != null) {
+            moveCameraTo(currentLocation!!.latitude, currentLocation!!.longitude)
+        } else {
+            needMoveCamera = true
         }
 
         map.setOnMapClickListener {
