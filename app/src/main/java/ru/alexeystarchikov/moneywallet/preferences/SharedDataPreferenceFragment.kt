@@ -24,8 +24,6 @@ import javax.inject.Inject
 class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mWrapper: CloudService
-    private var initJob: Job? = null
-    private var singOutJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,18 +97,12 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     override fun onPause() {
         super.onPause()
         preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
-        initJob?.cancel()
-        initJob = null
-        singOutJob?.cancel()
-        singOutJob = null
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             "button_cloud_provider" -> {
-                initJob?.cancel()
-                initJob = Job()
-                CoroutineScope(Dispatchers.IO + initJob!!).launch {
+                lifecycleScope.launch(Dispatchers.IO) {
                     val initialized = mWrapper.init()
                     withContext(Dispatchers.Main) {
                         updateUI(initialized)
@@ -126,12 +118,8 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     .setMessage(R.string.prefs_shared_data_cloud_provider_sign_out_ask)
                     .setNegativeButton(R.string.dialog_no, null)
                     .setPositiveButton(R.string.prefs_shared_data_cloud_provider_sign_out) { _: DialogInterface?, _: Int ->
-                        initJob?.cancel()
-                        initJob = null
                         findPreference<Preference>(preference.key)?.isEnabled = false
-                        singOutJob?.cancel()
-                        singOutJob = Job()
-                        CoroutineScope(Dispatchers.IO + singOutJob!!).launch {
+                        lifecycleScope.launch(Dispatchers.IO) {
                             mWrapper.signOut()
 //                                        preferenceManager.sharedPreferences.edit()
 //                                                .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
@@ -249,9 +237,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     }
 
     private fun updateAvailability() {
-        initJob?.cancel()
-        initJob = Job()
-        CoroutineScope(Dispatchers.IO + initJob!!).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             val initialized = mWrapper.init()
             if (initialized
                 && !mWrapper.isRegistered
