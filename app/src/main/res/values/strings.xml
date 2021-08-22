@@ -490,6 +490,7 @@ Are you sure to restore this backup?</string>
     <string name="category_type_expense_short">Exp</string>
     <string name="category_transfer">From/To [%1$s]</string>
     <string name="transaction_set_location">Location</string>
+    <string name="transaction_set_location_for_existing_transaction">Set location</string>
     <string name="transaction_remove_location">Remove location</string>
     <string name="transaction_remove_location_message">Transaction location removal would not affect any other fields</string>
 

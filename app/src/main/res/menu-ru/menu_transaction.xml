@@ -15,6 +15,12 @@
         android:visible="false"/>
 
     <item
+        android:id="@+id/set_location_for_existing_transaction"
+        android:title="@string/transaction_set_location_for_existing_transaction"
+        app:showAsAction="collapseActionView"
+        android:visible="false"/>
+
+    <item
         android:id="@+id/menu_transaction_remove_location"
         android:title="@string/transaction_remove_location"
         app:showAsAction="collapseActionView" />
