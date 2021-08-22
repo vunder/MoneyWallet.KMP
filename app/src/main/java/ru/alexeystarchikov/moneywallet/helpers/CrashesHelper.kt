@@ -18,7 +18,10 @@ object CrashesHelper {
         val content = logResponse(response, properties)
 
         val throwable: Throwable = Exception("Request error")
-        throwable.stackTrace = Thread.currentThread().stackTrace.drop(2).toTypedArray()
+        throwable.stackTrace = Thread.currentThread().stackTrace
+            .drop(2)
+            .dropWhile { it.className == CrashesHelper::class.java.name }
+            .toTypedArray()
         val logs = if (content != null)
             attachments.filterNotNull().union(content)
         else
@@ -108,7 +111,7 @@ object CrashesHelper {
             null
     }
 
-    private fun<T> logResponse(
+    private fun <T> logResponse(
         response: retrofit2.Response<T>,
         properties: MutableMap<String, String>
     ): List<ErrorAttachmentLog>? {
