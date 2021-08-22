@@ -85,4 +85,4 @@ data class Item(
 
     @SerialName("content")
     val content: Content? = null
-) : ModelBase()
+)

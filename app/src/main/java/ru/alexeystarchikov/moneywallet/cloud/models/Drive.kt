@@ -25,4 +25,4 @@ data class Drive(
      */
     @SerialName("quota")
     var quota: Quota
-) : ModelBase()
+)

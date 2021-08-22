@@ -16,4 +16,4 @@ data class ItemsWrapper(
 
     @SerialName("@odata.nextLink")
     var nextLink: String? = null
-) : ModelBase()
+)
