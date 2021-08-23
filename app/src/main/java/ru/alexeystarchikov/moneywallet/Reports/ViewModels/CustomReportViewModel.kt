@@ -17,7 +17,8 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 import javax.inject.Inject
 
-open class CustomReportViewModel @Inject constructor(protected var database: MoneyWalletDatabase) : ViewModel() {
+open class CustomReportViewModel @Inject constructor(protected var database: MoneyWalletDatabase) :
+    ViewModel() {
     private val reportItemsData = MutableLiveData<List<ChartItem>>()
     private val progressData = MutableLiveData<Int?>()
     lateinit var configuration: ReportConfiguration
@@ -41,14 +42,16 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         reportTitleData.postValue(presenter.Name)
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
-                    fromSharedPreferences(
-                            context.getSharedPreferences(String.format(
-                                    "Report_%s_%s",
-                                    this.javaClass.name,
-                                    if (presenter.ConfigName.isNullOrBlank()) "Default" else presenter.ConfigName
-                            ),
-                                    Context.MODE_PRIVATE)
+                fromSharedPreferences(
+                    context.getSharedPreferences(
+                        String.format(
+                            "Report_%s_%s",
+                            this.javaClass.name,
+                            if (presenter.ConfigName.isNullOrBlank()) "Default" else presenter.ConfigName
+                        ),
+                        Context.MODE_PRIVATE
                     )
+                )
             )
             configurationChanged = true
             configuration.setOnChangeListener { configurationChanged = true }
@@ -60,7 +63,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun getItems(): List<ChartItem>? =
-            reportItems
+        reportItems
 
     fun totalValueText(): LiveData<String> {
         return totalValueTextData
@@ -109,58 +112,63 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     fun applyAccountsFilter(query: StringBuilder) {
         val accounts = configuration.accounts
         if (accounts != null && accounts.isNotEmpty()) {
-            query.append("AND (`Transaction`.AccountAccountID IN (")
-            for (i in 0 until accounts.size - 1) {
-                query.append(accounts[i]).append(", ")
-            }
-            query.append(accounts[accounts.size - 1]).append("))").append("\n")
+            query
+                .append("AND (`Transaction`.AccountAccountID IN (")
+                .append(accounts.joinToString(","))
+                .append("))")
+                .append("\n")
         }
     }
 
     fun applyReceiversFilter(query: StringBuilder) {
         applyListCondition(
-                query,
-                configuration.receivers,
-                configuration.considerEmptyReceiver(),
-                "`Transaction`.ReceiverReceiverID"
+            query,
+            configuration.receivers,
+            configuration.considerEmptyReceiver(),
+            "`Transaction`.ReceiverReceiverID"
         )
     }
 
     fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
-                query,
-                configuration.categories,
-                configuration.considerEmptyCategory(),
-                "`$table`.CategoryCategoryID"
+            query,
+            configuration.categories,
+            configuration.considerEmptyCategory(),
+            "`$table`.CategoryCategoryID"
         )
     }
 
     fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
-                query,
-                configuration.projects,
-                configuration.considerEmptyProject(),
-                "`$table`.ProjectProjectID"
+            query,
+            configuration.projects,
+            configuration.considerEmptyProject(),
+            "`$table`.ProjectProjectID"
         )
     }
 
-    private fun applyListCondition(query: StringBuilder, ids: IntArray?, includeEmpty: Boolean, field: String): Boolean {
+    private fun applyListCondition(
+        query: StringBuilder,
+        ids: IntArray?,
+        includeEmpty: Boolean,
+        field: String
+    ): Boolean {
         if (includeEmpty && (ids == null || ids.isEmpty())) {
             return false
         }
         query.append(" AND (")
         if (ids != null && ids.isNotEmpty()) {
             query
-                    .append("(")
-                    .append(field)
-                    .append(" IN (")
-                    .append(Arrays.toString(ids).replace("[", "").replace("]", ""))
-                    .append("))")
+                .append("(")
+                .append(field)
+                .append(" IN (")
+                .append(ids.joinToString(","))
+                .append("))")
             if (includeEmpty) {
                 query
-                        .append(" OR (")
-                        .append(field)
-                        .append(" IS NULL)")
+                    .append(" OR (")
+                    .append(field)
+                    .append(" IS NULL)")
             }
         } else {
 //            if (includeEmpty) {
@@ -194,14 +202,14 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
             query.append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
             if (ids != null) {
                 query
-                        .append("AND (TagTransaction.TagId IN (")
-                        .append(Arrays.toString(ids).replace("[", "").replace("]", ""))
-                        .append("))")
+                    .append("AND (TagTransaction.TagId IN (")
+                    .append(ids.joinToString(","))
+                    .append("))")
             }
             query
-                    .append(")")
-                    .append(if (without) ">=" else ">")
-                    .append("0)")
+                .append(")")
+                .append(if (without) ">=" else ">")
+                .append("0)")
         }
     }
 
@@ -257,11 +265,12 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
 
     //Settings
     open fun getReportSettings(): Array<ReportSettings> =
-            emptyArray()
+        emptyArray()
 
     fun reportCurrency(): Currency {
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > 0) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency =
+            if (currencyId > 0) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         return currency
     }
@@ -274,13 +283,13 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
 
     fun saveCurrentConfiguration(context: Context) {
         val reportKey = String.format(
-                "Report_%s_%s",
-                this.javaClass.name,
-                if (presenter!!.ConfigName.isNullOrBlank()) "Default" else presenter!!.ConfigName
+            "Report_%s_%s",
+            this.javaClass.name,
+            if (presenter!!.ConfigName.isNullOrBlank()) "Default" else presenter!!.ConfigName
         )
         val preferences = context.getSharedPreferences(
-                reportKey,
-                Context.MODE_PRIVATE
+            reportKey,
+            Context.MODE_PRIVATE
         )
         configuration.saveTo(preferences)
     }
