@@ -43,7 +43,7 @@ class ReportsViewModel @Inject internal constructor(application: Application) :
             .putInt("Count", oldCount + 1)
             .apply()
         selectReport(presenter)
-        mReports.removeAll(mReports)
+        mReports.removeAll(mCustomReports)
         mCustomReports.add(presenter)
         mCustomReports.sortBy { it.Name }
         mReports.addAll(mCustomReports)
