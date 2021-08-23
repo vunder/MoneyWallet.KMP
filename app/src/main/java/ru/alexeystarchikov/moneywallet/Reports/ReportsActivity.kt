@@ -28,13 +28,17 @@ class ReportsActivity : FragmentActivityBase() {
         setTitle(R.string.title_activity_reports)
         setContentView(R.layout.activity_reports)
         (application as App).appComponent.inject(this)
-        val viewModel: ReportsViewModel = ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel::class.java)
+        val viewModel: ReportsViewModel =
+            ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel::class.java)
         viewModel.selectedReport.observe(this, { presenter: ReportPresenter ->
-            val vm: CustomReportViewModel = ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
+            val vm: CustomReportViewModel =
+                ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
             vm.setPresenter(presenter, this, !recreate)
             if (!recreate) {
                 if (findViewById<View?>(R.id.fragment_container) != null) {
                     vm.reportTitle().observe(this) { title = it }
+                    for (i in 1..supportFragmentManager.fragments.count { it.javaClass != ReportsListFragment::class.java })
+                        supportFragmentManager.popBackStackImmediate()
                     supportFragmentManager
                         .beginTransaction()
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
@@ -75,7 +79,9 @@ class ReportsActivity : FragmentActivityBase() {
                     .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                     .commit()
             } else {
-                viewModel.reports.observe(this, { reports -> viewModel.selectReport(reports.first()) })
+                viewModel.reports.observe(
+                    this,
+                    { reports -> viewModel.selectReport(reports.first()) })
             }
         }
     }
