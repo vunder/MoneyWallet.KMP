@@ -57,7 +57,7 @@ class ReportSettingsFragment : Fragment() {
     ): View {
         _binding = FragmentReportSettingsBinding.inflate(inflater, container, false)
 
-        val adapter = ReportSettingsAdapter(viewModel!!.getReportSettings())
+        val adapter = ReportSettingsAdapter(viewModel!!.getReportSettings(), ::settingsItemClick)
         binding.reportSettingsRecyclerView.layoutManager = LinearLayoutManager(context)
         binding.reportSettingsRecyclerView.adapter = adapter
 
@@ -106,19 +106,198 @@ class ReportSettingsFragment : Fragment() {
             viewModel!!.configuration.changed()
     }
 
-    private inner class ReportSettingsHolder(inflater: LayoutInflater, parent: ViewGroup) :
-        RecyclerView.ViewHolder(
-            inflater.inflate(
-                R.layout.list_item_report_settings,
-                parent,
-                false
+    private fun settingsItemClick(reportSettings: ReportSettings, title: String) {
+        val configuration = viewModel!!.configuration
+        when (reportSettings) {
+            ReportSettings.Dates -> {
+                val dialog = ReportDateRangeDialogFragment()
+                dialog.setOnApply { refresh(reportSettings) }
+                dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
+            }
+            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> AccountsSelectionDialogFragment.select(
+                requireActivity().supportFragmentManager,
+                reportSettings == ReportSettings.SeveralAccounts
             )
-        ), View.OnClickListener {
-        private var mReportSettings: ReportSettings? = null
+                .doOnSuccess { refresh(reportSettings) }
+                .subscribe()
+            ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
+                requireActivity().supportFragmentManager,
+                reportSettings,
+                if (reportSettings == ReportSettings.SeveralCategories) 5 else null
+            )
+                .doOnSuccess { refresh(reportSettings) }
+                .subscribe()
+            ReportSettings.Projects, ReportSettings.AtLeastOneProject -> ProjectsSelectionDialogFragment.select(
+                requireActivity().supportFragmentManager,
+                reportSettings == ReportSettings.Projects
+            )
+                .doOnSuccess { refresh(reportSettings) }
+                .subscribe()
+            ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> ReceiversSelectionDialogFragment.select(
+                requireActivity().supportFragmentManager,
+                reportSettings == ReportSettings.Receivers
+            )
+                .doOnSuccess { refresh(reportSettings) }
+                .subscribe()
+            ReportSettings.TransactionConfirmStatus -> {
+                val items = arrayOfNulls<CharSequence>(3)
+                items[0] =
+                    getString(R.string.report_settings_transaction_confirmation_status_any_transaction)
+                items[1] =
+                    getString(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
+                items[2] =
+                    getString(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
+                //Arrays.asList().toArray(new CharSequence[4]);
+                AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setSingleChoiceItems(
+                        items,
+                        configuration.confirmation().ordinal
+                    ) { dialogInterface: DialogInterface, what: Int ->
+                        configuration.setConfirmStatus(ConfirmStatus.values()[what])
+                        dialogInterface.dismiss()
+                        refresh(reportSettings)
+                    }
+                    .show()
+            }
+            ReportSettings.ReportCurrency -> {
+                val currencies = database.currencyDao.all
+                val titles = arrayOfNulls<String>(currencies.size)
+                var index = -1
+                val currentId = configuration.currencyId
+                var i = 0
+                while (i < currencies.size) {
+                    titles[i] =
+                        String.format("%s, %s", currencies[i].name, currencies[i].suffix)
+                    if (currencies[i].id == currentId || currentId == -1 && currencies[i].isMain) {
+                        index = i
+                    }
+                    ++i
+                }
+                AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setSingleChoiceItems(
+                        titles,
+                        index
+                    ) { dialogInterface: DialogInterface, what: Int ->
+                        val (id) = currencies[what]
+                        configuration.currencyId = id
+                        dialogInterface.dismiss()
+                        refresh(reportSettings)
+                    }
+                    .show()
+            }
+            ReportSettings.ReportFrequency -> {
+                val items = arrayOf(
+                    getString(R.string.report_settings_report_frequency_day),
+                    getString(R.string.report_settings_report_frequency_week),
+                    getString(R.string.report_settings_report_frequency_month),
+                    getString(R.string.report_settings_report_frequency_year),
+                )
+                //Arrays.asList().toArray(new CharSequence[4]);
+                AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setSingleChoiceItems(
+                        items,
+                        viewModel!!.frequency.ordinal
+                    ) { dialogInterface: DialogInterface, what: Int ->
+                        configuration.setReportFrequency(ReportFrequency.values()[what])
+                        dialogInterface.dismiss()
+                        refresh(reportSettings)
+                    }
+                    .show()
+            }
+            ReportSettings.SplitCategories -> {
+                val items = arrayOf(
+                    getString(R.string.report_settings_split_categories_false),
+                    getString(R.string.report_settings_split_categories_true)
+                )
+                //Arrays.asList().toArray(new CharSequence[4]);
+                AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setSingleChoiceItems(
+                        items,
+                        if (configuration.splitCategories()) 1 else 0
+                    ) { dialogInterface: DialogInterface, what: Int ->
+                        configuration.setSplitCategories(what == 1)
+                        dialogInterface.dismiss()
+                        refresh(reportSettings)
+                    }
+                    .show()
+            }
+            ReportSettings.IncludeSubcategories -> {
+                val items = arrayOf(
+                    getString(R.string.report_settings_include_subcategories_false),
+                    getString(R.string.report_settings_include_subcategories_true)
+                )
+                //Arrays.asList().toArray(new CharSequence[4]);
+                AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setSingleChoiceItems(
+                        items,
+                        if (configuration.includeSubcategories()) 1 else 0
+                    ) { dialogInterface: DialogInterface, what: Int ->
+                        configuration.setIncludeSubcategories(what == 1)
+                        dialogInterface.dismiss()
+                        refresh(reportSettings)
+                    }
+                    .show()
+            }
+            ReportSettings.SplitProjects -> {
+                val items = arrayOf(
+                    getString(R.string.report_settings_split_projects_false),
+                    getString(R.string.report_settings_split_projects_true)
+                )
+                AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setSingleChoiceItems(
+                        items,
+                        if (configuration.splitProjects()) 1 else 0
+                    ) { dialogInterface: DialogInterface, what: Int ->
+                        configuration.setSplitProjects(what == 1)
+                        dialogInterface.dismiss()
+                        refresh(reportSettings)
+                    }
+                    .show()
+            }
+            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> TagsSelectionDialogFragment.select(
+                requireActivity().supportFragmentManager,
+                reportSettings == ReportSettings.Tags
+            )
+                .doOnSuccess { refresh(reportSettings) }
+                .subscribe()
+            else -> {
+            }
+        }
+    }
+
+    private fun refresh(settingsItem: ReportSettings) {
+        val settings = viewModel!!.getReportSettings()
+        for (i in settings.indices) {
+            if (settings[i] == settingsItem) {
+                _binding?.reportSettingsRecyclerView?.adapter?.notifyItemChanged(i)
+                break
+            }
+        }
+        updateMenu()
+    }
+
+    private inner class ReportSettingsHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        private val onClick: (ReportSettings, String) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(
+            R.layout.list_item_report_settings,
+            parent,
+            false
+        )
+    ) {
+        private lateinit var mReportSettings: ReportSettings
         private val titleTextView: TextView = itemView.findViewById(R.id.settings_title)
         private val valueTextView: TextView = itemView.findViewById(R.id.settings_value)
 
-        fun bind(reportSettings: ReportSettings?) {
+        fun bind(reportSettings: ReportSettings) {
             mReportSettings = reportSettings
             val configuration = viewModel!!.configuration
             when (mReportSettings) {
@@ -416,211 +595,34 @@ class ReportSettingsFragment : Fragment() {
                 else -> {
                     titleTextView.setText(R.string.report_settings_unknown)
                     @SuppressLint("SetTextI18n")
-                    valueTextView.text = "<${mReportSettings.toString()}>"
+                    valueTextView.text = "<${mReportSettings}>"
                 }
             }
-        }
-
-        override fun onClick(view: View) {
-            if (activity == null) return
-            val configuration = viewModel!!.configuration
-            when (mReportSettings) {
-                ReportSettings.Dates -> {
-                    val dialog = ReportDateRangeDialogFragment()
-                    dialog.setOnApply { refresh() }
-                    dialog.show(activity!!.supportFragmentManager, "ReportDateRangeEditDialog")
-                }
-                ReportSettings.Accounts, ReportSettings.SeveralAccounts -> AccountsSelectionDialogFragment.select(
-                    activity!!.supportFragmentManager,
-                    mReportSettings == ReportSettings.SeveralAccounts
-                )
-                    .doOnSuccess { refresh() }
-                    .subscribe()
-                ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
-                    activity!!.supportFragmentManager,
-                    mReportSettings!!,
-                    if (mReportSettings == ReportSettings.SeveralCategories) 5 else null
-                )
-                    .doOnSuccess { refresh() }
-                    .subscribe()
-                ReportSettings.Projects, ReportSettings.AtLeastOneProject -> ProjectsSelectionDialogFragment.select(
-                    activity!!.supportFragmentManager,
-                    mReportSettings == ReportSettings.Projects
-                )
-                    .doOnSuccess { refresh() }
-                    .subscribe()
-                ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> ReceiversSelectionDialogFragment.select(
-                    activity!!.supportFragmentManager,
-                    mReportSettings == ReportSettings.Receivers
-                )
-                    .doOnSuccess { refresh() }
-                    .subscribe()
-                ReportSettings.TransactionConfirmStatus -> {
-                    val items = arrayOfNulls<CharSequence>(3)
-                    items[0] =
-                        getString(R.string.report_settings_transaction_confirmation_status_any_transaction)
-                    items[1] =
-                        getString(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
-                    items[2] =
-                        getString(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
-                    //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(titleTextView.text)
-                        .setSingleChoiceItems(
-                            items,
-                            configuration.confirmation().ordinal
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            configuration.setConfirmStatus(ConfirmStatus.values()[what])
-                            dialogInterface.dismiss()
-                            refresh()
-                        }
-                        .show()
-                }
-                ReportSettings.ReportCurrency -> {
-                    val currencies = database.currencyDao.all
-                    val titles = arrayOfNulls<String>(currencies.size)
-                    var index = -1
-                    val currentId = configuration.currencyId
-                    var i = 0
-                    while (i < currencies.size) {
-                        titles[i] =
-                            String.format("%s, %s", currencies[i].name, currencies[i].suffix)
-                        if (currencies[i].id == currentId || currentId == -1 && currencies[i].isMain) {
-                            index = i
-                        }
-                        ++i
-                    }
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(titleTextView.text)
-                        .setSingleChoiceItems(
-                            titles,
-                            index
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            val (id) = currencies[what]
-                            configuration.currencyId = id
-                            dialogInterface.dismiss()
-                            refresh()
-                        }
-                        .show()
-                }
-                ReportSettings.ReportFrequency -> {
-                    val items = arrayOf(
-                        getString(R.string.report_settings_report_frequency_day),
-                        getString(R.string.report_settings_report_frequency_week),
-                        getString(R.string.report_settings_report_frequency_month),
-                        getString(R.string.report_settings_report_frequency_year),
-                    )
-                    //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(titleTextView.text)
-                        .setSingleChoiceItems(
-                            items,
-                            viewModel!!.frequency.ordinal
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            configuration.setReportFrequency(ReportFrequency.values()[what])
-                            dialogInterface.dismiss()
-                            refresh()
-                        }
-                        .show()
-                }
-                ReportSettings.SplitCategories -> {
-                    val items = arrayOf(
-                        getString(R.string.report_settings_split_categories_false),
-                        getString(R.string.report_settings_split_categories_true)
-                    )
-                    //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(titleTextView.text)
-                        .setSingleChoiceItems(
-                            items,
-                            if (configuration.splitCategories()) 1 else 0
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            configuration.setSplitCategories(what == 1)
-                            dialogInterface.dismiss()
-                            refresh()
-                        }
-                        .show()
-                }
-                ReportSettings.IncludeSubcategories -> {
-                    val items = arrayOf(
-                        getString(R.string.report_settings_include_subcategories_false),
-                        getString(R.string.report_settings_include_subcategories_true)
-                    )
-                    //Arrays.asList().toArray(new CharSequence[4]);
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(titleTextView.text)
-                        .setSingleChoiceItems(
-                            items,
-                            if (configuration.includeSubcategories()) 1 else 0
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            configuration.setIncludeSubcategories(what == 1)
-                            dialogInterface.dismiss()
-                            refresh()
-                        }
-                        .show()
-                }
-                ReportSettings.SplitProjects -> {
-                    val items = arrayOf(
-                        getString(R.string.report_settings_split_projects_false),
-                        getString(R.string.report_settings_split_projects_true)
-                    )
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(titleTextView.text)
-                        .setSingleChoiceItems(
-                            items,
-                            if (configuration.splitProjects()) 1 else 0
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            configuration.setSplitProjects(what == 1)
-                            dialogInterface.dismiss()
-                            refresh()
-                        }
-                        .show()
-                }
-                ReportSettings.Tags, ReportSettings.AtLeastOneTag -> TagsSelectionDialogFragment.select(
-                    activity!!.supportFragmentManager,
-                    mReportSettings == ReportSettings.Tags
-                )
-                    .doOnSuccess { refresh() }
-                    .subscribe()
-                else -> {
-                }
-            }
-        }
-
-        private fun refresh() {
-            val settings = viewModel!!.getReportSettings()
-            for (i in settings.indices) {
-                if (settings[i] == mReportSettings && binding.reportSettingsRecyclerView.adapter != null) {
-                    binding.reportSettingsRecyclerView.adapter!!.notifyItemChanged(i)
-                    break
-                }
-            }
-            updateMenu()
-            return
         }
 
         init {
-            itemView.setOnClickListener(this)
+            itemView.setOnClickListener {
+                onClick.invoke(
+                    mReportSettings,
+                    titleTextView.text.toString()
+                )
+            }
         }
     }
 
-    private inner class ReportSettingsAdapter(private val mItems: Array<ReportSettings>) :
-        RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount(): Int {
-            return mItems.size
-        }
-
-        override fun getItemViewType(position: Int): Int {
-            return mItems[position].getInt()
-        }
+    private inner class ReportSettingsAdapter(
+        private val mItems: Array<ReportSettings>,
+        private val onItemClick: (ReportSettings, String) -> Unit
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount(): Int = mItems.size
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             (holder as ReportSettingsHolder).bind(mItems[position])
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return ReportSettingsHolder(layoutInflater, parent)
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return ReportSettingsHolder(layoutInflater, parent, onItemClick)
         }
     }
 
