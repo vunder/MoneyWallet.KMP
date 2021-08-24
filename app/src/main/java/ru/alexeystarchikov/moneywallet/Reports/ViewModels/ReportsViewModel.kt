@@ -45,8 +45,7 @@ class ReportsViewModel @Inject internal constructor(application: Application) :
         selectReport(presenter)
         mReports.removeAll(mCustomReports)
         mCustomReports.add(presenter)
-        mCustomReports.sortBy { it.Name }
-        mReports.addAll(mCustomReports)
+        mReports.addAll(mCustomReports.sortedBy { it.Name })
         mReportsData.postValue(mReports)
     }
 
@@ -55,26 +54,23 @@ class ReportsViewModel @Inject internal constructor(application: Application) :
             PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
             Context.MODE_PRIVATE
         )
-        val oldCount = preferences.getInt("Count", 0)
         mCustomReports.remove(presenter)
         mReports.remove(presenter)
         for (i in mCustomReports.indices) {
             val p = mCustomReports[i]
             preferences.edit()
-                .putString("Class" + (oldCount - 1), p.ReportType.name)
-                .putString("Name" + (oldCount - 1), p.Name)
-                .putString("Description" + (oldCount - 1), p.Description)
-                .putString("ConfigName" + (oldCount - 1), p.ConfigName)
+                .putString("Class$i", p.ReportType.name)
+                .putString("Name$i", p.Name)
+                .putString("Description$i", p.Description)
+                .putString("ConfigName$i", p.ConfigName)
                 .apply()
         }
-        for (i in mCustomReports.size until oldCount) {
-            preferences.edit()
-                .remove("Class$i")
-                .remove("Name$i")
-                .remove("Description$i")
-                .remove("ConfigName$i")
-                .apply()
-        }
+        preferences.edit()
+            .remove("Class${mCustomReports.size}")
+            .remove("Name${mCustomReports.size}")
+            .remove("Description${mCustomReports.size}")
+            .remove("ConfigName${mCustomReports.size}")
+            .apply()
         preferences.edit().putInt("Count", mCustomReports.size).apply()
         val pn = String.format(
             "Report_%s_%s",
@@ -176,8 +172,7 @@ class ReportsViewModel @Inject internal constructor(application: Application) :
                 }
             }
             mReports.addAll(standardPresenters)
-            mCustomReports.sortBy { it.Name }
-            mReports.addAll(mCustomReports)
+            mReports.addAll(mCustomReports.sortedBy { it.Name })
             mReportsData.postValue(mReports)
         }
     }
