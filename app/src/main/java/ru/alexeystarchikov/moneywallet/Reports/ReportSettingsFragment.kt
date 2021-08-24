@@ -595,7 +595,7 @@ class ReportSettingsFragment : Fragment() {
                 else -> {
                     titleTextView.setText(R.string.report_settings_unknown)
                     @SuppressLint("SetTextI18n")
-                    valueTextView.text = "<${mReportSettings.toString()}>"
+                    valueTextView.text = "<${mReportSettings}>"
                 }
             }
         }
