@@ -9,18 +9,18 @@
               android:paddingRight="@dimen/activity_horizontal_margin"
               android:paddingTop="@dimen/activity_vertical_margin">
 
-    <FrameLayout
+    <androidx.fragment.app.FragmentContainerView
         android:id="@+id/loan_options"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_weight="3">
-    </FrameLayout>
+    </androidx.fragment.app.FragmentContainerView>
 
-    <FrameLayout
+    <androidx.fragment.app.FragmentContainerView
         android:id="@+id/loan_chart"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_weight="2">
-    </FrameLayout>
+    </androidx.fragment.app.FragmentContainerView>
 
 </LinearLayout>
