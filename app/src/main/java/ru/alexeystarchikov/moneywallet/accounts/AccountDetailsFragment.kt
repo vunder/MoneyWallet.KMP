@@ -126,12 +126,9 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
         mViewModel.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
             var query = ""
-            if (optionsMenu != null) {
-                val item = optionsMenu!!.findItem(R.id.account_details_menu_search)
-                if (item != null) {
-                    val searchView = item.actionView as SearchView?
-                    query = searchView?.query?.toString() ?: ""
-                }
+            optionsMenu?.findItem(R.id.account_details_menu_search)?.let { item ->
+                val searchView = item.actionView as? SearchView
+                query = searchView?.query?.toString() ?: ""
             }
             updateUI(query, filter)
         })
@@ -986,21 +983,19 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             else -> balanceText
         }
         binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
-        if (optionsMenu != null) {
-            optionsMenu!!.findItem(R.id.list_transaction_menu_filter).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.account_details_menu_search).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.account_details_match_balance).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.account_details_menu_edit).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.account_details_menu_delete).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.delete_transaction).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.confirm_transaction).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.duplicate_transaction).isVisible =
-                tracker!!.selection.size() == 1
-            optionsMenu!!.findItem(R.id.change_receiver).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.change_category).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.change_project).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.remove_location).isVisible = selectionMode
-        }
+        optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.account_details_menu_search)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.account_details_match_balance)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.account_details_menu_edit)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.account_details_menu_delete)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.delete_transaction)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
+            tracker!!.selection.size() == 1
+        optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.change_category)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
     }
 
     private val balanceText: String
