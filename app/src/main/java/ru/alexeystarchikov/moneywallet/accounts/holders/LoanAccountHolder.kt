@@ -11,8 +11,9 @@ import java.math.BigDecimal
 
 internal class LoanAccountHolder(
     view: View,
-    menuInflater: MenuInflater
-) : AccountHolder(view, menuInflater) {
+    menuInflater: MenuInflater,
+    contextMenuHandler: (() -> Unit)?
+) : AccountHolder(view, menuInflater, contextMenuHandler) {
     private val mBalanceCaption = itemView.findViewById<TextView>(R.id.account_balance_caption)
 
     override fun bind(

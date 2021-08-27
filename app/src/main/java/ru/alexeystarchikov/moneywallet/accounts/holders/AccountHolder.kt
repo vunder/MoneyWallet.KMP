@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.holders
 
-import android.view.ContextMenu
-import android.view.ContextMenu.ContextMenuInfo
 import android.view.MenuInflater
 import android.view.View
-import android.view.View.OnCreateContextMenuListener
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -26,9 +23,9 @@ import kotlin.math.max
 
 internal open class AccountHolder(
     view: View,
-    menuInflater: MenuInflater
-) : RecyclerView.ViewHolder(view), View.OnClickListener,
-    OnCreateContextMenuListener {
+    menuInflater: MenuInflater,
+    private val contextMenuHandler: (() -> Unit)?
+) : RecyclerView.ViewHolder(view) {
     private val mImageView = itemView.findViewById<ImageView>(R.id.account_image)
     private val mNameTextView = itemView.findViewById<TextView>(R.id.account_name)
     private val mTypeTextView = itemView.findViewById<TextView>(R.id.account_type)
@@ -88,21 +85,17 @@ internal open class AccountHolder(
         mReorderImageView.visibility = if (reorder) View.VISIBLE else View.GONE
     }
 
-    override fun onClick(v: View?) {
-        //updating last used account
-        val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
-        preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, accountId).apply()
-        //launching account details
-        val intent = newIntent(itemView.context, accountId)
-        itemView.context.startActivity(intent)
-    }
-
-    override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
-        menuInflaterReference.get()?.inflate(R.menu.context_menu_account_item, menu)
-    }
-
     init {
-        itemView.setOnClickListener(this)
-        itemView.setOnCreateContextMenuListener(this)
+        itemView.setOnClickListener {
+            val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
+            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, accountId).apply()
+            //launching account details
+            val intent = newIntent(itemView.context, accountId)
+            itemView.context.startActivity(intent)
+        }
+        itemView.setOnCreateContextMenuListener { menu, v, menuInfo ->
+            contextMenuHandler?.invoke()
+            menuInflaterReference.get()?.inflate(R.menu.context_menu_account_item, menu)
+        }
     }
 }

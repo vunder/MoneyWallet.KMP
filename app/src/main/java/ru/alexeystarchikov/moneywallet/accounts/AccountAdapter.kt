@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
 import android.view.*
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
@@ -17,16 +18,16 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.lang.ref.WeakReference
-import java.util.*
 
 internal class AccountAdapter(
     private val database: MoneyWalletDatabase,
-    menuInflater: MenuInflater
+    menuInflater: MenuInflater,
+    private val contextMenuHandler: (() -> Unit)? = null
 ) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
-    val mAccounts = mutableListOf<AccountWithCurrency>()
+    var mAccounts: MutableList<AccountWithCurrency> = mutableListOf()
     var position = 0
     private var reorder = false
-    private var touchHelper: ItemTouchHelper? = null
+    var touchHelper: ItemTouchHelper? = null
     private val menuInflaterReference = WeakReference(menuInflater)
 
     override fun getItemCount(): Int {
@@ -46,7 +47,7 @@ internal class AccountAdapter(
         holder.mReorderImageView.setOnLongClickListener { true }
         holder.mReorderImageView.setOnTouchListener { _: View?, motionEvent: MotionEvent ->
             if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN) {
-                touchHelper!!.startDrag(holder)
+                touchHelper?.startDrag(holder)
             }
             false
         }
@@ -61,7 +62,8 @@ internal class AccountAdapter(
                     parent,
                     false
                 ),
-                menuInflaterReference.get()!!
+                menuInflaterReference.get()!!,
+                contextMenuHandler
             )
             AccountType.DebitCard -> DebitCardAccountHolder(
                 layoutInflater.inflate(
@@ -69,7 +71,8 @@ internal class AccountAdapter(
                     parent,
                     false
                 ),
-                menuInflaterReference.get()!!
+                menuInflaterReference.get()!!,
+                contextMenuHandler
             )
             AccountType.CreditCard -> CreditCardAccountHolder(
                 layoutInflater.inflate(
@@ -77,11 +80,13 @@ internal class AccountAdapter(
                     parent,
                     false
                 ),
-                menuInflaterReference.get()!!
+                menuInflaterReference.get()!!,
+                contextMenuHandler
             )
             else -> AccountHolder(
                 layoutInflater.inflate(R.layout.list_item_account, parent, false),
-                menuInflaterReference.get()!!
+                menuInflaterReference.get()!!,
+                contextMenuHandler
             )
         }
         viewHolder.itemView.setOnLongClickListener {
@@ -95,13 +100,15 @@ internal class AccountAdapter(
         return mAccounts[position].account.type.int
     }
 
-    fun setItems(accounts: List<AccountWithCurrency>?) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(accounts, mAccounts));
-//            diffResult.dispatchUpdatesTo(this);
-//            mAccounts = accounts;
-        mAccounts.clear()
-        mAccounts.addAll(accounts!!)
-        notifyDataSetChanged()
+    fun setItems(accounts: List<AccountWithCurrency>) {
+        val diffResult = DiffUtil.calculateDiff(
+            MyDiffCallback(
+                accounts,
+                mAccounts
+            )
+        )
+        mAccounts = accounts.toMutableList()
+        diffResult.dispatchUpdatesTo(this)
     }
 
     override fun onViewMoved(oldPosition: Int, newPosition: Int) {
@@ -113,49 +120,27 @@ internal class AccountAdapter(
 
     override fun onViewSwiped(position: Int) {}
 
-    fun setTouchHelper(touchHelper: ItemTouchHelper?) {
-        this.touchHelper = touchHelper
-    }
+    var reorderMode
+        get() = reorder
+        set(value) {
+            this.reorder = value
+            notifyItemRangeChanged(0, mAccounts.size)
+        }
 
-    fun setReorderMode(reorder: Boolean) {
-        this.reorder = reorder
-        notifyDataSetChanged()
-    } //        private class MyDiffCallback extends DiffUtil.Callback{
-    //
-    //            List<Account> oldAccounts;
-    //            List<Account> newAccounts;
-    //
-    //            MyDiffCallback(List<Account> newItems, List<Account> oldItems) {
-    //                this.newAccounts = newItems;
-    //                this.oldAccounts = oldItems;
-    //            }
-    //
-    //            @Override
-    //            public int getOldListSize() {
-    //                return oldAccounts != null ? oldAccounts.size() : 0;
-    //            }
-    //
-    //            @Override
-    //            public int getNewListSize() {
-    //                return newAccounts != null ? newAccounts.size() : 0;
-    //            }
-    //
-    //            @Override
-    //            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-    //                return oldAccounts.get(oldItemPosition).getId() == newAccounts.get(newItemPosition).getId();
-    //            }
-    //
-    //            @Override
-    //            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-    //                return oldAccounts.get(oldItemPosition).equals(newAccounts.get(newItemPosition));
-    //            }
-    //
-    //            @Nullable
-    //            @Override
-    //            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-    //                //you can return particular field for changed item.
-    //                return super.getChangePayload(oldItemPosition, newItemPosition);
-    //            }
-    //
-    //        }
+    private class MyDiffCallback(
+        val oldAccounts: List<AccountWithCurrency>,
+        var newAccounts: List<AccountWithCurrency>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int =
+            oldAccounts.size
+
+        override fun getNewListSize(): Int =
+            newAccounts.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldAccounts[oldItemPosition].account.id == newAccounts[newItemPosition].account.id
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldAccounts[oldItemPosition].account == newAccounts[newItemPosition].account
+    }
 }

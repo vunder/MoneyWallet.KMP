@@ -12,8 +12,9 @@ import java.math.BigDecimal
 
 internal class DebitCardAccountHolder(
     view: View,
-    menuInflater: MenuInflater
-) : AccountHolder(view, menuInflater) {
+    menuInflater: MenuInflater,
+    contextMenuHandler: (() -> Unit)?
+) : AccountHolder(view, menuInflater, contextMenuHandler) {
     private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)
     private val availableValueTextView = itemView.findViewById<TextView>(R.id.available_value)
 

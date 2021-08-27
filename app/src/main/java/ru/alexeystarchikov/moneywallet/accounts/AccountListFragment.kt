@@ -77,12 +77,12 @@ class AccountListFragment : Fragment(), OnBackPressed {
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 
-        mAdapter =
-            AccountAdapter(mDatabase, requireActivity().menuInflater)
-        val helper = TouchHelper(mAdapter!!)
-        val touchHelper = ItemTouchHelper(helper)
-        mAdapter!!.setTouchHelper(touchHelper)
-        touchHelper.attachToRecyclerView(binding.accountRecyclerView)
+        mAdapter = AccountAdapter(mDatabase, requireActivity().menuInflater).apply {
+            val helper = TouchHelper(this)
+            this.touchHelper = ItemTouchHelper(helper).apply {
+                attachToRecyclerView(binding.accountRecyclerView)
+            }
+        }
 
         mGroupsAdapter = AccountsGroupsAdapter(mDatabase)
         if (mViewGroups) {
@@ -237,7 +237,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_account_list_reorder -> {
-                mAdapter!!.setReorderMode(true)
+                mAdapter?.reorderMode = true
                 item.isEnabled = false
                 binding.buttonAdd.visibility = View.GONE
                 binding.accountListReorderApply.visibility = View.VISIBLE
@@ -331,13 +331,14 @@ class AccountListFragment : Fragment(), OnBackPressed {
     }
 
     private fun switchOptionsToAccounts() {
-        mOptionsMenu!!.findItem(R.id.menu_account_list_add)
-            .setTitle(R.string.account_edit_create_account)
-        mOptionsMenu!!.findItem(R.id.menu_account_list_reorder).isEnabled = true
-        mOptionsMenu!!.findItem(R.id.menu_account_list_show_only_open).isEnabled = true
-        val item = mOptionsMenu!!.findItem(R.id.menu_account_view_mode)
-        item.setIcon(R.drawable.ic_anim_folder_list)
-        item.setTitle(R.string.account_group_view_groups)
+        mOptionsMenu?.findItem(R.id.menu_account_list_add)
+            ?.setTitle(R.string.account_edit_create_account)
+        mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
+        mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = true
+        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
+            setIcon(R.drawable.ic_anim_folder_list)
+            setTitle(R.string.account_group_view_groups)
+        }
     }
 
     private fun reorderAccount(apply: Boolean) {
@@ -349,7 +350,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     mAdapter!!.mAccounts.joinToString(",") { it.account.id.toString() })
                 .apply()
         }
-        mAdapter!!.setReorderMode(false)
+        mAdapter?.reorderMode = false
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
         binding.accountListReorderApply.setOnClickListener(null)
         binding.accountListReorderApply.visibility = View.GONE
