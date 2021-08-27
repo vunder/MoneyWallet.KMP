@@ -240,10 +240,10 @@ class AccountsGroupsAdapter internal constructor(
         }
 
         override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
-            (itemView.context as? Activity)?.menuInflater?.inflate(
-                R.menu.context_menu_account_item,
-                menu
-            )
+//            (itemView.context as? Activity)?.menuInflater?.inflate(
+//                R.menu.context_menu_account_item,
+//                menu
+//            )
         }
 
         init {
