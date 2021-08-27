@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -76,22 +77,14 @@ class AccountListFragment : Fragment(), OnBackPressed {
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 
-        mAdapter = AccountAdapter(mDatabase) { account ->
-            requireActivity().supportFragmentManager.let {
-                AccountMenuBottomSheetFragment.newInstance(account).apply {
-                    onEditAccount = { editAccount(it) }
-                    onDeleteAccount = { deleteAccount(it) }
-                    show(it, tag)
-                }
-            }
-        }.apply {
+        mAdapter = AccountAdapter(mDatabase, ::callAccountMenu).apply {
             val helper = TouchHelper(this)
             this.touchHelper = ItemTouchHelper(helper).apply {
                 attachToRecyclerView(binding.accountRecyclerView)
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -436,6 +429,16 @@ class AccountListFragment : Fragment(), OnBackPressed {
             return false
         }
         return true
+    }
+
+    private fun callAccountMenu(account: AccountWithCurrency) {
+        requireActivity().supportFragmentManager.let {
+            AccountMenuBottomSheetFragment.newInstance(account).apply {
+                onEditAccount = { editAccount(it) }
+                onDeleteAccount = { deleteAccount(it) }
+                show(it, tag)
+            }
+        }
     }
 
     private fun editAccount(account: Account) {

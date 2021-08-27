@@ -87,7 +87,7 @@ internal open class AccountHolder(
                 .apply()
             //launching account details
             val intent = newIntent(itemView.context, account?.account?.id ?: 0)
-            itemView.context.startActivity(intent)
+            it.context.startActivity(intent)
         }
         itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuHandler?.invoke(account!!) }
     }
