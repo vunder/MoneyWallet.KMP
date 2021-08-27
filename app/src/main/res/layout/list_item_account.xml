@@ -8,7 +8,8 @@
                                              android:paddingLeft="@dimen/activity_horizontal_margin"
                                              android:paddingRight="@dimen/activity_horizontal_margin"
                                              android:paddingTop="@dimen/activity_horizontal_margin"
-                                             android:paddingBottom="@dimen/activity_horizontal_margin">
+                                             android:paddingBottom="@dimen/activity_horizontal_margin"
+    android:foreground="?android:attr/selectableItemBackground">
 
     <ImageView
         android:id="@+id/account_image"
