@@ -6,7 +6,6 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.core.SingleEmitter
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
@@ -15,24 +14,24 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onCompletion
 import org.w3c.dom.Node
+import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.io.*
 import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
@@ -43,7 +42,9 @@ import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
 
-class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListener {
+class SharedDataService(
+    private val mApp: App
+) : OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -55,8 +56,8 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
 
     private val mCompositeDisposable = CompositeDisposable()
     private var mCalendarForSend: Calendar? = null
-    private var mCalendarForReceive: Calendar? = null
     private val mSending = AtomicBoolean(false)
+    private var mCalendarForReceive: Calendar? = null
     private val mReceiving = AtomicBoolean(false)
     private val mSubject = PublishSubject.create<Int>()
     private var notification: Disposable
@@ -73,11 +74,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         restart()
     }
 
+    fun stop() {
+        mCompositeDisposable.clear()
+    }
+
     fun destroy() {
         notification.dispose()
-        if (!mCompositeDisposable.isDisposed) {
-            mCompositeDisposable.dispose()
-        }
+        mCompositeDisposable.dispose()
         disposeSend()
         disposeReceive()
         job.cancel()
@@ -87,14 +90,14 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         mCompositeDisposable.clear()
         disposeSend()
         disposeReceive()
-        mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
+        mCompositeDisposable.add(Single.create<Unit> { it.onSuccess(Unit) }
             .observeOn(Schedulers.io())
             .delay(1, TimeUnit.MILLISECONDS)
-            .subscribe { _: Any? -> querySend() })
-        mCompositeDisposable.add(Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
+            .subscribe { _ -> querySend() })
+        mCompositeDisposable.add(Single.create<Unit> { it.onSuccess(Unit) }
             .observeOn(Schedulers.io())
             .delay(1, TimeUnit.MILLISECONDS)
-            .subscribe { _: Any? -> queryReceive() })
+            .subscribe { _ -> queryReceive() })
         mCompositeDisposable.add(
             mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
     }
@@ -133,11 +136,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             if (mCalendarForSend != null && calendar > mCalendarForSend!! && mWrapper.isRegistered) {
                 sendCache()
             } else {
-                Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                    .observeOn(Schedulers.io())
-                    .delay(30000, TimeUnit.MILLISECONDS)
-                    .doOnSuccess { querySend() }
-                    .subscribe()
+                mCompositeDisposable.add(
+                    Single.create<Unit> { it.onSuccess(Unit) }
+                        .observeOn(Schedulers.io())
+                        .delay(30000, TimeUnit.MILLISECONDS)
+                        .doOnSuccess { querySend() }
+                        .subscribe()
+                )
             }
         }
     }
@@ -166,11 +171,13 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
             if (mCalendarForReceive != null && calendar > mCalendarForReceive!! && mWrapper.isRegistered) {
                 receiveCache()
             } else {
-                Single.create { s: SingleEmitter<Any?> -> s.onSuccess(0) }
-                    .observeOn(Schedulers.io())
-                    .delay(30000, TimeUnit.MILLISECONDS)
-                    .doOnSuccess { queryReceive() }
-                    .subscribe()
+                mCompositeDisposable.add(
+                    Single.create<Unit> { it.onSuccess(Unit) }
+                        .observeOn(Schedulers.io())
+                        .delay(30000, TimeUnit.MILLISECONDS)
+                        .doOnSuccess { queryReceive() }
+                        .subscribe()
+                )
             }
         }
     }
@@ -951,6 +958,27 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
         mSubject.onNext(0)
     }
 
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (key == PreferencesHelper.SHARED_DATA_ENABLED) {
+            if (sharedPreferences!!.getBoolean(key, false)) {
+                querySend()
+                queryReceive()
+//            } else {
+//                val folder = File(mApp.filesDir.path + "/SyncSend")
+//                if (folder.exists()) {
+//                    val files = folder.listFiles()
+//                    if (files != null) {
+//                        for (file in files) {
+//                            if (!file.delete()) {
+//                                Log.d("", file.name)
+//                            }
+//                        }
+//                    }
+//                }
+            }
+        }
+    }
+
     companion object {
         fun saveToCache(
             context: Context,
@@ -1023,27 +1051,6 @@ class SharedDataService(private val mApp: App) : OnSharedPreferenceChangeListene
                 if (node.nodeName == "string") tags.add(node.textContent)
             }
             return tags
-        }
-    }
-
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (key == PreferencesHelper.SHARED_DATA_ENABLED) {
-            if (sharedPreferences!!.getBoolean(key, false)) {
-                querySend()
-                queryReceive()
-//            } else {
-//                val folder = File(mApp.filesDir.path + "/SyncSend")
-//                if (folder.exists()) {
-//                    val files = folder.listFiles()
-//                    if (files != null) {
-//                        for (file in files) {
-//                            if (!file.delete()) {
-//                                Log.d("", file.name)
-//                            }
-//                        }
-//                    }
-//                }
-            }
         }
     }
 }

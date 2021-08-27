@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
@@ -52,7 +53,6 @@ class App : Application(), ActivityLifecycleCallbacks,
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
     private var sharedDataService: SharedDataService? = null
-    private var restart = false
     private var activitiesRunning = 0
     private var transactionsTrackingSubscription: Disposable? = null
 
@@ -119,7 +119,6 @@ class App : Application(), ActivityLifecycleCallbacks,
         get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        restart = mActivity?.get() == null
         mActivity = WeakReference(activity)
     }
 
@@ -168,26 +167,26 @@ class App : Application(), ActivityLifecycleCallbacks,
                 runReviewCheck = true
             }
         }
-        ++activitiesRunning
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService = TransactionsWatcherService(this)
         }
         if (sharedDataService == null) {
             sharedDataService = SharedDataService(this)
-        } else if (restart) {
+        } else if (activitiesRunning == 0) {
             sharedDataService?.restart()
         }
-        restart = false
         if (runReviewCheck) {
             createRateAppReminder(activity)
         }
+        ++activitiesRunning
     }
 
     override fun onActivityResumed(activity: Activity) {
         mActivity = WeakReference(activity)
     }
 
-    override fun onActivityPaused(activity: Activity) {}
+    override fun onActivityPaused(activity: Activity) {
+    }
 
     override fun onActivityStopped(activity: Activity) {
         --activitiesRunning
@@ -197,6 +196,8 @@ class App : Application(), ActivityLifecycleCallbacks,
         if (mActivity?.get() == activity) {
             mActivity?.clear()
         }
+        if (activitiesRunning == 0)
+            sharedDataService?.stop()
     }
 
     override fun onActivitySaveInstanceState(activity: Activity, bundle: Bundle) {}
