@@ -207,8 +207,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     val filename = preference.key.removePrefix("saved_backup_")
                     this.requireActivity().supportFragmentManager.let {
                         SavedBackupBottomSheetFragment.newInstance(filename).apply {
-                            show(it, tag)
                             setFilesUpdatedHandler { refreshSavedBackups() }
+                            show(it, tag)
                         }
                     }
                 }
