@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/edit"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_edit_black_24dp"
+        android:text="@string/budget_edit" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/execute"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_baseline_play_arrow_black_24dp"
+        android:text="@string/schedule_execute" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/edit_and_execute"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_edit_black_24dp"
+        android:text="@string/schedule_edit_and_execute" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/skip"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_baseline_navigate_next_black_24dp"
+        android:text="@string/schedule_skip" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/postpone"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_baseline_skip_next_black_24dp"
+        android:text="@string/schedule_postpone" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/delete"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_delete_black_24dp"
+        android:text="@string/budget_delete" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/duplicate"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_content_copy_black_24dp"
+        android:text="@string/transaction_duplicate" />
+
+</LinearLayout>

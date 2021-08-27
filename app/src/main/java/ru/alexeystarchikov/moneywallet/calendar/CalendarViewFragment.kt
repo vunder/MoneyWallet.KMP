@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -23,16 +22,16 @@ import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
+import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.CalendarViewModel
 import java.math.BigDecimal
 import java.util.*
@@ -225,8 +224,9 @@ class CalendarViewFragment : Fragment() {
                     mainCurrency.setPreserveDecimals(preserveDecimals)
                     scheduledTransactionAdapter = ScheduledTransactionAdapter(
                         mainCurrency,
-                        PreferencesHelper.getTransactionDateFormat(requireContext())
-                    ) { id -> editScheduledTransactionObserver.launch(id) }
+                        PreferencesHelper.getTransactionDateFormat(requireContext()),
+                        { id -> editScheduledTransactionObserver.launch(id) }
+                    )
                 }
 
         database.scheduledTransactionDao
