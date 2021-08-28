@@ -21,7 +21,6 @@ class ScheduledTransactionAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems = ArrayList<ScheduleItem>()
     private var showHeaders = false
-    var position = 0
 
     private fun getTitle(transaction: ScheduledTransaction, context: Context): String {
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -147,10 +146,6 @@ class ScheduledTransactionAdapter(
                 clickListener,
                 contextMenuListener
             )
-        }
-        viewHolder.itemView.setOnLongClickListener {
-            position = viewHolder.bindingAdapterPosition
-            false
         }
         return viewHolder
     }
