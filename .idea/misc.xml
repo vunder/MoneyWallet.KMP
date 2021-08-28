@@ -16,6 +16,7 @@
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/account_item_menu.xml" value="0.22" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/activity_fragment.xml" value="0.19384057971014493" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/budget_item_menu.xml" value="0.5" />
+        <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/currency_menu_item.xml" value="0.19739583333333333" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/fragment_account_details.xml" value="0.10233029381965553" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/fragment_account_edit.xml" value="0.1956521739130435" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/layout/fragment_map.xml" value="0.1671195652173913" />
@@ -29,6 +30,8 @@
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu-ru/menu_transaction.xml" value="0.17708333333333334" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/context_menu_account_item.xml" value="0.3546875" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/context_menu_budget_item.xml" value="0.21041666666666667" />
+        <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/context_menu_currency_item.xml" value="0.19739583333333333" />
+        <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/context_menu_group_edit_account_item.xml" value="0.21041666666666667" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/context_menu_schedule_item.xml" value="0.21041666666666667" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/menu_account_list.xml" value="0.3546875" />
         <entry key="..\:/Users/alexe/source/repos/MoneyWallet.Android/app/src/main/res/menu/menu_budgets.xml" value="0.14739583333333334" />
