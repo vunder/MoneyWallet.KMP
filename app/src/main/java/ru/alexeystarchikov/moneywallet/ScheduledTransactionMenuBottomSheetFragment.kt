@@ -38,17 +38,6 @@ class ScheduledTransactionMenuBottomSheetFragment private constructor(
     ): View {
         val binding = ScheduledTransactionItemMenuBinding.inflate(inflater, container, false)
 
-//        if (account.account.hasImage() && account.account.image != null) {
-//            try {
-//                val bmp = decodeSampledBitmapFromResource(account.account.image!!, 100, 100)
-//                binding.accountImage.setImageBitmap(bmp)
-//            } catch (e: Exception) {
-//                binding.accountImage.setImageResource(account.account.type.getImageResource())
-//            }
-//        } else {
-//            binding.accountImage.setImageResource(account.account.type.getImageResource())
-//        }
-//        binding.accountName.text = "${account.account.name} [${account.currency.isoCode}]"
         binding.edit.setOnClickListener { execute(onEdit) }
         binding.execute.setOnClickListener { execute(onExecute) }
         binding.editAndExecute.setOnClickListener { execute(onEditAndExecute) }
