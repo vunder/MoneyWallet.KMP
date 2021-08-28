@@ -94,12 +94,7 @@ internal class AccountAdapter(
     }
 
     fun setItems(accounts: List<AccountWithCurrency>) {
-        val diffResult = DiffUtil.calculateDiff(
-            MyDiffCallback(
-                accounts,
-                mAccounts
-            )
-        )
+        val diffResult = DiffUtil.calculateDiff(AccountDiffCallback(accounts, mAccounts))
         mAccounts = accounts.toMutableList()
         diffResult.dispatchUpdatesTo(this)
     }
@@ -120,7 +115,7 @@ internal class AccountAdapter(
             notifyItemRangeChanged(0, mAccounts.size)
         }
 
-    private class MyDiffCallback(
+    private class AccountDiffCallback(
         val oldAccounts: List<AccountWithCurrency>,
         var newAccounts: List<AccountWithCurrency>
     ) : DiffUtil.Callback() {

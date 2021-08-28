@@ -27,17 +27,12 @@ internal class BudgetAdapter(
     }
 
     fun setData(budgets: List<Budget>) {
-        val diffResult = DiffUtil.calculateDiff(
-            MyDiffCallback(
-                budgets,
-                mBudgets
-            )
-        )
+        val diffResult = DiffUtil.calculateDiff(BudgetDiffCallback(budgets, mBudgets))
         mBudgets = budgets
         diffResult.dispatchUpdatesTo(this)
     }
 
-    private class MyDiffCallback(
+    private class BudgetDiffCallback(
         val oldItems: List<Budget>,
         var newItems: List<Budget>
     ) : DiffUtil.Callback() {
