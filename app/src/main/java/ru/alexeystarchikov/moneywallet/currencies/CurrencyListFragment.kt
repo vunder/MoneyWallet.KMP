@@ -65,12 +65,12 @@ class CurrencyListFragment : Fragment() {
         binding.currencyRecyclerView.adapter = mAdapter
 
         lifecycleScope.launch {
-            mDatabase.currencyDao.observeAll().collect { mAdapter::setItems }
+            mDatabase.currencyDao.observeAll().collect { mAdapter.setItems(it) }
         }
         lifecycleScope.launch {
             mDatabase.currencyRateDao.latestRates()
                 .flatMapMerge { mDatabase.currencyDao.observeAll() }
-                .collect { mAdapter::setItems }
+                .collect { mAdapter.setItems(it) }
         }
 
         binding.floatingActionButton.setOnClickListener {
