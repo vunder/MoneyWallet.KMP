@@ -36,6 +36,6 @@
         android:id="@+id/delete"
         style="@style/BottomSheetItem"
         android:drawableStart="@drawable/ic_delete_black_24dp"
-        android:text="@string/currency_delete" />
+        android:text="@string/receiver_delete" />
 
 </LinearLayout>
