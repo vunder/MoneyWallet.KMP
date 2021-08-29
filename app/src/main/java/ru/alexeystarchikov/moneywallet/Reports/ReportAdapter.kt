@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -11,25 +12,28 @@ class ReportAdapter(
     private val onClickHandler: (selected: ReportPresenter) -> Unit,
     private val onContextMenuHandler: (selected: ReportPresenter) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
-    private val mItems: MutableList<CustomReportItem> = ArrayList()
+    private var mItems = ArrayList<CustomReportItem>()
 
     fun setItems(
         reports: List<ReportPresenter>,
         addHeaders: Boolean = true
     ) {
-        mItems.clear()
+        val items = ArrayList<CustomReportItem>()
         //Adding custom reports
-        mItems.addAll(reports.filter { !it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
+        items.addAll(reports.filter { !it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
         //Inserting custom header
-        if (addHeaders && mItems.isNotEmpty()) {
-            mItems.add(0, ReportGroup(true))
+        if (addHeaders && items.isNotEmpty()) {
+            items.add(0, ReportGroup(true))
         }
         //Adding header for standard reports
         if (addHeaders)
-            mItems.add(ReportGroup(false))
+            items.add(ReportGroup(false))
         //Adding standard reports
-        mItems.addAll(reports.filter { it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
-        notifyItemRangeChanged(0, mItems.size)
+        items.addAll(reports.filter { it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
+
+        val diffResult = DiffUtil.calculateDiff(ReportDiffCallback(mItems, items))
+        mItems = items
+        diffResult.dispatchUpdatesTo(this)
     }
 
     override fun getItemCount(): Int = mItems.size
@@ -58,4 +62,34 @@ class ReportAdapter(
     }
 
     override fun getAdapterData(): List<*> = mItems
+
+    private class ReportDiffCallback(
+        val oldItems: List<CustomReportItem>,
+        var newItems: List<CustomReportItem>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int =
+            oldItems.size
+
+        override fun getNewListSize(): Int =
+            newItems.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldItems[oldItemPosition] == newItems[newItemPosition]
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val classTheSame =
+                oldItems[oldItemPosition].javaClass == newItems[newItemPosition].javaClass
+            if (classTheSame) {
+                if (oldItems[oldItemPosition] is ReportGroup) {
+                    return (oldItems[oldItemPosition] as ReportGroup).isCustom ==
+                            (newItems[newItemPosition] as ReportGroup).isCustom
+                }
+                if (oldItems[oldItemPosition] is ReportItem) {
+                    return (oldItems[oldItemPosition] as ReportItem).presenter ==
+                            (newItems[newItemPosition] as ReportItem).presenter
+                }
+            }
+            return false
+        }
+    }
 }

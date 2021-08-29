@@ -21,4 +21,15 @@ class ReportPresenter {
         Description = description
         ConfigName = configName
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (super.equals(other)) return true
+        val otherPresenter = other as ReportPresenter?
+        return ReportType == otherPresenter?.ReportType
+                && Name == otherPresenter.Name
+                && Description == otherPresenter.Description
+                && ConfigName == otherPresenter.ConfigName
+    }
+
+    override fun hashCode(): Int = super.hashCode()
 }
