@@ -34,7 +34,7 @@ internal class CurrencyAdapter(
     }
 
     fun setItems(currencies: List<Currency>) {
-        val diffResult = DiffUtil.calculateDiff(CurrencyDiffCallback(currencies, this.currencies))
+        val diffResult = DiffUtil.calculateDiff(CurrencyDiffCallback(this.currencies, currencies))
         this.currencies = currencies
         diffResult.dispatchUpdatesTo(this)
     }
