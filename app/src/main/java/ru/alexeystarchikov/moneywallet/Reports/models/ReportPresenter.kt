@@ -14,22 +14,13 @@ class ReportPresenter {
         Description = description
     }
 
-    constructor(type: Class<out CustomReportViewModel>, name: String, description: String?,
-                configName: String?) {
+    constructor(
+        type: Class<out CustomReportViewModel>, name: String, description: String?,
+        configName: String?
+    ) {
         ReportType = type
         Name = name
         Description = description
         ConfigName = configName
     }
-
-    override fun equals(other: Any?): Boolean {
-        if (super.equals(other)) return true
-        val otherPresenter = other as ReportPresenter?
-        return ReportType == otherPresenter?.ReportType
-                && Name == otherPresenter.Name
-                && Description == otherPresenter.Description
-                && ConfigName == otherPresenter.ConfigName
-    }
-
-    override fun hashCode(): Int = super.hashCode()
 }
