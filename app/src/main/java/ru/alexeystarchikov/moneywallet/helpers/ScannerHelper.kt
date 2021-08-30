@@ -11,7 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import java.math.BigDecimal
@@ -20,16 +19,9 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 fun String.parseReceipt(): ReceiptInfo {
-    if (!this.contains("&")) {
-        val properties = mutableMapOf(
-                "Source" to "ScannerHelper.parseReceipt",
-                "Info" to this
-        )
-        val exception = Exception("Wrong info")
-        exception.stackTrace = Thread.currentThread().stackTrace
-        CrashesHelper.logError(exception, properties, ErrorAttachmentLog.attachmentWithText(this, "scan-data.txt"))
+    if (!this.contains("&"))
         return ReceiptInfo.Error(R.string.qrcode_error_wrong_data)
-    }
+
     val tokens = StringTokenizer(this, "&")
     val result = ReceiptInfo.Success(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
     val locale = Locale.getDefault()
@@ -53,12 +45,6 @@ fun String.parseReceipt(): ReceiptInfo {
                     SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))?.let {
                         result.date = it
                     } ?: run {
-//                        val properties: MutableMap<String, String> = HashMap()
-//                        properties["Source"] = "ScannerHelper.parseReceipt"
-//                        properties["Info"] = this
-//                        val exception = Exception("Date is null")
-//                        exception.stackTrace = Thread.currentThread().stackTrace
-//                        Crashes.trackError(exception, properties, null)
                         return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
                     }
                 }
@@ -84,15 +70,9 @@ fun String.parseReceipt(): ReceiptInfo {
             }
         }
     }
-    if (result.fn.isBlank()) {
-//        val properties: MutableMap<String, String> = HashMap()
-//        properties["Source"] = "ScannerHelper.parseReceipt"
-//        properties["Info"] = this
-//        val exception = Exception("fn is null")
-//        exception.stackTrace = Thread.currentThread().stackTrace
-//        Crashes.trackError(exception, properties, null)
+    if (result.fn.isBlank())
         return ReceiptInfo.Error(R.string.qrcode_error_no_fn, this)
-    }
+
     return result
 }
 
@@ -100,20 +80,6 @@ object ScannerHelper {
     @JvmStatic
     fun processScanResult(context: Context, resultCode: Int, data: Intent?) {
         if (resultCode == Activity.RESULT_OK) {
-//            if (data != null) {
-//                val sb = StringBuilder()
-//                val bundle = data.extras
-//                if (bundle != null) {
-//                    for (key in bundle.keySet()) {
-//                        sb.append("$key : ${if (bundle[key] != null) bundle[key] else "NULL"}").append("\r\n")
-//                    }
-//                }
-//                AlertDialog.Builder(context)
-//                        .setTitle("QR code")
-//                        .setMessage(sb.toString())
-//                        .setPositiveButton(R.string.dialog_ok, null)
-//                        .show()
-//            }
             val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
             if (format?.uppercase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
                 val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
