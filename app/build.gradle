@@ -166,9 +166,9 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.5.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.5.1'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.2.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.2.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.2.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.2.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.2.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.2.2'
 
     //AndroidX
     implementation 'androidx.core:core-ktx:1.7.0-alpha01'
@@ -196,6 +196,8 @@ dependencies {
     implementation 'androidx.viewpager2:viewpager2:1.1.0-beta01'
     implementation 'androidx.activity:activity-ktx:1.3.1'
     implementation 'androidx.fragment:fragment-ktx:1.3.6'
+    implementation 'androidx.paging:paging-runtime-ktx:3.0.1'
+    implementation 'androidx.sqlite:sqlite-ktx:2.1.0'
 
     //Room
     implementation 'androidx.room:room-rxjava2:2.3.0'
@@ -203,13 +205,12 @@ dependencies {
     kapt 'androidx.room:room-compiler:2.3.0'
     androidTestImplementation 'androidx.room:room-testing:2.3.0'
     implementation 'androidx.room:room-ktx:2.3.0'
-    implementation 'androidx.paging:paging-runtime-ktx:3.0.1'
 
     //Dagger (IoC)
-    implementation 'com.google.dagger:dagger:2.35.1'
-    kapt 'com.google.dagger:dagger-compiler:2.35.1'
+    implementation 'com.google.dagger:dagger:2.38.1'
+    kapt 'com.google.dagger:dagger-compiler:2.38.1'
 
-    implementation 'io.reactivex.rxjava3:rxjava:3.0.12'
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.1'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
 
     //Unit tests
@@ -226,9 +227,9 @@ dependencies {
     implementation 'com.google.android.material:material:1.4.0'
 
     //HMS
-    huaweiImplementation 'com.huawei.hms:location:5.1.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:5.1.0.300'
-    huaweiImplementation 'com.huawei.hms:iap:5.1.0.300'
+    huaweiImplementation 'com.huawei.hms:location:6.0.0.302'
+    huaweiImplementation 'com.huawei.hms:maps:6.0.1.304'
+    huaweiImplementation 'com.huawei.hms:iap:6.0.1.300'
     huaweiImplementation 'com.huawei.hms:appservice:5.0.4.303'
     huaweiImplementation 'com.huawei.hms:push:5.3.0.304'
     //Google
@@ -239,7 +240,7 @@ dependencies {
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing:4.0.0'
 
-    implementation 'com.microsoft.identity.client:msal:2.0.10'
+    implementation 'com.microsoft.identity.client:msal:2.2.0'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
     //Third-party
@@ -259,12 +260,12 @@ dependencies {
     implementation 'ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0'
 
     //AppCenter
-    implementation 'com.microsoft.appcenter:appcenter-analytics:4.1.1'
-    implementation 'com.microsoft.appcenter:appcenter-crashes:4.1.1'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.1.0.300'
+    implementation 'com.microsoft.appcenter:appcenter-analytics:4.2.0'
+    implementation 'com.microsoft.appcenter:appcenter-crashes:4.2.0'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.2.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.0.300'
-    huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.304'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.305'
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
