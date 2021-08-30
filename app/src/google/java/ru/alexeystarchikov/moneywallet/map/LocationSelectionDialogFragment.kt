@@ -74,9 +74,7 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
                 gMarker?.position = it
                 gMarker?.alpha = 1f
             }
-            mChanged = true
-            mLatitude = it.latitude
-            mLongitude = it.longitude
+            setLocation(it.latitude, it.longitude)
         }
     }
 

@@ -44,15 +44,19 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
         map.uiSettings.isMyLocationButtonEnabled = true
         map.isMyLocationEnabled = true
 
-        if (mLatitude != null && mLongitude != null) {
-            moveCameraTo(mLatitude!!, mLongitude!!)
-            val hLatLng = LatLng(mLatitude!!, mLongitude!!)
-            val alpha = if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
-            hMarker = map.addMarker(MarkerOptions().position(hLatLng).alpha(alpha))
-        } else if (currentLocation != null) {
-            moveCameraTo(currentLocation!!.latitude, currentLocation!!.longitude)
-        } else {
-            needMoveCamera = true
+        when {
+            mLatitude != null && mLongitude != null -> {
+                moveCameraTo(mLatitude!!, mLongitude!!)
+                val hLatLng = LatLng(mLatitude!!, mLongitude!!)
+                val alpha = if (arguments?.getBoolean(ARG_TEMP) != false) 0.6f else 1f
+                hMarker = map.addMarker(MarkerOptions().position(hLatLng).alpha(alpha))
+            }
+            currentLocation != null -> {
+                moveCameraTo(currentLocation!!.latitude, currentLocation!!.longitude)
+            }
+            else -> {
+                needMoveCamera = true
+            }
         }
 
         map.setOnMapClickListener {
@@ -62,9 +66,7 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
                 hMarker?.position = it
                 hMarker?.alpha = 1f
             }
-            mChanged = true
-            mLatitude = it.latitude
-            mLongitude = it.longitude
+            setLocation(it.latitude, it.longitude)
         }
     }
 

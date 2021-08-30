@@ -26,14 +26,20 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
 
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =
         null
+    private var mChanged = false
     protected var mLatitude: Double? = null
     protected var mLongitude: Double? = null
-    protected var mChanged = false
     protected var needMoveCamera = false
-    protected var currentLocation : Location? = null
+    protected var currentLocation: Location? = null
 
     @Inject
     lateinit var locationObserver: LocationObserver
+
+    protected fun setLocation(latitude: Double, longitude: Double) {
+        mLatitude = latitude
+        mLongitude = longitude
+        mChanged = true
+    }
 
     fun setOnLocationSelectionDialogListener(listener: ((latitude: Double, longitude: Double) -> Unit)?) {
         locationSelectionDialogListener = listener
