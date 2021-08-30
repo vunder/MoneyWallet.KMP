@@ -9,7 +9,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.Maybe
+import io.reactivex.rxjava3.core.Maybe
 import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
@@ -45,7 +45,10 @@ class TagDialogFragment : DialogFragment() {
             .setView(binding.root)
             .create()
 
-        val viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[TagEditViewModel::class.java].apply {
+        val viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        )[TagEditViewModel::class.java].apply {
             edit(id)
             tagData.observe(requireActivity()) {
                 binding.name.setText(it?.name)

@@ -18,11 +18,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.Maybe
-import io.reactivex.MaybeEmitter
-import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.rxjava3.core.Maybe
+import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -213,7 +213,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
-        private val accounts: MutableList<Account> = ArrayList()
+        private var accounts = emptyList<Account>()
         private var tracker: SelectionTracker<Long>? = null
         fun setTracker(tracker: SelectionTracker<Long>?) {
             this.tracker = tracker
@@ -225,20 +225,20 @@ class AccountsSelectionDialogFragment : DialogFragment() {
 
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = accounts[position]
-            if (tracker != null) {
-                holder.bind(account, tracker!!.isSelected(account.id.toLong()))
+            tracker?.let {
+                holder.bind(account, it.isSelected(account.id.toLong()))
             }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
-            val layoutInflater = LayoutInflater.from(context)
+            val layoutInflater = LayoutInflater.from(parent.context)
             return AccountHolder(layoutInflater, parent)
         }
 
         fun setItems(accounts: List<Account>) {
-            this.accounts.clear()
-            this.accounts.addAll(accounts)
-            notifyDataSetChanged()
+            val diffResult = DiffUtil.calculateDiff(AccountDiffCallback(this.accounts, accounts))
+            this.accounts = accounts
+            diffResult.dispatchUpdatesTo(this)
         }
 
         override fun getItemId(position: Int): Long {
@@ -252,11 +252,26 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         }
     }
 
+    private class AccountDiffCallback(
+        val oldAccounts: List<Account>,
+        var newAccounts: List<Account>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int = oldAccounts.size
+
+        override fun getNewListSize(): Int = newAccounts.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldAccounts[oldItemPosition].id == newAccounts[newItemPosition].id
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldAccounts[oldItemPosition] == newAccounts[newItemPosition]
+    }
+
     companion object {
         private const val ARG_SEVERAL_ACCOUNTS = "SEVERAL_ACCOUNTS"
 
-        fun select(fragmentManager: FragmentManager?, severalAccounts: Boolean): Maybe<Any?> {
-            return Maybe.create { s: MaybeEmitter<Any?> ->
+        fun select(fragmentManager: FragmentManager?, severalAccounts: Boolean): Maybe<Unit> {
+            return Maybe.create { s ->
                 val dialog = AccountsSelectionDialogFragment()
                 val args = Bundle().apply {
                     putBoolean(ARG_SEVERAL_ACCOUNTS, severalAccounts)
@@ -264,7 +279,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                 dialog.arguments = args
                 dialog.mOkListener = View.OnClickListener {
                     dialog.saveState()
-                    s.onSuccess(Any())
+                    s.onSuccess(Unit)
                 }
                 dialog.mCancelListener = View.OnClickListener { s.onComplete() }
                 dialog.mNoneSelected = { none ->

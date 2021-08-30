@@ -10,8 +10,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.Maybe
-import io.reactivex.MaybeEmitter
+import io.reactivex.rxjava3.core.Maybe
 import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -94,8 +93,8 @@ class NewCustomReportDialogFragment : DialogFragment() {
     }
 
     companion object {
-        fun createCustomReport(fragmentManager: FragmentManager?): Maybe<ReportPresenter?> {
-            return Maybe.create { s: MaybeEmitter<ReportPresenter?> ->
+        fun createCustomReport(fragmentManager: FragmentManager?): Maybe<ReportPresenter> {
+            return Maybe.create { s ->
                 val dialog = NewCustomReportDialogFragment()
                 val args = Bundle()
                 dialog.arguments = args
