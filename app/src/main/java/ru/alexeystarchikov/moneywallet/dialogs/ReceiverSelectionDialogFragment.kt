@@ -116,7 +116,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             combine(
                 merge(
                     flowOf(""),
-                    binding.searchView.queryTextChangeFlow(this)
+                    binding.searchView.queryTextChangeFlow()
                         .debounce(Settings.SEARCH_DELAY)
                         .distinctUntilChanged()
                 ),

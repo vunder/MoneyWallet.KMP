@@ -74,11 +74,11 @@ class NewCustomReportDialogFragment : DialogFragment() {
         binding.reportName.setText(viewModel!!.presenter!!.Name)
         binding.reportDescription.setText(viewModel!!.presenter!!.Description)
         lifecycleScope.launchWhenStarted {
-            binding.reportName.textChangesFlow(this)
+            binding.reportName.textChangesFlow()
                 .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportDescription.text.isNullOrBlank()) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.reportDescription.textChangesFlow(this)
+            binding.reportDescription.textChangesFlow()
                 .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportName.text.isNullOrBlank()) }
         }
     }

@@ -135,7 +135,7 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
 
         //Repeat count
         lifecycleScope.launchWhenStarted {
-            binding.repeatCount.textChangesFlow(this)
+            binding.repeatCount.textChangesFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { text ->
@@ -152,7 +152,7 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
 
         //Repeat period
         lifecycleScope.launchWhenStarted {
-            binding.period.textChangesFlow(this)
+            binding.period.textChangesFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { text ->

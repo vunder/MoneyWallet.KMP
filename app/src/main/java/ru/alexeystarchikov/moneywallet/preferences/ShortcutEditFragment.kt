@@ -107,12 +107,12 @@ class ShortcutEditFragment : Fragment() {
         binding.saveShortcut.setOnClickListener { saveShortcutClick() }
         binding.confirmationAndLocationField.useLocation.visibility = View.GONE
         lifecycleScope.launchWhenStarted {
-            binding.memoField.memo.textChangesFlow(this)
+            binding.memoField.memo.textChangesFlow()
                 .distinctUntilChanged()
                 .collectLatest { memo -> viewModel.setMemo(memo) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.contactField.contact.textChangesFlow(this)
+            binding.contactField.contact.textChangesFlow()
                 .distinctUntilChanged()
                 .collectLatest { contact -> viewModel.setContact(contact) }
         }
@@ -124,7 +124,7 @@ class ShortcutEditFragment : Fragment() {
             setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
         }
         lifecycleScope.launchWhenStarted {
-            binding.tagsField.tagsTextView.textChangesFlow(this)
+            binding.tagsField.tagsTextView.textChangesFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .filter { _binding != null }

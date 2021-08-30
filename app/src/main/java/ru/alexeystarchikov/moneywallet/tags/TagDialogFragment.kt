@@ -9,18 +9,20 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
-import ru.alexeystarchikov.moneywallet.dagger.App
+import kotlinx.coroutines.flow.receiveAsFlow
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.viewModels.TagEditViewModel
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.viewModels.TagEditViewModel
 import java.util.*
 import javax.inject.Inject
 
-class TagDialogFragment : DialogFragment() {
+class TagDialogFragment private constructor() : DialogFragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -56,7 +58,7 @@ class TagDialogFragment : DialogFragment() {
         }
 
         lifecycleScope.launchWhenStarted {
-            binding.name.textChangesFlow(this)
+            binding.name.textChangesFlow()
                 .collectLatest { viewModel.setTagName(it) }
         }
 
@@ -81,23 +83,23 @@ class TagDialogFragment : DialogFragment() {
         private val ARG_TAG_ID = TagDialogFragment::class.java.name + ".TAG_ID"
 
         @JvmStatic
-        fun edit(fragmentManager: FragmentManager, tagId: Int = 0): Maybe<Tag> {
-            return Maybe.create { source ->
-                val fragment = TagDialogFragment()
-                val args = Bundle()
-                if (tagId > 0) {
-                    args.putInt(ARG_TAG_ID, tagId)
-                }
-                fragment.arguments = args
-                fragment.show(fragmentManager, "TagEditDialog" + Date().time)
-                fragment.tagListener = { tag: Tag? ->
-                    if (tag != null) {
-                        source.onSuccess(tag)
-                    } else {
-                        source.onComplete()
-                    }
-                }
+        fun edit(fragmentManager: FragmentManager, tagId: Int = 0): Flow<Tag> {
+            val channel = Channel<Tag>()
+            val fragment = TagDialogFragment()
+            val args = Bundle()
+            if (tagId > 0) {
+                args.putInt(ARG_TAG_ID, tagId)
             }
+            fragment.arguments = args
+            fragment.show(fragmentManager, "TagEditDialog" + Date().time)
+            fragment.tagListener = { tag: Tag? ->
+                if (tag != null) {
+                    channel.trySend(tag)
+                }
+                channel.close()
+            }
+
+            return channel.receiveAsFlow()
         }
     }
 }

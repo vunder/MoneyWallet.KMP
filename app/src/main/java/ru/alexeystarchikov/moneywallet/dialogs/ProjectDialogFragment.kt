@@ -122,7 +122,7 @@ class ProjectDialogFragment : DialogFragment() {
                 }
             }
         lifecycleScope.launchWhenStarted {
-            binding.projectName.textChangesFlow(this)
+            binding.projectName.textChangesFlow()
                 .collectLatest { binding.projectName.error = null }
         }
         mViewModel!!.projectsTree().removeObservers(this)
