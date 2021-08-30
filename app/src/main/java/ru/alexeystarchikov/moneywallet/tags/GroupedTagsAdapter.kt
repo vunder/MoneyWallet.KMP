@@ -10,7 +10,9 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemReceiverBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemReceiverHeaderBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
 
-class GroupedTagsAdapter(private val onClick: ((Tag) -> Unit)? = null) : RecyclerView.Adapter<GroupedTagsAdapter.Holder>(), StickyHeaderHandler {
+class GroupedTagsAdapter(
+    private val onClick: (Tag) -> Unit
+) : RecyclerView.Adapter<GroupedTagsAdapter.Holder>(), StickyHeaderHandler {
     private val items = mutableListOf<ListItem>()
 
     fun setItems(list: Map<String, List<Tag>>) {
@@ -31,7 +33,7 @@ class GroupedTagsAdapter(private val onClick: ((Tag) -> Unit)? = null) : Recycle
         return when (viewType) {
             1 -> HeaderHolder(ListItemReceiverHeaderBinding.inflate(inflater, parent, false))
             else -> TagHolder(ListItemReceiverBinding.inflate(inflater, parent, false)).apply {
-                itemView.setOnClickListener { onClick?.invoke(tagItem.tag) }
+                itemView.setOnClickListener { onClick.invoke(tagItem.tag) }
             }
         }
     }
