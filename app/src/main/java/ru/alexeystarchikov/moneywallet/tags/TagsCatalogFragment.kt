@@ -12,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsTagsBinding
 import javax.inject.Inject
 
-class TagsCatalogFragment : Fragment() {
+class TagsCatalogFragment private constructor() : Fragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -25,15 +25,25 @@ class TagsCatalogFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TagsViewModel::class.java)
+        viewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory).get(TagsViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
-        adapter = GroupedTagsAdapter { tag -> TagDialogFragment.edit(parentFragmentManager, tag.id).subscribe() }
-        binding.recyclerView.layoutManager = StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
+        adapter = GroupedTagsAdapter { tag ->
+            TagDialogFragment.edit(parentFragmentManager, tag.id).subscribe()
+        }
+        binding.recyclerView.layoutManager =
+            StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
         binding.recyclerView.adapter = adapter
-        binding.addTag.setOnClickListener { TagDialogFragment.edit(parentFragmentManager).subscribe() }
+        binding.addTag.setOnClickListener {
+            TagDialogFragment.edit(parentFragmentManager).subscribe()
+        }
         return binding.root
     }
 
@@ -51,12 +61,7 @@ class TagsCatalogFragment : Fragment() {
     }
 
     companion object {
-        fun newInstance(): TagsCatalogFragment {
-            val fragment = TagsCatalogFragment()
-            val args = Bundle()
-            //        args.putInt(ARG_ACCOUNT_ID, accountId);
-            fragment.arguments = args
-            return fragment
-        }
+        fun newInstance(): TagsCatalogFragment =
+            TagsCatalogFragment()
     }
 }

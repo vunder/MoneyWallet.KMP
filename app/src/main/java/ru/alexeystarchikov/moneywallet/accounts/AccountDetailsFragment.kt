@@ -175,7 +175,9 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             } else {
                 binding.confirmedBalanceLayout.visibility = View.GONE
             }
+        }
 
+        lifecycleScope.launch {
             mDatabase.accountDao.getLive(mAccount!!.id)
                 .collect { account: Account? ->
                     if (account == null) return@collect

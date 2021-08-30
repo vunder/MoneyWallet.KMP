@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.app.Activity
 import android.content.DialogInterface
-import android.view.ContextMenu
-import android.view.ContextMenu.ContextMenuInfo
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnCreateContextMenuListener
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -14,9 +10,10 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountsGroupHeaderBinding
@@ -32,7 +29,8 @@ import java.math.BigDecimal
 import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase,
+    private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems: MutableList<ListItem> = ArrayList()
     private lateinit var mainCurrency: Currency
@@ -42,7 +40,7 @@ class AccountsGroupsAdapter internal constructor(
     fun getAccount(position: Int): Account? {
         val item = mItems[position]
         return if (!item.isHeader) {
-            (item as AccountItem).Account
+            (item as AccountItem).account
         } else null
     }
 
@@ -56,7 +54,10 @@ class AccountsGroupsAdapter internal constructor(
                     false
                 )
             )
-            1 -> AccountHolder(ListItemAccountBinding.inflate(layoutInflater, parent, false))
+            1 -> AccountHolder(
+                ListItemAccountBinding.inflate(layoutInflater, parent, false),
+                contextMenuHandler
+            )
             2 -> EmptyHolder(ListItemNoAccountsBinding.inflate(layoutInflater, parent, false))
             else -> throw Exception("Unknown account group view holder type: $viewType")
         }
@@ -116,7 +117,7 @@ class AccountsGroupsAdapter internal constructor(
             }
             item.amount = balance
         }
-        notifyDataSetChanged()
+        notifyItemChanged(0, mItems.size)
     }
 
     private open class ListItem {
@@ -131,7 +132,7 @@ class AccountsGroupsAdapter internal constructor(
         }
     }
 
-    private class AccountItem(var Account: Account, var Currency: Currency?) : ListItem()
+    private class AccountItem(var account: Account, var currency: Currency) : ListItem()
     private class EmptyItem : ListItem()
 
     private inner class GroupHolder(private val binding: ListItemAccountsGroupHeaderBinding) :
@@ -176,18 +177,21 @@ class AccountsGroupsAdapter internal constructor(
         }
     }
 
-    private inner class AccountHolder(private val binding: ListItemAccountBinding) :
-        RecyclerView.ViewHolder(binding.root), View.OnClickListener, OnCreateContextMenuListener {
-        private var mAccount: Account? = null
+    private inner class AccountHolder(
+        private val binding: ListItemAccountBinding,
+        private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
+    ) : RecyclerView.ViewHolder(binding.root) {
+        private lateinit var mAccount: Account
+        private lateinit var mCurrency: Currency
 
         fun bind(accountItem: AccountItem) {
-            mAccount = accountItem.Account
-            val currency = accountItem.Currency
-            if (mAccount!!.hasImage() && mAccount!!.image != null) {
+            mAccount = accountItem.account
+            mCurrency = accountItem.currency
+            if (mAccount.hasImage() && mAccount.image != null) {
 //                val bmp = BitmapFactory.decodeByteArray(mAccount!!.image, 0,
 //                        mAccount!!.image!!.size)
                 try {
-                    val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
+                    val bmp = decodeSampledBitmapFromResource(mAccount.image!!, 100, 100)
                     binding.accountImage.setImageBitmap(bmp)
                 } catch (e: Exception) {
 //                    val properties = hashMapOf(
@@ -195,15 +199,15 @@ class AccountsGroupsAdapter internal constructor(
 //                            "Image size" to mAccount?.image?.size?.toString()
 //                    )
 //                    CrashesHelper.logError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
-                    binding.accountImage.setImageResource(mAccount!!.type.getImageResource())
+                    binding.accountImage.setImageResource(mAccount.type.getImageResource())
                 }
             } else {
-                binding.accountImage.setImageResource(mAccount!!.type.getImageResource())
+                binding.accountImage.setImageResource(mAccount.type.getImageResource())
             }
-            binding.accountClosed.visibility = if (mAccount!!.isOpen) View.GONE else View.VISIBLE
-            binding.accountName.text = mAccount!!.name
+            binding.accountClosed.visibility = if (mAccount.isOpen) View.GONE else View.VISIBLE
+            binding.accountName.text = mAccount.name
             binding.accountType.setText(
-                when (mAccount!!.type) {
+                when (mAccount.type) {
                     AccountType.BankAccount -> R.string.account_type_bankaccount
                     AccountType.Cash -> R.string.account_type_cash
                     AccountType.Credit -> R.string.account_type_credit
@@ -214,15 +218,15 @@ class AccountsGroupsAdapter internal constructor(
                     AccountType.Other -> R.string.account_type_other
                 }
             )
-            if (mAccount!!.balance == null) {
-                mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                mDatabase.accountDao.update(mAccount!!)
+            if (mAccount.balance == null) {
+                mAccount.balance = mDatabase.accountDao.getBalance(mAccount.id)
+                mDatabase.accountDao.update(mAccount)
             }
-            binding.accountBalance.text = currency!!.amountToText(mAccount!!.balance)
+            binding.accountBalance.text = mCurrency.amountToText(mAccount.balance)
             binding.accountBalance.setTextColor(
                 ContextCompat.getColor(
                     itemView.context,
-                    if (mAccount!!.balance!! < BigDecimal.ZERO)
+                    if (mAccount.balance!! < BigDecimal.ZERO)
                         R.color.accountNegativeBalance
                     else
                         R.color.accountPositiveBalance
@@ -230,25 +234,24 @@ class AccountsGroupsAdapter internal constructor(
             )
         }
 
-        override fun onClick(view: View) {
-            //updating last used account
-            val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
-            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount!!.id).apply()
-            //launching account details
-            val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount!!.id)
-            itemView.context.startActivity(intent)
-        }
-
-        override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
-            (itemView.context as? Activity)?.menuInflater?.inflate(
-                R.menu.context_menu_account_item,
-                menu
-            )
-        }
-
         init {
-            itemView.setOnClickListener(this)
-            itemView.setOnCreateContextMenuListener(this)
+            itemView.setOnClickListener {
+                //updating last used account
+                val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
+                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.id)
+                    .apply()
+                //launching account details
+                val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount.id)
+                it.context.startActivity(intent)
+            }
+            itemView.setOnCreateContextMenuListener { _, _, _ ->
+                contextMenuHandler?.invoke(
+                    AccountWithCurrency().apply {
+                        account = mAccount
+                        currency = mCurrency
+                    }
+                )
+            }
         }
     }
 

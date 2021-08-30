@@ -308,7 +308,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         }
 
         fun setItems(accounts: List<Account>) {
-            val diffResult = DiffUtil.calculateDiff(MyDiffCallback(accounts, mAccounts))
+            val diffResult = DiffUtil.calculateDiff(AccountGroupDiffCallback(accounts, mAccounts))
             mAccounts = accounts
             diffResult.dispatchUpdatesTo(this)
 
@@ -317,7 +317,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 //            notifyDataSetChanged();
         }
 
-        private inner class MyDiffCallback(
+        private inner class AccountGroupDiffCallback(
             var newAccounts: List<Account>?,
             var oldAccounts: List<Account>?
         ) : DiffUtil.Callback() {

@@ -1,11 +1,7 @@
 package ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions
 
-import android.app.Activity
-import android.view.ContextMenu
-import android.view.ContextMenu.ContextMenuInfo
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnCreateContextMenuListener
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -24,9 +20,15 @@ class ScheduledTransferHolder(
     parent: ViewGroup,
     addMargins: Boolean,
     dateFormat: String,
-    private val clickListener: ((Int) -> Unit)?
-) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_scheduled_transfer, parent, false)),
-    OnCreateContextMenuListener {
+    clickListener: (Int) -> Unit,
+    contextMenuListener: ((ScheduledTransactionDetails) -> Unit)?
+) : RecyclerView.ViewHolder(
+    inflater.inflate(
+        R.layout.list_item_scheduled_transfer,
+        parent,
+        false
+    )
+) {
     private val mYearTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_date_year)
     private val mDateTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_date)
     private val mIconTextView: ImageView = itemView.findViewById(R.id.scheduled_transfer_icon)
@@ -38,10 +40,10 @@ class ScheduledTransferHolder(
     private val mMemoTextView: TextView = itemView.findViewById(R.id.scheduled_transfer_memo)
     private val highlight: View = itemView.findViewById(R.id.highlight)
     private val dateFormat: SimpleDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
-    private var transactionId: Int = -1
+    private lateinit var transaction: ScheduledTransactionDetails
 
     fun bind(transaction: ScheduledTransactionDetails) {
-        transactionId = transaction.transaction.id
+        this.transaction = transaction
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = transaction.transaction.nextPayDate
@@ -114,11 +116,6 @@ class ScheduledTransferHolder(
         }
     }
 
-    override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
-        val inflater = (itemView.context as Activity).menuInflater
-        inflater.inflate(R.menu.context_menu_schedule_item, menu)
-    }
-
     init {
         if (addMargins) {
             val lp = itemView.layoutParams as RecyclerView.LayoutParams
@@ -126,11 +123,11 @@ class ScheduledTransferHolder(
             lp.marginStart = px
             lp.marginEnd = px
         }
-        if (clickListener != null) {
-            itemView.setOnClickListener { clickListener.invoke(transactionId) }
-        }
+        itemView.setOnClickListener { clickListener(transaction.transaction.id) }
         if (addMargins) {
-            itemView.setOnCreateContextMenuListener(this)
+            contextMenuListener?.let {
+                itemView.setOnCreateContextMenuListener { _, _, _ -> it(transaction) }
+            }
         }
     }
 }

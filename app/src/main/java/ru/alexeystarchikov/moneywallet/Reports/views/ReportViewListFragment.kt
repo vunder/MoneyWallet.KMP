@@ -100,7 +100,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         }
 
         fun setItems(items: List<ChartItem>) {
-            val diffResult = DiffUtil.calculateDiff(ChartItemDiffCallback(items, mItems))
+            val diffResult = DiffUtil.calculateDiff(ChartItemDiffCallback(mItems, items))
             mItems = items
             diffResult.dispatchUpdatesTo(this)
         }

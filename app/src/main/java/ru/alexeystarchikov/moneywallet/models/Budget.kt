@@ -39,4 +39,19 @@ data class Budget(
 
     @ColumnInfo(name = "EndDate")
     var endDate: Int? = null
-) : SyncModel()
+) : SyncModel() {
+    override fun equals(other: Any?): Boolean {
+        if (super.equals(other)) return true
+        val otherBudget = other as Budget?
+        return name == otherBudget?.name
+                && type == otherBudget.type
+                && limit == otherBudget.limit
+                && balance == otherBudget.balance
+                && balance == otherBudget.balance
+                && lastUpdate == otherBudget.lastUpdate
+                && startDate == otherBudget.startDate
+                && endDate == otherBudget.endDate
+    }
+
+    override fun hashCode(): Int = super.hashCode()
+}

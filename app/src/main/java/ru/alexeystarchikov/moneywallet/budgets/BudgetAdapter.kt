@@ -1,0 +1,51 @@
+package ru.alexeystarchikov.moneywallet.budgets
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.Currency
+
+internal class BudgetAdapter(
+    private val mCurrency: Currency,
+    private val dateFormat: String,
+    private val contextMenuHandler: (Budget) -> Unit
+) : RecyclerView.Adapter<BudgetHolder>() {
+    var mBudgets: List<Budget> = listOf()
+
+    override fun getItemCount(): Int = mBudgets.size
+
+    override fun onBindViewHolder(holder: BudgetHolder, position: Int) {
+        val budget = mBudgets[position]
+        holder.bind(budget, mCurrency)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BudgetHolder {
+        val layoutInflater = LayoutInflater.from(parent.context)
+        return BudgetHolder(layoutInflater, parent, dateFormat, contextMenuHandler)
+    }
+
+    fun setData(budgets: List<Budget>) {
+        val diffResult = DiffUtil.calculateDiff(BudgetDiffCallback(budgets, mBudgets))
+        mBudgets = budgets
+        diffResult.dispatchUpdatesTo(this)
+    }
+
+    private class BudgetDiffCallback(
+        val oldItems: List<Budget>,
+        var newItems: List<Budget>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int =
+            oldItems.size
+
+        override fun getNewListSize(): Int =
+            newItems.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldItems[oldItemPosition].id == newItems[newItemPosition].id
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldItems[oldItemPosition] == newItems[newItemPosition]
+    }
+}

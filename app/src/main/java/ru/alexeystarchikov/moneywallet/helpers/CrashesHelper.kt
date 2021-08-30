@@ -118,12 +118,21 @@ object CrashesHelper {
         response.raw().logParams(properties)
 
         var responseBody = ""
-        if (response.body() == null) {
+        if (response.body() != null) {
             try {
-                responseBody = response.errorBody()?.readString() ?: ""
+                responseBody = response.errorBody()!!.readString()
                 properties["Response body"] = responseBody
             } catch (e: Exception) {
                 properties["Response body"] = "<Cannot read body>: $e"
+            }
+        }
+        var errorResponseBody = ""
+        if (response.errorBody() != null) {
+            try {
+                errorResponseBody = response.errorBody()!!.readString()
+                properties["Error Response body"] = errorResponseBody
+            } catch (e: Exception) {
+                properties["Error Response body"] = "<Cannot read errorbody>: $e"
             }
         }
         var requestBody = ""
@@ -131,7 +140,7 @@ object CrashesHelper {
             requestBody = response.raw().request.readBodyString()
             properties["Request body"] = requestBody
         }
-        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+        return if (responseBody.isNotBlank() || errorResponseBody.isNotBlank() || requestBody.isNotBlank())
             listOfNotNull(
                 if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
                     requestBody,
@@ -140,6 +149,10 @@ object CrashesHelper {
                 if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
                     responseBody,
                     "response.txt"
+                ) else null,
+                if (errorResponseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    errorResponseBody,
+                    "response_error.txt"
                 ) else null
             )
         else

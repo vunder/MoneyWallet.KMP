@@ -14,8 +14,10 @@ class ReportPresenter {
         Description = description
     }
 
-    constructor(type: Class<out CustomReportViewModel>, name: String, description: String?,
-                configName: String?) {
+    constructor(
+        type: Class<out CustomReportViewModel>, name: String, description: String?,
+        configName: String?
+    ) {
         ReportType = type
         Name = name
         Description = description

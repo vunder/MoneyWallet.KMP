@@ -127,13 +127,13 @@ class CurrencyFragment : Fragment() {
                 .collect {
                     withContext(Dispatchers.Main) {
                         binding.currencyName.setAdapter(
-                            CurrencyAdapter(
+                            CurrencyArrayAdapter(
                                 requireActivity(),
                                 R.layout.list_item_currency_adapter_name,
                                 it
                             ) { c: CurrencyInfo -> c.name })
                         binding.currencyIsoCode.setAdapter(
-                            CurrencyAdapter(
+                            CurrencyArrayAdapter(
                                 requireActivity(),
                                 R.layout.list_item_currency_adapter_iso_code,
                                 it

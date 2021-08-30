@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:id="@+id/budget_item_menu_edit"
-        android:title="@string/budget_edit" />
-    <item
-        android:id="@+id/budget_item_menu_delete"
-        android:title="@string/budget_delete" />
-</menu>

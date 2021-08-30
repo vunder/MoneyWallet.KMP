@@ -6,7 +6,6 @@ import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.*
 import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
@@ -29,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -77,14 +77,14 @@ class AccountListFragment : Fragment(), OnBackPressed {
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 
-        mAdapter =
-            AccountAdapter(mDatabase, requireActivity().menuInflater)
-        val helper = TouchHelper(mAdapter!!)
-        val touchHelper = ItemTouchHelper(helper)
-        mAdapter!!.setTouchHelper(touchHelper)
-        touchHelper.attachToRecyclerView(binding.accountRecyclerView)
+        mAdapter = AccountAdapter(mDatabase, ::callAccountMenu).apply {
+            val helper = TouchHelper(this)
+            this.touchHelper = ItemTouchHelper(helper).apply {
+                attachToRecyclerView(binding.accountRecyclerView)
+            }
+        }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -237,7 +237,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_account_list_reorder -> {
-                mAdapter!!.setReorderMode(true)
+                mAdapter?.reorderMode = true
                 item.isEnabled = false
                 binding.buttonAdd.visibility = View.GONE
                 binding.accountListReorderApply.visibility = View.VISIBLE
@@ -331,13 +331,14 @@ class AccountListFragment : Fragment(), OnBackPressed {
     }
 
     private fun switchOptionsToAccounts() {
-        mOptionsMenu!!.findItem(R.id.menu_account_list_add)
-            .setTitle(R.string.account_edit_create_account)
-        mOptionsMenu!!.findItem(R.id.menu_account_list_reorder).isEnabled = true
-        mOptionsMenu!!.findItem(R.id.menu_account_list_show_only_open).isEnabled = true
-        val item = mOptionsMenu!!.findItem(R.id.menu_account_view_mode)
-        item.setIcon(R.drawable.ic_anim_folder_list)
-        item.setTitle(R.string.account_group_view_groups)
+        mOptionsMenu?.findItem(R.id.menu_account_list_add)
+            ?.setTitle(R.string.account_edit_create_account)
+        mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
+        mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = true
+        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
+            setIcon(R.drawable.ic_anim_folder_list)
+            setTitle(R.string.account_group_view_groups)
+        }
     }
 
     private fun reorderAccount(apply: Boolean) {
@@ -349,77 +350,12 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     mAdapter!!.mAccounts.joinToString(",") { it.account.id.toString() })
                 .apply()
         }
-        mAdapter!!.setReorderMode(false)
+        mAdapter?.reorderMode = false
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
         binding.accountListReorderApply.setOnClickListener(null)
         binding.accountListReorderApply.visibility = View.GONE
         binding.buttonAdd.visibility = View.VISIBLE
         updateList()
-    }
-
-    override fun onContextItemSelected(item: MenuItem): Boolean {
-        val position: Int
-        val account: Account?
-        try {
-            if (mViewGroups) {
-                position = mGroupsAdapter!!.position
-                if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(
-                    item
-                )
-                account = mGroupsAdapter!!.getAccount(position)
-            } else {
-                position = mAdapter!!.position
-                if (position < 0 || position >= mAdapter!!.itemCount) return super.onContextItemSelected(
-                    item
-                )
-                account = mAdapter!!.mAccounts[position].account
-            }
-        } catch (e: Exception) {
-            Log.d(TAG, e.localizedMessage, e)
-            return super.onContextItemSelected(item)
-        }
-        when (item.itemId) {
-            R.id.account_item_menu_edit -> {
-                val accountEditIntent = AccountEditActivity.newIntent(context, account!!.id)
-                startActivity(accountEditIntent)
-                return true
-            }
-            R.id.account_item_menu_delete -> {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.account_delete_title)
-                    .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
-                        val ids = mDatabase.accountDao.getRelatedAccounts(account!!.id)
-                        mDatabase.accountDao.remove(account)
-                        val invalidAccounts = ids
-                            .map {
-                                mDatabase.accountDao[it]?.let { otherAccount ->
-                                    otherAccount.balance =
-                                        mDatabase.accountDao.getBalance(otherAccount.id)
-                                    mDatabase.accountDao.update(otherAccount)
-                                    return@map otherAccount
-                                }
-                            }
-                            .filterNotNull()
-                        if (invalidAccounts.isNotEmpty()) {
-                            DatabaseMaintenanceWorker.runManually(requireContext())
-                        }
-                        //Clearing "Review" data
-                        PreferencesHelper.resetDashboard(activity)
-                        updateAllWidgets(activity)
-                    }
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setCancelable(true)
-                    .setMessage(
-                        String.format(
-                            getString(R.string.account_delete_message),
-                            account!!.name
-                        )
-                    )
-                    .show()
-                return true
-            }
-        }
-        return super.onContextItemSelected(item)
     }
 
     override fun onBackPressed(): Boolean {
@@ -430,8 +366,56 @@ class AccountListFragment : Fragment(), OnBackPressed {
         return true
     }
 
+    private fun callAccountMenu(account: AccountWithCurrency) {
+        requireActivity().supportFragmentManager.let {
+            AccountMenuBottomSheetFragment.newInstance(account).apply {
+                onEditAccount = { editAccount(it) }
+                onDeleteAccount = { deleteAccount(it) }
+                show(it, tag)
+            }
+        }
+    }
+
+    private fun editAccount(account: Account) {
+        val accountEditIntent = AccountEditActivity.newIntent(context, account.id)
+        startActivity(accountEditIntent)
+    }
+
+    private fun deleteAccount(account: Account) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.account_delete_title)
+            .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
+                val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
+                mDatabase.accountDao.remove(account)
+                val invalidAccounts = ids
+                    .map {
+                        mDatabase.accountDao[it]?.let { otherAccount ->
+                            otherAccount.balance =
+                                mDatabase.accountDao.getBalance(otherAccount.id)
+                            mDatabase.accountDao.update(otherAccount)
+                            return@map otherAccount
+                        }
+                    }
+                    .filterNotNull()
+                if (invalidAccounts.isNotEmpty()) {
+                    DatabaseMaintenanceWorker.runManually(requireContext())
+                }
+                //Clearing "Review" data
+                PreferencesHelper.resetDashboard(activity)
+                updateAllWidgets(activity)
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .setCancelable(true)
+            .setMessage(
+                String.format(
+                    getString(R.string.account_delete_message),
+                    account.name
+                )
+            )
+            .show()
+    }
+
     companion object {
-        private val TAG = AccountListFragment::class.java.name
         fun newInstance(): AccountListFragment =
             AccountListFragment().apply {
                 arguments = Bundle()

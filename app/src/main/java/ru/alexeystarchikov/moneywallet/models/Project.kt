@@ -37,18 +37,11 @@ data class Project(
     constructor(name: String, parent: Project?) : this() {
         this.name = name
         parentId = parent?.id
-        if (parent == null) {
-            fullName = name
+        fullName = if (parent == null) {
+            name
         } else {
-            fullName = parent.fullName + ":" + name
+            parent.fullName + ":" + name
         }
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (other == null) return false
-        if (super.equals(other)) return true
-        return id == (other as? Project)?.id
-    }
-
-    override fun hashCode(): Int = super.hashCode()
 }

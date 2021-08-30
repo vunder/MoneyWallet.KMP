@@ -4,7 +4,7 @@
 
     <item
         android:id="@+id/menu_currencies_refresh_rates"
-        android:icon="@drawable/ic_sync_white_24dp"
+        android:icon="@drawable/ic_baseline_refresh_black_24dp"
         android:title="@string/currency_refresh_rates"
         app:showAsAction="always|collapseActionView"/>
 

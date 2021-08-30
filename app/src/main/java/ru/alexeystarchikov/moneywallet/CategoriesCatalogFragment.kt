@@ -1,27 +1,34 @@
 package ru.alexeystarchikov.moneywallet
 
-import javax.inject.Inject
-import androidx.lifecycle.ViewModelProvider
-import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
-import android.os.Bundle
-import ru.alexeystarchikov.moneywallet.dagger.App
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
+import android.annotation.SuppressLint
+import android.app.Dialog
 import android.content.DialogInterface
-import android.view.*
-import android.view.View.OnCreateContextMenuListener
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
-import android.view.ContextMenu.ContextMenuInfo
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding
+import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
 import ru.alexeystarchikov.moneywallet.models.Category
-import java.lang.Exception
-import java.util.ArrayList
+import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
+import javax.inject.Inject
 
-class CategoriesCatalogFragment : Fragment() {
+class CategoriesCatalogFragment private constructor() : Fragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -32,15 +39,28 @@ class CategoriesCatalogFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(CategoriesViewModel::class.java)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        ).get(CategoriesViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         val binding = FragmentCatalogsCategoriesBinding.inflate(inflater, container, false)
 
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        adapter = CategoriesAdapter()
+        adapter = CategoriesAdapter { category ->
+            requireActivity().supportFragmentManager.let {
+                CategoryMenuBottomSheetFragment.newInstance(category).apply {
+                    onEdit = ::edit
+                    onDelete = ::delete
+                    show(it, tag)
+                }
+            }
+        }
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -62,133 +82,142 @@ class CategoriesCatalogFragment : Fragment() {
         viewModel.categoriesTree().observe(viewLifecycleOwner, { adapter.setItems(it) })
     }
 
-    override fun onContextItemSelected(item: MenuItem): Boolean {
-        val position: Int
-        try {
-            position = adapter.position
-            if (position >= 0) {
-                val category = adapter.mCategories[position]
-                when (item.itemId) {
-                    R.id.category_item_menu_edit -> {
-                        CategoryDialogFragment.edit(parentFragmentManager, category.id).subscribe()
-                        return true
-                    }
-                    R.id.category_item_menu_delete -> {
-                        AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.category_delete_title)
-                                .setMessage(getString(R.string.category_delete_message, category.name))
-                                .setNegativeButton(R.string.dialog_no, null)
-                                .setPositiveButton(R.string.category_delete) { _: DialogInterface?, _: Int -> viewModel.delete(category) }
-                                .setCancelable(true)
-                                .show()
-                        return true
-                    }
-                }
-            }
-        } catch (ignored: Exception) {
-        }
-        return super.onContextItemSelected(item)
-    }
-
     private fun addCategory() {
         CategoryDialogFragment.edit(parentFragmentManager, 0).subscribe()
     }
 
-    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_category, parent, false)), OnCreateContextMenuListener {
-        private val mNameTextView: TextView
-        private val mTypeTextView: TextView
+    private fun edit(category: Category) {
+        CategoryDialogFragment.edit(parentFragmentManager, category.id).subscribe()
+    }
+
+    private fun delete(category: Category) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.category_delete_title)
+            .setMessage(getString(R.string.category_delete_message, category.name))
+            .setNegativeButton(R.string.dialog_no, null)
+            .setPositiveButton(R.string.category_delete) { _: DialogInterface?, _: Int ->
+                viewModel.delete(
+                    category
+                )
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    private inner class CategoryHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        private val onContextMenuHandler: (Category) -> Unit
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_category, parent, false)) {
+        private val mNameTextView: TextView = itemView.findViewById(R.id.category_name)
+        private val mTypeTextView: TextView = itemView.findViewById(R.id.category_type)
+        private lateinit var category: Category
 
         fun bind(category: Category) {
+            this.category = category
             mNameTextView.text = category.name
             mTypeTextView.setText(if (category.isIncome) R.string.category_type_income_short else R.string.category_type_expense_short)
-            mTypeTextView.setTextColor(ContextCompat.getColor(itemView.context, (if (category.isIncome) R.color.amountPositive else R.color.amountNegative)))
-        }
-
-        override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenuInfo?) {
-            activity?.menuInflater?.inflate(R.menu.context_menu_category_item, menu)
+            mTypeTextView.setTextColor(
+                ContextCompat.getColor(
+                    itemView.context,
+                    (if (category.isIncome) R.color.amountPositive else R.color.amountNegative)
+                )
+            )
         }
 
         init {
-            itemView.setOnCreateContextMenuListener(this)
-            mNameTextView = itemView.findViewById(R.id.category_name)
-            mTypeTextView = itemView.findViewById(R.id.category_type)
+            itemView.setOnCreateContextMenuListener { _, _, _ -> onContextMenuHandler(category) }
         }
     }
 
-    private inner class CategoriesAdapter : RecyclerView.Adapter<CategoryHolder>() {
-        val mCategories: MutableList<Category> = ArrayList()
-        var position = 0
-        override fun getItemCount(): Int {
-            return mCategories.size
-        }
+    private inner class CategoriesAdapter(
+        private val onContextMenuHandler: (Category) -> Unit
+    ) : RecyclerView.Adapter<CategoryHolder>() {
+        private var mCategories: List<Category> = emptyList()
+
+        override fun getItemCount(): Int = mCategories.size
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
             val category = mCategories[position]
             holder.bind(category)
-            holder.itemView.setOnLongClickListener {
-                this.position = holder.bindingAdapterPosition
-                false
-            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return CategoryHolder(layoutInflater, parent)
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return CategoryHolder(layoutInflater, parent, onContextMenuHandler)
         }
 
-        fun setItems(categories: List<Category>?) {
-//            DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new MyDiffCallback(categories, mCategories));
-//            diffResult.dispatchUpdatesTo(this);
-            mCategories.clear()
-            mCategories.addAll(categories!!)
-            notifyDataSetChanged()
-        } //        private class MyDiffCallback extends DiffUtil.Callback {
-        //
-        //            List<Category> mOldItems;
-        //            List<Category> mNewItems;
-        //
-        //            MyDiffCallback(List<Category> newPersons, List<Category> oldPersons) {
-        //                this.mNewItems = newPersons;
-        //                this.mOldItems = oldPersons;
-        //            }
-        //
-        //            @Override
-        //            public int getOldListSize() {
-        //                return mOldItems != null ? mOldItems.size() : 0;
-        //            }
-        //
-        //            @Override
-        //            public int getNewListSize() {
-        //                return mNewItems != null ? mNewItems.size() : 0;
-        //            }
-        //
-        //            @Override
-        //            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-        //                return mOldItems.get(oldItemPosition).getId() == mNewItems.get(newItemPosition).getId();
-        //            }
-        //
-        //            @Override
-        //            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-        //                return mOldItems.get(oldItemPosition).getFullName()
-        //                        .equals(mNewItems.get(newItemPosition).getFullName());
-        //            }
-        //
-        //            @Nullable
-        //            @Override
-        //            public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-        //                //you can return particular field for changed item.
-        //                return super.getChangePayload(oldItemPosition, newItemPosition);
-        //            }
-        //
-        //        }
+        fun setItems(categories: List<Category>) {
+            val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(mCategories, categories))
+            mCategories = categories
+            diffResult.dispatchUpdatesTo(this)
+        }
+    }
+
+    private class CategoryDiffCallback(
+        val oldItems: List<Category>,
+        var newItems: List<Category>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int =
+            oldItems.size
+
+        override fun getNewListSize(): Int =
+            newItems.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldItems[oldItemPosition].id == newItems[newItemPosition].id
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldItem = oldItems[oldItemPosition]
+            val newItem = newItems[newItemPosition]
+            return oldItem.name == newItem.name
+                    && oldItem.isIncome == newItem.isIncome
+                    && oldItem.description == newItem.description
+                    && oldItem.fullName == newItem.fullName
+        }
+    }
+
+    class CategoryMenuBottomSheetFragment(
+        private val category: Category
+    ) : BottomSheetDialogFragment() {
+        var onEdit: ((Category) -> Unit)? = null
+        var onDelete: ((Category) -> Unit)? = null
+
+        override fun getTheme(): Int = R.style.BottomSheetDialogTheme
+
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+            BottomSheetDialog(requireContext(), theme)
+
+        @SuppressLint("SetTextI18n")
+        override fun onCreateView(
+            inflater: LayoutInflater,
+            container: ViewGroup?,
+            savedInstanceState: Bundle?
+        ): View {
+            val binding = CategoryItemMenuBinding.inflate(inflater, container, false)
+
+            binding.name.text = category.name
+            binding.edit.setOnClickListener { invoke(onEdit) }
+            binding.delete.setOnClickListener { invoke(onDelete) }
+
+            return binding.root
+        }
+
+        private fun invoke(function: ((Category) -> Unit)?) {
+            lifecycleScope.launch {
+                delay(200)
+                function?.invoke(category)
+                dismissAllowingStateLoss()
+            }
+        }
+
+        companion object {
+            fun newInstance(category: Category) = CategoryMenuBottomSheetFragment(category)
+        }
     }
 
     companion object {
-        fun newInstance(): CategoriesCatalogFragment {
-            val fragment = CategoriesCatalogFragment()
-            val args = Bundle()
-            fragment.arguments = args
-            return fragment
-        }
+        fun newInstance(): CategoriesCatalogFragment =
+            CategoriesCatalogFragment()
     }
 }
