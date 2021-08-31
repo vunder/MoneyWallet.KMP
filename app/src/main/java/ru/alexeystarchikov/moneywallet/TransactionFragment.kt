@@ -241,12 +241,18 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel?.canChangeLocation()?.observe(this, { flag: Boolean? ->
             if (flag != null)
                 optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag
-                        && context?.let {
+                        && (context?.let {
                     ActivityCompat.checkSelfPermission(
                         it,
                         Manifest.permission.ACCESS_FINE_LOCATION
                     )
                 } == PackageManager.PERMISSION_GRANTED
+                        || context?.let {
+                    ActivityCompat.checkSelfPermission(
+                        it,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                } == PackageManager.PERMISSION_GRANTED)
         })
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !(viewModel?.isScheduledMode ?: true)
@@ -255,12 +261,18 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel?.сhangeLocationExistingTransaction()?.observe(this, { flag: Boolean? ->
             if (flag != null)
                 optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible = flag
-                        && context?.let {
+                        && (context?.let {
                     ActivityCompat.checkSelfPermission(
                         it,
                         Manifest.permission.ACCESS_FINE_LOCATION
                     )
                 } == PackageManager.PERMISSION_GRANTED
+                        || context?.let {
+                    ActivityCompat.checkSelfPermission(
+                        it,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                } == PackageManager.PERMISSION_GRANTED)
         })
     }
 

@@ -45,7 +45,8 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         viewModel.transactionLocation().removeObservers(viewLifecycleOwner)
         viewModel.editMode().removeObservers(viewLifecycleOwner)
 
-        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
             viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
         } else {
