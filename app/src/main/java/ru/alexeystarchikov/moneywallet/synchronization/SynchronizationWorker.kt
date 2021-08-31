@@ -311,7 +311,7 @@ class SynchronizationWorker(
                 applicationContext,
                 0,
                 replaceIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT
+                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
 
             val processIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
@@ -323,7 +323,7 @@ class SynchronizationWorker(
                 applicationContext,
                 0,
                 processIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT
+                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
             builder = createNotificationBuilder(CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
@@ -583,7 +583,7 @@ class SynchronizationWorker(
             applicationContext,
             0,
             resultIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
 
         builder
@@ -615,7 +615,7 @@ class SynchronizationWorker(
                 applicationContext,
                 0,
                 resultIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT
+                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
         builder
             .setStyle(
@@ -652,7 +652,7 @@ class SynchronizationWorker(
             applicationContext,
             0,
             resultIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
 
         val purchaseIntent = Intent(applicationContext, SettingsActivity::class.java).apply {
