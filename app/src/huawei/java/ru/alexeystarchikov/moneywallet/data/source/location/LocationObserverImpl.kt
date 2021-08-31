@@ -24,7 +24,7 @@ class LocationObserverImpl(
             .addOnSuccessListener { checkForBetterPosition(it, false) }
             .addOnFailureListener {
                 when (it) {
-                    is ResolvableApiException -> it.startResolutionForResult(activity, 444)
+                    is ResolvableApiException -> it.startResolutionForResult(activity, 443)
                     is ApiException -> {
                         //getLastKnowLocation requires HMS Core location permissions
                         //ignoring this error logging
@@ -76,7 +76,9 @@ class LocationObserverImpl(
                         Looper.getMainLooper()
                     )
                     .addOnFailureListener {
-                        CrashesHelper.logError(
+                        if (it is ResolvableApiException)
+                            it.startResolutionForResult(activity, 444)
+                        else CrashesHelper.logError(
                             it,
                             "HuaweiLocationObserver.fusedLocationProviderClient.requestLocationUpdates"
                         )
@@ -97,7 +99,9 @@ class LocationObserverImpl(
         fusedLocationProviderClient
             .removeLocationUpdates(locationCallback)
             .addOnFailureListener {
-                if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
+                if (it is ResolvableApiException)
+                    it.startResolutionForResult(activity, 446)
+                else if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
                     CrashesHelper.logError(
                         it,
                         "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates"

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentSender.SendIntentException
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
+import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
@@ -91,27 +92,9 @@ class BillingHelper(
                     }
             }
             .addOnFailureListener { e ->
-                if (e is IapApiException) {
-                    if (e.status.hasResolution()) {
-                        try {
-                            e.status.startResolutionForResult(
-                                this.activity,
-                                if (startPurchase) 111 else 110
-                            )//Constant.REQUEST_CODE_LOGIN)
-                        } catch (ex: SendIntentException) {
-                            error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
-                            val properties = hashMapOf(
-                                "SourceStatusCode" to e.statusCode.toString(),
-                                "SourceStatusErrorString" to e.status.errorString,
-                                "SourceStatusStatusMessage" to e.status.statusMessage,
-                            ).apply { fillOSProperties(activity) }
-                            CrashesHelper.logError(
-                                e,
-                                "BillingHelper.getIapClient.isEnvReady_resolution",
-                                properties
-                            )
-                        }
-                    } else {
+                when (e) {
+                    is ResolvableApiException -> e.startResolutionForResult(activity, if (startPurchase) 111 else 110)
+                    is IapApiException -> {
                         when (e.status.statusCode) {
                             OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
                                 error("You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
@@ -132,11 +115,12 @@ class BillingHelper(
                             }
                         }
                     }
-                } else {
-                    error("Cannot access AppGallery (${e.message})")
-                    val properties =
-                        hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                    CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
+                    else -> {
+                        error("Cannot access AppGallery (${e.message})")
+                        val properties =
+                            hashMapOf<String, String>().apply { fillOSProperties(activity) }
+                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
+                    }
                 }
             }
     }
