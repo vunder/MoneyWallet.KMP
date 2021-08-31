@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onCompletion
 import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
@@ -263,6 +264,7 @@ class SharedDataService(
                     )
                     scheduleSend(resetState = true)
                 } catch (error: Throwable) {
+                    if (error !is UnauthorizedException)
                     CrashesHelper.logError(error, "SharedDataService.sendCache")
 
                     eventBus.publish(
@@ -342,7 +344,13 @@ class SharedDataService(
                         scheduleReceive(resetState = true)
                     }
                 } catch (error: Throwable) {
-                    CrashesHelper.logError(error, "SharedDataService.receiveCache")
+                    if (error !is UnauthorizedException)
+                        CrashesHelper.logError(error, "SharedDataService.receiveCache")
+
+                    eventBus.publish(
+                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
+                        SharedDataReceivingNotification(false)
+                    )
                     scheduleReceive(resetState = true)
                 }
             }
