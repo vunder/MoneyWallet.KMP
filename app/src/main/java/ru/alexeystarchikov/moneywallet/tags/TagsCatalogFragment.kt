@@ -6,7 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.brandongogetap.stickyheaders.StickyLayoutManager
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsTagsBinding
@@ -36,13 +39,17 @@ class TagsCatalogFragment private constructor() : Fragment() {
     ): View {
         _binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
         adapter = GroupedTagsAdapter { tag ->
-            TagDialogFragment.edit(parentFragmentManager, tag.id).subscribe()
+            lifecycleScope.launch {
+                TagDialogFragment.edit(parentFragmentManager, tag.id).collect()
+            }
         }
         binding.recyclerView.layoutManager =
             StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
         binding.recyclerView.adapter = adapter
         binding.addTag.setOnClickListener {
-            TagDialogFragment.edit(parentFragmentManager).subscribe()
+            lifecycleScope.launch {
+                TagDialogFragment.edit(parentFragmentManager).collect()
+            }
         }
         return binding.root
     }

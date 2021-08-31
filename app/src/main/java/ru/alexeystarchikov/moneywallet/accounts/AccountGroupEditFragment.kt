@@ -134,7 +134,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 
     private fun bindView() {
         lifecycleScope.launchWhenStarted {
-            binding.accountGroupName.textChangesFlow(this)
+            binding.accountGroupName.textChangesFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { text -> mViewModel!!.raiseName(text) }

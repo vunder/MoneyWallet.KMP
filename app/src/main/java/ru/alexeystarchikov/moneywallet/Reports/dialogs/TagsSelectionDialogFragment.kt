@@ -21,8 +21,7 @@ import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.Maybe
-import io.reactivex.MaybeEmitter
+import io.reactivex.rxjava3.core.Maybe
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -53,7 +52,8 @@ class TagsSelectionDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        val reportsViewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+        val reportsViewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -68,11 +68,19 @@ class TagsSelectionDialogFragment : DialogFragment() {
         val binding = DialogReportTagSelectionBinding.inflate(layoutInflater)
         setupDialog(binding)
         val builder = AlertDialog.Builder(requireContext())
-                .setCancelable(true)
-                .setView(binding.root)
-                .setTitle(R.string.report_settings_tags)
-                .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.onClick(null) }
-                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.onClick(null) }
+            .setCancelable(true)
+            .setView(binding.root)
+            .setTitle(R.string.report_settings_tags)
+            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int ->
+                cancelListener?.onClick(
+                    null
+                )
+            }
+            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                okListener?.onClick(
+                    null
+                )
+            }
         val dialog = builder.create()
         dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
@@ -109,7 +117,11 @@ class TagsSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog(binding: DialogReportTagSelectionBinding) {
-        binding.withoutTags.setOnCheckedChangeListener { _, isChecked -> withoutTagsChecked(isChecked) }
+        binding.withoutTags.setOnCheckedChangeListener { _, isChecked ->
+            withoutTagsChecked(
+                isChecked
+            )
+        }
         binding.checkAll.setOnClickListener { checkUncheckAll(it as Button) }
         binding.uncheckAll.setOnClickListener { checkUncheckAll(it as Button) }
         binding.withoutTags.isChecked = withoutTags
@@ -191,7 +203,9 @@ class TagsSelectionDialogFragment : DialogFragment() {
         if (canHasNoTags) viewModel.configuration.setWithoutTags(withoutTags)
     }
 
-    private inner class TagHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_project, parent, false)), CompoundButton.OnCheckedChangeListener {
+    private inner class TagHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_project, parent, false)),
+        CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var tag: Tag? = null
         fun bind(tag: Tag, isActivated: Boolean) {
@@ -251,15 +265,15 @@ class TagsSelectionDialogFragment : DialogFragment() {
 
     companion object {
         private const val CAN_HAS_NO_TAGS = "CAN_HAS_NO_TAGS"
-        fun select(fragmentManager: FragmentManager?, canHasNoTags: Boolean): Maybe<Any?> {
-            return Maybe.create { s: MaybeEmitter<Any?> ->
+        fun select(fragmentManager: FragmentManager?, canHasNoTags: Boolean): Maybe<Unit> {
+            return Maybe.create { s ->
                 val dialog = TagsSelectionDialogFragment()
                 val args = Bundle()
                 args.putBoolean(CAN_HAS_NO_TAGS, canHasNoTags)
                 dialog.arguments = args
                 dialog.okListener = View.OnClickListener {
                     dialog.saveState()
-                    s.onSuccess(Any())
+                    s.onSuccess(Unit)
                 }
                 dialog.cancelListener = View.OnClickListener { s.onComplete() }
                 dialog.show(fragmentManager!!, "ReportTagsEditDialog" + Date().time)

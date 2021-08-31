@@ -70,7 +70,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.adapter = mAdapter
 
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow(this)
+            binding.searchView.queryTextChangeFlow()
                 .map<String, String?> { it }
                 .onStart { emit(null) }
                 .debounce(Settings.SEARCH_DELAY)

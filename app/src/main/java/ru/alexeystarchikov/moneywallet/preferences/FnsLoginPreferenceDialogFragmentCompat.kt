@@ -32,8 +32,8 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         passwordEdit.setText(password)
         lifecycleScope.launchWhenStarted {
             combine(
-                merge(flowOf(login), loginEdit.textChangesFlow(this)),
-                merge(flowOf(password), passwordEdit.textChangesFlow(this))
+                merge(flowOf(login), loginEdit.textChangesFlow()),
+                merge(flowOf(password), passwordEdit.textChangesFlow())
             ) { a, b -> Pair(a, b) }
                 .collectLatest { x ->
                     login = x.first

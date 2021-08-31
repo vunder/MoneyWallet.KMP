@@ -420,7 +420,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
             })
         lifecycleScope.launchWhenStarted {
-            searchView.queryTextChangeFlow(this)
+            searchView.queryTextChangeFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
                 .collectLatest { searchText: String ->

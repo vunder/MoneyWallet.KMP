@@ -188,7 +188,7 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         binding.splitEditMemo.setText(mSplit!!.memo.removeLineBreaks())
         lifecycleScope.launchWhenStarted {
-            binding.splitEditMemo.textChangesFlow(this)
+            binding.splitEditMemo.textChangesFlow()
                 .distinctUntilChanged()
                 .map { it.removeLineBreaks() }
                 .filter { (mSplit!!.memo ?: "") != it }

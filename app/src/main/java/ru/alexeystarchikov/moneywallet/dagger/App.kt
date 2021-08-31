@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
@@ -23,14 +22,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
-import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
+import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
+import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError

@@ -33,8 +33,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.Maybe
-import io.reactivex.MaybeEmitter
+import io.reactivex.rxjava3.core.Maybe
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -324,7 +323,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     }
 
     private fun reduceImageSize(bitmap: Bitmap, currentSize: Int, rotation: Int): Maybe<ByteArray> {
-        return Maybe.create { source: MaybeEmitter<ByteArray> ->
+        return Maybe.create { source ->
             if (context != null) {
                 AlertDialog.Builder(requireContext())
                         .setTitle(R.string.transaction_editor_images_need_to_resize_title)

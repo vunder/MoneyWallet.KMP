@@ -22,8 +22,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import io.reactivex.Single
-import io.reactivex.SingleEmitter
+import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -346,8 +345,8 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     }
 
     companion object {
-        fun newPin(canDismiss: Boolean?, fragmentManager: FragmentManager): Single<String?> {
-            return Single.create { s: SingleEmitter<String?> ->
+        fun newPin(canDismiss: Boolean?, fragmentManager: FragmentManager): Single<String> {
+            return Single.create { s ->
                 val fragment = PINDialogFragment()
                 fragment.pinListener = { pin: String? ->
                     if (pin == null) {
@@ -368,7 +367,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         }
 
         fun askPin(pin: String?, canDismiss: Boolean?, biometrics: Boolean, fragmentManager: FragmentManager): Single<Boolean> {
-            return Single.create { s: SingleEmitter<Boolean> ->
+            return Single.create { s ->
                 val fragment = PINDialogFragment()
                 fragment.pinResultListener = { success: Boolean ->
                     fragment.skipDismissLogic = true
@@ -385,8 +384,8 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
             }
         }
 
-        fun changePin(pin: String?, fragmentManager: FragmentManager): Single<String?> {
-            return Single.create { s: SingleEmitter<String?> ->
+        fun changePin(pin: String?, fragmentManager: FragmentManager): Single<String> {
+            return Single.create { s ->
                 val fragment = PINDialogFragment()
                 fragment.pinListener = { pin: String? ->
                     if (pin == null) {

@@ -20,10 +20,10 @@ import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.Maybe
-import io.reactivex.MaybeEmitter
+import io.reactivex.rxjava3.core.Maybe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -60,7 +60,8 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        val reportsViewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+        val reportsViewModel =
+            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -77,11 +78,11 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         _binding = DialogReportCategorySelectionBinding.inflate(layoutInflater)
         setupDialog()
         val builder = AlertDialog.Builder(requireContext())
-                .setCancelable(true)
-                .setView(binding.root)
-                .setTitle(R.string.report_settings_categories)
-                .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.invoke() }
-                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.invoke() }
+            .setCancelable(true)
+            .setView(binding.root)
+            .setTitle(R.string.report_settings_categories)
+            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.invoke() }
+            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.invoke() }
         val dialog = builder.create()
         dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
@@ -115,7 +116,8 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     }
 
     private fun raiseNoneSelected() {
-        val none = (!canIncludeEmptyCategory || !includeEmptyCategory) && (tracker == null || !tracker!!.hasSelection())
+        val none =
+            (!canIncludeEmptyCategory || !includeEmptyCategory) && (tracker == null || !tracker!!.hasSelection())
         if (dialog != null) {
             val button = (dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
             if (button != null) {
@@ -146,51 +148,62 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                 items = list
                 adapter.setItems(list)
                 tracker = SelectionTracker.Builder(
-                        "mySelection",
-                        binding.recyclerView,
-                        MyStableIdKeyProvider(binding.recyclerView),
-                        object : ItemDetailsLookup<Long>() {
-                            override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                                val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                                if (view != null) {
-                                    val vh = binding.recyclerView.getChildViewHolder(view)
-                                    if (vh != null) {
-                                        return object : ItemDetails<Long>() {
-                                            override fun getPosition(): Int {
-                                                return vh.bindingAdapterPosition
-                                            }
+                    "mySelection",
+                    binding.recyclerView,
+                    MyStableIdKeyProvider(binding.recyclerView),
+                    object : ItemDetailsLookup<Long>() {
+                        override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                            val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                            if (view != null) {
+                                val vh = binding.recyclerView.getChildViewHolder(view)
+                                if (vh != null) {
+                                    return object : ItemDetails<Long>() {
+                                        override fun getPosition(): Int {
+                                            return vh.bindingAdapterPosition
+                                        }
 
-                                            override fun getSelectionKey(): Long {
-                                                return vh.itemId
-                                            }
+                                        override fun getSelectionKey(): Long {
+                                            return vh.itemId
                                         }
                                     }
                                 }
-                                return null
                             }
-                        },
-                        StorageStrategy.createLongStorage()
+                            return null
+                        }
+                    },
+                    StorageStrategy.createLongStorage()
                 )
-                        .withSelectionPredicate(object : SelectionPredicate<Long>() {
-                            override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
-                                if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
-                                    Toast.makeText(context, "You cannot select more than 5 categories", Toast.LENGTH_LONG).show()
-                                }
-                                return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
+                    .withSelectionPredicate(object : SelectionPredicate<Long>() {
+                        override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
+                            if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
+                                Toast.makeText(
+                                    context,
+                                    "You cannot select more than 5 categories",
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
+                            return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
+                        }
 
-                            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean {
-                                if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
-                                    Toast.makeText(context, "You cannot select more than 5 categories", Toast.LENGTH_LONG).show()
-                                }
-                                return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
+                        override fun canSetStateAtPosition(
+                            position: Int,
+                            nextState: Boolean
+                        ): Boolean {
+                            if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
+                                Toast.makeText(
+                                    context,
+                                    "You cannot select more than 5 categories",
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
+                            return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
+                        }
 
-                            override fun canSelectMultiple(): Boolean {
-                                return true
-                            }
-                        })
-                        .build()
+                        override fun canSelectMultiple(): Boolean {
+                            return true
+                        }
+                    })
+                    .build()
                 var ids = viewModel!!.configuration.categories
                 if (reportSettings == ReportSettings.SeveralCategories && ids == null) {
                     //Getting top 5 most frequently used categories for Dynamics in Categories report
@@ -279,13 +292,24 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_category, parent, false)), CompoundButton.OnCheckedChangeListener {
+    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(
+            inflater.inflate(
+                R.layout.list_item_report_category,
+                parent,
+                false
+            )
+        ), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var category: Category? = null
 
         fun bind(category: Category?, level: Int, isActivated: Boolean) {
             this.category = category
-            mCheckBox.text = String.format("%s%s", String(CharArray(level * 5)).replace('\u0000', ' '), category!!.name)
+            mCheckBox.text = String.format(
+                "%s%s",
+                String(CharArray(level * 5)).replace('\u0000', ' '),
+                category!!.name
+            )
             mCheckBox.isChecked = isActivated
         }
 
@@ -300,7 +324,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class CategoryAdapter : RecyclerView.Adapter<CategoryHolder>() {
-        private var mCategories: List<CategoryItem> = ArrayList()
+        private var mCategories = emptyList<CategoryItem>()
         private var tracker: SelectionTracker<Long>? = null
 
         fun setTracker(tracker: SelectionTracker<Long>?) {
@@ -314,7 +338,11 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
             val category = mCategories[position]
             if (tracker != null) {
-                holder.bind(category.category, category.level, tracker!!.isSelected(category.category.id.toLong()))
+                holder.bind(
+                    category.category,
+                    category.level,
+                    tracker!!.isSelected(category.category.id.toLong())
+                )
             }
         }
 
@@ -326,17 +354,30 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         fun setItems(categories: List<Category>) {
             val newItems: MutableList<CategoryItem> = ArrayList()
 
-            val sorted = categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy { if (!it.fullName.isNullOrBlank()) it.fullName else getFullName(it, categories) })
+            val sorted =
+                categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy {
+                    if (!it.fullName.isNullOrBlank()) it.fullName else getFullName(
+                        it,
+                        categories
+                    )
+                })
             for (i in sorted.indices) {
                 if (sorted[i].parentId == null) {
                     fillCategories(sorted[i], 0, sorted, newItems)
                 }
             }
+
+            val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(mCategories, newItems))
             mCategories = newItems
-            notifyDataSetChanged()
+            diffResult.dispatchUpdatesTo(this)
         }
 
-        private fun fillCategories(item: Category, level: Int, categories: List<Category>, results: MutableList<CategoryItem>) {
+        private fun fillCategories(
+            item: Category,
+            level: Int,
+            categories: List<Category>,
+            results: MutableList<CategoryItem>
+        ) {
             if (level > MAX_PARENT_LEVEL) {
                 return
             }
@@ -355,6 +396,21 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
 
         inner class CategoryItem(var category: Category, var level: Int)
 
+        inner class CategoryDiffCallback(
+            private val oldItems: List<CategoryItem>,
+            private var newItems: List<CategoryItem>
+        ) : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
+
+            override fun getNewListSize(): Int = newItems.size
+
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].category.id == newItems[newItemPosition].category.id
+
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].category == newItems[newItemPosition].category
+        }
+
         init {
             setHasStableIds(true)
         }
@@ -366,8 +422,12 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         private const val MAX_PARENT_LEVEL = 128
 
         @JvmStatic
-        fun select(fm: FragmentManager, settings: ReportSettings, maxCount: Int? = null): Maybe<Any?> {
-            return Maybe.create { s: MaybeEmitter<Any?> ->
+        fun select(
+            fm: FragmentManager,
+            settings: ReportSettings,
+            maxCount: Int? = null
+        ): Maybe<Unit> {
+            return Maybe.create { s ->
                 val dialog = CategoriesSelectionDialogFragment()
                 val args = Bundle()
                 args.putInt(ARG_TYPE, settings.getInt())
@@ -377,7 +437,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                 dialog.arguments = args
                 dialog.okListener = {
                     dialog.saveState()
-                    s.onSuccess(Any())
+                    s.onSuccess(Unit)
                 }
                 dialog.cancelListener = { s.onComplete() }
                 dialog.show(fm, "ReportCategoriesEditDialog" + Date().time)

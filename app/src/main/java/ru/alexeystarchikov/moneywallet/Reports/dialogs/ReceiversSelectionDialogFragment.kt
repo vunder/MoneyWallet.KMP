@@ -19,8 +19,7 @@ import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.Maybe
-import io.reactivex.MaybeEmitter
+import io.reactivex.rxjava3.core.Maybe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -264,15 +263,15 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
 
     companion object {
         private const val CAN_HAS_EMPTY_RECEIVER = "CAN_HAS_EMPTY_RECEIVER"
-        fun select(fragmentManager: FragmentManager?, canHasEmptyReceiver: Boolean): Maybe<Any?> {
-            return Maybe.create { s: MaybeEmitter<Any?> ->
+        fun select(fragmentManager: FragmentManager?, canHasEmptyReceiver: Boolean): Maybe<Unit> {
+            return Maybe.create { s ->
                 val dialog = ReceiversSelectionDialogFragment()
                 val args = Bundle()
                 args.putBoolean(CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver)
                 dialog.arguments = args
                 dialog.okListener = {
                     dialog.saveState()
-                    s.onSuccess(Any())
+                    s.onSuccess(Unit)
                 }
                 dialog.cancelListener = { s.onComplete() }
                 dialog.noneSelected = { none: Boolean ->

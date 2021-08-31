@@ -522,7 +522,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 //            }
 //        });
         lifecycleScope.launchWhenStarted {
-            (menuItem.actionView as? SearchView)?.queryTextChangeFlow(this)
+            (menuItem.actionView as? SearchView)?.queryTextChangeFlow()
                 ?.debounce(Settings.SEARCH_DELAY)
                 ?.distinctUntilChanged()
                 ?.collectLatest { text ->
