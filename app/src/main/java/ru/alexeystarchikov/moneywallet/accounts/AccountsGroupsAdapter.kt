@@ -105,7 +105,7 @@ class AccountsGroupsAdapter internal constructor(
                 mItems.add(EmptyItem())
             for (account in group.accounts) {
                 val currency = currencies.firstOrNull { it.currency.id == account.currencyId }
-                val rate = currency?.rate ?: 1.0
+                val rate = currency?.rateValue ?: 1.0
                 balance = balance.add(
                     if (account.balance != null) account.balance!!.multiply(
                         BigDecimal.valueOf(

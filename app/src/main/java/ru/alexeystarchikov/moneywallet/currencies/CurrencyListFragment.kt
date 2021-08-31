@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyListBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -35,7 +36,7 @@ class CurrencyListFragment : Fragment() {
     lateinit var currencyInfoRepository: CurrencyInfoRepository
 
     private val mAdapter: CurrencyAdapter by lazy {
-        CurrencyAdapter(mDatabase) { currency ->
+        CurrencyAdapter { currency ->
             requireActivity().supportFragmentManager.let {
                 CurrencyMenuBottomSheetFragment.newInstance(currency).apply {
                     onRefreshRate = ::refreshRate
@@ -65,12 +66,21 @@ class CurrencyListFragment : Fragment() {
         binding.currencyRecyclerView.adapter = mAdapter
 
         lifecycleScope.launch {
-            mDatabase.currencyDao.observeAll().collect { mAdapter.setItems(it) }
-        }
-        lifecycleScope.launch {
-            mDatabase.currencyRateDao.latestRates()
-                .flatMapMerge { mDatabase.currencyDao.observeAll() }
-                .collect { mAdapter.setItems(it) }
+            combine(
+                mDatabase.currencyDao.observeAll(),
+                mDatabase.currencyRateDao.latestRates()
+            ) { currencies, rates ->
+                currencies.map { c ->
+                    val r = rates.firstOrNull { it.parentCurrencyId == c.id }
+                    CurrencyWithRate().apply {
+                        currency = c
+                        rate = r
+                    }
+                }
+            }
+                .collect {
+                    mAdapter.setItems(it)
+                }
         }
 
         binding.floatingActionButton.setOnClickListener {

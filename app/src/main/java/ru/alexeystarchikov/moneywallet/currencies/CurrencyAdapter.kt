@@ -4,23 +4,21 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 
 internal class CurrencyAdapter(
-    private val database: MoneyWalletDatabase,
     private val contextMenuHandler: (Currency) -> Unit
 ) : RecyclerView.Adapter<CurrencyHolder>() {
-    private var currencies: List<Currency> = ArrayList()
+    private var currencies: List<CurrencyWithRate> = ArrayList()
 
     override fun getItemCount(): Int = currencies.size
 
     override fun onBindViewHolder(holder: CurrencyHolder, position: Int) {
-        val currency = currencies[position]
-        val rate = database.currencyRateDao[currency.id]
-        holder.bind(currency, rate)
+        val item = currencies[position]
+        holder.bind(item.currency, item.rate)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CurrencyHolder {
@@ -33,15 +31,15 @@ internal class CurrencyAdapter(
         return viewHolder
     }
 
-    fun setItems(currencies: List<Currency>) {
+    fun setItems(currencies: List<CurrencyWithRate>) {
         val diffResult = DiffUtil.calculateDiff(CurrencyDiffCallback(this.currencies, currencies))
         this.currencies = currencies
         diffResult.dispatchUpdatesTo(this)
     }
 
     private class CurrencyDiffCallback(
-        val oldItems: List<Currency>,
-        var newItems: List<Currency>
+        val oldItems: List<CurrencyWithRate>,
+        var newItems: List<CurrencyWithRate>
     ) : DiffUtil.Callback() {
         override fun getOldListSize(): Int =
             oldItems.size
@@ -50,9 +48,10 @@ internal class CurrencyAdapter(
             newItems.size
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldItems[oldItemPosition].id == newItems[newItemPosition].id
+            oldItems[oldItemPosition].currency.id == newItems[newItemPosition].currency.id
 
         override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldItems[oldItemPosition] == newItems[newItemPosition]
+            oldItems[oldItemPosition].currency == newItems[newItemPosition].currency
+                    && oldItems[oldItemPosition].rate == newItems[newItemPosition].rate
     }
 }

@@ -276,8 +276,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     it.setPreserveDecimals(preserveDecimals)
                     CurrencyWithRate().apply {
                         currency = it
-                        rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }?.rate
-                            ?: 1.0
+                        rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
                     }
                 }
 
