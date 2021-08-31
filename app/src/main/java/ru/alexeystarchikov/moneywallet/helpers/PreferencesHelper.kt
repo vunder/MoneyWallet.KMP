@@ -493,6 +493,7 @@ object PreferencesHelper {
 
     fun proVersionStatus(context: Context): PurchaseStatus {
         if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
+
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -7)

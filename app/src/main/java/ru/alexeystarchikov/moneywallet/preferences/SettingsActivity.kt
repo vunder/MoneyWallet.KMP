@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -103,6 +104,7 @@ class SettingsActivity : SingleFragmentActivity(),
         return true
     }
 
+    @SuppressLint("VisibleForTests")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
         when (key) {
             "app_theme" ->                 //Recreating app main activity when changing theme
@@ -133,8 +135,8 @@ class SettingsActivity : SingleFragmentActivity(),
                 }
             }
             "analytics_enabled", "crash_reports_enabled" -> {
-                val analyticsEnabled = sharedPreferences.getBoolean(key, true)
-                val crashReportsEnabled = sharedPreferences.getBoolean(key, true)
+                val analyticsEnabled = sharedPreferences.getBoolean("analytics_enabled", true)
+                val crashReportsEnabled = sharedPreferences.getBoolean("crash_reports_enabled", true)
                 Analytics.setEnabled(analyticsEnabled)
                 Crashes.setEnabled(crashReportsEnabled)
                 AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
