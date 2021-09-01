@@ -35,9 +35,12 @@ class CloudServiceWrapper(
     override var isRegistered: Boolean = false
 
     override suspend fun init(): Boolean {
+        if (mApp?.get()?.activity == null)
+            return false
+
         mInitialising = true
         val channel = Channel<Boolean>()
-        authenticator.initialize(mApp!!.get()!!.activity!!, true)
+        authenticator.initialize(mApp.get()!!.activity!!, true)
         scope.launch {
             authenticator.state
                 .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
