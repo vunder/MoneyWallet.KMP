@@ -23,7 +23,7 @@ internal class AccountAdapter(
     private val database: MoneyWalletDatabase,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
 ) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
-    var mAccounts: MutableList<AccountWithCurrency> = mutableListOf()
+    var mAccounts = mutableListOf<AccountWithCurrency>()
     var position = 0
     private var reorder = false
     var touchHelper: ItemTouchHelper? = null
@@ -116,19 +116,27 @@ internal class AccountAdapter(
         }
 
     private class AccountDiffCallback(
-        val oldAccounts: List<AccountWithCurrency>,
-        var newAccounts: List<AccountWithCurrency>
+        val oldItems: List<AccountWithCurrency>,
+        var newItems: List<AccountWithCurrency>
     ) : DiffUtil.Callback() {
         override fun getOldListSize(): Int =
-            oldAccounts.size
+            oldItems.size
 
         override fun getNewListSize(): Int =
-            newAccounts.size
+            newItems.size
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldAccounts[oldItemPosition].account.id == newAccounts[newItemPosition].account.id
+            oldItems[oldItemPosition].account.id == newItems[newItemPosition].account.id
 
-        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldAccounts[oldItemPosition].account == newAccounts[newItemPosition].account
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldItem = oldItems[oldItemPosition].account
+            val newItem = newItems[newItemPosition].account
+            return oldItem.name == newItem.name
+                    && oldItem.description == newItem.description
+                    && oldItem.balance == newItem.balance
+                    && oldItem.isOpen == newItem.isOpen
+                    && oldItem.additionalInfo == newItem.additionalInfo
+                    && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(newItem.image))
+        }
     }
 }

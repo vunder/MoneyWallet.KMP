@@ -368,7 +368,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             }
 
             val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(mCategories, newItems))
-            mCategories = newItems
+            mCategories = newItems.toList()
             diffResult.dispatchUpdatesTo(this)
         }
 
@@ -407,8 +407,13 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
                 oldItems[oldItemPosition].category.id == newItems[newItemPosition].category.id
 
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-                oldItems[oldItemPosition].category == newItems[newItemPosition].category
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                val oldItem = oldItems[oldItemPosition].category
+                val newItem = newItems[newItemPosition].category
+                return oldItem.name == newItem.name
+                        && oldItem.description == newItem.description
+                        && oldItem.parentId == newItem.parentId
+            }
         }
 
         init {

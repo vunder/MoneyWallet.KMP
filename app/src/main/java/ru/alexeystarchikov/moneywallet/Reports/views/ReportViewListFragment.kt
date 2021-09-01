@@ -19,7 +19,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewListBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReportViewListBinding.inflate(inflater, container, false)
 
         binding.listView.layoutManager = LinearLayoutManager(context)
@@ -101,26 +101,25 @@ class ReportViewListFragment : ReportViewFragmentBase() {
 
         fun setItems(items: List<ChartItem>) {
             val diffResult = DiffUtil.calculateDiff(ChartItemDiffCallback(mItems, items))
-            mItems = items
+            mItems = items.toList()
             diffResult.dispatchUpdatesTo(this)
         }
 
-        private inner class ChartItemDiffCallback(var mNewItems: List<ChartItem>?, var mOldItems: List<ChartItem>?) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int {
-                return if (mOldItems != null) mOldItems!!.size else 0
-            }
+        private inner class ChartItemDiffCallback(
+            private val oldItems: List<ChartItem>,
+            private val newItems: List<ChartItem>
+            ) : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
 
-            override fun getNewListSize(): Int {
-                return if (mNewItems != null) mNewItems!!.size else 0
-            }
+            override fun getNewListSize(): Int =newItems.size
 
             override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return mOldItems!![oldItemPosition].Id == mNewItems!![newItemPosition].Id
+                return oldItems[oldItemPosition].Id == newItems[newItemPosition].Id
             }
 
             override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return mOldItems!![oldItemPosition].Title == mNewItems!![newItemPosition].Title &&
-                        mOldItems!![oldItemPosition].Value.compareTo(mNewItems!![newItemPosition].Value) == 0
+                return oldItems[oldItemPosition].Title == newItems[newItemPosition].Title &&
+                        oldItems[oldItemPosition].Value.compareTo(newItems[newItemPosition].Value) == 0
             }
         }
     }

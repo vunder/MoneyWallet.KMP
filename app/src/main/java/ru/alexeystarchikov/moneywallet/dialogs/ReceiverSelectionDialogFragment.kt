@@ -153,8 +153,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         val addMenuItem = binding.toolbar.menu.findItem(R.id.receiver_add)
         addMenuItem.setOnMenuItemClickListener {
             ReceiverDialogFragment.edit(parentFragmentManager, 0)
-                .filter { it != null }
-                .doOnSuccess { setSelectedReceiver(it!!) }
+                .doOnSuccess { setSelectedReceiver(it) }
                 .subscribe()
             true
         }
@@ -204,15 +203,15 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             )
         ), View.OnClickListener {
         private val nameTextView: TextView
-        private var receiver: Receiver? = null
+        private lateinit var receiver: Receiver
 
-        fun bind(receiver: Receiver?) {
+        fun bind(receiver: Receiver) {
             this.receiver = receiver
-            nameTextView.text = this.receiver!!.name
+            nameTextView.text = this.receiver.name
         }
 
         override fun onClick(view: View) {
-            setSelectedReceiver(receiver!!)
+            setSelectedReceiver(receiver)
         }
 
         init {
@@ -237,9 +236,9 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             return ReceiverHolder(layoutInflater, parent)
         }
 
-        fun setItems(receivers: List<Receiver>?) {
+        fun setItems(receivers: List<Receiver>) {
             this.receivers.clear()
-            this.receivers.addAll(receivers!!)
+            this.receivers.addAll(receivers)
             notifyDataSetChanged()
         }
     }
@@ -316,8 +315,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         fun setItems(receivers: List<ReceiverWithLocation>) {
-            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(receivers, this.receivers))
-            this.receivers = receivers
+            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(this.receivers, receivers))
+            this.receivers = receivers.toList()
             diffResult.dispatchUpdatesTo(this)
         }
 
@@ -328,25 +327,18 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         private inner class ReceiverDiffCallback(
-            var newList: List<ReceiverWithLocation>?,
-            var oldList: List<ReceiverWithLocation>?
+            var oldItems: List<ReceiverWithLocation>,
+            var newItems: List<ReceiverWithLocation>
         ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int {
-                return if (oldList != null) oldList!!.size else 0
-            }
+            override fun getOldListSize(): Int = oldItems.size
 
-            override fun getNewListSize(): Int {
-                return if (newList != null) newList!!.size else 0
-            }
+            override fun getNewListSize(): Int = newItems.size
 
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return oldList!![oldItemPosition].id == newList!![newItemPosition].id
-            }
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].id == newItems[newItemPosition].id
 
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return (oldList!![oldItemPosition].name
-                        == newList!![newItemPosition].name)
-            }
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].name == newItems[newItemPosition].name
         }
     }
 

@@ -12,7 +12,7 @@ internal class BudgetAdapter(
     private val dateFormat: String,
     private val contextMenuHandler: (Budget) -> Unit
 ) : RecyclerView.Adapter<BudgetHolder>() {
-    var mBudgets: List<Budget> = listOf()
+    private var mBudgets = emptyList<Budget>()
 
     override fun getItemCount(): Int = mBudgets.size
 
@@ -27,8 +27,8 @@ internal class BudgetAdapter(
     }
 
     fun setData(budgets: List<Budget>) {
-        val diffResult = DiffUtil.calculateDiff(BudgetDiffCallback(budgets, mBudgets))
-        mBudgets = budgets
+        val diffResult = DiffUtil.calculateDiff(BudgetDiffCallback(mBudgets, budgets))
+        mBudgets = budgets.toList()
         diffResult.dispatchUpdatesTo(this)
     }
 
@@ -36,16 +36,24 @@ internal class BudgetAdapter(
         val oldItems: List<Budget>,
         var newItems: List<Budget>
     ) : DiffUtil.Callback() {
-        override fun getOldListSize(): Int =
-            oldItems.size
+        override fun getOldListSize(): Int = oldItems.size
 
-        override fun getNewListSize(): Int =
-            newItems.size
+        override fun getNewListSize(): Int = newItems.size
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
             oldItems[oldItemPosition].id == newItems[newItemPosition].id
 
-        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldItems[oldItemPosition] == newItems[newItemPosition]
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldItem = oldItems[oldItemPosition]
+            val newItem = newItems[newItemPosition]
+            return oldItem.name == newItem.name
+                    && oldItem.type == newItem.type
+                    && oldItem.limit == newItem.limit
+                    && oldItem.balance == newItem.balance
+                    && oldItem.balance == newItem.balance
+                    && oldItem.lastUpdate == newItem.lastUpdate
+                    && oldItem.startDate == newItem.startDate
+                    && oldItem.endDate == newItem.endDate
+        }
     }
 }

@@ -12,7 +12,7 @@ class ReportAdapter(
     private val onClickHandler: (selected: ReportPresenter) -> Unit,
     private val onContextMenuHandler: (selected: ReportPresenter) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
-    private var mItems = ArrayList<CustomReportItem>()
+    private var mItems = emptyList<CustomReportItem>()
 
     fun setItems(
         reports: List<ReportPresenter>,
@@ -32,7 +32,7 @@ class ReportAdapter(
         items.addAll(reports.filter { it.ConfigName.isNullOrBlank() }.map { ReportItem(it) })
 
         val diffResult = DiffUtil.calculateDiff(ReportDiffCallback(mItems, items))
-        mItems = items
+        mItems = items.toList()
         diffResult.dispatchUpdatesTo(this)
     }
 
@@ -85,8 +85,14 @@ class ReportAdapter(
                             (newItems[newItemPosition] as ReportGroup).isCustom
                 }
                 if (oldItems[oldItemPosition] is ReportItem) {
-                    return (oldItems[oldItemPosition] as ReportItem).presenter ==
-                            (newItems[newItemPosition] as ReportItem).presenter
+                    return (oldItems[oldItemPosition] as ReportItem).presenter.ReportType ==
+                            (newItems[newItemPosition] as ReportItem).presenter.ReportType
+                            && (oldItems[oldItemPosition] as ReportItem).presenter.ConfigName ==
+                            (newItems[newItemPosition] as ReportItem).presenter.ConfigName
+                            && (oldItems[oldItemPosition] as ReportItem).presenter.Name ==
+                            (newItems[newItemPosition] as ReportItem).presenter.Name
+                            && (oldItems[oldItemPosition] as ReportItem).presenter.Description ==
+                            (newItems[newItemPosition] as ReportItem).presenter.Description
                 }
             }
             return false

@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 class GroupedTagsAdapter(
     private val onClick: (Tag) -> Unit
 ) : RecyclerView.Adapter<GroupedTagsAdapter.Holder>(), StickyHeaderHandler {
-    private var items = ArrayList<ListItem>()
+    private var items = emptyList<ListItem>()
 
     fun setItems(list: Map<String, List<Tag>>) {
         val items = ArrayList<ListItem>()
@@ -24,7 +24,7 @@ class GroupedTagsAdapter(
         }
 
         val diffResult = DiffUtil.calculateDiff(ListItemDiffCallback(this.items, items))
-        this.items = items
+        this.items = items.toList()
         diffResult.dispatchUpdatesTo(this)
     }
 
@@ -72,14 +72,12 @@ class GroupedTagsAdapter(
     }
 
     private class ListItemDiffCallback(
-        val oldItems: List<ListItem>,
-        var newItems: List<ListItem>
+        private val oldItems: List<ListItem>,
+        private var newItems: List<ListItem>
     ) : DiffUtil.Callback() {
-        override fun getOldListSize(): Int =
-            oldItems.size
+        override fun getOldListSize(): Int = oldItems.size
 
-        override fun getNewListSize(): Int =
-            newItems.size
+        override fun getNewListSize(): Int = newItems.size
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
             if (oldItems[oldItemPosition].javaClass != newItems[newItemPosition].javaClass)

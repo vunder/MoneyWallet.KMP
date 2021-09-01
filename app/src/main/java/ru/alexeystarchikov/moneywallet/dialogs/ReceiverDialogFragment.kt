@@ -120,7 +120,7 @@ class ReceiverDialogFragment : DialogFragment() {
 
     companion object {
         private val ARG_RECEIVER_ID = ReceiverDialogFragment::class.java.name + ".RECEIVER_ID"
-        fun edit(fragmentManager: FragmentManager?, receiverId: Int): Maybe<Receiver?> {
+        fun edit(fragmentManager: FragmentManager?, receiverId: Int): Maybe<Receiver> {
             return Maybe.create { source: MaybeEmitter<Receiver> ->
                 val fragment = ReceiverDialogFragment()
                 val args = Bundle()

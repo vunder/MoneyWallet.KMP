@@ -308,33 +308,31 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         }
 
         fun setItems(accounts: List<Account>) {
-            val diffResult = DiffUtil.calculateDiff(AccountGroupDiffCallback(accounts, mAccounts))
-            mAccounts = accounts
+            val diffResult = DiffUtil.calculateDiff(AccountGroupDiffCallback(mAccounts, accounts))
+            mAccounts = accounts.toList()
             diffResult.dispatchUpdatesTo(this)
-
-//            mAccounts.clear();
-//            mAccounts.addAll(accounts);
-//            notifyDataSetChanged();
         }
 
         private inner class AccountGroupDiffCallback(
-            var newAccounts: List<Account>?,
-            var oldAccounts: List<Account>?
+            private val oldItems: List<Account>,
+            private val newItems: List<Account>
         ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int {
-                return if (oldAccounts != null) oldAccounts!!.size else 0
-            }
+            override fun getOldListSize(): Int =oldItems.size
 
-            override fun getNewListSize(): Int {
-                return if (newAccounts != null) newAccounts!!.size else 0
-            }
+            override fun getNewListSize(): Int =newItems.size
 
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return oldAccounts!![oldItemPosition].id == newAccounts!![newItemPosition].id
-            }
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].id == newItems[newItemPosition].id
 
             override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return oldAccounts!![oldItemPosition] == newAccounts!![newItemPosition]
+                val oldItem = oldItems[oldItemPosition]
+                val newItem = newItems[newItemPosition]
+                return oldItem.name == newItem.name
+                        && oldItem.description == newItem.description
+                        && oldItem.balance == newItem.balance
+                        && oldItem.isOpen == newItem.isOpen
+                        && oldItem.additionalInfo == newItem.additionalInfo
+                        && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(newItem.image))
             }
         }
     }

@@ -33,7 +33,7 @@ internal class CurrencyAdapter(
 
     fun setItems(currencies: List<CurrencyWithRate>) {
         val diffResult = DiffUtil.calculateDiff(CurrencyDiffCallback(this.currencies, currencies))
-        this.currencies = currencies
+        this.currencies = currencies.toList()
         diffResult.dispatchUpdatesTo(this)
     }
 
@@ -41,17 +41,23 @@ internal class CurrencyAdapter(
         val oldItems: List<CurrencyWithRate>,
         var newItems: List<CurrencyWithRate>
     ) : DiffUtil.Callback() {
-        override fun getOldListSize(): Int =
-            oldItems.size
+        override fun getOldListSize(): Int = oldItems.size
 
-        override fun getNewListSize(): Int =
-            newItems.size
+        override fun getNewListSize(): Int = newItems.size
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
             oldItems[oldItemPosition].currency.id == newItems[newItemPosition].currency.id
 
-        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldItems[oldItemPosition].currency == newItems[newItemPosition].currency
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldItem = oldItems[oldItemPosition].currency
+            val newItem = newItems[newItemPosition].currency
+            return oldItem.name == newItem.name
+                    && oldItem.isoCode == newItem.isoCode
+                    && oldItem.suffix == newItem.suffix
+                    && oldItem.isPrefix == newItem.isPrefix
+                    && oldItem.digits == newItem.digits
+                    && oldItem.isMain == newItem.isMain
                     && oldItems[oldItemPosition].rate == newItems[newItemPosition].rate
+        }
     }
 }

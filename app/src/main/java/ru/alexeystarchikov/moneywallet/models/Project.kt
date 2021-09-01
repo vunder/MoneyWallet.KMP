@@ -30,8 +30,7 @@ data class Project(
 ) : SyncModel(), Parcelable {
 
     @Ignore
-    constructor(name: String) : this(name, null) {
-    }
+    constructor(name: String) : this(name, null)
 
     @Ignore
     constructor(name: String, parent: Project?) : this() {
@@ -44,4 +43,11 @@ data class Project(
         }
     }
 
+    override fun equals(other: Any?): Boolean {
+        if (other == null) return false
+        if (super.equals(other)) return true
+        return id == (other as? Project)?.id
+    }
+
+    override fun hashCode(): Int = super.hashCode()
 }

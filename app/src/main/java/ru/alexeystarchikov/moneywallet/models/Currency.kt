@@ -83,17 +83,4 @@ data class Currency(
                         isoCode.isBlank() ||
                         suffix.isNullOrBlank()
                 )
-
-    override fun equals(other: Any?): Boolean {
-        if (super.equals(other)) return true
-        val otherCurrency = other as Currency?
-        return name == otherCurrency?.name
-                && isoCode == otherCurrency.isoCode
-                && suffix == otherCurrency.suffix
-                && isPrefix == otherCurrency.isPrefix
-                && digits == otherCurrency.digits
-                && isMain == otherCurrency.isMain
-    }
-
-    override fun hashCode(): Int = super.hashCode()
 }

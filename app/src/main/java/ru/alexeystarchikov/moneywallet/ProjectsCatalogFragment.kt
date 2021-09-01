@@ -147,14 +147,14 @@ class ProjectsCatalogFragment private constructor() : Fragment() {
 
         fun setItems(projects: List<Project>) {
             val diffResult = DiffUtil.calculateDiff(ProjectDiffCallback(mProjects, projects))
-            mProjects = projects
+            mProjects = projects.toList()
             diffResult.dispatchUpdatesTo(this)
         }
     }
 
     private class ProjectDiffCallback(
-        val oldItems: List<Project>,
-        var newItems: List<Project>
+        private val oldItems: List<Project>,
+        private var newItems: List<Project>
     ) : DiffUtil.Callback() {
         override fun getOldListSize(): Int =
             oldItems.size

@@ -58,9 +58,10 @@ data class Account(
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true
         val otherAccount = other as Account?
-        return name == otherAccount?.name &&
-                description == otherAccount.description &&
-                balance == otherAccount.balance
+        return id == otherAccount?.id
+                && name == otherAccount.name
+                && description == otherAccount.description
+                && balance == otherAccount.balance
     }
 
     override fun hashCode(): Int = super.hashCode()

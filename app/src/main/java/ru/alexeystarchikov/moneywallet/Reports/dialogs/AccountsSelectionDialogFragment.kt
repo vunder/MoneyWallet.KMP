@@ -237,7 +237,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
 
         fun setItems(accounts: List<Account>) {
             val diffResult = DiffUtil.calculateDiff(AccountDiffCallback(this.accounts, accounts))
-            this.accounts = accounts
+            this.accounts = accounts.toList()
             diffResult.dispatchUpdatesTo(this)
         }
 
@@ -253,18 +253,21 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     private class AccountDiffCallback(
-        val oldAccounts: List<Account>,
-        var newAccounts: List<Account>
+        val oldItems: List<Account>,
+        var newItems: List<Account>
     ) : DiffUtil.Callback() {
-        override fun getOldListSize(): Int = oldAccounts.size
+        override fun getOldListSize(): Int = oldItems.size
 
-        override fun getNewListSize(): Int = newAccounts.size
+        override fun getNewListSize(): Int = newItems.size
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldAccounts[oldItemPosition].id == newAccounts[newItemPosition].id
+            oldItems[oldItemPosition].id == newItems[newItemPosition].id
 
-        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldAccounts[oldItemPosition] == newAccounts[newItemPosition]
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldItem = oldItems[oldItemPosition]
+            val newItem = newItems[newItemPosition]
+            return oldItem.name == newItem.name
+        }
     }
 
     companion object {

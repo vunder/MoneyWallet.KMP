@@ -176,7 +176,7 @@ class ReceiversCatalogFragment : Fragment() {
     private inner class ReceiversAdapter(
         private val onContextMenuHandler: (Receiver) -> Unit
     ) : RecyclerView.Adapter<Holder>(), StickyHeaderHandler {
-        private var items: MutableList<CustomItem> = ArrayList<CustomItem>()
+        private var items = emptyList<CustomItem>()
 
         override fun getItemCount(): Int = items.size
 
@@ -210,8 +210,8 @@ class ReceiversCatalogFragment : Fragment() {
                 }
                 newItems.add(ReceiverItem(receiver))
             }
-            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(newItems, items))
-            items = newItems
+            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(items, newItems))
+            items = newItems.toList()
             diffResult.dispatchUpdatesTo(this)
         }
 
@@ -223,8 +223,8 @@ class ReceiversCatalogFragment : Fragment() {
         }
 
         private inner class ReceiverDiffCallback(
-            var newItems: List<CustomItem>,
-            var oldItems: List<CustomItem>
+            private val oldItems: List<CustomItem>,
+            private val newItems: List<CustomItem>
         ) : DiffUtil.Callback() {
             override fun getOldListSize(): Int = oldItems.size
 
