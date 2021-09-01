@@ -97,7 +97,7 @@ class CurrencyArrayAdapter internal constructor(
                 mItems = tempValues?.map { it as CurrencyInfo } ?: emptyList()
                 notifyDataSetChanged()
             } else {
-                clear()
+                mItems = emptyList()
                 notifyDataSetInvalidated()
             }
         }
