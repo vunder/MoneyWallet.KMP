@@ -45,27 +45,30 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-        <activity android:name=".TransactionListActivity" />
-        <activity android:name=".currencies.CurrencyListActivity" />
-        <activity android:name=".currencies.CurrencyActivity" />
+        <activity android:name=".TransactionListActivity" android:exported="false" />
+        <activity android:name=".currencies.CurrencyListActivity" android:exported="false" />
+        <activity android:name=".currencies.CurrencyActivity" android:exported="false" />
         <activity
             android:name=".accounts.AccountDetailsActivity"
+            android:exported="false"
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
             android:name=".preferences.SettingsActivity"
+            android:exported="false"
             android:label="@string/prefs_activity_title"
             android:parentActivityName=".MainActivity"/>
-        <activity android:name=".TransactionActivity" />
-        <activity android:name=".TransactionImagesActivity" />
-        <activity android:name=".accounts.AccountEditActivity" />
-        <activity android:name=".budgets.BudgetActivity" />
-        <activity android:name=".budgets.BudgetDetailsActivity" />
+        <activity android:name=".TransactionActivity" android:exported="false" />
+        <activity android:name=".TransactionImagesActivity" android:exported="false" />
+        <activity android:name=".accounts.AccountEditActivity" android:exported="false" />
+        <activity android:name=".budgets.BudgetActivity" android:exported="false" />
+        <activity android:name=".budgets.BudgetDetailsActivity" android:exported="false" />
 
-        <activity android:name=".AppAboutActivity" />
+        <activity android:name=".AppAboutActivity" android:exported="false" />
         <activity
             android:name=".LoanCalculatorActivity"
+            android:exported="false"
             android:label="@string/loan_calculator_title" />
-        <activity android:name=".Reports.ReportsActivity" />
+        <activity android:name=".Reports.ReportsActivity" android:exported="false" />
         <activity
             android:name=".CatalogsActivity"
             android:label="@string/catalogs_activity_title"
@@ -88,13 +91,14 @@
             android:name="org.apache.http.legacy"
             android:required="false" />
 
-        <activity android:name=".accounts.AccountGroupEditActivity" />
+        <activity android:name=".accounts.AccountGroupEditActivity" android:exported="false" />
 
-        <activity android:name=".preferences.ShortcutsActivity" />
-        <activity android:name=".preferences.ShortcutEditActivity" />
+        <activity android:name=".preferences.ShortcutsActivity" android:exported="false" />
+        <activity android:name=".preferences.ShortcutEditActivity" android:exported="false" />
 
         <activity
             android:name=".calendar.CalendarViewActivity"
+            android:exported="false"
             android:label="@string/calendar_view_title" />
 
         <!--Intent filter to capture authorization code response from the default browser on the device calling back to our app after interactive sign in -->
