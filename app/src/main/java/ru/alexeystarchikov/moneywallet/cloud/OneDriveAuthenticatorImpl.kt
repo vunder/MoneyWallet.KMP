@@ -102,7 +102,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
             override fun onError(exception: MsalException) {
                 msalApp?.signOut()
-                exception.log("OneDriveAuthenticatorImpl.getAppCreatedListener.onError")
+                exception.log("OneDriveAuthenticatorImpl.getAppCreatedListener.onError($canUseInteractiveFlow)")
                 resetState()
             }
         }
@@ -150,7 +150,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
             override fun onError(excepion: MsalException) {
                 if (excepion.message != "timeout" && excepion.errorCode != "io_error")
-                    excepion.log("OneDriveAuthenticatorImpl.getCurrentAccountListener.onError")
+                    excepion.log("OneDriveAuthenticatorImpl.getCurrentAccountListener.onError($canUseInteractiveFlow)")
                 resetState()
             }
         }
@@ -173,7 +173,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
                     }
                 } else {
                     if (exception.errorCode != "device_network_not_available" && exception.errorCode != "io_error")
-                        exception.log("OneDriveAuthenticatorImpl.getSilentTokenListener.onError")
+                        exception.log("OneDriveAuthenticatorImpl.getSilentTokenListener.onError($canUseInteractiveFlow)")
                     resetState()
                 }
             }
