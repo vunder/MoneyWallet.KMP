@@ -101,6 +101,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
+                msalApp?.signOut()
                 exception.log("OneDriveAuthenticatorImpl.getAppCreatedListener.onError")
                 resetState()
             }
