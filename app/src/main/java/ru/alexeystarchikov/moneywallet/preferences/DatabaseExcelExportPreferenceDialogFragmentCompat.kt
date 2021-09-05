@@ -157,11 +157,11 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                 val chooser = Intent.createChooser(shareIntent, appContext.getString(R.string.prefs_database_export_excel_select_target_title)).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 }
-                val resInfoList = requireActivity().packageManager
+                val resInfoList = requireContext().packageManager
                     .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
                 for (resolveInfo in resInfoList) {
                     val packageName = resolveInfo.activityInfo.packageName
-                    requireActivity().grantUriPermission(
+                    requireContext().grantUriPermission(
                         packageName,
                         uri,
                         Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
