@@ -38,5 +38,5 @@ internal fun MutableMap<String, String>.fillOSProperties(context: Context) {
     this["InstallerPackageName"] = source ?: ""
 
     this["isHuaweiMobileServicesAvailable"] =
-        HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
+            HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
 }

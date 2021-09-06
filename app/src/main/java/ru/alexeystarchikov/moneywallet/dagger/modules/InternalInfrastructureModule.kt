@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 import android.app.Application
 import dagger.Module
 import dagger.Provides
+import ru.alexeystarchikov.moneywallet.AppStoreCheck
+import ru.alexeystarchikov.moneywallet.StoreCheck
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticatorImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
@@ -38,4 +40,8 @@ class InternalInfrastructureModule {
     fun provideCurrencyInfoRepository(application: Application): CurrencyInfoRepository {
         return CurrencyInfoRepositoryImpl(application.applicationContext)
     }
+
+    @Provides
+    @Singleton
+    fun provideAppStoreCheck(): AppStoreCheck = StoreCheck()
 }
