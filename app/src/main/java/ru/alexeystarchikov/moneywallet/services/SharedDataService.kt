@@ -66,13 +66,11 @@ class SharedDataService(
     private val scope = CoroutineScope(Dispatchers.IO + job)
 
     init {
-        mApp.appComponent.inject(this)
         PreferenceManager.getDefaultSharedPreferences(mApp)
             .registerOnSharedPreferenceChangeListener(this)
+        restart()
         notification = eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
             .doOnNext(::onTransactionNotification).subscribe()
-
-        restart()
     }
 
     fun stop() {
@@ -88,6 +86,8 @@ class SharedDataService(
     }
 
     fun restart() {
+        mApp.appComponent.inject(this)
+
         mCompositeDisposable.clear()
         disposeSend()
         disposeReceive()
@@ -265,7 +265,7 @@ class SharedDataService(
                     scheduleSend(resetState = true)
                 } catch (error: Throwable) {
                     if (error !is UnauthorizedException)
-                    CrashesHelper.logError(error, "SharedDataService.sendCache")
+                        CrashesHelper.logError(error, "SharedDataService.sendCache")
 
                     eventBus.publish(
                         EventQueue.SHARED_DATA_SEND_EVENT,
