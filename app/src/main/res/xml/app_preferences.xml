@@ -51,11 +51,11 @@
         app:summary="@string/prefs_shared_data_description"
         app:title="@string/prefs_shared_data" />
 
-<!--    <Preference-->
-<!--        app:key="sync_preferences"-->
-<!--        app:fragment="ru.alexeystarchikov.moneywallet.preferences.SynchronizationPreferenceFragment"-->
-<!--        app:icon="@drawable/ic_sync_black_24dp"-->
-<!--        app:title="@string/prefs_sync" />-->
+    <Preference
+        app:key="sync_preferences"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.SynchronizationPreferenceFragment"
+        app:icon="@drawable/ic_sync_black_24dp"
+        app:title="@string/prefs_sync" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.AnalyticsPreferenceFragment"
