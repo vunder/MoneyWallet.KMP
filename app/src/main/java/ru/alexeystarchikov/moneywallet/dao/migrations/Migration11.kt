@@ -81,10 +81,10 @@ object Migration11 {
         val columns = database.tableColumns(tableName).joinToString(",") { "`${it.name}`" }
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
         database.execSQL("ALTER TABLE `${tableName}` RENAME TO `${tableName}_tmp`")
-        database.execSQL(createSQLQuery)
+        database.execSQL("UPDATE `${tableName}_tmp` SET SyncId=upper(SyncId)")
         database.execSQL("UPDATE `${tableName}_tmp` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `${tableName}_tmp` GROUP BY SyncId HAVING COUNT(*)>1)")
+        database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `${tableName}` (${columns}) SELECT $columns FROM `${tableName}_tmp`")
-        database.execSQL("UPDATE `${tableName}` SET SyncId=upper(SyncId)")
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
 //        database.execSQL(
 //            "UPDATE sqlite_sequence SET seq=? WHERE name=?",
