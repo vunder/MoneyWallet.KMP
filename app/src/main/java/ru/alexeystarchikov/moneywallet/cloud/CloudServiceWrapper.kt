@@ -78,26 +78,31 @@ class CloudServiceWrapper(
     }
 
     override suspend fun unregister(deviceName: String): Boolean {
-        val syncFolder = getOrCreateSyncFolder()
+        registerMutex.lock()
+        try {
+            val syncFolder = getOrCreateSyncFolder()
 
-        return wrapper.listChildren(syncFolder.id).firstOrNull { it.name == deviceName }?.let {
-            if (wrapper.deleteItem(it.id)) {
+            return wrapper.listChildren(syncFolder.id).firstOrNull { it.name == deviceName }?.let {
+                if (wrapper.deleteItem(it.id)) {
+                    isRegistered = false
+                    preferences
+                        .edit()
+                        .putBoolean(FIELD_REGISTERED, isRegistered)
+                        .apply()
+                    true
+                } else {
+                    false
+                }
+            } ?: run {
                 isRegistered = false
                 preferences
                     .edit()
                     .putBoolean(FIELD_REGISTERED, isRegistered)
                     .apply()
                 true
-            } else {
-                false
             }
-        } ?: run {
-            isRegistered = false
-            preferences
-                .edit()
-                .putBoolean(FIELD_REGISTERED, isRegistered)
-                .apply()
-            true
+        } finally {
+            registerMutex.unlock()
         }
     }
 
