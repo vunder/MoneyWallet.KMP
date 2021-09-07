@@ -9,6 +9,7 @@ import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -31,6 +32,7 @@ class CloudServiceWrapper(
     private val job = Job()
     private val scope = CoroutineScope(Dispatchers.IO + job)
     private val wrapper = OneDriveApiWrapper()
+    private val registerMutex = Mutex()
 
     override var isRegistered: Boolean = false
 
@@ -100,6 +102,7 @@ class CloudServiceWrapper(
     }
 
     private suspend fun doRegister(deviceName: String): Boolean {
+        registerMutex.lock()
         try {
             val folder = getOrCreateSubscriberFolder(deviceName)
 
@@ -118,6 +121,8 @@ class CloudServiceWrapper(
         } catch (error: Throwable) {
             CrashesHelper.logError(error, "doRegister")
             return false
+        } finally {
+            registerMutex.unlock()
         }
     }
 
