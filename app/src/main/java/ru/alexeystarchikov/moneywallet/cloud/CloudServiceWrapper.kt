@@ -9,6 +9,7 @@ import androidx.preference.PreferenceManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
 import ru.alexeystarchikov.moneywallet.cloud.models.Quota
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -31,6 +32,7 @@ class CloudServiceWrapper(
     private val job = Job()
     private val scope = CoroutineScope(Dispatchers.IO + job)
     private val wrapper = OneDriveApiWrapper()
+    private val registerMutex = Mutex()
 
     override var isRegistered: Boolean = false
 
@@ -76,30 +78,36 @@ class CloudServiceWrapper(
     }
 
     override suspend fun unregister(deviceName: String): Boolean {
-        val syncFolder = getOrCreateSyncFolder()
+        registerMutex.lock()
+        try {
+            val syncFolder = getOrCreateSyncFolder()
 
-        return wrapper.listChildren(syncFolder.id).firstOrNull { it.name == deviceName }?.let {
-            if (wrapper.deleteItem(it.id)) {
+            return wrapper.listChildren(syncFolder.id).firstOrNull { it.name == deviceName }?.let {
+                if (wrapper.deleteItem(it.id)) {
+                    isRegistered = false
+                    preferences
+                        .edit()
+                        .putBoolean(FIELD_REGISTERED, isRegistered)
+                        .apply()
+                    true
+                } else {
+                    false
+                }
+            } ?: run {
                 isRegistered = false
                 preferences
                     .edit()
                     .putBoolean(FIELD_REGISTERED, isRegistered)
                     .apply()
                 true
-            } else {
-                false
             }
-        } ?: run {
-            isRegistered = false
-            preferences
-                .edit()
-                .putBoolean(FIELD_REGISTERED, isRegistered)
-                .apply()
-            true
+        } finally {
+            registerMutex.unlock()
         }
     }
 
     private suspend fun doRegister(deviceName: String): Boolean {
+        registerMutex.lock()
         try {
             val folder = getOrCreateSubscriberFolder(deviceName)
 
@@ -118,6 +126,8 @@ class CloudServiceWrapper(
         } catch (error: Throwable) {
             CrashesHelper.logError(error, "doRegister")
             return false
+        } finally {
+            registerMutex.unlock()
         }
     }
 
