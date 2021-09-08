@@ -257,8 +257,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !(viewModel?.isScheduledMode ?: true)
 
-        viewModel?.сhangeLocationExistingTransaction()?.removeObservers(this)
-        viewModel?.сhangeLocationExistingTransaction()?.observe(this, { flag: Boolean? ->
+        viewModel?.changeLocationExistingTransaction()?.removeObservers(this)
+        viewModel?.changeLocationExistingTransaction()?.observe(this, { flag: Boolean? ->
             if (flag != null)
                 optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible = flag
                         && (context?.let {

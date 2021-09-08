@@ -219,13 +219,10 @@ class TransactionEditViewModel @Inject constructor(
                 mTransactionId = 0
                 for (split in mSplits) {
                     split.id = 0
-                    split.transactionId = 0
-                    mSplitsToAdd.add(split)
+                    mSplitsToAdd.add(split.copy(id = 0, transactionId = 0))
                 }
                 for (image in images) {
-                    image.id = 0
-                    image.transactionId = 0
-                    images2Add.add(image)
+                    images2Add.add(image.copy(id = 0, transactionId = 0))
                 }
                 if (mIsScheduledTransaction) {
                     mPayedCount = 0
@@ -387,108 +384,58 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
 
-    fun accountText(): LiveData<String> {
-        return mAccountTextData
-    }
+    fun accountText(): LiveData<String> = mAccountTextData
 
-    fun accountBalanceText(): LiveData<String> {
-        return mAccountBalanceTextData
-    }
+    fun receiverText(): LiveData<String> = mReceiverTextData
 
-    fun receiverText(): LiveData<String> {
-        return mReceiverTextData
-    }
+    fun accountBalanceText(): LiveData<String> = mAccountBalanceTextData
 
-    fun categoryText(): LiveData<String?> {
-        return mCategoryTextData
-    }
+    fun categoryText(): LiveData<String?> = mCategoryTextData
 
-    fun projectText(): LiveData<String?> {
-        return mProjectTextData
-    }
+    fun projectText(): LiveData<String?> = mProjectTextData
 
-    fun amountText(): LiveData<String> {
-        return mAmountTextData
-    }
+    fun amountText(): LiveData<String> = mAmountTextData
 
-    fun editMode(): LiveData<Boolean> {
-        return mEditModeData
-    }
+    fun editMode(): LiveData<Boolean> = mEditModeData
 
-    fun date(): LiveData<Date> {
-        return mDateData
-    }
+    fun date(): LiveData<Date> = mDateData
 
-    fun hasSplits(): Boolean {
-        return mSplits.isNotEmpty()
-    }
+    fun hasSplits(): Boolean = mSplits.isNotEmpty()
 
-    fun hasChanged(): LiveData<Boolean> {
-        return mHasChangedData
-    }
+    fun contact(): LiveData<String?> = mContactData
 
-    fun contact(): LiveData<String?> {
-        return mContactData
-    }
+    fun canTrackLocation(): LiveData<Boolean> = canTrackLocationData
 
-    fun canTrackLocation(): LiveData<Boolean> {
-        return canTrackLocationData
-    }
+    fun hasChanged(): LiveData<Boolean> = mHasChangedData
 
-    fun transactionLocation(): LiveData<Boolean?> {
-        return transactionLocationData
-    }
+    fun transactionLocation(): LiveData<Boolean?> = transactionLocationData
 
-    fun hasLocation(): LiveData<Boolean> {
-        return hasLocationData
-    }
+    fun hasLocation(): LiveData<Boolean> = hasLocationData
 
-    fun canChangeLocation(): LiveData<Boolean?> {
-        return canChangeLocationData
-    }
+    fun canChangeLocation(): LiveData<Boolean?> = canChangeLocationData
 
-    fun сhangeLocationExistingTransaction(): LiveData<Boolean?> =
+    fun changeLocationExistingTransaction(): LiveData<Boolean?> =
         changeLocationExistingTransactionData
 
-    fun memo(): LiveData<String?> {
-        return mMemoData
-    }
+    fun memo(): LiveData<String?> = mMemoData
 
-    fun number(): LiveData<String?> {
-        return mNumberData
-    }
+    fun number(): LiveData<String?> = mNumberData
 
-    fun confirmed(): LiveData<Boolean> {
-        return mIsConfirmedData
-    }
+    fun confirmed(): LiveData<Boolean> = mIsConfirmedData
 
-    fun splitsSum(): LiveData<String> {
-        return mSplitsSumData
-    }
+    fun splitsSum(): LiveData<String> = mSplitsSumData
 
-    fun splitsExtra(): LiveData<String> {
-        return mSplitsExtraData
-    }
+    fun splitsExtra(): LiveData<String> = mSplitsExtraData
 
-    fun splitsHasExtra(): LiveData<Boolean> {
-        return mSplitsHasExtraData
-    }
+    fun splitsHasExtra(): LiveData<Boolean> = mSplitsHasExtraData
 
-    fun splitsExceeded(): LiveData<Boolean> {
-        return mSplitsExceededData
-    }
+    fun splitsExceeded(): LiveData<Boolean> = mSplitsExceededData
 
-    fun splits(): LiveData<List<Split>> {
-        return mSplitsData
-    }
+    fun splits(): LiveData<List<Split>> = mSplitsData
 
-    fun images(): LiveData<List<TransactionImage>?> {
-        return mImagesData
-    }
+    fun images(): LiveData<List<TransactionImage>?> = mImagesData
 
-    fun tags(): LiveData<List<String>> {
-        return tagsData
-    }
+    fun tags(): LiveData<List<String>> = tagsData
 
     val currency: Currency?
         get() {

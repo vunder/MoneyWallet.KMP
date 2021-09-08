@@ -8,7 +8,6 @@ import android.view.View.OnCreateContextMenuListener
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.SplitEditDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionSplitsBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -75,7 +74,7 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_split_add) {
-            val fragment = newInstance(null, null,
+            val fragment = SplitEditDialogFragment.newInstance(null, null,
                     viewModel.newSplitAmount, null, viewModel.currency!!.id)
             fragment.setDialogListener { viewModel.addSplit(it) }
             fragment.show(childFragmentManager, "AddSplit")
@@ -86,14 +85,13 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
 
     private fun editSplit(split: Split) {
         if (context == null) return
-        val fragment = newInstance(split, viewModel.currency!!.id)
+        val fragment = SplitEditDialogFragment.newInstance(split, viewModel.currency!!.id)
         fragment.setDialogListener { viewModel.editSplit(split, it) }
         fragment.show(childFragmentManager, "EditSplit")
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
-        val position: Int
-        position = try {
+        val position: Int = try {
             mSplitsAdapter!!.position
         } catch (e: Exception) {
             Log.d(TAG, e.localizedMessage, e)
@@ -110,7 +108,7 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
                 return true
             }
             R.id.split_item_menu_duplicate -> {
-                val fragment = newInstance(
+                val fragment = SplitEditDialogFragment.newInstance(
                         split.categoryId, split.projectId, split.amount,
                         split.memo, viewModel.currency!!.id
                 )
