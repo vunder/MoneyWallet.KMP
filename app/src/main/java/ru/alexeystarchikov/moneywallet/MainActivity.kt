@@ -3,12 +3,14 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -59,6 +61,9 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var appUpdateCheck: AppUpdateCheck
 
+    @Inject
+    lateinit var appStoreCheck: AppStoreCheck
+
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
 
@@ -98,6 +103,27 @@ class MainActivity : AppCompatActivity() {
         PreferencesHelper.fillDefaultValues(applicationContext)
         AppThemeHelper.changeTheme(this)
         AppLanguageHelper.changeLanguage(this)
+
+        if (!appStoreCheck.checkCurrentStore(this)) {
+            AlertDialog.Builder(this)
+                .setTitle("App store is invalid")
+                .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildConfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
+                .setPositiveButton("Reinstall") { _, _ ->
+                    val prefix = if (BuildConfig.FLAVOR.lowercase() == "google")
+                        "market"
+                    else
+                        "appmarket"
+                    this.startActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("$prefix://details?id=$packageName")
+                        )
+                    )
+                }
+                .setNegativeButton(R.string.dialog_ignore, null)
+                .show()
+        }
+
         if (PreferencesHelper.isReadyToRestore(this)) {
             mDatabase.recreate(this.application)
             try {

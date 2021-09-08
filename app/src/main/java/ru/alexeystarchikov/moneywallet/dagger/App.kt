@@ -5,9 +5,7 @@ import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
 import android.content.DialogInterface
-import android.content.Intent
 import android.content.SharedPreferences
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -23,7 +21,6 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
@@ -63,9 +60,6 @@ class App : Application(), ActivityLifecycleCallbacks,
 
     @Inject
     lateinit var eventBus: EventBus
-
-    @Inject
-    lateinit var appStoreCheck: AppStoreCheck
 
     override fun onCreate() {
         super.onCreate()
@@ -107,26 +101,6 @@ class App : Application(), ActivityLifecycleCallbacks,
         }
 
         triggerWidgetsOnAppUpdate(this)
-
-        if (!appStoreCheck.checkCurrentStore(this)) {
-            AlertDialog.Builder(this)
-                .setTitle("")
-                .setMessage("")
-                .setPositiveButton(R.string.dialog_yes) { _, _ ->
-                    val prefix = if (BuildConfig.FLAVOR.lowercase() == "google")
-                        "market"
-                    else
-                        "appmarket"
-                    this.startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("$prefix://details?id=$packageName")
-                        )
-                    )
-                }
-                .setNegativeButton(R.string.dialog_no, null)
-                .show()
-        }
     }
 
     override fun onTerminate() {
