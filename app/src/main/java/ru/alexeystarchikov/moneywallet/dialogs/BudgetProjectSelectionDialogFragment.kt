@@ -61,12 +61,14 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 val projects: MutableList<Project?> = ArrayList()
-                if (mAdapter!!.selected.contains(null)) {
-                    projects.add(null)
-                }
-                for (project in mProjects!!) {
-                    if (mAdapter!!.selected.contains(project!!.id)) {
-                        projects.add(project)
+                if (mAdapter!!.selected.size != (mProjects!!.size + 1)) {
+                    if (mAdapter!!.selected.contains(null)) {
+                        projects.add(null)
+                    }
+                    for (project in mProjects!!) {
+                        if (mAdapter!!.selected.contains(project!!.id)) {
+                            projects.add(project)
+                        }
                     }
                 }
                 raiseSelection(projects)
