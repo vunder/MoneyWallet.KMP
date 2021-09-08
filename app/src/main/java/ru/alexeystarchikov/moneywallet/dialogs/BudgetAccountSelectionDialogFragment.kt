@@ -59,7 +59,11 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             .setCancelable(true)
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                raiseSelection(mAccounts.filter { mAdapter!!.selected.contains(it.id) })
+                val accounts = if (mAdapter!!.selected.size != mAccounts.size)
+                    mAccounts.filter { mAdapter!!.selected.contains(it.id) }
+                else
+                    emptyList()
+                raiseSelection(accounts)
                 dialogInterface.dismiss()
             }
             .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }

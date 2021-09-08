@@ -58,12 +58,14 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 val receivers: MutableList<Receiver?> = ArrayList()
-                if (mAdapter!!.selected.contains(null)) {
-                    receivers.add(null)
-                }
-                for (receiver in mReceivers!!) {
-                    if (mAdapter!!.selected.contains(receiver!!.id)) {
-                        receivers.add(receiver)
+                if (mAdapter!!.selected.size != (mReceivers!!.size + 1)) {
+                    if (mAdapter!!.selected.contains(null)) {
+                        receivers.add(null)
+                    }
+                    for (receiver in mReceivers!!) {
+                        if (mAdapter!!.selected.contains(receiver!!.id)) {
+                            receivers.add(receiver)
+                        }
                     }
                 }
                 raiseSelection(receivers)
