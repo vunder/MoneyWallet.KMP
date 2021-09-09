@@ -9,12 +9,12 @@ import ru.alexeystarchikov.moneywallet.helpers.UNKNOWN_API_LEVEL
 class StoreCheck : AppStoreCheck {
     @SuppressLint("PrivateApi")
     override fun checkCurrentStore(context: Context): Boolean {
-        val clazz = Class.forName("android.os.SystemProperties")
-        val get = clazz.getMethod("getInt", String::class.java, Int::class.java)
-        val currentApiLevel = get.invoke(clazz, EMUI_API, UNKNOWN_API_LEVEL) as Int
+//        val clazz = Class.forName("android.os.SystemProperties")
+//        val get = clazz.getMethod("getInt", String::class.java, Int::class.java)
+//        val currentApiLevel = get.invoke(clazz, EMUI_API, UNKNOWN_API_LEVEL) as Int
 
         return BuildConfig.FLAVOR.lowercase() == "huawei"
-                && currentApiLevel > 0
+                //&& currentApiLevel > 0
                 && HuaweiApiAvailability.getInstance()
             .isHuaweiMobileServicesAvailable(context) == com.huawei.hms.api.ConnectionResult.SUCCESS
     }
