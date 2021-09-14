@@ -36,12 +36,15 @@ abstract class CurrencyRateDao {
     @get:Query("SELECT * FROM CurrencyRate")
     abstract val all: List<CurrencyRate>
 
+    @Query("SELECT * FROM CurrencyRate")
+    abstract fun all(): Flow<List<CurrencyRate>>
+
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     abstract fun getRateForCurrency(currencyId: Int): Double
 
-    // Do not sorting internal query by DESC because on Android results are vice versa:
+    // Under Android 11 (SDK 30) sort is processing with error: DESC is not really working and results are vice versa:
     // with DESC sort we're getting the oldest rates
-    @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date) GROUP BY ParentCurrencyCurrencyID")
+    @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date DESC) GROUP BY ParentCurrencyCurrencyID ORDER BY Date DESC")
     abstract fun latestRates(): Flow<List<CurrencyRate>>
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")

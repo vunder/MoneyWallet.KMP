@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.*
@@ -66,21 +67,37 @@ class CurrencyListFragment : Fragment() {
         binding.currencyRecyclerView.adapter = mAdapter
 
         lifecycleScope.launch {
-            combine(
-                mDatabase.currencyDao.observeAll(),
-                mDatabase.currencyRateDao.latestRates()
-            ) { currencies, rates ->
-                currencies.map { c ->
-                    val r = rates.firstOrNull { it.parentCurrencyId == c.id }
-                    CurrencyWithRate().apply {
-                        currency = c
-                        rate = r
+            // Under Android 11 (SDK 30) sort is processing with error (see DAO comments)
+            val currenciesFlow =
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                    combine(
+                        mDatabase.currencyDao.observeAll(),
+                        mDatabase.currencyRateDao.all()
+                    ) { currencies, allRates ->
+                        currencies.map { c ->
+                            val r = allRates.filter { it.parentCurrencyId == c.id }
+                                .maxByOrNull { it.date ?: Date() }
+                            CurrencyWithRate().apply {
+                                currency = c
+                                rate = r
+                            }
+                        }
+                    }
+                } else {
+                    combine(
+                        mDatabase.currencyDao.observeAll(),
+                        mDatabase.currencyRateDao.latestRates()
+                    ) { currencies, rates ->
+                        currencies.map { c ->
+                            val r = rates.firstOrNull { it.parentCurrencyId == c.id }
+                            CurrencyWithRate().apply {
+                                currency = c
+                                rate = r
+                            }
+                        }
                     }
                 }
-            }
-                .collect {
-                    mAdapter.setItems(it)
-                }
+            currenciesFlow.collect { mAdapter.setItems(it) }
         }
 
         binding.floatingActionButton.setOnClickListener {

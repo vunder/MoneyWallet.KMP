@@ -8,6 +8,8 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCurrencyBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 internal class CurrencyAdapter(
     private val contextMenuHandler: (Currency) -> Unit
@@ -57,7 +59,10 @@ internal class CurrencyAdapter(
                     && oldItem.isPrefix == newItem.isPrefix
                     && oldItem.digits == newItem.digits
                     && oldItem.isMain == newItem.isMain
-                    && oldItems[oldItemPosition].rate == newItems[newItemPosition].rate
+                    && oldItems[oldItemPosition].rate?.date == newItems[newItemPosition].rate?.date
+                    && oldItems[oldItemPosition].rateValue.pow(10 * oldItem.digits)
+                .roundToInt() == newItems[newItemPosition].rateValue.pow(10 * newItem.digits)
+                .roundToInt()
         }
     }
 }
