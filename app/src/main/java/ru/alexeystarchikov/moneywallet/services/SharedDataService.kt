@@ -239,6 +239,7 @@ class SharedDataService(
                                         file.absolutePath
                                     )
                                 )
+                                file.delete()
                             } else {
                                 val subscriber = text.substring(p1 + 6, p2)
 
