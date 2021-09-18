@@ -36,19 +36,36 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private var _binding: FragmentTransactionTransactionBinding? = null
     private val binding get() = _binding!!
     private var tagsAdapter: ArrayAdapter<String>? = null
-    private val contactsPermissionObserver = registerForActivityResult(RequestPermission()) { allow ->
-        if (allow) createContactsAdapter()
-    }
+    private val contactsPermissionObserver =
+        registerForActivityResult(RequestPermission()) { allow ->
+            if (allow) createContactsAdapter()
+        }
 
     override fun onResume() {
         super.onResume()
         viewModel.transactionLocation().removeObservers(viewLifecycleOwner)
         viewModel.editMode().removeObservers(viewLifecycleOwner)
 
-        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            || ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            viewModel.transactionLocation().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.useLocation.isChecked = checked!! })
-            viewModel.editMode().observe(viewLifecycleOwner, { x: Boolean -> binding.confirmationAndLocationField.useLocation.visibility = if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE })
+        if (ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            viewModel.transactionLocation().observe(
+                viewLifecycleOwner,
+                { checked: Boolean? ->
+                    binding.confirmationAndLocationField.useLocation.isChecked = checked!!
+                })
+            viewModel.editMode().observe(
+                viewLifecycleOwner,
+                { x: Boolean ->
+                    binding.confirmationAndLocationField.useLocation.visibility =
+                        if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE
+                })
         } else {
             binding.confirmationAndLocationField.useLocation.visibility = View.GONE
         }
@@ -57,16 +74,18 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private fun createContactsAdapter() {
         if (context == null) return
         val contactAdapter = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                contactList
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            contactList
         )
         binding.contactField.contact.setAdapter(contactAdapter)
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentTransactionTransactionBinding.inflate(inflater, container, false)
         setHasOptionsMenu(true)
         // Inflate the layout for this fragment
@@ -80,12 +99,26 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         binding.accountField.account.setOnClickListener { accountClick() }
         binding.categoryField.category.setOnClickListener { categoryClick() }
         binding.categoryField.categoryClear.setOnClickListener { clearCategoryClick() }
-        binding.confirmationAndLocationField.useLocation.setOnCheckedChangeListener { _, isChecked -> viewModel.setTransactionLocation(isChecked) }
-        binding.confirmationAndLocationField.confirmation.setOnCheckedChangeListener { _, isChecked -> viewModel.setConfirmed(isChecked) }
+        binding.confirmationAndLocationField.useLocation.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setTransactionLocation(
+                isChecked
+            )
+        }
+        binding.confirmationAndLocationField.confirmation.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setConfirmed(
+                isChecked
+            )
+        }
         binding.projectField.project.setOnClickListener { projectClick() }
         binding.projectField.projectClear.setOnClickListener { clearProjectClick() }
-        binding.numberField.number.setOnTouchListener { v, e -> generateNumberTouch(v as TextView, e) }
-        binding.tagsField.layoutTags.visibility = if (viewModel.isScheduledMode) View.GONE else View.VISIBLE
+        binding.numberField.number.setOnTouchListener { v, e ->
+            generateNumberTouch(
+                v as TextView,
+                e
+            )
+        }
+        binding.tagsField.layoutTags.visibility =
+            if (viewModel.isScheduledMode) View.GONE else View.VISIBLE
         with(binding.tagsField.tagsTextView) {
             addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
             addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
@@ -107,9 +140,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         }
         if (context != null) {
             tagsAdapter = ArrayAdapter(
-                    requireContext(),
-                    android.R.layout.simple_dropdown_item_1line,
-                    database.tagDao.allTags
+                requireContext(),
+                android.R.layout.simple_dropdown_item_1line,
+                database.tagDao.allTags
             )
             binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
             //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
@@ -206,12 +239,17 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.date().observe(viewLifecycleOwner, { updateDateTime(it) })
-        viewModel.accountText().observe(viewLifecycleOwner, { binding.accountField.account.text = it })
+        viewModel.accountText()
+            .observe(viewLifecycleOwner, { binding.accountField.account.text = it })
         viewModel.amountText().observe(viewLifecycleOwner, { binding.amountField.amount.text = it })
-        viewModel.accountBalanceText().observe(viewLifecycleOwner, { binding.accountField.accountHeaderBalance.text = it })
-        viewModel.categoryText().observe(viewLifecycleOwner, { binding.categoryField.category.text = it })
-        viewModel.receiverText().observe(viewLifecycleOwner, { binding.receiverField.receiver.text = it })
-        viewModel.projectText().observe(viewLifecycleOwner, { binding.projectField.project.text = it })
+        viewModel.accountBalanceText()
+            .observe(viewLifecycleOwner, { binding.accountField.accountHeaderBalance.text = it })
+        viewModel.categoryText()
+            .observe(viewLifecycleOwner, { binding.categoryField.category.text = it })
+        viewModel.receiverText()
+            .observe(viewLifecycleOwner, { binding.receiverField.receiver.text = it })
+        viewModel.projectText()
+            .observe(viewLifecycleOwner, { binding.projectField.project.text = it })
 
         viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.memoField.memo.text?.toString()
@@ -225,7 +263,11 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                 binding.numberField.number.setText(text)
             }
         })
-        viewModel.confirmed().observe(viewLifecycleOwner, { checked: Boolean? -> binding.confirmationAndLocationField.confirmation.isChecked = checked!! })
+        viewModel.confirmed().observe(
+            viewLifecycleOwner,
+            { checked: Boolean? ->
+                binding.confirmationAndLocationField.confirmation.isChecked = checked!!
+            })
         viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
             val oldText = binding.contactField.contact.text?.toString()
             if (text != oldText) {
@@ -233,7 +275,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             }
         })
         viewModel.tags().observe(viewLifecycleOwner, { tags: List<String?> ->
-            if (!binding.tagsField.tagsTextView.chipValues.toTypedArray().contentEquals(tags.toTypedArray())) {
+            if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
+                    .contentEquals(tags.toTypedArray())
+            ) {
                 binding.tagsField.tagsTextView.setText(tags)
             }
         })
@@ -266,16 +310,17 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
         if (context != null) {
-            val datePickerDialog = DatePickerDialog(requireContext(),
-                    { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                        val calendar2 = Calendar.getInstance(Locale.getDefault())
-                        calendar2.time = viewModel.date
-                        calendar2[Calendar.YEAR] = year
-                        calendar2[Calendar.MONTH] = month
-                        calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                        viewModel.date = calendar2.time
-                    },
-                    calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
+            val datePickerDialog = DatePickerDialog(
+                requireContext(),
+                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
+                    val calendar2 = Calendar.getInstance(Locale.getDefault())
+                    calendar2.time = viewModel.date
+                    calendar2[Calendar.YEAR] = year
+                    calendar2[Calendar.MONTH] = month
+                    calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
+                    viewModel.date = calendar2.time
+                },
+                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
             )
             datePickerDialog.show()
         }
@@ -284,16 +329,17 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private fun timeClick() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
-        val timePickerDialog = TimePickerDialog(context,
-                { _: TimePicker?, hourOfDay: Int, minute: Int ->
-                    val calendar2 = Calendar.getInstance(Locale.getDefault())
-                    calendar2.time = viewModel.date
-                    calendar2[Calendar.HOUR_OF_DAY] = hourOfDay
-                    calendar2[Calendar.MINUTE] = minute
-                    viewModel.date = calendar2.time
-                },
-                calendar[Calendar.HOUR_OF_DAY], calendar[Calendar.MINUTE],
-                DateFormat.is24HourFormat(context)
+        val timePickerDialog = TimePickerDialog(
+            context,
+            { _: TimePicker?, hourOfDay: Int, minute: Int ->
+                val calendar2 = Calendar.getInstance(Locale.getDefault())
+                calendar2.time = viewModel.date
+                calendar2[Calendar.HOUR_OF_DAY] = hourOfDay
+                calendar2[Calendar.MINUTE] = minute
+                viewModel.date = calendar2.time
+            },
+            calendar[Calendar.HOUR_OF_DAY], calendar[Calendar.MINUTE],
+            DateFormat.is24HourFormat(context)
         )
         timePickerDialog.show()
     }
@@ -337,29 +383,31 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val useLocation = useLocationData.value != null && useLocationData.value!!
         val locateReceiver = !viewModel.isEditMode && useLocation
         val fragment = ReceiverSelectionDialogFragment.newInstance(
-                receiver,
-                locateReceiver,
-                if (locateReceiver && location != null) location.latitude else null,
-                if (locateReceiver && location != null) location.longitude else null
+            receiver,
+            locateReceiver,
+            if (locateReceiver && location != null) location.latitude else null,
+            if (locateReceiver && location != null) location.longitude else null
         )
-        fragment.setOnReceiverSelectionDialogListener { value: Receiver? -> viewModel.receiver = value }
+        fragment.setOnReceiverSelectionDialogListener { value: Receiver? ->
+            viewModel.receiver = value
+        }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
 
     private fun accountClick() {
         AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
-                .doOnSuccess { account: Account? -> viewModel.account = account }
-                .subscribe()
+            .doOnSuccess { account: Account? -> viewModel.account = account }
+            .subscribe()
     }
 
     private fun categoryClick() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show()
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
             }
         } else {
             selectCategory()
@@ -370,10 +418,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show()
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
             }
         } else {
             viewModel.clearCategory()
@@ -384,10 +432,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show()
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
             }
         } else {
             selectProject()
@@ -398,10 +446,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                        .setMessage(R.string.splits_reset_ask)
-                        .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show()
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
             }
         } else {
             viewModel.clearProject()
@@ -414,7 +462,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         val drawableRight = 2
         //final int DRAWABLE_BOTTOM = 3;
         if (event.action == MotionEvent.ACTION_UP) {
-            if (event.rawX >= v.right - (v.compoundDrawables[drawableRight]?.bounds?.width() ?: 0)) {
+            if (event.rawX >= v.right - (v.compoundDrawables[drawableRight]?.bounds?.width()
+                    ?: 0)
+            ) {
                 // your action here
                 viewModel.generateNextNumber()
                 return true
@@ -426,9 +476,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private fun selectCategory() {
         activity?.let {
             val fragment = CategorySelectionDialogFragment.newInstance(
-                    viewModel.category,
-                    viewModel.otherAccount,
-                    true
+                viewModel.category,
+                viewModel.otherAccount,
+                true
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
@@ -446,7 +496,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     private fun selectProject() {
         if (activity != null) {
             val fragment = ProjectSelectionDialogFragment.newInstance(viewModel.project)
-            fragment.setOnProjectSelectionDialogListener { project: Project? -> viewModel.project = project }
+            fragment.setOnProjectSelectionDialogListener { project: Project? ->
+                viewModel.project = project
+            }
             fragment.show(requireActivity().supportFragmentManager, "Project")
         }
     }
@@ -455,17 +507,25 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         get() {
             val contacts: MutableList<String> = ArrayList()
             activity?.let {
-                val cr = it.contentResolver
-                cr.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null).use { cur ->
-                    if ((cur?.count ?: 0) > 0) {
-                        while (cur!!.moveToNext()) {
-                            val name = cur.getString(cur.getColumnIndex(
-                                    ContactsContract.Contacts.DISPLAY_NAME))
-                            if (name != null) {
-                                contacts.add(name)
+                try {
+                    val cr = it.contentResolver
+                    cr.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
+                        .use { cur ->
+                            if ((cur?.count ?: 0) > 0) {
+                                while (cur!!.moveToNext()) {
+                                    val name = cur.getString(
+                                        cur.getColumnIndex(
+                                            ContactsContract.Contacts.DISPLAY_NAME
+                                        )
+                                    )
+                                    if (name != null) {
+                                        contacts.add(name)
+                                    }
+                                }
                             }
                         }
-                    }
+                } catch (exception: Exception) {
+
                 }
             }
             return contacts
@@ -487,7 +547,10 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     views.add(child)
                 }
             }
-            val orderPrefs = context?.getSharedPreferences(PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
+            val orderPrefs = context?.getSharedPreferences(
+                PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER,
+                Context.MODE_PRIVATE
+            )
             for (i in views.indices) {
                 val child = views[i]
                 val field = child.tag.toString()
