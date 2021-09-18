@@ -276,7 +276,7 @@ class TransactionEditViewModel @Inject constructor(
             transaction.id = 0
         }
         mDate = transaction.date
-        mAccount = mDatabase.accountDao[transaction.accountId]
+        mAccount = mDatabase.accountDao[transaction.accountId] ?: mDatabase.accountDao.first()
         mReceiver =
             if (transaction.receiverId != null) mDatabase.receiverDao[transaction.receiverId] else null
         mCategory =
