@@ -218,12 +218,15 @@ class TransactionEditViewModel @Inject constructor(
                 transaction.isConfirmed = false
                 mTransactionId = 0
                 for (split in mSplits) {
-                    split.id = 0
-                    mSplitsToAdd.add(split.copy(id = 0, transactionId = 0))
+                    mSplitsToAdd.add(split.copy(id = 0, transactionId = 0).apply { syncId = UUID.randomUUID() })
                 }
+                mSplits.clear()
+                mSplits.addAll(mSplitsToAdd)
                 for (image in images) {
-                    images2Add.add(image.copy(id = 0, transactionId = 0))
+                    images2Add.add(image.copy(id = 0, transactionId = 0).apply { syncId = UUID.randomUUID() })
                 }
+                images.clear()
+                images.addAll(images2Add)
                 if (mIsScheduledTransaction) {
                     mPayedCount = 0
                 }
@@ -1654,16 +1657,17 @@ class TransactionEditViewModel @Inject constructor(
     private fun readImages(transactionId: Int): MutableList<TransactionImage> {
         val images: MutableList<TransactionImage> = ArrayList()
         val cursor = mDatabase.query(
-            "SELECT TransactionImageID, Note, length(Image) FROM TransactionImage WHERE ParentTransactionTransactionID=?",
+            "SELECT TransactionImageID, Note, length(Image), SyncId FROM TransactionImage WHERE ParentTransactionTransactionID=?",
             arrayOf(transactionId)
         )
         while (cursor.moveToNext()) {
-            val image = TransactionImage()
-            image.id = cursor.getInt(0)
-            image.transactionId = transactionId
-            image.note = cursor.getString(1)
-            val size = cursor.getInt(2)
-            image.image = readImage(image.id, size)
+            val image = TransactionImage().apply {
+                id = cursor.getInt(0)
+                this.transactionId = transactionId
+                note = cursor.getString(1)
+                image = readImage(id, cursor.getInt(2))
+                syncId = UUID.fromString(cursor.getString(3))
+            }
             images.add(image)
         }
         return images
