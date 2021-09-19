@@ -372,7 +372,7 @@ class MainActivity : AppCompatActivity() {
         val scheduleRequest =
             PeriodicWorkRequest.Builder(
                 DatabaseMaintenanceWorker::class.java,
-                7,
+                2,
                 TimeUnit.DAYS
             )
                 .setInitialDelay(

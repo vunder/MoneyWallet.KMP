@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.*
 
 internal class DatabasePopulator {
@@ -14,6 +15,10 @@ internal class DatabasePopulator {
         populateCategories(context, db)
         populateAccounts(context, db)
     }
+
+    private val uuidConverter = UUIDTypeConverter()
+
+    private fun newUUID() = uuidConverter.fromUUID(UUID.randomUUID())
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
         val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -663,7 +668,7 @@ internal class DatabasePopulator {
         val id = lastCategoryId(db) + 1
         db.execSQL(
             "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, SyncId) VALUES (?,?,?,?,?)",
-            arrayOf(id, name, name, income, UUID.randomUUID().toString())
+            arrayOf(id, name, name, income, newUUID())
         )
         return id
     }
@@ -684,7 +689,7 @@ internal class DatabasePopulator {
                 "$parentFullName:$name",
                 income,
                 parentId,
-                UUID.randomUUID().toString()
+                newUUID()
             )
         )
     }
@@ -708,7 +713,7 @@ internal class DatabasePopulator {
         val id = lastCurrencyId(db) + 1
         db.execSQL(
             "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES (?,?,?,?,?,?,?,?)",
-            arrayOf(id, name, isoCode, suffix, prefix, 2, main, UUID.randomUUID().toString())
+            arrayOf(id, name, isoCode, suffix, prefix, 2, main, newUUID())
         )
         db.query("SELECT CurrencyID FROM Currency ORDER BY CurrencyID DESC LIMIT 1")
             .use { cursor -> return if (cursor.moveToNext()) cursor.getInt(0) else -1 }
@@ -736,7 +741,7 @@ internal class DatabasePopulator {
                 currencyId,
                 DateTypeConverter.toString(date),
                 rate,
-                UUID.randomUUID().toString()
+                newUUID()
             )
         )
     }
@@ -785,7 +790,7 @@ internal class DatabasePopulator {
                 name,
                 AccountTypeTypeConverter.toInt(type),
                 currencyId,
-                UUID.randomUUID().toString()
+                newUUID()
             )
         )
     }

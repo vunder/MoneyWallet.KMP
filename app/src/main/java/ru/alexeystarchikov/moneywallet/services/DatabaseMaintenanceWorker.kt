@@ -21,7 +21,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
+class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) :
+    BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
     override suspend fun doWork(): Result {
@@ -36,6 +37,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         hasError = checkTransfers(database) > 0 || hasError
         hasError = checkTransactionAccount(database) > 0 || hasError
         checkBudgetCategoriesDuplicates(helper)
+        checkSyncIdUpperCase(helper)
         helper.execSQL("VACUUM;")
         database.close()
         notifyStatus(progress = false, success = true)
@@ -48,13 +50,15 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.notifications_database_check_channel_name)
-            val descriptionText = getString(R.string.notifications_database_check_channel_description)
+            val descriptionText =
+                getString(R.string.notifications_database_check_channel_description)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(CHANNEL_ID, name, importance)
             channel.setShowBadge(false)
             channel.description = descriptionText
             // Register the channel with the system
-            val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager =
+                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
     }
@@ -70,7 +74,10 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
 select Id, FullName_calculated from category_tree where FullName_calculated!=FullName"""
         val cursor = database.query(sql)
         while (cursor.moveToNext()) {
-            database.execSQL("UPDATE Category SET FullName=? WHERE CategoryID=?", arrayOf(cursor.getString(1), cursor.getInt(0)))
+            database.execSQL(
+                "UPDATE Category SET FullName=? WHERE CategoryID=?",
+                arrayOf(cursor.getString(1), cursor.getInt(0))
+            )
         }
         cursor.close()
     }
@@ -86,7 +93,10 @@ SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Proje
 select Id, FullName_calculated from project_tree where FullName_calculated!=FullName"""
         val cursor = database.query(sql)
         while (cursor.moveToNext()) {
-            database.execSQL("UPDATE Project SET FullName=? WHERE ProjectID=?", arrayOf(cursor.getString(1), cursor.getInt(0)))
+            database.execSQL(
+                "UPDATE Project SET FullName=? WHERE ProjectID=?",
+                arrayOf(cursor.getString(1), cursor.getInt(0))
+            )
         }
         cursor.close()
     }
@@ -94,28 +104,37 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     private fun checkSplitsSum(database: SupportSQLiteDatabase): Int {
         var errorCount = 0
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        val cursor = database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
+        val cursor =
+            database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
         while (cursor.moveToNext()) {
             val id = cursor.getInt(cursor.getColumnIndex("TransactionID"))
             val activityIntent = TransactionActivity.newIntent(applicationContext, id)
             // Using different requestCode to avoid the same intent for all notifications
             // Other way - set different action for activityIntent
             // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-            val contentIntent = PendingIntent.getActivity(applicationContext, id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+            val contentIntent = PendingIntent.getActivity(
+                applicationContext,
+                id,
+                activityIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            )
 
             val builder = createNotificationBuilder(CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_database_check_splits_title))
-                    .setAutoCancel(true)
-                    .setStyle(Notification.BigTextStyle()
-                            .setSummaryText(getString(R.string.notifications_database_check_splits_message))
-                            .bigText(applicationContext.getString(
-                                    R.string.notifications_database_check_splits_message_details,
-                                    cursor.getFloat(cursor.getColumnIndex("SplitSum")),
-                                    cursor.getFloat(cursor.getColumnIndex("Amount")))
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_database_check_splits_title))
+                .setAutoCancel(true)
+                .setStyle(
+                    Notification.BigTextStyle()
+                        .setSummaryText(getString(R.string.notifications_database_check_splits_message))
+                        .bigText(
+                            applicationContext.getString(
+                                R.string.notifications_database_check_splits_message_details,
+                                cursor.getFloat(cursor.getColumnIndex("SplitSum")),
+                                cursor.getFloat(cursor.getColumnIndex("Amount"))
                             )
-                    )
-                    .setContentIntent(contentIntent)
+                        )
+                )
+                .setContentIntent(contentIntent)
             notificationManager.notify(id, builder.build())
             ++errorCount
         }
@@ -125,15 +144,20 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     private fun checkTransfers(database: MoneyWalletDatabase): Int {
         var errorCount = 0
         val db = database.openHelper.readableDatabase
-        db.query("SELECT t.TransactionID tid, t.OtherTransactionTransactionID otid FROM `Transaction` t " +
-                "LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID " +
-                "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL").use { cursor ->
+        db.query(
+            "SELECT t.TransactionID tid, t.OtherTransactionTransactionID otid FROM `Transaction` t " +
+                    "LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID " +
+                    "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL"
+        ).use { cursor ->
             val idColumn: Int
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("tid")
                 do {
                     database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
-                        notifyWrongTransfer(transaction, database.currencyDao.getForAccount(transaction.accountId))
+                        notifyWrongTransfer(
+                            transaction,
+                            database.currencyDao.getForAccount(transaction.accountId)
+                        )
                     }
                     ++errorCount
                 } while (cursor.moveToNext())
@@ -146,9 +170,11 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         var errorCount = 0
         val db = database.openHelper.readableDatabase
         val mainCurrency = database.currencyDao.mainCurrency
-        db.query("SELECT a.AccountID aid, t.TransactionID tid FROM `Transaction` t " +
-                "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
-                "WHERE aid IS NULL").use { cursor ->
+        db.query(
+            "SELECT a.AccountID aid, t.TransactionID tid FROM `Transaction` t " +
+                    "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
+                    "WHERE aid IS NULL"
+        ).use { cursor ->
             val idColumn: Int
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("tid")
@@ -163,26 +189,67 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
+    private fun checkSyncIdUpperCase(database: SupportSQLiteDatabase) {
+        val tablesNames =
+            database.query("SELECT tbl_name FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
+                .use { cursor ->
+                    val list = ArrayList<String>()
+                    while (cursor.moveToNext())
+                        list.add(cursor.getString(0))
+                    return@use list
+                }
+        tablesNames
+            .filter { tableName ->
+                database.query("pragma table_info(`${tableName}`)").use { cursor ->
+                    var hasColumn = false
+                    val index = cursor.getColumnIndex("name")
+                    while (!hasColumn && cursor.moveToNext())
+                        hasColumn = hasColumn || cursor.getString(index) == "SyncId"
+                    hasColumn
+                }
+            }
+            .forEach { tableName ->
+                val hasLowerIds =
+                    database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER(SyncId) != SyncId")
+                        .use { cursor ->
+                            cursor.moveToNext() && cursor.getInt(0) > 0
+                        }
+                if (hasLowerIds)
+                    database.execSQL("UPDATE `${tableName}` SET SyncId=UPPER(SyncId) WHERE UPPER(SyncId) != SyncId")
+            }
+    }
+
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
         val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-        val contentIntent = PendingIntent.getActivity(applicationContext, transaction.id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+        val contentIntent = PendingIntent.getActivity(
+            applicationContext,
+            transaction.id,
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT
+        )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_database_check_transfer_title))
-                .setAutoCancel(true)
-                .setStyle(Notification.BigTextStyle()
-                        .setSummaryText(getString(R.string.notifications_database_check_transfer_message))
-                        .bigText(applicationContext.getString(
-                                R.string.notifications_database_check_transfer_message_details,
-                                SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(transaction.date),
-                                currency.amountToText(transaction.amount))
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_database_check_transfer_title))
+            .setAutoCancel(true)
+            .setStyle(
+                Notification.BigTextStyle()
+                    .setSummaryText(getString(R.string.notifications_database_check_transfer_message))
+                    .bigText(
+                        applicationContext.getString(
+                            R.string.notifications_database_check_transfer_message_details,
+                            SimpleDateFormat(
+                                "dd.MM.yyyy",
+                                Locale.getDefault()
+                            ).format(transaction.date),
+                            currency.amountToText(transaction.amount)
                         )
-                )
-                .setContentIntent(contentIntent)
+                    )
+            )
+            .setContentIntent(contentIntent)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
         notificationManager.notify(transaction.id, builder.build())
     }
@@ -192,42 +259,60 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-        val contentIntent = PendingIntent.getActivity(applicationContext, transaction.id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+        val contentIntent = PendingIntent.getActivity(
+            applicationContext,
+            transaction.id,
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT
+        )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_database_check_transaction_account_title))
-                .setAutoCancel(true)
-                .setStyle(Notification.BigTextStyle()
-                        .setSummaryText(getString(R.string.notifications_database_check_transaction_account_message))
-                        .bigText(applicationContext.getString(
-                                R.string.notifications_database_check_transaction_account_message_details,
-                                SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(transaction.date),
-                                NumberFormat.getInstance().format(transaction.amount.setScale(digits, RoundingMode.HALF_EVEN).toDouble()))
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_database_check_transaction_account_title))
+            .setAutoCancel(true)
+            .setStyle(
+                Notification.BigTextStyle()
+                    .setSummaryText(getString(R.string.notifications_database_check_transaction_account_message))
+                    .bigText(
+                        applicationContext.getString(
+                            R.string.notifications_database_check_transaction_account_message_details,
+                            SimpleDateFormat(
+                                "dd.MM.yyyy",
+                                Locale.getDefault()
+                            ).format(transaction.date),
+                            NumberFormat.getInstance().format(
+                                transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
+                                    .toDouble()
+                            )
                         )
-                )
-                .setContentIntent(contentIntent)
+                    )
+            )
+            .setContentIntent(contentIntent)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
         notificationManager.notify(transaction.id, builder.build())
     }
 
     private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
-        database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1").use { cursor ->
-            while (cursor.moveToNext()) {
-                val id = cursor.getInt(cursor.getColumnIndex("ID"))
-                val categoryId = cursor.getInt(cursor.getColumnIndex("CategoryCategoryID"))
-                val budgetId = cursor.getInt(cursor.getColumnIndex("ParentBudgetBudgetID"))
-                database.execSQL("DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?", arrayOf<Any>(id, categoryId, budgetId))
+        database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
+            .use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getInt(cursor.getColumnIndex("ID"))
+                    val categoryId = cursor.getInt(cursor.getColumnIndex("CategoryCategoryID"))
+                    val budgetId = cursor.getInt(cursor.getColumnIndex("ParentBudgetBudgetID"))
+                    database.execSQL(
+                        "DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?",
+                        arrayOf<Any>(id, categoryId, budgetId)
+                    )
+                }
             }
-        }
     }
 
     private fun notifySuccessCheck() {
         val builder = createNotificationBuilder(CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_database_check_channel_name))
-                .setContentText(getString(R.string.notifications_database_check_no_error))
-                .setAutoCancel(true)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_database_check_channel_name))
+            .setContentText(getString(R.string.notifications_database_check_no_error))
+            .setAutoCancel(true)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
         notificationManager.notify(notificationId, builder.build())
     }
@@ -244,7 +329,11 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
                 .setInputData(inputData)
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork("$JOB_UNIQUE_NAME.ONCE", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "$JOB_UNIQUE_NAME.ONCE",
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                request
+            )
         }
     }
 }

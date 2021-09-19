@@ -114,7 +114,6 @@ fun SupportSQLiteDatabase.hasNotColumn(tableName: String, columnName: String): B
     this.query("pragma table_info(`${tableName}`)").use { cursor ->
         val index = cursor.getColumnIndex("name")
         while (!hasColumn && cursor.moveToNext())
-
             hasColumn = hasColumn || cursor.getString(index) == columnName
     }
     return !hasColumn
