@@ -11,6 +11,8 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
+import ru.alexeystarchikov.moneywallet.data.repository.DataPreferencesWorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.eventbus.DefaultEventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -44,4 +46,9 @@ class InternalInfrastructureModule {
     @Provides
     @Singleton
     fun provideAppStoreCheck(): AppStoreCheck = StoreCheck()
+
+    @Provides
+    @Singleton
+    fun provideWorkerStorageRepository(): WorkerStorageRepository =
+        DataPreferencesWorkerStorageRepository()
 }

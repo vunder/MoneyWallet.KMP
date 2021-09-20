@@ -19,10 +19,10 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -164,14 +164,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             .observe(viewLifecycleOwner) {
                 val info = it.maxByOrNull { workInfo ->
                     max(
-                        workInfo.progress.getLong(
-                            BasicCoroutineWorker.LAST_EXECUTED_TIME,
-                            0
-                        ),
-                        workInfo.outputData.getLong(
-                            BasicCoroutineWorker.LAST_EXECUTED_TIME,
-                            0
-                        )
+                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
+                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
                     )
                 } ?: return@observe
                 val preference = findPreference<Preference>("sync_button") ?: return@observe

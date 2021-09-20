@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.getTablesInfo
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
 import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
@@ -72,10 +73,13 @@ class SynchronizationWorker(
     @Inject
     lateinit var purchaseService: PurchaseService
 
+    @Inject
+    lateinit var storage: WorkerStorageRepository
+
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
 
-        notifyStatus(progress = true, success = true)
+        notifyStatus(storage, progress = true, success = true)
         setProgress(resultDataBuilder.build())
         //Creating notification
         createNotificationChannel()
@@ -110,7 +114,7 @@ class SynchronizationWorker(
                 }
                 if (msalChannel.receive() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
                     authErrorNotification()
-                    notifyStatus(progress = false, success = false)
+                    notifyStatus(storage, progress = false, success = false)
                     return Result.failure(resultData)
                 }
             }
@@ -136,7 +140,7 @@ class SynchronizationWorker(
                     )
                 }
 
-                notifyStatus(progress = false, success = false)
+                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
@@ -158,7 +162,7 @@ class SynchronizationWorker(
                 notificationManager.notify(notificationId, builder.build())
             }
 
-            notifyStatus(progress = false, success = false)
+            notifyStatus(storage, progress = false, success = false)
             return Result.failure(resultData)
         }
 
@@ -213,7 +217,7 @@ class SynchronizationWorker(
                 notificationManager.notify(notificationId, builder.build())
             }
 
-            notifyStatus(progress = false, success = false)
+            notifyStatus(storage, progress = false, success = false)
             return Result.failure(resultData)
         }
 
@@ -286,7 +290,7 @@ class SynchronizationWorker(
                     .setOnlyAlertOnce(false)
                     .setAutoCancel(false)
                 notificationManager.notify(notificationId, builder.build())
-                notifyStatus(progress = false, success = false)
+                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
         if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(
@@ -346,7 +350,7 @@ class SynchronizationWorker(
                 )
                 .setAutoCancel(false)
             notificationManager.notify(notificationId, builder.build())
-            notifyStatus(progress = false, success = false)
+            notifyStatus(storage, progress = false, success = false)
             return Result.success()
         } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
             //No data on server!!!
@@ -452,14 +456,14 @@ class SynchronizationWorker(
                 notificationManager.notify(notificationId, builder.build())
             }
 
-            notifyStatus(progress = false, success = false)
+            notifyStatus(storage, progress = false, success = false)
             return Result.failure(resultData)
         } finally {
             clientProvider.close()
         }
 
         finishNotification(s1)
-        notifyStatus(progress = false, success = true)
+        notifyStatus(storage, progress = false, success = true)
 
         // Resetting dashboard data
         if (s1.hasChanges || clearCurrentData || currencyUpdated)

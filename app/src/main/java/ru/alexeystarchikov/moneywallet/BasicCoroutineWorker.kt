@@ -5,47 +5,44 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.SharedPreferencesMigration
-import androidx.datastore.preferences.core.*
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import java.util.*
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
-    private val job = Job()
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-        name = prefsName,
-        produceMigrations = { context -> listOf(SharedPreferencesMigration(context, prefsName)) },
-        scope = CoroutineScope(Dispatchers.Default + job)
-    )
 
     private val prefsName: String
         get() = this::class.java.simpleName
 
     protected val resultData: Data
         get() = Data.Builder()
-            .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+            .putLong(
+                WorkerStorageRepository.LAST_EXECUTED_TIME,
+                Calendar.getInstance(Locale.getDefault()).timeInMillis
+            )
             .build()
 
     protected val resultDataBuilder: Data.Builder
         get() = Data.Builder()
-            .putLong(LAST_EXECUTED_TIME, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-
-    protected suspend fun notifyStatus(progress: Boolean, success: Boolean) {
-        applicationContext.dataStore.edit {
-            it[longPreferencesKey(LAST_EXECUTED_TIME)] =
+            .putLong(
+                WorkerStorageRepository.LAST_EXECUTED_TIME,
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
-            it[booleanPreferencesKey(IS_PROGRESS)] = progress
-            it[booleanPreferencesKey(IS_SUCCESS)] = success
-        }
-        if (!progress)
-            job.complete()
+            )
+
+    protected suspend fun notifyStatus(
+        storage: WorkerStorageRepository,
+        progress: Boolean,
+        success: Boolean
+    ) {
+        storage.setStatus(
+            applicationContext,
+            prefsName,
+            progress,
+            success
+        )
     }
 
     protected fun getString(stringId: Int, vararg formatArgs: Any): String =
@@ -73,21 +70,6 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
                 iconId,
                 getString(buttonText),
                 intent
-            )
-        }
-    }
-
-    companion object {
-        const val LAST_EXECUTED_TIME = "last_executed_time"
-        const val IS_PROGRESS = "is_progress"
-        const val IS_SUCCESS = "is_success"
-
-        suspend fun getResults(dataStore: DataStore<Preferences>): Triple<Long, Boolean, Boolean> {
-            val preferences = dataStore.data.first()
-            return Triple(
-                preferences[longPreferencesKey(LAST_EXECUTED_TIME)] ?: -1,
-                preferences[booleanPreferencesKey(IS_PROGRESS)] ?: false,
-                preferences[booleanPreferencesKey(IS_SUCCESS)] ?: false
             )
         }
     }

@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -48,10 +49,13 @@ class BackupWorker(
     @Inject
     lateinit var authenticator: OneDriveAuthenticator
 
+    @Inject
+    lateinit var storage: WorkerStorageRepository
+
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
 
-        notifyStatus(progress = true, success = true)
+        notifyStatus(storage, progress = true, success = true)
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
@@ -67,7 +71,7 @@ class BackupWorker(
             if (authHeader.isNullOrBlank()) {
                 if (!initOneDrive()) {
                     signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
-                    notifyStatus(progress = false, success = false)
+                    notifyStatus(storage, progress = false, success = false)
                     return Result.failure(resultData)
                 } else {
                     authHeader = authenticator.authHeader
@@ -108,7 +112,7 @@ class BackupWorker(
                 if (e !is UnknownHostException && e !is SocketTimeoutException) {
                     CrashesHelper.logError(e, "Create session exception")
                 }
-                notifyStatus(progress = false, success = false)
+                notifyStatus(storage, progress = false, success = false)
                 return Result.retry()
             }
             //Uploading data by SESSION_PART_SIZE
@@ -132,7 +136,7 @@ class BackupWorker(
                             "bytesTransferred" to e.bytesTransferred.toString()
                         )
                         CrashesHelper.logError(e, properties, null)
-                        notifyStatus(progress = false, success = false)
+                        notifyStatus(storage, progress = false, success = false)
                         wrapper.cancelUploadSession(uploadSession.uploadUrl)
                         Result.retry()
                     } else {
@@ -147,7 +151,7 @@ class BackupWorker(
                             val properties = hashMapOf("Source" to "Send part io exception")
                             CrashesHelper.logError(e, properties)
                         }
-                        notifyStatus(progress = false, success = false)
+                        notifyStatus(storage, progress = false, success = false)
                         Result.retry()
                     } else {
                         continue
@@ -170,13 +174,13 @@ class BackupWorker(
             }
             finishNotification(filename, bytes.size)
             setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
-            notifyStatus(progress = false, success = true)
+            notifyStatus(storage, progress = false, success = true)
             return Result.success(resultData)
         } catch (exception: Throwable) {
             when (exception) {
                 is UnauthorizedException -> {
                     signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
-                    notifyStatus(progress = false, success = false)
+                    notifyStatus(storage, progress = false, success = false)
                     return Result.failure(resultData)
                 }
                 !is CancellationException -> {
@@ -198,7 +202,7 @@ class BackupWorker(
                     notificationManager!!.notify(notificationId, builder!!.build())
                 }
             }
-            notifyStatus(progress = false, success = true)
+            notifyStatus(storage, progress = false, success = true)
             return Result.failure(resultData)
         }
     }

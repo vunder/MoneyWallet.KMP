@@ -4,7 +4,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
@@ -17,23 +16,31 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
+import javax.inject.Inject
 import kotlin.random.Random
 
 class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
+    @Inject
+    lateinit var storage: WorkerStorageRepository
+
     override suspend fun doWork(): Result {
-        notifyStatus(progress = true, success = true)
+        (applicationContext as? App)?.appComponent?.inject(this)
+
+        notifyStatus(storage, progress = true, success = true)
         setProgress(resultData)
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)
         processAutoExecution(database)
         processScheduleNotifications(database)
         database.close()
-        notifyStatus(progress = false, success = true)
+        notifyStatus(storage, progress = false, success = true)
         return Result.success(resultData)
     }
 

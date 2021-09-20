@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
@@ -16,9 +15,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
@@ -36,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
@@ -59,6 +56,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     @Inject
     lateinit var authenticator: OneDriveAuthenticator
+
+    @Inject
+    lateinit var storage: WorkerStorageRepository
 
     private var contentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
@@ -303,7 +303,11 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             return
         }
         val file = File(backupFolder, filename)
-        val uri = FileProvider.getUriForFile(requireActivity(), "${BuildConfig.APPLICATION_ID}.provider", file)
+        val uri = FileProvider.getUriForFile(
+            requireActivity(),
+            "${BuildConfig.APPLICATION_ID}.provider",
+            file
+        )
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND
             type = "application/octet-stream"
@@ -493,10 +497,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         }
     }
 
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-        name = BackupWorker::class.java.simpleName
-    )
-
     private suspend fun refreshLastAutoBackup() {
         if (context == null) return
         val preference =
@@ -510,23 +510,17 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             val info = BackupWorker.getAllWorkInfos(requireContext())
                 .maxByOrNull { workInfo ->
                     max(
-                        workInfo.progress.getLong(
-                            BasicCoroutineWorker.LAST_EXECUTED_TIME,
-                            0
-                        ),
-                        workInfo.outputData.getLong(
-                            BasicCoroutineWorker.LAST_EXECUTED_TIME,
-                            0
-                        )
+                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
+                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
                     )
                 }
 
             if (info != null) {
                 var timeStamp =
-                    info.outputData.getLong(BasicCoroutineWorker.LAST_EXECUTED_TIME, -1)
+                    info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, -1)
                 if (timeStamp <= 0) {
                     val workerResults =
-                        BasicCoroutineWorker.getResults(requireContext().dataStore)
+                        storage.getResults(requireContext(), BackupWorker::class.java.simpleName)
                     if (!workerResults.second && workerResults.third) {
                         timeStamp = workerResults.first
                     }
