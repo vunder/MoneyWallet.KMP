@@ -16,17 +16,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableProjectBinding
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
@@ -107,10 +103,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 mAdapter!!.setItems(mProjects)
             })
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { queryProjects(it) }
+            binding.searchView.collectLatestChange(::queryProjects)
         }
     }
 

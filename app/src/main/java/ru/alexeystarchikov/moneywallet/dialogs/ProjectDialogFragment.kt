@@ -248,8 +248,8 @@ class ProjectDialogFragment : DialogFragment() {
 
     companion object {
         private val ARG_PROJECT_ID = ProjectDialogFragment::class.java.name + ".PROJECT_ID"
-        fun edit(fragmentManager: FragmentManager?, projectId: Int): Maybe<Project?> {
-            return Maybe.create { source: MaybeEmitter<Project?> ->
+        fun edit(fragmentManager: FragmentManager?, projectId: Int): Maybe<Project> {
+            return Maybe.create { source: MaybeEmitter<Project> ->
                 val fragment = ProjectDialogFragment()
                 val args = Bundle()
                 if (projectId > 0) {

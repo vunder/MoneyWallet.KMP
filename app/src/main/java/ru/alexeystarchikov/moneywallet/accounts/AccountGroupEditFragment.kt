@@ -16,22 +16,20 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.viewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -134,10 +132,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 
     private fun bindView() {
         lifecycleScope.launchWhenStarted {
-            binding.accountGroupName.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { text -> mViewModel!!.raiseName(text) }
+            binding.accountGroupName.collectLatestChange(mViewModel!!::raiseName)
         }
         mAdapter = AccountAdapter()
         binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
@@ -317,9 +312,9 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
             private val oldItems: List<Account>,
             private val newItems: List<Account>
         ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int =oldItems.size
+            override fun getOldListSize(): Int = oldItems.size
 
-            override fun getNewListSize(): Int =newItems.size
+            override fun getNewListSize(): Int = newItems.size
 
             override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
                 oldItems[oldItemPosition].id == newItems[newItemPosition].id
@@ -332,7 +327,9 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
                         && oldItem.balance == newItem.balance
                         && oldItem.isOpen == newItem.isOpen
                         && oldItem.additionalInfo == newItem.additionalInfo
-                        && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(newItem.image))
+                        && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(
+                    newItem.image
+                ))
             }
         }
     }

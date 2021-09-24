@@ -17,11 +17,10 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -158,16 +157,10 @@ class CurrencyTransferDialogFragment : DialogFragment() {
 
     private fun setupView() {
         lifecycleScope.launchWhenStarted {
-            binding.destAmountSourceCurrency.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { mViewModel!!.updateRate(it) }
+            binding.destAmountSourceCurrency.collectLatestChange { mViewModel?.updateRate(it) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.destAmountDestCurrency.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { mViewModel!!.updateAmount(it) }
+            binding.destAmountDestCurrency.collectLatestChange { mViewModel?.updateAmount(it) }
         }
         binding.refreshButton.setOnClickListener { refreshRate() }
     }

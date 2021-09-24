@@ -9,18 +9,16 @@ import android.widget.AdapterView.OnItemSelectedListener
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.*
@@ -139,13 +137,10 @@ class BudgetFragment : Fragment() {
         _binding = FragmentBudgetBinding.inflate(inflater, container, false)
         binding.budgetName.setText(mBudget!!.name)
         lifecycleScope.launchWhenStarted {
-            binding.budgetName.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { text ->
-                    mBudget?.name = text
-                    binding.budgetName.error = null
-                }
+            binding.budgetName.collectLatestChange { text ->
+                mBudget?.name = text
+                binding.budgetName.error = null
+            }
         }
         if (context != null) {
             val adapter = ArrayAdapter(
@@ -463,7 +458,8 @@ class BudgetFragment : Fragment() {
             }
 
             //Checking projects to remove
-            val currentBudgetProjects = mDatabase.budgetDao.getProjects(mBudget!!.id).toMutableList()
+            val currentBudgetProjects =
+                mDatabase.budgetDao.getProjects(mBudget!!.id).toMutableList()
             if (mDatabase.budgetDao.hasNullProject(mBudget!!.id)) {
                 currentBudgetProjects.add(null)
             }
@@ -491,7 +487,8 @@ class BudgetFragment : Fragment() {
             }
 
             //Checking receivers to remove
-            val currentBudgetReceivers = mDatabase.budgetDao.getReceivers(mBudget!!.id).toMutableList()
+            val currentBudgetReceivers =
+                mDatabase.budgetDao.getReceivers(mBudget!!.id).toMutableList()
             if (mDatabase.budgetDao.hasNullReceiver(mBudget!!.id)) {
                 currentBudgetReceivers.add(null)
             }

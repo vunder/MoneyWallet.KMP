@@ -7,13 +7,9 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionRecurringBinding
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.models.ScheduleType.Companion.fromInt
-import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.util.*
@@ -135,36 +131,30 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
 
         //Repeat count
         lifecycleScope.launchWhenStarted {
-            binding.repeatCount.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { text ->
-                    var count = 0
-                    if (text.isNotEmpty()) {
-                        try {
-                            count = abs(text.toInt())
-                        } catch (ignored: NumberFormatException) {
-                        }
+            binding.repeatCount.collectLatestChange { text ->
+                var count = 0
+                if (text.isNotEmpty()) {
+                    try {
+                        count = abs(text.toInt())
+                    } catch (ignored: NumberFormatException) {
                     }
-                    viewModel.setRepeatCount(if (count > 0) count else null)
                 }
+                viewModel.setRepeatCount(if (count > 0) count else null)
+            }
         }
 
         //Repeat period
         lifecycleScope.launchWhenStarted {
-            binding.period.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { text ->
-                    var period = 0
-                    if (text.isNotEmpty()) {
-                        try {
-                            period = abs(text.toInt())
-                        } catch (ignored: NumberFormatException) {
-                        }
+            binding.period.collectLatestChange { text ->
+                var period = 0
+                if (text.isNotEmpty()) {
+                    try {
+                        period = abs(text.toInt())
+                    } catch (ignored: NumberFormatException) {
                     }
-                    viewModel.repeatPeriod = if (period > 0) period else null
                 }
+                viewModel.repeatPeriod = if (period > 0) period else null
+            }
         }
 
         return binding.root
@@ -247,7 +237,7 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
     private fun templateSelected(pos: Int) {
         //Shifting forward for 1 to match ScheduleType to position
         //ScheduleType starts from None value, but the list shows items from Once, which has value 1
-        val scheduleType = fromInt(pos + 1)
+        val scheduleType = ScheduleType.fromInt(pos + 1)
         viewModel.setScheduleType(scheduleType)
     }
 

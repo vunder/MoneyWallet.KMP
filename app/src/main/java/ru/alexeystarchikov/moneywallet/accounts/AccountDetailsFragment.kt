@@ -43,7 +43,6 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
@@ -420,13 +419,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
             })
         lifecycleScope.launchWhenStarted {
-            searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { searchText: String ->
-                    val filterMode = mViewModel.filter().value
-                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
-                }
+            searchView.collectLatestChange { searchText: String ->
+                val filterMode = mViewModel.filter().value
+                updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+            }
         }
         mViewModel.filter().removeObservers(this)
         mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum? ->

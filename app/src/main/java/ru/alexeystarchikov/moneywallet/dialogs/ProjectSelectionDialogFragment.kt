@@ -13,18 +13,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment.Companion.edit
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -84,10 +80,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     }
                 })
             lifecycleScope.launchWhenStarted {
-                binding.searchView.queryTextChangeFlow()
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-                    .collectLatest { searchText -> queryProjects(searchText) }
+                binding.searchView.collectLatestChange(::queryProjects)
             }
             if (preferences.getBoolean("activate_project_search", false)) {
                 binding.searchView.isIconified = false
@@ -96,8 +89,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
         binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
             edit(parentFragmentManager, 0)
-                .filter { it != null }
-                .doOnSuccess { setSelectedProject(it!!) }
+                .doOnSuccess { setSelectedProject(it) }
                 .subscribe()
             true
         }
