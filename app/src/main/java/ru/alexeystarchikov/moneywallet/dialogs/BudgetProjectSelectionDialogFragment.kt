@@ -23,14 +23,14 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Project
-import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
+import kotlin.collections.ArrayList
 
 class BudgetProjectSelectionDialogFragment : DialogFragment() {
     private var mSelectionDialogListener: ((List<Project?>) -> Unit)? = null
     private var mAdapter: ProjectAdapter? = null
-    private var mProjects: List<Project?>? = null
+    private var mProjects: List<Project?> = ArrayList()
     private val mCompositeDisposable = CompositeDisposable()
 
     @Inject
@@ -57,11 +57,11 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 val projects: MutableList<Project?> = ArrayList()
-                if (mAdapter!!.selected.size != (mProjects!!.size + 1)) {
+                if (mAdapter!!.selected.size != (mProjects.size + 1)) {
                     if (mAdapter!!.selected.contains(null)) {
                         projects.add(null)
                     }
-                    for (project in mProjects!!) {
+                    for (project in mProjects) {
                         if (mAdapter!!.selected.contains(project!!.id)) {
                             projects.add(project)
                         }
@@ -104,6 +104,15 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             })
         lifecycleScope.launchWhenStarted {
             binding.searchView.collectLatestChange(::queryProjects)
+        }
+        binding.checkAll.setOnClickListener {
+            mAdapter?.selected?.clear()
+            mAdapter?.selected?.addAll(mAdapter!!.projects.map { it?.id })
+            mAdapter?.notifyDataSetChanged()
+        }
+        binding.uncheckAll.setOnClickListener {
+            mAdapter?.selected?.clear()
+            mAdapter?.notifyDataSetChanged()
         }
     }
 
@@ -208,25 +217,28 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             return ProjectHolder(layoutInflater, parent)
         }
 
-        fun setItems(projects: List<Project?>?) {
+        fun setItems(projects: List<Project?>) {
             mProjects.clear()
             mProjects.add(null)
-            mProjects.addAll(projects!!)
+            mProjects.addAll(projects)
             notifyDataSetChanged()
         }
 
-        val selected: List<Int?>
+        val selected: MutableList<Int?>
             get() = mSelected
+
+        val projects: List<Project?>
+            get() = mProjects
     }
 
     companion object {
         private val ARG_PROJECTS =
             BudgetProjectSelectionDialogFragment::class.java.name + ".PROJECTS"
 
-        fun newInstance(projects: List<Project?>?): BudgetProjectSelectionDialogFragment {
+        fun newInstance(projects: List<Project?>): BudgetProjectSelectionDialogFragment {
             val fragment = BudgetProjectSelectionDialogFragment()
             val args = Bundle()
-            if (projects != null && projects.isNotEmpty()) {
+            if (projects.isNotEmpty()) {
                 args.putString(ARG_PROJECTS, projects.joinToString(",") {
                     it?.id?.toString() ?: "null"
                 })
