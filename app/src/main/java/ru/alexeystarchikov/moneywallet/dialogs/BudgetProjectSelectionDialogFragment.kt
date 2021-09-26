@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.channels.Channel
@@ -53,7 +54,6 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        includeEmptyProject = arguments?.getBoolean(ARG_EMPTY_PROJECT, false) ?: false
         canHasEmptyProject = arguments?.getBoolean(ARG_CAN_HAS_EMPTY_PROJECT, false) ?: false
     }
 
@@ -122,6 +122,16 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog(bundle: Bundle) {
+        val ids: MutableList<Int?> = ArrayList()
+        if (bundle.containsKey(ARG_PROJECTS)) {
+            bundle.getString(ARG_PROJECTS, "")
+                .split(Pattern.quote(",").toRegex())
+                .filter { it.isNotBlank() }
+                .forEach { ids.add(if (it == "null") null else it.toInt()) }
+        }
+
+        includeEmptyProject = ids.contains(null) || ids.isEmpty()
+
         binding.includeEmptyProject.apply {
             setOnCheckedChangeListener { _, isChecked -> includeEmptyProjectChecked(isChecked) }
             isChecked = includeEmptyProject
@@ -169,24 +179,14 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                         )
                             .build()
 
-                        val ids: MutableList<Int> = ArrayList()
-                        if (bundle.containsKey(ARG_PROJECTS)) {
-                            bundle.getString(ARG_PROJECTS, "")
-                                .split(Pattern.quote(",").toRegex())
-                                .toTypedArray()
-                                .forEach { ids.add(it.toInt()) }
-                        }
-
                         if (ids.isNotEmpty()) {
-                            for (id in ids) {
-                                tracker!!.select(id.toLong())
+                            for (id in ids.filterNotNull()) {
+                                tracker?.select(id.toLong())
                             }
                         } else {
-                            for (i in list.indices) {
-                                tracker!!.select(list[i].id.toLong())
-                            }
+                            list.forEach { tracker?.select(it.id.toLong()) }
                         }
-                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
+                        tracker?.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
                             override fun onItemStateChanged(key: Long, selected: Boolean) {
                                 if (ignoreRecursiveSelection) return
                                 ignoreRecursiveSelection = true
@@ -209,7 +209,10 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                         }
                                     }
                                 }
-                                if (localIds.isNotEmpty()) tracker!!.setItemsSelected(localIds, selected)
+                                if (localIds.isNotEmpty()) tracker!!.setItemsSelected(
+                                    localIds,
+                                    selected
+                                )
                                 ignoreRecursiveSelection = false
                             }
 
@@ -231,13 +234,19 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_project, parent, false)), CompoundButton.OnCheckedChangeListener {
+    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_project, parent, false)),
+        CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var project: Project? = null
 
         fun bind(project: Project?, level: Int, isActivated: Boolean) {
             this.project = project
-            mCheckBox.text = String.format("%s%s", String(CharArray(level * 5)).replace('\u0000', ' '), project!!.name)
+            mCheckBox.text = String.format(
+                "%s%s",
+                String(CharArray(level * 5)).replace('\u0000', ' '),
+                project!!.name
+            )
             mCheckBox.isChecked = isActivated
         }
 
@@ -265,7 +274,11 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
             val project = mProjects[position]
             if (mTracker != null) {
-                holder.bind(project.project, project.level, mTracker!!.isSelected(project.project.id.toLong()))
+                holder.bind(
+                    project.project,
+                    project.level,
+                    mTracker!!.isSelected(project.project.id.toLong())
+                )
             }
         }
 
@@ -276,17 +289,29 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
         fun setItems(projects: List<Project>) {
             val newItems: MutableList<ProjectItem> = java.util.ArrayList()
-            val sorted = projects.sortedWith(compareBy { if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(it, projects) })
+            val sorted = projects.sortedWith(compareBy {
+                if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(
+                    it,
+                    projects
+                )
+            })
             for (i in sorted.indices) {
                 if (sorted[i].parentId == null) {
                     fillProjects(sorted[i], 0, sorted, newItems)
                 }
             }
-            mProjects = newItems
-            notifyDataSetChanged()
+
+            val diffResult = DiffUtil.calculateDiff(ProjectItemDiffCallback(mProjects, newItems))
+            mProjects = newItems.toList()
+            diffResult.dispatchUpdatesTo(this)
         }
 
-        private fun fillProjects(item: Project, level: Int, projects: List<Project>, results: MutableList<ProjectItem>) {
+        private fun fillProjects(
+            item: Project,
+            level: Int,
+            projects: List<Project>,
+            results: MutableList<ProjectItem>
+        ) {
             if (level > MAX_PARENT_LEVEL) {
                 return
             }
@@ -305,6 +330,28 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
         inner class ProjectItem(val project: Project, val level: Int)
 
+        inner class ProjectItemDiffCallback(
+            val oldItems: List<ProjectItem>,
+            var newItems: List<ProjectItem>
+        ) : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
+
+            override fun getNewListSize(): Int = newItems.size
+
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].project.id == newItems[newItemPosition].project.id
+
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                val oldProject = oldItems[oldItemPosition].project
+                val newProject = newItems[newItemPosition].project
+                return oldItems[oldItemPosition].level == newItems[newItemPosition].level
+                        && oldProject.name == newProject.name
+                        && oldProject.description == newProject.description
+                        && oldProject.fullName == newProject.fullName
+                        && oldProject.parentId == newProject.parentId
+            }
+        }
+
         init {
             setHasStableIds(true)
         }
@@ -314,8 +361,6 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         private const val MAX_PARENT_LEVEL = 128
         private val ARG_CAN_HAS_EMPTY_PROJECT =
             BudgetProjectSelectionDialogFragment::class.java.name + ".CAN_HAS_EMPTY_PROJECT"
-        private val ARG_EMPTY_PROJECT =
-            BudgetProjectSelectionDialogFragment::class.java.name + ".EMPTY_PROJECT"
         private val ARG_PROJECTS =
             BudgetProjectSelectionDialogFragment::class.java.name + ".PROJECTS"
 
@@ -330,11 +375,10 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 cancelListener = { channel.close() }
                 val args = Bundle().apply {
                     putBoolean(ARG_CAN_HAS_EMPTY_PROJECT, canHasEmptyProject)
-                    putBoolean(ARG_EMPTY_PROJECT, projects.isEmpty() || projects.contains(null))
                 }
                 if (projects.isNotEmpty()) {
-                    args.putString(ARG_PROJECTS, projects.filterNotNull().joinToString(",") {
-                        it.id.toString()
+                    args.putString(ARG_PROJECTS, projects.joinToString(",") {
+                        it?.id?.toString() ?: "null"
                     })
                 }
                 arguments = args
