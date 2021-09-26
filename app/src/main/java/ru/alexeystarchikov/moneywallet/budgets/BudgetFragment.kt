@@ -228,16 +228,17 @@ class BudgetFragment : Fragment() {
         //Receivers
         updateReceivers()
         binding.budgetReceivers.setOnClickListener {
-            val fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers)
-            fragment.setOnBudgetReceiverSelectionDialogListener { receivers ->
-                mBudgetReceivers.clear()
-                mBudgetReceivers.addAll(receivers)
-                updateReceivers()
+            lifecycleScope.launch {
+                BudgetReceiverSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    mBudgetReceivers,
+                    true
+                ).collect { receivers ->
+                    mBudgetReceivers.clear()
+                    mBudgetReceivers.addAll(receivers)
+                    updateReceivers()
+                }
             }
-            fragment.show(
-                requireActivity().supportFragmentManager,
-                "BudgetReceiversSelectionDialog"
-            )
         }
 
         //Date range

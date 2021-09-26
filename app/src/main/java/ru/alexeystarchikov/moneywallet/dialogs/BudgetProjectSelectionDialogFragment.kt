@@ -100,7 +100,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             if (button.id == R.id.uncheckAll) {
                 tracker!!.clearSelection()
             } else if (button.id == R.id.checkAll) {
-                val ids: MutableList<Long> = java.util.ArrayList(items!!.size)
+                val ids: MutableList<Long> = ArrayList(items!!.size)
                 for ((id) in items!!) {
                     ids.add(id.toLong())
                 }
@@ -190,8 +190,8 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                             override fun onItemStateChanged(key: Long, selected: Boolean) {
                                 if (ignoreRecursiveSelection) return
                                 ignoreRecursiveSelection = true
-                                val localIds: MutableList<Long> = java.util.ArrayList()
-                                val queue: MutableList<Project> = java.util.ArrayList()
+                                val localIds: MutableList<Long> = ArrayList()
+                                val queue: MutableList<Project> = ArrayList()
                                 val id = key.toInt()
                                 for (item in items!!) {
                                     if (item.id == id) {
@@ -261,15 +261,14 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class ProjectAdapter : RecyclerView.Adapter<ProjectHolder>() {
-        private var mProjects: List<ProjectItem> = java.util.ArrayList()
+        private var mProjects: List<ProjectItem> = ArrayList()
         private var mTracker: SelectionTracker<Long>? = null
+
         fun setTracker(tracker: SelectionTracker<Long>?) {
             mTracker = tracker
         }
 
-        override fun getItemCount(): Int {
-            return mProjects.size
-        }
+        override fun getItemCount(): Int = mProjects.size
 
         override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
             val project = mProjects[position]
@@ -288,7 +287,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         }
 
         fun setItems(projects: List<Project>) {
-            val newItems: MutableList<ProjectItem> = java.util.ArrayList()
+            val newItems: MutableList<ProjectItem> = ArrayList()
             val sorted = projects.sortedWith(compareBy {
                 if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(
                     it,
