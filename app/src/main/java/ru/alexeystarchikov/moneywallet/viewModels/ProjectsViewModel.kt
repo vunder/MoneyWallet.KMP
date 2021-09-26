@@ -10,7 +10,7 @@ import javax.inject.Inject
 
 class ProjectsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
     private val mProjectsTree: LiveData<List<Project>>
-    private val mProjects: LiveData<List<Project>> = mDatabase.projectDao.all
+    private val mProjects: LiveData<List<Project>> = mDatabase.projectDao.allLive
 
     private fun fillProjects(source: MutableList<Project>, dest: MutableList<Project>, parent: Project, level: Int) {
         val prefix = CharArray(5 * level)

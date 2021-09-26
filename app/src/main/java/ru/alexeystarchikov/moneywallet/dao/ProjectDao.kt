@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Project
 
 @Dao
@@ -31,13 +32,19 @@ abstract class ProjectDao {
     abstract fun all(): List<Project>
 
     @get:Query("SELECT * FROM Project ORDER BY FullName")
-    abstract val all: LiveData<List<Project>>
+    abstract val allLive: LiveData<List<Project>>
+
+    @get:Query("SELECT * FROM Project ORDER BY FullName")
+    abstract val all: Flow<List<Project>>
 
     @Query("SELECT EXISTS(SELECT ProjectID FROM Project)")
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
     abstract fun getAll(query: String): LiveData<List<Project>>
+
+    @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
+    abstract fun getAllFlow(query: String): Flow<List<Project>>
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String): Project?

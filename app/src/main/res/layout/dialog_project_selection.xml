@@ -33,6 +33,13 @@
 
     </androidx.appcompat.widget.Toolbar>
 
+    <CheckBox
+        android:id="@+id/includeEmptyProject"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/report_settings_projects_include_empty_project"
+        android:layout_marginStart="8dp"/>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"
         android:layout_width="match_parent"

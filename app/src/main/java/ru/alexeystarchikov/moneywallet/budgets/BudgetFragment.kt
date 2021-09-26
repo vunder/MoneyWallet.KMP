@@ -9,6 +9,8 @@ import android.widget.AdapterView.OnItemSelectedListener
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -179,64 +181,65 @@ class BudgetFragment : Fragment() {
             }
             dialog.show(requireActivity().supportFragmentManager, "BudgetLimitEditDialog")
         }
-        if (context != null) {
-            //Categories
-            updateCategories()
-            binding.budgetCategories.setOnClickListener {
-                val fragment = BudgetCategorySelectionDialogFragment.newInstance(mBudgetCategories)
-                fragment.setOnBudgetCategorySelectionDialogListener { categories ->
-                    mBudgetCategories.clear()
-                    mBudgetCategories.addAll(categories)
-                    updateCategories()
-                }
-                fragment.show(
-                    requireActivity().supportFragmentManager,
-                    "BudgetCategoriesSelectionDialog"
-                )
+
+        //Categories
+        updateCategories()
+        binding.budgetCategories.setOnClickListener {
+            val fragment = BudgetCategorySelectionDialogFragment.newInstance(mBudgetCategories)
+            fragment.setOnBudgetCategorySelectionDialogListener { categories ->
+                mBudgetCategories.clear()
+                mBudgetCategories.addAll(categories)
+                updateCategories()
             }
-            //Projects
-            updateProjects()
-            binding.budgetProjects.setOnClickListener {
-                val fragment = BudgetProjectSelectionDialogFragment.newInstance(mBudgetProjects)
-                fragment.setOnBudgetProjectSelectionDialogListener { projects ->
+            fragment.show(
+                requireActivity().supportFragmentManager,
+                "BudgetCategoriesSelectionDialog"
+            )
+        }
+        //Projects
+        updateProjects()
+        binding.budgetProjects.setOnClickListener {
+            lifecycleScope.launch {
+                BudgetProjectSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    mBudgetProjects,
+                    true
+                ).collect { projects ->
                     mBudgetProjects.clear()
                     mBudgetProjects.addAll(projects)
                     updateProjects()
                 }
-                fragment.show(
-                    requireActivity().supportFragmentManager,
-                    "BudgetProjectsSelectionDialog"
-                )
-            }
-            //Accounts
-            updateAccounts()
-            binding.budgetAccounts.setOnClickListener {
-                val fragment = BudgetAccountSelectionDialogFragment.newInstance(mBudgetAccounts)
-                fragment.setOnBudgetAccountSelectionDialogListener { accounts ->
-                    mBudgetAccounts.clear()
-                    mBudgetAccounts.addAll(accounts)
-                    updateAccounts()
-                }
-                fragment.show(
-                    requireActivity().supportFragmentManager,
-                    "BudgetAccountsSelectionDialog"
-                )
-            }
-            //Receivers
-            updateReceivers()
-            binding.budgetReceivers.setOnClickListener {
-                val fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers)
-                fragment.setOnBudgetReceiverSelectionDialogListener { receivers ->
-                    mBudgetReceivers.clear()
-                    mBudgetReceivers.addAll(receivers)
-                    updateReceivers()
-                }
-                fragment.show(
-                    requireActivity().supportFragmentManager,
-                    "BudgetReceiversSelectionDialog"
-                )
             }
         }
+        //Accounts
+        updateAccounts()
+        binding.budgetAccounts.setOnClickListener {
+            val fragment = BudgetAccountSelectionDialogFragment.newInstance(mBudgetAccounts)
+            fragment.setOnBudgetAccountSelectionDialogListener { accounts ->
+                mBudgetAccounts.clear()
+                mBudgetAccounts.addAll(accounts)
+                updateAccounts()
+            }
+            fragment.show(
+                requireActivity().supportFragmentManager,
+                "BudgetAccountsSelectionDialog"
+            )
+        }
+        //Receivers
+        updateReceivers()
+        binding.budgetReceivers.setOnClickListener {
+            val fragment = BudgetReceiverSelectionDialogFragment.newInstance(mBudgetReceivers)
+            fragment.setOnBudgetReceiverSelectionDialogListener { receivers ->
+                mBudgetReceivers.clear()
+                mBudgetReceivers.addAll(receivers)
+                updateReceivers()
+            }
+            fragment.show(
+                requireActivity().supportFragmentManager,
+                "BudgetReceiversSelectionDialog"
+            )
+        }
+
         //Date range
         binding.budgetDateRange.setOnClickListener {
             val fragment = BudgetDateRangeDialogFragment.newInstance(
