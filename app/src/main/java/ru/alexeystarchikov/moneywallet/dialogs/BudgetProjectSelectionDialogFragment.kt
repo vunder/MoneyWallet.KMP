@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemReportProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
@@ -86,8 +87,8 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         _binding = null
+        super.onDestroyView()
     }
 
     private fun includeEmptyProjectChecked(checked: Boolean) {
@@ -235,19 +236,19 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_project, parent, false)),
+        RecyclerView.ViewHolder(ListItemReportProjectBinding.inflate(inflater, parent, false).root),
         CompoundButton.OnCheckedChangeListener {
-        private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
+        private val checkBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private var project: Project? = null
 
         fun bind(project: Project?, level: Int, isActivated: Boolean) {
             this.project = project
-            mCheckBox.text = String.format(
+            checkBox.text = String.format(
                 "%s%s",
                 String(CharArray(level * 5)).replace('\u0000', ' '),
                 project!!.name
             )
-            mCheckBox.isChecked = isActivated
+            checkBox.isChecked = isActivated
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
@@ -256,7 +257,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         }
 
         init {
-            mCheckBox.setOnCheckedChangeListener(this)
+            checkBox.setOnCheckedChangeListener(this)
         }
     }
 

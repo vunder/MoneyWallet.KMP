@@ -214,16 +214,16 @@ class BudgetFragment : Fragment() {
         //Accounts
         updateAccounts()
         binding.budgetAccounts.setOnClickListener {
-            val fragment = BudgetAccountSelectionDialogFragment.newInstance(mBudgetAccounts)
-            fragment.setOnBudgetAccountSelectionDialogListener { accounts ->
-                mBudgetAccounts.clear()
-                mBudgetAccounts.addAll(accounts)
-                updateAccounts()
+            lifecycleScope.launch {
+                BudgetAccountSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    mBudgetAccounts
+                ).collect { accounts ->
+                    mBudgetAccounts.clear()
+                    mBudgetAccounts.addAll(accounts)
+                    updateAccounts()
+                }
             }
-            fragment.show(
-                requireActivity().supportFragmentManager,
-                "BudgetAccountsSelectionDialog"
-            )
         }
         //Receivers
         updateReceivers()
@@ -286,7 +286,9 @@ class BudgetFragment : Fragment() {
             it?.id?.toString() ?: "null"
         })
         //Accounts
-        outState.putString(FIELD_ACCOUNTS, mBudgetAccounts.joinToString(",") { it.id.toString() })
+        outState.putString(
+            FIELD_ACCOUNTS,
+            mBudgetAccounts.joinToString(",") { it.id.toString() })
         //Receivers
         outState.putString(FIELD_RECEIVERS, mBudgetReceivers.joinToString(",") {
             it?.id?.toString() ?: "null"
@@ -384,7 +386,11 @@ class BudgetFragment : Fragment() {
             binding.budgetName.error = null
         }
         if (mBudgetCategories.isEmpty()) {
-            Toast.makeText(context, R.string.budget_categories_empty_message, Toast.LENGTH_SHORT)
+            Toast.makeText(
+                context,
+                R.string.budget_categories_empty_message,
+                Toast.LENGTH_SHORT
+            )
                 .show()
             return
         }
