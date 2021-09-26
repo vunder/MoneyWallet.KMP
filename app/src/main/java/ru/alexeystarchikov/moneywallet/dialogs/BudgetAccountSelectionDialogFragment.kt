@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableAccountBinding
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -53,7 +54,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
+        val binding = DialogAccountSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -75,7 +76,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         super.onDestroy()
     }
 
-    private fun setupDialog(binding: DialogProjectSelectionBinding, bundle: Bundle) {
+    private fun setupDialog(binding: DialogAccountSelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids = ArrayList<Int>()
         if (bundle.containsKey(ARG_ACCOUNTS)) {
