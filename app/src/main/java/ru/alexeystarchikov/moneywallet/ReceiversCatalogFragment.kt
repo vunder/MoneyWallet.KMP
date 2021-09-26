@@ -210,7 +210,7 @@ class ReceiversCatalogFragment : Fragment() {
                 }
                 newItems.add(ReceiverItem(receiver))
             }
-            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(items, newItems))
+            val diffResult = DiffUtil.calculateDiff(CustomItemDiffCallback(items, newItems))
             items = newItems.toList()
             diffResult.dispatchUpdatesTo(this)
         }
@@ -222,7 +222,7 @@ class ReceiversCatalogFragment : Fragment() {
             return if (Character.isLetter(letter)) letter.toString() else "#"
         }
 
-        private inner class ReceiverDiffCallback(
+        private inner class CustomItemDiffCallback(
             private val oldItems: List<CustomItem>,
             private val newItems: List<CustomItem>
         ) : DiffUtil.Callback() {
