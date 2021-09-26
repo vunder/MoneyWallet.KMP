@@ -315,7 +315,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         fun setItems(receivers: List<ReceiverWithLocation>) {
-            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(this.receivers, receivers))
+            val diffResult = DiffUtil.calculateDiff(ReceiverWithLocationDiffCallback(this.receivers, receivers))
             this.receivers = receivers.toList()
             diffResult.dispatchUpdatesTo(this)
         }
@@ -326,7 +326,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             notifyDataSetChanged()
         }
 
-        private inner class ReceiverDiffCallback(
+        private inner class ReceiverWithLocationDiffCallback(
             var oldItems: List<ReceiverWithLocation>,
             var newItems: List<ReceiverWithLocation>
         ) : DiffUtil.Callback() {

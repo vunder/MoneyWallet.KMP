@@ -19,17 +19,16 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -143,10 +142,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 }
         }
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { searchText -> queryCategories(searchText) }
+            binding.searchView.collectLatestChange(::queryCategories)
         }
         if (preferences.getBoolean("activate_category_search", false)) {
             binding.searchView.isIconified = false

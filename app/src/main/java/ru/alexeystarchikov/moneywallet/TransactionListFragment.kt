@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -38,13 +39,9 @@ import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
-import ru.alexeystarchikov.moneywallet.helpers.getId
-import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import javax.inject.Inject
 
 class TransactionListFragment : Fragment(), OnBackPressed {
@@ -522,13 +519,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
 //            }
 //        });
         lifecycleScope.launchWhenStarted {
-            (menuItem.actionView as? SearchView)?.queryTextChangeFlow()
-                ?.debounce(Settings.SEARCH_DELAY)
-                ?.distinctUntilChanged()
-                ?.collectLatest { text ->
-                    val filterMode = mViewModel!!.filter().value
-                    updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
-                }
+            (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
+                val filterMode = mViewModel!!.filter().value
+                updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+            }
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total

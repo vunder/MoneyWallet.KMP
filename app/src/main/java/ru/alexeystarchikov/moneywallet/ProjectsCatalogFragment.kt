@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.annotation.SuppressLint
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -23,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBindi
 import ru.alexeystarchikov.moneywallet.databinding.ProjectItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
 import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ProjectDiffCallback
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import javax.inject.Inject
 
@@ -149,29 +149,6 @@ class ProjectsCatalogFragment private constructor() : Fragment() {
             val diffResult = DiffUtil.calculateDiff(ProjectDiffCallback(mProjects, projects))
             mProjects = projects.toList()
             diffResult.dispatchUpdatesTo(this)
-        }
-    }
-
-    private class ProjectDiffCallback(
-        private val oldItems: List<Project>,
-        private var newItems: List<Project>
-    ) : DiffUtil.Callback() {
-        override fun getOldListSize(): Int =
-            oldItems.size
-
-        override fun getNewListSize(): Int =
-            newItems.size
-
-        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldItems[oldItemPosition].id == newItems[newItemPosition].id
-
-        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-            val oldItem = oldItems[oldItemPosition]
-            val newItem = newItems[newItemPosition]
-            return oldItem.name == newItem.name
-                    && oldItem.description == newItem.description
-                    && oldItem.fullName == newItem.fullName
-                    && oldItem.parentId == newItem.parentId
         }
     }
 

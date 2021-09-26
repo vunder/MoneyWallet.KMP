@@ -13,9 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment.Companion.edit
 import ru.alexeystarchikov.moneywallet.R
@@ -60,54 +59,46 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         mAdapter = ProjectAdapter()
         binding.recyclerView.adapter = mAdapter
-        if (context != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        lifecycleScope.launch {
             mDatabase
                 .projectDao
                 .all
-                .observe(this, { list ->
-                    mAdapter!!.setItems(list, "")
-                    if (list != null) {
-                        val projectId = arguments?.getInt(ARG_PROJECT_ID, 0)
-                            ?: preferences.getInt("last_used_project_id", 0)
-                        if (projectId > 0) {
-                            for (i in list.indices) {
-                                if (list[i].id == projectId) {
-                                    (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                        i,
-                                        20
-                                    )
-                                    break
-                                }
+                .collect { list ->
+                    mAdapter?.setItems(list, "")
+                    val projectId = arguments?.getInt(ARG_PROJECT_ID, 0)
+                        ?: preferences.getInt("last_used_project_id", 0)
+                    if (projectId > 0) {
+                        for (i in list.indices) {
+                            if (list[i].id == projectId) {
+                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                    i,
+                                    20
+                                )
+                                break
                             }
                         }
                     }
-                })
-            lifecycleScope.launchWhenStarted {
-                binding.searchView.queryTextChangeFlow()
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-                    .collectLatest { searchText -> queryProjects(searchText) }
-            }
-            if (preferences.getBoolean("activate_project_search", false)) {
-                binding.searchView.isIconified = false
-            }
+                }
         }
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeFlow()
+                .debounce(Settings.SEARCH_DELAY)
+                .distinctUntilChanged()
+                .flatMapMerge { mDatabase.projectDao.all.map { list -> Pair(list, it) } }
+                .collectLatest { mAdapter?.setItems(it.first, it.second) }
+        }
+        if (preferences.getBoolean("activate_project_search", false)) {
+            binding.searchView.isIconified = false
+        }
+
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
         binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
             edit(parentFragmentManager, 0)
-                .filter { it != null }
-                .doOnSuccess { setSelectedProject(it!!) }
+                .doOnSuccess { setSelectedProject(it) }
                 .subscribe()
             true
         }
-    }
-
-    private fun queryProjects(searchText: String) {
-        mDatabase
-            .projectDao
-            .all
-            .observe(this, { list -> mAdapter!!.setItems(list, searchText) })
     }
 
     override fun onDestroyView() {
@@ -201,7 +192,10 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     val subs = result[i].Subprojects
                     for (j in subs.indices) {
                         val subitem = subs[j]
-                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(filterString, subitem.name.lowercase(Locale.getDefault()))
+                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(
+                            filterString,
+                            subitem.name.lowercase(Locale.getDefault())
+                        )
                         if (has) {
                             break
                         }

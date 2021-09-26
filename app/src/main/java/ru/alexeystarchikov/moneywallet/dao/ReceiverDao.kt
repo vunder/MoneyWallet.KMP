@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import kotlin.math.cos
@@ -41,8 +42,14 @@ abstract class ReceiverDao {
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
     abstract val all: LiveData<List<Receiver>>
 
+    @get:Query("SELECT * FROM Receiver ORDER BY Name")
+    abstract val allFlow: Flow<List<Receiver>>
+
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     abstract fun getAll(query: String): LiveData<List<Receiver>>
+
+    @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
+    abstract fun getAllFlow(query: String): Flow<List<Receiver>>
 
     @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
     abstract fun findExact(name: String?): Receiver?

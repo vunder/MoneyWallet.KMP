@@ -16,15 +16,13 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputLayout
-import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContract
-import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -49,23 +47,17 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         binding.groupSeparator.setText(PreferencesHelper.getExportGroupSeparator(context))
 
         val alertDialog = AlertDialog.Builder(requireContext())
-                .setCancelable(true)
-                .setPositiveButton(R.string.dialog_ok) { _, _ -> saveFormat() }
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .setView(binding.root)
-                .create()
+            .setCancelable(true)
+            .setPositiveButton(R.string.dialog_ok) { _, _ -> saveFormat() }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .setView(binding.root)
+            .create()
 
         lifecycleScope.launchWhenStarted {
-            binding.decimalSeparator.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { checkNumberFormat(binding.decimalSeparatorLayout) }
+            binding.decimalSeparator.collectLatestChange { checkNumberFormat(binding.decimalSeparatorLayout) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.groupSeparator.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { checkNumberFormat(binding.groupSeparatorLayout) }
+            binding.groupSeparator.collectLatestChange { checkNumberFormat(binding.groupSeparatorLayout) }
         }
 
         updateDateResult(format)
@@ -85,37 +77,45 @@ class CsvDataFormatDialogFragment : DialogFragment() {
             binding.dateResult.text = sdf.format(Date())
         } catch (e: IllegalArgumentException) {
             val properties = hashMapOf(
-                    "Source" to "CsvDataFormatDialogFragment.updateDateResult",
-                    "format" to format,
-                    "Locale" to Locale.getDefault().toString()
+                "Source" to "CsvDataFormatDialogFragment.updateDateResult",
+                "format" to format,
+                "Locale" to Locale.getDefault().toString()
             )
             CrashesHelper.logError(e, properties)
         }
     }
 
     private fun checkNumberFormat(inputLayout: TextInputLayout?) {
-        val isNotEmpty = binding.decimalSeparator.text!!.isNotEmpty() && binding.groupSeparator.text!!.isNotEmpty()
+        val isNotEmpty =
+            binding.decimalSeparator.text!!.isNotEmpty() && binding.groupSeparator.text!!.isNotEmpty()
         var isFormatCorrect = false
         if (isNotEmpty) {
             try {
                 val symbols = DecimalFormatSymbols(Locale.getDefault())
-                symbols.decimalSeparator = PreferencesHelper.getExportDecimalSeparator(context).first()
-                symbols.groupingSeparator = PreferencesHelper.getExportGroupSeparator(context).first()
+                symbols.decimalSeparator =
+                    PreferencesHelper.getExportDecimalSeparator(context).first()
+                symbols.groupingSeparator =
+                    PreferencesHelper.getExportGroupSeparator(context).first()
                 val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
                 decimalFormat.format(123.456)
                 inputLayout?.error = null
                 isFormatCorrect = true
             } catch (ignored: IllegalArgumentException) {
                 isFormatCorrect = false
-                inputLayout?.error = getString(R.string.prefs_database_export_csv_data_format_number_wrong_separator)
+                inputLayout?.error =
+                    getString(R.string.prefs_database_export_csv_data_format_number_wrong_separator)
             }
         } else if (inputLayout != null) {
-            inputLayout.error = getString(R.string.prefs_database_export_csv_data_format_number_empty_separator)
+            inputLayout.error =
+                getString(R.string.prefs_database_export_csv_data_format_number_empty_separator)
         }
         val noError = isNotEmpty && isFormatCorrect
         (this.dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = noError
         if (noError)
-            updateNumberResult(binding.decimalSeparator.text.toString(), binding.groupSeparator.text.toString())
+            updateNumberResult(
+                binding.decimalSeparator.text.toString(),
+                binding.groupSeparator.text.toString()
+            )
     }
 
     private fun updateNumberResult(decimal: String, group: String) {
@@ -128,16 +128,20 @@ class CsvDataFormatDialogFragment : DialogFragment() {
 
     private fun saveFormat() {
         PreferencesHelper.setExportDateFormat(context, adapter.getFormat())
-        PreferencesHelper.setExportDecimalSeparator(context, binding.decimalSeparator.text.toString())
+        PreferencesHelper.setExportDecimalSeparator(
+            context,
+            binding.decimalSeparator.text.toString()
+        )
         PreferencesHelper.setExportGroupSeparator(context, binding.groupSeparator.text.toString())
     }
 
-    class DateAdapter(private val format: String, private val listener: (fmt: String) -> Unit) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
+    class DateAdapter(private val format: String, private val listener: (fmt: String) -> Unit) :
+        RecyclerView.Adapter<RecyclerView.ViewHolder>(), ActionCompletionContract {
         private val items: MutableList<Char> = mutableListOf()
         private val textMap: Map<Char, Int> = hashMapOf(
-                'd' to R.string.day_text,
-                'M' to R.string.month_text,
-                'y' to R.string.year_text
+            'd' to R.string.day_text,
+            'M' to R.string.month_text,
+            'y' to R.string.year_text
         )
         lateinit var touchHelper: ItemTouchHelper
 
@@ -154,7 +158,8 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val itemView = LayoutInflater.from(parent.context).inflate(R.layout.list_item_date_format, parent, false)
+            val itemView = LayoutInflater.from(parent.context)
+                .inflate(R.layout.list_item_date_format, parent, false)
             return object : RecyclerView.ViewHolder(itemView) {}
         }
 
@@ -186,7 +191,8 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         }
 
         fun getFormat(): String {
-            val localFormat = "dd.MM.yyyy"//(SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault()) as SimpleDateFormat).toPattern()
+            val localFormat =
+                "dd.MM.yyyy"//(SimpleDateFormat.getDateInstance(SimpleDateFormat.SHORT, Locale.getDefault()) as SimpleDateFormat).toPattern()
             var format = ""
             items.forEachIndexed { i, x ->
                 val count = localFormat.count { c -> c == x }

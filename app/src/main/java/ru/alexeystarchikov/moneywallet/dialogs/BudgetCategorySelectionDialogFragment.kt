@@ -17,18 +17,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.ArrayList
 import java.util.regex.Pattern
 import javax.inject.Inject
@@ -56,7 +52,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
+        val binding = DialogCategorySelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -74,7 +70,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         super.onDestroy()
     }
 
-    private fun setupDialog(binding: DialogProjectSelectionBinding, bundle: Bundle) {
+    private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids = ArrayList<Int>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
@@ -96,10 +92,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 }
         }
         lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .collectLatest { queryCategories(it) }
+            binding.searchView.collectLatestChange(::queryCategories)
         }
     }
 
