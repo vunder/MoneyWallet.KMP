@@ -173,9 +173,8 @@ dependencies {
     //AndroidX
     implementation 'androidx.core:core-ktx:1.7.0-beta01'
     implementation 'androidx.vectordrawable:vectordrawable:1.1.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.1'
     implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.4'
-//    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.datastore:datastore-preferences:1.0.0'
 
     //Lifecycle
