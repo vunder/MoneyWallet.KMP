@@ -8,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import android.widget.Toast
@@ -98,23 +97,6 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         raiseNoneSelected()
     }
 
-    private fun checkUncheckAll(button: Button) {
-        if (tracker != null) {
-            if (button.id == R.id.uncheckAll) {
-                tracker!!.clearSelection()
-            } else if (button.id == R.id.checkAll) {
-                val ids: MutableList<Long> = ArrayList(items!!.size)
-                ignoreRecursiveSelection = maxCount > 0
-                for ((id) in items!!) {
-                    ids.add(id.toLong())
-                }
-                tracker!!.setItemsSelected(ids, true)
-                ignoreRecursiveSelection = false
-            }
-        }
-        raiseNoneSelected()
-    }
-
     private fun raiseNoneSelected() {
         val none =
             (!canIncludeEmptyCategory || !includeEmptyCategory) && (tracker == null || !tracker!!.hasSelection())
@@ -132,8 +114,16 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             visibility = if (canIncludeEmptyCategory) View.VISIBLE else View.GONE
             isChecked = includeEmptyCategory
         }
-        binding.checkAll.setOnClickListener { checkUncheckAll(it as Button) }
-        binding.uncheckAll.setOnClickListener { checkUncheckAll(it as Button) }
+        binding.checkAll.setOnClickListener {
+            ignoreRecursiveSelection = maxCount > 0
+            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            ignoreRecursiveSelection = false
+            raiseNoneSelected()
+        }
+        binding.uncheckAll.setOnClickListener {
+            tracker?.clearSelection()
+            raiseNoneSelected()
+        }
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = CategoryAdapter()
         binding.recyclerView.adapter = adapter
