@@ -76,7 +76,7 @@ class ReportSettingsFragment : Fragment() {
             R.id.save_new_report -> {
                 NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
                     .doOnSuccess { presenter ->
-                        viewModel?.saveNewReport(requireActivity(), presenter!!)
+                        viewModel?.saveNewReport(requireActivity(), presenter)
                         ViewModelProvider(
                             requireActivity(),
                             viewModelFactory
@@ -365,9 +365,9 @@ class ReportSettingsFragment : Fragment() {
                         if (includeEmpty) {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category))
                         }
-                        categoryNames.addAll(categories.map { database.categoryDao[id]?.name }
+                        categoryNames.addAll(categories.map { database.categoryDao[it]?.name }
                             .filterNotNull())
-                        var idx = min(2, categoryNames.size - if (includeEmpty) 1 else 0)
+                        var idx = min(3, categoryNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
                         var value = categoryNames.subList(0, idx).joinToString(", ")
                         if (categories.size > min(if (includeEmpty) 2 else 3, categories.size)) {
@@ -391,9 +391,9 @@ class ReportSettingsFragment : Fragment() {
                         if (includeEmpty) {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project))
                         }
-                        projectNames.addAll(projects.map { database.projectDao[id]?.name }
+                        projectNames.addAll(projects.map { database.projectDao[it]?.name }
                             .filterNotNull())
-                        var idx = min(2, projectNames.size - if (includeEmpty) 1 else 0)
+                        var idx = min(3, projectNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
                         var value = projectNames.subList(0, idx).joinToString(", ")
                         if (projects.size > min(if (includeEmpty) 2 else 3, projects.size)) {
@@ -417,9 +417,9 @@ class ReportSettingsFragment : Fragment() {
                         if (includeEmpty) {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver))
                         }
-                        receiverNames.addAll(receivers.map { database.receiverDao[id]?.name }
+                        receiverNames.addAll(receivers.map { database.receiverDao[it]?.name }
                             .filterNotNull())
-                        var idx = min(2, receiverNames.size - if (includeEmpty) 1 else 0)
+                        var idx = min(3, receiverNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
                         var value = receiverNames.subList(0, idx).joinToString(", ")
                         if (receivers.size > min(if (includeEmpty) 2 else 3, receivers.size)) {
@@ -566,8 +566,8 @@ class ReportSettingsFragment : Fragment() {
                         if (withoutTags) {
                             tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
                         }
-                        tagNames.addAll(tags.map { database.tagDao[id]?.name }.filterNotNull())
-                        var idx = min(2, tagNames.size - if (withoutTags) 1 else 0)
+                        tagNames.addAll(tags.map { database.tagDao[it]?.name }.filterNotNull())
+                        var idx = min(3, tagNames.size - if (withoutTags) 1 else 0)
                         idx = max(0, idx)
                         var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {
@@ -583,7 +583,7 @@ class ReportSettingsFragment : Fragment() {
                         valueTextView.setText(R.string.report_settings_tags_all_tags)
                     } else {
                         val tagNames = ArrayList<String>()
-                        tagNames.addAll(tags.map { database.tagDao[id]?.name }.filterNotNull())
+                        tagNames.addAll(tags.map { database.tagDao[it]?.name }.filterNotNull())
                         val idx = min(3, tagNames.size)
                         var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(3, tags.size)) {
