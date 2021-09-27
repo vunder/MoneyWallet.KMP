@@ -28,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.DialogReportReceiverSelectionBinding
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ReceiverDiffCallback
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
@@ -43,7 +43,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     private var items: List<Receiver>? = null
     private var okListener: ((List<Receiver?>) -> Unit)? = null
     private var cancelListener: (() -> Unit)? = null
-    private var _binding: DialogReceiverSelectionBinding? = null
+    private var _binding: DialogReportReceiverSelectionBinding? = null
     private val binding get() = _binding!!
     private val adapter = ReceiverAdapter()
 
@@ -57,7 +57,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogReceiverSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogReportReceiverSelectionBinding.inflate(LayoutInflater.from(context))
         setupDialog((savedInstanceState ?: arguments)!!)
         val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(true)

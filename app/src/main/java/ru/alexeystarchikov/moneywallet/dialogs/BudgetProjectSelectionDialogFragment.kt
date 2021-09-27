@@ -28,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.DialogReportProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemReportProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -45,7 +45,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     private var ignoreRecursiveSelection = false
     private var okListener: ((List<Project?>) -> Unit)? = null
     private var cancelListener: (() -> Unit)? = null
-    private var _binding: DialogProjectSelectionBinding? = null
+    private var _binding: DialogReportProjectSelectionBinding? = null
     private val binding get() = _binding!!
     private val adapter = ProjectAdapter()
 
@@ -59,7 +59,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogProjectSelectionBinding.inflate(layoutInflater)
+        _binding = DialogReportProjectSelectionBinding.inflate(layoutInflater)
         setupDialog((savedInstanceState ?: arguments)!!)
         val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(true)

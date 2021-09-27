@@ -430,13 +430,11 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     private fun projectClick() {
         if (viewModel.hasSplits()) {
-            if (context != null) {
-                AlertDialog.Builder(requireContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
-            }
+            AlertDialog.Builder(requireContext())
+                .setMessage(R.string.splits_reset_ask)
+                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
+                .setNegativeButton(R.string.dialog_no, null)
+                .show()
         } else {
             selectProject()
         }
@@ -444,13 +442,11 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     private fun clearProjectClick() {
         if (viewModel.hasSplits()) {
-            if (context != null) {
-                AlertDialog.Builder(requireContext())
-                    .setMessage(R.string.splits_reset_ask)
-                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
-            }
+            AlertDialog.Builder(requireContext())
+                .setMessage(R.string.splits_reset_ask)
+                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
+                .setNegativeButton(R.string.dialog_no, null)
+                .show()
         } else {
             viewModel.clearProject()
         }

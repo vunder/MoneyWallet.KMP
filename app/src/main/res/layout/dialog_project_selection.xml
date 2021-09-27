@@ -11,20 +11,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <Button
-            android:id="@+id/checkAll"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_check_box_black_24dp"
-            android:text="@string/report_settings_check_all"/>
-
-        <Button
-            android:id="@+id/uncheckAll"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_check_box_outline_blank_black_24dp"
-            android:text="@string/report_settings_uncheck_all"/>
-
         <androidx.appcompat.widget.SearchView
             android:id="@+id/search_view"
             android:layout_width="match_parent"
@@ -32,13 +18,6 @@
             />
 
     </androidx.appcompat.widget.Toolbar>
-
-    <CheckBox
-        android:id="@+id/includeEmptyProject"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/report_settings_projects_include_empty_project"
-        android:layout_marginStart="8dp"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"

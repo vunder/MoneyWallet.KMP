@@ -27,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableAccountBinding
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.AccountDiffCallback
@@ -41,7 +41,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     private var items: List<Account>? = null
     private var okListener: ((List<Account>) -> Unit)? = null
     private var cancelListener: (() -> Unit)? = null
-    private var _binding: DialogAccountSelectionBinding? = null
+    private var _binding: DialogReportAccountSelectionBinding? = null
     private val binding get() = _binding!!
     private val adapter = AccountAdapter()
 
@@ -54,7 +54,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogAccountSelectionBinding.inflate(layoutInflater)
+        _binding = DialogReportAccountSelectionBinding.inflate(layoutInflater)
         setupDialog((savedInstanceState ?: arguments)!!)
         val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(true)
