@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
@@ -94,21 +93,6 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         raiseNoneSelected()
     }
 
-    private fun checkUncheckAll(button: Button) {
-        if (tracker != null) {
-            if (button.id == R.id.uncheckAll) {
-                tracker!!.clearSelection()
-            } else if (button.id == R.id.checkAll) {
-                val ids: MutableList<Long> = ArrayList(items!!.size)
-                for ((id) in items!!) {
-                    ids.add(id.toLong())
-                }
-                tracker!!.setItemsSelected(ids, true)
-            }
-        }
-        raiseNoneSelected()
-    }
-
     private fun raiseNoneSelected() {
         val none =
             (!canHasEmptyReceiver || !includeEmptyReceiver) && (tracker == null || !tracker!!.hasSelection())
@@ -136,10 +120,17 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             isChecked = includeEmptyReceiver
             visibility = if (canHasEmptyReceiver) View.VISIBLE else View.GONE
         }
-        binding.checkAll.setOnClickListener { checkUncheckAll(it as Button) }
-        binding.uncheckAll.setOnClickListener { checkUncheckAll(it as Button) }
+        binding.checkAll.setOnClickListener {
+            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            raiseNoneSelected()
+        }
+        binding.uncheckAll.setOnClickListener {
+            tracker?.clearSelection()
+            raiseNoneSelected()
+        }
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
+        binding.searchView.setOnQueryTextFocusChangeListener { _, _ -> buttonsCaption() }
 
         lifecycleScope.launch {
             database
@@ -201,9 +192,16 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             binding.searchView.queryTextChangeFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
-                .flatMapMerge { database.receiverDao.getAllFlow(it) }
+                .flatMapMerge {
+                    buttonsCaption()
+                    database.receiverDao.getAllFlow(it)
+                }
                 .collectLatest(adapter::setItems)
         }
+    }
+
+    private fun buttonsCaption() {
+
     }
 
     private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup) :

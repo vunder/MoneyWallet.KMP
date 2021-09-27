@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
@@ -93,28 +92,19 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         compositeDisposable.dispose()
     }
 
-    private fun checkUncheckAll(button: Button) {
-        if (tracker != null) {
-            if (button.id == R.id.uncheckAll) {
-                tracker!!.clearSelection()
-            } else if (button.id == R.id.checkAll) {
-                val ids: MutableList<Long> = ArrayList(items!!.size)
-                for (account in items!!) {
-                    ids.add(account.id.toLong())
-                }
-                tracker!!.setItemsSelected(ids, true)
-            }
-        }
-        raiseNoneSelected()
-    }
-
     private fun raiseNoneSelected() {
         mNoneSelected?.invoke(!(tracker?.hasSelection() ?: false))
     }
 
     private fun setupDialog() {
-        binding.checkAll.setOnClickListener { checkUncheckAll(it as Button) }
-        binding.uncheckAll.setOnClickListener { checkUncheckAll(it as Button) }
+        binding.checkAll.setOnClickListener {
+            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            raiseNoneSelected()
+        }
+        binding.uncheckAll.setOnClickListener {
+            tracker?.clearSelection()
+            raiseNoneSelected()
+        }
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = AccountAdapter()
         binding.recyclerView.adapter = adapter
