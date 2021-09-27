@@ -22,7 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -30,7 +30,9 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -155,6 +157,13 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                     adapter.setTracker(tracker)
                     raiseNoneSelected()
                 }
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeFlow()
+                .debounce(Settings.SEARCH_DELAY)
+                .distinctUntilChanged()
+                .flatMapMerge { database.accountDao.query(it) }
+                .collectLatest(adapter::setItems)
         }
     }
 

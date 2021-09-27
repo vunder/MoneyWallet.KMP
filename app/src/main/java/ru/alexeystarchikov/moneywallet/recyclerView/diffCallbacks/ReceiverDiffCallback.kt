@@ -4,8 +4,8 @@ import androidx.recyclerview.widget.DiffUtil
 import ru.alexeystarchikov.moneywallet.models.Receiver
 
 class ReceiverDiffCallback(
-    var oldItems: List<Receiver>,
-    var newItems: List<Receiver>
+    val oldItems: List<Receiver>,
+    val newItems: List<Receiver>
 ) : DiffUtil.Callback() {
     override fun getOldListSize(): Int = oldItems.size
 

@@ -18,18 +18,22 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.core.Maybe
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportTagSelectionBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.TagDiffCallback
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
@@ -173,6 +177,13 @@ class TagsSelectionDialogFragment : DialogFragment() {
                     raiseNoneSelected()
                 }
         }
+        lifecycleScope.launchWhenStarted {
+            binding.searchView.queryTextChangeFlow()
+                .debounce(Settings.SEARCH_DELAY)
+                .distinctUntilChanged()
+                .flatMapMerge { database.tagDao.queryAll(it) }
+                .collectLatest(adapter::setItems)
+        }
     }
 
     private fun saveState() {
@@ -214,7 +225,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class TagAdapter : RecyclerView.Adapter<TagHolder>() {
-        private val tags: MutableList<Tag> = ArrayList()
+        private var tags: List<Tag> = ArrayList()
         private var mTracker: SelectionTracker<Long>? = null
         fun setTracker(tracker: SelectionTracker<Long>?) {
             mTracker = tracker
@@ -236,10 +247,10 @@ class TagsSelectionDialogFragment : DialogFragment() {
             return TagHolder(layoutInflater, parent)
         }
 
-        fun setItems(tags: List<Tag>?) {
-            this.tags.clear()
-            this.tags.addAll(tags!!)
-            notifyDataSetChanged()
+        fun setItems(tags: List<Tag>) {
+            val diffResult = DiffUtil.calculateDiff(TagDiffCallback(this.tags, tags))
+            this.tags = tags.toList()
+            diffResult.dispatchUpdatesTo(this)
         }
 
         override fun getItemId(position: Int): Long {
