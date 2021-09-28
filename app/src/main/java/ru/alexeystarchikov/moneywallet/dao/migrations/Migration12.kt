@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import java.util.*
 
 /**
  * Change integer ids to uuid
@@ -387,7 +385,6 @@ object Migration12 {
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
-        val timestamp = Date().time
         keys.forEach { database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})") }
         keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
         val q =
@@ -395,10 +392,6 @@ object Migration12 {
         database.execSQL("UPDATE `$secondaryTableName` SET $q")
         keys.filter { it.setNullValues }
             .forEach { database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL") }
-        Log.d(
-            "MIGRATION12",
-            "Foreign key $secondaryTableName [ForeignId] done in ${Date().time - timestamp}ms"
-        )
 
         var createSQLQuery = database.getCreateSql(secondaryTableName)
         // updated type with string uuid
@@ -424,11 +417,6 @@ object Migration12 {
         database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp`")
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
-        val duration = Date().time - timestamp
-        Log.d(
-            "MIGRATION12",
-            "Foreign key $secondaryTableName done in ${duration}ms"
-        )
     }
 
     private fun primaryKeyMigration(
@@ -436,7 +424,6 @@ object Migration12 {
         tableName: String,
         idColumn: String
     ) {
-        val timestamp = Date().time
         var createSQLQuery = database.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
@@ -454,7 +441,5 @@ object Migration12 {
         database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `$tableName` ($insertColumns) SELECT $selectColumns FROM `${tableName}_tmp`")
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
-        val duration = Date().time - timestamp
-        Log.d("MIGRATION12", "Primary key $tableName.$idColumn done in ${duration}ms")
     }
 }
