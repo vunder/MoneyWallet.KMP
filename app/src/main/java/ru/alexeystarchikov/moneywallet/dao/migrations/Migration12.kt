@@ -37,90 +37,98 @@ object Migration12 {
     }
 
     private fun updateForeignKeys(database: SupportSQLiteDatabase) {
-        foreignKeyMigration(database, "Account", "CurrencyCurrencyID", "Currency", "CurrencyID")
         foreignKeyMigration(
             database,
-            "AccountGroupPair",
-            "ParentGroupAccountsGroupID",
-            "AccountsGroup",
-            "AccountsGroupID"
+            "Account",
+            ForeignKeyData("CurrencyCurrencyID", "Currency", "CurrencyID")
         )
         foreignKeyMigration(
             database,
             "AccountGroupPair",
-            "AccountAccountID",
-            "Account",
-            "AccountID"
+            ForeignKeyData(
+                "ParentGroupAccountsGroupID",
+                "AccountsGroup",
+                "AccountsGroupID"
+            ),
+            ForeignKeyData(
+                "AccountAccountID",
+                "Account",
+                "AccountID"
+            )
         )
         foreignKeyMigration(
             database,
             "BudgetAccount",
-            "ParentBudgetBudgetID",
-            "Budget",
-            "BudgetID"
-        )
-        foreignKeyMigration(
-            database,
-            "BudgetAccount",
-            "AccountAccountID",
-            "Account",
-            "AccountID"
-        )
-        foreignKeyMigration(
-            database,
-            "BudgetCategory",
-            "ParentBudgetBudgetID",
-            "Budget",
-            "BudgetID"
+            ForeignKeyData(
+                "ParentBudgetBudgetID",
+                "Budget",
+                "BudgetID"
+            ),
+            ForeignKeyData(
+                "AccountAccountID",
+                "Account",
+                "AccountID"
+            )
         )
         foreignKeyMigration(
             database,
             "BudgetCategory",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
+            ForeignKeyData(
+                "ParentBudgetBudgetID",
+                "Budget",
+                "BudgetID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            )
         )
         foreignKeyMigration(
             database,
             "BudgetProject",
-            "ParentBudgetBudgetID",
-            "Budget",
-            "BudgetID"
-        )
-        foreignKeyMigration(
-            database,
-            "BudgetProject",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "BudgetReceiver",
-            "ParentBudgetBudgetID",
-            "Budget",
-            "BudgetID"
+            ForeignKeyData(
+                "ParentBudgetBudgetID",
+                "Budget",
+                "BudgetID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            )
         )
         foreignKeyMigration(
             database,
             "BudgetReceiver",
-            "ReceiverReceiverID",
-            "Receiver",
-            "ReceiverID"
+            ForeignKeyData(
+                "ParentBudgetBudgetID",
+                "Budget",
+                "BudgetID"
+            ),
+            ForeignKeyData(
+                "ReceiverReceiverID",
+                "Receiver",
+                "ReceiverID"
+            )
         )
         foreignKeyMigration(
             database,
             "Category",
-            "ParentCategoryCategoryID",
-            "Category",
-            "CategoryID"
+            ForeignKeyData(
+                "ParentCategoryCategoryID",
+                "Category",
+                "CategoryID"
+            )
         )
         foreignKeyMigration(
             database,
             "CurrencyRate",
-            "ParentCurrencyCurrencyID",
-            "Currency",
-            "CurrencyID"
+            ForeignKeyData(
+                "ParentCurrencyCurrencyID",
+                "Currency",
+                "CurrencyID"
+            )
         )
         // removing splits without transaction
         database.execSQL(
@@ -132,73 +140,65 @@ object Migration12 {
         foreignKeyMigration(
             database,
             "HistoryScheduledSplit",
-            "ParentTransactionHistoryScheduleID",
-            "HistoryScheduledTransaction",
-            "HistoryScheduleID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledSplit",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledSplit",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledTransaction",
-            "ParentScheduledTransactionID",
-            "ScheduledTransaction",
-            "ScheduleID",
-            true
+            ForeignKeyData(
+                "ParentTransactionHistoryScheduleID",
+                "HistoryScheduledTransaction",
+                "HistoryScheduleID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            )
         )
         foreignKeyMigration(
             database,
             "HistoryScheduledTransaction",
-            "ReceiverReceiverID",
-            "Receiver",
-            "ReceiverID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledTransaction",
-            "AccountAccountID",
-            "Account",
-            "AccountID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledTransaction",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledTransaction",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "HistoryScheduledTransaction",
-            "OtherTransactionHistoryScheduleID",
-            "HistoryScheduledTransaction",
-            "HistoryScheduleID"
+            ForeignKeyData(
+                "ParentScheduledTransactionID",
+                "ScheduledTransaction",
+                "ScheduleID",
+                true
+            ),
+            ForeignKeyData(
+                "ReceiverReceiverID",
+                "Receiver",
+                "ReceiverID"
+            ),
+            ForeignKeyData(
+                "AccountAccountID",
+                "Account",
+                "AccountID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            ),
+            ForeignKeyData(
+                "OtherTransactionHistoryScheduleID",
+                "HistoryScheduledTransaction",
+                "HistoryScheduleID"
+            )
         )
         foreignKeyMigration(
             database,
             "Project",
-            "ParentProjectProjectID",
-            "Project",
-            "ProjectID"
+            ForeignKeyData(
+                "ParentProjectProjectID",
+                "Project",
+                "ProjectID"
+            )
         )
         // removing splits without transaction
         database.execSQL(
@@ -210,58 +210,50 @@ object Migration12 {
         foreignKeyMigration(
             database,
             "ScheduledSplit",
-            "ParentTransactionScheduleID",
-            "ScheduledTransaction",
-            "ScheduleID"
-        )
-        foreignKeyMigration(
-            database,
-            "ScheduledSplit",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
-        )
-        foreignKeyMigration(
-            database,
-            "ScheduledSplit",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "ScheduledTransaction",
-            "ReceiverReceiverID",
-            "Receiver",
-            "ReceiverID"
+            ForeignKeyData(
+                "ParentTransactionScheduleID",
+                "ScheduledTransaction",
+                "ScheduleID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            )
         )
         foreignKeyMigration(
             database,
             "ScheduledTransaction",
-            "AccountAccountID",
-            "Account",
-            "AccountID"
-        )
-        foreignKeyMigration(
-            database,
-            "ScheduledTransaction",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
-        )
-        foreignKeyMigration(
-            database,
-            "ScheduledTransaction",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "ScheduledTransaction",
-            "OtherTransactionScheduleID",
-            "ScheduledTransaction",
-            "ScheduleID"
+            ForeignKeyData(
+                "ReceiverReceiverID",
+                "Receiver",
+                "ReceiverID"
+            ),
+            ForeignKeyData(
+                "AccountAccountID",
+                "Account",
+                "AccountID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            ),
+            ForeignKeyData(
+                "OtherTransactionScheduleID",
+                "ScheduledTransaction",
+                "ScheduleID"
+            )
         )
         // removing splits without transaction
         database.execSQL(
@@ -273,86 +265,82 @@ object Migration12 {
         foreignKeyMigration(
             database,
             "Split",
-            "ParentTransactionTransactionID",
-            "Transaction",
-            "TransactionID"
-        )
-        foreignKeyMigration(
-            database,
-            "Split",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
-        )
-        foreignKeyMigration(
-            database,
-            "Split",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "TagTransaction",
-            "TagId",
-            "Tags",
-            "Id"
+            ForeignKeyData(
+                "ParentTransactionTransactionID",
+                "Transaction",
+                "TransactionID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            )
         )
         foreignKeyMigration(
             database,
             "TagTransaction",
-            "TransactionId",
-            "Transaction",
-            "TransactionID"
+            ForeignKeyData(
+                "TagId",
+                "Tags",
+                "Id"
+            ),
+            ForeignKeyData(
+                "TransactionId",
+                "Transaction",
+                "TransactionID"
+            )
         )
         foreignKeyMigration(
             database,
             "Transaction",
-            "ReceiverReceiverID",
-            "Receiver",
-            "ReceiverID"
-        )
-        foreignKeyMigration(
-            database,
-            "Transaction",
-            "AccountAccountID",
-            "Account",
-            "AccountID"
-        )
-        foreignKeyMigration(
-            database,
-            "Transaction",
-            "CategoryCategoryID",
-            "Category",
-            "CategoryID"
-        )
-        foreignKeyMigration(
-            database,
-            "Transaction",
-            "ProjectProjectID",
-            "Project",
-            "ProjectID"
-        )
-        foreignKeyMigration(
-            database,
-            "Transaction",
-            "OtherTransactionTransactionID",
-            "Transaction",
-            "TransactionID"
+            ForeignKeyData(
+                "ReceiverReceiverID",
+                "Receiver",
+                "ReceiverID"
+            ),
+            ForeignKeyData(
+                "AccountAccountID",
+                "Account",
+                "AccountID"
+            ),
+            ForeignKeyData(
+                "CategoryCategoryID",
+                "Category",
+                "CategoryID"
+            ),
+            ForeignKeyData(
+                "ProjectProjectID",
+                "Project",
+                "ProjectID"
+            ),
+            ForeignKeyData(
+                "OtherTransactionTransactionID",
+                "Transaction",
+                "TransactionID"
+            )
         )
         foreignKeyMigration(
             database,
             "TransactionImage",
-            "ParentTransactionTransactionID",
-            "Transaction",
-            "TransactionID"
+            ForeignKeyData(
+                "ParentTransactionTransactionID",
+                "Transaction",
+                "TransactionID"
+            )
         )
         foreignKeyMigration(
             database,
             "TransactionLocation",
-            "ParentTransactionTransactionID",
-            "Transaction",
-            "TransactionID"
+            ForeignKeyData(
+                "ParentTransactionTransactionID",
+                "Transaction",
+                "TransactionID"
+            )
         )
 
         //Removing temporary indices
@@ -387,37 +375,48 @@ object Migration12 {
         primaryKeyMigration(database, "TransactionLocation", "TransactionLocationID")
     }
 
+    data class ForeignKeyData(
+        val secondaryColumn: String,
+        val primaryTableName: String,
+        val primaryColumn: String,
+        val setNullValues: Boolean = false
+    )
+
     private fun foreignKeyMigration(
         database: SupportSQLiteDatabase,
         secondaryTableName: String,
-        secondaryColumn: String,
-        primaryTableName: String,
-        primaryColumn: String,
-        setNullValues: Boolean = false
+        vararg keys: ForeignKeyData
     ) {
         val timestamp = Date().time
-        database.execSQL("CREATE INDEX IF NOT EXISTS `${primaryTableName}_${primaryColumn}` ON `$primaryTableName` ($primaryColumn)")
-        database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `ForeignId` TEXT")
-        database.execSQL("UPDATE `$secondaryTableName` SET ForeignId=(SELECT SyncID FROM `$primaryTableName` WHERE `$primaryColumn`=`$secondaryColumn`)")
-        if (setNullValues)
-            database.execSQL("UPDATE `$secondaryTableName` SET ForeignId='00000000-0000-0000-0000-000000000000' WHERE ForeignId IS NULL")
+        keys.forEach { database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})") }
+        keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
+        val q =
+            keys.joinToString(", ") { "`${it.secondaryColumn}_ForeignId`=(SELECT SyncID FROM `${it.primaryTableName}` WHERE `${it.primaryColumn}`=`${it.secondaryColumn}`) " }
+        database.execSQL("UPDATE `$secondaryTableName` SET $q")
+        keys.filter { it.setNullValues }
+            .forEach { database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL") }
         Log.d(
             "MIGRATION12",
-            "Foreign key $secondaryTableName.$secondaryColumn [ForeignId] done in ${Date().time - timestamp}ms"
+            "Foreign key $secondaryTableName [ForeignId] done in ${Date().time - timestamp}ms"
         )
 
         var createSQLQuery = database.getCreateSql(secondaryTableName)
         // updated type with string uuid
-        createSQLQuery = createSQLQuery
-            .replace("`$secondaryColumn` INTEGER", "`$secondaryColumn` TEXT")
-            .replace("\"$secondaryColumn\" INTEGER", "`$secondaryColumn` TEXT")
-            .replace("`ForeignId` TEXT,", "")
+        keys.forEach {
+            createSQLQuery = createSQLQuery
+                .replace("`${it.secondaryColumn}` INTEGER", "`${it.secondaryColumn}` TEXT")
+                .replace("\"${it.secondaryColumn}\" INTEGER", "`${it.secondaryColumn}` TEXT")
+                .replace("`${it.secondaryColumn}_ForeignId` TEXT,", "")
+        }
+        while (createSQLQuery.contains("  "))
+            createSQLQuery = createSQLQuery.replace("  ", " ")
 
+        val secondaryColumns = keys.map { it.secondaryColumn }
         val tableColumns = database.tableColumns(secondaryTableName)
-            .filter { it.name != secondaryColumn }
+            .filter { !secondaryColumns.contains(it.name) }
             .map { it.name }
         val insertColumns = tableColumns
-            .map { if (it == "ForeignId") secondaryColumn else it }
+            .map { it.replace("_ForeignId", "") }
             .joinToString(",") { "`${it}`" }
         val selectColumns = tableColumns.joinToString(",") { "`${it}`" }
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
@@ -428,7 +427,7 @@ object Migration12 {
         val duration = Date().time - timestamp
         Log.d(
             "MIGRATION12",
-            "Foreign key $secondaryTableName.$secondaryColumn done in ${duration}ms"
+            "Foreign key $secondaryTableName done in ${duration}ms"
         )
     }
 
