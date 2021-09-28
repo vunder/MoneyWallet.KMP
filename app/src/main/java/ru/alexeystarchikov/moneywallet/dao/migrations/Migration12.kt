@@ -28,6 +28,7 @@ object Migration12 {
                 database.execSQL(info.sql)
             }
             Indices.createIndices(database)
+            Triggers.createTriggers(database)
 
             database.updateDb(3, 0, 12)
         }
@@ -417,7 +418,7 @@ object Migration12 {
         createSQLQuery = createSQLQuery
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("\"$idColumn\" INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
-            .replace(", PRIMARY KEY(\"SyncId\")", ", PRIMARY KEY(`$idColumn`)")
+            .replace("PRIMARY KEY(\"SyncId\")", "PRIMARY KEY(`$idColumn`)")
 
         val tableColumns =
             database.tableColumns(tableName).filter { it.name != idColumn }.map { it.name }
