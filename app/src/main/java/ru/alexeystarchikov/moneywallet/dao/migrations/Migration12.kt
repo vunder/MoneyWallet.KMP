@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
+import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import java.util.*
 
 /**
  * Change integer ids to uuid
@@ -121,10 +123,12 @@ object Migration12 {
             "CurrencyID"
         )
         // removing splits without transaction
-        database.execSQL("DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
-                "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
-                "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
-                "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)")
+        database.execSQL(
+            "DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
+                    "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
+                    "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
+                    "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)"
+        )
         foreignKeyMigration(
             database,
             "HistoryScheduledSplit",
@@ -197,10 +201,12 @@ object Migration12 {
             "ProjectID"
         )
         // removing splits without transaction
-        database.execSQL("DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
-                "SELECT SplitID FROM ScheduledSplit \n" +
-                "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
-                "WHERE ScheduledTransaction.ScheduleID IS NULL)")
+        database.execSQL(
+            "DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
+                    "SELECT SplitID FROM ScheduledSplit \n" +
+                    "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
+                    "WHERE ScheduledTransaction.ScheduleID IS NULL)"
+        )
         foreignKeyMigration(
             database,
             "ScheduledSplit",
@@ -258,10 +264,12 @@ object Migration12 {
             "ScheduleID"
         )
         // removing splits without transaction
-        database.execSQL("DELETE FROM Split WHERE SplitID IN (\n" +
-                "SELECT SplitID FROM Split \n" +
-                "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
-                "WHERE `Transaction`.TransactionID IS NULL)")
+        database.execSQL(
+            "DELETE FROM Split WHERE SplitID IN (\n" +
+                    "SELECT SplitID FROM Split \n" +
+                    "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
+                    "WHERE `Transaction`.TransactionID IS NULL)"
+        )
         foreignKeyMigration(
             database,
             "Split",
@@ -346,6 +354,10 @@ object Migration12 {
             "Transaction",
             "TransactionID"
         )
+
+        //Removing temporary indices
+        database.getSqlInfo()
+            .forEach { info -> database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`") }
     }
 
     private fun updatePrimaryKeys(database: SupportSQLiteDatabase) {
@@ -383,10 +395,16 @@ object Migration12 {
         primaryColumn: String,
         setNullValues: Boolean = false
     ) {
+        val timestamp = Date().time
+        database.execSQL("CREATE INDEX IF NOT EXISTS `${primaryTableName}_${primaryColumn}` ON `$primaryTableName` ($primaryColumn)")
         database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `ForeignId` TEXT")
         database.execSQL("UPDATE `$secondaryTableName` SET ForeignId=(SELECT SyncID FROM `$primaryTableName` WHERE `$primaryColumn`=`$secondaryColumn`)")
         if (setNullValues)
             database.execSQL("UPDATE `$secondaryTableName` SET ForeignId='00000000-0000-0000-0000-000000000000' WHERE ForeignId IS NULL")
+        Log.d(
+            "MIGRATION12",
+            "Foreign key $secondaryTableName.$secondaryColumn [ForeignId] done in ${Date().time - timestamp}ms"
+        )
 
         var createSQLQuery = database.getCreateSql(secondaryTableName)
         // updated type with string uuid
@@ -407,6 +425,11 @@ object Migration12 {
         database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp`")
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
+        val duration = Date().time - timestamp
+        Log.d(
+            "MIGRATION12",
+            "Foreign key $secondaryTableName.$secondaryColumn done in ${duration}ms"
+        )
     }
 
     private fun primaryKeyMigration(
@@ -414,6 +437,7 @@ object Migration12 {
         tableName: String,
         idColumn: String
     ) {
+        val timestamp = Date().time
         var createSQLQuery = database.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
@@ -431,5 +455,7 @@ object Migration12 {
         database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `$tableName` ($insertColumns) SELECT $selectColumns FROM `${tableName}_tmp`")
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
+        val duration = Date().time - timestamp
+        Log.d("MIGRATION12", "Primary key $tableName.$idColumn done in ${duration}ms")
     }
 }
