@@ -94,7 +94,10 @@ fun SupportSQLiteDatabase.getSqlInfo(): List<SqlInfo> {
  */
 fun SQLiteDatabase.getTablesInfo(): List<SqlInfo> {
     val result = ArrayList<SqlInfo>()
-    this.rawQuery("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'", null)
+    this.rawQuery(
+        "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'",
+        null
+    )
         .use { cursor ->
             while (cursor.moveToNext()) {
                 val s = SqlInfo(
@@ -152,6 +155,17 @@ fun SQLiteDatabase.tableColumns(tableName: String): List<TableColumn> {
         }
     return result
 }
+
+fun SupportSQLiteDatabase.getCreateSql(tableName: String): String =
+    this.query(
+        "SELECT sql FROM `sqlite_master` WHERE type=\"table\" AND tbl_name=?",
+        arrayOf(tableName)
+    )
+        .use { cursor ->
+            cursor.moveToNext()
+            cursor.getString(0)
+        }
+
 
 class Sequence(
     var name: String,

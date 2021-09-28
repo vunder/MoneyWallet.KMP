@@ -16,7 +16,7 @@ object Migration2 {
             val masterInfo = database.getSqlInfo()
             //Removing triggers and indexes
             for (info in masterInfo) {
-                database.execSQL("DROP " + info.type + " IF EXISTS `" + info.name + "`")
+                database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`")
             }
             database.recreateTable("BudgetProject", "CREATE TABLE `BudgetProject` (`BudgetProjectID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentBudgetBudgetID` INTEGER NOT NULL, `ProjectProjectID` INTEGER NULL )")
             database.recreateTable( "BudgetReceiver", "CREATE TABLE `BudgetReceiver`(`BudgetReceiverID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ParentBudgetBudgetID` INTEGER NOT NULL ,`ReceiverReceiverID` INTEGER NULL )")

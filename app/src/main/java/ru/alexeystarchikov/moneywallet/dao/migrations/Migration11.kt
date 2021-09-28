@@ -14,7 +14,7 @@ object Migration11 {
             val masterInfo = database.getSqlInfo()
             //Removing triggers and indexes
             for (info in masterInfo) {
-                database.execSQL("DROP " + info.type + " IF EXISTS `" + info.name + "`")
+                database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`")
             }
 
             action(database, "Account")
@@ -56,15 +56,7 @@ object Migration11 {
         val primaryKey = database.tableColumns(tableName)
             .firstOrNull { it.isPk }
             ?.name
-        var createSQLQuery =
-            database.query(
-                "SELECT sql FROM `sqlite_master` WHERE type=\"table\" AND tbl_name=?",
-                arrayOf(tableName)
-            )
-                .use { cursor ->
-                    cursor.moveToNext()
-                    cursor.getString(0)
-                }
+        var createSQLQuery = database.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
             .replace(" PRIMARY KEY ASC autoincrement", "")
             .replace(" PRIMARY KEY ASC AUTOINCREMENT", "")
