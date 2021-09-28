@@ -119,6 +119,11 @@ object Migration12 {
             "Currency",
             "CurrencyID"
         )
+        // removing splits without transaction
+        database.execSQL("DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
+                "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
+                "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
+                "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)")
         foreignKeyMigration(
             database,
             "HistoryScheduledSplit",
@@ -190,6 +195,11 @@ object Migration12 {
             "Project",
             "ProjectID"
         )
+        // removing splits without transaction
+        database.execSQL("DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
+                "SELECT SplitID FROM ScheduledSplit \n" +
+                "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
+                "WHERE ScheduledTransaction.ScheduleID IS NULL)")
         foreignKeyMigration(
             database,
             "ScheduledSplit",
@@ -246,6 +256,11 @@ object Migration12 {
             "ScheduledTransaction",
             "ScheduleID"
         )
+        // removing splits without transaction
+        database.execSQL("DELETE FROM Split WHERE SplitID IN (\n" +
+                "SELECT SplitID FROM Split \n" +
+                "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
+                "WHERE `Transaction`.TransactionID IS NULL)")
         foreignKeyMigration(
             database,
             "Split",
