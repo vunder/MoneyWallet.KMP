@@ -62,14 +62,14 @@ before_script:
 #     - ./gradlew -Pci --console=plain :app:lintRelease -PbuildDir=lint
 
 # Make Project
-assembleRelease:
-  interruptible: true
-  stage: build
-  script:
-    - ./gradlew assembleGoogleDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
+#assembleRelease:
+#  interruptible: true
+#  stage: build
+#  script:
+#    - ./gradlew assembleGoogleDebug
+#  artifacts:
+#    paths:
+#      - app/build/outputs/
 
 # Run all tests, if any fails, interrupt the pipeline(fail it)
 releaseTests:
