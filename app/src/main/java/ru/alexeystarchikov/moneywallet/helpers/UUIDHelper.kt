@@ -44,3 +44,10 @@ fun Intent.putUUID(key: String, value: UUID): Intent {
 
 fun SharedPreferences.Editor.putUUID(key: String, value: UUID): SharedPreferences.Editor =
     this.putString(key, UUIDTypeConverter.fromUUID(value))
+
+fun SharedPreferences.getUUID(key: String): UUID {
+    val value = this.getString(key, "")
+    if (value.isNullOrBlank())
+        return emptyGuid()
+    return UUIDTypeConverter.toUUID(value)
+}
