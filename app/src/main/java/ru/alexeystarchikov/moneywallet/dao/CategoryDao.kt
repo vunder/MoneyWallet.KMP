@@ -11,14 +11,11 @@ import java.util.*
 
 @Dao
 abstract class CategoryDao {
-    fun add(category: Category): Int {
-        category.id = lastCategoryId() + 1
+    fun add(category: Category): UUID {
+        category.id = UUID.randomUUID()
         addCategory(category)
         return category.id
     }
-
-    @Query("SELECT CategoryID from Category ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastCategoryId(): Int
 
     @Insert
     protected abstract fun addCategory(category: Category)
@@ -51,7 +48,7 @@ abstract class CategoryDao {
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
-    abstract operator fun get(id: Int?): Category?
+    abstract operator fun get(id: UUID?): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String): Category?
@@ -60,13 +57,13 @@ abstract class CategoryDao {
     abstract fun findExact(name: String): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%' LIMIT 1")
-    abstract fun find(name: String, parentId: Int): Category?
+    abstract fun find(name: String, parentId: UUID): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name LIMIT 1")
-    abstract fun findExact(name: String, parentId: Int): Category?
+    abstract fun findExact(name: String, parentId: UUID): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
-    abstract fun getSubcategories(categoryId: Int): List<Category>
+    abstract fun getSubcategories(categoryId: UUID): List<Category>
 
     @RawQuery(observedEntities = [Category::class])
     abstract fun query(query: SupportSQLiteQuery): List<Category>

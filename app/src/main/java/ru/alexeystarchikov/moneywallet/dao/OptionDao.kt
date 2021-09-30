@@ -2,20 +2,18 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.*
 import ru.alexeystarchikov.moneywallet.models.Option
+import java.util.*
 
 @Dao
 abstract class OptionDao {
     @get:Query("SELECT * FROM Option")
     abstract val all: List<Option>
 
-    fun add(option: Option): Int {
-        option.id = lastOptionId() + 1
+    fun add(option: Option): UUID {
+        option.id = UUID.randomUUID()
         addOption(option)
         return option.id
     }
-
-    @Query("SELECT OptionID from Option ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastOptionId(): Int
 
     @Insert
     protected abstract fun addOption(option: Option)

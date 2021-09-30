@@ -4,17 +4,15 @@ import androidx.lifecycle.LiveData
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Project
+import java.util.*
 
 @Dao
 abstract class ProjectDao {
-    fun add(project: Project): Int {
-        project.id = lastId() + 1
+    fun add(project: Project): UUID {
+        project.id = UUID.randomUUID()
         addProject(project)
         return project.id
     }
-
-    @Query("SELECT ProjectID from Project ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastId(): Int
 
     @Insert
     protected abstract fun addProject(project: Project)
@@ -26,7 +24,7 @@ abstract class ProjectDao {
     abstract fun delete(project: Project)
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
-    abstract operator fun get(id: Int?): Project?
+    abstract operator fun get(id: UUID?): Project?
 
     @Query("SELECT * FROM Project ORDER BY FullName")
     abstract fun all(): List<Project>
@@ -53,17 +51,17 @@ abstract class ProjectDao {
     abstract fun findExact(name: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
-    abstract fun find(name: String, parentId: Int): Project?
+    abstract fun find(name: String, parentId: UUID): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
-    abstract fun findExact(name: String, parentId: Int): Project?
+    abstract fun findExact(name: String, parentId: UUID): Project?
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :fullname || '%'")
     abstract fun findFullname(fullname: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
-    abstract fun getSubProjects(projectId: Int): List<Project>
+    abstract fun getSubProjects(projectId: UUID): List<Project>
 
     @Query("WITH RECURSIVE project_levels(n, Level) AS (SELECT ProjectID, 0 AS Level FROM Project WHERE ParentProjectProjectID IS NULL UNION ALL SELECT ProjectID, project_levels.Level+1 FROM Project JOIN project_levels ON Project.ParentProjectProjectID=project_levels.n) select Level from project_levels where project_levels.n=:projectId")
-    abstract fun getLevel(projectId: Int): Int
+    abstract fun getLevel(projectId: UUID): Int
 }
