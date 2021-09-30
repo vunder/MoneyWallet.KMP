@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
@@ -17,26 +18,27 @@ import java.util.*
 )
 @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
 data class Transaction(
+    @PrimaryKey
     @ColumnInfo(name = "TransactionID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ReceiverReceiverID")
-    var receiverId: Int? = null,
+    var receiverId: UUID? = null,
 
     @ColumnInfo(name = "Date")
     var date: Date = Calendar.getInstance(Locale.getDefault()).time,
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: Int = 0,
+    var accountId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: Int? = null,
+    var categoryId: UUID? = null,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: Int? = null,
+    var projectId: UUID? = null,
 
     @ColumnInfo(name = "IsConfirmed")
     var isConfirmed: Boolean = false,
@@ -51,7 +53,7 @@ data class Transaction(
     var contact: String? = null,
 
     @ColumnInfo(name = "OtherTransactionTransactionID")
-    var otherTransactionId: Int? = null
+    var otherTransactionId: UUID? = null
 ) : SyncModel() {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true

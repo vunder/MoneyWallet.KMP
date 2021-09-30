@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Parcelize
 @Entity(
@@ -12,8 +14,9 @@ import kotlinx.parcelize.Parcelize
     ]
 )
 data class Receiver(
+    @PrimaryKey
     @ColumnInfo(name = "ReceiverID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
@@ -30,7 +33,7 @@ data class Receiver(
     var description: String? = null
 ) : SyncModel(), Parcelable {
     @Ignore
-    constructor(name: String) : this(id = 0, name = name)
+    constructor(name: String) : this(id = emptyGuid(), name = name)
 
     override fun equals(other: Any?): Boolean {
         if (other == null) return false

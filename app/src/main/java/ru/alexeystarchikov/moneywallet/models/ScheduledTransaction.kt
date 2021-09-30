@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
@@ -24,26 +25,27 @@ import java.util.*
     BigDecimalTypeConverter::class
 )
 data class ScheduledTransaction(
+    @PrimaryKey
     @ColumnInfo(name = "ScheduleID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ReceiverReceiverID")
-    var receiverId: Int? = null,
+    var receiverId: UUID? = null,
 
     @ColumnInfo(name = "Date")
     var date: Date = Calendar.getInstance(Locale.getDefault()).time,
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: Int = 0,
+    var accountId: UUID,// = 0,
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: Int? = null,
+    var categoryId: UUID? = null,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: Int? = null,
+    var projectId: UUID? = null,
 
     @ColumnInfo(name = "IsConfirmed")
     var isConfirmed: Boolean = false,
@@ -58,7 +60,7 @@ data class ScheduledTransaction(
     var contact: String? = null,
 
     @ColumnInfo(name = "OtherTransactionScheduleID")
-    var otherTransactionId: Int? = null,
+    var otherTransactionId: UUID? = null,
 
     @ColumnInfo(name = "Type")
     var type: ScheduleType = ScheduleType.None,

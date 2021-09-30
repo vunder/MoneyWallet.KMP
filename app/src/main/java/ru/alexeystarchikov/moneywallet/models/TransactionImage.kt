@@ -4,7 +4,10 @@ import android.os.Parcelable
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
+import androidx.room.PrimaryKey
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Parcelize
 @Entity(
@@ -18,11 +21,12 @@ import kotlinx.parcelize.Parcelize
     ]
 )
 data class TransactionImage(
+    @PrimaryKey
     @ColumnInfo(name = "TransactionImageID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: Int = 0,
+    var transactionId: UUID,// = 0,
 
     @ColumnInfo(name = "Image")
     var image: ByteArray? = null,

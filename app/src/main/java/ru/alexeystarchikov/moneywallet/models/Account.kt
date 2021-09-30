@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
+import java.util.*
 
 @Parcelize
 @Entity(
@@ -15,8 +17,9 @@ import java.math.BigDecimal
 )
 @TypeConverters(AccountTypeTypeConverter::class, BigDecimalTypeConverter::class)
 data class Account(
+    @PrimaryKey
     @ColumnInfo(name = "AccountID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
@@ -25,7 +28,7 @@ data class Account(
     var type: AccountType = AccountType.Cash,
 
     @ColumnInfo(name = "CurrencyCurrencyID")
-    var currencyId: Int = 0,
+    var currencyId: UUID,// = EMPTY,
 
     @ColumnInfo(name = "Description")
     var description: String? = null,

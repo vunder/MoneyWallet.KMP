@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
@@ -16,8 +17,9 @@ import java.util.*
     BigDecimalTypeConverter::class
 )
 data class Budget(
+    @PrimaryKey
     @ColumnInfo(name = "BudgetID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",

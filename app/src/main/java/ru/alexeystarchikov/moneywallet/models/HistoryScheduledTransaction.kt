@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
@@ -17,8 +18,9 @@ import java.util.*
     BigDecimalTypeConverter::class
 )
 data class HistoryScheduledTransaction(
+    @PrimaryKey
     @ColumnInfo(name = "HistoryScheduleID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "EditMode")
     var editMode: ScheduleEditHistory = ScheduleEditHistory.Create,
@@ -27,25 +29,25 @@ data class HistoryScheduledTransaction(
     var processingDate: Date? = null,
 
     @ColumnInfo(name = "ParentScheduledTransactionID")
-    var parentId: Int = 0,
+    var parentId: UUID,// = 0,
 
     @ColumnInfo(name = "ReceiverReceiverID")
-    var receiverId: Int? = null,
+    var receiverId: UUID? = null,
 
     @ColumnInfo(name = "Date")
     var date: Date = Date(),
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: Int = 0,
+    var accountId: UUID,// = 0,
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: Int? = null,
+    var categoryId: UUID? = null,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: Int? = null,
+    var projectId: UUID? = null,
 
     @ColumnInfo(name = "IsConfirmed")
     var isConfirmed: Boolean = false,
@@ -60,7 +62,7 @@ data class HistoryScheduledTransaction(
     var contact: String? = null,
 
     @ColumnInfo(name = "OtherTransactionHistoryScheduleID")
-    var otherId: Int? = null,
+    var otherId: UUID? = null,
 
     @ColumnInfo(name = "Type")
     var type: ScheduleType = ScheduleType.None,

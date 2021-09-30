@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.lang.StringBuilder
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
+import java.util.*
 
 @Entity(
     tableName = "Currency",
@@ -13,8 +15,9 @@ import java.text.NumberFormat
     ]
 )
 data class Currency(
+    @PrimaryKey
     @ColumnInfo(name = "CurrencyID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
