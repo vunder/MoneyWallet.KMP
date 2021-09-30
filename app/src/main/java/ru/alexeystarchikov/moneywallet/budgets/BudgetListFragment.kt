@@ -13,8 +13,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
@@ -23,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Budget
 import java.util.*
 import javax.inject.Inject
@@ -102,15 +102,15 @@ class BudgetListFragment : Fragment() {
 
                 when (actionItem.id) {
                     R.id.add_budget -> {
-                        val budgetIntent = BudgetActivity.newIntent(context, 0)
+                        val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
                         startActivity(budgetIntent)
                     }
                     R.id.add_transaction -> {
-                        val transactionIntent = newIntent(context)
+                        val transactionIntent = TransactionActivity.newIntent(requireContext())
                         startActivity(transactionIntent)
                     }
                     R.id.add_scheduled_transaction -> {
-                        val scheduledTransactionIntent = newScheduledIntent(context, 0)
+                        val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                         startActivity(scheduledTransactionIntent)
                     }
                     R.id.scan_qrcode -> observer!!.scan()

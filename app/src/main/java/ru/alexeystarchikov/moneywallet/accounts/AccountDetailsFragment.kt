@@ -97,7 +97,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         }
         requireActivity().title = null
         if (arguments != null) {
-            val accountId = requireArguments().getInt(ARG_ACCOUNT_ID)
+            val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
             mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
             mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
             mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
@@ -145,7 +145,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun newTransactionClick() {
-        val transactionIntent = TransactionActivity.newIntentForAccount(context, mAccount!!.id)
+        val transactionIntent = TransactionActivity.newIntentForAccount(requireContext(), mAccount!!.id)
         startActivity(transactionIntent)
     }
 
@@ -256,12 +256,12 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         job = Job()
         adapter = TransactionAdapter(
             requireContext(), mDatabase, searchText, filter,
-            { id: Int ->
+            { id: UUID ->
                 if (!selectionMode) {
                     transactionEditObserver.launch(id)
                 }
             },
-            { id: Int, pos: Int ->
+            { id: UUID, pos: Int ->
                 if (!selectionMode) {
                     selectionMode = true
                     tracker?.select(createSelectionKey(pos, id))
@@ -702,7 +702,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 R.id.duplicate_transaction -> {
                     if (!tracker!!.selection.isEmpty) {
                         val transactionIntent = TransactionActivity.newIntent(
-                            context,
+                            requireContext(),
                             transactionId = tracker!!.selection.iterator().next().getId(),
                             duplicate = true
                         )
@@ -714,7 +714,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 R.id.change_receiver -> {
                     val activity = activity as AppCompatActivity?
                     if (activity != null) {
-                        val fragment = ReceiverSelectionDialogFragment.newInstance(0, true)
+                        val fragment = ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
                         fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
                             AlertDialog.Builder(activity)
                                 .setTitle(R.string.transactions_change_receiver_title)
@@ -742,7 +742,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
                 R.id.change_category -> {
                     if (activity != null) {
-                        val fragment = CategorySelectionDialogFragment.newInstance(0)
+                        val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
                         fragment.setOnCategorySelectionDialogListener(
                             object : CategorySelectionDialogListener {
                                 override fun onCategorySelected(category: Category?) {
@@ -780,7 +780,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     return true
                 }
                 R.id.change_project -> {
-                    val fragment = ProjectSelectionDialogFragment.newInstance(0)
+                    val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
                     fragment.setOnProjectSelectionDialogListener { project: Project ->
                         AlertDialog.Builder(requireContext())
                             .setTitle(R.string.transactions_change_project_title)
@@ -945,7 +945,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         }
     }
 
-    private fun removeTransactionLocation(transactionId: Int) {
+    private fun removeTransactionLocation(transactionId: UUID) {
         val dao = mDatabase.transactionDao
         if (dao.hasLocation(transactionId)) {
             val transaction = dao[transactionId]
@@ -1020,8 +1020,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             return amountText
         }
 
-    internal class TransactionEditContract : ActivityResultContract<Int?, Boolean>() {
-        override fun createIntent(context: Context, input: Int?): Intent {
+    internal class TransactionEditContract : ActivityResultContract<UUID?, Boolean>() {
+        override fun createIntent(context: Context, input: UUID?): Intent {
             return TransactionActivity.newIntent(context, input!!)
         }
 
@@ -1032,10 +1032,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     companion object {
         private const val ARG_ACCOUNT_ID = "ACCOUNT_ID"
-        fun newInstance(accountId: Int): AccountDetailsFragment {
+        fun newInstance(accountId: UUID): AccountDetailsFragment {
             val fragment = AccountDetailsFragment()
             val args = Bundle()
-            args.putInt(ARG_ACCOUNT_ID, accountId)
+            args.putString(ARG_ACCOUNT_ID, UUIDTypeConverter.fromUUID(accountId))
             fragment.arguments = args
             return fragment
         }

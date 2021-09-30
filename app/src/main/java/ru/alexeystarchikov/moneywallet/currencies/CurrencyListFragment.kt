@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyListBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -101,7 +102,7 @@ class CurrencyListFragment : Fragment() {
         }
 
         binding.floatingActionButton.setOnClickListener {
-            val intent = CurrencyActivity.newIntent(context, 0)
+            val intent = CurrencyActivity.newIntent(requireContext(), emptyGuid())
             startActivity(intent)
         }
         return binding.root
@@ -229,7 +230,7 @@ class CurrencyListFragment : Fragment() {
     }
 
     private fun edit(currency: Currency) {
-        val intent = CurrencyActivity.newIntent(context, currency.id)
+        val intent = CurrencyActivity.newIntent(requireContext(), currency.id)
         startActivity(intent)
     }
 

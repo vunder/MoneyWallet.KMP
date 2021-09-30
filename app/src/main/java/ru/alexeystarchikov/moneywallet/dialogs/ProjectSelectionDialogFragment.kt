@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
-import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
@@ -66,9 +66,9 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                 .all
                 .collect { list ->
                     mAdapter?.setItems(list, "")
-                    val projectId = arguments?.getInt(ARG_PROJECT_ID, 0)
-                        ?: preferences.getInt("last_used_project_id", 0)
-                    if (projectId > 0) {
+                    val projectId = arguments?.getUUID(ARG_PROJECT_ID)
+                        ?: preferences.getUUID("last_used_project_id")
+                    if (projectId.isNotEmpty()) {
                         for (i in list.indices) {
                             if (list[i].id == projectId) {
                                 (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
@@ -94,7 +94,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
         binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
-            edit(parentFragmentManager, 0)
+            edit(parentFragmentManager, emptyGuid())
                 .doOnSuccess { setSelectedProject(it) }
                 .subscribe()
             true
@@ -110,7 +110,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         mProjectSelectionDialogListener?.let {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             preferences.edit()
-                .putInt("last_used_project_id", project.id)
+                .putUUID("last_used_project_id", project.id)
                 .apply()
             it.invoke(project)
         }
@@ -249,11 +249,11 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             return newInstance(project?.id)
         }
 
-        fun newInstance(projectId: Int?): ProjectSelectionDialogFragment {
+        fun newInstance(projectId: UUID?): ProjectSelectionDialogFragment {
             val fragment = ProjectSelectionDialogFragment()
             val args = Bundle()
-            if (projectId != null && projectId > 0) {
-                args.putInt(ARG_PROJECT_ID, projectId)
+            if (projectId != null && projectId.isNotEmpty()) {
+                args.putUUID(ARG_PROJECT_ID, projectId)
             }
             fragment.arguments = args
             return fragment

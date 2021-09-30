@@ -29,7 +29,7 @@ data class HistoryScheduledTransaction(
     var processingDate: Date? = null,
 
     @ColumnInfo(name = "ParentScheduledTransactionID")
-    var parentId: UUID,// = 0,
+    var parentId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ReceiverReceiverID")
     var receiverId: UUID? = null,
@@ -38,7 +38,7 @@ data class HistoryScheduledTransaction(
     var date: Date = Date(),
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: UUID,// = 0,
+    var accountId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,

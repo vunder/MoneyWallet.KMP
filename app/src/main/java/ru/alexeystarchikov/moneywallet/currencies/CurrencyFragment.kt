@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
@@ -47,9 +47,9 @@ class CurrencyFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        val currencyId = arguments?.getInt(ARG_CURRENCY_ID) ?: 0
-        mCurrency = if (currencyId > 0) mDatabase.currencyDao[currencyId] else Currency()
-        requireActivity().setTitle(if (mCurrency!!.id > 0) R.string.currency_edit_title else R.string.currency_create_title)
+        val currencyId = arguments?.getUUID(ARG_CURRENCY_ID) ?: emptyGuid()
+        mCurrency = if (currencyId.isNotEmpty()) mDatabase.currencyDao[currencyId] else Currency()
+        requireActivity().setTitle(if (mCurrency!!.id.isNotEmpty()) R.string.currency_edit_title else R.string.currency_create_title)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -277,7 +277,7 @@ class CurrencyFragment : Fragment() {
         if (rate == 0.0) {
             rate = 1.0
         }
-        if (mCurrency!!.id <= 0) {
+        if (mCurrency!!.id.isEmpty()) {
             //Creating new mCurrency
             mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!)
             mDatabase.currencyRateDao.add(
@@ -298,10 +298,10 @@ class CurrencyFragment : Fragment() {
         private const val ARG_CURRENCY_ID = "CURRENCY_ID"
         private const val FIELD_RATE_CHANGED = "RATE_CHANGED"
 
-        fun newInstance(currencyId: Int): CurrencyFragment =
+        fun newInstance(currencyId: UUID): CurrencyFragment =
             CurrencyFragment().apply {
                 arguments = Bundle().apply {
-                    putInt(ARG_CURRENCY_ID, currencyId)
+                    putUUID(ARG_CURRENCY_ID, currencyId)
                 }
             }
     }

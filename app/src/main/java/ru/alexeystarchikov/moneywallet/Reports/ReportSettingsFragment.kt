@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportSettingsBinding
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
@@ -169,7 +170,7 @@ class ReportSettingsFragment : Fragment() {
                 while (i < currencies.size) {
                     titles[i] =
                         String.format("%s, %s", currencies[i].name, currencies[i].suffix)
-                    if (currencies[i].id == currentId || currentId == -1 && currencies[i].isMain) {
+                    if (currencies[i].id == currentId || currentId.isEmpty() && currencies[i].isMain) {
                         index = i
                     }
                     ++i
@@ -326,14 +327,14 @@ class ReportSettingsFragment : Fragment() {
                     titleTextView.setText(R.string.report_settings_accounts)
                     var accounts = configuration.accounts
                     if (accounts == null && reportSettings == ReportSettings.SeveralAccounts) {
-                        val ids: MutableList<Int> = ArrayList()
+                        val ids: MutableList<UUID> = ArrayList()
                         for ((id, _, _, _, _, isOpen) in database.accountDao.all()) {
                             if (!isOpen) continue
                             if (ids.size >= 3) break
                             ids.add(id)
                         }
                         if (ids.isNotEmpty()) {
-                            accounts = ids.toIntArray()
+                            accounts = ids
                         }
                     }
                     if (accounts == null) {
@@ -365,8 +366,7 @@ class ReportSettingsFragment : Fragment() {
                         if (includeEmpty) {
                             categoryNames.add(getString(R.string.report_settings_categories_empty_category))
                         }
-                        categoryNames.addAll(categories.map { database.categoryDao[it]?.name }
-                            .filterNotNull())
+                        categoryNames.addAll(categories.mapNotNull { database.categoryDao[it]?.name })
                         var idx = min(3, categoryNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
                         var value = categoryNames.subList(0, idx).joinToString(", ")
@@ -391,8 +391,7 @@ class ReportSettingsFragment : Fragment() {
                         if (includeEmpty) {
                             projectNames.add(getString(R.string.report_settings_projects_empty_project))
                         }
-                        projectNames.addAll(projects.map { database.projectDao[it]?.name }
-                            .filterNotNull())
+                        projectNames.addAll(projects.mapNotNull { database.projectDao[it]?.name })
                         var idx = min(3, projectNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
                         var value = projectNames.subList(0, idx).joinToString(", ")
@@ -417,8 +416,7 @@ class ReportSettingsFragment : Fragment() {
                         if (includeEmpty) {
                             receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver))
                         }
-                        receiverNames.addAll(receivers.map { database.receiverDao[it]?.name }
-                            .filterNotNull())
+                        receiverNames.addAll(receivers.mapNotNull { database.receiverDao[it]?.name })
                         var idx = min(3, receiverNames.size - if (includeEmpty) 1 else 0)
                         idx = max(0, idx)
                         var value = receiverNames.subList(0, idx).joinToString(", ")
@@ -484,7 +482,7 @@ class ReportSettingsFragment : Fragment() {
                 ReportSettings.ReportCurrency -> {
                     titleTextView.setText(R.string.report_settings_report_currency)
                     val currencyId = configuration.currencyId
-                    if (currencyId <= 0 || currencyId == database.currencyDao.mainCurrency!!.id) {
+                    if (currencyId.isEmpty() || currencyId == database.currencyDao.mainCurrency!!.id) {
                         valueTextView.setText(R.string.currency_maincurrency)
                     } else {
                         val currency = database.currencyDao[currencyId]
@@ -528,7 +526,7 @@ class ReportSettingsFragment : Fragment() {
                     if (categories == null) {
                         val topCategories = database.categoryDao.getTopFrequentCategories(5)
                         if (topCategories.isNotEmpty()) {
-                            categories = topCategories.map { it.id }.toIntArray()
+                            categories = topCategories.map { it.id }
                         }
                     }
                     if (categories == null) {
@@ -566,7 +564,7 @@ class ReportSettingsFragment : Fragment() {
                         if (withoutTags) {
                             tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
                         }
-                        tagNames.addAll(tags.map { database.tagDao[it]?.name }.filterNotNull())
+                        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
                         var idx = min(3, tagNames.size - if (withoutTags) 1 else 0)
                         idx = max(0, idx)
                         var value = tagNames.subList(0, idx).joinToString(", ")
@@ -583,7 +581,7 @@ class ReportSettingsFragment : Fragment() {
                         valueTextView.setText(R.string.report_settings_tags_all_tags)
                     } else {
                         val tagNames = ArrayList<String>()
-                        tagNames.addAll(tags.map { database.tagDao[it]?.name }.filterNotNull())
+                        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
                         val idx = min(3, tagNames.size)
                         var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(3, tags.size)) {

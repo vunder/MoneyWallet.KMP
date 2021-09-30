@@ -33,5 +33,5 @@ data class ScheduledSplit(
     var memo: String? = null,
 
     @ColumnInfo(name = "ParentTransactionScheduleID")
-    var transactionId: UUID// = 0
+    var transactionId: UUID = emptyGuid()
 ) : SyncModel()

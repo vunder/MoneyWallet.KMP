@@ -7,6 +7,8 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
@@ -36,7 +38,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder("`Transaction`.ReceiverReceiverID=?")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -49,7 +51,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                 if (currency.isMain)
                     currencyRateStatement
                 else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val transactionsCountQuery = "SELECT COUNT(*) FROM `Transaction` WHERE $transactionsConditions"
         val items = ArrayList<ChartItem>()

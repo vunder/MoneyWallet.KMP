@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accountsWidget
 
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper.changeTheme
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAccountsBalanceWidget
@@ -14,7 +13,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import android.os.Bundle
 import ru.alexeystarchikov.moneywallet.dagger.App
 import android.content.Intent
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
 import android.view.*
@@ -26,8 +24,9 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.*
 
 class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
@@ -75,7 +74,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.save) {
             val context: Context = this@AccountsBalanceWidgetConfigureActivity
-            val ids: MutableList<Int> = ArrayList()
+            val ids: MutableList<UUID> = ArrayList()
             for (i in 0 until myItemsListAdapter!!.count) {
                 if (myItemsListAdapter!![i].isChecked) {
                     ids.add(myItemsListAdapter!![i].account.id)
@@ -264,18 +263,19 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         private val PREFS_NAME = AccountsBalanceWidget::class.java.canonicalName
         private const val PREF_PREFIX_KEY = "accounts_"
         private const val COLOR_KEY = "_color"
-        fun loadAccounts(context: Context, appWidgetId: Int): IntArray {
+
+        fun loadAccounts(context: Context, appWidgetId: Int): Array<UUID> {
             val prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             val value = prefs.getString(PREF_PREFIX_KEY + appWidgetId, "")
             if (!value.isNullOrBlank()) {
                 val values = value.split(",".toRegex()).toTypedArray()
-                val ids = IntArray(values.size)
+                val ids = Array<UUID>(values.size) { emptyGuid() }
                 for (i in values.indices) {
-                    ids[i] = values[i].toInt()
+                    ids[i] = UUIDTypeConverter.toUUID(values[i])
                 }
                 return ids
             }
-            return intArrayOf()
+            return emptyArray()
         }
 
         fun loadBackgroundColor(context: Context, appWidgetId: Int): Int {
@@ -283,10 +283,10 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
             return prefs.getInt(PREF_PREFIX_KEY + appWidgetId + COLOR_KEY, Color.WHITE)
         }
 
-        fun saveAccounts(context: Context, appWidgetId: Int, ids: List<Int>) {
+        fun saveAccounts(context: Context, appWidgetId: Int, ids: List<UUID>) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
-                .putString(PREF_PREFIX_KEY + appWidgetId, ids.joinToString(",") { it.toString() })
+                .putString(PREF_PREFIX_KEY + appWidgetId, ids.joinToString(",") { it.asString() })
                 .apply()
         }
 

@@ -6,5 +6,5 @@ import java.util.*
 
 interface DataExporter {
     fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream, job: Job)
-    fun exportSingleAccount(startDate: Date, endDate: Date, accountId: Int, outputStream: OutputStream, job: Job)
+    fun exportSingleAccount(startDate: Date, endDate: Date, accountId: UUID, outputStream: OutputStream, job: Job)
 }

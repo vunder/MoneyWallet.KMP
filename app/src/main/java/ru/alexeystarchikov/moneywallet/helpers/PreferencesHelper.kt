@@ -833,10 +833,10 @@ object PreferencesHelper {
     fun getPreserveDecimals(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
 
-    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): Int {
-        var accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0)
-        if (accountId > 0 && db.accountDao[accountId] == null) {
-            accountId = 0
+    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): UUID {
+        var accountId = preferences.getUUID(LAST_USED_ACCOUNT_ID)
+        if (accountId.isNotEmpty() && db.accountDao[accountId] == null) {
+            accountId = emptyGuid()
             preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply()
         }
         return accountId
@@ -1290,7 +1290,7 @@ object PreferencesHelper {
                 var i = 0
                 var changed = false
                 while (i < itemsList.size) {
-                    val account = list.firstOrNull { it.account.id.toString() == itemsList[i] }
+                    val account = list.firstOrNull { it.account.id.asString() == itemsList[i] }
                     if (account != null) {
                         list.remove(account)
                         list.add(i, account)
@@ -1364,7 +1364,7 @@ object PreferencesHelper {
                         reportOptions.name = containerName
                     }
                     reportOptions.value = configBuilder.toString()
-                    if (reportOptions.id == 0) {
+                    if (reportOptions.id.isEmpty()) {
                         dao.add(reportOptions)
                     } else {
                         dao.update(reportOptions)
@@ -1445,7 +1445,7 @@ object PreferencesHelper {
                     reportOptions.name = containerName
                 }
                 reportOptions.value = configBuilder.toString()
-                if (reportOptions.id == 0) {
+                if (reportOptions.id.isEmpty()) {
                     dao.add(reportOptions)
                 } else {
                     dao.update(reportOptions)
@@ -1455,12 +1455,12 @@ object PreferencesHelper {
             //
             if (count > 0) {
                 reports.value = builder.toString()
-                if (reports.id == 0) {
+                if (reports.id.isEmpty()) {
                     dao.add(reports)
                 } else {
                     dao.update(reports)
                 }
-            } else if (reports.id > 0) {
+            } else if (reports.id.isNotEmpty()) {
                 dao.remove(reports)
             }
         } else if (reports != null) {
@@ -1507,7 +1507,7 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.AccountsName,
-                intArray(cfg.accounts),
+                uuidList(cfg.accounts),
                 "System.Int32[]"
             )
         }
@@ -1535,7 +1535,7 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.CategoriesName,
-                intArray(cfg.categories),
+                uuidList(cfg.categories),
                 "System.Int32[]"
             )
         }
@@ -1543,7 +1543,7 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.ReceiversName,
-                intArray(cfg.receivers),
+                uuidList(cfg.receivers),
                 "System.Int32[]"
             )
         }
@@ -1551,7 +1551,7 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.ProjectsName,
-                intArray(cfg.projects),
+                uuidList(cfg.projects),
                 "System.Int32[]"
             )
         }
@@ -1559,7 +1559,7 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.TagsName,
-                intArray(cfg.tags),
+                uuidList(cfg.tags),
                 "System.Int32[]"
             )
         }
@@ -1676,7 +1676,7 @@ object PreferencesHelper {
             builder.append("</ArrayOfContainerValue>")
             //
             fieldsOrder.value = builder.toString()
-            if (fieldsOrder.id == 0) {
+            if (fieldsOrder.id.isEmpty()) {
                 dao.add(fieldsOrder)
             } else {
                 dao.update(fieldsOrder)
@@ -1698,13 +1698,13 @@ object PreferencesHelper {
         return String.format("<%s>%s</%s>", tagName, value, tagName)
     }
 
-    private fun intArray(values: IntArray?): String {
+    private fun uuidList(values: List<UUID>?): String {
         val sb = StringBuilder()
         sb.append("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
             .append("&lt;ArrayOfInt xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")
         for (id in values!!) {
             sb.append("&lt;int&gt;")
-                .append(id)
+                .append(id.asString())
                 .append("&lt;/int&gt;")
         }
         sb.append("&lt;/ArrayOfInt&gt;")

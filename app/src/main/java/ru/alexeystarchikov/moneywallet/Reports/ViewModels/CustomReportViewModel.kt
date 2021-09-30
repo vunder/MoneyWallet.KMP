@@ -12,6 +12,8 @@ import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Compani
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
@@ -114,7 +116,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         if (accounts != null && accounts.isNotEmpty()) {
             query
                 .append("AND (`Transaction`.AccountAccountID IN (")
-                .append(accounts.joinToString(","))
+                .append(accounts.joinToString(",") { it.asString() })
                 .append("))")
                 .append("\n")
         }
@@ -149,7 +151,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
 
     private fun applyListCondition(
         query: StringBuilder,
-        ids: IntArray?,
+        ids: List<UUID>?,
         includeEmpty: Boolean,
         field: String
     ): Boolean {
@@ -162,7 +164,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
                 .append("(")
                 .append(field)
                 .append(" IN (")
-                .append(ids.joinToString(","))
+                .append(ids.joinToString(",") { it.asString() })
                 .append("))")
             if (includeEmpty) {
                 query
@@ -203,7 +205,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
             if (ids != null) {
                 query
                     .append("AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(","))
+                    .append(ids.joinToString(",") { it.asString() })
                     .append("))")
             }
             query
@@ -270,7 +272,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     fun reportCurrency(): Currency {
         val currencyId = configuration.currencyId
         val currency =
-            if (currencyId > 0) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+            if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         return currency
     }

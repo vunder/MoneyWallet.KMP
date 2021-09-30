@@ -28,6 +28,10 @@ import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverSelectionBinding
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
@@ -152,7 +156,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         binding.toolbar.inflateMenu(R.menu.menu_receiver_selection)
         val addMenuItem = binding.toolbar.menu.findItem(R.id.receiver_add)
         addMenuItem.setOnMenuItemClickListener {
-            ReceiverDialogFragment.edit(parentFragmentManager, 0)
+            ReceiverDialogFragment.edit(parentFragmentManager, emptyGuid())
                 .doOnSuccess { setSelectedReceiver(it) }
                 .subscribe()
             true
@@ -174,8 +178,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             .getAll(searchText)
             .observe(this, { list ->
                 adapter!!.setItems(list)
-                val id = arguments?.getInt(ARG_RECEIVER_ID) ?: 0
-                if (id > 0) {
+                val id = arguments?.getUUID(ARG_RECEIVER_ID)
+                if (id?.isNotEmpty() == true) {
                     for (i in list.indices) {
                         if (list[i].id == id) {
                             (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
@@ -362,14 +366,14 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
 
         @JvmOverloads
         fun newInstance(
-            receiverId: Int?,
+            receiverId: UUID?,
             locateReceiver: Boolean,
             latitude: Double? = null,
             longitude: Double? = null
         ): ReceiverSelectionDialogFragment {
             val fragment = ReceiverSelectionDialogFragment()
             val args = Bundle()
-            if (receiverId != null && receiverId > 0) args.putInt(ARG_RECEIVER_ID, receiverId)
+            if (receiverId != null && receiverId.isNotEmpty()) args.putUUID(ARG_RECEIVER_ID, receiverId)
             args.putBoolean(ARG_LOCATE_RECEIVER, locateReceiver)
             if (latitude != null) args.putDouble(ARG_LATITUDE, latitude)
             if (longitude != null) args.putDouble(ARG_LONGITUDE, longitude)

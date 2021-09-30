@@ -47,8 +47,8 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                     requireContext(),
                     database,
                     database.transactionDao.getTransactions(query),
-                    { id: Int ->
-                        val transactionIntent = TransactionActivity.newIntent(context, id)
+                    { id ->
+                        val transactionIntent = TransactionActivity.newIntent(requireContext(), id)
                         startActivity(transactionIntent)
                     },
                     null

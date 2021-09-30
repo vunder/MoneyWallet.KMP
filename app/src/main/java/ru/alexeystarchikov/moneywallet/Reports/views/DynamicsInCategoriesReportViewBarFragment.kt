@@ -17,7 +17,6 @@ import com.github.mikephil.charting.utils.ViewPortHandler
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.DynamicsInCategoryChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarDynamicsInCategoriesBinding
-import java.util.*
 
 class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
     private var _binding: FragmentReportViewBarDynamicsInCategoriesBinding? = null

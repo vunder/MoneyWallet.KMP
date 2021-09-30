@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -17,9 +18,9 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
     private val mNameData = MutableLiveData<String>()
     private val mAccountsData = MutableLiveData<List<Account>>()
 
-    fun setGroupId(id: Int) {
+    fun setGroupId(id: UUID) {
         if (mGroup == null || mGroup!!.id != id) {
-            if (id > 0) {
+            if (id.isNotEmpty()) {
                 mGroup = mDatabase.accountDao.getGroup(id)
                 mAccounts = mDatabase.accountDao.getGroupAccounts(id).toMutableList()
             }
@@ -62,7 +63,7 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
         if (mChanged && mGroup != null) {
             val dao = mDatabase.accountDao
             mGroup!!.name = mNameData.value!!
-            if (mGroup!!.id > 0) {
+            if (mGroup!!.id.isNotEmpty()) {
                 dao.update(mGroup!!)
             } else {
                 val id = dao.add(mGroup!!)

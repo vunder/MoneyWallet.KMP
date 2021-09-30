@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -63,7 +64,7 @@ class ShortcutEditFragment : Fragment() {
             viewModelFactory
         ).get(TransactionEditViewModel::class.java)
         viewModel.init(
-            0,
+            emptyGuid(),
             isDuplicate = false,
             isScheduledTransaction = false,
             editAndExecute = false,

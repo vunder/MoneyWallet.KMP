@@ -13,6 +13,7 @@ class TransactionListActivity : SingleFragmentActivity() {
 
     companion object {
         private val EXTRA_REVIEW_TYPE = TransactionListActivity::class.java.name + ".REVIEW_TYPE"
+
         fun newIntent(packageContext: Context?, reviewType: ReviewType): Intent {
             val intent = Intent(packageContext, TransactionListActivity::class.java)
             intent.putExtra(EXTRA_REVIEW_TYPE, reviewType.ordinal)

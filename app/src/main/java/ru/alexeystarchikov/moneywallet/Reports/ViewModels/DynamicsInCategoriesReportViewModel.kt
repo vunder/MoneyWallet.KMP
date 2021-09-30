@@ -4,6 +4,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -17,8 +19,8 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
 
         //Categories
         val categories =
-                configuration.categories?.map { database.categoryDao[it] }?.filterNotNull()
-                        ?: database.categoryDao.getTopFrequentCategories(5)
+            configuration.categories?.mapNotNull { database.categoryDao[it] }
+                    ?: database.categoryDao.getTopFrequentCategories(5)
 
         if (categories.isEmpty()) return
 
@@ -26,12 +28,12 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         val dates = arrayOfNulls<Date>(2)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
                 "(%s) / (%s)",
                 currencyRateStatement,
-                getCurrencyRateStatementForCurrency(currency.id.toString()))
+                getCurrencyRateStatementForCurrency(currency.id.asString()))
         val transactionsConditions = StringBuilder()
         transactionsConditions.append("(`Transaction`.CategoryCategoryID IN (%s))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -90,7 +92,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                                 BigDecimal.ZERO
                         }
                 val item = ChartItem()
-                item.Id = chartItem.months.size + 1
+                item.Id = UUID.randomUUID()
                 item.Date = dates[0]!!
                 item.Value = sum
                 item.Title = sdf.format(dates[0]!!)

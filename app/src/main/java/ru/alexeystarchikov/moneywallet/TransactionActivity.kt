@@ -7,6 +7,7 @@ import android.content.pm.ShortcutManager
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.math.BigDecimal
 import java.util.*
@@ -68,32 +69,32 @@ class TransactionActivity : SingleFragmentActivity() {
         private val EXTRA_ACCOUNT_ID = TransactionActivity::class.java.name + ".ACCOUNT_ID"
         val EXTRA_RECEIPT_INFO = TransactionActivity::class.java.name + ".RECEIPT_INFO"
 
-        fun newIntentForAccount(packageContext: Context?, accountId: Int): Intent {
+        fun newIntentForAccount(packageContext: Context, accountId: UUID): Intent {
             val intent = newIntent(packageContext)
             intent.putExtra(EXTRA_ACCOUNT_ID, accountId)
             return intent
         }
 
-        fun newIntent(packageContext: Context?, transactionId: Int = 0, duplicate: Boolean = false): Intent {
+        fun newIntent(packageContext: Context, transactionId: UUID = emptyGuid(), duplicate: Boolean = false): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
             intent.putExtra(EXTRA_TRANSACTION_ID, transactionId)
             intent.putExtra(EXTRA_DUPLICATE, duplicate)
             return intent
         }
 
-        fun newIntent(packageContext: Context?, date: Date?, amount: BigDecimal?, receiptInfo: String?): Intent {
-            val intent = newIntent(packageContext, 0)
+        fun newIntent(packageContext: Context, date: Date?, amount: BigDecimal?, receiptInfo: String?): Intent {
+            val intent = newIntent(packageContext, emptyGuid())
             intent.putExtra(EXTRA_DATE, date)
             intent.putExtra(EXTRA_AMOUNT, amount)
             intent.putExtra(EXTRA_RECEIPT_INFO, receiptInfo)
             return intent
         }
 
-        fun newScheduledIntent(packageContext: Context?, date: Date?): Intent {
-            return newScheduledIntent(packageContext, 0, false, date)
+        fun newScheduledIntent(packageContext: Context, date: Date?): Intent {
+            return newScheduledIntent(packageContext, emptyGuid(), false, date)
         }
 
-        fun newScheduledIntent(packageContext: Context?, scheduledTransactionId: Int, duplicate: Boolean = false, date: Date? = null): Intent {
+        fun newScheduledIntent(packageContext: Context, scheduledTransactionId: UUID, duplicate: Boolean = false, date: Date? = null): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
             intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
             intent.putExtra(EXTRA_DUPLICATE, duplicate)
@@ -101,7 +102,7 @@ class TransactionActivity : SingleFragmentActivity() {
             return intent
         }
 
-        fun newScheduleExecuteIntent(packageContext: Context?, scheduledTransactionId: Int): Intent {
+        fun newScheduleExecuteIntent(packageContext: Context, scheduledTransactionId: UUID): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
             intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
             intent.putExtra(EXTRA_EDIT_AND_EXECUTE, true)

@@ -16,9 +16,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
-import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
@@ -47,13 +45,13 @@ class BudgetFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        val budgetId = arguments?.getInt(ARG_BUDGET_ID, 0) ?: 0
-        activity?.setTitle(if (budgetId > 0) R.string.budget_edit_title else R.string.budget_create_title)
+        val budgetId = arguments?.getUUID(ARG_BUDGET_ID) ?: emptyGuid()
+        activity?.setTitle(if (budgetId.isNotEmpty()) R.string.budget_edit_title else R.string.budget_create_title)
         if (context != null) {
-            mBudget = if (budgetId > 0) mDatabase.budgetDao[budgetId] else Budget()
+            mBudget = if (budgetId.isNotEmpty()) mDatabase.budgetDao[budgetId] else Budget()
             mCurrency = mDatabase.currencyDao.mainCurrency
             mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-            if (budgetId > 0) {
+            if (budgetId.isNotEmpty()) {
                 mBudgetCategories = mDatabase.budgetDao.getCategories(budgetId).toMutableList()
                 mBudgetProjects = mDatabase.budgetDao.getProjects(budgetId).toMutableList()
                 if (mDatabase.budgetDao.hasNullProject(budgetId)) {
@@ -80,7 +78,7 @@ class BudgetFragment : Fragment() {
                 mBudgetCategories.clear()
                 for (stringId in ids) {
                     try {
-                        val id = stringId.toInt()
+                        val id = UUIDTypeConverter.toUUID(stringId)
                         mBudgetCategories.add(mDatabase.categoryDao[id]!!)
                     } catch (ignored: NumberFormatException) {
                     }
@@ -92,7 +90,7 @@ class BudgetFragment : Fragment() {
                 for (stringId in ids) {
                     if (stringId != "null") {
                         try {
-                            val id = stringId.toInt()
+                            val id = UUIDTypeConverter.toUUID(stringId)
                             mBudgetProjects.add(mDatabase.projectDao[id])
                         } catch (ignored: NumberFormatException) {
                         }
@@ -106,7 +104,7 @@ class BudgetFragment : Fragment() {
                 mBudgetAccounts.clear()
                 for (stringId in ids) {
                     try {
-                        val id = stringId.toInt()
+                        val id = UUIDTypeConverter.toUUID(stringId)
                         mBudgetAccounts.add(mDatabase.accountDao[id]!!)
                     } catch (ignored: NumberFormatException) {
                     }
@@ -118,7 +116,7 @@ class BudgetFragment : Fragment() {
                 for (stringId in ids) {
                     if (stringId != "null") {
                         try {
-                            val id = stringId.toInt()
+                            val id = UUIDTypeConverter.toUUID(stringId)
                             mBudgetReceivers.add(mDatabase.receiverDao[id])
                         } catch (ignored: NumberFormatException) {
                         }
@@ -280,18 +278,18 @@ class BudgetFragment : Fragment() {
         //Categories
         outState.putString(
             FIELD_CATEGORIES,
-            mBudgetCategories.joinToString(",") { it.id.toString() })
+            mBudgetCategories.joinToString(",") { it.id.asString() })
         //Projects
         outState.putString(FIELD_PROJECTS, mBudgetProjects.joinToString(",") {
-            it?.id?.toString() ?: "null"
+            it?.id?.asString() ?: "null"
         })
         //Accounts
         outState.putString(
             FIELD_ACCOUNTS,
-            mBudgetAccounts.joinToString(",") { it.id.toString() })
+            mBudgetAccounts.joinToString(",") { it.id.asString() })
         //Receivers
         outState.putString(FIELD_RECEIVERS, mBudgetReceivers.joinToString(",") {
-            it?.id?.toString() ?: "null"
+            it?.id?.asString() ?: "null"
         })
     }
 
@@ -398,7 +396,7 @@ class BudgetFragment : Fragment() {
             return
         }
         var needsUpdate: Boolean
-        if (mBudget!!.id == 0) {
+        if (mBudget!!.id.isEmpty()) {
             mBudget!!.id = mDatabase.budgetDao.add(mBudget!!)
             for (category in mBudgetCategories) {
                 val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
@@ -536,14 +534,6 @@ class BudgetFragment : Fragment() {
 
     companion object {
         private const val ARG_BUDGET_ID = "BUDGET_ID"
-        fun newInstance(budgetId: Int): BudgetFragment {
-            val args = Bundle()
-            args.putInt(ARG_BUDGET_ID, budgetId)
-            val fragment = BudgetFragment()
-            fragment.arguments = args
-            return fragment
-        }
-
         private const val FIELD_NAME = "NAME"
         private const val FIELD_TYPE = "TYPE"
         private const val FIELD_LIMIT = "LIMIT"
@@ -551,5 +541,10 @@ class BudgetFragment : Fragment() {
         private const val FIELD_PROJECTS = "PROJECTS"
         private const val FIELD_RECEIVERS = "RECEIVERS"
         private const val FIELD_ACCOUNTS = "ACCOUNTS"
+
+        fun newInstance(budgetId: UUID): BudgetFragment =
+            BudgetFragment().apply {
+                arguments = Bundle().apply { putUUID(ARG_BUDGET_ID, budgetId) }
+            }
     }
 }

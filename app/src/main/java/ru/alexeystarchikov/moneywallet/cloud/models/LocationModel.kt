@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.cloud.models
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 
@@ -20,7 +21,7 @@ class LocationModel(
         fun toLocationModel(location: TransactionLocation?): LocationModel? {
             if (location == null) return null
             val model = LocationModel()
-            model.ID = location.id.toString()
+            model.ID = location.id.asString()
             model.Latitude = location.latitude.toString()
             model.Longitude = location.longitude.toString()
             model.Accuracy = location.accuracy.toString()

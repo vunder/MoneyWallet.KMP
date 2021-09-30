@@ -15,7 +15,7 @@ object BudgetBalanceHelper {
         return getBudgetBalance(budget.id, db, helper.dateStart, helper.dateEnd)
     }
 
-    fun getBudgetBalance(budgetId: Int, db: MoneyWalletDatabase, startDate: Date?, endDate: Date?): BigDecimal {
+    fun getBudgetBalance(budgetId: UUID, db: MoneyWalletDatabase, startDate: Date?, endDate: Date?): BigDecimal {
         val budgetAccounts = db.budgetDao.getAccounts(budgetId)
         val budgetCategories = db.budgetDao.getCategories(budgetId)
         val budgetProjects: List<Project?> = db.budgetDao.getProjects(budgetId)
@@ -27,12 +27,12 @@ object BudgetBalanceHelper {
         if (budgetAccounts.isNotEmpty()) {
             queryBuilder
                     .append(" AND (`Transaction`.AccountAccountID IN (")
-                    .append(budgetAccounts.joinToString(",") { it.id.toString() })
+                    .append(budgetAccounts.joinToString(",") { it.id.asString() })
                     .append("))")
         }
         queryBuilder
                 .append(" AND (`Transaction`.CategoryCategoryID IN (")
-                .append(budgetCategories.joinToString(",") { it.id.toString() })
+                .append(budgetCategories.joinToString(",") { it.id.asString() })
                 .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
@@ -40,7 +40,7 @@ object BudgetBalanceHelper {
             if (budgetProjects.filterNotNull().isNotEmpty()) {
                 queryBuilder
                         .append("(`Transaction`.ProjectProjectID IN (")
-                        .append(budgetProjects.filterNotNull().joinToString(",") { it.id.toString() })
+                        .append(budgetProjects.filterNotNull().joinToString(",") { it.id.asString() })
                         .append("))")
             }
             if (hasNull) {
@@ -55,7 +55,7 @@ object BudgetBalanceHelper {
             if (budgetReceivers.filterNotNull().isNotEmpty()) {
                 queryBuilder
                         .append("(`Transaction`.ReceiverReceiverID IN (")
-                        .append(budgetReceivers.filterNotNull().joinToString(",") { it.id.toString() })
+                        .append(budgetReceivers.filterNotNull().joinToString(",") { it.id.asString() })
                         .append("))")
             }
             if (hasNull) {
@@ -76,12 +76,12 @@ object BudgetBalanceHelper {
         if (budgetAccounts.isNotEmpty()) {
             queryBuilder
                     .append(" AND (`Transaction`.AccountAccountID IN (")
-                    .append(budgetAccounts.joinToString(",") { it.id.toString() })
+                    .append(budgetAccounts.joinToString(",") { it.id.asString() })
                     .append("))")
         }
         queryBuilder
                 .append(" AND (Split.CategoryCategoryID IN (")
-                .append(budgetCategories.joinToString(",") { it.id.toString() })
+                .append(budgetCategories.joinToString(",") { it.id.asString() })
                 .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
@@ -89,7 +89,7 @@ object BudgetBalanceHelper {
             if (budgetProjects.filterNotNull().isNotEmpty()) {
                 queryBuilder
                         .append("(Split.ProjectProjectID IN (")
-                        .append(budgetProjects.filterNotNull().joinToString(",") { it.id.toString() })
+                        .append(budgetProjects.filterNotNull().joinToString(",") { it.id.asString() })
                         .append("))")
             }
             if (hasNull) {

@@ -21,8 +21,11 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.math.BigDecimal
+import java.util.*
 import javax.inject.Inject
 
 class CurrencyTransferDialogFragment : DialogFragment() {
@@ -58,8 +61,8 @@ class CurrencyTransferDialogFragment : DialogFragment() {
         if (savedInstanceState == null && arguments != null) {
             mViewModel!!.init(
                 requireArguments().getSerializable(ARG_AMOUNT) as BigDecimal?,
-                requireArguments().getInt(ARG_SOURCE_CURRENCY),
-                requireArguments().getInt(ARG_DEST_CURRENCY)
+                requireArguments().getUUID(ARG_SOURCE_CURRENCY),
+                requireArguments().getUUID(ARG_DEST_CURRENCY)
             )
         }
     }
@@ -173,23 +176,24 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             CurrencyTransferDialogFragment::class.java.simpleName + ".DEST_CURRENCY"
 
         fun transfer(
-            fragmentManager: FragmentManager?, amount: BigDecimal?,
-            sourceCurrencyId: Int, destCurrencyId: Int
+            fragmentManager: FragmentManager, amount: BigDecimal?,
+            sourceCurrencyId: UUID, destCurrencyId: UUID
         ): Maybe<BigDecimal> {
             return Maybe.create { source: MaybeEmitter<BigDecimal> ->
-                val fragment = CurrencyTransferDialogFragment()
-                val args = Bundle()
-                args.putSerializable(ARG_AMOUNT, amount)
-                args.putInt(ARG_SOURCE_CURRENCY, sourceCurrencyId)
-                args.putInt(ARG_DEST_CURRENCY, destCurrencyId)
-                fragment.arguments = args
-                fragment.show(fragmentManager!!, "CurrencyTransferDialogFragment")
-                fragment.setOnCurrencyTransferDialogListener { result ->
-                    if (result != null) {
-                        source.onSuccess(result)
-                    } else {
-                        source.onError(Exception())
+                CurrencyTransferDialogFragment().apply {
+                    arguments = Bundle().apply {
+                        putSerializable(ARG_AMOUNT, amount)
+                        putUUID(ARG_SOURCE_CURRENCY, sourceCurrencyId)
+                        putUUID(ARG_DEST_CURRENCY, destCurrencyId)
                     }
+                    setOnCurrencyTransferDialogListener { result ->
+                        if (result != null) {
+                            source.onSuccess(result)
+                        } else {
+                            source.onError(Exception())
+                        }
+                    }
+                    show(fragmentManager, "CurrencyTransferDialogFragment")
                 }
             }
         }

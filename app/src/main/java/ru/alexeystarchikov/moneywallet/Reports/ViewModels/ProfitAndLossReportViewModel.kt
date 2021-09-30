@@ -7,6 +7,8 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -31,7 +33,7 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
         getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder()
         applyAccountsFilter(transactionsConditions)
@@ -52,7 +54,7 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
                 "(%s) / (%s)",
                 currencyRateStatement,
-                getCurrencyRateStatementForCurrency(currency.id.toString()))
+                getCurrencyRateStatementForCurrency(currency.id.asString()))
         val items = ArrayList<ProfitAndLossChartItem>()
         val total = dates[1]!!.time - dates[0]!!.time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())

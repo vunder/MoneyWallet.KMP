@@ -26,7 +26,7 @@ data class TransactionImage(
     var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: UUID,// = 0,
+    var transactionId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Image")
     var image: ByteArray? = null,

@@ -24,6 +24,10 @@ import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.util.*
@@ -46,7 +50,7 @@ class CategoryDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    private var mId = 0
+    private var mId = emptyGuid()
     private var mViewModel: CategoriesViewModel? = null
     private var _binding: DialogCategoryBinding? = null
     private val binding get() = _binding!!
@@ -64,9 +68,9 @@ class CategoryDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogCategoryBinding.inflate(LayoutInflater.from(context))
 
-        mId = arguments?.getInt(ARG_CATEGORY_ID, 0) ?: 0
+        mId = arguments?.getUUID(ARG_CATEGORY_ID) ?: emptyGuid()
         setupDialog()
-        if (mId > 0) {
+        if (mId.isNotEmpty()) {
             val category = mDatabase.categoryDao[mId]
             binding.categoryName.setText(category!!.name)
             binding.categoryDescription.setText(category.description)
@@ -84,7 +88,7 @@ class CategoryDialogFragment : DialogFragment() {
             .setCancelable(false)
             .setPositiveButton(R.string.dialog_save, null)
             .setNegativeButton(R.string.dialog_cancel, null)
-            .setTitle(if (mId > 0) R.string.category_edit_category else R.string.category_new_category)
+            .setTitle(if (mId.isNotEmpty()) R.string.category_edit_category else R.string.category_new_category)
             .setView(binding.root)
             .create()
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
@@ -170,7 +174,7 @@ class CategoryDialogFragment : DialogFragment() {
                 )
                 binding.categoryParentCategory.adapter = adapter
                 binding.categoryParentCategory.isSelected = false
-                if (mId > 0) {
+                if (mId.isNotEmpty()) {
                     var category = mDatabase.categoryDao[mId]
                     if (category?.parentId != null) {
                         category = mDatabase.categoryDao[category.parentId]
@@ -220,7 +224,7 @@ class CategoryDialogFragment : DialogFragment() {
                 return null
             }
         }
-        val category = if (mId > 0) {
+        val category = if (mId.isNotEmpty()) {
             mDatabase.categoryDao[mId]
         } else {
             Category(name, isIncome, parentCategory)
@@ -238,7 +242,7 @@ class CategoryDialogFragment : DialogFragment() {
             null
         else
             description
-        if (mId > 0) {
+        if (mId.isNotEmpty()) {
             mViewModel?.update(category!!)
         } else {
             category?.id = mDatabase.categoryDao.add(category!!)
@@ -310,21 +314,21 @@ class CategoryDialogFragment : DialogFragment() {
 
     companion object {
         private val ARG_CATEGORY_ID = CategoryDialogFragment::class.java.name + ".CATEGORY_ID"
-        fun edit(fragmentManager: FragmentManager?, categoryId: Int): Maybe<Category?> {
-            return Maybe.create { source: MaybeEmitter<Category?> ->
-                val fragment = CategoryDialogFragment()
-                val args = Bundle()
-                if (categoryId > 0) {
-                    args.putInt(ARG_CATEGORY_ID, categoryId)
-                }
-                fragment.arguments = args
-                fragment.show(fragmentManager!!, "CategoryEditDialog" + Date().time)
-                fragment.setOnCategoryDialogListener { category ->
-                    if (category != null) {
-                        source.onSuccess(category)
-                    } else {
-                        source.onComplete()
+
+        fun edit(fragmentManager: FragmentManager?, categoryId: UUID): Maybe<Category> {
+            return Maybe.create { source: MaybeEmitter<Category> ->
+                CategoryDialogFragment().apply {
+                    arguments = Bundle().apply {
+                        putUUID(ARG_CATEGORY_ID, categoryId)
                     }
+                    setOnCategoryDialogListener { category ->
+                        if (category != null) {
+                            source.onSuccess(category)
+                        } else {
+                            source.onComplete()
+                        }
+                    }
+                    show(fragmentManager!!, "CategoryEditDialog" + Date().time)
                 }
             }
         }

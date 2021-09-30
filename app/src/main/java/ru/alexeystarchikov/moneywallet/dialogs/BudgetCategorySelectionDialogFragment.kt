@@ -25,8 +25,8 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBindin
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Category
-import java.util.ArrayList
-import java.util.regex.Pattern
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
+import java.util.*
 import javax.inject.Inject
 
 class BudgetCategorySelectionDialogFragment : DialogFragment() {
@@ -72,11 +72,11 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
     private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        val ids = ArrayList<Int>()
+        val ids = ArrayList<UUID>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
             ids.addAll(
-                bundle.getString(ARG_CATEGORIES, "").split(Pattern.quote(",").toRegex())
-                    .map { it.toInt() })
+                bundle.getStringArray(ARG_CATEGORIES)?.map { UUIDTypeConverter.toUUID(it) }
+                    ?: emptyList())
         }
         mAdapter = CategoryAdapter(ids)
         binding.recyclerView.adapter = mAdapter
@@ -158,7 +158,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
     }
 
-    private inner class CategoryAdapter(private val selectedItems: MutableList<Int>) :
+    private inner class CategoryAdapter(private val selectedItems: MutableList<UUID>) :
         RecyclerView.Adapter<CategoryHolder>() {
         private val categories = ArrayList<Category>()
 
@@ -202,7 +202,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             notifyDataSetChanged()
         }
 
-        val selected: List<Int>
+        val selected: List<UUID>
             get() = selectedItems
     }
 
@@ -210,13 +210,14 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         private val ARG_CATEGORIES =
             BudgetCategorySelectionDialogFragment::class.java.name + ".CATEGORIES"
 
-        fun newInstance(categories: List<Category?>?): BudgetCategorySelectionDialogFragment {
+        fun newInstance(categories: List<Category>?): BudgetCategorySelectionDialogFragment {
             val fragment = BudgetCategorySelectionDialogFragment()
             val args = Bundle()
             if (categories != null && categories.isNotEmpty()) {
-                args.putString(ARG_CATEGORIES, categories.filterNotNull().joinToString(",") {
-                    it.id.toString()
-                })
+                args.putStringArray(
+                    ARG_CATEGORIES,
+                    categories.map { UUIDTypeConverter.fromUUID(it.id) }.toTypedArray()
+                )
             }
             fragment.arguments = args
             return fragment

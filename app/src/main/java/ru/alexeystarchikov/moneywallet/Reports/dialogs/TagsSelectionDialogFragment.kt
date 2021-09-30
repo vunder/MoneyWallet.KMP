@@ -16,6 +16,7 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
@@ -31,6 +32,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportTagSelectionBinding
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.TagDiffCallback
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
@@ -49,7 +52,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
     private lateinit var viewModel: CustomReportViewModel
     private var canHasNoTags = false
     private var withoutTags = false
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var items: List<Tag>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -111,7 +114,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
             )
         }
         binding.checkAll.setOnClickListener {
-            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            tracker?.setItemsSelected(items!!.map { it.id.asString() }, true)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
@@ -133,41 +136,43 @@ class TagsSelectionDialogFragment : DialogFragment() {
                         tracker = SelectionTracker.Builder(
                             "mySelection",
                             binding.recyclerView,
-                            MyStableIdKeyProvider(binding.recyclerView),
-                            object : ItemDetailsLookup<Long>() {
-                                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                                override fun getKey(position: Int): String =
+                                    (binding.recyclerView.adapter as TagAdapter).tags[position].id.asString()
+
+                                override fun getPosition(key: String): Int {
+                                    val id = key.toUUID()
+                                    return (binding.recyclerView.adapter as TagAdapter).tags.indexOfFirst { it.id == id }
+                                }
+                            },
+                            object : ItemDetailsLookup<String>() {
+                                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
                                     val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
                                     if (view != null) {
                                         val vh = binding.recyclerView.getChildViewHolder(view)
-                                        if (vh != null) {
-                                            return object : ItemDetails<Long>() {
-                                                override fun getPosition(): Int {
-                                                    return vh.bindingAdapterPosition
-                                                }
+                                        if (vh is TagHolder) {
+                                            return object : ItemDetails<String>() {
+                                                override fun getPosition(): Int =
+                                                    vh.bindingAdapterPosition
 
-                                                override fun getSelectionKey(): Long {
-                                                    return vh.itemId
-                                                }
+                                                override fun getSelectionKey(): String =
+                                                    vh.tag!!.id.asString()
                                             }
                                         }
                                     }
                                     return null
                                 }
                             },
-                            StorageStrategy.createLongStorage()
+                            StorageStrategy.createStringStorage()
                         )
                             .build()
                         val ids = viewModel.configuration.tags
                         if (ids != null) {
-                            for (id in ids) {
-                                tracker!!.select(id.toLong())
-                            }
+                            ids.forEach { tracker!!.select(it.asString()) }
                         } else {
-                            for (i in list.indices) {
-                                tracker!!.select(list[i].id.toLong())
-                            }
+                            list.forEach { tracker!!.select(it.id.asString()) }
                         }
-                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long?>() {
+                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String?>() {
                             override fun onSelectionChanged() {
                                 raiseNoneSelected()
                             }
@@ -190,12 +195,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
         if (tracker != null) {
             if (tracker!!.selection.size() != items!!.size) {
                 //Selected some tags
-                val idsArray = IntArray(tracker!!.selection.size())
-                var i = 0
-                for (id in tracker!!.selection) {
-                    idsArray[i++] = id.toInt()
-                }
-                viewModel.configuration.tags = idsArray
+                viewModel.configuration.tags = tracker!!.selection.map { it.toUUID() }
             } else {
                 //Selected all tags
                 viewModel.configuration.tags = null
@@ -208,7 +208,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
         RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_project, parent, false)),
         CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        private var tag: Tag? = null
+        var tag: Tag? = null
         fun bind(tag: Tag, isActivated: Boolean) {
             this.tag = tag
             mCheckBox.text = tag.name
@@ -216,7 +216,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            if (isChecked) tracker!!.select(tag!!.id.toLong()) else tracker!!.deselect(tag!!.id.toLong())
+            if (isChecked) tracker!!.select(tag!!.id.asString()) else tracker!!.deselect(tag!!.id.asString())
         }
 
         init {
@@ -225,20 +225,18 @@ class TagsSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class TagAdapter : RecyclerView.Adapter<TagHolder>() {
-        private var tags: List<Tag> = ArrayList()
-        private var mTracker: SelectionTracker<Long>? = null
-        fun setTracker(tracker: SelectionTracker<Long>?) {
+        var tags: List<Tag> = ArrayList()
+        private var mTracker: SelectionTracker<String>? = null
+        fun setTracker(tracker: SelectionTracker<String>?) {
             mTracker = tracker
         }
 
-        override fun getItemCount(): Int {
-            return tags.size
-        }
+        override fun getItemCount(): Int = tags.size
 
         override fun onBindViewHolder(holder: TagHolder, position: Int) {
             val tag = tags[position]
             if (mTracker != null) {
-                holder.bind(tag, mTracker!!.isSelected(tag.id.toLong()))
+                holder.bind(tag, mTracker!!.isSelected(tag.id.asString()))
             }
         }
 
@@ -253,11 +251,11 @@ class TagsSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            val (id) = tags[position]
-            return id.toLong()
-        }
+//        override fun getItemId(position: Int): Long {
+//            if (position < 0 || position >= this.itemCount) return -1
+//            val (id) = tags[position]
+//            return id.toLong()
+//        }
 
         init {
             setHasStableIds(true)

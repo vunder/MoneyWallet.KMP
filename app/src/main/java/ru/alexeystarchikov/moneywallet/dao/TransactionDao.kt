@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
@@ -95,7 +96,7 @@ abstract class TransactionDao {
         accountId: UUID,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): DataSource.Factory<UUID, Transaction> {
+    ): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val query = SimpleSQLiteQuery(
@@ -252,7 +253,7 @@ abstract class TransactionDao {
         reviewType: ReviewType,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): DataSource.Factory<UUID, Transaction> {
+    ): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
         val query = SimpleSQLiteQuery(
@@ -396,13 +397,13 @@ abstract class TransactionDao {
     abstract val maxDate: Date?
 
     @RawQuery(observedEntities = [Transaction::class])
-    abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<UUID, Transaction>
+    abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>
 
-    fun sumTransactions(ids: Iterable<Int>): BigDecimal {
+    fun sumTransactions(ids: Iterable<UUID>): BigDecimal {
         val query = String.format(
             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
             currencyRateStatement,
-            ids.joinToString(",") { it.toString() }
+            ids.joinToString(",") { it.asString() }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }
@@ -410,7 +411,7 @@ abstract class TransactionDao {
     fun sumTransactionsForAccount(ids: Iterable<UUID>): BigDecimal {
         val query = String.format(
             "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
-            ids.joinToString(",") { UUIDTypeConverter.fromUUID(it) }
+            ids.joinToString(",") { it.asString() }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
@@ -13,15 +12,18 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
+import java.util.*
 import javax.inject.Inject
 
 class AccountEditViewModel @Inject internal constructor(private val database: MoneyWalletDatabase, private val eventBus: EventBus) : ViewModel() {
-    private var accountId = 0
+    private var accountId = emptyGuid()
     var currency: Currency? = null
         private set
     var name: String? = null
@@ -47,10 +49,10 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
     private val additionalInfoData = MutableLiveData<String?>()
     private val imageData = MutableLiveData<ByteArray?>()
 
-    fun init(context: Context, accountId: Int) {
+    fun init(context: Context, accountId: UUID) {
         this.accountId = accountId
         initialBalance = BigDecimal.ZERO
-        if (accountId > 0) {
+        if (accountId.isNotEmpty()) {
             val account = database.accountDao[accountId]
             currency = database.currencyDao.getForAccount(accountId)
             name = account!!.name
@@ -83,7 +85,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
         }
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         currency!!.setPreserveDecimals(preserveDecimals)
-        editModeData.postValue(accountId > 0)
+        editModeData.postValue(accountId.isNotEmpty())
         nameData.postValue(name)
         currencyData.postValue(currency)
         typeData.postValue(type)
@@ -215,7 +217,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
     }
 
     fun save(context: Context) {
-        val account = if (accountId > 0) database.accountDao[accountId] else Account()
+        val account = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         account!!.name = name!!
         account.type = type!!
         account.isOpen = opened
@@ -224,7 +226,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
         account.additionalInfo = additionalInfo
         account.currencyId = currency!!.id
         account.image = image
-        if (accountId > 0) {
+        if (accountId.isNotEmpty()) {
             val needResetDashboard = database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
             database.accountDao.update(account)
             if (needResetDashboard) PreferencesHelper.resetDashboard(context)

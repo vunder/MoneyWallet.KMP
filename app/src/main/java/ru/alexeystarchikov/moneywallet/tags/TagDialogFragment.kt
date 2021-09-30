@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.tags
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
@@ -16,6 +15,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import ru.alexeystarchikov.moneywallet.viewModels.TagEditViewModel
@@ -35,15 +38,15 @@ class TagDialogFragment private constructor() : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogTagBinding.inflate(LayoutInflater.from(context))
+        val binding = DialogTagBinding.inflate(layoutInflater)
 
-        val id = arguments?.getInt(ARG_TAG_ID, 0) ?: 0
+        val id = arguments?.getUUID(ARG_TAG_ID) ?: emptyGuid()
 
         val dialog: AlertDialog = AlertDialog.Builder(requireContext())
             .setCancelable(false)
             .setPositiveButton(R.string.dialog_save, null)
             .setNegativeButton(R.string.dialog_cancel, null)
-            .setTitle(if (id > 0) R.string.tag_edit else R.string.tag_new)
+            .setTitle(if (id.isNotEmpty()) R.string.tag_edit else R.string.tag_new)
             .setView(binding.root)
             .create()
 
@@ -68,10 +71,13 @@ class TagDialogFragment private constructor() : DialogFragment() {
             }
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
                 dialogInterface.dismiss()
+                tagListener?.invoke(null)
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                if (viewModel.save())
+                if (viewModel.save()) {
                     dialogInterface.dismiss()
+                    tagListener?.invoke(viewModel.tagData.value)
+                }
             }
         }
         dialog.setCanceledOnTouchOutside(false)
@@ -82,13 +88,12 @@ class TagDialogFragment private constructor() : DialogFragment() {
     companion object {
         private val ARG_TAG_ID = TagDialogFragment::class.java.name + ".TAG_ID"
 
-        @JvmStatic
-        fun edit(fragmentManager: FragmentManager, tagId: Int = 0): Flow<Tag> {
+        fun edit(fragmentManager: FragmentManager, tagId: UUID = emptyGuid()): Flow<Tag> {
             val channel = Channel<Tag>()
             val fragment = TagDialogFragment()
             val args = Bundle()
-            if (tagId > 0) {
-                args.putInt(ARG_TAG_ID, tagId)
+            if (tagId.isNotEmpty()) {
+                args.putUUID(ARG_TAG_ID, tagId)
             }
             fragment.arguments = args
             fragment.show(fragmentManager, "TagEditDialog" + Date().time)

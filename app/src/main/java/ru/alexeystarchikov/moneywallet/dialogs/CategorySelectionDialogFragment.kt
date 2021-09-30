@@ -23,9 +23,8 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -80,13 +79,13 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 .take(1)
                 .collect { categories: List<Category> ->
                     adapter.setCategories(categories, "")
-                    var categoryId = 0
+                    var categoryId = emptyGuid()
                     if (bundle.containsKey(ARG_CATEGORY_ID)) {
-                        categoryId = bundle.getInt(ARG_CATEGORY_ID)
+                        categoryId = bundle.getUUID(ARG_CATEGORY_ID)
                     } else if (!bundle.containsKey(ARG_ACCOUNT_ID) && preferences.contains("last_used_category_id")) {
-                        categoryId = preferences.getInt("last_used_category_id", 0)
+                        categoryId = preferences.getUUID("last_used_category_id")
                     }
-                    if (categoryId > 0) {
+                    if (categoryId.isNotEmpty()) {
                         //If category in top frequent list then no scroll
                         var needToScroll = true
                         for ((id) in topFrequentCategories) {
@@ -115,17 +114,15 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             .collect { accounts ->
                                 PreferencesHelper.reorderAccountList(accounts, context)
                                 adapter.setAccounts(accounts)
-                                if (finalCategoryId == 0) {
-                                    var accountId = 0
+                                if (finalCategoryId.isEmpty()) {
+                                    var accountId = emptyGuid()
                                     if (bundle.containsKey(ARG_ACCOUNT_ID)) {
-                                        accountId = bundle.getInt(ARG_ACCOUNT_ID)
+                                        accountId = bundle.getUUID(ARG_ACCOUNT_ID)
                                     } else if (preferences.contains("last_used_transfer_account_id")) {
-                                        accountId = preferences.getInt(
-                                            "last_used_transfer_account_id",
-                                            0
-                                        )
+                                        accountId =
+                                            preferences.getUUID("last_used_transfer_account_id")
                                     }
-                                    if (accountId > 0) {
+                                    if (accountId.isNotEmpty()) {
                                         for (i in accounts.indices) {
                                             if (accounts[i].account.id == accountId) {
                                                 (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
@@ -152,7 +149,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         val addMenuItem = binding.toolbar.menu.findItem(R.id.category_add)
         addMenuItem.setOnMenuItemClickListener {
             mCompositeDisposable.add(
-                CategoryDialogFragment.edit(parentFragmentManager, 0)
+                CategoryDialogFragment.edit(parentFragmentManager, emptyGuid())
                     .subscribe { category: Category? ->
                         category?.let { setSelectedCategory(it) }
                     })
@@ -206,7 +203,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         if (category != null && context != null) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             preferences.edit()
-                .putInt("last_used_category_id", category.id)
+                .putUUID("last_used_category_id", category.id)
                 .remove("last_used_transfer_account_id")
                 .apply()
         }
@@ -221,7 +218,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             preferences.edit()
                 .remove("last_used_category_id")
-                .putInt("last_used_transfer_account_id", account.id)
+                .putUUID("last_used_transfer_account_id", account.id)
                 .apply()
         }
         if (categorySelectionDialogListener != null) {
@@ -563,16 +560,16 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         fun newInstance(
-            categoryId: Int?,
-            accountId: Int? = null,
+            categoryId: UUID?,
+            accountId: UUID? = null,
             showAccounts: Boolean = false
         ): CategorySelectionDialogFragment {
             val fragment = CategorySelectionDialogFragment()
             val args = Bundle()
-            if (categoryId != null && categoryId > 0) {
-                args.putInt(ARG_CATEGORY_ID, categoryId)
-            } else if (accountId != null && accountId > 0) {
-                args.putInt(ARG_ACCOUNT_ID, accountId)
+            if (categoryId != null && categoryId.isNotEmpty()) {
+                args.putUUID(ARG_CATEGORY_ID, categoryId)
+            } else if (accountId != null && accountId.isNotEmpty()) {
+                args.putUUID(ARG_ACCOUNT_ID, accountId)
             }
             args.putBoolean(ARG_SHOW_ACCOUNTS, showAccounts)
             fragment.arguments = args

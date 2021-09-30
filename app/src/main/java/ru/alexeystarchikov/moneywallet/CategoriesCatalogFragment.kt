@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import javax.inject.Inject
@@ -83,7 +84,7 @@ class CategoriesCatalogFragment private constructor() : Fragment() {
     }
 
     private fun addCategory() {
-        CategoryDialogFragment.edit(parentFragmentManager, 0).subscribe()
+        CategoryDialogFragment.edit(parentFragmentManager, emptyGuid()).subscribe()
     }
 
     private fun edit(category: Category) {

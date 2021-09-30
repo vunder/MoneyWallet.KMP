@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
@@ -59,71 +60,86 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     private var tracker: SelectionTracker<Long>? = null
     private var selectionMode = false
     private var menu: Menu? = null
-    private var permissionsObserver = registerForActivityResult(RequestMultiplePermissions()) { map: Map<String?, Boolean?> ->
-        if (map.containsValue(true)) pictureObserver.launch(null)
+    private var permissionsObserver =
+        registerForActivityResult(RequestMultiplePermissions()) { map: Map<String?, Boolean?> ->
+            if (map.containsValue(true)) pictureObserver.launch(null)
+        }
+    private var pictureObserver = registerForActivityResult(PictureContract()) { data: Intent? ->
+        data?.let {
+            processPictureIntent(it)
+        }
     }
-    private var pictureObserver = registerForActivityResult(PictureContract()) { data: Intent? -> data?.let { processPictureIntent(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(TransactionEditViewModel::class.java)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            mViewModelFactory
+        ).get(TransactionEditViewModel::class.java)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         setHasOptionsMenu(true)
         val binding = FragmentTransactionImagesBinding.inflate(inflater, container, false)
         val orientation = resources.configuration.orientation
-        val layout = GridLayoutManager(activity, if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
+        val layout = GridLayoutManager(
+            activity,
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4
+        )
         binding.recyclerView.layoutManager = layout
         adapter = ImagesAdapter(
-                { pos: Long ->
-                    if (!selectionMode) {
-                        val transactionImage = adapter!!.images[pos.toInt()]
-                        viewImage(transactionImage, requireActivity())
-                    }
-                },
-                { pos: Long ->
-                    if (!selectionMode) {
-                        selectionMode = true
-                        tracker!!.select(pos)
-                    }
+            { pos: Long ->
+                if (!selectionMode) {
+                    val transactionImage = adapter!!.images[pos.toInt()]
+                    viewImage(transactionImage, requireActivity())
                 }
+            },
+            { pos: Long ->
+                if (!selectionMode) {
+                    selectionMode = true
+                    tracker!!.select(pos)
+                }
+            }
         )
         binding.recyclerView.adapter = adapter
         tracker = SelectionTracker.Builder(
-                "mySelection",
-                binding.recyclerView,
-                MyStableIdKeyProvider(binding.recyclerView),
-                object : ItemDetailsLookup<Long>() {
-                    override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                        val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                        if (view != null) {
-                            val vh = binding.recyclerView.getChildViewHolder(view)
-                            if (vh != null) {
-                                return object : ItemDetails<Long>() {
-                                    override fun getPosition(): Int {
-                                        return vh.bindingAdapterPosition
-                                    }
-
-                                    override fun getSelectionKey(): Long {
-                                        return vh.itemId
-                                    } //                                        @Override
-                                    //                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                                    //                                            return selectionMode;
-                                    //                                        }
-                                    //
-                                    //                                        @Override
-                                    //                                        public boolean inDragRegion(@NonNull MotionEvent e) {
-                                    //                                            return false;
-                                    //                                        }
+            "mySelection",
+            binding.recyclerView,
+            MyStableIdKeyProvider(binding.recyclerView),
+            object : ItemDetailsLookup<Long>() {
+                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                    if (view != null) {
+                        val vh = binding.recyclerView.getChildViewHolder(view)
+                        if (vh != null) {
+                            return object : ItemDetails<Long>() {
+                                override fun getPosition(): Int {
+                                    return vh.bindingAdapterPosition
                                 }
+
+                                override fun getSelectionKey(): Long {
+                                    return vh.itemId
+                                } //                                        @Override
+                                //                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
+                                //                                            return selectionMode;
+                                //                                        }
+                                //
+                                //                                        @Override
+                                //                                        public boolean inDragRegion(@NonNull MotionEvent e) {
+                                //                                            return false;
+                                //                                        }
                             }
                         }
-                        return null
                     }
-                },
-                StorageStrategy.createLongStorage()
+                    return null
+                }
+            },
+            StorageStrategy.createLongStorage()
         ).withSelectionPredicate(object : SelectionPredicate<Long>() {
             override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
                 return selectionMode
@@ -152,7 +168,9 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.images().observe(viewLifecycleOwner, { images: List<TransactionImage>? -> adapter!!.setItems(images) })
+        viewModel!!.images().observe(
+            viewLifecycleOwner,
+            { images: List<TransactionImage>? -> adapter!!.setItems(images) })
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -169,18 +187,23 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
             R.id.menu_image_delete -> {
                 if (tracker!!.hasSelection()) {
                     AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.transaction_editor_images_delete_title)
-                            .setMessage(getString(R.string.transaction_editor_images_delete_message, tracker!!.selection.size()))
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                                val images: MutableList<TransactionImage> = ArrayList()
-                                for (pos in tracker!!.selection) {
-                                    images.add(adapter!!.images[pos.toInt()])
-                                }
-                                tracker!!.clearSelection()
-                                viewModel!!.deleteImages(images)
+                        .setTitle(R.string.transaction_editor_images_delete_title)
+                        .setMessage(
+                            getString(
+                                R.string.transaction_editor_images_delete_message,
+                                tracker!!.selection.size()
+                            )
+                        )
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                            val images: MutableList<TransactionImage> = ArrayList()
+                            for (pos in tracker!!.selection) {
+                                images.add(adapter!!.images[pos.toInt()])
                             }
-                            .show()
+                            tracker!!.clearSelection()
+                            viewModel!!.deleteImages(images)
+                        }
+                        .show()
                 }
                 return true
             }
@@ -212,7 +235,12 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     }
 
     private fun requestPicturePermissions() {
-        permissionsObserver.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE))
+        permissionsObserver.launch(
+            arrayOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            )
+        )
     }
 
     private fun processPictureIntent(data: Intent) {
@@ -236,12 +264,18 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                     inputStream = requireContext().contentResolver.openInputStream(uri)
                     if (inputStream != null) {
                         val exif = ExifInterface(inputStream)
-                        val exifRotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                        val exifRotation = exif.getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL
+                        )
                         rotation = exifToDegrees(exifRotation)
                         inputStream.close()
                     }
                 } catch (e: IOException) {
-                    CrashesHelper.logError(e, "TransactionImagesFragment.processPictureIntent.from-stream")
+                    CrashesHelper.logError(
+                        e,
+                        "TransactionImagesFragment.processPictureIntent.from-stream"
+                    )
                     rotation = 0
                 }
                 bitmap?.let { addBitmap(it, rotation) }
@@ -251,7 +285,9 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
 
     private fun updateSelectionMode() {
         val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar ?: return
-        actionBar.title = if (!selectionMode) getString(R.string.transaction_editor_images) else tracker!!.selection.size().toString()
+        actionBar.title =
+            if (!selectionMode) getString(R.string.transaction_editor_images) else tracker!!.selection.size()
+                .toString()
         actionBar.setHomeAsUpIndicator(if (!selectionMode) R.drawable.ic_arrow_back_black_24dp else R.drawable.ic_clear_black_24dp)
         if (menu != null) {
             menu!!.findItem(R.id.menu_image_add).isVisible = !selectionMode
@@ -263,29 +299,42 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         if (activity == null)
             return
 
-        val hasCamera = ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        val hasStorage = ActivityCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        val hasCamera = ActivityCompat.checkSelfPermission(
+            requireActivity(),
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasStorage = ActivityCompat.checkSelfPermission(
+            requireActivity(),
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        ) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.CAMERA) || ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.READ_EXTERNAL_STORAGE)) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(
+                    requireActivity(),
+                    Manifest.permission.CAMERA
+                ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                    requireActivity(),
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                )
+            ) {
                 AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.dialog_permissions_image_select_request_title)
-                        .setMessage(R.string.dialog_permissions_image_select_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
-                        .setNegativeButton(R.string.dialog_permissions_deny, null)
-                        .show()
+                    .setTitle(R.string.dialog_permissions_image_select_request_title)
+                    .setMessage(R.string.dialog_permissions_image_select_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
+                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                    .show()
             } else {
                 //User selected "never ask", showing dialog again
                 AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.dialog_permissions_image_select_request_title)
-                        .setMessage(R.string.dialog_permissions_image_select_force_request_message)
-                        .setPositiveButton(R.string.dialog_permissions_open_settings) { _: DialogInterface?, _: Int ->
-                            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = Uri.fromParts("package", requireActivity().packageName, null)
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            })
-                        }
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .show()
+                    .setTitle(R.string.dialog_permissions_image_select_request_title)
+                    .setMessage(R.string.dialog_permissions_image_select_force_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_open_settings) { _: DialogInterface?, _: Int ->
+                        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", requireActivity().packageName, null)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                    }
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .show()
                 //If first time - request permissions, otherwise - open dialog to allow from settings
 //                requestPicturePermissions()
             }
@@ -299,7 +348,11 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         if (bytes != null) {
             if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
-                reduceImageSize(bitmap, bytes.size, rotation).doOnSuccess { viewModel!!.addImage(bytes) }.subscribe()
+                reduceImageSize(bitmap, bytes.size, rotation).doOnSuccess {
+                    viewModel!!.addImage(
+                        bytes
+                    )
+                }.subscribe()
             } else {
                 viewModel!!.addImage(bytes)
                 bitmap.recycle()
@@ -326,33 +379,68 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         return Maybe.create { source ->
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.transaction_editor_images_need_to_resize_title)
-                        .setMessage(getString(R.string.transaction_editor_images_need_to_resize_message, currentSize / 1024f / 1024f, IMAGE_RECOMMENDED_SIZE / 1024f, IMAGE_MAX_SIZE / 1024f / 1024f))
-                        .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
-                        .setPositiveButton(getString(R.string.transaction_editor_images_need_to_resize_resize_max, IMAGE_MAX_SIZE / 1024f / 1024f)) { _: DialogInterface?, _: Int ->
-                            viewLifecycleOwner.lifecycleScope.launch {
-                                val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
-                                withContext(Dispatchers.Main) {
-                                    AlertDialog.Builder(requireContext())
-                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes.size / 1024f / 1024f))
-                                            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(bytes) }
-                                            .show()
-                                }
+                    .setTitle(R.string.transaction_editor_images_need_to_resize_title)
+                    .setMessage(
+                        getString(
+                            R.string.transaction_editor_images_need_to_resize_message,
+                            currentSize / 1024f / 1024f,
+                            IMAGE_RECOMMENDED_SIZE / 1024f,
+                            IMAGE_MAX_SIZE / 1024f / 1024f
+                        )
+                    )
+                    .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
+                    .setPositiveButton(
+                        getString(
+                            R.string.transaction_editor_images_need_to_resize_resize_max,
+                            IMAGE_MAX_SIZE / 1024f / 1024f
+                        )
+                    ) { _: DialogInterface?, _: Int ->
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+                            withContext(Dispatchers.Main) {
+                                AlertDialog.Builder(requireContext())
+                                    .setTitle(
+                                        getString(
+                                            R.string.transaction_editor_images_need_to_resize_resized,
+                                            bytes.size / 1024f / 1024f
+                                        )
+                                    )
+                                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                                        source.onSuccess(
+                                            bytes
+                                        )
+                                    }
+                                    .show()
                             }
                         }
-                        .setNeutralButton(getString(R.string.transaction_editor_images_need_to_resize_resize_rec, IMAGE_RECOMMENDED_SIZE / 1024f)) { _: DialogInterface?, _: Int ->
-                            viewLifecycleOwner.lifecycleScope.launch {
-                                val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
-                                withContext(Dispatchers.Main) {
-                                    AlertDialog.Builder(requireContext())
-                                            .setTitle(getString(R.string.transaction_editor_images_need_to_resize_resized, bytes.size / 1024f / 1024f))
-                                            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> source.onSuccess(bytes) }
-                                            .show()
-                                }
+                    }
+                    .setNeutralButton(
+                        getString(
+                            R.string.transaction_editor_images_need_to_resize_resize_rec,
+                            IMAGE_RECOMMENDED_SIZE / 1024f
+                        )
+                    ) { _: DialogInterface?, _: Int ->
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
+                            withContext(Dispatchers.Main) {
+                                AlertDialog.Builder(requireContext())
+                                    .setTitle(
+                                        getString(
+                                            R.string.transaction_editor_images_need_to_resize_resized,
+                                            bytes.size / 1024f / 1024f
+                                        )
+                                    )
+                                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                                        source.onSuccess(
+                                            bytes
+                                        )
+                                    }
+                                    .show()
                             }
                         }
-                        .setCancelable(true)
-                        .show()
+                    }
+                    .setCancelable(true)
+                    .show()
             } else {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
@@ -404,7 +492,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
 
     private fun viewImage(transactionImage: TransactionImage, activity: Activity) {
         if (transactionImage.image == null) return
-        val filename = transactionImage.id.toString() + ".jpg"
+        val filename = transactionImage.id.asString() + ".jpg"
         val imagesFolder = File(activity.filesDir.path + "/images")
         if (!imagesFolder.exists()) {
             if (!imagesFolder.mkdir()) {
@@ -426,19 +514,28 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
             os.close()
         } catch (e: Exception) {
             val properties = mutableMapOf(
-                    "Source" to "TransactionImagesFragment.viewImage",
-                    "filename" to filename,
-                    "imagesFolder" to imagesFolder.path
+                "Source" to "TransactionImagesFragment.viewImage",
+                "filename" to filename,
+                "imagesFolder" to imagesFolder.path
             )
-            CrashesHelper.logError(e, properties, ErrorAttachmentLog.attachmentWithBinary(transactionImage.image, "image.img", "image/png"))
+            CrashesHelper.logError(
+                e,
+                properties,
+                ErrorAttachmentLog.attachmentWithBinary(
+                    transactionImage.image,
+                    "image.img",
+                    "image/png"
+                )
+            )
             return
         }
         val file = File(imagesFolder, filename)
-        val uri = FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.provider", file)
+        val uri =
+            FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.provider", file)
         val shareIntent = Intent()
-                .setAction(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "image/*")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "image/*")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val resInfoList = requireActivity().packageManager
             .queryIntentActivities(shareIntent, PackageManager.MATCH_DEFAULT_ONLY)
         for (resolveInfo in resInfoList) {
@@ -452,7 +549,18 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         activity.startActivity(shareIntent)
     }
 
-    private class ImageViewHolder(inflater: LayoutInflater, parent: ViewGroup?, clickListener: ((Long) -> Unit), longClickListener: ((Long) -> Unit)) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_transaction_image, parent, false)) {
+    private class ImageViewHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        clickListener: ((Long) -> Unit),
+        longClickListener: ((Long) -> Unit)
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(
+            R.layout.list_item_transaction_image,
+            parent,
+            false
+        )
+    ) {
         private val iv: AppCompatImageView
         private val tv: TextView
         fun bind(image: TransactionImage, active: Boolean) {
@@ -461,7 +569,12 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
                 try {
                     val bitmap = decodeSampledBitmapFromResource(image.image!!, 100, 100)
                     iv.setImageBitmap(bitmap)
-                    tv.text = String.format(Locale.getDefault(), "Width=%d Height=%d", bitmap.width, bitmap.height)
+                    tv.text = String.format(
+                        Locale.getDefault(),
+                        "Width=%d Height=%d",
+                        bitmap.width,
+                        bitmap.height
+                    )
                 } catch (e: Exception) {
 //                    val properties = hashMapOf(
 //                            "Source" to "AccountDetailsFragment account image",
@@ -486,7 +599,10 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         }
     }
 
-    private inner class ImagesAdapter(private val clickListener: ((Long) -> Unit), private val longClickListener: ((Long) -> Unit)) : RecyclerView.Adapter<ImageViewHolder>() {
+    private inner class ImagesAdapter(
+        private val clickListener: ((Long) -> Unit),
+        private val longClickListener: ((Long) -> Unit)
+    ) : RecyclerView.Adapter<ImageViewHolder>() {
         val images: MutableList<TransactionImage> = ArrayList()
         private var mTracker: SelectionTracker<Long>? = null
 
@@ -500,7 +616,10 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
         }
 
         override fun onBindViewHolder(holder: ImageViewHolder, position: Int) {
-            holder.bind(images[position], mTracker != null && mTracker!!.isSelected(position.toLong()))
+            holder.bind(
+                images[position],
+                mTracker != null && mTracker!!.isSelected(position.toLong())
+            )
         }
 
         override fun getItemCount(): Int {
@@ -524,18 +643,27 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
 
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
-            val hasCamera = ActivityCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-            val hasStorage = ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+            val hasCamera = ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+            val hasStorage = ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
             val intentList: MutableList<Intent> = ArrayList()
-            val pickIntent = Intent(Intent.ACTION_PICK,
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            val pickIntent = Intent(
+                Intent.ACTION_PICK,
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            )
             val takePhotoIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
             return if (hasStorage && hasCamera) {
                 addIntentsToList(context, intentList, pickIntent)
                 addIntentsToList(context, intentList, takePhotoIntent)
                 val chooserIntent = Intent.createChooser(
-                        takePhotoIntent,
-                        context.getString(R.string.account_edit_pick_image))
+                    takePhotoIntent,
+                    context.getString(R.string.account_edit_pick_image)
+                )
                 chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentList.toTypedArray())
                 chooserIntent
             } else if (hasStorage) {
@@ -563,8 +691,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     companion object {
         private const val IMAGE_MAX_SIZE = 1024 * 1024 //1Mb
         private const val IMAGE_RECOMMENDED_SIZE = 200 * 1024 //200Kb
-        fun newInstance(): TransactionImagesFragment {
-            return TransactionImagesFragment()
-        }
+
+        fun newInstance(): TransactionImagesFragment = TransactionImagesFragment()
     }
 }

@@ -6,6 +6,10 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*
@@ -135,49 +139,41 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         }
     }
 
-    var currencyId: Int
-        get() = preferences.getInt(CurrencyIdName, -1)
+    var currencyId: UUID
+        get() = preferences.getUUID(CurrencyIdName)
         set(value) {
-            preferences.edit().putInt(CurrencyIdName, value).apply()
+            preferences.edit().putUUID(CurrencyIdName, value).apply()
         }
 
-    private fun getArray(name: String): IntArray? {
+    private fun getList(name: String): List<UUID>? {
         if (preferences.contains(name)) {
             val value = preferences.getString(name, "")
-            // !StringUtils.isEmpty(value)) {
-            if (value!!.isEmpty()) {
-                return IntArray(0)
+            if (value.isNullOrBlank()) {
+                return emptyList()
             }
-            val set = value.split(",".toRegex()).toTypedArray()
-            val accounts = IntArray(set.size)
-            if (set.isNotEmpty()) {
-                var index = 0
-                for (string in set) {
-                    accounts[index++] = string.toInt()
-                }
-            }
-            return accounts
+            return value.split(",".toRegex()).map { UUIDTypeConverter.toUUID(it) }
         }
         return null
     }
 
-    private fun setArray(name: String, value: IntArray?) {
-        if (value == null) { // || value.length == 0) {
+    private fun setList(name: String, value: List<UUID>?) {
+        if (value == null || value.isEmpty()) {
             preferences.edit().remove(name).apply()
         } else {
-            preferences.edit().putString(name, value.joinToString(",") { it.toString() }).apply()
+            preferences.edit().putString(name, value.joinToString(",") { it.asString() }).apply()
         }
     }
 
-    var accounts: IntArray?
-        get() = getArray(AccountsName)
+    var accounts: List<UUID>?
+        get() = getList(AccountsName)
         set(value) {
-            setArray(AccountsName, value)
+            setList(AccountsName, value)
         }
-    var receivers: IntArray?
-        get() = getArray(ReceiversName)
+
+    var receivers: List<UUID>?
+        get() = getList(ReceiversName)
         set(value) {
-            setArray(ReceiversName, value)
+            setList(ReceiversName, value)
         }
 
     fun considerEmptyReceiver(): Boolean {
@@ -188,10 +184,10 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putBoolean(IncludeEmptyReceiverName, value).apply()
     }
 
-    var categories: IntArray?
-        get() = getArray(CategoriesName)
+    var categories: List<UUID>?
+        get() = getList(CategoriesName)
         set(value) {
-            setArray(CategoriesName, value)
+            setList(CategoriesName, value)
         }
 
     fun considerEmptyCategory(): Boolean {
@@ -202,15 +198,16 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putBoolean(IncludeEmptyCategoryName, value).apply()
     }
 
-    var projects: IntArray?
-        get() = getArray(ProjectsName)
+    var projects: List<UUID>?
+        get() = getList(ProjectsName)
         set(value) {
-            setArray(ProjectsName, value)
+            setList(ProjectsName, value)
         }
-    var tags: IntArray?
-        get() = getArray(TagsName)
+
+    var tags: List<UUID>?
+        get() = getList(TagsName)
         set(value) {
-            setArray(TagsName, value)
+            setList(TagsName, value)
         }
 
     fun withoutTags(): Boolean {

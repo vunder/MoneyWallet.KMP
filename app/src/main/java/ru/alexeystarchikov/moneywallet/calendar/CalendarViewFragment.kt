@@ -286,8 +286,8 @@ class CalendarViewFragment : Fragment() {
             TransactionActivity.newScheduledIntent(context, input)
     }
 
-    class ScheduleEditActivityContract : ActivityContract<Int>() {
-        override fun createIntent(context: Context, input: Int): Intent =
+    class ScheduleEditActivityContract : ActivityContract<UUID>() {
+        override fun createIntent(context: Context, input: UUID): Intent =
             TransactionActivity.newScheduledIntent(context, input)
     }
 
@@ -296,8 +296,8 @@ class CalendarViewFragment : Fragment() {
             TransactionActivity.newIntent(context, input, BigDecimal.ZERO, null)
     }
 
-    class TransactionEditActivityContract : ActivityContract<Int>() {
-        override fun createIntent(context: Context, input: Int): Intent =
+    class TransactionEditActivityContract : ActivityContract<UUID>() {
+        override fun createIntent(context: Context, input: UUID): Intent =
             TransactionActivity.newIntent(context, input)
     }
 }

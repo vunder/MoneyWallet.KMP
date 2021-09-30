@@ -10,8 +10,10 @@ import androidx.annotation.RequiresApi
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
+import java.util.*
 
 object ShortcutsHelper {
     const val ID = "shortcut_ID"
@@ -60,17 +62,17 @@ object ShortcutsHelper {
         val transaction = Transaction()
         transaction.isConfirmed = bundle.getBoolean(CONFIRM, false)
         if (bundle.containsKey(CATEGORY)) {
-            transaction.categoryId = bundle.getInt(CATEGORY)
+            transaction.categoryId = bundle.getUUID(CATEGORY)
         }
         if (bundle.containsKey(RECEIVER)) {
-            transaction.receiverId = bundle.getInt(RECEIVER)
+            transaction.receiverId = bundle.getUUID(RECEIVER)
         }
         if (bundle.containsKey(PROJECT)) {
-            transaction.projectId = bundle.getInt(PROJECT)
+            transaction.projectId = bundle.getUUID(PROJECT)
         }
         transaction.memo = bundle.getString(MEMO)
         transaction.amount = BigDecimal.valueOf(bundle.getDouble(AMOUNT))
-        transaction.accountId = bundle.getInt(ACCOUNT)
+        transaction.accountId = bundle.getUUID(ACCOUNT)
         return transaction
     }
 
@@ -109,20 +111,20 @@ object ShortcutsHelper {
         intent.putExtra(LONG_TITLE, title)
     }
 
-    fun getCategoryId(bundle: Bundle): Int? {
-        return if (bundle.containsKey(CATEGORY)) bundle.getInt(CATEGORY) else null
+    fun getCategoryId(bundle: Bundle): UUID? {
+        return if (bundle.containsKey(CATEGORY)) bundle.getUUID(CATEGORY) else null
     }
 
-    fun getReceiverId(bundle: Bundle): Int? {
-        return if (bundle.containsKey(RECEIVER)) bundle.getInt(RECEIVER) else null
+    fun getReceiverId(bundle: Bundle): UUID? {
+        return if (bundle.containsKey(RECEIVER)) bundle.getUUID(RECEIVER) else null
     }
 
-    fun getProjectId(bundle: Bundle): Int? {
-        return if (bundle.containsKey(PROJECT)) bundle.getInt(PROJECT) else null
+    fun getProjectId(bundle: Bundle): UUID? {
+        return if (bundle.containsKey(PROJECT)) bundle.getUUID(PROJECT) else null
     }
 
-    fun getAccountId(bundle: Bundle): Int {
-        return bundle.getInt(ACCOUNT, 0)
+    fun getAccountId(bundle: Bundle): UUID {
+        return bundle.getUUID(ACCOUNT)
     }
 
     fun getConfirmed(bundle: Bundle): Boolean {

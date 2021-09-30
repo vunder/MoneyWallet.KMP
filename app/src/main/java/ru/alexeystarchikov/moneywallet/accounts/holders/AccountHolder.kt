@@ -7,12 +7,10 @@ import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -83,10 +81,10 @@ internal open class AccountHolder(
     init {
         itemView.setOnClickListener {
             val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
-            preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account?.account?.id ?: 0)
+            preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account?.account?.id ?: emptyGuid())
                 .apply()
             //launching account details
-            val intent = newIntent(itemView.context, account?.account?.id ?: 0)
+            val intent = AccountDetailsActivity.newIntent(itemView.context, account?.account?.id ?: emptyGuid())
             it.context.startActivity(intent)
         }
         itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuHandler?.invoke(account!!) }

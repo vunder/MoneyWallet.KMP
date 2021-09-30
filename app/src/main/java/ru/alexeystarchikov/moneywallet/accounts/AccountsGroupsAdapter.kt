@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemNoAccountsBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -238,7 +239,7 @@ class AccountsGroupsAdapter internal constructor(
             itemView.setOnClickListener {
                 //updating last used account
                 val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
-                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.id)
+                preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.id)
                     .apply()
                 //launching account details
                 val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount.id)

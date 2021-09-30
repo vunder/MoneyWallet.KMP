@@ -36,7 +36,7 @@ data class ScheduledTransaction(
     var date: Date = Calendar.getInstance(Locale.getDefault()).time,
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: UUID,// = 0,
+    var accountId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,

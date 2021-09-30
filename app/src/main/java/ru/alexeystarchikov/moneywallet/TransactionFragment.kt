@@ -80,7 +80,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             viewModelFactory
         ).get(TransactionEditViewModel::class.java)
         if (arguments != null && savedInstanceState == null) {
-            val transactionId = requireArguments().getInt(ARG_TRANSACTION_ID, 0)
+            val transactionId = requireArguments().getUUID(ARG_TRANSACTION_ID)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)

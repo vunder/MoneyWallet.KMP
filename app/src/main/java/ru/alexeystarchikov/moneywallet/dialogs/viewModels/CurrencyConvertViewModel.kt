@@ -12,7 +12,7 @@ import javax.inject.Inject
 import kotlin.math.abs
 
 class CurrencyConvertViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
-    fun init(sourceAmount: BigDecimal?, sourceCurrencyId: Int, destCurrencyId: Int) {
+    fun init(sourceAmount: BigDecimal?, sourceCurrencyId: UUID, destCurrencyId: UUID) {
         mSourceAmount = sourceAmount
         mDestAmount = sourceAmount
         val dao = mDatabase.currencyDao

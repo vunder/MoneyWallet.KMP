@@ -4,6 +4,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -19,11 +21,11 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
         getDateRange(dates)
         //Accounts
         val accounts = configuration.accounts
-                ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }.toIntArray()
+                ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
         if (accounts.isEmpty()) return
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder()
         val splitsConditions = StringBuilder()
@@ -43,7 +45,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
                 if (currency.isMain)
                     currencyRateStatement
                 else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat("d MMMM", Locale.getDefault())
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())

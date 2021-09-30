@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ProjectItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ProjectDiffCallback
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -75,7 +76,7 @@ class ProjectsCatalogFragment private constructor() : Fragment() {
             })
         }
         binding.projectsAddProject.setOnClickListener {
-            ProjectDialogFragment.edit(parentFragmentManager, 0).subscribe()
+            ProjectDialogFragment.edit(parentFragmentManager, emptyGuid()).subscribe()
         }
         return binding.root
     }

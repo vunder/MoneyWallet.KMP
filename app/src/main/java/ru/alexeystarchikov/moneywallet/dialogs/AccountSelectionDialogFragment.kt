@@ -24,9 +24,10 @@ import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
 import java.util.*
@@ -111,11 +112,13 @@ class AccountSelectionDialogFragment : DialogFragment() {
             }
         }
 
-        val exclude: List<Int> = arguments?.getIntegerArrayList(ARG_EXCLUDE) ?: emptyList()
+        val exclude: List<UUID> =
+            arguments?.getStringArray(ARG_EXCLUDE)?.map { UUIDTypeConverter.toUUID(it) }
+                ?: emptyList()
         mAdapter?.setItems(list.filter { !exclude.contains(it.account.id) }.map { it.account })
 
         if (scrollList) {
-            arguments?.getInt(ARG_ACCOUNT_ID).let {
+            arguments?.getUUID(ARG_ACCOUNT_ID)?.let {
                 for (i in list.indices) {
                     if (list[i].account.id == it) {
                         (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
@@ -133,7 +136,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
         mAccountSelectionDialogListener?.let {
             if (account != null) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                preferences.edit().putInt(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id)
+                preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id)
                     .apply()
             }
             it.invoke(account)
@@ -218,7 +221,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
 
     private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
         private val mAccounts: MutableList<Account> = ArrayList()
-        private val mCurrencies: Dictionary<Int, Currency?> = Hashtable()
+        private val mCurrencies: Dictionary<UUID, Currency?> = Hashtable()
 
         override fun getItemCount(): Int {
             return mAccounts.size
@@ -252,30 +255,33 @@ class AccountSelectionDialogFragment : DialogFragment() {
         private val ARG_EXCLUDE = AccountSelectionDialogFragment::class.java.name + ".EXCLUDE"
 
         fun select(fragmentManager: FragmentManager, selected: Account?): Maybe<Account> {
-            return select(fragmentManager, selected?.id ?: 0, null)
+            return select(fragmentManager, selected?.id ?: emptyGuid(), null)
         }
 
-        fun select(fragmentManager: FragmentManager, selectedId: Int): Maybe<Account> {
+        fun select(fragmentManager: FragmentManager, selectedId: UUID): Maybe<Account> {
             return select(fragmentManager, selectedId, null)
         }
 
-        fun select(fragmentManager: FragmentManager, exclude: List<Int?>?): Maybe<Account> {
-            return select(fragmentManager, 0, exclude)
+        fun select(fragmentManager: FragmentManager, exclude: List<UUID>?): Maybe<Account> {
+            return select(fragmentManager, emptyGuid(), exclude)
         }
 
         fun select(
             fragmentManager: FragmentManager,
-            accountId: Int,
-            exclude: List<Int?>?
+            accountId: UUID,
+            exclude: List<UUID>?
         ): Maybe<Account> {
             return Maybe.create { s: MaybeEmitter<Account> ->
                 val fragment = AccountSelectionDialogFragment()
                 val args = Bundle()
-                if (accountId > 0) {
-                    args.putInt(ARG_ACCOUNT_ID, accountId)
+                if (accountId.isNotEmpty()) {
+                    args.putUUID(ARG_ACCOUNT_ID, accountId)
                 }
                 if (exclude != null && exclude.isNotEmpty()) {
-                    args.putIntegerArrayList(ARG_EXCLUDE, ArrayList(exclude))
+                    args.putStringArray(
+                        ARG_EXCLUDE,
+                        exclude.map { UUIDTypeConverter.fromUUID(it) }.toTypedArray()
+                    )
                 }
                 fragment.arguments = args
                 fragment.show(fragmentManager, "AccountSelectionDialog")

@@ -20,7 +20,7 @@ data class TransactionLocation(
     var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: UUID,// = 0,
+    var transactionId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Latitude")
     var latitude: Double = 0.0,

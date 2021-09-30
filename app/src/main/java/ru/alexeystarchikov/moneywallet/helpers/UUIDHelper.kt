@@ -11,6 +11,10 @@ fun UUID.isEmpty(): Boolean = this == emptyGuid()
 
 fun UUID.isNotEmpty(): Boolean = this != emptyGuid()
 
+fun UUID.asString() = UUIDTypeConverter.fromUUID(this)
+
+fun String.toUUID() = UUIDTypeConverter.toUUID(this)
+
 fun emptyGuid(): UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
 
 fun Cursor.getUUID(columnIndex: Int): UUID? {

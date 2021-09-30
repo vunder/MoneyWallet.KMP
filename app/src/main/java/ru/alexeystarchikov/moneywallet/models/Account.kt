@@ -28,7 +28,7 @@ data class Account(
     var type: AccountType = AccountType.Cash,
 
     @ColumnInfo(name = "CurrencyCurrencyID")
-    var currencyId: UUID,// = EMPTY,
+    var currencyId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Description")
     var description: String? = null,

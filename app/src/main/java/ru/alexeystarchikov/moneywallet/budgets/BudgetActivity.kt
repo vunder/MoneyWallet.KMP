@@ -4,18 +4,23 @@ import android.content.Context
 import android.content.Intent
 import androidx.fragment.app.Fragment
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import java.util.*
 
 class BudgetActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment {
-        val budgetId = intent?.extras?.getInt(EXTRA_BUDGET_ID) ?: 0
+        val budgetId = intent?.extras?.getUUID(EXTRA_BUDGET_ID) ?: emptyGuid()
         return BudgetFragment.newInstance(budgetId)
     }
 
     companion object {
         private val EXTRA_BUDGET_ID = BudgetActivity::class.java.name + "BUDGET_ID"
-        fun newIntent(packageContext: Context?, budgetId: Int): Intent {
+
+        fun newIntent(packageContext: Context?, budgetId: UUID): Intent {
             val intent = Intent(packageContext, BudgetActivity::class.java)
-            intent.putExtra(EXTRA_BUDGET_ID, budgetId)
+            intent.putUUID(EXTRA_BUDGET_ID, budgetId)
             return intent
         }
     }

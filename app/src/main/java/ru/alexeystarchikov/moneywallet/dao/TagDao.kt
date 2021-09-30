@@ -25,7 +25,7 @@ abstract class TagDao {
     abstract fun update(tag: Tag)
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    abstract fun removeTag(transactionId: Int, tag: String)
+    abstract fun removeTag(transactionId: UUID, tag: String)
 
     @Query("DELETE FROM Tags WHERE Name=:tag")
     abstract fun removeTag(tag: String)

@@ -5,10 +5,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
-import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -21,8 +18,8 @@ class TransferHolder(
         private val binding: ListItemTransactionTransferBinding,
         dateFormat: String,
         showTime: Boolean,
-        private val clickListener: ((Int) -> Unit)?,
-        private val longClickListener: ((Int, Int) -> Unit)?
+        private val clickListener: ((UUID) -> Unit)?,
+        private val longClickListener: ((UUID, Int) -> Unit)?
 ) : RecyclerView.ViewHolder(binding.root), IdHolder {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
@@ -33,9 +30,9 @@ class TransferHolder(
              otherTransaction: Transaction?,
              balance: BigDecimal?,
              db: MoneyWalletDatabase,
-             currencies: Dictionary<Int?, Currency>,
-             accounts: Dictionary<Int?, Account>,
-             projects: Dictionary<Int?, String?>,
+             currencies: Dictionary<UUID?, Currency>,
+             accounts: Dictionary<UUID?, Account>,
+             projects: Dictionary<UUID?, String?>,
              hasLocation: Boolean,
              hasImages: Boolean,
              isActive: Boolean) {
@@ -121,8 +118,8 @@ class TransferHolder(
         binding.selectionIcon.visibility = if (isActive) View.VISIBLE else View.GONE
     }
 
-    override val id: Int
-        get() = transaction?.id ?: -1
+    override val id: UUID
+        get() = transaction?.id ?: emptyGuid()
 
     init {
         if (clickListener != null) {

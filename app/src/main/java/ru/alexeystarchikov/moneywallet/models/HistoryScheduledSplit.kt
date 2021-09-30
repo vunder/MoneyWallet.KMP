@@ -18,7 +18,7 @@ data class HistoryScheduledSplit(
     var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentTransactionHistoryScheduleID")
-    var parentId: UUID,// = 0,
+    var parentId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "CategoryCategoryID")
     var categoryId: UUID? = null,

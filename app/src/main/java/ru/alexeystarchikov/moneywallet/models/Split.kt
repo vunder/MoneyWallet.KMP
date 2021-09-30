@@ -36,7 +36,7 @@ data class Split(
     var memo: String? = null,
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: UUID// = 0
+    var transactionId: UUID = emptyGuid()
 ) : SyncModel(), Parcelable {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true

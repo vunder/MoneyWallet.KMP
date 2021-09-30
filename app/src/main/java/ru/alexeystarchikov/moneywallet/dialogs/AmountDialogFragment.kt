@@ -13,6 +13,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogCalculatorBinding
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
@@ -92,7 +94,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putInt(ARG_CURRENCY_ID, mCurrency!!.id)
+        outState.putUUID(ARG_CURRENCY_ID, mCurrency!!.id)
         outState.putBoolean(ARG_IS_NEGATIVE, mIsNegative)
         outState.putInt(ARG_SIGN_USAGE, mSignUsage!!.ordinal)
         outState.putBoolean("init", mInitialized)
@@ -140,7 +142,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
     private fun setupDialog(bundle: Bundle) {
         mCurrency = mDatabase
-                .currencyDao[bundle.getInt(ARG_CURRENCY_ID)]
+                .currencyDao[bundle.getUUID(ARG_CURRENCY_ID)]
         var amount = bundle.getSerializable(ARG_AMOUNT) as BigDecimal?
         if (amount == null) amount = BigDecimal.ZERO
         mSignUsage = NegativeSignUsage.values()[bundle.getInt(ARG_SIGN_USAGE, 0)]
@@ -175,7 +177,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
             val fragment = AmountDialogFragment()
             val args = Bundle()
             args.putSerializable(ARG_AMOUNT, amount)
-            args.putInt(ARG_CURRENCY_ID, currency.id)
+            args.putUUID(ARG_CURRENCY_ID, currency.id)
             args.putBoolean(ARG_IS_NEGATIVE, isNegative)
             args.putInt(ARG_SIGN_USAGE, usage.ordinal)
             fragment.arguments = args

@@ -25,7 +25,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newScheduledIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -36,6 +35,8 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycle
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import javax.inject.Inject
@@ -115,11 +116,11 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     startActivity(accountGroupEditIntent)
                 }
                 R.id.add_transaction -> {
-                    val transactionIntent = TransactionActivity.newIntent(context)
+                    val transactionIntent = TransactionActivity.newIntent(requireContext())
                     startActivity(transactionIntent)
                 }
                 R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent = newScheduledIntent(context, 0)
+                    val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
                 R.id.scan_qrcode -> observer.scan()
@@ -346,7 +347,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .putString(
                     PreferencesHelper.ACCOUNTS_ORDER,
-                    mAdapter!!.mAccounts.joinToString(",") { it.account.id.toString() })
+                    mAdapter!!.mAccounts.joinToString(",") { it.account.id.asString() })
                 .apply()
         }
         mAdapter?.reorderMode = false

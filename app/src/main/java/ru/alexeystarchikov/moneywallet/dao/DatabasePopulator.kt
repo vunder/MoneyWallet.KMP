@@ -16,9 +16,7 @@ internal class DatabasePopulator {
         populateAccounts(context, db)
     }
 
-    private val uuidConverter = UUIDTypeConverter()
-
-    private fun newUUID() = uuidConverter.fromUUID(UUID.randomUUID())
+    private fun newUUID() = UUIDTypeConverter.fromUUID(UUID.randomUUID())
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
         val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->

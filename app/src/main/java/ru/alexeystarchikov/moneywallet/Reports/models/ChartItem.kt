@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
 open class ChartItem(
-    var Id: Int = 0,
+    var Id: UUID = emptyGuid(),
     var Date: Date = Date(),
     var Title: String = "",
     var Value: BigDecimal = BigDecimal.ZERO,

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.IOException
 import java.io.OutputStream
@@ -19,10 +20,10 @@ import java.util.regex.Pattern
 
 class CsvDataExporter(context: Context, private val database: MoneyWalletDatabase) : DataExporter {
     private val fieldsOrder: Map<ExportField, Boolean> = ExportField.getFieldsOrder(context)
-    private val accountNames: MutableMap<Int, String?> = HashMap()
-    private val categoryNames: MutableMap<Int, String?> = HashMap()
-    private val projectNames: MutableMap<Int, String?> = HashMap()
-    private val receiverNames: MutableMap<Int, String?> = HashMap()
+    private val accountNames: MutableMap<UUID, String?> = HashMap()
+    private val categoryNames: MutableMap<UUID, String?> = HashMap()
+    private val projectNames: MutableMap<UUID, String?> = HashMap()
+    private val receiverNames: MutableMap<UUID, String?> = HashMap()
     private val regEx = Pattern.compile("[,\"\\r\\n]")
     private var dateFormat: String = PreferencesHelper.getExportDateFormat(context)
     private var decimalSeparator: String = PreferencesHelper.getExportDecimalSeparator(context)
@@ -55,7 +56,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
     override fun exportSingleAccount(
         startDate: Date,
         endDate: Date,
-        accountId: Int,
+        accountId: UUID,
         outputStream: OutputStream,
         job: Job
     ) {
@@ -123,7 +124,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                         ExportField.Account -> writer.append(
                             quoteText(
                                 resolveAccount(
-                                    cursor.getInt(cursor.getColumnIndex("AccountAccountID"))
+                                    cursor.getUUID(cursor.getColumnIndex("AccountAccountID"))
                                 )
                             )
                         )
@@ -139,11 +140,9 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                         )
                         ExportField.Category -> {
                             var colIndex = cursor.getColumnIndex("CategoryCategoryID")
-                            val categoryId =
-                                if (cursor.isNull(colIndex)) null else cursor.getInt(colIndex)
+                            val categoryId = cursor.getUUID(colIndex)
                             colIndex = cursor.getColumnIndex("OtherTransactionTransactionID")
-                            val otherId =
-                                if (cursor.isNull(colIndex)) null else cursor.getInt(colIndex)
+                            val otherId = cursor.getUUID(colIndex)
                             writer.append(
                                 quoteText(
                                     resolveCategory(
@@ -158,7 +157,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                             if (!cursor.isNull(colIndex)) writer.append(
                                 quoteText(
                                     resolveReceiver(
-                                        cursor.getInt(colIndex)
+                                        cursor.getUUID(colIndex)
                                     )
                                 )
                             )
@@ -168,7 +167,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                             if (!cursor.isNull(colIndex)) writer.append(
                                 quoteText(
                                     resolveProject(
-                                        cursor.getInt(colIndex)
+                                        cursor.getUUID(colIndex)
                                     )
                                 )
                             )
@@ -196,7 +195,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                         ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
                             writer.append(
                                 quoteText(
-                                    database.tagDao.getTags(cursor.getInt(0)).joinToString(",")
+                                    database.tagDao.getTags(cursor.getUUID(0)!!).joinToString(",")
                                 )
                             )
                         }
@@ -216,7 +215,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                 }
                 writer.append("\r\n")
                 if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
-                    val transactionId = cursor.getInt(cursor.getColumnIndex("TransactionID"))
+                    val transactionId = cursor.getString(cursor.getColumnIndex("TransactionID"))
                     database.query(
                         "SELECT * FROM Split WHERE ParentTransactionTransactionID=?",
                         arrayOf(transactionId)
@@ -235,10 +234,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                     ExportField.Category -> {
                                         val colIndex =
                                             splitCursor.getColumnIndex("CategoryCategoryID")
-                                        val categoryId =
-                                            if (splitCursor.isNull(colIndex)) null else splitCursor.getInt(
-                                                colIndex
-                                            )
+                                        val categoryId = splitCursor.getUUID(colIndex)
                                         writer.append(
                                             quoteText(
                                                 resolveCategory(
@@ -253,9 +249,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                             splitCursor.getColumnIndex("ProjectProjectID")
                                         if (!splitCursor.isNull(colIndex)) writer.append(
                                             quoteText(
-                                                resolveProject(
-                                                    splitCursor.getInt(colIndex)
-                                                )
+                                                resolveProject(splitCursor.getUUID(colIndex))
                                             )
                                         )
                                     }
@@ -292,7 +286,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         ) else text
     }
 
-    private fun resolveAccount(accountId: Int?): String? {
+    private fun resolveAccount(accountId: UUID?): String? {
         if (accountId == null) return ""
         if (!accountNames.containsKey(accountId)) {
             val account: Account? = database.accountDao[accountId]
@@ -302,7 +296,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         return accountNames[accountId]
     }
 
-    private fun resolveProject(projectId: Int?): String? {
+    private fun resolveProject(projectId: UUID?): String? {
         if (projectId == null) return ""
         if (!projectNames.containsKey(projectId)) {
             val project: Project? = database.projectDao[projectId]
@@ -312,7 +306,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         return projectNames[projectId]
     }
 
-    private fun resolveCategory(categoryId: Int?, otherTransactionId: Int?): String? {
+    private fun resolveCategory(categoryId: UUID?, otherTransactionId: UUID?): String? {
         if (categoryId == null && otherTransactionId == null) return ""
         return if (categoryId != null) {
             if (!categoryNames.containsKey(categoryId)) {
@@ -331,7 +325,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         }
     }
 
-    private fun resolveReceiver(receiverId: Int?): String? {
+    private fun resolveReceiver(receiverId: UUID?): String? {
         if (receiverId == null) return ""
         if (!receiverNames.containsKey(receiverId)) {
             val receiver: Receiver? = database.receiverDao[receiverId]

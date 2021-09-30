@@ -38,10 +38,8 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
@@ -81,9 +79,9 @@ class AccountEditFragment private constructor() : Fragment() {
             requireActivity(),
             viewModelFactory
         ).get(AccountEditViewModel::class.java)
-        val accountId = arguments?.getInt(ARG_ACCOUNT_ID, 0) ?: 0
+        val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         viewModel!!.init(requireContext(), accountId)
-        activity?.setTitle(if (accountId > 0) R.string.account_edit_title else R.string.account_create_title)
+        activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
 
     override fun onCreateView(
