@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.models
 import androidx.room.TypeConverter
 import java.util.*
 
-class UUIDTypeConverter {
+object UUIDTypeConverter {
     @TypeConverter
     fun fromUUID(value: UUID): String {
         return value.toString().uppercase()
