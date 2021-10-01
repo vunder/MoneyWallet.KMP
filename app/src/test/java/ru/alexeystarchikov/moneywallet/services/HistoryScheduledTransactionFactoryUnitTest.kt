@@ -15,23 +15,27 @@ import java.util.*
 class HistoryScheduledTransactionFactoryUnitTest {
     @Test
     fun fromScheduledTransaction() {
-        val scheduledTransaction = ScheduledTransaction()
-        scheduledTransaction.type = ScheduleType.EveryFirstBankingDayOfMonth
-        scheduledTransaction.payedCount = 15
-        scheduledTransaction.isGenerateNumber = true
-        scheduledTransaction.isExecuteAutomatically = false
+        val aid = UUID.randomUUID()
+        val pid = UUID.randomUUID()
         val date = Date.from(Instant.now())
-        scheduledTransaction.nextPayDate = date
-        scheduledTransaction.isBusinessDaysOnly = true
-        scheduledTransaction.repeatCount = 44
-        scheduledTransaction.repeatPeriod = 742
-        scheduledTransaction.accountId = 23
-        scheduledTransaction.amount = BigDecimal.valueOf(123.456)
-        scheduledTransaction.categoryId = null
-        scheduledTransaction.projectId = 7
-        scheduledTransaction.contact = "John Nash"
-        scheduledTransaction.memo = "For something {year}"
-        scheduledTransaction.isConfirmed = true
+
+        val scheduledTransaction = ScheduledTransaction().apply {
+            type = ScheduleType.EveryFirstBankingDayOfMonth
+            payedCount = 15
+            isGenerateNumber = true
+            isExecuteAutomatically = false
+            nextPayDate = date
+            isBusinessDaysOnly = true
+            repeatCount = 44
+            repeatPeriod = 742
+            accountId = aid
+            amount = BigDecimal.valueOf(123.456)
+            categoryId = null
+            projectId = pid
+            contact = "John Nash"
+            memo = "For something {year}"
+            isConfirmed = true
+        }
         val historyScheduledTransaction = fromScheduledTransaction(scheduledTransaction, ScheduleEditHistory.Edit)
         Assert.assertEquals(ScheduleType.EveryFirstBankingDayOfMonth, historyScheduledTransaction!!.type)
         Assert.assertEquals(15, historyScheduledTransaction.payedCount.toLong())
@@ -41,10 +45,10 @@ class HistoryScheduledTransactionFactoryUnitTest {
         Assert.assertEquals(true, historyScheduledTransaction.isWorkingDaysOnly)
         Assert.assertEquals(44, historyScheduledTransaction.repeatCount!!.toInt().toLong())
         Assert.assertEquals(742, historyScheduledTransaction.repeatPeriod!!.toInt().toLong())
-        Assert.assertEquals(23, historyScheduledTransaction.accountId.toLong())
+        Assert.assertEquals(aid, historyScheduledTransaction.accountId)
         Assert.assertEquals(BigDecimal.valueOf(123.456), historyScheduledTransaction.amount)
         Assert.assertEquals(null, historyScheduledTransaction.categoryId)
-        Assert.assertEquals(7, historyScheduledTransaction.projectId!!.toInt().toLong())
+        Assert.assertEquals(pid, historyScheduledTransaction.projectId)
         Assert.assertEquals("John Nash", historyScheduledTransaction.contact)
         Assert.assertEquals("For something {year}", historyScheduledTransaction.memo)
         Assert.assertEquals(true, historyScheduledTransaction.isConfirmed)
@@ -52,15 +56,19 @@ class HistoryScheduledTransactionFactoryUnitTest {
 
     @Test
     fun fromScheduledSplit() {
-        val scheduledSplit = ScheduledSplit()
-        scheduledSplit.amount = BigDecimal.valueOf(654.233)
-        scheduledSplit.categoryId = 17
-        scheduledSplit.projectId = 4
-        scheduledSplit.memo = "rrree"
+        val cid = UUID.randomUUID()
+        val pid = UUID.randomUUID()
+
+        val scheduledSplit = ScheduledSplit().apply {
+            amount = BigDecimal.valueOf(654.233)
+            categoryId = UUID.fromString(cid.toString())
+            projectId = UUID.fromString(pid.toString())
+            memo = "rrree"
+        }
         val (_, _, categoryId, projectId, amount, memo) = fromScheduledSplit(scheduledSplit)
         Assert.assertEquals(BigDecimal.valueOf(654.233), amount)
-        Assert.assertEquals(17, categoryId!!.toInt().toLong())
-        Assert.assertEquals(4, projectId!!.toInt().toLong())
+        Assert.assertEquals(cid, categoryId)
+        Assert.assertEquals(pid, projectId)
         Assert.assertEquals("rrree", memo)
     }
 }

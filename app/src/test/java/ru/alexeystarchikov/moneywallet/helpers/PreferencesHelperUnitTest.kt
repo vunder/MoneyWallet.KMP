@@ -41,21 +41,22 @@ class PreferencesHelperUnitTest {
     @Test
     fun reorderAccountList_should_not_change_list() {
         val accounts: MutableList<AccountWithCurrency> = ArrayList()
-        accounts.add(createAccount(1, "3"))
-        accounts.add(createAccount(2, "2"))
-        accounts.add(createAccount(3, "1"))
+        val ids = Array(3) { UUID.randomUUID() }
+        accounts.add(createAccount(ids[0], "3"))
+        accounts.add(createAccount(ids[1], "2"))
+        accounts.add(createAccount(ids[2], "1"))
         Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(true)
         PreferencesHelper.reorderAccountList(accounts, mockContext)
-        Assert.assertEquals("Account order should not change", 1, accounts[0].account.id.toLong())
+        Assert.assertEquals("Account order should not change", ids[0], accounts[0].account.id)
     }
 
     @Test
     fun reorderAccountList_hide_closed_accounts() {
         val accounts: MutableList<AccountWithCurrency> = ArrayList()
-        accounts.add(createAccount(1, "3"))
-        accounts.add(createAccount(2, "2", false))
-        accounts.add(createAccount(3, "1"))
+        accounts.add(createAccount(UUID.randomUUID(), "3"))
+        accounts.add(createAccount(UUID.randomUUID(), "2", false))
+        accounts.add(createAccount(UUID.randomUUID(), "1"))
         Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
         PreferencesHelper.reorderAccountList(accounts, mockContext)
@@ -65,13 +66,14 @@ class PreferencesHelperUnitTest {
     @Test
     fun reorderAccountList_should_reorder_accounts() {
         val accounts: MutableList<AccountWithCurrency> = ArrayList()
-        accounts.add(createAccount(1, "Boo"))
-        accounts.add(createAccount(2, "Foo"))
-        accounts.add(createAccount(3, "Goo"))
+        val ids = Array(3) { UUID.randomUUID() }
+        accounts.add(createAccount(ids[0], "Boo"))
+        accounts.add(createAccount(ids[1], "Foo"))
+        accounts.add(createAccount(ids[2], "Goo"))
         Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
         Mockito.`when`(mPreferences!!.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
-            .thenReturn("3,1,2")
+            .thenReturn("${ids[2].asString()},${ids[0].asString()},${ids[1].asString()}")
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Should reorder 1 account", "Goo", accounts[0].account.name)
         Assert.assertEquals("Should reorder 2 account", "Boo", accounts[1].account.name)
@@ -81,40 +83,42 @@ class PreferencesHelperUnitTest {
     @Test
     fun reorderAccountList_should_reorder_accounts_in_list() {
         val accounts: MutableList<AccountWithCurrency> = ArrayList()
-        accounts.add(createAccount(1, "Boo"))
-        accounts.add(createAccount(2, "Foo"))
-        accounts.add(createAccount(3, "Goo"))
-        accounts.add(createAccount(4, "A1"))
-        accounts.add(createAccount(5, "A2"))
+        val ids = Array(5) { UUID.randomUUID() }
+        accounts.add(createAccount(ids[0], "Boo"))
+        accounts.add(createAccount(ids[1], "Foo"))
+        accounts.add(createAccount(ids[2], "Goo"))
+        accounts.add(createAccount(ids[3], "A1"))
+        accounts.add(createAccount(ids[4], "A2"))
         Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
         Mockito.`when`(mPreferences!!.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
-            .thenReturn("5,1,3")
+            .thenReturn("${ids[4].asString()},${ids[0].asString()},${ids[2].asString()}")
         PreferencesHelper.reorderAccountList(accounts, mockContext)
-        Assert.assertEquals("Should reorder 1 account", 5, accounts[0].account.id.toLong())
-        Assert.assertEquals("Should reorder 2 account", 1, accounts[1].account.id.toLong())
-        Assert.assertEquals("Should reorder 3 account", 3, accounts[2].account.id.toLong())
-        Assert.assertEquals("Should reorder 4 account", 2, accounts[3].account.id.toLong())
-        Assert.assertEquals("Should reorder 5 account", 4, accounts[4].account.id.toLong())
+        Assert.assertEquals("Should reorder 1 account", ids[4], accounts[0].account.id)
+        Assert.assertEquals("Should reorder 2 account", ids[0], accounts[1].account.id)
+        Assert.assertEquals("Should reorder 3 account", ids[2], accounts[2].account.id)
+        Assert.assertEquals("Should reorder 4 account", ids[1], accounts[3].account.id)
+        Assert.assertEquals("Should reorder 5 account", ids[3], accounts[4].account.id)
     }
 
     @Test
     fun reorderAccountList_should_reorder_accounts_and_remove_closed() {
         val accounts: MutableList<AccountWithCurrency> = ArrayList()
-        accounts.add(createAccount(1, "Boo"))
-        accounts.add(createAccount(2, "Foo", false))
-        accounts.add(createAccount(3, "Goo"))
-        accounts.add(createAccount(4, "A1"))
-        accounts.add(createAccount(5, "A2", false))
+        val ids = Array(5) { UUID.randomUUID() }
+        accounts.add(createAccount(ids[0], "Boo"))
+        accounts.add(createAccount(ids[1], "Foo", false))
+        accounts.add(createAccount(ids[2], "Goo"))
+        accounts.add(createAccount(ids[3], "A1"))
+        accounts.add(createAccount(ids[4], "A2", false))
         Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
         Mockito.`when`(mPreferences!!.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
-            .thenReturn("5,1,3")
+            .thenReturn("${ids[4].asString()},${ids[0].asString()},${ids[2].asString()}")
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Should remove closed accounts", 3, accounts.size.toLong())
-        Assert.assertEquals("Should reorder 2 account", 1, accounts[0].account.id.toLong())
-        Assert.assertEquals("Should reorder 3 account", 3, accounts[1].account.id.toLong())
-        Assert.assertEquals("Should reorder 5 account", 4, accounts[2].account.id.toLong())
+        Assert.assertEquals("Should reorder 2 account", ids[0], accounts[0].account.id)
+        Assert.assertEquals("Should reorder 3 account", ids[2], accounts[1].account.id)
+        Assert.assertEquals("Should reorder 5 account", ids[3], accounts[2].account.id)
     }
 
     @Test
@@ -245,7 +249,7 @@ class PreferencesHelperUnitTest {
         Assert.assertTrue(PreferencesHelper.isProVersion(mockContext))
     }
 
-    private fun createAccount(id: Int, name: String, isOpen: Boolean = true): AccountWithCurrency =
+    private fun createAccount(id: UUID, name: String, isOpen: Boolean = true): AccountWithCurrency =
         AccountWithCurrency().apply {
             account = Account(
                 id = id,

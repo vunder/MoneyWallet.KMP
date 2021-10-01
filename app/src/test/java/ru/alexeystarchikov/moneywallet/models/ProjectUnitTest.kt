@@ -15,9 +15,9 @@ class ProjectUnitTest {
     @Test
     fun equals_false() {
         val project1 = Project()
-        project1.id = 1
+        project1.id = UUID.randomUUID()
         val project2 = Project()
-        project2.id = 2
+        project2.id = UUID.randomUUID()
         Assert.assertFalse(project1 == project2)
         Assert.assertFalse(project2 == project1)
     }
@@ -25,9 +25,10 @@ class ProjectUnitTest {
     @Test
     fun equals_true() {
         val project1 = Project()
-        project1.id = 11
+        val id = UUID.randomUUID()
+        project1.id = UUID.fromString(id.toString())
         val project2 = Project()
-        project2.id = 11
+        project2.id = UUID.fromString(id.toString())
         Assert.assertTrue(project1 == project2)
         Assert.assertTrue(project2 == project1)
     }
@@ -35,7 +36,7 @@ class ProjectUnitTest {
     @Test
     fun equals_with_self_true() {
         val project = Project()
-        project.id = 1
+        project.id = UUID.randomUUID()
         Assert.assertTrue(project == project)
     }
 
@@ -46,13 +47,13 @@ class ProjectUnitTest {
     fun setup() {
         mProjects.clear()
         var project = Project("Project 1", null)
-        project.id = 1
+        project.id = UUID.randomUUID()
         mProjects.add(project)
         project = Project("Project 2", null)
-        project.id = 2
+        project.id = UUID.randomUUID()
         mProjects.add(project)
         project = Project("Project 3", mProjects[0])
-        project.id = 3
+        project.id = UUID.randomUUID()
         mProjects.add(project)
         mProjectsWithNull.clear()
         mProjectsWithNull.add(null)
@@ -72,7 +73,7 @@ class ProjectUnitTest {
     @Test
     fun list_contains_true() {
         val project = Project()
-        project.id = 2
+        project.id = UUID.fromString(mProjects[1]!!.id.toString())
         Assert.assertTrue(mProjects.contains(project))
     }
 
@@ -84,7 +85,7 @@ class ProjectUnitTest {
     @Test
     fun list_with_null_contains_true() {
         val project = Project()
-        project.id = 2
+        project.id = UUID.fromString(mProjects[0]!!.id.toString())
         Assert.assertTrue(mProjectsWithNull.contains(project))
     }
 

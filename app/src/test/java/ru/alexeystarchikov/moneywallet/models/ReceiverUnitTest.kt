@@ -15,19 +15,21 @@ class ReceiverUnitTest {
     @Test
     fun equals_false() {
         val receiver1 = Receiver()
-        receiver1.id = 1
+        receiver1.id = UUID.randomUUID()
         val receiver2 = Receiver()
-        receiver2.id = 2
+        receiver2.id = UUID.randomUUID()
         Assert.assertNotEquals(receiver1, receiver2)
         Assert.assertNotEquals(receiver2, receiver1)
     }
 
     @Test
     fun equals_true() {
+        val id = UUID.randomUUID()
+
         val receiver1 = Receiver()
-        receiver1.id = 11
+        receiver1.id = UUID.fromString(id.toString())
         val receiver2 = Receiver()
-        receiver2.id = 11
+        receiver2.id = UUID.fromString(id.toString())
         Assert.assertEquals(receiver1, receiver2)
         Assert.assertEquals(receiver2, receiver1)
     }
@@ -35,7 +37,7 @@ class ReceiverUnitTest {
     @Test
     fun equals_with_self_true() {
         val receiver = Receiver()
-        receiver.id = 1
+        receiver.id = UUID.randomUUID()
         Assert.assertEquals(receiver, receiver)
     }
 
@@ -46,13 +48,13 @@ class ReceiverUnitTest {
     fun setup() {
         mReceivers.clear()
         var receiver = Receiver("Receiver 1")
-        receiver.id = 1
+        receiver.id = UUID.randomUUID()
         mReceivers.add(receiver)
         receiver = Receiver("Receiver 2")
-        receiver.id = 2
+        receiver.id = UUID.randomUUID()
         mReceivers.add(receiver)
         receiver = Receiver("Receiver 3")
-        receiver.id = 3
+        receiver.id = UUID.randomUUID()
         mReceivers.add(receiver)
         mReceiversWithNull.clear()
         mReceiversWithNull.add(null)
@@ -72,7 +74,7 @@ class ReceiverUnitTest {
     @Test
     fun list_contains_true() {
         val receiver = Receiver()
-        receiver.id = 2
+        receiver.id = UUID.fromString(mReceivers[1]!!.id.toString())
         Assert.assertTrue(mReceivers.contains(receiver))
     }
 
@@ -84,7 +86,7 @@ class ReceiverUnitTest {
     @Test
     fun list_with_null_contains_true() {
         val receiver = Receiver()
-        receiver.id = 2
+        receiver.id = UUID.fromString(mReceivers[0]!!.id.toString())
         Assert.assertTrue(mReceiversWithNull.contains(receiver))
     }
 
