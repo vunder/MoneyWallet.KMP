@@ -440,11 +440,19 @@ object Migration12 {
                 patchXmlId(database, option, "CurrencyID", "Currency")
                 patchXmlId(database, option, "AccountID", "Account")
 
-                database.execSQL("UPDATE Option SET Value=? WHERE OptionID=?", arrayOf(option.value, option.id.asString()))
+                database.execSQL(
+                    "UPDATE Option SET Value=? WHERE OptionID=?",
+                    arrayOf(option.value, option.id.asString())
+                )
             }
     }
 
-    private fun patchXmlId(database: SupportSQLiteDatabase, option: Option, keyName: String, tableName: String) {
+    private fun patchXmlId(
+        database: SupportSQLiteDatabase,
+        option: Option,
+        keyName: String,
+        tableName: String
+    ) {
         val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
         if (nameIndex >= 0) {
             var t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
@@ -454,28 +462,43 @@ object Migration12 {
             option.value = option.value!!.substring(0, t1) +
                     "&lt;guid&gt;$uuid&lt;guid&gt;" +
                     option.value!!.substring(t2)
-            var containerCloseIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
             t1 = option.value!!.indexOf("<ValueType>", nameIndex)
-            t2 = option.value!!.indexOf("</ValueType>", nameIndex)
+            t2 = option.value!!.indexOf("</ValueType>", t1 + 1)
             option.value = option.value!!.substring(0, t1) +
-                    "<ValueType>System.Guid" +
+                    "<ValueType>System.Guid[]" +
                     option.value!!.substring(t2)
         }
     }
 
-    private fun patchXmlList(database: SupportSQLiteDatabase, option: Option, keyName: String, tableName: String) {
+    private fun patchXmlList(
+        database: SupportSQLiteDatabase,
+        option: Option,
+        keyName: String,
+        tableName: String
+    ) {
         val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
         if (nameIndex >= 0) {
-            var t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
-            var t2 = option.value!!.indexOf("</Value>", nameIndex)
-            val id = option.value!!.substring(t1 + 11, t2 - 12)
-            val uuid = getSyncId(database, tableName, id)
+            var t1 = option.value!!.indexOf("ArrayOfInt", nameIndex)
             option.value = option.value!!.substring(0, t1) +
-                    "&lt;guid&gt;$uuid&lt;guid&gt;" +
-                    option.value!!.substring(t2)
-            var containerCloseIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
+                    "ArrayOfGuid" +
+                    option.value!!.substring(t1 + 10)
+            option.value = option.value!!.substring(0, t1) +
+                    "ArrayOfGuid" +
+                    option.value!!.substring(t1 + 10)
+
+            do {
+                t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
+                if (t1 >= 0) {
+                    val t2 = option.value!!.indexOf("&lt;/int&gt;", t1)
+                    val id = option.value!!.substring(t1 + 11, t2)
+                    val uuid = getSyncId(database, tableName, id)
+                    option.value = option.value!!.substring(0, t1) +
+                            "&lt;guid&gt;$uuid&lt;guid&gt;" +
+                            option.value!!.substring(t2 + 12)
+                }
+            } while (t1 >= 0)
             t1 = option.value!!.indexOf("<ValueType>", nameIndex)
-            t2 = option.value!!.indexOf("</ValueType>", nameIndex)
+            val t2 = option.value!!.indexOf("</ValueType>", nameIndex)
             option.value = option.value!!.substring(0, t1) +
                     "<ValueType>System.Guid" +
                     option.value!!.substring(t2)
