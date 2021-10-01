@@ -5,11 +5,7 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
+import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*
@@ -151,7 +147,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             if (value.isNullOrBlank()) {
                 return emptyList()
             }
-            return value.split(",".toRegex()).map { UUIDTypeConverter.toUUID(it) }
+            return value.split(",".toRegex()).map { it.toUUID() }
         }
         return null
     }

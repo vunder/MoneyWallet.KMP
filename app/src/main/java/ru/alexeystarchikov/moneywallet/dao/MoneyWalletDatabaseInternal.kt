@@ -53,6 +53,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val receiverDao: ReceiverDao
     abstract val optionDao: OptionDao
     abstract val historyScheduledTransactionDao: HistoryScheduledTransactionDao
+    abstract val idReferenceDao: IdReferenceDao
 
 //    private class PopulateDbTask internal constructor(private val context: Context, private val supportSQLiteDatabase: SupportSQLiteDatabase) : AsyncTask<Void?, Void?, Void?>() {
 //        override fun doInBackground(vararg params: Void?): Void? {
