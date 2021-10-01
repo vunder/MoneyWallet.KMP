@@ -447,6 +447,7 @@ object Migration12 {
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("\"$idColumn\" INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("PRIMARY KEY(\"SyncId\")", "PRIMARY KEY(`$idColumn`)")
+            .replace(", `SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'", "")
 
         val tableColumns =
             database.tableColumns(tableName).filter { it.name != idColumn }.map { it.name }
