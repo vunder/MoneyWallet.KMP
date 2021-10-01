@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 
 /**
  * Change integer ids to uuid
@@ -11,6 +13,9 @@ object Migration12 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(11, 12) {
         override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
+            database.execSQL("CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `IdReference` (TableName, Id)")
+
             val masterInfo = database.getSqlInfo()
             //Removing triggers and indexes
             for (info in masterInfo) {
@@ -22,6 +27,9 @@ object Migration12 {
 
             //Step 2. Updating primary keys
             updatePrimaryKeys(database)
+
+            //Step 3. Update Options table
+            updateOptions(database)
 
             //Restoring indices and triggers
             for (info in masterInfo) {
@@ -373,6 +381,10 @@ object Migration12 {
         primaryKeyMigration(database, "TransactionLocation", "TransactionLocationID")
     }
 
+    private fun updateOptions(database: SupportSQLiteDatabase) {
+
+    }
+
     data class ForeignKeyData(
         val secondaryColumn: String,
         val primaryTableName: String,
@@ -385,6 +397,10 @@ object Migration12 {
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
+        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=upper(SyncId)")
+        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
+        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
+
         keys.forEach { database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})") }
         keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
         val q =
@@ -424,6 +440,8 @@ object Migration12 {
         tableName: String,
         idColumn: String
     ) {
+        database.execSQL("INSERT INTO `IdReference` (TableName, Id, SyncId) SELECT '$tableName', `$idColumn`, SyncId FROM `$tableName`")
+
         var createSQLQuery = database.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")

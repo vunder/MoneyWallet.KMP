@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableAccountBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.AccountDiffCallback
@@ -128,11 +129,13 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                             binding.recyclerView,
                             object: ItemKeyProvider<String>(SCOPE_MAPPED){
                                 override fun getKey(position: Int): String =
-                                    binding.recyclerView.adapter!!.getItemId(position).toString()
+                                    (binding.recyclerView.adapter as AccountAdapter).accounts[position].id.asString()
 
                                 override fun getPosition(key: String): Int {
-                                    val viewHolder = binding.recyclerView.findViewHolderForItemId(key.toLong())
-                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
+//                                    val viewHolder = binding.recyclerView.findViewHolderForItemId(key.toLong())
+//                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
+                                    val id = key.toUUID()
+                                    return (binding.recyclerView.adapter as AccountAdapter).accounts.indexOfFirst { it.id == id }
                                 }
                             },
                             object : ItemDetailsLookup<String>() {
@@ -213,7 +216,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
-        private var accounts: List<Account> = ArrayList()
+        var accounts: List<Account> = ArrayList()
         private var mTracker: SelectionTracker<String>? = null
 
         fun setTracker(tracker: SelectionTracker<String>?) {
@@ -239,10 +242,10 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            return position.toLong()
-        }
+//        override fun getItemId(position: Int): Long {
+//            if (position < 0 || position >= this.itemCount) return -1
+//            return position.toLong()
+//        }
 
         init {
             setHasStableIds(true)

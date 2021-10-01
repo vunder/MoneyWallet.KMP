@@ -24,7 +24,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-const val DB_VERSION = 11
+const val DB_VERSION = 12
 
 @Database(
     entities = [
@@ -34,7 +34,8 @@ const val DB_VERSION = 11
         HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
-        TagTransaction::class
+        TagTransaction::class,
+        IdReference::class
     ],
     version = DB_VERSION
 )
