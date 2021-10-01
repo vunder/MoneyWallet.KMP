@@ -382,8 +382,75 @@ object Migration12 {
     }
 
     private fun updateOptions(database: SupportSQLiteDatabase) {
+        mapId(database, "lastusedaccountid", "Account")
+        mapId(database, "lastusedcategoryid", "Category")
+        mapId(database, "lastusedtransferaccountid", "Account")
+        mapId(database, "lastusedprojectid", "Project")
 
+        getOption(database, "accountsorder")?.let { value ->
+            val ids = value.split("&".toRegex())
+                .mapNotNull { it.split("=".toRegex()).lastOrNull() }
+                .joinToString(",")
+            val uuids =
+                database.query("SELECT SyncId FROM IdReference WHERE TableName='Account' AND Id IN ($ids)")
+                    .use {
+                        val items = ArrayList<String>()
+                        while (it.moveToNext() && !it.isNull(0))
+                            items.add(it.getString(0))
+                        items.filter { o -> o.isNotBlank() }
+                    }
+            setOption(database, "accountsorder", uuids.joinToString(","))
+        }
+
+        getOption(database, "accountsontile")?.let { value ->
+            val ids = value.split("&".toRegex())
+                .mapNotNull { it.split("=".toRegex()).lastOrNull() }
+                .joinToString(",")
+            val uuids =
+                database.query("SELECT SyncId FROM IdReference WHERE TableName='Account' AND Id IN ($ids)")
+                    .use {
+                        val items = ArrayList<String>()
+                        while (it.moveToNext() && !it.isNull(0))
+                            items.add(it.getString(0))
+                        items.filter { o -> o.isNotBlank() }
+                    }
+            setOption(database, "accountsontile", uuids.joinToString(","))
+        }
     }
+
+    private fun mapId(database: SupportSQLiteDatabase, option: String, table: String) {
+        val id = getOption(database, option) ?: return
+        val uuid = getSyncId(database, table, id) ?: return
+        setOption(database, option, uuid)
+    }
+
+    private fun getOption(database: SupportSQLiteDatabase, option: String): String? =
+        database.query("SELECT Value FROM Option WHERE Name LIKE '%?'", arrayOf(option)).use {
+            if (it.moveToNext())
+                it.getString(0).let { value ->
+                    if (value.isNullOrBlank())
+                        null
+                    else
+                        value
+                }
+            else
+                null
+        }
+
+    private fun getSyncId(database: SupportSQLiteDatabase, table: String, id: String): String? =
+        database.query(
+            "SELECT SyncId FROM IdReference WHERE TableName=? AND Id=?",
+            arrayOf(table, id)
+        )
+            .use {
+                if (it.moveToNext())
+                    it.getString(0)
+                else
+                    null
+            }
+
+    private fun setOption(database: SupportSQLiteDatabase, option: String, value: String) =
+        database.execSQL("UPDATE Option SET Value='$value' WHERE Name LIKE '%$option'")
 
     data class ForeignKeyData(
         val secondaryColumn: String,
