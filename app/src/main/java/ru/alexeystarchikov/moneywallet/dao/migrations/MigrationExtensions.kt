@@ -8,7 +8,7 @@ import kotlin.collections.ArrayList
 
 fun SupportSQLiteDatabase.updateDb(major: Int, minor: Int, android: Int) {
     var hasVersion: Boolean
-    this.query("SELECT *FROM Version WHERE VersionMajor=${major} AND VersionMinor=${minor}")
+    this.query("SELECT * FROM Version WHERE VersionMajor=${major} AND VersionMinor=${minor}")
         .use { cursor ->
             hasVersion = cursor.moveToNext()
         }
