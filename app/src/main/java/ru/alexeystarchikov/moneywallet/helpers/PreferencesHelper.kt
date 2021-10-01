@@ -84,7 +84,7 @@ object PreferencesHelper {
     const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
 
     @SuppressLint("HardwareIds")
-    fun fillDefaultValues(context: Context) {
+    fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_security, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false)
@@ -262,6 +262,9 @@ object PreferencesHelper {
                     .putBoolean("Registered", oneDrivePrefs.getBoolean("Registered", false)).apply()
             oneDrivePrefs.edit().clear().apply()
         }
+        if (version < 9) {
+
+        }
         sharedPreferences.edit().putInt(PREFS_VERSION, 8).apply()
     }
 
@@ -282,6 +285,7 @@ object PreferencesHelper {
 
     private const val APPLICATION_PREFIX = "application."
     private val TAG = PreferencesHelper::class.java.simpleName
+
     fun restoreValues(activity: Activity, options: List<Option>) {
         //Removing custom reports
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
@@ -323,27 +327,24 @@ object PreferencesHelper {
                 } else {
                     editor.remove("app_language")
                 }
-                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
                     LAST_USED_ACCOUNT_ID,
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
-                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
                     "last_used_category_id",
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
-                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putUUID(
                     "last_used_transfer_account_id",
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
-                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
                     "last_used_project_id",
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
                 APPLICATION_PREFIX + "accountsorder" -> {
-                    val ids = (value
-                        ?: "").split("&".toRegex())
-                        .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-                    editor.putString(ACCOUNTS_ORDER, ids.joinToString(","))
+                    editor.putString(ACCOUNTS_ORDER, value)
                 }
                 APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
                     SHOW_CLOSED_ACCOUNTS,
@@ -1192,10 +1193,8 @@ object PreferencesHelper {
             removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao)
         }
         //Accounts order
-        var order = preferences.getString(ACCOUNTS_ORDER, "")
+        val order = preferences.getString(ACCOUNTS_ORDER, "")
         if (!order.isNullOrBlank()) {
-            order =
-                order.split(",".toRegex()).mapIndexed { index, s -> "$index=$s" }.joinToString("&")
             updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
@@ -1516,8 +1515,8 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.CurrencyIdName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                        "&lt;int&gt;" + cfg.currencyId + "&lt;/int&gt;",
-                "System.Int32"
+                        "&lt;guid&gt;" + cfg.currencyId + "&lt;/guid&gt;",
+                "System.Guid"
             )
         }
         if (preferences.contains(ReportConfiguration.ReportFrequencyName)) {
@@ -1536,7 +1535,7 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.CategoriesName,
                 uuidList(cfg.categories),
-                "System.Int32[]"
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.ReceiversName)) {
@@ -1544,7 +1543,7 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.ReceiversName,
                 uuidList(cfg.receivers),
-                "System.Int32[]"
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.ProjectsName)) {
@@ -1552,7 +1551,7 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.ProjectsName,
                 uuidList(cfg.projects),
-                "System.Int32[]"
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.TagsName)) {
@@ -1560,7 +1559,7 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.TagsName,
                 uuidList(cfg.tags),
-                "System.Int32[]"
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.AccountIdName)) {
@@ -1568,8 +1567,8 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.AccountIdName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                        "&lt;int&gt;" + cfg.accountId + "&lt;/int&gt;",
-                "System.Int32"
+                        "&lt;guid&gt;" + cfg.accountId.asString() + "&lt;/guid&gt;",
+                "System.Guid"
             )
         }
         if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
@@ -1687,29 +1686,27 @@ object PreferencesHelper {
     }
 
     private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
-        builder.append("<ContainerValue>")
-            .append(tagValue("Name", name))
-            .append(tagValue("Value", value))
-            .append(tagValue("ValueType", type))
-            .append("</ContainerValue>")
+        builder.appendLine("<ContainerValue>")
+            .appendLine(tagValue("Name", name))
+            .appendLine(tagValue("Value", value))
+            .appendLine(tagValue("ValueType", type))
+            .appendLine("</ContainerValue>")
     }
 
-    private fun tagValue(tagName: String, value: String): String {
-        return String.format("<%s>%s</%s>", tagName, value, tagName)
-    }
+    private fun tagValue(tagName: String, value: String): String =
+        "<$tagName>$value</$tagName>"
 
-    private fun uuidList(values: List<UUID>?): String {
-        val sb = StringBuilder()
-        sb.append("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
-            .append("&lt;ArrayOfInt xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")
-        for (id in values!!) {
-            sb.append("&lt;int&gt;")
-                .append(id.asString())
-                .append("&lt;/int&gt;")
-        }
-        sb.append("&lt;/ArrayOfInt&gt;")
-        return sb.toString()
-    }
+    private fun uuidList(values: List<UUID>?): String =
+        StringBuilder().apply {
+            appendLine("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
+            appendLine("&lt;ArrayOfGuid xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")
+            for (id in values!!) {
+                appendLine("&lt;guid&gt;")
+                appendLine(id.asString())
+                appendLine("&lt;/guid&gt;")
+            }
+            appendLine("&lt;/ArrayOfGuid&gt;")
+        }.toString()
 
     private fun backupContainers(context: Context, dao: OptionDao) {
         val containers: MutableList<String?> = ArrayList()

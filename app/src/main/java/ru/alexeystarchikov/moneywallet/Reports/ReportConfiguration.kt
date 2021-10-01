@@ -248,10 +248,10 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal).apply()
     }
 
-    var accountId: Int
-        get() = preferences.getInt(AccountIdName, 0)
+    var accountId: UUID
+        get() = preferences.getUUID(AccountIdName)
         set(value) {
-            preferences.edit().putInt(AccountIdName, value).apply()
+            preferences.edit().putUUID(AccountIdName, value).apply()
         }
 
     fun includeSubcategories(): Boolean {

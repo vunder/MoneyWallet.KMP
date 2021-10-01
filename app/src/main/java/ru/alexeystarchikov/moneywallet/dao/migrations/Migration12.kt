@@ -4,6 +4,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.models.Option
 
 /**
  * Change integer ids to uuid
@@ -416,6 +418,68 @@ object Migration12 {
                     }
             setOption(database, "accountsontile", uuids.joinToString(","))
         }
+
+        database.query("SELECT OptionID, Name, Value FROM Option WHERE Name LIKE 'container_report_moneywallet.reports%'")
+            .use {
+                val items = ArrayList<Option>()
+                while (it.moveToNext())
+                    items.add(
+                        Option(
+                            it.getUUID(0)!!,
+                            it.getString(1),
+                            it.getString(2)
+                        )
+                    )
+                items
+            }
+            .forEach { option ->
+                patchXmlList(database, option, "Accounts", "Account")
+                patchXmlList(database, option, "Categories", "Category")
+                patchXmlList(database, option, "Projects", "Project")
+                patchXmlList(database, option, "Receivers", "Receiver")
+                patchXmlId(database, option, "CurrencyID", "Currency")
+                patchXmlId(database, option, "AccountID", "Account")
+
+                database.execSQL("UPDATE Option SET Value=? WHERE OptionID=?", arrayOf(option.value, option.id.asString()))
+            }
+    }
+
+    private fun patchXmlId(database: SupportSQLiteDatabase, option: Option, keyName: String, tableName: String) {
+        val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
+        if (nameIndex >= 0) {
+            var t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
+            var t2 = option.value!!.indexOf("</Value>", nameIndex)
+            val id = option.value!!.substring(t1 + 11, t2 - 12)
+            val uuid = getSyncId(database, tableName, id)
+            option.value = option.value!!.substring(0, t1) +
+                    "&lt;guid&gt;$uuid&lt;guid&gt;" +
+                    option.value!!.substring(t2)
+            var containerCloseIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
+            t1 = option.value!!.indexOf("<ValueType>", nameIndex)
+            t2 = option.value!!.indexOf("</ValueType>", nameIndex)
+            option.value = option.value!!.substring(0, t1) +
+                    "<ValueType>System.Guid" +
+                    option.value!!.substring(t2)
+        }
+    }
+
+    private fun patchXmlList(database: SupportSQLiteDatabase, option: Option, keyName: String, tableName: String) {
+        val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
+        if (nameIndex >= 0) {
+            var t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
+            var t2 = option.value!!.indexOf("</Value>", nameIndex)
+            val id = option.value!!.substring(t1 + 11, t2 - 12)
+            val uuid = getSyncId(database, tableName, id)
+            option.value = option.value!!.substring(0, t1) +
+                    "&lt;guid&gt;$uuid&lt;guid&gt;" +
+                    option.value!!.substring(t2)
+            var containerCloseIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
+            t1 = option.value!!.indexOf("<ValueType>", nameIndex)
+            t2 = option.value!!.indexOf("</ValueType>", nameIndex)
+            option.value = option.value!!.substring(0, t1) +
+                    "<ValueType>System.Guid" +
+                    option.value!!.substring(t2)
+        }
     }
 
     private fun mapId(database: SupportSQLiteDatabase, option: String, table: String) {
@@ -444,7 +508,7 @@ object Migration12 {
         )
             .use {
                 if (it.moveToNext())
-                    it.getString(0)
+                    it.getUUID(0)?.asString()
                 else
                     null
             }
