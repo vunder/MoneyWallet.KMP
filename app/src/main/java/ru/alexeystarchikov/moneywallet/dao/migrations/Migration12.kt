@@ -420,7 +420,7 @@ object Migration12 {
 
     private fun mapId(database: SupportSQLiteDatabase, option: String, table: String) {
         val id = getOption(database, option) ?: return
-        val uuid = getSyncId(database, table, id) ?: return
+        val uuid = getSyncId(database, table, id)
         setOption(database, option, uuid)
     }
 
@@ -449,8 +449,11 @@ object Migration12 {
                     null
             }
 
-    private fun setOption(database: SupportSQLiteDatabase, option: String, value: String) =
-        database.execSQL("UPDATE Option SET Value='$value' WHERE Name LIKE '%$option'")
+    private fun setOption(database: SupportSQLiteDatabase, option: String, value: String?) =
+        if (value.isNullOrBlank())
+            database.execSQL("DELETE FROM Option WHERE Name LIKE '%$option'")
+        else
+            database.execSQL("UPDATE Option SET Value='$value' WHERE Name LIKE '%$option'")
 
     data class ForeignKeyData(
         val secondaryColumn: String,
