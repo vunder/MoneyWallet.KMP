@@ -388,6 +388,7 @@ object Migration12 {
         mapId(database, "lastusedcategoryid", "Category")
         mapId(database, "lastusedtransferaccountid", "Account")
         mapId(database, "lastusedprojectid", "Project")
+        mapId(database, "quickinputaccountid", "Account")
 
         getOption(database, "accountsorder")?.let { value ->
             val ids = value.split("&".toRegex())

@@ -12,6 +12,7 @@ object PreferenceMigration_9 {
         mapId(database, preferences, "lastusedcategoryid", "Category")
         mapId(database, preferences, "lastusedtransferaccountid", "Account")
         mapId(database, preferences, "lastusedprojectid", "Project")
+        mapId(database, preferences, "quickinputaccountid", "Account")
 
         preferences.getString("accountsorder", null)?.let { value ->
             val ids = value.split("&".toRegex())
