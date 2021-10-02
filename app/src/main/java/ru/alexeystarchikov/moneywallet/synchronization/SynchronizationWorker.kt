@@ -428,11 +428,6 @@ class SynchronizationWorker(
             if (scope.isNewScope) {
                 // Get local schema
                 val schema = agent.localOrchestrator.getSchema(progress)
-                // Resetting primary keys to force to use SyncId as primary key
-                for (t in schema.tables) {
-                    t.primaryKeys.clear()
-                    t.primaryKeys.add("SyncId")
-                }
                 // Update all rows on the client side that does not have any tracking rows
                 agent.localOrchestrator.updateUntrackedRows(schema, progress)
                 s1 = agent.synchronize(progress = progress)
