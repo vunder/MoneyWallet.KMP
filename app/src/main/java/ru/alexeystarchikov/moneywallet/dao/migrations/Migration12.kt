@@ -420,6 +420,15 @@ object Migration12 {
             setOption(database, "accountsontile", uuids.joinToString(","))
         }
 
+        getOption(database, "groupsviewastiles")?.let { value ->
+            val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).toTypedArray() }
+            ids.forEach { pair ->
+                pair[0] = getSyncId(database, "AccountsGroup", pair[0]) ?: ""
+            }
+            setOption(database, "groupsviewastiles",
+                ids.filter { it[1].isNotBlank() }.joinToString("&") { "${it[0]}=${it[1]}" })
+        }
+
         database.query("SELECT OptionID, Name, Value FROM Option WHERE Name LIKE 'container_report_moneywallet.reports%'")
             .use {
                 val items = ArrayList<Option>()
