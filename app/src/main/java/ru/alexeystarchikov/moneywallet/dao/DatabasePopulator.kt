@@ -672,7 +672,7 @@ internal class DatabasePopulator {
         parentId: UUID
     ) {
         db.execSQL(
-            "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID, SyncId) VALUES (?,?,?,?,?)",
+            "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)",
             arrayOf(
                 newUUID(),
                 name,

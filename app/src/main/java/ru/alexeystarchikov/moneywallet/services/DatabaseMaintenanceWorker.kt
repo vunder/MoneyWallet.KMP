@@ -47,7 +47,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         hasError = checkTransfers(database) > 0 || hasError
         hasError = checkTransactionAccount(database) > 0 || hasError
         checkBudgetCategoriesDuplicates(helper)
-        checkSyncIdUpperCase(helper)
+        checkIdUpperCase(helper)
         helper.execSQL("VACUUM;")
         database.close()
         notifyStatus(storage, progress = false, success = true)
@@ -199,7 +199,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun checkSyncIdUpperCase(database: SupportSQLiteDatabase) {
+    private fun checkIdUpperCase(database: SupportSQLiteDatabase) {
         val tablesNames =
             database.query("SELECT tbl_name FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
                 .use { cursor ->
@@ -209,23 +209,26 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     return@use list
                 }
         tablesNames
-            .filter { tableName ->
-                database.query("pragma table_info(`${tableName}`)").use { cursor ->
-                    var hasColumn = false
-                    val index = cursor.getColumnIndex("name")
-                    while (!hasColumn && cursor.moveToNext())
-                        hasColumn = hasColumn || cursor.getString(index) == "SyncId"
-                    hasColumn
-                }
-            }
             .forEach { tableName ->
-                val hasLowerIds =
-                    database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER(SyncId) != SyncId")
-                        .use { cursor ->
-                            cursor.moveToNext() && cursor.getInt(0) > 0
+                database.query("pragma table_info(`${tableName}`)").use { cursor ->
+                    var columnName = ""
+                    val nameIndex = cursor.getColumnIndex("name")
+                    val typeIndex = cursor.getColumnIndex("type")
+                    val pkIndex = cursor.getColumnIndex("pk")
+                    while (cursor.moveToNext()) {
+                        if (cursor.getString(typeIndex) == "TEXT" && cursor.getInt(pkIndex) == 1) {
+                            columnName = cursor.getString(nameIndex)
+                            break
                         }
-                if (hasLowerIds)
-                    database.execSQL("UPDATE `${tableName}` SET SyncId=UPPER(SyncId) WHERE UPPER(SyncId) != SyncId")
+                    }
+                    if (columnName.isNotBlank()) {
+                        val hasLowerIds =
+                            database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER($columnName) != $columnName")
+                                .use { it.moveToNext() && it.getInt(0) > 0 }
+                        if (hasLowerIds)
+                            database.execSQL("UPDATE `${tableName}` SET $columnName=UPPER($columnName) WHERE UPPER($columnName) != $columnName")
+                    }
+                }
             }
     }
 

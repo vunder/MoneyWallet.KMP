@@ -224,14 +224,16 @@ class SynchronizationWorker(
         val hasServerData = userData.data.hasAnyData()
         var clearCurrentData =
             inputData.getString(SyncHandlerActivity.SCHEDULE_SYNC) == SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-        //No sync on client -> checking for unique SyncId
+        //No sync on client -> checking for unique primary keys
         if (scopeId == null && !clearCurrentData)// && !hasServerData)
             try {
                 var updated = 0
                 for (table in syncSetup.tables) {
-                    // Executing query to update all duplicated SyncId values
-                    // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
-                    helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM [${table.tableName}] GROUP BY SyncId HAVING COUNT(*)>1)")
+                    // Executing query to update all duplicated primary key values
+                    // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
+                    val column = helper.writableDatabase.tableColumns(table.tableName)
+                        .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
+                    helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
                     updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
                         .use { cursor ->
                             if (cursor.moveToNext())
@@ -470,7 +472,10 @@ class SynchronizationWorker(
     private fun fillSyncSetup(helper: DatabaseHelper.DbHelper, syncSetup: SyncSetup) {
         helper.readableDatabase.use { db ->
             db.getTablesInfo()
-                .filter { tableInfo -> tableInfo.sql.contains("`SyncId`") }
+                .filter { tableInfo ->
+                    val columns = db.tableColumns(tableInfo.tableName)
+                    columns.any { it.isPk && it.type == "TEXT" }
+                }
                 .map { tableInfo -> tableInfo.tableName }
                 .forEach { tableName ->
                     syncSetup.tables.add(SetupTable(
