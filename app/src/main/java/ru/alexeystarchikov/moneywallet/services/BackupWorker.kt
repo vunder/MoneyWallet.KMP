@@ -283,26 +283,33 @@ class BackupWorker(
     }
 
     private fun signInErrorNotification(messageId: Int) {
-        builder!!
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            Date().time.toInt(),
+            Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
+                putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.BACKUP)
+                putExtra(SyncHandlerActivity.NOTIFICATION_GROUP, "sign-in-error")
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        )
+
+        builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(getString(messageId))
             .setProgress(0, 0, false)
-            .setOngoing(true)
+            .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(false)
+            .setGroup("sign-in-error")
+            .setContentIntent(pendingIntent)
             .addAction(
                 createNotificationAction(
                     0,
                     R.string.notifications_backup_signin,
-                    PendingIntent.getActivity(
-                        applicationContext,
-                        Date().time.toInt(),
-                        Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                            putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
-                            putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.BACKUP)
-                        },
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                    )
+                    pendingIntent
                 )
             )
         notificationManager!!.notify(notificationId, builder!!.build())
