@@ -99,7 +99,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 //Initializing shortcut data
                 if (ShortcutsHelper.hasData(extras)) {
                     viewModel!!.initFromTransaction(
-                        ShortcutsHelper.bundleToTransaction(extras),
+                        ShortcutsHelper.bundleToTransaction(extras, database),
                         ShortcutsHelper.bundleToTags(extras)
                     )
                 }
