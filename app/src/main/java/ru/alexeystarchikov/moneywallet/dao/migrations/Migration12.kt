@@ -467,10 +467,10 @@ object Migration12 {
         if (nameIndex >= 0) {
             var endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
             var t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
-            if (t1 >= endIndex)
+            if (t1 < 0 || t1 >= endIndex)
                 return
             var t2 = option.value!!.indexOf("</Value>", nameIndex)
-            if (t2 >= endIndex)
+            if (t1 < 0 || t2 >= endIndex)
                 return
             val id = option.value!!.substring(t1 + 11, t2 - 12)
             val uuid = getSyncId(database, tableName, id)
@@ -479,10 +479,10 @@ object Migration12 {
                     option.value!!.substring(t2)
             endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex);
             t1 = option.value!!.indexOf("<ValueType>", nameIndex)
-            if (t1 >= endIndex)
+            if (t1 < 0 || t1 >= endIndex)
                 return
             t2 = option.value!!.indexOf("</ValueType>", t1 + 1)
-            if (t2 >= endIndex)
+            if (t1 < 0 || t2 >= endIndex)
                 return
             option.value = option.value!!.substring(0, t1) +
                     "<ValueType>System.Guid" +
@@ -500,14 +500,14 @@ object Migration12 {
         if (nameIndex >= 0) {
             var endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
             var t1 = option.value!!.indexOf("ArrayOfInt", nameIndex)
-            if (t1 >= endIndex)
+            if (t1 < 0 || t1 >= endIndex)
                 return
             option.value = option.value!!.substring(0, t1) +
                     "ArrayOfGuid" +
                     option.value!!.substring(t1 + 10)
             endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
             t1 = option.value!!.indexOf("ArrayOfInt", nameIndex)
-            if (t1 >= endIndex)
+            if (t1 < 0 || t1 >= endIndex)
                 return
             option.value = option.value!!.substring(0, t1) +
                     "ArrayOfGuid" +
