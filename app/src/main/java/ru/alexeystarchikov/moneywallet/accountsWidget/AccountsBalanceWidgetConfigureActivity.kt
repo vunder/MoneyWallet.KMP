@@ -123,7 +123,6 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                     val items: MutableList<Item> = ArrayList()
                     val ids =
                         loadAccounts(this@AccountsBalanceWidgetConfigureActivity, mAppWidgetId)
-                    Arrays.sort(ids)
                     var count = 0
                     for (account in mAccounts) {
                         var balance = account.account.balance
