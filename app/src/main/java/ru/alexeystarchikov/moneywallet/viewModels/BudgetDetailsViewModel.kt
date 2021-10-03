@@ -175,7 +175,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         val builder = StringBuilder()
         var categoryIds = ""
         for ((id) in database.budgetDao.getCategories(budgetId)) {
-            categoryIds += "$id,"
+            categoryIds += "'${id}',"
         }
         if (categoryIds.isNotEmpty()) {
             categoryIds = categoryIds.substring(0, categoryIds.length - 1)
@@ -184,7 +184,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         var receiverIds = ""
         for (receiver in database.budgetDao.getReceivers(budgetId)) {
             if (receiver != null) {
-                receiverIds += receiver.id.asString() + ","
+                receiverIds += "'${receiver.id.asString()}'" + ","
             }
         }
         if (database.budgetDao.hasNullReceiver(budgetId)) {
@@ -210,7 +210,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         var projectIds = ""
         for (project in database.budgetDao.getProjects(budgetId)) {
             if (project != null) {
-                projectIds += project.id.asString() + ","
+                projectIds += "'${project.id.asString()}'" + ","
             }
         }
         if (database.budgetDao.hasNullProject(budgetId)) {
@@ -238,7 +238,7 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         val accountsBuilder = StringBuilder()
         var accountIds = ""
         for (account in database.budgetDao.getAccounts(budgetId)) {
-            accountIds += account.id.asString() + ","
+            accountIds += "'${account.id.asString()}'" + ","
         }
         if (accountIds.isNotBlank()) {
             accountIds = accountIds.substring(0, accountIds.length - 1)

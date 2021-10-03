@@ -403,7 +403,7 @@ abstract class TransactionDao {
         val query = String.format(
             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
             currencyRateStatement,
-            ids.joinToString(",") { it.asString() }
+            ids.joinToString(",") { "'${it.asString()}'" }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }
@@ -411,7 +411,7 @@ abstract class TransactionDao {
     fun sumTransactionsForAccount(ids: Iterable<UUID>): BigDecimal {
         val query = String.format(
             "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
-            ids.joinToString(",") { it.asString() }
+            ids.joinToString(",") { "'${it.asString()}'" }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }

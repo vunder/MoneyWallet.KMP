@@ -35,7 +35,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                 currencyRateStatement,
                 getCurrencyRateStatementForCurrency(currency.id.asString()))
         val transactionsConditions = StringBuilder()
-        transactionsConditions.append("(`Transaction`.CategoryCategoryID IN (%s))")
+        transactionsConditions.append("(`Transaction`.CategoryCategoryID IN ('%s'))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(transactionsConditions)
@@ -45,7 +45,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         applyTagsFilter(transactionsConditions)
         transactionsConditions.append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
         val splitConditions = StringBuilder()
-        splitConditions.append("(Split.CategoryCategoryID IN (%s))")
+        splitConditions.append("(Split.CategoryCategoryID IN ('%s'))")
         splitConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         splitConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(splitConditions)
@@ -61,8 +61,8 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         }
         for (i in categories.indices) {
             val (id, name) = categories[i]
-            val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(transactionsConditions.toString(), id)}"
-            val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(splitConditions.toString(), id)}"
+            val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(transactionsConditions.toString(), id.asString())}"
+            val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(splitConditions.toString(), id.asString())}"
             getDateRange(dates)
             val totalDate = dates[1]!!.time.toFloat() - dates[0]!!.time
             val calendar = Calendar.getInstance(Locale.getDefault())

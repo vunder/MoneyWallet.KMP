@@ -274,7 +274,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             ids
         }
 
-        val formatted = projects.joinToString(",") { it.asString() }
+        val formatted = projects.joinToString(",") { "'${it.asString()}'" }
         val transactionsConditions =
             StringBuilder("(`Transaction`.ProjectProjectID IN ($formatted))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")

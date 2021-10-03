@@ -270,7 +270,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             fillCategories(chartItem.Id, ids)
             ids
         }
-        val formatted = categories.joinToString(",") { it.asString() }
+        val formatted = categories.joinToString(",") { "'${it.asString()}'" }
         val transactionsConditions =
             StringBuilder("(`Transaction`.CategoryCategoryID IN ($formatted))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")

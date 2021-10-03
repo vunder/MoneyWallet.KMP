@@ -116,7 +116,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         if (accounts != null && accounts.isNotEmpty()) {
             query
                 .append("AND (`Transaction`.AccountAccountID IN (")
-                .append(accounts.joinToString(",") { it.asString() })
+                .append(accounts.joinToString(",") { "'${it.asString()}'" })
                 .append("))")
                 .append("\n")
         }
@@ -164,7 +164,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
                 .append("(")
                 .append(field)
                 .append(" IN (")
-                .append(ids.joinToString(",") { it.asString() })
+                .append(ids.joinToString(",") { "'${it.asString()}'" })
                 .append("))")
             if (includeEmpty) {
                 query
@@ -205,7 +205,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
             if (ids != null) {
                 query
                     .append("AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(",") { it.asString() })
+                    .append(ids.joinToString(",") { "'${it.asString()}'" })
                     .append("))")
             }
             query
