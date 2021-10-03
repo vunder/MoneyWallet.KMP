@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
-import ru.alexeystarchikov.moneywallet.dao.migrations.Migration12
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.File
@@ -267,7 +266,7 @@ object PreferencesHelper {
             // Making any call to force database migration
             database.idReferenceDao.get("", "")
 
-            PreferenceMigration_9.migrate(database, sharedPreferences, context)
+            PreferenceMigration9.migrate(database, sharedPreferences, context)
         }
         sharedPreferences.edit().putInt(PREFS_VERSION, 9).apply()
     }

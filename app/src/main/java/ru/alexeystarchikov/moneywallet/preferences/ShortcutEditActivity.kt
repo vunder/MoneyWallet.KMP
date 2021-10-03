@@ -11,7 +11,8 @@ class ShortcutEditActivity : SingleFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setTitle(if (ShortcutsHelper.hasData(intent.extras)) R.string.prefs_shortcuts_edit else R.string.prefs_shortcuts_create
+        setTitle(
+            if (ShortcutsHelper.hasData(intent.extras)) R.string.prefs_shortcuts_edit else R.string.prefs_shortcuts_create
         )
     }
 }

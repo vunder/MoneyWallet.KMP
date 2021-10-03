@@ -71,7 +71,7 @@ class ShortcutEditFragment : Fragment() {
             arguments = Bundle.EMPTY
         )
         requireActivity().intent?.extras?.let {
-            val transaction = ShortcutsHelper.bundleToTransaction(it)
+            val transaction = ShortcutsHelper.bundleToTransaction(it, database)
             val tags = ShortcutsHelper.bundleToTags(it)
             viewModel.initFromTransaction(transaction, tags)
             id = ShortcutsHelper.getId(it)

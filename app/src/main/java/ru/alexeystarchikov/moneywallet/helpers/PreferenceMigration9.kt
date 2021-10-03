@@ -2,11 +2,14 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.ShortcutManager
+import android.os.Build
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.io.File
 import java.util.*
 
-object PreferenceMigration_9 {
+object PreferenceMigration9 {
     fun migrate(database: MoneyWalletDatabase, preferences: SharedPreferences, context: Context) {
         mapId(database, preferences, "lastusedaccountid", "Account")
         mapId(database, preferences, "lastusedcategoryid", "Category")
@@ -25,7 +28,7 @@ object PreferenceMigration_9 {
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         prefsDir.list()
             ?.filter { it.startsWith("Report_") }
-            ?.map { it.replace(".xml","") }
+            ?.map { it.replace(".xml", "") }
             ?.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
             ?.forEach { prefs ->
                 patchXmlList(database, prefs, "Accounts", "Account")
@@ -35,9 +38,22 @@ object PreferenceMigration_9 {
                 patchXmlId(database, prefs, "CurrencyID", "Currency")
                 patchXmlId(database, prefs, "AccountID", "Account")
             }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+            val shortcuts = shortcutManager.dynamicShortcuts.toList()
+            shortcuts.filter { it.intent != null }
+                .forEach { shortcut -> ShortcutsHelper.migrateUUID(shortcut.intent!!, database) }
+            shortcutManager.updateShortcuts(shortcuts)
+        }
     }
 
-    private fun patchXmlList(database: MoneyWalletDatabase, prefs: SharedPreferences, option: String, tableName: String) {
+    private fun patchXmlList(
+        database: MoneyWalletDatabase,
+        prefs: SharedPreferences,
+        option: String,
+        tableName: String
+    ) {
         val value = prefs.getString(option, "")
         if (value.isNullOrBlank()) {
             prefs.edit().remove(option).apply()
@@ -53,7 +69,12 @@ object PreferenceMigration_9 {
         prefs.edit().putString(option, uuids.joinToString(",") { it!!.asString() }).apply()
     }
 
-    private fun patchXmlId(database: MoneyWalletDatabase, prefs: SharedPreferences, option: String, tableName: String) {
+    private fun patchXmlId(
+        database: MoneyWalletDatabase,
+        prefs: SharedPreferences,
+        option: String,
+        tableName: String
+    ) {
         val id = prefs.getInt(option, -1)
         if (id < 0) {
             prefs.edit().remove(option).apply()

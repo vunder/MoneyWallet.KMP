@@ -46,7 +46,6 @@ object ShortcutsHelper {
             .setClass(context, TransactionActivity::class.java)
         setData(intent, transaction, tags)
         intent.putExtra(ID, id)
-        intent.putExtra(USE_UUID, true)
         return ShortcutInfo.Builder(context, id)
             .setShortLabel(shortText)
             .setLongLabel(longText)
@@ -58,6 +57,7 @@ object ShortcutsHelper {
     fun setData(intent: Intent, transaction: Transaction, tags: List<String?>?) {
         intent
             .putExtra(HAS_INFO, true)
+            .putExtra(USE_UUID, true)
             .putExtra(CONFIRM, transaction.isConfirmed)
         if (transaction.categoryId != null) intent.putExtra(CATEGORY, transaction.categoryId)
         if (transaction.receiverId != null) intent.putExtra(RECEIVER, transaction.receiverId)
@@ -106,6 +106,37 @@ object ShortcutsHelper {
                 database.idReferenceDao.get("Account", id.toString()) ?: emptyGuid()
             }
         }
+
+    fun migrateUUID(intent: Intent, database: MoneyWalletDatabase) {
+        if (intent.hasExtra(ACCOUNT)) {
+            val id = intent.getIntExtra(ACCOUNT, 0)
+            intent.removeExtra(ACCOUNT)
+            database.idReferenceDao.get("Account", id.toString())?.let { uuid ->
+                intent.putExtra(ACCOUNT, uuid)
+            }
+        }
+        if (intent.hasExtra(RECEIVER)) {
+            val id = intent.getIntExtra(RECEIVER, 0)
+            intent.removeExtra(RECEIVER)
+            database.idReferenceDao.get("Receiver", id.toString())?.let { uuid ->
+                intent.putExtra(RECEIVER, uuid)
+            }
+        }
+        if (intent.hasExtra(CATEGORY)) {
+            val id = intent.getIntExtra(CATEGORY, 0)
+            intent.removeExtra(CATEGORY)
+            database.idReferenceDao.get("Category", id.toString())?.let { uuid ->
+                intent.putExtra(CATEGORY, uuid)
+            }
+        }
+        if (intent.hasExtra(PROJECT)) {
+            val id = intent.getIntExtra(PROJECT, 0)
+            intent.removeExtra(PROJECT)
+            database.idReferenceDao.get("Project", id.toString())?.let { uuid ->
+                intent.putExtra(PROJECT, uuid)
+            }
+        }
+    }
 
     fun bundleToTags(bundle: Bundle): List<String> =
         bundle.getStringArray(TAGS)?.toList() ?: emptyList()
