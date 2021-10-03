@@ -485,7 +485,7 @@ object Migration12 {
             if (t2 >= endIndex)
                 return
             option.value = option.value!!.substring(0, t1) +
-                    "<ValueType>System.Guid[]" +
+                    "<ValueType>System.Guid" +
                     option.value!!.substring(t2)
         }
     }
@@ -528,7 +528,7 @@ object Migration12 {
             t1 = option.value!!.indexOf("<ValueType>", nameIndex)
             val t2 = option.value!!.indexOf("</ValueType>", nameIndex)
             option.value = option.value!!.substring(0, t1) +
-                    "<ValueType>System.Guid" +
+                    "<ValueType>System.Guid[]" +
                     option.value!!.substring(t2)
         }
     }
