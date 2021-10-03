@@ -589,7 +589,7 @@ object Migration12 {
         keys.forEach { database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})") }
         keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
         val q =
-            keys.joinToString(", ") { "`${it.secondaryColumn}_ForeignId`=(SELECT SyncID FROM `${it.primaryTableName}` WHERE `${it.primaryColumn}`=`${it.secondaryColumn}`) " }
+            keys.joinToString(", ") { "${it.secondaryColumn}_ForeignId=(SELECT SyncID FROM `${it.primaryTableName}` AS SOURCE WHERE SOURCE.${it.primaryColumn}=`${secondaryTableName}`.${it.secondaryColumn}) " }
         database.execSQL("UPDATE `$secondaryTableName` SET $q")
         keys.filter { it.setNullValues }
             .forEach { database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL") }
