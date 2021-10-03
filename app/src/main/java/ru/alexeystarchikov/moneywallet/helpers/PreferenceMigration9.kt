@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.ShortcutManager
 import android.os.Build
+import androidx.appcompat.app.AppCompatActivity
+import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.io.File
@@ -46,6 +48,8 @@ object PreferenceMigration9 {
                 .forEach { shortcut -> ShortcutsHelper.migrateUUID(shortcut.intent!!, database) }
             shortcutManager.updateShortcuts(shortcuts)
         }
+
+        migrateAccountsBalanceWidgets(database, context)
     }
 
     private fun patchXmlList(
@@ -107,5 +111,13 @@ object PreferenceMigration9 {
             preferences.edit().remove(option).apply()
         else
             preferences.edit().putString(option, uuid.asString()).apply()
+    }
+
+    private fun migrateAccountsBalanceWidgets(database: MoneyWalletDatabase, context: Context) {
+        val prefs = context.getSharedPreferences(
+            AccountsBalanceWidget::class.java.canonicalName,
+            AppCompatActivity.MODE_PRIVATE
+        )
+        prefs.all.map { it.key }.forEach { key -> patchXmlList(database, prefs, key, "Account") }
     }
 }
