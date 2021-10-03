@@ -9,6 +9,6 @@ interface IdReferenceDao {
     @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id=:id")
     fun get(tableName: String, id: Int): UUID?
 
-    @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id IN (:ids)")
-    fun get(tableName: String, ids: List<Int>): List<UUID?>
+//    @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id IN (:ids)")
+//    fun get(tableName: String, ids: List<Int>): List<UUID?>
 }

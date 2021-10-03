@@ -20,7 +20,7 @@ object PreferenceMigration9 {
 
         preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
             val ids = value.split(",".toRegex()).map { it.toInt() }
-            val uuids = database.idReferenceDao.get("Account", ids)
+            val uuids = ids.map { database.idReferenceDao.get("Account", it) }
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
                 uuids.filter { it != null && it.isNotEmpty() }.joinToString(",") { it!!.asString() }
@@ -65,7 +65,7 @@ object PreferenceMigration9 {
         }
         val ids = value.split(",".toRegex())
             .map { it.toInt() }
-        val uuids = database.idReferenceDao.get(tableName, ids)
+        val uuids = ids.map { database.idReferenceDao.get(tableName, it) }
             .filter { it != null && it.isNotEmpty() }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()
