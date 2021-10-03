@@ -24,7 +24,7 @@ object PreferenceMigration9 {
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
                 uuids.filter { it != null && it.isNotEmpty() }.joinToString(",") { it!!.asString() }
-            )
+            ).apply()
         }
 
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
