@@ -91,11 +91,11 @@ class TagDialogFragment private constructor() : DialogFragment() {
         fun edit(fragmentManager: FragmentManager, tagId: UUID = emptyGuid()): Flow<Tag> {
             val channel = Channel<Tag>()
             val fragment = TagDialogFragment()
-            val args = Bundle()
-            if (tagId.isNotEmpty()) {
-                args.putUUID(ARG_TAG_ID, tagId)
+            fragment.arguments = Bundle().apply {
+                if (tagId.isNotEmpty()) {
+                    putUUID(ARG_TAG_ID, tagId)
+                }
             }
-            fragment.arguments = args
             fragment.show(fragmentManager, "TagEditDialog" + Date().time)
             fragment.tagListener = { tag: Tag? ->
                 if (tag != null) {

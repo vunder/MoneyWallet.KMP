@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.math.BigDecimal
@@ -34,7 +33,7 @@ class TransactionActivity : SingleFragmentActivity() {
         if (intent != null && intent.extras != null) {
             val extras = intent.extras
             if (extras!!.containsKey(EXTRA_DATE) && extras.containsKey(EXTRA_AMOUNT)) {
-                return newInstance(
+                return TransactionFragment.newInstance(
                         extras.getSerializable(EXTRA_DATE) as Date?,
                         extras.getSerializable(EXTRA_AMOUNT) as BigDecimal?,
                         extras.getString(EXTRA_RECEIPT_INFO, null))
@@ -49,7 +48,7 @@ class TransactionActivity : SingleFragmentActivity() {
                 if (extras.containsKey(EXTRA_DATE)) date = extras.getSerializable(EXTRA_DATE) as Date?
             }
         }
-        return newInstance(
+        return TransactionFragment.newInstance(
                 transactionId,
                 isSchedule,
                 isDuplicate,

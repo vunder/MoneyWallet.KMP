@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
@@ -279,10 +280,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         fun select(fragmentManager: FragmentManager?, severalAccounts: Boolean): Maybe<Unit> {
             return Maybe.create { s ->
                 val dialog = AccountsSelectionDialogFragment()
-                val args = Bundle().apply {
-                    putBoolean(ARG_SEVERAL_ACCOUNTS, severalAccounts)
-                }
-                dialog.arguments = args
+                dialog.arguments = bundleOf(ARG_SEVERAL_ACCOUNTS to severalAccounts)
                 dialog.mOkListener = View.OnClickListener {
                     dialog.saveState()
                     s.onSuccess(Unit)

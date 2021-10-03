@@ -354,18 +354,17 @@ class TransactionEditViewModel @Inject constructor(
         mSplits.clear()
     }
 
-    fun asTransaction(): Transaction {
-        val transaction = Transaction()
-        transaction.id = mTransactionId
-        transaction.accountId = mAccount!!.id
-        transaction.amount = mAmount!!
-        transaction.categoryId = if (mCategory != null) mCategory!!.id else null
-        transaction.projectId = if (mProject != null) mProject!!.id else null
-        transaction.receiverId = if (mReceiver != null) mReceiver!!.id else null
-        transaction.memo = mMemo
-        transaction.isConfirmed = mConfirmed
-        return transaction
-    }
+    fun asTransaction(): Transaction =
+        Transaction().apply {
+            id = mTransactionId
+            accountId = mAccount!!.id
+            amount = mAmount!!
+            categoryId = mCategory?.id
+            projectId = mProject?.id
+            receiverId = mReceiver?.id
+            memo = mMemo
+            isConfirmed = mConfirmed
+        }
 
     var account: Account?
         get() = mAccount
@@ -1241,7 +1240,10 @@ class TransactionEditViewModel @Inject constructor(
                     mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
                     mDatabase.transactionDao.add(mTransactionLocation!!)
                 }
-            } else if (mTransactionId.isNotEmpty() && mDatabase.transactionDao.getLocation(mTransactionId) != null) {
+            } else if (mTransactionId.isNotEmpty() && mDatabase.transactionDao.getLocation(
+                    mTransactionId
+                ) != null
+            ) {
                 mDatabase.transactionDao.removeLocation(mTransactionId)
             }
 
