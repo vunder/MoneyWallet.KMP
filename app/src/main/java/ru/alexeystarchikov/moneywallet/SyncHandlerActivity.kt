@@ -44,6 +44,13 @@ class SyncHandlerActivity : AppCompatActivity() {
             notificationManager.cancel(intent?.extras?.getInt(NOTIFICATION_ID) ?: -1)
         }
 
+        if (intent?.extras?.containsKey(NOTIFICATION_GROUP) == true) {
+            val notificationManager = NotificationManagerCompat.from(this)
+            notificationManager.deleteNotificationChannelGroup(
+                intent.extras!!.getString(NOTIFICATION_GROUP)!!
+            )
+        }
+
         if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
             if (!msalWrapper.initialize(this, true)) {
                 val msalChannel = Channel<AuthState>()
@@ -156,6 +163,7 @@ class SyncHandlerActivity : AppCompatActivity() {
         const val SUPPORT_REQUEST_ID = "SupportRequest"
         const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
         const val NOTIFICATION_ID = "NOTIFICATION_ID"
+        const val NOTIFICATION_GROUP = "NOTIFICATION_GROUP"
         const val ACTION_AFTER = "ACTION_AFTER"
         const val BACKUP = "BACKUP"
     }
