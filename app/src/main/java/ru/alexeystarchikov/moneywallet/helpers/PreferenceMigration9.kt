@@ -11,15 +11,18 @@ import java.util.*
 
 object PreferenceMigration9 {
     fun migrate(database: MoneyWalletDatabase, preferences: SharedPreferences, context: Context) {
-        mapId(database, preferences, "lastusedaccountid", "Account")
-        mapId(database, preferences, "lastusedcategoryid", "Category")
-        mapId(database, preferences, "lastusedtransferaccountid", "Account")
-        mapId(database, preferences, "lastusedprojectid", "Project")
+        mapId(database, preferences, PreferencesHelper.LAST_USED_ACCOUNT_ID, "Account")
+        mapId(database, preferences, "last_used_category_id", "Category")
+        mapId(database, preferences, "last_used_transfer_account_id", "Account")
+        mapId(database, preferences, "last_used_project_id", "Project")
 
-        preferences.getString("accountsorder", null)?.let { value ->
-            val ids = value.split(",".toRegex())
-            val uuids = ids.map { database.idReferenceDao.get("Account", it.toInt()) }
-            preferences.edit().putString("accountsorder", uuids.joinToString(","))
+        preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
+            val ids = value.split(",".toRegex()).map { it.toInt() }
+            val uuids = database.idReferenceDao.get("Account", ids)
+            preferences.edit().putString(
+                PreferencesHelper.ACCOUNTS_ORDER,
+                uuids.filter { it != null && it.isNotEmpty() }.joinToString(",") { it!!.asString() }
+            )
         }
 
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
@@ -56,8 +59,9 @@ object PreferenceMigration9 {
             prefs.edit().remove(option).apply()
             return
         }
-        val uuids = value.split(",".toRegex())
-            .map { database.idReferenceDao.get(tableName, it.toInt()) }
+        val ids = value.split(",".toRegex())
+            .map { it.toInt() }
+        val uuids = database.idReferenceDao.get(tableName, ids)
             .filter { it != null && it.isNotEmpty() }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()
