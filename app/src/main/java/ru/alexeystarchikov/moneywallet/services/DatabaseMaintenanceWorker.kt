@@ -82,14 +82,14 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
       FROM Category JOIN category_tree ON Category.ParentCategoryCategoryID=category_tree.id WHERE LEVEL<99
 )
 select Id, FullName_calculated from category_tree where FullName_calculated!=FullName"""
-        val cursor = database.query(sql)
-        while (cursor.moveToNext()) {
-            database.execSQL(
-                "UPDATE Category SET FullName=? WHERE CategoryID=?",
-                arrayOf(cursor.getString(1), cursor.getInt(0))
-            )
+        database.query(sql).use { cursor ->
+            while (cursor.moveToNext()) {
+                database.execSQL(
+                    "UPDATE Category SET FullName=? WHERE CategoryID=?",
+                    arrayOf(cursor.getString(1), cursor.getInt(0))
+                )
+            }
         }
-        cursor.close()
     }
 
     private fun checkProjectsFullName(database: SupportSQLiteDatabase) {
@@ -101,53 +101,54 @@ SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Proje
       FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
 )
 select Id, FullName_calculated from project_tree where FullName_calculated!=FullName"""
-        val cursor = database.query(sql)
-        while (cursor.moveToNext()) {
-            database.execSQL(
-                "UPDATE Project SET FullName=? WHERE ProjectID=?",
-                arrayOf(cursor.getString(1), cursor.getInt(0))
-            )
+        database.query(sql).use { cursor ->
+            while (cursor.moveToNext()) {
+                database.execSQL(
+                    "UPDATE Project SET FullName=? WHERE ProjectID=?",
+                    arrayOf(cursor.getString(1), cursor.getInt(0))
+                )
+            }
         }
-        cursor.close()
     }
 
     private fun checkSplitsSum(database: SupportSQLiteDatabase): Int {
         var errorCount = 0
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        val cursor =
-            database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
-        while (cursor.moveToNext()) {
-            val id = cursor.getUUID(cursor.getColumnIndex("TransactionID"))!!
-            val activityIntent = TransactionActivity.newIntent(applicationContext, id)
-            // Using different requestCode to avoid the same intent for all notifications
-            // Other way - set different action for activityIntent
-            // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-            val contentIntent = PendingIntent.getActivity(
-                applicationContext,
-                id.hashCode(),
-                activityIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
-            )
+        database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, `Transaction`.Amount FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
+            .use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getUUID(cursor.getColumnIndex("TransactionID"))!!
+                    val activityIntent = TransactionActivity.newIntent(applicationContext, id)
+                    // Using different requestCode to avoid the same intent for all notifications
+                    // Other way - set different action for activityIntent
+                    // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+                    val contentIntent = PendingIntent.getActivity(
+                        applicationContext,
+                        id.hashCode(),
+                        activityIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    )
 
-            val builder = createNotificationBuilder(CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_database_check_splits_title))
-                .setAutoCancel(true)
-                .setStyle(
-                    Notification.BigTextStyle()
-                        .setSummaryText(getString(R.string.notifications_database_check_splits_message))
-                        .bigText(
-                            applicationContext.getString(
-                                R.string.notifications_database_check_splits_message_details,
-                                cursor.getFloat(cursor.getColumnIndex("SplitSum")),
-                                cursor.getFloat(cursor.getColumnIndex("Amount"))
-                            )
+                    val builder = createNotificationBuilder(CHANNEL_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_database_check_splits_title))
+                        .setAutoCancel(true)
+                        .setStyle(
+                            Notification.BigTextStyle()
+                                .setSummaryText(getString(R.string.notifications_database_check_splits_message))
+                                .bigText(
+                                    applicationContext.getString(
+                                        R.string.notifications_database_check_splits_message_details,
+                                        cursor.getFloat(0),
+                                        cursor.getFloat(1)
+                                    )
+                                )
                         )
-                )
-                .setContentIntent(contentIntent)
-            notificationManager.notify(id.hashCode(), builder.build())
-            ++errorCount
-        }
+                        .setContentIntent(contentIntent)
+                    notificationManager.notify(id.hashCode(), builder.build())
+                    ++errorCount
+                }
+            }
         return errorCount
     }
 
