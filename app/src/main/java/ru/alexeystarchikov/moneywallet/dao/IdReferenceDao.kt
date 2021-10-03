@@ -7,5 +7,5 @@ import java.util.*
 @Dao
 interface IdReferenceDao {
     @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id=:id")
-    fun get(tableName: String, id: String): UUID?
+    fun get(tableName: String, id: Int): UUID?
 }

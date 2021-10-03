@@ -264,7 +264,7 @@ object PreferencesHelper {
         }
         if (version < 9) {
             // Making any call to force database migration
-            database.idReferenceDao.get("", "")
+            database.idReferenceDao.get("", 0)
 
             PreferenceMigration9.migrate(database, sharedPreferences, context)
         }

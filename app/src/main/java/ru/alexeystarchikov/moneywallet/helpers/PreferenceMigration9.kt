@@ -15,13 +15,10 @@ object PreferenceMigration9 {
         mapId(database, preferences, "lastusedcategoryid", "Category")
         mapId(database, preferences, "lastusedtransferaccountid", "Account")
         mapId(database, preferences, "lastusedprojectid", "Project")
-        mapId(database, preferences, "quickinputaccountid", "Account")
 
         preferences.getString("accountsorder", null)?.let { value ->
-            val ids = value.split("&".toRegex())
-                .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-                .joinToString(",")
-            val uuids = ids.map { database.idReferenceDao.get("Account", it.toString()) }
+            val ids = value.split(",".toRegex())
+            val uuids = ids.map { database.idReferenceDao.get("Account", it.toInt()) }
             preferences.edit().putString("accountsorder", uuids.joinToString(","))
         }
 
@@ -60,7 +57,7 @@ object PreferenceMigration9 {
             return
         }
         val uuids = value.split(",".toRegex())
-            .map { database.idReferenceDao.get(tableName, it) }
+            .map { database.idReferenceDao.get(tableName, it.toInt()) }
             .filter { it != null && it.isNotEmpty() }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()
@@ -80,7 +77,7 @@ object PreferenceMigration9 {
             prefs.edit().remove(option).apply()
             return
         }
-        val uuid = database.idReferenceDao.get(tableName, id.toString())
+        val uuid = database.idReferenceDao.get(tableName, id)
         if (uuid == null || uuid.isEmpty()) {
             prefs.edit().remove(option).apply()
             return
@@ -97,7 +94,7 @@ object PreferenceMigration9 {
         val id = preferences.getInt(option, -1)
         if (id == -1)
             return
-        val uuid = database.idReferenceDao.get(table, id.toString())
+        val uuid = database.idReferenceDao.get(table, id)
         setUUID(preferences, option, uuid)
     }
 

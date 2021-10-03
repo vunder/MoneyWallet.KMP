@@ -78,7 +78,7 @@ object ShortcutsHelper {
                     bundle.getUUID(CATEGORY)
                 } else {
                     val id = bundle.getInt(CATEGORY)
-                    database.idReferenceDao.get("Category", id.toString())
+                    database.idReferenceDao.get("Category", id)
                 }
             }
             if (bundle.containsKey(RECEIVER)) {
@@ -86,7 +86,7 @@ object ShortcutsHelper {
                     bundle.getUUID(RECEIVER)
                 } else {
                     val id = bundle.getInt(RECEIVER)
-                    database.idReferenceDao.get("Receiver", id.toString())
+                    database.idReferenceDao.get("Receiver", id)
                 }
             }
             if (bundle.containsKey(PROJECT)) {
@@ -94,7 +94,7 @@ object ShortcutsHelper {
                     bundle.getUUID(PROJECT)
                 } else {
                     val id = bundle.getInt(PROJECT)
-                    database.idReferenceDao.get("Project", id.toString())
+                    database.idReferenceDao.get("Project", id)
                 }
             }
             memo = bundle.getString(MEMO)
@@ -103,7 +103,7 @@ object ShortcutsHelper {
                 bundle.getUUID(ACCOUNT)
             } else {
                 val id = bundle.getInt(ACCOUNT)
-                database.idReferenceDao.get("Account", id.toString()) ?: emptyGuid()
+                database.idReferenceDao.get("Account", id) ?: emptyGuid()
             }
         }
 
@@ -111,28 +111,28 @@ object ShortcutsHelper {
         if (intent.hasExtra(ACCOUNT)) {
             val id = intent.getIntExtra(ACCOUNT, 0)
             intent.removeExtra(ACCOUNT)
-            database.idReferenceDao.get("Account", id.toString())?.let { uuid ->
+            database.idReferenceDao.get("Account", id)?.let { uuid ->
                 intent.putExtra(ACCOUNT, uuid)
             }
         }
         if (intent.hasExtra(RECEIVER)) {
             val id = intent.getIntExtra(RECEIVER, 0)
             intent.removeExtra(RECEIVER)
-            database.idReferenceDao.get("Receiver", id.toString())?.let { uuid ->
+            database.idReferenceDao.get("Receiver", id)?.let { uuid ->
                 intent.putExtra(RECEIVER, uuid)
             }
         }
         if (intent.hasExtra(CATEGORY)) {
             val id = intent.getIntExtra(CATEGORY, 0)
             intent.removeExtra(CATEGORY)
-            database.idReferenceDao.get("Category", id.toString())?.let { uuid ->
+            database.idReferenceDao.get("Category", id)?.let { uuid ->
                 intent.putExtra(CATEGORY, uuid)
             }
         }
         if (intent.hasExtra(PROJECT)) {
             val id = intent.getIntExtra(PROJECT, 0)
             intent.removeExtra(PROJECT)
-            database.idReferenceDao.get("Project", id.toString())?.let { uuid ->
+            database.idReferenceDao.get("Project", id)?.let { uuid ->
                 intent.putExtra(PROJECT, uuid)
             }
         }
