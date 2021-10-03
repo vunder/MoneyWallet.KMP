@@ -522,7 +522,7 @@ object Migration12 {
     }
 
     private fun getOption(database: SupportSQLiteDatabase, option: String): String? =
-        database.query("SELECT Value FROM Option WHERE Name LIKE '%?'", arrayOf(option)).use {
+        database.query("SELECT Value FROM Option WHERE Name LIKE '%' || ?", arrayOf(option)).use {
             if (it.moveToNext())
                 it.getString(0).let { value ->
                     if (value.isNullOrBlank())
