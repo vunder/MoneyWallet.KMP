@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.*
@@ -75,7 +76,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         val ids = ArrayList<UUID>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
             ids.addAll(
-                bundle.getStringArray(ARG_CATEGORIES)?.map { UUIDTypeConverter.toUUID(it) }
+                bundle.getStringArray(ARG_CATEGORIES)?.map { it.toUUID() }
                     ?: emptyList())
         }
         mAdapter = CategoryAdapter(ids)

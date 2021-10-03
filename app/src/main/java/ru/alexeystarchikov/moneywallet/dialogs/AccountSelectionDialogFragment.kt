@@ -113,7 +113,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
         }
 
         val exclude: List<UUID> =
-            arguments?.getStringArray(ARG_EXCLUDE)?.map { UUIDTypeConverter.toUUID(it) }
+            arguments?.getStringArray(ARG_EXCLUDE)?.map { it.toUUID() }
                 ?: emptyList()
         mAdapter?.setItems(list.filter { !exclude.contains(it.account.id) }.map { it.account })
 

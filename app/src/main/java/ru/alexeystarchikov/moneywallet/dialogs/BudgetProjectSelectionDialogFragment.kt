@@ -169,7 +169,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                                 }
 
                                                 override fun getSelectionKey(): String {
-                                                    return UUIDTypeConverter.fromUUID(vh.project!!.id)
+                                                    return vh.project!!.id.asString()
                                                 }
                                             }
                                         }
@@ -186,7 +186,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                 tracker?.select(id)
                             }
                         } else {
-                            list.forEach { tracker?.select(UUIDTypeConverter.fromUUID(it.id)) }
+                            list.forEach { tracker?.select(it.id.asString()) }
                         }
                         tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                             override fun onItemStateChanged(key: String, selected: Boolean) {
@@ -207,7 +207,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                     for (i in items!!.indices) {
                                         if (items!![i].parentId == id1) {
                                             queue.add(items!![i])
-                                            localIds.add(UUIDTypeConverter.fromUUID(items!![i].id))
+                                            localIds.add(items!![i].id.asString())
                                         }
                                     }
                                 }
@@ -253,7 +253,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = UUIDTypeConverter.fromUUID(project!!.id)
+            val key = project!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
         }
 

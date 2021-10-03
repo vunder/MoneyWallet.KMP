@@ -266,7 +266,11 @@ object PreferencesHelper {
             // Making any call to force database migration
             database.idReferenceDao.get("", 0)
 
-            PreferenceMigration9.migrate(database, sharedPreferences, context)
+            try {
+                PreferenceMigration9.migrate(database, sharedPreferences, context)
+            }catch (ex:Exception) {
+                CrashesHelper.logError(ex, "Prefs migration 9")
+            }
         }
         sharedPreferences.edit().putInt(PREFS_VERSION, 9).apply()
     }

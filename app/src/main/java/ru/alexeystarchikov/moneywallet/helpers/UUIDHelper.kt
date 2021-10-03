@@ -11,9 +11,9 @@ fun UUID.isEmpty(): Boolean = this == emptyGuid()
 
 fun UUID.isNotEmpty(): Boolean = this != emptyGuid()
 
-fun UUID.asString() = UUIDTypeConverter.fromUUID(this)
+fun UUID.asString() = UUIDTypeConverter.fromUUID(this)!!
 
-fun String.toUUID() = UUIDTypeConverter.toUUID(this)
+fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
 
 fun emptyGuid(): UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
 
@@ -33,7 +33,7 @@ fun BaseBundle.getUUID(key: String): UUID {
     return if (value.isNullOrBlank())
         emptyGuid()
     else
-        UUIDTypeConverter.toUUID(value)
+        UUIDTypeConverter.toUUID(value)!!
 }
 
 fun BaseBundle.putUUID(key: String, value: UUID) {
@@ -53,5 +53,5 @@ fun SharedPreferences.getUUID(key: String): UUID {
     val value = this.getString(key, "")
     if (value.isNullOrBlank())
         return emptyGuid()
-    return UUIDTypeConverter.toUUID(value)
+    return UUIDTypeConverter.toUUID(value)!!
 }

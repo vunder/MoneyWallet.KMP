@@ -26,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.*
 
 class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
@@ -268,12 +267,9 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
             val prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             val value = prefs.getString(PREF_PREFIX_KEY + appWidgetId, "")
             if (!value.isNullOrBlank()) {
-                val values = value.split(",".toRegex()).toTypedArray()
-                val ids = Array<UUID>(values.size) { emptyGuid() }
-                for (i in values.indices) {
-                    ids[i] = UUIDTypeConverter.toUUID(values[i])
-                }
-                return ids
+                return value.split(",".toRegex())
+                    .map { it.toUUID() }
+                    .toTypedArray()
             }
             return emptyArray()
         }

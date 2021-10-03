@@ -104,7 +104,7 @@ class BudgetFragment : Fragment() {
                 mBudgetAccounts.clear()
                 for (stringId in ids) {
                     try {
-                        val id = UUIDTypeConverter.toUUID(stringId)
+                        val id = stringId.toUUID()
                         mBudgetAccounts.add(mDatabase.accountDao[id]!!)
                     } catch (ignored: NumberFormatException) {
                     }

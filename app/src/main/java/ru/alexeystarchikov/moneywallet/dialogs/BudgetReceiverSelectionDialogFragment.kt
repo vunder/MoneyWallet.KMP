@@ -167,13 +167,11 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                                         val vh = binding.recyclerView.getChildViewHolder(view)
                                         if (vh is ReceiverHolder) {
                                             return object : ItemDetails<String>() {
-                                                override fun getPosition(): Int {
-                                                    return vh.bindingAdapterPosition
-                                                }
+                                                override fun getPosition(): Int =
+                                                    vh.bindingAdapterPosition
 
-                                                override fun getSelectionKey(): String {
-                                                    return UUIDTypeConverter.fromUUID(vh.receiver!!.id)
-                                                }
+                                                override fun getSelectionKey(): String =
+                                                    vh.receiver!!.id.asString()
                                             }
                                         }
                                     }
@@ -187,7 +185,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                         if (ids.isNotEmpty()) {
                             ids.filterNotNull().forEach { tracker?.select(it) }
                         } else {
-                            list.forEach { tracker?.select(UUIDTypeConverter.fromUUID(it.id)) }
+                            list.forEach { tracker?.select(it.id.asString()) }
                         }
                         tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                             override fun onItemStateChanged(key: String, selected: Boolean) {}
@@ -235,7 +233,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = UUIDTypeConverter.fromUUID(receiver!!.id)
+            val key = receiver!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
         }
 

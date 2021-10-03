@@ -150,7 +150,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                                                 }
 
                                                 override fun getSelectionKey(): String {
-                                                    return UUIDTypeConverter.fromUUID(vh.account!!.id)
+                                                    return vh.account!!.id.asString()
                                                 }
                                             }
                                         }
@@ -165,7 +165,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                         if (ids.isNotEmpty()) {
                             ids.forEach { tracker?.select(it) }
                         } else {
-                            list.forEach { tracker?.select(UUIDTypeConverter.fromUUID(it.id)) }
+                            list.forEach { tracker?.select(it.id.asString()) }
                         }
                         tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                             override fun onItemStateChanged(key: String, selected: Boolean) {}
@@ -206,7 +206,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = UUIDTypeConverter.fromUUID(account!!.id)
+            val key = account!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
         }
 
@@ -228,7 +228,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = accounts[position]
             if (mTracker != null)
-                holder.bind(account, mTracker!!.isSelected(UUIDTypeConverter.fromUUID(account.id)))
+                holder.bind(account, mTracker!!.isSelected(account.id.asString()))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {

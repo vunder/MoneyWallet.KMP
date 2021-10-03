@@ -1,5 +1,4 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-fun String?.removeLineBreaks(): String? {
-    return this?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
-}
+fun String?.removeLineBreaks(): String? =
+    this?.replace("\r", "\r\n")?.replace("\r\n\n", "\r\n")
