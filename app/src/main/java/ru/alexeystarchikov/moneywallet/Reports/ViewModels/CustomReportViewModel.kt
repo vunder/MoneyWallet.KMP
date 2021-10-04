@@ -20,9 +20,10 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 import javax.inject.Inject
 
-open class CustomReportViewModel @Inject constructor(protected var database: MoneyWalletDatabase) :
-    ViewModel() {
-    private val reportItemsData = MutableLiveData<List<ChartItem>>()
+open class CustomReportViewModel @Inject constructor(
+    protected var database: MoneyWalletDatabase
+) : ViewModel() {
+    private lateinit var reportItemsData: MutableLiveData<List<ChartItem>>
     private val progressData = MutableLiveData<Int?>()
     lateinit var configuration: ReportConfiguration
         protected set
@@ -41,6 +42,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun setPresenter(presenter: ReportPresenter, context: Context, reCreate: Boolean) {
+        reportItemsData = MutableLiveData<List<ChartItem>>()
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         reportTitleData.postValue(presenter.Name)
