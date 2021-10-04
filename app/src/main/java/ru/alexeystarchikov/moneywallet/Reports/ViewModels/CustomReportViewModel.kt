@@ -42,7 +42,8 @@ open class CustomReportViewModel @Inject constructor(
     }
 
     fun setPresenter(presenter: ReportPresenter, context: Context, reCreate: Boolean) {
-        reportItemsData = MutableLiveData<List<ChartItem>>()
+        if (!::reportItemsData.isInitialized || reCreate)
+            reportItemsData = MutableLiveData<List<ChartItem>>()
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         reportTitleData.postValue(presenter.Name)
