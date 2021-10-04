@@ -144,23 +144,21 @@ class CurrencyFragment : Fragment() {
         binding.currencySuffix.setText(mCurrency!!.suffix)
         binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
         binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix
-        if (context != null) {
-            val adapter = ArrayAdapter.createFromResource(
-                requireContext(),
-                R.array.currency_digits_values, android.R.layout.simple_spinner_item
+        val adapter = ArrayAdapter.createFromResource(
+            requireContext(),
+            R.array.currency_digits_values, android.R.layout.simple_spinner_item
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.currencyDigits.adapter = adapter
+        binding.currencyDigits.setSelection(
+            max(
+                0, when (mCurrency!!.digits) {
+                    6 -> 3
+                    8 -> 4
+                    else -> mCurrency!!.digits - 1
+                }
             )
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            binding.currencyDigits.adapter = adapter
-            binding.currencyDigits.setSelection(
-                max(
-                    0, when (mCurrency!!.digits) {
-                        6 -> 3
-                        8 -> 4
-                        else -> mCurrency!!.digits - 1
-                    }
-                )
-            )
-        }
+        )
         val currentRate: Double
         val model = mDatabase.currencyRateDao[mCurrency!!.id]
         currentRate = model?.rate ?: 1.0
