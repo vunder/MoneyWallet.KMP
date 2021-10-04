@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
+import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Option
+import java.util.*
+import kotlin.collections.ArrayList
 
 /**
  * Change integer ids to uuid
@@ -384,6 +387,7 @@ object Migration12 {
     }
 
     private fun updateOptions(database: SupportSQLiteDatabase) {
+        val time = Date().time
         mapId(database, "lastusedaccountid", "Account")
         mapId(database, "lastusedcategoryid", "Category")
         mapId(database, "lastusedtransferaccountid", "Account")
@@ -455,6 +459,7 @@ object Migration12 {
                     arrayOf(option.value, option.id.asString())
                 )
             }
+        Log.d("Migration12", "updateOptions in ${Date().time - time}ms")
     }
 
     private fun patchXmlId(
@@ -477,7 +482,7 @@ object Migration12 {
             option.value = option.value!!.substring(0, t1) +
                     "&lt;guid&gt;$uuid&lt;/guid&gt;" +
                     option.value!!.substring(t2)
-            endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex);
+            endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
             t1 = option.value!!.indexOf("<ValueType>", nameIndex)
             if (t1 < 0 || t1 >= endIndex)
                 return
@@ -515,7 +520,7 @@ object Migration12 {
 
             do {
                 t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
-                endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex);
+                endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
                 if (t1 in 0 until endIndex) {
                     val t2 = option.value!!.indexOf("&lt;/int&gt;", t1)
                     val id = option.value!!.substring(t1 + 11, t2)
@@ -582,6 +587,7 @@ object Migration12 {
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
+        val time = Date().time
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=upper(SyncId)")
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
@@ -618,6 +624,7 @@ object Migration12 {
         database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp`")
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
+        Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")
     }
 
     private fun primaryKeyMigration(
@@ -625,6 +632,7 @@ object Migration12 {
         tableName: String,
         idColumn: String
     ) {
+        val time = Date().time
         database.execSQL("INSERT INTO `IdReference` (TableName, Id, SyncId) SELECT '$tableName', `$idColumn`, SyncId FROM `$tableName`")
 
         var createSQLQuery = database.getCreateSql(tableName)
@@ -645,5 +653,6 @@ object Migration12 {
         database.execSQL(createSQLQuery)
         database.execSQL("INSERT INTO `$tableName` ($insertColumns) SELECT $selectColumns FROM `${tableName}_tmp`")
         database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
+        Log.d("Migration12", "primaryKeyMigration $tableName in ${Date().time - time}ms")
     }
 }
