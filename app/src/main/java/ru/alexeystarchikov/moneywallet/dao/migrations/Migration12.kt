@@ -387,7 +387,6 @@ object Migration12 {
     }
 
     private fun updateOptions(database: SupportSQLiteDatabase) {
-        val time = Date().time
         mapId(database, "lastusedaccountid", "Account")
         mapId(database, "lastusedcategoryid", "Category")
         mapId(database, "lastusedtransferaccountid", "Account")
@@ -395,6 +394,7 @@ object Migration12 {
         mapId(database, "quickinputaccountid", "Account")
 
         getOption(database, "accountsorder")?.let { value ->
+            val time = Date().time
             val ids = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
                 .joinToString(",")
@@ -407,9 +407,11 @@ object Migration12 {
                         items.filter { o -> o.isNotBlank() }
                     }
             setOption(database, "accountsorder", uuids.joinToString(","))
+            Log.d("Migration12", "setOption accountsorder in ${Date().time - time}ms")
         }
 
         getOption(database, "accountsontile")?.let { value ->
+            val time = Date().time
             val ids = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
                 .joinToString(",")
@@ -422,15 +424,18 @@ object Migration12 {
                         items.filter { o -> o.isNotBlank() }
                     }
             setOption(database, "accountsontile", uuids.joinToString(","))
+            Log.d("Migration12", "setOption accountsontile in ${Date().time - time}ms")
         }
 
         getOption(database, "groupsviewastiles")?.let { value ->
+            val time = Date().time
             val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).toTypedArray() }
             ids.forEach { pair ->
                 pair[0] = getSyncId(database, "AccountsGroup", pair[0]) ?: ""
             }
             setOption(database, "groupsviewastiles",
                 ids.filter { it[1].isNotBlank() }.joinToString("&") { "${it[0]}=${it[1]}" })
+            Log.d("Migration12", "setOption groupsviewastiles in ${Date().time - time}ms")
         }
 
         database.query("SELECT OptionID, Name, Value FROM Option WHERE Name LIKE 'container_report_moneywallet.reports%'")
@@ -447,6 +452,7 @@ object Migration12 {
                 items
             }
             .forEach { option ->
+                val time = Date().time
                 patchXmlList(database, option, "Accounts", "Account")
                 patchXmlList(database, option, "Categories", "Category")
                 patchXmlList(database, option, "Projects", "Project")
@@ -458,8 +464,8 @@ object Migration12 {
                     "UPDATE Option SET Value=? WHERE OptionID=?",
                     arrayOf(option.value, option.id.asString())
                 )
+                Log.d("Migration12", "container ${option.name} in ${Date().time - time}ms")
             }
-        Log.d("Migration12", "updateOptions in ${Date().time - time}ms")
     }
 
     private fun patchXmlId(
@@ -468,6 +474,7 @@ object Migration12 {
         keyName: String,
         tableName: String
     ) {
+        val time = Date().time
         val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
         if (nameIndex >= 0) {
             var endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
@@ -493,6 +500,7 @@ object Migration12 {
                     "<ValueType>System.Guid" +
                     option.value!!.substring(t2)
         }
+        Log.d("Migration12", "patchXmlId ${option.name} $keyName in ${Date().time - time}ms")
     }
 
     private fun patchXmlList(
@@ -501,6 +509,7 @@ object Migration12 {
         keyName: String,
         tableName: String
     ) {
+        val time = Date().time
         val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
         if (nameIndex >= 0) {
             var endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
@@ -518,24 +527,43 @@ object Migration12 {
                     "ArrayOfGuid" +
                     option.value!!.substring(t1 + 10)
 
-            do {
-                t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
-                endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
-                if (t1 in 0 until endIndex) {
-                    val t2 = option.value!!.indexOf("&lt;/int&gt;", t1)
-                    val id = option.value!!.substring(t1 + 11, t2)
-                    val uuid = getSyncId(database, tableName, id)
-                    option.value = option.value!!.substring(0, t1) +
-                            "&lt;guid&gt;$uuid&lt;/guid&gt;" +
-                            option.value!!.substring(t2 + 12)
-                }
-            } while (t1 in 0 until endIndex)
+            t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
+            if (t1 < 0 || t1 >= endIndex)
+                return
+            var t2 = option.value!!.indexOf("&lt;/ArrayOfGuid&gt;", t1 + 1)
+            if (t2 < 0 || t2 >= endIndex)
+                return
+            val itemsString = option.value!!.substring(t1, t2)
+                .replace("&lt;int&gt;", "")
+            val items = itemsString.split("&lt;/int&gt;")
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+            val with = items.joinToString(",") { "($it)" }
+            val sql =
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+            val uuids = database.query(sql).use { cursor ->
+                val list = ArrayList<String>()
+                while (cursor.moveToNext())
+                    list.add(cursor.getString(0))
+                list
+            }
+            val newValue = uuids.joinToString("\n") { "  &lt;guid&gt;$it&lt;/guid&gt;" } + "\n"
+            option.value = option.value!!.substring(0, t1) +
+                    newValue +
+                    option.value!!.substring(t2)
+
+            endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
+            if (t1 < 0 || t1 >= endIndex)
+                return
             t1 = option.value!!.indexOf("<ValueType>", nameIndex)
-            val t2 = option.value!!.indexOf("</ValueType>", nameIndex)
+            if (t2 < 0 || t2 >= endIndex)
+                return
+            t2 = option.value!!.indexOf("</ValueType>", nameIndex)
             option.value = option.value!!.substring(0, t1) +
                     "<ValueType>System.Guid[]" +
                     option.value!!.substring(t2)
         }
+        Log.d("Migration12", "patchXmlList ${option.name} $keyName in ${Date().time - time}ms")
     }
 
     private fun mapId(database: SupportSQLiteDatabase, option: String, table: String) {

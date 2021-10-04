@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.ShortcutManager
 import android.os.Build
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -19,26 +20,38 @@ object PreferenceMigration9 {
         mapId(database, preferences, "last_used_project_id", "Project")
 
         preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
-            val ids = value.split(",".toRegex()).map { it.toInt() }
-            val uuids = ids.map { database.idReferenceDao.get("Account", it) }
+            val time = Date().time
+            val items = value.split(",".toRegex())
+            val with = items.joinToString(",") { "($it)" }
+            val sql =
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val uuids = database.query(sql, null).use { cursor ->
+                val list = ArrayList<String>()
+                while (cursor.moveToNext())
+                    list.add(cursor.getString(0))
+                list
+            }
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
-                uuids.filter { it != null && it.isNotEmpty() }.joinToString(",") { it!!.asString() }
+                uuids.joinToString(",") { it }
             ).apply()
+            Log.d("PreferenceMigration9", "ACCOUNTS_ORDER in ${Date().time - time}ms")
         }
 
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         prefsDir.list()
             ?.filter { it.startsWith("Report_") }
             ?.map { it.replace(".xml", "") }
-            ?.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+            ?.map { Pair(context.getSharedPreferences(it, Context.MODE_PRIVATE), it) }
             ?.forEach { prefs ->
-                patchXmlList(database, prefs, "Accounts", "Account")
-                patchXmlList(database, prefs, "Categories", "Category")
-                patchXmlList(database, prefs, "Projects", "Project")
-                patchXmlList(database, prefs, "Receivers", "Receiver")
-                patchXmlId(database, prefs, "CurrencyID", "Currency")
-                patchXmlId(database, prefs, "AccountID", "Account")
+                val time = Date().time
+                patchXmlList(database, prefs.first, "Accounts", "Account")
+                patchXmlList(database, prefs.first, "Categories", "Category")
+                patchXmlList(database, prefs.first, "Projects", "Project")
+                patchXmlList(database, prefs.first, "Receivers", "Receiver")
+                patchXmlId(database, prefs.first, "CurrencyID", "Currency")
+                patchXmlId(database, prefs.first, "AccountID", "Account")
+                Log.d("PreferenceMigration9", "report ${prefs.second} in ${Date().time - time}ms")
             }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
@@ -58,20 +71,28 @@ object PreferenceMigration9 {
         option: String,
         tableName: String
     ) {
+        val time = Date().time
         val value = prefs.getString(option, "")
         if (value.isNullOrBlank()) {
             prefs.edit().remove(option).apply()
             return
         }
-        val ids = value.split(",".toRegex())
-            .map { it.toInt() }
-        val uuids = ids.map { database.idReferenceDao.get(tableName, it) }
-            .filter { it != null && it.isNotEmpty() }
+        val items = value.split(",".toRegex())
+        val with = items.joinToString(",") { "($it)" }
+        val sql =
+            "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+        val uuids = database.query(sql, null).use { cursor ->
+            val list = ArrayList<String>()
+            while (cursor.moveToNext())
+                list.add(cursor.getString(0))
+            list.filter { it.isNotBlank() }
+        }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()
             return
         }
-        prefs.edit().putString(option, uuids.joinToString(",") { it!!.asString() }).apply()
+        prefs.edit().putString(option, uuids.joinToString(",") { it }).apply()
+        Log.d("PreferenceMigration9", "patchXmlList $option in ${Date().time - time}ms")
     }
 
     private fun patchXmlId(
@@ -80,6 +101,7 @@ object PreferenceMigration9 {
         option: String,
         tableName: String
     ) {
+        val time = Date().time
         val id = prefs.getInt(option, -1)
         if (id < 0) {
             prefs.edit().remove(option).apply()
@@ -91,6 +113,7 @@ object PreferenceMigration9 {
             return
         }
         prefs.edit().putUUID(option, uuid).apply()
+        Log.d("PreferenceMigration9", "patchXmlId $option in ${Date().time - time}ms")
     }
 
     private fun mapId(
@@ -99,11 +122,13 @@ object PreferenceMigration9 {
         option: String,
         table: String
     ) {
+        val time = Date().time
         val id = preferences.getInt(option, -1)
         if (id == -1)
             return
         val uuid = database.idReferenceDao.get(table, id)
         setUUID(preferences, option, uuid)
+        Log.d("PreferenceMigration9", "mapId $option in ${Date().time - time}ms")
     }
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
