@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
 import java.util.*
@@ -280,7 +279,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                 if (exclude != null && exclude.isNotEmpty()) {
                     args.putStringArray(
                         ARG_EXCLUDE,
-                        exclude.map { UUIDTypeConverter.fromUUID(it) }.toTypedArray()
+                        exclude.map { it.asString() }.toTypedArray()
                     )
                 }
                 fragment.arguments = args

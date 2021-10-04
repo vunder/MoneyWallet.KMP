@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -333,12 +334,10 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 
     companion object {
         private const val ARG_ACCOUNT_GROUP_ID = "ARG_ACCOUNT_GROUP_ID"
-        fun newInstance(accountGroupId: Int): AccountGroupEditFragment {
-            val fragment = AccountGroupEditFragment()
-            val args = Bundle()
-            args.putInt(ARG_ACCOUNT_GROUP_ID, accountGroupId)
-            fragment.arguments = args
-            return fragment
-        }
+
+        fun newInstance(accountGroupId: UUID): AccountGroupEditFragment =
+            AccountGroupEditFragment().apply {
+                arguments = bundleOf(ARG_ACCOUNT_GROUP_ID to accountGroupId.asString())
+            }
     }
 }

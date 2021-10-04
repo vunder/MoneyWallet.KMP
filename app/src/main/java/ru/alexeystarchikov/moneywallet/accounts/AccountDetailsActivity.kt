@@ -7,20 +7,21 @@ import androidx.lifecycle.LifecycleObserver
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import java.util.*
 
 class AccountDetailsActivity : SingleFragmentActivity(), LifecycleObserver {
     override fun createFragment(): Fragment {
-        val accountId = if (intent.extras != null) intent.extras!!.getUUID(EXTRA_ACCOUNT_ID) else emptyGuid()
+        val accountId = intent?.extras?.getUUID(EXTRA_ACCOUNT_ID) ?: emptyGuid()
         return AccountDetailsFragment.newInstance(accountId)
     }
 
     companion object {
         val EXTRA_ACCOUNT_ID = AccountDetailsActivity::class.java.name + ".ACCOUNT_ID"
 
-        fun newIntent(packageContext: Context, currencyId: UUID): Intent {
+        fun newIntent(packageContext: Context, accountId: UUID): Intent {
             val intent = Intent(packageContext, AccountDetailsActivity::class.java)
-            intent.putExtra(EXTRA_ACCOUNT_ID, currencyId)
+            intent.putUUID(EXTRA_ACCOUNT_ID, accountId)
             return intent
         }
     }
