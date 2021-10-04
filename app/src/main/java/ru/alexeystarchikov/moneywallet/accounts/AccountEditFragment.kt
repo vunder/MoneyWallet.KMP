@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.core.os.bundleOf
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
@@ -494,13 +495,11 @@ class AccountEditFragment private constructor() : Fragment() {
 
     companion object {
         private const val ARG_ACCOUNT_ID = "ACCOUNT_ID"
-        fun newInstance(accountId: Int): AccountEditFragment {
-            val fragment = AccountEditFragment()
-            val args = Bundle()
-            args.putInt(ARG_ACCOUNT_ID, accountId)
-            fragment.arguments = args
-            return fragment
-        }
+
+        fun newInstance(accountId: UUID): AccountEditFragment =
+            AccountEditFragment().apply {
+                arguments = bundleOf(ARG_ACCOUNT_ID to accountId.asString())
+            }
 
         private const val IMAGE_MAX_SIZE = 400
     }

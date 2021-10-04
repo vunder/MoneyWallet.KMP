@@ -277,7 +277,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     companion object {
         private const val ARG_SEVERAL_ACCOUNTS = "SEVERAL_ACCOUNTS"
 
-        fun select(fragmentManager: FragmentManager?, severalAccounts: Boolean): Maybe<Unit> {
+        fun select(fragmentManager: FragmentManager, severalAccounts: Boolean): Maybe<Unit> {
             return Maybe.create { s ->
                 val dialog = AccountsSelectionDialogFragment()
                 dialog.arguments = bundleOf(ARG_SEVERAL_ACCOUNTS to severalAccounts)
@@ -296,7 +296,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                     }
                 }
                 dialog.show(
-                    fragmentManager!!,
+                    fragmentManager,
                     AccountsSelectionDialogFragment::class.java.simpleName + Date().time
                 )
             }

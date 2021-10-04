@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -145,7 +146,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     }
 
     private fun newTransactionClick() {
-        val transactionIntent = TransactionActivity.newIntentForAccount(requireContext(), mAccount!!.id)
+        val transactionIntent =
+            TransactionActivity.newIntentForAccount(requireContext(), mAccount!!.id)
         startActivity(transactionIntent)
     }
 
@@ -714,7 +716,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 R.id.change_receiver -> {
                     val activity = activity as AppCompatActivity?
                     if (activity != null) {
-                        val fragment = ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
+                        val fragment =
+                            ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
                         fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
                             AlertDialog.Builder(activity)
                                 .setTitle(R.string.transactions_change_receiver_title)
@@ -1032,12 +1035,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
 
     companion object {
         private const val ARG_ACCOUNT_ID = "ACCOUNT_ID"
-        fun newInstance(accountId: UUID): AccountDetailsFragment {
-            val fragment = AccountDetailsFragment()
-            val args = Bundle()
-            args.putString(ARG_ACCOUNT_ID, UUIDTypeConverter.fromUUID(accountId))
-            fragment.arguments = args
-            return fragment
-        }
+
+        fun newInstance(accountId: UUID): AccountDetailsFragment =
+            AccountDetailsFragment().apply {
+                arguments = bundleOf(ARG_ACCOUNT_ID to accountId.asString())
+            }
     }
 }

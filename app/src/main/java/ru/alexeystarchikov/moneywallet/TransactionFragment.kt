@@ -510,7 +510,7 @@ ${item.name}"""
             TransactionFragment::class.java.name + ".EDIT_AND_EXECUTE"
 
         fun newInstance(
-            transactionId: Int,
+            transactionId: UUID,
             isScheduled: Boolean,
             duplicate: Boolean,
             accountId: Int?,
@@ -519,7 +519,7 @@ ${item.name}"""
         ): TransactionFragment {
             val fragment = TransactionFragment()
             val args = Bundle()
-            args.putInt(ARG_TRANSACTION_ID, transactionId)
+            args.putUUID(ARG_TRANSACTION_ID, transactionId)
             args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled)
             args.putBoolean(ARG_DUPLICATE, duplicate)
             if (accountId != null) {

@@ -1660,7 +1660,7 @@ class TransactionEditViewModel @Inject constructor(
         val images: MutableList<TransactionImage> = ArrayList()
         val cursor = mDatabase.query(
             "SELECT TransactionImageID, Note, length(Image) FROM TransactionImage WHERE ParentTransactionTransactionID=?",
-            arrayOf(transactionId)
+            arrayOf(transactionId.asString())
         )
         while (cursor.moveToNext()) {
             val image = TransactionImage().apply {

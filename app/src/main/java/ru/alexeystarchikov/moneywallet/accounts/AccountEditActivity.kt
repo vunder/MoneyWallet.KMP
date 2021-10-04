@@ -5,11 +5,12 @@ import android.content.Intent
 import androidx.fragment.app.Fragment
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import java.util.*
 
 class AccountEditActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment {
-        val accountId = if (intent.extras != null) intent.extras!!.getInt(EXTRA_ACCOUNT_ID) else 0
+        val accountId = intent?.extras?.getUUID(EXTRA_ACCOUNT_ID) ?: emptyGuid()
         return AccountEditFragment.newInstance(accountId)
     }
 
