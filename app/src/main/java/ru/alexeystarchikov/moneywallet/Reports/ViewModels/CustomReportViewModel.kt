@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -33,6 +34,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     private val selectedChartItemData = MutableLiveData<ChartItem>()
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
+    private var reportJob: Job? = null
 
     fun setPresenter(presenter: ReportPresenter, context: Context) {
         setPresenter(presenter, context, false)
@@ -99,16 +101,23 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun refreshIfChanged() {
-        if (configurationChanged) viewModelScope.launch(Dispatchers.IO) {
-            progressData.postValue(0)
-            try {
-                updateInternal()
-            } finally {
-                progressData.postValue(null)
+        if (configurationChanged) {
+            reportJob?.cancel()
+            reportJob = Job()
+            viewModelScope.launch(Dispatchers.IO + reportJob!!) {
+                progressData.postValue(0)
+                try {
+                    updateInternal()
+                } finally {
+                    reportJob = null
+                    progressData.postValue(null)
+                }
             }
         }
         configurationChanged = false
     }
+
+    fun cancelReport() = reportJob?.cancel()
 
     //Filters
     fun applyAccountsFilter(query: StringBuilder) {

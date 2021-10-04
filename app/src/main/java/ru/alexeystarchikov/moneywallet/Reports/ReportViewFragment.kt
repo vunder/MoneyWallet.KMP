@@ -202,6 +202,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             fragmentManager.findFragmentByTag("reportView")?.let {
                 fragmentManager.commit { remove(it) }
             }
+            viewModel?.cancelReport()
         } else {
             setHasOptionsMenu(true)
             refreshNavigationBar()
