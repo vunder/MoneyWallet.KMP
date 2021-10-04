@@ -70,7 +70,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             val transactionsSum = database.query(
                 transactionsQuery,
                 arrayOf(
-                    category.id,
+                    category.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
@@ -84,7 +84,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             val transactionsCount = database.query(
                 transactionsCountQuery,
                 arrayOf(
-                    category.id,
+                    category.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
@@ -96,7 +96,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             val splitsSum = database.query(
                 splitsQuery,
                 arrayOf(
-                    category.id,
+                    category.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
@@ -110,7 +110,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
             val splitsCount = database.query(
                 splitsCountQuery,
                 arrayOf(
-                    category.id,
+                    category.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )

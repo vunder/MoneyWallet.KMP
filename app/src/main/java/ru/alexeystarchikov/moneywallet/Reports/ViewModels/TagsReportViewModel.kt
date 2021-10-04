@@ -50,7 +50,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
             val item = ChartItem()
             item.Id = tag.id
             item.Title = tag.name
-            item.Value = database.query(transactionsQuery, arrayOf(tag.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            item.Value = database.query(transactionsQuery, arrayOf(tag.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
                 var sum = BigDecimal.ZERO
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
@@ -58,7 +58,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
                 sum
             }
             item.ValueText = currency.amountToText(item.Value)
-            item.count = database.query(transactionsCountQuery, arrayOf(tag.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            item.count = database.query(transactionsCountQuery, arrayOf(tag.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getInt(0)
                 else
@@ -118,7 +118,7 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
         getDateRange(dates)
         return SimpleSQLiteQuery(
                 transactionsQuery,
-                arrayOf(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
+                arrayOf(chartItem.Id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
         )
     }
 }

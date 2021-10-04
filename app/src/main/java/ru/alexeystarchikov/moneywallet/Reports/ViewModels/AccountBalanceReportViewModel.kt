@@ -59,7 +59,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
             val chartItem = AccountChartItem(accountId, name)
             var sum = database.query(
                     "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) $transactionsConditions",
-                    arrayOf(accountId, DateTypeConverter.toString(dates[0]))).use { cursor ->
+                    arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]))).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
@@ -68,7 +68,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
             if (hasCategories || hasProjects) {
                 sum = sum.add(database.query(
                         "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) $splitsConditions",
-                        arrayOf(accountId, DateTypeConverter.toString(dates[0]))).use { cursor ->
+                        arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]))).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
                     else
@@ -84,7 +84,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
                 //Transactions
                 sum = sum.add(database.query(
                         "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) $transactionsConditions",
-                        arrayOf(accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                        arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
                     else
@@ -94,7 +94,7 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
                 if (hasCategories || hasProjects) {
                     sum = sum.add(database.query(
                             "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) $splitsConditions",
-                            arrayOf(accountId, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                            arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
                         if (cursor.moveToNext())
                             BigDecimal.valueOf(cursor.getDouble(0))
                         else

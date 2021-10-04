@@ -80,7 +80,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             var sum = database.query(
                 transactionsQuery,
                 arrayOf(
-                    project.id,
+                    project.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
@@ -93,7 +93,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             val tCount = database.query(
                 transactionsCountQuery,
                 arrayOf(
-                    project.id,
+                    project.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
@@ -104,7 +104,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             sum += database.query(
                 splitsQuery,
                 arrayOf(
-                    project.id,
+                    project.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
@@ -117,7 +117,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             val sCount = database.query(
                 splitsCountQuery,
                 arrayOf(
-                    project.id,
+                    project.id.asString(),
                     DateTypeConverter.toString(dates[0]),
                     DateTypeConverter.toString(dates[1])
                 )
