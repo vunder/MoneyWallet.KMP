@@ -229,8 +229,24 @@ class CalendarViewFragment : Fragment() {
                     )
                 }
 
-        database.scheduledTransactionDao
-            .getScheduleFlow(DateTypeConverter.toString(selectedDate))
+        val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+        combine(
+            database.scheduledTransactionDao
+                .getScheduleFlow(DateTypeConverter.toString(selectedDate)),
+            database.currencyDao.observeAll()
+        ) { details, currencies ->
+            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+            val mainCurrency = currencies.first { it.isMain }
+            details.forEach { item ->
+                item.currency =
+                    currencies.firstOrNull { it.id == item.account?.currencyId }
+                        ?: mainCurrency
+//                item.rate =
+//                    rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+//                        ?: 1.0
+            }
+            details
+        }
             .take(1)
             .collect {
                 withContext(Dispatchers.Main) {
