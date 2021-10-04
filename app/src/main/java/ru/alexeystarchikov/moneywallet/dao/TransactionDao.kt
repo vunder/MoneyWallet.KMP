@@ -127,7 +127,7 @@ abstract class TransactionDao {
         val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
-        parameters.add(accountId)
+        parameters.add(accountId.asString())
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
             conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)")
             parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
@@ -208,8 +208,8 @@ abstract class TransactionDao {
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
     abstract fun getOther(id: UUID): Transaction?
 
-    fun getTransactionAccountType(transactionId: UUID): AccountType {
-        val value = getTransactionAccountTypeValue(transactionId)
+    fun getTransactionAccountType(accountId: UUID): AccountType {
+        val value = getTransactionAccountTypeValue(accountId)
         return AccountType.fromInt(value)
     }
 
