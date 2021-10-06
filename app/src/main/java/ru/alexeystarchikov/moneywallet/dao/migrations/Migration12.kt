@@ -599,9 +599,9 @@ object Migration12 {
 
     private fun setOption(database: SupportSQLiteDatabase, option: String, value: String?) =
         if (value.isNullOrBlank())
-            database.execSQL("DELETE FROM Option WHERE Name LIKE '%$option'")
+            database.execSQL("DELETE FROM Option WHERE Name LIKE '%' || ?", arrayOf(option))
         else
-            database.execSQL("UPDATE Option SET Value='$value' WHERE Name LIKE '%$option'")
+            database.execSQL("UPDATE Option SET Value=? WHERE Name LIKE '%'|| ?", arrayOf(value, option))
 
     data class ForeignKeyData(
         val secondaryColumn: String,
