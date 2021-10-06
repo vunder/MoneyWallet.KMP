@@ -650,23 +650,22 @@ object PreferencesHelper {
                             valueRoot.textContent.replace("Z$".toRegex(), "+0000")
                         )
                         ReportConfiguration.AccountsName, ReportConfiguration.CategoriesName, ReportConfiguration.ProjectsName, ReportConfiguration.ReceiversName, ReportConfiguration.TagsName -> {
-                            val set = ArrayList<String?>()
+                            val set = ArrayList<String>()
                             val nodeList = valueRoot.childNodes
                             var k = 0
                             while (k < nodeList.length) {
                                 val content = nodeList.item(k).textContent
                                 try {
-                                    val v = content.toInt()
-                                    set.add(v.toString())
+                                    set.add(content)
                                 } catch (ignored: NumberFormatException) {
                                 }
                                 ++k
                             }
                             editor.putString(name, set.joinToString(","))
                         }
-                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putInt(
+                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putUUID(
                             name,
-                            valueRoot.textContent.toInt()
+                            valueRoot.textContent.toUUID()
                         )
                         ReportConfiguration.ReportFrequencyName -> editor.putInt(
                             name,
