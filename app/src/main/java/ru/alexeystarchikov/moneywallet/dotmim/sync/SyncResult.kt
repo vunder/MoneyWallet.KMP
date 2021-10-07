@@ -92,7 +92,7 @@ class SyncResult(
             this.changesAppliedOnServer?.totalResolvedConflicts ?: 0
         )
 
-    val durationString: String = getVConfDuration(startTime, completeTime)
+    fun getDurationString(): String = getVConfDuration(startTime, completeTime)
 
     val hasChanges: Boolean =
         this.totalChangesUploaded > 0 ||
@@ -116,7 +116,7 @@ class SyncResult(
                     "\tTotal changes  downloaded: ${totalChangesDownloaded}\n" +
                     "\tTotal changes  applied: ${totalChangesApplied}\n" +
                     "\tTotal resolved conflicts: ${totalResolvedConflicts}\n" +
-                    "\tTotal duration :${durationString} "
+                    "\tTotal duration :${getDurationString()} "
 
         }
 

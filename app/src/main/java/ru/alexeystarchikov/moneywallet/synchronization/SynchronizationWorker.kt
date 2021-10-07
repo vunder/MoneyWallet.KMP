@@ -26,10 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.getTablesInfo
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
-import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
+import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.onTableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
@@ -78,6 +75,8 @@ class SynchronizationWorker(
 
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
+
+        val timestamp = utcNow()
 
         notifyStatus(storage, progress = true, success = true)
         setProgress(resultDataBuilder.build())
@@ -459,7 +458,7 @@ class SynchronizationWorker(
             clientProvider.close()
         }
 
-        finishNotification(s1)
+        finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
         notifyStatus(storage, progress = false, success = true)
 
         // Resetting dashboard data
@@ -538,7 +537,7 @@ class SynchronizationWorker(
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun finishNotification(syncResult: SyncResult) {
+    private fun finishNotification(syncResult: SyncResult, duration: String) {
         if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
             (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) && !syncResult.hasChanges)
         ) {
@@ -564,7 +563,7 @@ class SynchronizationWorker(
                 .setSubText(
                     getString(
                         R.string.notifications_sync_duration,
-                        syncResult.durationString
+                        duration
                     )
                 )
                 .setProgress(0, 0, false)
