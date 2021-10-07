@@ -161,7 +161,7 @@ object CrashesHelper {
 
     private fun Response.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()
-        for (headerName in this.request.headers.names()) {
+        for (headerName in this.request.headers.names().filter { it != "Authorization" }) {
             properties["Header \"$headerName\""] = this.request.headers[headerName] ?: ""
         }
         properties["Response code"] = this.code.toString()
