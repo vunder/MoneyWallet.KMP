@@ -616,9 +616,10 @@ object Migration12 {
         vararg keys: ForeignKeyData
     ) {
         val time = Date().time
-        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=upper(SyncId)")
+        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=UPPER(SyncId) WHERE SyncId!=UPPER(SyncId)")
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
+        Log.d("Migration12", "foreignKeyMigration $secondaryTableName SYNCID in ${Date().time - time}ms")
 
         val indices = database.getSqlInfo().filter { it.type == "index" }
         keys.forEach {
@@ -628,10 +629,16 @@ object Migration12 {
                 database.execSQL("DROP INDEX IF EXISTS `${it.primaryTableName}_${it.primaryColumn}`")
             database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})")
         }
+        Log.d("Migration12", "foreignKeyMigration $secondaryTableName BEFORE UPDATE in ${Date().time - time}ms")
         keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
         val q =
             keys.joinToString(", ") { "${it.secondaryColumn}_ForeignId=(SELECT SyncID FROM `${it.primaryTableName}` AS SOURCE WHERE SOURCE.${it.primaryColumn}=`${secondaryTableName}`.${it.secondaryColumn}) " }
         database.execSQL("UPDATE `$secondaryTableName` SET $q")
+        Log.d("Migration12", "foreignKeyMigration $secondaryTableName UPDATE in ${Date().time - time}ms")
+//        database.query("explain query plan UPDATE `$secondaryTableName` SET $q").use {
+//            while (it.moveToNext())
+//                Log.d("Migration12", "foreignKeyMigration $secondaryTableName: ${it.getString(3)}")
+//        }
         keys.filter { it.setNullValues }
             .forEach { database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL") }
 
