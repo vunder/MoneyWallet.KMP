@@ -631,9 +631,9 @@ object Migration12 {
         }
         Log.d("Migration12", "foreignKeyMigration $secondaryTableName BEFORE UPDATE in ${Date().time - time}ms")
         keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
-        val q =
-            keys.joinToString(", ") { "${it.secondaryColumn}_ForeignId=(SELECT SyncID FROM `${it.primaryTableName}` AS SOURCE WHERE SOURCE.${it.primaryColumn}=`${secondaryTableName}`.${it.secondaryColumn}) " }
-        database.execSQL("UPDATE `$secondaryTableName` SET $q")
+        val setClause =
+            keys.joinToString(", ") { "${it.secondaryColumn}_ForeignId=(SELECT SyncID FROM `${it.primaryTableName}` AS SOURCE WHERE SOURCE.${it.primaryColumn}=`${secondaryTableName}`.${it.secondaryColumn})" }
+        database.execSQL("UPDATE `$secondaryTableName` SET $setClause")
         Log.d("Migration12", "foreignKeyMigration $secondaryTableName UPDATE in ${Date().time - time}ms")
 //        database.query("explain query plan UPDATE `$secondaryTableName` SET $q").use {
 //            while (it.moveToNext())
