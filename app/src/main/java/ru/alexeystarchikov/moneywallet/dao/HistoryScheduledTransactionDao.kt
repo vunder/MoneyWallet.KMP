@@ -6,29 +6,24 @@ import androidx.room.Query
 import androidx.room.Update
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import java.util.*
 
 @Dao
 abstract class HistoryScheduledTransactionDao {
-    fun add(transaction: HistoryScheduledTransaction): Int {
-        transaction.id = lastTransactionId() + 1
+    fun add(transaction: HistoryScheduledTransaction): UUID {
+        transaction.id = UUID.randomUUID()
         addTransaction(transaction)
         return transaction.id
     }
 
-    fun add(split: HistoryScheduledSplit): Int {
-        split.id = lastSplitId() + 1
+    fun add(split: HistoryScheduledSplit): UUID {
+        split.id = UUID.randomUUID()
         addSplit(split)
         return split.id
     }
 
-    @Query("SELECT HistoryScheduleID from HistoryScheduledTransaction ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTransactionId(): Int
-
     @Insert
     protected abstract fun addTransaction(transaction: HistoryScheduledTransaction)
-
-    @Query("SELECT HistorySplitID from HistoryScheduledSplit ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastSplitId(): Int
 
     @Insert
     protected abstract fun addSplit(split: HistoryScheduledSplit)
@@ -37,15 +32,15 @@ abstract class HistoryScheduledTransactionDao {
     abstract fun update(transaction: HistoryScheduledTransaction)
 
     @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
-    abstract fun hasHistory(scheduledTransactionId: Int): Boolean
+    abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
 
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId")
-    abstract fun getHistory(scheduledTransactionId: Int): List<HistoryScheduledTransaction>
+    abstract fun getHistory(scheduledTransactionId: UUID): List<HistoryScheduledTransaction>
 
     @Query("SELECT * FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyScheduledTransactionId")
-    abstract fun getHistorySplits(historyScheduledTransactionId: Int): List<HistoryScheduledSplit>
+    abstract fun getHistorySplits(historyScheduledTransactionId: UUID): List<HistoryScheduledSplit>
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY HistoryScheduleID DESC LIMIT 1")
-    abstract fun getLastHistory(scheduledTransactionId: Int): HistoryScheduledTransaction?
+    abstract fun getLastHistory(scheduledTransactionId: UUID): HistoryScheduledTransaction?
 }

@@ -17,7 +17,12 @@ object SQLQueryHelper {
     @JvmStatic
     fun getCurrencyRateStatementForCurrency(
             currencyId: String = "?"): String {
-        return getCurrencyRateStatementForCurrencyInternal(currencyId, "'now'", "Rate")
+        return try {
+            UUID.fromString(currencyId)
+            getCurrencyRateStatementForCurrencyInternal("'$currencyId'", "'now'", "Rate")
+        } catch (ex: Exception) {
+            getCurrencyRateStatementForCurrencyInternal(currencyId, "'now'", "Rate")
+        }
     }
 
     //    public static String getCurrencyRateDateStatementForCurrency(

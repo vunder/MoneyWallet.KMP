@@ -24,7 +24,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-const val DB_VERSION = 11
+const val DB_VERSION = 12
 
 @Database(
     entities = [
@@ -34,7 +34,8 @@ const val DB_VERSION = 11
         HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
-        TagTransaction::class
+        TagTransaction::class,
+        IdReference::class
     ],
     version = DB_VERSION
 )
@@ -52,6 +53,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val receiverDao: ReceiverDao
     abstract val optionDao: OptionDao
     abstract val historyScheduledTransactionDao: HistoryScheduledTransactionDao
+    abstract val idReferenceDao: IdReferenceDao
 
 //    private class PopulateDbTask internal constructor(private val context: Context, private val supportSQLiteDatabase: SupportSQLiteDatabase) : AsyncTask<Void?, Void?, Void?>() {
 //        override fun doInBackground(vararg params: Void?): Void? {
@@ -79,7 +81,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         Migration8.MIGRATION,
                         Migration9.MIGRATION,
                         Migration10.MIGRATION,
-                        Migration11.MIGRATION
+                        Migration11.MIGRATION,
+                        Migration12.MIGRATION
                     ) //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {

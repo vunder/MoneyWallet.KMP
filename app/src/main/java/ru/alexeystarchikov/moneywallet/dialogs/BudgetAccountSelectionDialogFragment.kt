@@ -13,6 +13,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
@@ -22,21 +23,23 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableAccountBinding
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.AccountDiffCallback
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
-import java.util.ArrayList
+import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
 
 class BudgetAccountSelectionDialogFragment : DialogFragment() {
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var items: List<Account>? = null
     private var okListener: ((List<Account>) -> Unit)? = null
     private var cancelListener: (() -> Unit)? = null
@@ -62,7 +65,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                 val accounts: MutableList<Account> = ArrayList()
 
                 if (tracker?.selection?.size() != items!!.size) {
-                    accounts.addAll(items!!.filter { tracker!!.selection.contains(it.id.toLong()) })
+                    accounts.addAll(items!!.filter { tracker!!.selection.contains(UUIDTypeConverter.fromUUID(it.id)) })
                 }
 
                 okListener?.invoke(accounts)
@@ -93,16 +96,16 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog(bundle: Bundle) {
-        val ids: MutableList<Int?> = ArrayList()
+        val ids: MutableList<String> = ArrayList()
         if (bundle.containsKey(ARG_ACCOUNTS)) {
             bundle.getString(ARG_ACCOUNTS, "")
                 .split(Pattern.quote(",").toRegex())
                 .filter { it.isNotBlank() }
-                .forEach { ids.add(it.toInt()) }
+                .forEach { ids.add(it) }
         }
 
         binding.checkAll.setOnClickListener {
-            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            tracker?.setItemsSelected(items!!.map { UUIDTypeConverter.fromUUID(it.id) }, true)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
@@ -124,20 +127,30 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                         tracker = SelectionTracker.Builder(
                             "mySelection",
                             binding.recyclerView,
-                            MyStableIdKeyProvider(binding.recyclerView),
-                            object : ItemDetailsLookup<Long>() {
-                                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                            object: ItemKeyProvider<String>(SCOPE_MAPPED){
+                                override fun getKey(position: Int): String =
+                                    (binding.recyclerView.adapter as AccountAdapter).accounts[position].id.asString()
+
+                                override fun getPosition(key: String): Int {
+//                                    val viewHolder = binding.recyclerView.findViewHolderForItemId(key.toLong())
+//                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
+                                    val id = key.toUUID()
+                                    return (binding.recyclerView.adapter as AccountAdapter).accounts.indexOfFirst { it.id == id }
+                                }
+                            },
+                            object : ItemDetailsLookup<String>() {
+                                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
                                     val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
                                     if (view != null) {
                                         val vh = binding.recyclerView.getChildViewHolder(view)
-                                        if (vh != null) {
-                                            return object : ItemDetails<Long>() {
+                                        if (vh is AccountHolder) {
+                                            return object : ItemDetails<String>() {
                                                 override fun getPosition(): Int {
                                                     return vh.bindingAdapterPosition
                                                 }
 
-                                                override fun getSelectionKey(): Long {
-                                                    return vh.itemId
+                                                override fun getSelectionKey(): String {
+                                                    return vh.account!!.id.asString()
                                                 }
                                             }
                                         }
@@ -145,19 +158,17 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                                     return null
                                 }
                             },
-                            StorageStrategy.createLongStorage()
+                            StorageStrategy.createStringStorage()
                         )
                             .build()
 
                         if (ids.isNotEmpty()) {
-                            for (id in ids.filterNotNull()) {
-                                tracker?.select(id.toLong())
-                            }
+                            ids.forEach { tracker?.select(it) }
                         } else {
-                            list.forEach { tracker?.select(it.id.toLong()) }
+                            list.forEach { tracker?.select(it.id.asString()) }
                         }
-                        tracker?.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
-                            override fun onItemStateChanged(key: Long, selected: Boolean) {}
+                        tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+                            override fun onItemStateChanged(key: String, selected: Boolean) {}
 
                             override fun onSelectionChanged() {
                                 raiseNoneSelected()
@@ -186,7 +197,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             ).root
         ), CompoundButton.OnCheckedChangeListener {
         private val checkBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        private var account: Account? = null
+        var account: Account? = null
 
         fun bind(item: Account, selected: Boolean) {
             account = item
@@ -195,7 +206,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = account!!.id.toLong()
+            val key = account!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
         }
 
@@ -205,10 +216,10 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
-        private var accounts: List<Account> = ArrayList()
-        private var mTracker: SelectionTracker<Long>? = null
+        var accounts: List<Account> = ArrayList()
+        private var mTracker: SelectionTracker<String>? = null
 
-        fun setTracker(tracker: SelectionTracker<Long>?) {
+        fun setTracker(tracker: SelectionTracker<String>?) {
             mTracker = tracker
         }
 
@@ -217,7 +228,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = accounts[position]
             if (mTracker != null)
-                holder.bind(account, mTracker!!.isSelected(account.id.toLong()))
+                holder.bind(account, mTracker!!.isSelected(account.id.asString()))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
@@ -231,10 +242,10 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            return accounts[position].id.toLong()
-        }
+//        override fun getItemId(position: Int): Long {
+//            if (position < 0 || position >= this.itemCount) return -1
+//            return position.toLong()
+//        }
 
         init {
             setHasStableIds(true)
@@ -254,7 +265,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                 }
                 if (accounts.isNotEmpty()) {
                     args.putString(ARG_ACCOUNTS, accounts.joinToString(",") {
-                        it.id.toString()
+                        it.id.asString()
                     })
                 }
                 arguments = args

@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
+import java.util.*
 
 @Parcelize
 @Entity(
@@ -17,23 +19,24 @@ import java.math.BigDecimal
 )
 @TypeConverters(BigDecimalTypeConverter::class)
 data class Split(
+    @PrimaryKey
     @ColumnInfo(name = "SplitID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: Int? = null,
+    var projectId: UUID? = null,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: Int? = null,
+    var categoryId: UUID? = null,
 
     @ColumnInfo(name = "Memo")
     var memo: String? = null,
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: Int = 0
+    var transactionId: UUID = emptyGuid()
 ) : SyncModel(), Parcelable {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true

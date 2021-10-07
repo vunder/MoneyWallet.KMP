@@ -7,19 +7,17 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
+import java.util.*
 import kotlin.math.cos
 import kotlin.math.pow
 
 @Dao
 abstract class ReceiverDao {
-    fun add(receiver: Receiver): Int {
-        receiver.id = lastReceiverId() + 1
+    fun add(receiver: Receiver): UUID {
+        receiver.id = UUID.randomUUID()
         addReceiver(receiver)
         return receiver.id
     }
-
-    @Query("SELECT ReceiverID from Receiver ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastReceiverId(): Int
 
     @Insert
     protected abstract fun addReceiver(receiver: Receiver)
@@ -31,7 +29,7 @@ abstract class ReceiverDao {
     abstract fun delete(receiver: Receiver)
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    abstract operator fun get(id: Int?): Receiver?
+    abstract operator fun get(id: UUID?): Receiver?
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
     abstract fun all(): List<Receiver>

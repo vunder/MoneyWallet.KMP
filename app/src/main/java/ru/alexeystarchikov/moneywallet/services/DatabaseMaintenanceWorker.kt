@@ -15,6 +15,8 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.RoundingMode
@@ -45,7 +47,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         hasError = checkTransfers(database) > 0 || hasError
         hasError = checkTransactionAccount(database) > 0 || hasError
         checkBudgetCategoriesDuplicates(helper)
-        checkSyncIdUpperCase(helper)
+        checkIdUpperCase(helper)
         helper.execSQL("VACUUM;")
         database.close()
         notifyStatus(storage, progress = false, success = true)
@@ -80,14 +82,14 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
       FROM Category JOIN category_tree ON Category.ParentCategoryCategoryID=category_tree.id WHERE LEVEL<99
 )
 select Id, FullName_calculated from category_tree where FullName_calculated!=FullName"""
-        val cursor = database.query(sql)
-        while (cursor.moveToNext()) {
-            database.execSQL(
-                "UPDATE Category SET FullName=? WHERE CategoryID=?",
-                arrayOf(cursor.getString(1), cursor.getInt(0))
-            )
+        database.query(sql).use { cursor ->
+            while (cursor.moveToNext()) {
+                database.execSQL(
+                    "UPDATE Category SET FullName=? WHERE CategoryID=?",
+                    arrayOf(cursor.getString(1), cursor.getInt(0))
+                )
+            }
         }
-        cursor.close()
     }
 
     private fun checkProjectsFullName(database: SupportSQLiteDatabase) {
@@ -99,53 +101,54 @@ SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Proje
       FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
 )
 select Id, FullName_calculated from project_tree where FullName_calculated!=FullName"""
-        val cursor = database.query(sql)
-        while (cursor.moveToNext()) {
-            database.execSQL(
-                "UPDATE Project SET FullName=? WHERE ProjectID=?",
-                arrayOf(cursor.getString(1), cursor.getInt(0))
-            )
+        database.query(sql).use { cursor ->
+            while (cursor.moveToNext()) {
+                database.execSQL(
+                    "UPDATE Project SET FullName=? WHERE ProjectID=?",
+                    arrayOf(cursor.getString(1), cursor.getInt(0))
+                )
+            }
         }
-        cursor.close()
     }
 
     private fun checkSplitsSum(database: SupportSQLiteDatabase): Int {
         var errorCount = 0
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        val cursor =
-            database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, * FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
-        while (cursor.moveToNext()) {
-            val id = cursor.getInt(cursor.getColumnIndex("TransactionID"))
-            val activityIntent = TransactionActivity.newIntent(applicationContext, id)
-            // Using different requestCode to avoid the same intent for all notifications
-            // Other way - set different action for activityIntent
-            // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-            val contentIntent = PendingIntent.getActivity(
-                applicationContext,
-                id,
-                activityIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
-            )
+        database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, `Transaction`.Amount FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
+            .use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getUUID(cursor.getColumnIndex("TransactionID"))!!
+                    val activityIntent = TransactionActivity.newIntent(applicationContext, id)
+                    // Using different requestCode to avoid the same intent for all notifications
+                    // Other way - set different action for activityIntent
+                    // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+                    val contentIntent = PendingIntent.getActivity(
+                        applicationContext,
+                        id.hashCode(),
+                        activityIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    )
 
-            val builder = createNotificationBuilder(CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_database_check_splits_title))
-                .setAutoCancel(true)
-                .setStyle(
-                    Notification.BigTextStyle()
-                        .setSummaryText(getString(R.string.notifications_database_check_splits_message))
-                        .bigText(
-                            applicationContext.getString(
-                                R.string.notifications_database_check_splits_message_details,
-                                cursor.getFloat(cursor.getColumnIndex("SplitSum")),
-                                cursor.getFloat(cursor.getColumnIndex("Amount"))
-                            )
+                    val builder = createNotificationBuilder(CHANNEL_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_database_check_splits_title))
+                        .setAutoCancel(true)
+                        .setStyle(
+                            Notification.BigTextStyle()
+                                .setSummaryText(getString(R.string.notifications_database_check_splits_message))
+                                .bigText(
+                                    applicationContext.getString(
+                                        R.string.notifications_database_check_splits_message_details,
+                                        cursor.getFloat(0),
+                                        cursor.getFloat(1)
+                                    )
+                                )
                         )
-                )
-                .setContentIntent(contentIntent)
-            notificationManager.notify(id, builder.build())
-            ++errorCount
-        }
+                        .setContentIntent(contentIntent)
+                    notificationManager.notify(id.hashCode(), builder.build())
+                    ++errorCount
+                }
+            }
         return errorCount
     }
 
@@ -161,7 +164,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("tid")
                 do {
-                    database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
+                    database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
                         notifyWrongTransfer(
                             transaction,
                             database.currencyDao.getForAccount(transaction.accountId)
@@ -187,7 +190,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("tid")
                 do {
-                    database.transactionDao[cursor.getInt(idColumn)]?.let { transaction ->
+                    database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
                         notifyWrongTransactionAccount(transaction, mainCurrency?.digits ?: 2)
                     }
                     ++errorCount
@@ -197,7 +200,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun checkSyncIdUpperCase(database: SupportSQLiteDatabase) {
+    private fun checkIdUpperCase(database: SupportSQLiteDatabase) {
         val tablesNames =
             database.query("SELECT tbl_name FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
                 .use { cursor ->
@@ -207,23 +210,26 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     return@use list
                 }
         tablesNames
-            .filter { tableName ->
-                database.query("pragma table_info(`${tableName}`)").use { cursor ->
-                    var hasColumn = false
-                    val index = cursor.getColumnIndex("name")
-                    while (!hasColumn && cursor.moveToNext())
-                        hasColumn = hasColumn || cursor.getString(index) == "SyncId"
-                    hasColumn
-                }
-            }
             .forEach { tableName ->
-                val hasLowerIds =
-                    database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER(SyncId) != SyncId")
-                        .use { cursor ->
-                            cursor.moveToNext() && cursor.getInt(0) > 0
+                database.query("pragma table_info(`${tableName}`)").use { cursor ->
+                    var columnName = ""
+                    val nameIndex = cursor.getColumnIndex("name")
+                    val typeIndex = cursor.getColumnIndex("type")
+                    val pkIndex = cursor.getColumnIndex("pk")
+                    while (cursor.moveToNext()) {
+                        if (cursor.getString(typeIndex) == "TEXT" && cursor.getInt(pkIndex) == 1) {
+                            columnName = cursor.getString(nameIndex)
+                            break
                         }
-                if (hasLowerIds)
-                    database.execSQL("UPDATE `${tableName}` SET SyncId=UPPER(SyncId) WHERE UPPER(SyncId) != SyncId")
+                    }
+                    if (columnName.isNotBlank()) {
+                        val hasLowerIds =
+                            database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER($columnName) != $columnName")
+                                .use { it.moveToNext() && it.getInt(0) > 0 }
+                        if (hasLowerIds)
+                            database.execSQL("UPDATE `${tableName}` SET $columnName=UPPER($columnName) WHERE UPPER($columnName) != $columnName")
+                    }
+                }
             }
     }
 
@@ -234,7 +240,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(
             applicationContext,
-            transaction.id,
+            transaction.id.hashCode(),
             activityIntent,
             PendingIntent.FLAG_UPDATE_CURRENT
         )
@@ -259,7 +265,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             )
             .setContentIntent(contentIntent)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        notificationManager.notify(transaction.id, builder.build())
+        notificationManager.notify(transaction.id.hashCode(), builder.build())
     }
 
     private fun notifyWrongTransactionAccount(transaction: Transaction, digits: Int) {
@@ -269,7 +275,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(
             applicationContext,
-            transaction.id,
+            transaction.id.hashCode(),
             activityIntent,
             PendingIntent.FLAG_UPDATE_CURRENT
         )
@@ -297,19 +303,19 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             )
             .setContentIntent(contentIntent)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        notificationManager.notify(transaction.id, builder.build())
+        notificationManager.notify(transaction.id.hashCode(), builder.build())
     }
 
     private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
         database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
             .use { cursor ->
                 while (cursor.moveToNext()) {
-                    val id = cursor.getInt(cursor.getColumnIndex("ID"))
-                    val categoryId = cursor.getInt(cursor.getColumnIndex("CategoryCategoryID"))
-                    val budgetId = cursor.getInt(cursor.getColumnIndex("ParentBudgetBudgetID"))
+                    val id = cursor.getUUID(cursor.getColumnIndex("ID"))!!
+                    val categoryId = cursor.getUUID(cursor.getColumnIndex("CategoryCategoryID"))!!
+                    val budgetId = cursor.getUUID(cursor.getColumnIndex("ParentBudgetBudgetID"))!!
                     database.execSQL(
                         "DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?",
-                        arrayOf<Any>(id, categoryId, budgetId)
+                        arrayOf<Any>(id.asString(), categoryId.asString(), budgetId.asString())
                     )
                 }
             }

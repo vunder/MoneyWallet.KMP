@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.mockito.Mockito
+import org.mockito.Mockito.any
 import org.mockito.Mockito.mock
 import org.powermock.core.classloader.annotations.PrepareForTest
 import org.powermock.modules.junit4.PowerMockRunner
@@ -15,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.models.Tag
+import java.util.*
 
 @RunWith(PowerMockRunner::class)
 @PrepareForTest(MoneyWalletDatabase::class)
@@ -84,18 +86,20 @@ class TagEditViewModelUnitTest {
 
     @Test
     fun shouldNotBeAbleToSaveWhenTagExists() {
-        Mockito.`when`(tagDao[1]).thenReturn(Tag(1, "Foo"))
+        val id = UUID.randomUUID()
+        Mockito.`when`(tagDao[id]).thenReturn(Tag(id, "Foo"))
         Mockito.`when`(tagDao.hasTag("Boo")).thenReturn(true)
-        viewModel.edit(1)
+        viewModel.edit(id)
         viewModel.setTagName("Boo")
         Assert.assertFalse(viewModel.canSave.value!!)
     }
 
     @Test
     fun shouldBeAbleToSaveWhenTagNotExists() {
-        Mockito.`when`(tagDao[1]).thenReturn(Tag(1, "Foo"))
+        val id = UUID.randomUUID()
+        Mockito.`when`(tagDao[id]).thenReturn(Tag(id, "Foo"))
         Mockito.`when`(tagDao.hasTag("Boo")).thenReturn(false)
-        viewModel.edit(1)
+        viewModel.edit(id)
         viewModel.setTagName("Boo")
         Assert.assertTrue(viewModel.canSave.value!!)
     }

@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsReceiversBinding
 import ru.alexeystarchikov.moneywallet.databinding.ReceiverItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.util.*
@@ -83,7 +84,7 @@ class ReceiversCatalogFragment : Fragment() {
         binding.receiversAddReceiver.setOnClickListener {
             ReceiverDialogFragment.edit(
                 parentFragmentManager,
-                0
+                emptyGuid()
             ).subscribe()
         }
 

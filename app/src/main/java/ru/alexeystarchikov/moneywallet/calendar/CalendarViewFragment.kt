@@ -229,8 +229,24 @@ class CalendarViewFragment : Fragment() {
                     )
                 }
 
-        database.scheduledTransactionDao
-            .getScheduleFlow(DateTypeConverter.toString(selectedDate))
+        val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+        combine(
+            database.scheduledTransactionDao
+                .getScheduleFlow(DateTypeConverter.toString(selectedDate)),
+            database.currencyDao.observeAll()
+        ) { details, currencies ->
+            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+            val mainCurrency = currencies.first { it.isMain }
+            details.forEach { item ->
+                item.currency =
+                    currencies.firstOrNull { it.id == item.account?.currencyId }
+                        ?: mainCurrency
+//                item.rate =
+//                    rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+//                        ?: 1.0
+            }
+            details
+        }
             .take(1)
             .collect {
                 withContext(Dispatchers.Main) {
@@ -286,8 +302,8 @@ class CalendarViewFragment : Fragment() {
             TransactionActivity.newScheduledIntent(context, input)
     }
 
-    class ScheduleEditActivityContract : ActivityContract<Int>() {
-        override fun createIntent(context: Context, input: Int): Intent =
+    class ScheduleEditActivityContract : ActivityContract<UUID>() {
+        override fun createIntent(context: Context, input: UUID): Intent =
             TransactionActivity.newScheduledIntent(context, input)
     }
 
@@ -296,8 +312,8 @@ class CalendarViewFragment : Fragment() {
             TransactionActivity.newIntent(context, input, BigDecimal.ZERO, null)
     }
 
-    class TransactionEditActivityContract : ActivityContract<Int>() {
-        override fun createIntent(context: Context, input: Int): Intent =
+    class TransactionEditActivityContract : ActivityContract<UUID>() {
+        override fun createIntent(context: Context, input: UUID): Intent =
             TransactionActivity.newIntent(context, input)
     }
 }

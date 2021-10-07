@@ -66,14 +66,14 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         }
     }
 
-    private fun notifyAutoExecutedTransaction(id: Int, database: MoneyWalletDatabase) {
+    private fun notifyAutoExecutedTransaction(id: UUID, database: MoneyWalletDatabase) {
         val transaction = database.transactionDao[id]
         val currency = database.currencyDao.getForAccount(transaction!!.accountId)
         val activityIntent = TransactionActivity.newIntent(applicationContext, id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-        val contentIntent = PendingIntent.getActivity(applicationContext, id, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+        val contentIntent = PendingIntent.getActivity(applicationContext, id.hashCode(), activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
 
         val builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
@@ -81,7 +81,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                 .setAutoCancel(true)
                 .setContentText(applicationContext.getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.amount)))
                 .setContentIntent(contentIntent)
-        NotificationManagerCompat.from(applicationContext).notify(id, builder.build())
+        NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), builder.build())
     }
 
     private fun processScheduleNotifications(database: MoneyWalletDatabase) {

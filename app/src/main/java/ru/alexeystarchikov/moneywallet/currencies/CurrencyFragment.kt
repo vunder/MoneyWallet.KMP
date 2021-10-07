@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
@@ -47,9 +47,9 @@ class CurrencyFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        val currencyId = arguments?.getInt(ARG_CURRENCY_ID) ?: 0
-        mCurrency = if (currencyId > 0) mDatabase.currencyDao[currencyId] else Currency()
-        requireActivity().setTitle(if (mCurrency!!.id > 0) R.string.currency_edit_title else R.string.currency_create_title)
+        val currencyId = arguments?.getUUID(ARG_CURRENCY_ID) ?: emptyGuid()
+        mCurrency = if (currencyId.isNotEmpty()) mDatabase.currencyDao[currencyId] else Currency()
+        requireActivity().setTitle(if (mCurrency!!.id.isNotEmpty()) R.string.currency_edit_title else R.string.currency_create_title)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -144,23 +144,21 @@ class CurrencyFragment : Fragment() {
         binding.currencySuffix.setText(mCurrency!!.suffix)
         binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
         binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix
-        if (context != null) {
-            val adapter = ArrayAdapter.createFromResource(
-                requireContext(),
-                R.array.currency_digits_values, android.R.layout.simple_spinner_item
+        val adapter = ArrayAdapter.createFromResource(
+            requireContext(),
+            R.array.currency_digits_values, android.R.layout.simple_spinner_item
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.currencyDigits.adapter = adapter
+        binding.currencyDigits.setSelection(
+            max(
+                0, when (mCurrency!!.digits) {
+                    6 -> 3
+                    8 -> 4
+                    else -> mCurrency!!.digits - 1
+                }
             )
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            binding.currencyDigits.adapter = adapter
-            binding.currencyDigits.setSelection(
-                max(
-                    0, when (mCurrency!!.digits) {
-                        6 -> 3
-                        8 -> 4
-                        else -> mCurrency!!.digits - 1
-                    }
-                )
-            )
-        }
+        )
         val currentRate: Double
         val model = mDatabase.currencyRateDao[mCurrency!!.id]
         currentRate = model?.rate ?: 1.0
@@ -277,7 +275,7 @@ class CurrencyFragment : Fragment() {
         if (rate == 0.0) {
             rate = 1.0
         }
-        if (mCurrency!!.id <= 0) {
+        if (mCurrency!!.id.isEmpty()) {
             //Creating new mCurrency
             mCurrency!!.id = mDatabase.currencyDao.add(mCurrency!!)
             mDatabase.currencyRateDao.add(
@@ -298,10 +296,10 @@ class CurrencyFragment : Fragment() {
         private const val ARG_CURRENCY_ID = "CURRENCY_ID"
         private const val FIELD_RATE_CHANGED = "RATE_CHANGED"
 
-        fun newInstance(currencyId: Int): CurrencyFragment =
+        fun newInstance(currencyId: UUID): CurrencyFragment =
             CurrencyFragment().apply {
                 arguments = Bundle().apply {
-                    putInt(ARG_CURRENCY_ID, currencyId)
+                    putUUID(ARG_CURRENCY_ID, currencyId)
                 }
             }
     }

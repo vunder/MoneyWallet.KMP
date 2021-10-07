@@ -8,17 +8,15 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.TagTransaction
+import java.util.*
 
 @Dao
 abstract class TagDao {
-    fun insert(tag: Tag): Int {
-        tag.id = lastTagId() + 1
+    fun insert(tag: Tag): UUID {
+        tag.id = UUID.randomUUID()
         addTag(tag)
         return tag.id
     }
-
-    @Query("SELECT Id from Tags ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTagId(): Int
 
     @Insert
     protected abstract fun addTag(tag: Tag)
@@ -27,7 +25,7 @@ abstract class TagDao {
     abstract fun update(tag: Tag)
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    abstract fun removeTag(transactionId: Int, tag: String)
+    abstract fun removeTag(transactionId: UUID, tag: String)
 
     @Query("DELETE FROM Tags WHERE Name=:tag")
     abstract fun removeTag(tag: String)
@@ -48,22 +46,19 @@ abstract class TagDao {
     abstract val allTags: List<String>
 
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
-    abstract fun getTags(transactionId: Int): List<String>
+    abstract fun getTags(transactionId: UUID): List<String>
 
-    fun addTag(transactionId: Int, tag: String) =
-        addTagInternal(lastTagTransactionId() + 1, transactionId, tag)
+    fun addTag(transactionId: UUID, tag: String) =
+        addTagInternal(UUID.randomUUID(), transactionId, tag)
 
-    @Query("INSERT INTO TagTransaction (Id, TransactionId, TagId, SyncId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag), (" + DatabaseHelper.newGuidSql + "))")
-    protected abstract fun addTagInternal(id: Int, transactionId: Int, tag: String)
-
-    @Query("SELECT Id from TagTransaction ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTagTransactionId(): Int
+    @Query("INSERT INTO TagTransaction (Id, TransactionId, TagId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
+    protected abstract fun addTagInternal(id: UUID, transactionId: UUID, tag: String)
 
     @Insert
     protected abstract fun addTagTransaction(tagTransaction: TagTransaction)
 
     @Query("SELECT * FROM Tags WHERE Id=:tagId")
-    abstract operator fun get(tagId: Int): Tag?
+    abstract operator fun get(tagId: UUID): Tag?
 
     @Query("SELECT COUNT(*) <= 0 FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND Tags.Name=:tag")
     abstract fun isTagNotUsing(tag: String): Boolean
@@ -72,5 +67,5 @@ abstract class TagDao {
     abstract fun hasTag(tag: String): Boolean
 
     @Query("SELECT COUNT(*) FROM Tags WHERE Id=:tagId")
-    abstract fun tagUsage(tagId: Int): Int
+    abstract fun tagUsage(tagId: UUID): Int
 }

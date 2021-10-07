@@ -22,6 +22,8 @@ import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Budget
 import java.util.*
 import javax.inject.Inject
@@ -57,7 +59,7 @@ class BudgetDetailsFragment : Fragment() {
         _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
         if (arguments != null) {
             lifecycleScope.launch {
-                database.budgetDao.getLive(requireArguments().getInt(ARG_BUDGET_ID))
+                database.budgetDao.getLive(requireArguments().getUUID(ARG_BUDGET_ID))
                     .collect { budget: Budget? ->
                         if (budget != null) {
                             viewModel.setBudget(budget)
@@ -74,7 +76,7 @@ class BudgetDetailsFragment : Fragment() {
                     }
             }
             binding.budgetDetailsEdit.setOnClickListener {
-                val budgetIntent = newIntent(context, requireArguments().getInt(ARG_BUDGET_ID))
+                val budgetIntent = newIntent(context, requireArguments().getUUID(ARG_BUDGET_ID))
                 startActivity(budgetIntent)
             }
         }
@@ -161,12 +163,12 @@ class BudgetDetailsFragment : Fragment() {
 
     companion object {
         private const val ARG_BUDGET_ID = "BUDGET_ID"
-        fun newInstance(budgetId: Int): BudgetDetailsFragment {
-            val args = Bundle()
-            args.putInt(ARG_BUDGET_ID, budgetId)
-            val fragment = BudgetDetailsFragment()
-            fragment.arguments = args
-            return fragment
-        }
+
+        fun newInstance(budgetId: UUID): BudgetDetailsFragment =
+            BudgetDetailsFragment().apply {
+                arguments = Bundle().apply {
+                    putUUID(ARG_BUDGET_ID, budgetId)
+                }
+            }
     }
 }

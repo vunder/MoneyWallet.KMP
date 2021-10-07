@@ -16,9 +16,12 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
-import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.DialogSplitEditBinding
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -71,23 +74,22 @@ class SplitEditDialogFragment : DialogFragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if (mSplit != null) {
-            if (mSplit!!.id > 0) {
-                outState.putInt(ARG_SPLIT_ID, mSplit!!.id)
+            if (mSplit!!.id.isNotEmpty()) {
+                outState.putUUID(ARG_SPLIT_ID, mSplit!!.id)
             }
             if (mSplit!!.categoryId != null) {
-                outState.putInt(ARG_CATEGORY_ID, mSplit!!.categoryId!!)
+                outState.putUUID(ARG_CATEGORY_ID, mSplit!!.categoryId!!)
             }
             if (mSplit!!.projectId != null) {
-                outState.putInt(ARG_PROJECT_ID, mSplit!!.projectId!!)
+                outState.putUUID(ARG_PROJECT_ID, mSplit!!.projectId!!)
             }
             outState.putSerializable(ARG_AMOUNT, mSplit!!.amount)
             if (mSplit!!.memo != null && mSplit!!.memo!!.trim { it <= ' ' }.isNotEmpty()) {
                 outState.putString(ARG_MEMO, mSplit!!.memo!!.trim { it <= ' ' })
             }
-            outState.putString(ARG_SYNC_ID, mSplit!!.syncId.toString())
         }
         outState.putBoolean(FIELD_HAS_CHANGED, mHasChanged)
-        outState.putInt(ARG_CURRENCY_ID, mCurrency!!.id)
+        outState.putUUID(ARG_CURRENCY_ID, mCurrency!!.id)
     }
 
     override fun onDestroyView() {
@@ -97,26 +99,23 @@ class SplitEditDialogFragment : DialogFragment() {
 
     private fun setupDialog(bundle: Bundle, initial: Boolean) {
         if (bundle.containsKey(ARG_SPLIT_ID)) {
-            mSplit = mDatabase.transactionDao.getSplit(bundle.getInt(ARG_SPLIT_ID))
+            mSplit = mDatabase.transactionDao.getSplit(bundle.getUUID(ARG_SPLIT_ID))
         }
         if (mSplit == null) {
             mSplit = Split()
         }
-        mCurrency = mDatabase.currencyDao[bundle.getInt(ARG_CURRENCY_ID)]
+        mCurrency = mDatabase.currencyDao[bundle.getUUID(ARG_CURRENCY_ID)]
         if (bundle.containsKey(ARG_CATEGORY_ID)) {
-            mSplit!!.categoryId = bundle.getInt(ARG_CATEGORY_ID)
+            mSplit!!.categoryId = bundle.getUUID(ARG_CATEGORY_ID)
         }
         if (bundle.containsKey(ARG_PROJECT_ID)) {
-            mSplit!!.projectId = bundle.getInt(ARG_PROJECT_ID)
+            mSplit!!.projectId = bundle.getUUID(ARG_PROJECT_ID)
         }
         if (bundle.containsKey(ARG_AMOUNT)) {
             mSplit!!.amount = (Objects.requireNonNull(bundle.getSerializable(ARG_AMOUNT)) as BigDecimal?)!!
         }
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit!!.memo = bundle.getString(ARG_MEMO)
-        }
-        if (bundle.containsKey(ARG_SYNC_ID)) {
-            mSplit!!.syncId = UUID.fromString(bundle.getString(ARG_SYNC_ID))
         }
         mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || initial && bundle.containsKey(ARG_AMOUNT)
         if (mSplit!!.categoryId != null) {
@@ -125,7 +124,7 @@ class SplitEditDialogFragment : DialogFragment() {
             binding.splitEditCategory.setText(R.string.EmptyText)
         }
         binding.splitEditCategory.setOnClickListener {
-            val fragment = newInstance(mSplit!!.categoryId)
+            val fragment = CategorySelectionDialogFragment.newInstance(mSplit!!.categoryId)
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
                     binding.splitEditCategory.text = category!!.fullName
@@ -209,45 +208,44 @@ class SplitEditDialogFragment : DialogFragment() {
         private val ARG_PROJECT_ID = SplitEditDialogFragment::class.java.name + ".PROJECT_ID"
         private val ARG_AMOUNT = SplitEditDialogFragment::class.java.name + ".AMOUNT"
         private val ARG_MEMO = SplitEditDialogFragment::class.java.name + ".MEMO"
-        private val ARG_SYNC_ID = SplitEditDialogFragment::class.java.name + ".SYNC_ID"
         private val ARG_CURRENCY_ID = SplitEditDialogFragment::class.java.name + ".CURRENCY_ID"
         private val ARG_NEW_SPLIT = SplitEditDialogFragment::class.java.name + ".NEW_SPLIT"
         private const val FIELD_HAS_CHANGED = "HAS_CHANGED"
 
-        fun newInstance(split: Split?, currencyId: Int): SplitEditDialogFragment {
+        fun newInstance(split: Split?, currencyId: UUID): SplitEditDialogFragment {
             val fragment = SplitEditDialogFragment()
             val args = Bundle()
             args.putBoolean(ARG_NEW_SPLIT, split == null)
             if (split != null) {
-                if (split.id > 0) {
-                    args.putInt(ARG_SPLIT_ID, split.id)
+                if (split.id.isNotEmpty()) {
+                    args.putUUID(ARG_SPLIT_ID, split.id)
                 }
                 if (split.categoryId != null) {
-                    args.putInt(ARG_CATEGORY_ID, split.categoryId!!)
+                    args.putUUID(ARG_CATEGORY_ID, split.categoryId!!)
                 }
                 if (split.projectId != null) {
-                    args.putInt(ARG_PROJECT_ID, split.projectId!!)
+                    args.putUUID(ARG_PROJECT_ID, split.projectId!!)
                 }
                 args.putSerializable(ARG_AMOUNT, split.amount)
                 if (split.memo != null && split.memo!!.trim { it <= ' ' }.isNotEmpty()) {
                     args.putSerializable(ARG_MEMO, split.memo!!.trim { it <= ' ' })
                 }
             }
-            args.putInt(ARG_CURRENCY_ID, currencyId)
+            args.putUUID(ARG_CURRENCY_ID, currencyId)
             fragment.arguments = args
             return fragment
         }
 
-        fun newInstance(categoryId: Int?, projectId: Int?, amount: BigDecimal?,
-                        memo: String?, currencyId: Int): SplitEditDialogFragment {
+        fun newInstance(categoryId: UUID?, projectId: UUID?, amount: BigDecimal?,
+                        memo: String?, currencyId: UUID): SplitEditDialogFragment {
             val fragment = SplitEditDialogFragment()
             val args = Bundle()
             args.putBoolean(ARG_NEW_SPLIT, true)
             if (categoryId != null) {
-                args.putInt(ARG_CATEGORY_ID, categoryId)
+                args.putUUID(ARG_CATEGORY_ID, categoryId)
             }
             if (projectId != null) {
-                args.putInt(ARG_PROJECT_ID, projectId)
+                args.putUUID(ARG_PROJECT_ID, projectId)
             }
             if (amount != null) {
                 args.putSerializable(ARG_AMOUNT, amount)
@@ -255,7 +253,7 @@ class SplitEditDialogFragment : DialogFragment() {
             if (memo != null && memo.trim { it <= ' ' }.isNotEmpty()) {
                 args.putSerializable(ARG_MEMO, memo.trim { it <= ' ' })
             }
-            args.putInt(ARG_CURRENCY_ID, currencyId)
+            args.putUUID(ARG_CURRENCY_ID, currencyId)
             fragment.arguments = args
             return fragment
         }

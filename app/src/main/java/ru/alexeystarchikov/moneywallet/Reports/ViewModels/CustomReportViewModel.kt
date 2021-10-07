@@ -6,20 +6,24 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 import javax.inject.Inject
 
-open class CustomReportViewModel @Inject constructor(protected var database: MoneyWalletDatabase) :
-    ViewModel() {
-    private val reportItemsData = MutableLiveData<List<ChartItem>>()
+open class CustomReportViewModel @Inject constructor(
+    protected var database: MoneyWalletDatabase
+) : ViewModel() {
+    private lateinit var reportItemsData: MutableLiveData<List<ChartItem>>
     private val progressData = MutableLiveData<Int?>()
     lateinit var configuration: ReportConfiguration
         protected set
@@ -31,12 +35,15 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     private val selectedChartItemData = MutableLiveData<ChartItem>()
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
+    private var reportJob: Job? = null
 
     fun setPresenter(presenter: ReportPresenter, context: Context) {
         setPresenter(presenter, context, false)
     }
 
     fun setPresenter(presenter: ReportPresenter, context: Context, reCreate: Boolean) {
+        if (!::reportItemsData.isInitialized || reCreate)
+            reportItemsData = MutableLiveData<List<ChartItem>>()
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         reportTitleData.postValue(presenter.Name)
@@ -97,16 +104,23 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     }
 
     fun refreshIfChanged() {
-        if (configurationChanged) viewModelScope.launch(Dispatchers.IO) {
-            progressData.postValue(0)
-            try {
-                updateInternal()
-            } finally {
-                progressData.postValue(null)
+        if (configurationChanged) {
+            reportJob?.cancel()
+            reportJob = Job()
+            viewModelScope.launch(Dispatchers.IO + reportJob!!) {
+                progressData.postValue(0)
+                try {
+                    updateInternal()
+                } finally {
+                    reportJob = null
+                    progressData.postValue(null)
+                }
             }
         }
         configurationChanged = false
     }
+
+    fun cancelReport() = reportJob?.cancel()
 
     //Filters
     fun applyAccountsFilter(query: StringBuilder) {
@@ -114,7 +128,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
         if (accounts != null && accounts.isNotEmpty()) {
             query
                 .append("AND (`Transaction`.AccountAccountID IN (")
-                .append(accounts.joinToString(","))
+                .append(accounts.joinToString(",") { "'${it.asString()}'" })
                 .append("))")
                 .append("\n")
         }
@@ -149,7 +163,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
 
     private fun applyListCondition(
         query: StringBuilder,
-        ids: IntArray?,
+        ids: List<UUID>?,
         includeEmpty: Boolean,
         field: String
     ): Boolean {
@@ -162,7 +176,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
                 .append("(")
                 .append(field)
                 .append(" IN (")
-                .append(ids.joinToString(","))
+                .append(ids.joinToString(",") { "'${it.asString()}'" })
                 .append("))")
             if (includeEmpty) {
                 query
@@ -203,7 +217,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
             if (ids != null) {
                 query
                     .append("AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(","))
+                    .append(ids.joinToString(",") { "'${it.asString()}'" })
                     .append("))")
             }
             query
@@ -270,7 +284,7 @@ open class CustomReportViewModel @Inject constructor(protected var database: Mon
     fun reportCurrency(): Currency {
         val currencyId = configuration.currencyId
         val currency =
-            if (currencyId > 0) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+            if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         return currency
     }

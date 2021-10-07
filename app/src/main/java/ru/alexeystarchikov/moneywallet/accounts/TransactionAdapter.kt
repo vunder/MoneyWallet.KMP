@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.lang.ref.WeakReference
@@ -29,30 +30,28 @@ class TransactionAdapter(
     private val database: MoneyWalletDatabase,
     searchText: String?,
     filter: TransactionFilterModeEnum,
-    private val clickListener: ((Int) -> Unit)?,
-    private val longClickListener: ((Int, Int) -> Unit)?,
+    private val clickListener: ((UUID) -> Unit)?,
+    private val longClickListener: ((UUID, Int) -> Unit)?,
     private var account: Account
 ) : PagingDataAdapter<Transaction, RecyclerView.ViewHolder>(object :
     DiffUtil.ItemCallback<Transaction>() {
-    override fun areItemsTheSame(oldUser: Transaction, newUser: Transaction): Boolean {
+    override fun areItemsTheSame(oldUser: Transaction, newUser: Transaction): Boolean =
         // User properties may have changed if reloaded from the DB, but ID is fixed
-        return oldUser.id == newUser.id
-    }
+        oldUser.id == newUser.id
 
-    override fun areContentsTheSame(oldUser: Transaction, newUser: Transaction): Boolean {
+    override fun areContentsTheSame(oldUser: Transaction, newUser: Transaction): Boolean =
         // NOTE: if you use equals, your object must properly override Object#equals()
         // Incorrectly returning false here will result in too many animations.
-        return oldUser == newUser
-    }
+        oldUser == newUser
 }) {
     private val mTransactionsDao: TransactionDao
     private val preserveDecimals: Boolean
     private val dateFormat: String
-    private val mCurrencies: Dictionary<Int?, Currency> = Hashtable()
-    private val mAccounts: Dictionary<Int?, Account> = Hashtable()
-    private val mReceivers: Dictionary<Int?, String?> = Hashtable()
-    private val mCategories: Dictionary<Int?, String?> = Hashtable()
-    private val mProjects: Dictionary<Int?, String?> = Hashtable()
+    private val mCurrencies: Dictionary<UUID?, Currency> = Hashtable()
+    private val mAccounts: Dictionary<UUID?, Account> = Hashtable()
+    private val mReceivers: Dictionary<UUID?, String?> = Hashtable()
+    private val mCategories: Dictionary<UUID?, String?> = Hashtable()
+    private val mProjects: Dictionary<UUID?, String?> = Hashtable()
     private val mBalanceList: MutableList<BalanceItem> = ArrayList()
     private var mNewList = true
     private val showTime: Boolean
@@ -99,12 +98,12 @@ class TransactionAdapter(
     }
 
     private class BalanceItem(
-        var Id: Int = 0,
+        var Id: UUID = emptyGuid(),
         var Balance: BigDecimal? = BigDecimal.ZERO,
         var Amount: BigDecimal = BigDecimal.ZERO
     )
 
-    private fun getBalance(db: MoneyWalletDatabase, position: Int, id: Int): BigDecimal? {
+    private fun getBalance(db: MoneyWalletDatabase, position: Int, id: UUID): BigDecimal? {
         if (hasSearch || hasFilter || waitingForData) {
             mNewList = false
             return null
@@ -351,7 +350,7 @@ class TransactionAdapter(
 //        }
     }
 
-    private fun processCurrencyForAccount(accountId: Int, db: MoneyWalletDatabase) {
+    private fun processCurrencyForAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var currency = mCurrencies[accountId]
         if (currency == null) {
             currency = db.currencyDao.getForAccount(accountId)
@@ -360,7 +359,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processAccount(accountId: Int, db: MoneyWalletDatabase) {
+    private fun processAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var account = mAccounts[accountId]
         if (account == null) {
             account = db.accountDao[accountId]
@@ -372,7 +371,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processReceiver(receiverId: Int, db: MoneyWalletDatabase) {
+    private fun processReceiver(receiverId: UUID, db: MoneyWalletDatabase) {
         var receiver = mReceivers[receiverId]
         if (receiver == null) {
             receiver = db.receiverDao[receiverId]?.name
@@ -381,7 +380,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processCategory(categoryId: Int, db: MoneyWalletDatabase) {
+    private fun processCategory(categoryId: UUID, db: MoneyWalletDatabase) {
         var category = mCategories[categoryId]
         if (category == null) {
             category = db.categoryDao[categoryId]?.fullName
@@ -391,7 +390,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processProject(projectId: Int, db: MoneyWalletDatabase) {
+    private fun processProject(projectId: UUID, db: MoneyWalletDatabase) {
         var project = mProjects[projectId]
         if (project == null) {
             project = db.projectDao[projectId]?.fullName

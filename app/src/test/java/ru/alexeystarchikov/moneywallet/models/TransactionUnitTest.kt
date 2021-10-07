@@ -3,19 +3,23 @@ package ru.alexeystarchikov.moneywallet.models
 import org.junit.Assert
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.*
 
 class TransactionUnitTest {
     @Test
     fun equals_true() {
+        val id1 = UUID.randomUUID()
+        val id2 = UUID.randomUUID()
+
         val one = Transaction().apply {
-            id = 1
-            categoryId = 111
+            id = UUID.fromString(id1.toString())
+            categoryId = UUID.fromString(id2.toString())
             amount = BigDecimal.valueOf(33.21)
         }
         val other = Transaction().apply {
             date.time = one.date.time
-            id = 1
-            categoryId = 111
+            id = UUID.fromString(id1.toString())
+            categoryId = UUID.fromString(id2.toString())
             amount = BigDecimal.valueOf(33.21)
         }
         Assert.assertEquals(one, other)
@@ -34,19 +38,22 @@ class TransactionUnitTest {
 
     @Test
     fun equals_false() {
+        val id1 = UUID.randomUUID()
+        val id2 = UUID.randomUUID()
+
         val one = Transaction()
         one.amount = BigDecimal.valueOf(33.21)
         val other = Transaction()
         other.amount = BigDecimal.valueOf(33.21)
-        one.categoryId = 111
+        one.categoryId = UUID.fromString(id2.toString())
         Assert.assertNotEquals(one, other)
         Assert.assertNotEquals(other, one)
         one.categoryId = null
-        one.receiverId = 1
+        one.receiverId = UUID.fromString(id1.toString())
         Assert.assertNotEquals(one, other)
         Assert.assertNotEquals(other, one)
         one.receiverId = null
-        one.projectId = 1
+        one.projectId = UUID.fromString(id1.toString())
         Assert.assertNotEquals(one, other)
         Assert.assertNotEquals(other, one)
         one.projectId = null
@@ -68,7 +75,7 @@ class TransactionUnitTest {
         Assert.assertNotEquals(one, other)
         Assert.assertNotEquals(other, one)
         one.contact = null
-        one.otherTransactionId = 1
+        one.otherTransactionId = UUID.fromString(id1.toString())
         Assert.assertNotEquals(one, other)
         Assert.assertNotEquals(other, one)
     }

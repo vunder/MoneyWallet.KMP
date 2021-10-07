@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.cloud.models
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.models.*
@@ -39,7 +40,7 @@ data class TransactionModel(
 
         private fun processTransactionModel(transactionNotification: TransactionNotificationModel?): TransactionModel {
             val model = TransactionModel()
-            model.ID = transactionNotification!!.Id.toString()
+            model.ID = transactionNotification!!.Id.asString()
             model.Account = transactionNotification.Account!!.name
             model.Date = DateTypeConverter.toString(transactionNotification.Date)
             if (transactionNotification.Receiver != null) {
@@ -97,7 +98,7 @@ data class TransactionModel(
             transaction.amount = BigDecimal.valueOf(model.Amount!!.toDouble())
             if (!model.Category.isNullOrBlank()) {
                 val parts = model.Category!!.split(":").toTypedArray()
-                var parentId: Int? = null
+                var parentId: UUID? = null
                 var category: Category?
                 for (i in parts.indices) {
                     category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])

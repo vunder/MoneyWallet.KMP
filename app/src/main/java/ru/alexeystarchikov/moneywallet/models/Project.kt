@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Parcelize
 @Entity(
@@ -13,8 +15,9 @@ import kotlinx.parcelize.Parcelize
     ]
 )
 data class Project(
+    @PrimaryKey
     @ColumnInfo(name = "ProjectID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
@@ -26,7 +29,7 @@ data class Project(
     var description: String? = null,
 
     @ColumnInfo(name = "ParentProjectProjectID")
-    var parentId: Int? = null
+    var parentId: UUID? = null
 ) : SyncModel(), Parcelable {
 
     @Ignore

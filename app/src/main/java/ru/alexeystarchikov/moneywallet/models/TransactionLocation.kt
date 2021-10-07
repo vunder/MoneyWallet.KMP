@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.models
 import android.os.Parcelable
 import androidx.room.*
 import kotlinx.parcelize.Parcelize
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Parcelize
 @Entity(
@@ -13,11 +15,12 @@ import kotlinx.parcelize.Parcelize
 )
 @TypeConverters(LocationSourceEnumTypeConverter::class)
 data class TransactionLocation(
+    @PrimaryKey
     @ColumnInfo(name = "TransactionLocationID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: Int = 0,
+    var transactionId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Latitude")
     var latitude: Double = 0.0,

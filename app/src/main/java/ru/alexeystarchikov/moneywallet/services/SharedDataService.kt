@@ -28,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
@@ -511,7 +513,7 @@ class SharedDataService(
         return model
     }
 
-    private fun updateAccount(dao: AccountDao, accountIds: List<Int>) {
+    private fun updateAccount(dao: AccountDao, accountIds: List<UUID>) {
         for (id in accountIds) {
             val account = dao[id]
             account?.balance = dao.getBalance(id)
@@ -535,10 +537,9 @@ class SharedDataService(
         if (model.Position != null) {
             val location = LocationModel.toTransactionLocation(model.Position!!)
             location.transactionId = transaction.id
-            location.syncId = UUID.randomUUID()
             mDatabase.transactionDao.add(location)
         }
-        val accountToUpdate: MutableList<Int> = ArrayList()
+        val accountToUpdate: MutableList<UUID> = ArrayList()
         accountToUpdate.add(transaction.accountId)
         if (model.OtherTransaction != null) {
             val otherTransaction =
@@ -552,7 +553,6 @@ class SharedDataService(
                     val location =
                         LocationModel.toTransactionLocation(model.OtherTransaction!!.Position!!)
                     location.transactionId = otherTransaction.id
-                    location.syncId = UUID.randomUUID()
                     mDatabase.transactionDao.add(location)
                 }
                 accountToUpdate.add(otherTransaction.accountId)
@@ -595,7 +595,7 @@ class SharedDataService(
                 newModel.Account
             ) == null
         ) return
-        val accountToUpdate: MutableList<Int> = ArrayList()
+        val accountToUpdate: MutableList<UUID> = ArrayList()
         val oldTransaction = mDatabase.transactionDao.find(
             oldModel.Date, oldModel.Amount!!.toDouble(),
             oldModel.Account,
@@ -607,7 +607,7 @@ class SharedDataService(
         val oldTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction)
         accountToUpdate.add(oldTransaction.accountId)
         oldTransaction.date = DateTypeConverter.toDate(newModel.Date)
-        oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account)?.id ?: 0
+        oldTransaction.accountId = mDatabase.accountDao.find(newModel.Account)?.id ?: emptyGuid()
         if (!newModel.Receiver.isNullOrBlank()) {
             var receiver = mDatabase.receiverDao.findExact(newModel.Receiver)
             if (receiver == null) {
@@ -634,7 +634,7 @@ class SharedDataService(
                     project = Project(parts[0], null)
                     project.id = mDatabase.projectDao.add(project)
                 } else {
-                    var parentId: Int? = null
+                    var parentId: UUID? = null
                     for (i in parts.indices) {
                         project = if (parentId != null) mDatabase.projectDao.find(
                             parts[i],
@@ -657,7 +657,7 @@ class SharedDataService(
         }
         if (!newModel.Category.isNullOrBlank()) {
             val parts = newModel.Category!!.split(":").toTypedArray()
-            var parentId: Int? = null
+            var parentId: UUID? = null
             var category: Category?
             for (i in parts.indices) {
                 category = if (parentId != null) mDatabase.categoryDao.find(
@@ -760,7 +760,7 @@ class SharedDataService(
                     //Adding new splits
                     for (split in newSplits) {
                         split.transactionId = oldTransaction.id
-                        split.id = 0
+                        split.id = emptyGuid()
                         mDatabase.transactionDao.add(split)
                     }
                     syncStateConsistency = false
@@ -822,7 +822,7 @@ class SharedDataService(
                 //Added new splits
                 for (split in newSplits) {
                     split.transactionId = oldTransaction.id
-                    split.id = 0
+                    split.id = emptyGuid()
                     mDatabase.transactionDao.add(split)
                 }
             }
@@ -847,9 +847,7 @@ class SharedDataService(
                         ?: TransactionLocation()
                     oldOtherLocation.assignData(newLocation)
                     oldOtherLocation.transactionId = otherTransaction.id
-                    if (oldOtherLocation.syncId == SyncModel.EMPTY)
-                        oldOtherLocation.syncId = UUID.randomUUID()
-                    if (oldOtherLocation.id == 0)
+                    if (oldOtherLocation.id.isEmpty())
                         mDatabase.transactionDao.add(oldOtherLocation)
                     else
                         mDatabase.transactionDao.update(oldOtherLocation)
@@ -862,7 +860,6 @@ class SharedDataService(
                 val oldOtherLocation = TransactionLocation().apply {
                     this.assignData(newLocation)
                     transactionId = otherTransaction.id
-                    syncId = UUID.randomUUID()
                 }
                 mDatabase.transactionDao.add(oldOtherLocation)
             }
@@ -941,7 +938,7 @@ class SharedDataService(
             model.Project
         )
             ?: return
-        val accountToUpdate: MutableList<Int> = ArrayList()
+        val accountToUpdate: MutableList<UUID> = ArrayList()
         val transactionNotification = ModelFactory.toNotification(mDatabase, transaction)
         accountToUpdate.add(transaction!!.accountId)
         if (model.OtherTransaction != null) {

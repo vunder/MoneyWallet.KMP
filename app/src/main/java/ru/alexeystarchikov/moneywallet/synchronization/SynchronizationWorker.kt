@@ -26,10 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.getTablesInfo
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
-import ru.alexeystarchikov.moneywallet.dotmim.sync.Progress
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncAgent
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncOptions
-import ru.alexeystarchikov.moneywallet.dotmim.sync.SyncResult
+import ru.alexeystarchikov.moneywallet.dotmim.sync.*
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.ProgressArgs
 import ru.alexeystarchikov.moneywallet.dotmim.sync.args.onTableChangesApplied
 import ru.alexeystarchikov.moneywallet.dotmim.sync.enumerations.SyncProvision
@@ -78,6 +75,8 @@ class SynchronizationWorker(
 
     override suspend fun doWork(): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
+
+        val timestamp = utcNow()
 
         notifyStatus(storage, progress = true, success = true)
         setProgress(resultDataBuilder.build())
@@ -224,14 +223,16 @@ class SynchronizationWorker(
         val hasServerData = userData.data.hasAnyData()
         var clearCurrentData =
             inputData.getString(SyncHandlerActivity.SCHEDULE_SYNC) == SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-        //No sync on client -> checking for unique SyncId
+        //No sync on client -> checking for unique primary keys
         if (scopeId == null && !clearCurrentData)// && !hasServerData)
             try {
                 var updated = 0
                 for (table in syncSetup.tables) {
-                    // Executing query to update all duplicated SyncId values
-                    // SELECT SyncId FROM `{TABLE_NAME}` GROUP BY SyncId HAVING COUNT(*)>1
-                    helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM [${table.tableName}] GROUP BY SyncId HAVING COUNT(*)>1)")
+                    // Executing query to update all duplicated primary key values
+                    // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
+                    val column = helper.writableDatabase.tableColumns(table.tableName)
+                        .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
+                    helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
                     updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
                         .use { cursor ->
                             if (cursor.moveToNext())
@@ -428,11 +429,6 @@ class SynchronizationWorker(
             if (scope.isNewScope) {
                 // Get local schema
                 val schema = agent.localOrchestrator.getSchema(progress)
-                // Resetting primary keys to force to use SyncId as primary key
-                for (t in schema.tables) {
-                    t.primaryKeys.clear()
-                    t.primaryKeys.add("SyncId")
-                }
                 // Update all rows on the client side that does not have any tracking rows
                 agent.localOrchestrator.updateUntrackedRows(schema, progress)
                 s1 = agent.synchronize(progress = progress)
@@ -462,7 +458,7 @@ class SynchronizationWorker(
             clientProvider.close()
         }
 
-        finishNotification(s1)
+        finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
         notifyStatus(storage, progress = false, success = true)
 
         // Resetting dashboard data
@@ -475,7 +471,10 @@ class SynchronizationWorker(
     private fun fillSyncSetup(helper: DatabaseHelper.DbHelper, syncSetup: SyncSetup) {
         helper.readableDatabase.use { db ->
             db.getTablesInfo()
-                .filter { tableInfo -> tableInfo.sql.contains("`SyncId`") }
+                .filter { tableInfo ->
+                    val columns = db.tableColumns(tableInfo.tableName)
+                    columns.any { it.isPk && it.type == "TEXT" }
+                }
                 .map { tableInfo -> tableInfo.tableName }
                 .forEach { tableName ->
                     syncSetup.tables.add(SetupTable(
@@ -538,7 +537,7 @@ class SynchronizationWorker(
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun finishNotification(syncResult: SyncResult) {
+    private fun finishNotification(syncResult: SyncResult, duration: String) {
         if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
             (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) && !syncResult.hasChanges)
         ) {
@@ -564,7 +563,7 @@ class SynchronizationWorker(
                 .setSubText(
                     getString(
                         R.string.notifications_sync_duration,
-                        syncResult.durationString
+                        duration
                     )
                 )
                 .setProgress(0, 0, false)

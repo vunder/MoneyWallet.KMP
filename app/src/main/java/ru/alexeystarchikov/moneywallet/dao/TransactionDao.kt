@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
@@ -17,50 +18,38 @@ import java.util.*
 
 @Dao
 abstract class TransactionDao {
-    fun add(transaction: Transaction): Int {
-        transaction.id = lastTransactionId() + 1
+    fun add(transaction: Transaction): UUID {
+        transaction.id = UUID.randomUUID()
         addTransaction(transaction)
         return transaction.id
     }
 
-    fun add(transactionLocation: TransactionLocation): Int {
-        transactionLocation.id = lastTransactionLocationId() + 1
+    fun add(transactionLocation: TransactionLocation): UUID {
+        transactionLocation.id = UUID.randomUUID()
         addTransactionLocation(transactionLocation)
         return transactionLocation.id
     }
 
-    fun add(split: Split): Int {
-        split.id = lastSplitId() + 1
+    fun add(split: Split): UUID {
+        split.id = UUID.randomUUID()
         addSplit(split)
         return split.id
     }
 
-    fun add(image: TransactionImage): Int {
-        image.id = lastTransactionImageId() + 1
+    fun add(image: TransactionImage): UUID {
+        image.id = UUID.randomUUID()
         addImage(image)
         return image.id
     }
 
-    @Query("SELECT TransactionID from `Transaction` ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTransactionId(): Int
-
     @Insert
     protected abstract fun addTransaction(transaction: Transaction)
-
-    @Query("SELECT TransactionLocationID from TransactionLocation ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTransactionLocationId(): Int
 
     @Insert
     protected abstract fun addTransactionLocation(transactionLocation: TransactionLocation)
 
-    @Query("SELECT SplitID from Split ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastSplitId(): Int
-
     @Insert
     protected abstract fun addSplit(split: Split)
-
-    @Query("SELECT TransactionImageID from TransactionImage ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTransactionImageId(): Int
 
     @Insert
     protected abstract fun addImage(image: TransactionImage)
@@ -96,15 +85,15 @@ abstract class TransactionDao {
     abstract fun remove(image: TransactionImage)
 
     @Query("DELETE FROM `Transaction` WHERE TransactionID=:transactionId")
-    abstract fun removeTransaction(transactionId: Int)
+    abstract fun removeTransaction(transactionId: UUID)
 
     @Query("DELETE FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun removeSplits(transactionId: Int)
+    abstract fun removeSplits(transactionId: UUID)
 
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun removeLocation(transactionId: Int)
+    abstract fun removeLocation(transactionId: UUID)
     fun getForAccount(
-        accountId: Int,
+        accountId: UUID,
         filter: String,
         filterMode: TransactionFilterModeEnum
     ): DataSource.Factory<Int, Transaction> {
@@ -118,7 +107,7 @@ abstract class TransactionDao {
     }
 
     fun getSumForAccount(
-        accountId: Int,
+        accountId: UUID,
         filter: String,
         filterMode: TransactionFilterModeEnum
     ): Flow<BigDecimal> {
@@ -130,7 +119,7 @@ abstract class TransactionDao {
     }
 
     private fun getAccountBasicQuery(
-        accountId: Int,
+        accountId: UUID,
         filter: String,
         filterMode: TransactionFilterModeEnum,
         parameters: MutableList<Any>
@@ -138,7 +127,7 @@ abstract class TransactionDao {
         val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
-        parameters.add(accountId)
+        parameters.add(accountId.asString())
         if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
             conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)")
             parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
@@ -211,29 +200,33 @@ abstract class TransactionDao {
     }
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
-    abstract operator fun get(id: Int): Transaction?
+    abstract operator fun get(id: UUID): Transaction?
+
+    @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
+    abstract operator fun get(id: String): Transaction?
 
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
-    abstract fun getOther(id: Int): Transaction?
-    fun getTransactionAccountType(transactionId: Int): AccountType {
-        val value = getTransactionAccountTypeValue(transactionId)
+    abstract fun getOther(id: UUID): Transaction?
+
+    fun getTransactionAccountType(accountId: UUID): AccountType {
+        val value = getTransactionAccountTypeValue(accountId)
         return AccountType.fromInt(value)
     }
 
     @Query("SELECT Type FROM Account WHERE AccountID=:accountId LIMIT 1")
-    abstract fun getTransactionAccountTypeValue(accountId: Int): Int
+    abstract fun getTransactionAccountTypeValue(accountId: UUID): Int
 
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun getLocation(transactionId: Int): TransactionLocation?
+    abstract fun getLocation(transactionId: UUID): TransactionLocation?
 
     @Query("SELECT EXISTS(SELECT SplitID FROM Split WHERE ParentTransactionTransactionID=:transactionId)")
-    abstract fun hasSplits(transactionId: Int): Boolean
+    abstract fun hasSplits(transactionId: UUID): Boolean
 
     @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun getSplits(transactionId: Int): MutableList<Split>
+    abstract fun getSplits(transactionId: UUID): MutableList<Split>
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
-    abstract fun getSplit(splitId: Int): Split?
+    abstract fun getSplit(splitId: UUID): Split?
 
     @Query("SELECT `Transaction`.* FROM `Transaction` LEFT JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=`Transaction`.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=`Transaction`.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=`Transaction`.ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
     abstract fun find(
@@ -246,16 +239,16 @@ abstract class TransactionDao {
     ): Transaction?
 
     @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
-    abstract fun getLatestNumber(accountId: Int): String?
+    abstract fun getLatestNumber(accountId: UUID): String?
 
     @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
-    abstract fun getLatestTransactionForReceiver(receiverId: Int): Transaction?
+    abstract fun getLatestTransactionForReceiver(receiverId: UUID): Transaction?
 
     @Query("SELECT count() > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun hasLocation(transactionId: Int): Boolean
+    abstract fun hasLocation(transactionId: UUID): Boolean
 
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun hasImages(transactionId: Int): Boolean
+    abstract fun hasImages(transactionId: UUID): Boolean
     fun getReviewTransactions(
         reviewType: ReviewType,
         filter: String,
@@ -406,19 +399,19 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>
 
-    fun sumTransactions(ids: Iterable<Int>): BigDecimal {
+    fun sumTransactions(ids: Iterable<UUID>): BigDecimal {
         val query = String.format(
             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
             currencyRateStatement,
-            ids.joinToString(",") { it.toString() }
+            ids.joinToString(",") { "'${it.asString()}'" }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }
 
-    fun sumTransactionsForAccount(ids: Iterable<Int>): BigDecimal {
+    fun sumTransactionsForAccount(ids: Iterable<UUID>): BigDecimal {
         val query = String.format(
             "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
-            ids.joinToString(",") { it.toString() }
+            ids.joinToString(",") { "'${it.asString()}'" }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
     }

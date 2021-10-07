@@ -8,19 +8,22 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
+class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
+    CustomReportViewModel(database), ReportItemTransaction {
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
-                ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
+            ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,
+            ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
+            ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+            ReportSettings.Tags
         )
     }
 
@@ -29,16 +32,17 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
 
         //Projects
         val projects =
-                (configuration.projects?.map { database.projectDao[it] }?.filterNotNull()
-                        ?: database.projectDao.all())
-                        .toMutableList()
+            (configuration.projects?.map { database.projectDao[it] }?.filterNotNull()
+                ?: database.projectDao.all())
+                .toMutableList()
         val splitProjects = configuration.splitProjects()
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency =
+            if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder("`Transaction`.ProjectProjectID=?")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -57,35 +61,67 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         applyCategoriesFilter(splitsConditions, "Split")
         applyConfirmationFilter(splitsConditions)
         val currencyStatement =
-                if (currency.isMain)
-                    currencyRateStatement
-                else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
-        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
+        val transactionsQuery =
+            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery =
+            "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery =
+            "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items = ArrayList<ProjectChartItem>()
         for (i in projects.indices) {
             val project = projects[i]
             //Transactions
-            var sum = database.query(transactionsQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            var sum = database.query(
+                transactionsQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
                     BigDecimal.ZERO
             }
-            val tCount = database.query(transactionsCountQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            val tCount = database.query(
+                transactionsCountQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
             //Splits
-            sum += database.query(splitsQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            sum += database.query(
+                splitsQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
                     BigDecimal.ZERO
             }
-            val sCount = database.query(splitsCountQuery, arrayOf(project.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            val sCount = database.query(
+                splitsCountQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
 
@@ -120,7 +156,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
                 ++i
             }
         }
-        val rootIds = HashSet<Int>()
+        val rootIds = HashSet<UUID>()
         for (project in projects) {
             var isChild = false
             for (item in projects) {
@@ -170,23 +206,51 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         return true
     }
 
-    private fun sumSubprojects(item: ProjectChartItem, items: List<ProjectChartItem>, projects: List<Project>, level: Int): BigDecimal {
+    private fun sumSubprojects(
+        item: ProjectChartItem,
+        items: List<ProjectChartItem>,
+        projects: List<Project>,
+        level: Int
+    ): BigDecimal {
         var result = BigDecimal.ZERO
         if (level < MAX_PARENT_LEVEL) {
-            result = item.Value + projects.filter { it.parentId == item.Id }.sumOf { sumSubprojects(items.first { x -> x.Id == it.id }, items, projects, level + 1) }
+            result = item.Value + projects.filter { it.parentId == item.Id }.sumOf {
+                sumSubprojects(
+                    items.first { x -> x.Id == it.id },
+                    items,
+                    projects,
+                    level + 1
+                )
+            }
         }
         return result
     }
 
-    private fun countSubprojects(item: ProjectChartItem, items: List<ProjectChartItem>, projects: List<Project>, level: Int): Int {
+    private fun countSubprojects(
+        item: ProjectChartItem,
+        items: List<ProjectChartItem>,
+        projects: List<Project>,
+        level: Int
+    ): Int {
         var result = 0
         if (level < MAX_PARENT_LEVEL) {
-            result = item.count + projects.filter { it.parentId == item.Id }.sumOf { countSubprojects(items.first { x -> x.Id == it.id }, items, projects, level + 1) }
+            result = item.count + projects.filter { it.parentId == item.Id }.sumOf {
+                countSubprojects(
+                    items.first { x -> x.Id == it.id },
+                    items,
+                    projects,
+                    level + 1
+                )
+            }
         }
         return result
     }
 
-    private fun reorderProject(project: Project, index: IntArray, list: MutableList<ProjectChartItem>) {
+    private fun reorderProject(
+        project: Project,
+        index: IntArray,
+        list: MutableList<ProjectChartItem>
+    ) {
         list.firstOrNull { it.Id == project.id }?.let { item ->
             list.remove(item)
             list.add(index[0]++, item)
@@ -202,20 +266,17 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
     }
 
     override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
-        val projects: IntArray
-        if (configuration.splitProjects()) {
-            projects = intArrayOf(chartItem.Id)
+        val projects = if (configuration.splitProjects()) {
+            listOf(chartItem.Id)
         } else {
-            val ids: MutableList<Int> = ArrayList()
+            val ids = ArrayList<UUID>()
             fillProjects(chartItem.Id, ids)
-            projects = IntArray(ids.size)
-            for (i in ids.indices) {
-                projects[i] = ids[i]
-            }
+            ids
         }
 
-        val formatted = projects.joinToString(",")
-        val transactionsConditions = StringBuilder("(`Transaction`.ProjectProjectID IN ($formatted))")
+        val formatted = projects.joinToString(",") { "'${it.asString()}'" }
+        val transactionsConditions =
+            StringBuilder("(`Transaction`.ProjectProjectID IN ($formatted))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(transactionsConditions)
@@ -231,24 +292,27 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         applyReceiversFilter(splitsConditions)
         applyCategoriesFilter(splitsConditions, "Split")
         applyConfirmationFilter(splitsConditions)
-        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val splitsQuery = "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val transactionsQuery =
+            "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
 
         return SimpleSQLiteQuery(
-                "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
-                arrayOf<Any>(DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(dates[1]),
-                        DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(dates[1])
-                )
+            "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
+            arrayOf<Any>(
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1]),
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1])
+            )
         )
     }
 
-    private fun fillProjects(parentId: Int, ids: MutableList<Int>) {
+    private fun fillProjects(parentId: UUID, ids: MutableList<UUID>) {
         ids.add(parentId)
         val projects = database.projectDao.getSubProjects(parentId)
         for ((id) in projects) {

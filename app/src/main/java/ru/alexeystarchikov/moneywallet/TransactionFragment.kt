@@ -80,7 +80,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             viewModelFactory
         ).get(TransactionEditViewModel::class.java)
         if (arguments != null && savedInstanceState == null) {
-            val transactionId = requireArguments().getInt(ARG_TRANSACTION_ID, 0)
+            val transactionId = requireArguments().getUUID(ARG_TRANSACTION_ID)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
@@ -99,7 +99,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 //Initializing shortcut data
                 if (ShortcutsHelper.hasData(extras)) {
                     viewModel!!.initFromTransaction(
-                        ShortcutsHelper.bundleToTransaction(extras),
+                        ShortcutsHelper.bundleToTransaction(extras, database),
                         ShortcutsHelper.bundleToTags(extras)
                     )
                 }
@@ -510,7 +510,7 @@ ${item.name}"""
             TransactionFragment::class.java.name + ".EDIT_AND_EXECUTE"
 
         fun newInstance(
-            transactionId: Int,
+            transactionId: UUID,
             isScheduled: Boolean,
             duplicate: Boolean,
             accountId: Int?,
@@ -519,7 +519,7 @@ ${item.name}"""
         ): TransactionFragment {
             val fragment = TransactionFragment()
             val args = Bundle()
-            args.putInt(ARG_TRANSACTION_ID, transactionId)
+            args.putUUID(ARG_TRANSACTION_ID, transactionId)
             args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled)
             args.putBoolean(ARG_DUPLICATE, duplicate)
             if (accountId != null) {

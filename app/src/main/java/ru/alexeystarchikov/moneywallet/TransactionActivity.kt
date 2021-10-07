@@ -6,7 +6,9 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.math.BigDecimal
 import java.util.*
@@ -24,7 +26,7 @@ class TransactionActivity : SingleFragmentActivity() {
 
     override fun createFragment(): Fragment {
         setResult(Activity.RESULT_OK)
-        var transactionId = 0
+        var transactionId = emptyGuid()
         var isSchedule = false
         var isDuplicate = false
         var accountId: Int? = null
@@ -33,12 +35,12 @@ class TransactionActivity : SingleFragmentActivity() {
         if (intent != null && intent.extras != null) {
             val extras = intent.extras
             if (extras!!.containsKey(EXTRA_DATE) && extras.containsKey(EXTRA_AMOUNT)) {
-                return newInstance(
+                return TransactionFragment.newInstance(
                         extras.getSerializable(EXTRA_DATE) as Date?,
                         extras.getSerializable(EXTRA_AMOUNT) as BigDecimal?,
                         extras.getString(EXTRA_RECEIPT_INFO, null))
             } else {
-                transactionId = if (extras.containsKey(EXTRA_TRANSACTION_ID)) extras.getInt(EXTRA_TRANSACTION_ID) else extras.getInt(EXTRA_SCHEDULED_TRANSACTION_ID)
+                transactionId = if (extras.containsKey(EXTRA_TRANSACTION_ID)) extras.getUUID(EXTRA_TRANSACTION_ID) else extras.getUUID(EXTRA_SCHEDULED_TRANSACTION_ID)
                 isSchedule = extras.containsKey(EXTRA_SCHEDULED_TRANSACTION_ID)
                 isDuplicate = extras.getBoolean(EXTRA_DUPLICATE, false)
                 if (extras.containsKey(EXTRA_ACCOUNT_ID)) {
@@ -48,7 +50,7 @@ class TransactionActivity : SingleFragmentActivity() {
                 if (extras.containsKey(EXTRA_DATE)) date = extras.getSerializable(EXTRA_DATE) as Date?
             }
         }
-        return newInstance(
+        return TransactionFragment.newInstance(
                 transactionId,
                 isSchedule,
                 isDuplicate,
@@ -68,42 +70,42 @@ class TransactionActivity : SingleFragmentActivity() {
         private val EXTRA_ACCOUNT_ID = TransactionActivity::class.java.name + ".ACCOUNT_ID"
         val EXTRA_RECEIPT_INFO = TransactionActivity::class.java.name + ".RECEIPT_INFO"
 
-        fun newIntentForAccount(packageContext: Context?, accountId: Int): Intent {
+        fun newIntentForAccount(packageContext: Context, accountId: UUID): Intent {
             val intent = newIntent(packageContext)
-            intent.putExtra(EXTRA_ACCOUNT_ID, accountId)
+            intent.putUUID(EXTRA_ACCOUNT_ID, accountId)
             return intent
         }
 
-        fun newIntent(packageContext: Context?, transactionId: Int = 0, duplicate: Boolean = false): Intent {
+        fun newIntent(packageContext: Context, transactionId: UUID = emptyGuid(), duplicate: Boolean = false): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
-            intent.putExtra(EXTRA_TRANSACTION_ID, transactionId)
+            intent.putUUID(EXTRA_TRANSACTION_ID, transactionId)
             intent.putExtra(EXTRA_DUPLICATE, duplicate)
             return intent
         }
 
-        fun newIntent(packageContext: Context?, date: Date?, amount: BigDecimal?, receiptInfo: String?): Intent {
-            val intent = newIntent(packageContext, 0)
+        fun newIntent(packageContext: Context, date: Date?, amount: BigDecimal?, receiptInfo: String?): Intent {
+            val intent = newIntent(packageContext, emptyGuid())
             intent.putExtra(EXTRA_DATE, date)
             intent.putExtra(EXTRA_AMOUNT, amount)
             intent.putExtra(EXTRA_RECEIPT_INFO, receiptInfo)
             return intent
         }
 
-        fun newScheduledIntent(packageContext: Context?, date: Date?): Intent {
-            return newScheduledIntent(packageContext, 0, false, date)
+        fun newScheduledIntent(packageContext: Context, date: Date?): Intent {
+            return newScheduledIntent(packageContext, emptyGuid(), false, date)
         }
 
-        fun newScheduledIntent(packageContext: Context?, scheduledTransactionId: Int, duplicate: Boolean = false, date: Date? = null): Intent {
+        fun newScheduledIntent(packageContext: Context, scheduledTransactionId: UUID, duplicate: Boolean = false, date: Date? = null): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
-            intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
+            intent.putUUID(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
             intent.putExtra(EXTRA_DUPLICATE, duplicate)
             if (date != null) intent.putExtra(EXTRA_DATE, date)
             return intent
         }
 
-        fun newScheduleExecuteIntent(packageContext: Context?, scheduledTransactionId: Int): Intent {
+        fun newScheduleExecuteIntent(packageContext: Context, scheduledTransactionId: UUID): Intent {
             val intent = Intent(packageContext, TransactionActivity::class.java)
-            intent.putExtra(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
+            intent.putUUID(EXTRA_SCHEDULED_TRANSACTION_ID, scheduledTransactionId)
             intent.putExtra(EXTRA_EDIT_AND_EXECUTE, true)
             return intent
         }

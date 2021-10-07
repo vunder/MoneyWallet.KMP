@@ -3,6 +3,9 @@ package ru.alexeystarchikov.moneywallet.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
+import androidx.room.PrimaryKey
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Entity(
     tableName = "AccountGroupPair",
@@ -13,16 +16,17 @@ import androidx.room.Index
     ]
 )
 data class AccountGroupPair(
+    @PrimaryKey
     @ColumnInfo(name = "AccountGroupPairID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentGroupAccountsGroupID")
-    var accountGroupId: Int = 0,
+    var accountGroupId: UUID,// = 0,
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: Int = 0
+    var accountId: UUID// = 0
 ) : SyncModel() {
-    constructor(groupId: Int, accountId: Int) : this(
+    constructor(groupId: UUID, accountId: UUID) : this(
         accountGroupId = groupId,
         accountId = accountId
     )

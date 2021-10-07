@@ -14,6 +14,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
@@ -24,14 +25,16 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemReportProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
+import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
 import kotlin.collections.ArrayList
@@ -39,7 +42,7 @@ import kotlin.collections.ArrayList
 class BudgetProjectSelectionDialogFragment : DialogFragment() {
     private var canHasEmptyProject = false
     private var includeEmptyProject = false
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var items: List<Project>? = null
     private var ignoreRecursiveSelection = false
     private var okListener: ((List<Project?>) -> Unit)? = null
@@ -67,7 +70,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 val projects: MutableList<Project?> = ArrayList()
 
                 if (tracker != null && tracker!!.selection.size() != items!!.size || !includeEmptyProject) {
-                    projects.addAll(items!!.filter { tracker!!.selection.contains(it.id.toLong()) })
+                    projects.addAll(items!!.filter { tracker!!.selection.contains(UUIDTypeConverter.fromUUID(it.id)) })
                 }
                 if (includeEmptyProject && tracker!!.selection.size() != items!!.size) {
                     projects.add(null)
@@ -107,12 +110,12 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog(bundle: Bundle) {
-        val ids: MutableList<Int?> = ArrayList()
+        val ids: MutableList<String?> = ArrayList()
         if (bundle.containsKey(ARG_PROJECTS)) {
             bundle.getString(ARG_PROJECTS, "")
                 .split(Pattern.quote(",").toRegex())
                 .filter { it.isNotBlank() }
-                .forEach { ids.add(if (it == "null") null else it.toInt()) }
+                .forEach { ids.add(if (it == "null") null else it) }
         }
 
         includeEmptyProject = ids.contains(null) || ids.isEmpty()
@@ -123,7 +126,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             visibility = if (canHasEmptyProject) View.VISIBLE else View.GONE
         }
         binding.checkAll.setOnClickListener {
-            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            tracker?.setItemsSelected(items!!.map { UUIDTypeConverter.fromUUID(it.id) }, true)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
@@ -145,20 +148,28 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                         tracker = SelectionTracker.Builder(
                             "mySelection",
                             binding.recyclerView,
-                            MyStableIdKeyProvider(binding.recyclerView),
-                            object : ItemDetailsLookup<Long>() {
-                                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                            object: ItemKeyProvider<String>(SCOPE_MAPPED){
+                                override fun getKey(position: Int): String =
+                                    binding.recyclerView.adapter!!.getItemId(position).toString()
+
+                                override fun getPosition(key: String): Int {
+                                    val viewHolder = binding.recyclerView.findViewHolderForItemId(key.toLong())
+                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
+                                }
+                            },
+                            object : ItemDetailsLookup<String>() {
+                                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
                                     val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
                                     if (view != null) {
                                         val vh = binding.recyclerView.getChildViewHolder(view)
-                                        if (vh != null) {
-                                            return object : ItemDetails<Long>() {
+                                        if (vh is ProjectHolder) {
+                                            return object : ItemDetails<String>() {
                                                 override fun getPosition(): Int {
                                                     return vh.bindingAdapterPosition
                                                 }
 
-                                                override fun getSelectionKey(): Long {
-                                                    return vh.itemId
+                                                override fun getSelectionKey(): String {
+                                                    return vh.project!!.id.asString()
                                                 }
                                             }
                                         }
@@ -166,24 +177,24 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                     return null
                                 }
                             },
-                            StorageStrategy.createLongStorage()
+                            StorageStrategy.createStringStorage()
                         )
                             .build()
 
                         if (ids.isNotEmpty()) {
                             for (id in ids.filterNotNull()) {
-                                tracker?.select(id.toLong())
+                                tracker?.select(id)
                             }
                         } else {
-                            list.forEach { tracker?.select(it.id.toLong()) }
+                            list.forEach { tracker?.select(it.id.asString()) }
                         }
-                        tracker?.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
-                            override fun onItemStateChanged(key: Long, selected: Boolean) {
+                        tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+                            override fun onItemStateChanged(key: String, selected: Boolean) {
                                 if (ignoreRecursiveSelection) return
                                 ignoreRecursiveSelection = true
-                                val localIds: MutableList<Long> = ArrayList()
+                                val localIds: MutableList<String> = ArrayList()
                                 val queue: MutableList<Project> = ArrayList()
-                                val id = key.toInt()
+                                val id = UUIDTypeConverter.toUUID(key)
                                 for (item in items!!) {
                                     if (item.id == id) {
                                         queue.add(item)
@@ -196,7 +207,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                     for (i in items!!.indices) {
                                         if (items!![i].parentId == id1) {
                                             queue.add(items!![i])
-                                            localIds.add(items!![i].id.toLong())
+                                            localIds.add(items!![i].id.asString())
                                         }
                                     }
                                 }
@@ -229,7 +240,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         RecyclerView.ViewHolder(ListItemReportProjectBinding.inflate(inflater, parent, false).root),
         CompoundButton.OnCheckedChangeListener {
         private val checkBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        private var project: Project? = null
+        var project: Project? = null
 
         fun bind(project: Project?, level: Int, isActivated: Boolean) {
             this.project = project
@@ -242,7 +253,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = project!!.id.toLong()
+            val key = project!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
         }
 
@@ -253,9 +264,9 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
     private inner class ProjectAdapter : RecyclerView.Adapter<ProjectHolder>() {
         private var mProjects: List<ProjectItem> = ArrayList()
-        private var mTracker: SelectionTracker<Long>? = null
+        private var mTracker: SelectionTracker<String>? = null
 
-        fun setTracker(tracker: SelectionTracker<Long>?) {
+        fun setTracker(tracker: SelectionTracker<String>?) {
             mTracker = tracker
         }
 
@@ -267,7 +278,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 holder.bind(
                     project.project,
                     project.level,
-                    mTracker!!.isSelected(project.project.id.toLong())
+                    mTracker!!.isSelected(UUIDTypeConverter.fromUUID(project.project.id))
                 )
             }
         }
@@ -315,7 +326,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
         override fun getItemId(position: Int): Long {
             if (position < 0 || position >= this.itemCount) return -1
-            return mProjects[position].project.id.toLong()
+            return position.toLong()
         }
 
         inner class ProjectItem(val project: Project, val level: Int)
@@ -368,7 +379,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 }
                 if (projects.isNotEmpty()) {
                     args.putString(ARG_PROJECTS, projects.joinToString(",") {
-                        it?.id?.toString() ?: "null"
+                        it?.id?.asString() ?: "null"
                     })
                 }
                 arguments = args

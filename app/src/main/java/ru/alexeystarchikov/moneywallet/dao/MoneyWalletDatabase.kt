@@ -42,6 +42,9 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
     val historyScheduledTransactionDao: HistoryScheduledTransactionDao
         get() = mDatabaseInternal.historyScheduledTransactionDao
 
+    val idReferenceDao: IdReferenceDao
+        get() = mDatabaseInternal.idReferenceDao
+
     fun recreate(context: Context) {
         mDatabaseInternal = MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
     }

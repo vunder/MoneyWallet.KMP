@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -23,10 +24,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -42,7 +40,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
     private var mAdapter: AccountAdapter? = null
-    private var mGroupId = 0
+    private var mGroupId = emptyGuid()
     private var mViewModel: AccountGroupEditViewModel? = null
     private var _binding: FragmentAccountGroupEditBinding? = null
     private val binding get() = _binding!!
@@ -50,9 +48,9 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mGroupId = arguments?.getInt(ARG_ACCOUNT_GROUP_ID, 0) ?: 0
+        mGroupId = arguments?.getUUID(ARG_ACCOUNT_GROUP_ID) ?: emptyGuid()
         (activity?.application as App).appComponent.inject(this)
-        activity?.setTitle(if (mGroupId > 0) R.string.account_group_edit_title else R.string.account_group_create_title)
+        activity?.setTitle(if (mGroupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
         mViewModel =
             ViewModelProvider(this, mViewModelFactory).get(AccountGroupEditViewModel::class.java)
         mViewModel!!.setGroupId(mGroupId)
@@ -107,7 +105,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
     }
 
     private fun addAccount() {
-        val ids: MutableList<Int> = ArrayList()
+        val ids: MutableList<UUID> = ArrayList()
         val accounts = mViewModel!!.accounts().value
         if (accounts != null) {
             for ((id) in accounts) {
@@ -265,7 +263,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         var mAccounts: List<Account> = ArrayList()
         var position = 0
 
-        private val mCurrencies: Dictionary<Int, Currency?> = Hashtable()
+        private val mCurrencies: Dictionary<UUID, Currency?> = Hashtable()
 
         override fun getItemCount(): Int {
             return mAccounts.size
@@ -336,12 +334,10 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 
     companion object {
         private const val ARG_ACCOUNT_GROUP_ID = "ARG_ACCOUNT_GROUP_ID"
-        fun newInstance(accountGroupId: Int): AccountGroupEditFragment {
-            val fragment = AccountGroupEditFragment()
-            val args = Bundle()
-            args.putInt(ARG_ACCOUNT_GROUP_ID, accountGroupId)
-            fragment.arguments = args
-            return fragment
-        }
+
+        fun newInstance(accountGroupId: UUID): AccountGroupEditFragment =
+            AccountGroupEditFragment().apply {
+                arguments = bundleOf(ARG_ACCOUNT_GROUP_ID to accountGroupId.asString())
+            }
     }
 }

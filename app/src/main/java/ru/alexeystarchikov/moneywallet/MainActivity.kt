@@ -47,7 +47,7 @@ import javax.inject.Inject
 
 class MainActivity : AppCompatActivity() {
     @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
+    lateinit var database: MoneyWalletDatabase
 
     @Inject
     lateinit var eventBus: EventBus
@@ -100,7 +100,7 @@ class MainActivity : AppCompatActivity() {
         eventBus.consumeReplayQueue(EventQueue.SHARED_DATA_RECEIVE_EVENT)
             .doOnNext(::onSharedDataReceivingNotification).subscribe()
 
-        PreferencesHelper.fillDefaultValues(applicationContext)
+        PreferencesHelper.fillDefaultValues(applicationContext, database)
         AppThemeHelper.changeTheme(this)
         AppLanguageHelper.changeLanguage(this)
 
@@ -125,11 +125,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (PreferencesHelper.isReadyToRestore(this)) {
-            mDatabase.recreate(this.application)
+            database.recreate(this.application)
             try {
                 PreferencesHelper.restoreValues(
                     this,
-                    mDatabase.optionDao.all
+                    database.optionDao.all
                 )
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")

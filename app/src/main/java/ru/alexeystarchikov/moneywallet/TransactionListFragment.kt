@@ -27,21 +27,21 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
-import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.TransactionActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
+import java.util.*
 import javax.inject.Inject
 
 class TransactionListFragment : Fragment(), OnBackPressed {
@@ -104,7 +104,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         })
 
         binding.addTransaction.setOnClickListener {
-            val transactionIntent = newIntent(context)
+            val transactionIntent = TransactionActivity.newIntent(requireContext())
             startActivity(transactionIntent)
         }
 
@@ -207,7 +207,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.duplicate_transaction -> {
                 val transactionIntent =
-                    newIntent(context, tracker!!.selection.iterator().next().getId(), true)
+                    TransactionActivity.newIntent(requireContext(), tracker!!.selection.iterator().next().getId(), true)
                 startActivity(transactionIntent)
                 tracker!!.clearSelection()
                 return true
@@ -215,7 +215,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             R.id.change_receiver -> {
                 val activity = activity as AppCompatActivity?
                 if (activity != null) {
-                    val fragment = ReceiverSelectionDialogFragment.newInstance(0, true)
+                    val fragment = ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
                     fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
                         AlertDialog.Builder(activity)
                             .setTitle(R.string.transactions_change_receiver_title)
@@ -243,7 +243,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.change_category -> {
                 if (activity != null) {
-                    val fragment = newInstance(0)
+                    val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
                     fragment.setOnCategorySelectionDialogListener(
                         object : CategorySelectionDialogListener {
                             override fun onCategorySelected(category: Category?) {
@@ -282,7 +282,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.change_project -> {
                 if (activity != null) {
-                    val fragment = ProjectSelectionDialogFragment.newInstance(0)
+                    val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
                     fragment.setOnProjectSelectionDialogListener { project: Project ->
                         AlertDialog.Builder(requireActivity())
                             .setTitle(R.string.transactions_change_project_title)
@@ -352,12 +352,12 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 requireContext(),
                 mDatabase,
                 mDatabase.transactionDao.getReviewTransactions(mReviewType!!, searchText, filter),
-                { id: Int ->
+                { id ->
                     if (!selectionMode) {
                         editTransaction(id)
                     }
                 }
-            ) { id: Int, pos: Int ->
+            ) { id, pos ->
                 if (!selectionMode) {
                     selectionMode = true
                     tracker!!.select(createSelectionKey(pos, id))
@@ -590,8 +590,8 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             else -> null
         }
 
-    private fun editTransaction(id: Int) {
-        val transactionIntent = newIntent(context, id)
+    private fun editTransaction(id: UUID) {
+        val transactionIntent = TransactionActivity.newIntent(requireContext(), id)
         startActivity(transactionIntent)
     }
 
@@ -696,7 +696,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         }
     }
 
-    private fun removeTransactionLocation(transactionId: Int) {
+    private fun removeTransactionLocation(transactionId: UUID) {
         val dao = mDatabase.transactionDao
         if (dao.hasLocation(transactionId)) {
             val transaction = dao[transactionId]

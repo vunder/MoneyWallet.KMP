@@ -66,7 +66,8 @@ object DatabaseHelper {
                     Migration8.MIGRATION,
                     Migration9.MIGRATION,
                     Migration10.MIGRATION,
-                    Migration11.MIGRATION
+                    Migration11.MIGRATION,
+                    Migration12.MIGRATION
             ).filter { migration -> version == 0 || migration.startVersion >= version }
             for (migration in migrations) {
                 if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {

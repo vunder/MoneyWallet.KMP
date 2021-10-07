@@ -25,6 +25,10 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper.getFullName
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.util.*
@@ -47,7 +51,7 @@ class ProjectDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    private var mId = 0
+    private var mId = emptyGuid()
     private var mViewModel: ProjectsViewModel? = null
     private var _binding: DialogProjectBinding? = null
     private val binding get() = _binding!!
@@ -64,8 +68,8 @@ class ProjectDialogFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogProjectBinding.inflate(LayoutInflater.from(context))
-        mId = arguments?.getInt(ARG_PROJECT_ID, 0) ?: 0
-        if (mId > 0) {
+        mId = arguments?.getUUID(ARG_PROJECT_ID) ?: emptyGuid()
+        if (mId.isNotEmpty()) {
             val project = mDatabase.projectDao[mId]
             binding.projectName.setText(project!!.name)
             binding.projectDescription.setText(project.description)
@@ -75,7 +79,7 @@ class ProjectDialogFragment : DialogFragment() {
             .setCancelable(false)
             .setPositiveButton(R.string.dialog_save, null)
             .setNegativeButton(R.string.dialog_cancel, null)
-            .setTitle(if (mId > 0) R.string.project_edit_project else R.string.project_new_project)
+            .setTitle(if (mId.isNotEmpty()) R.string.project_edit_project else R.string.project_new_project)
             .setView(binding.root)
             .create()
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
@@ -138,7 +142,7 @@ class ProjectDialogFragment : DialogFragment() {
                 )
                 binding.projectParentProject.adapter = adapter
                 binding.projectParentProject.isSelected = false
-                if (mId > 0) {
+                if (mId.isNotEmpty()) {
                     var project = mDatabase.projectDao[mId]
                     if (project?.parentId != null) {
                         project = mDatabase.projectDao[project.parentId]
@@ -167,7 +171,7 @@ class ProjectDialogFragment : DialogFragment() {
         } else {
             binding.projectParentProjectLayout.error = null
         }
-        val project = if (mId > 0) {
+        val project = if (mId.isNotEmpty()) {
             mDatabase.projectDao[mId]
         } else {
             Project(name, parentProject)
@@ -186,7 +190,7 @@ class ProjectDialogFragment : DialogFragment() {
         } else {
             project.description = null
         }
-        if (mId > 0) {
+        if (mId.isNotEmpty()) {
             mDatabase.projectDao.update(project)
         } else {
             project.id = mDatabase.projectDao.add(project)
@@ -248,23 +252,22 @@ class ProjectDialogFragment : DialogFragment() {
 
     companion object {
         private val ARG_PROJECT_ID = ProjectDialogFragment::class.java.name + ".PROJECT_ID"
-        fun edit(fragmentManager: FragmentManager?, projectId: Int): Maybe<Project> {
-            return Maybe.create { source: MaybeEmitter<Project> ->
-                val fragment = ProjectDialogFragment()
-                val args = Bundle()
-                if (projectId > 0) {
-                    args.putInt(ARG_PROJECT_ID, projectId)
-                }
-                fragment.arguments = args
-                fragment.show(fragmentManager!!, "ProjectEditDialog" + Date().time)
-                fragment.setOnProjectDialogListener { project ->
-                    if (project != null) {
-                        source.onSuccess(project)
-                    } else {
-                        source.onComplete()
+
+        fun edit(fragmentManager: FragmentManager?, projectId: UUID): Maybe<Project> =
+            Maybe.create { source: MaybeEmitter<Project> ->
+                ProjectDialogFragment().apply {
+                    arguments = Bundle().apply {
+                        putUUID(ARG_PROJECT_ID, projectId)
                     }
+                    setOnProjectDialogListener { project ->
+                        if (project != null) {
+                            source.onSuccess(project)
+                        } else {
+                            source.onComplete()
+                        }
+                    }
+                    show(fragmentManager!!, "ProjectEditDialog" + Date().time)
                 }
             }
-        }
     }
 }

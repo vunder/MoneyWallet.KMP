@@ -22,8 +22,8 @@ class TransactionAdapter(
     private val context: Context,
     private val mDatabase: MoneyWalletDatabase,
     factory: DataSource.Factory<Int, Transaction>,
-    private val clickListener: ((Int) -> Unit)?,
-    private val longClickListener: ((Int, Int) -> Unit)?
+    private val clickListener: ((UUID) -> Unit)?,
+    private val longClickListener: ((UUID, Int) -> Unit)?
 ) : PagingDataAdapter<Transaction, RecyclerView.ViewHolder>(object :
     DiffUtil.ItemCallback<Transaction>() {
     override fun areItemsTheSame(oldItem: Transaction, newItem: Transaction): Boolean {
@@ -38,14 +38,14 @@ class TransactionAdapter(
     }
 }) {
     private val mTransactionsDao: TransactionDao = mDatabase.transactionDao
-    private val mCurrencies: Dictionary<Int?, Currency> = Hashtable()
+    private val mCurrencies: Dictionary<UUID?, Currency> = Hashtable()
     private val preserveDecimals: Boolean = PreferencesHelper.getPreserveDecimals(context)
     private val dateFormat: String = PreferencesHelper.getTransactionDateFormat(context)
-    private val mAccounts: Dictionary<Int?, String?> = Hashtable()
-    private val mAccounts1: Dictionary<Int?, Boolean?> = Hashtable()
-    private val mReceivers: Dictionary<Int?, String?> = Hashtable()
-    private val mCategories: Dictionary<Int?, String?> = Hashtable()
-    private val mProjects: Dictionary<Int?, String?> = Hashtable()
+    private val mAccounts: Dictionary<UUID?, String?> = Hashtable()
+    private val mAccounts1: Dictionary<UUID?, Boolean?> = Hashtable()
+    private val mReceivers: Dictionary<UUID?, String?> = Hashtable()
+    private val mCategories: Dictionary<UUID?, String?> = Hashtable()
+    private val mProjects: Dictionary<UUID?, String?> = Hashtable()
     private val showTime: Boolean = PreferenceManager.getDefaultSharedPreferences(context)
         .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     private var tracker: SelectionTracker<String>? = null
@@ -57,7 +57,7 @@ class TransactionAdapter(
         this.tracker = tracker
     }
 
-    private fun processCurrencyForAccount(accountId: Int, db: MoneyWalletDatabase) {
+    private fun processCurrencyForAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var currency = mCurrencies[accountId]
         if (currency == null) {
             currency = db.currencyDao.getForAccount(accountId)
@@ -66,7 +66,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processAccount(accountId: Int, db: MoneyWalletDatabase) {
+    private fun processAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var accountName = mAccounts[accountId]
         if (accountName == null) {
             val account = db.accountDao[accountId]
@@ -80,7 +80,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processReceiver(receiverId: Int, db: MoneyWalletDatabase) {
+    private fun processReceiver(receiverId: UUID, db: MoneyWalletDatabase) {
         var receiver = mReceivers[receiverId]
         if (receiver == null) {
             receiver = db.receiverDao[receiverId]?.name
@@ -89,7 +89,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processCategory(categoryId: Int, db: MoneyWalletDatabase) {
+    private fun processCategory(categoryId: UUID, db: MoneyWalletDatabase) {
         var category = mCategories[categoryId]
         if (category == null) {
             category = db.categoryDao[categoryId]?.fullName
@@ -99,7 +99,7 @@ class TransactionAdapter(
         }
     }
 
-    private fun processProject(projectId: Int, db: MoneyWalletDatabase) {
+    private fun processProject(projectId: UUID, db: MoneyWalletDatabase) {
         var project = mProjects[projectId]
         if (project == null) {
             project = db.projectDao[projectId]?.fullName

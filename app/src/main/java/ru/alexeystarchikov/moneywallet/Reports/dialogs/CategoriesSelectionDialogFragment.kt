@@ -16,6 +16,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
@@ -31,6 +32,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Category
 import java.util.*
 import javax.inject.Inject
@@ -50,7 +53,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     private var canIncludeEmptyCategory = false
     private var reportSettings: ReportSettings? = null
     private var maxCount = 0
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var items: List<Category>? = null
     private var ignoreRecursiveSelection = false
     private var _binding: DialogReportCategorySelectionBinding? = null
@@ -116,7 +119,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         }
         binding.checkAll.setOnClickListener {
             ignoreRecursiveSelection = maxCount > 0
-            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            tracker?.setItemsSelected(items!!.map { it.id.asString() }, true)
             ignoreRecursiveSelection = false
             raiseNoneSelected()
         }
@@ -140,31 +143,37 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                 tracker = SelectionTracker.Builder(
                     "mySelection",
                     binding.recyclerView,
-                    MyStableIdKeyProvider(binding.recyclerView),
-                    object : ItemDetailsLookup<Long>() {
-                        override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                    object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                        override fun getKey(position: Int): String =
+                            (binding.recyclerView.adapter as CategoryAdapter).mCategories[position].category.id.asString()
+
+                        override fun getPosition(key: String): Int {
+                            val id = key.toUUID()
+                            return (binding.recyclerView.adapter as CategoryAdapter).mCategories.indexOfFirst { it.category.id == id }
+                        }
+                    },
+                    object : ItemDetailsLookup<String>() {
+                        override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
                             val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
                             if (view != null) {
                                 val vh = binding.recyclerView.getChildViewHolder(view)
-                                if (vh != null) {
-                                    return object : ItemDetails<Long>() {
-                                        override fun getPosition(): Int {
-                                            return vh.bindingAdapterPosition
-                                        }
+                                if (vh is CategoryHolder) {
+                                    return object : ItemDetails<String>() {
+                                        override fun getPosition(): Int =
+                                            vh.bindingAdapterPosition
 
-                                        override fun getSelectionKey(): Long {
-                                            return vh.itemId
-                                        }
+                                        override fun getSelectionKey(): String =
+                                            vh.category!!.id.asString()
                                     }
                                 }
                             }
                             return null
                         }
                     },
-                    StorageStrategy.createLongStorage()
+                    StorageStrategy.createStringStorage()
                 )
-                    .withSelectionPredicate(object : SelectionPredicate<Long>() {
-                        override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
+                    .withSelectionPredicate(object : SelectionPredicate<String>() {
+                        override fun canSetStateForKey(key: String, nextState: Boolean): Boolean {
                             if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
                                 Toast.makeText(
                                     context,
@@ -199,28 +208,23 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                     //Getting top 5 most frequently used categories for Dynamics in Categories report
                     val topCategories = database.categoryDao.getTopFrequentCategories(5)
                     if (topCategories.isNotEmpty()) {
-                        ids = IntArray(topCategories.size)
-                        for (i in topCategories.indices) {
-                            ids[i] = topCategories[i].id
-                        }
+                        ids = topCategories.map { it.id }
                     }
                 }
                 if (ids != null) {
-                    for (id in ids) {
-                        tracker!!.select(id.toLong())
-                    }
+                    ids.forEach { tracker!!.select(it.asString()) }
                 } else {
                     for (i in 0 until if (maxCount > 0) maxCount else list.size) {
-                        tracker!!.select(list[i].id.toLong())
+                        tracker!!.select(list[i].id.asString())
                     }
                 }
-                tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
-                    override fun onItemStateChanged(key: Long, selected: Boolean) {
+                tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+                    override fun onItemStateChanged(key: String, selected: Boolean) {
                         if (ignoreRecursiveSelection) return
                         ignoreRecursiveSelection = true
-                        val localIds: MutableList<Long> = ArrayList()
+                        val localIds: MutableList<String> = ArrayList()
                         val queue: MutableList<Category> = ArrayList()
-                        val id = key.toInt()
+                        val id = key.toUUID()
                         for (item in items!!) {
                             if (item.id == id) {
                                 queue.add(item)
@@ -235,7 +239,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                                 if (selected && maxCount > 0 && selectedCount >= maxCount) break
                                 if (items!![i].parentId == id1) {
                                     queue.add(items!![i])
-                                    localIds.add(items!![i].id.toLong())
+                                    localIds.add(items!![i].id.asString())
                                     ++selectedCount
                                 }
                             }
@@ -262,15 +266,10 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         if (tracker != null) {
             if (tracker!!.selection.size() != items!!.size) {
                 //Selected some categories
-                val idsArray = IntArray(tracker!!.selection.size())
-                var i = 0
-                for (id in tracker!!.selection) {
-                    idsArray[i++] = id.toInt()
-                }
-                if (idsArray.isEmpty() && !canIncludeEmptyCategory) {
+                if (!tracker!!.hasSelection() && !canIncludeEmptyCategory) {
                     viewModel!!.configuration.categories = null
                 } else {
-                    viewModel!!.configuration.categories = idsArray
+                    viewModel!!.configuration.categories = tracker!!.selection.map { it.toUUID() }
                 }
             } else {
                 //Selected all categories
@@ -291,7 +290,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             )
         ), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        private var category: Category? = null
+        var category: Category? = null
 
         fun bind(category: Category?, level: Int, isActivated: Boolean) {
             this.category = category
@@ -304,7 +303,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = category!!.id.toLong()
+            val key = category!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
         }
 
@@ -314,10 +313,10 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class CategoryAdapter : RecyclerView.Adapter<CategoryHolder>() {
-        private var mCategories = emptyList<CategoryItem>()
-        private var tracker: SelectionTracker<Long>? = null
+        var mCategories = emptyList<CategoryItem>()
+        private var tracker: SelectionTracker<String>? = null
 
-        fun setTracker(tracker: SelectionTracker<Long>?) {
+        fun setTracker(tracker: SelectionTracker<String>?) {
             this.tracker = tracker
         }
 
@@ -331,7 +330,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                 holder.bind(
                     category.category,
                     category.level,
-                    tracker!!.isSelected(category.category.id.toLong())
+                    tracker!!.isSelected(category.category.id.asString())
                 )
             }
         }
@@ -379,10 +378,10 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             }
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            return mCategories[position].category.id.toLong()
-        }
+//        override fun getItemId(position: Int): Long {
+//            if (position < 0 || position >= this.itemCount) return -1
+//            return mCategories[position].category.id.toLong()
+//        }
 
         inner class CategoryItem(var category: Category, var level: Int)
 

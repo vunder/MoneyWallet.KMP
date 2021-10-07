@@ -11,8 +11,7 @@ class CalendarViewActivity : SingleFragmentActivity() {
     }
 
     companion object {
-        fun newIntent(packageContext: Context?): Intent {
-            return Intent(packageContext, CalendarViewActivity::class.java)
-        }
+        fun newIntent(packageContext: Context): Intent =
+            Intent(packageContext, CalendarViewActivity::class.java)
     }
 }

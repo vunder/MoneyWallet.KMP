@@ -6,10 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
-import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
@@ -20,8 +17,8 @@ class TransactionHolder(
     private val binding: ListItemTransactionBinding,
     dateFormat: String,
     showTime: Boolean,
-    private val clickListener: ((Int) -> Unit)?,
-    private val longClickListener: ((Int, Int) -> Unit)?
+    private val clickListener: ((UUID) -> Unit)?,
+    private val longClickListener: ((UUID, Int) -> Unit)?
 ) : RecyclerView.ViewHolder(binding.root), IdHolder {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
@@ -30,12 +27,12 @@ class TransactionHolder(
 
     fun bind(
         transaction: Transaction,
-        currencies: Dictionary<Int?, Currency>,
-        accounts: Dictionary<Int?, String?>,
-        accounts1: Dictionary<Int?, Boolean?>,
-        receivers: Dictionary<Int?, String?>,
-        categories: Dictionary<Int?, String?>,
-        projects: Dictionary<Int?, String?>,
+        currencies: Dictionary<UUID?, Currency>,
+        accounts: Dictionary<UUID?, String?>,
+        accounts1: Dictionary<UUID?, Boolean?>,
+        receivers: Dictionary<UUID?, String?>,
+        categories: Dictionary<UUID?, String?>,
+        projects: Dictionary<UUID?, String?>,
         hasSplits: Boolean,
         hasLocation: Boolean,
         hasImages: Boolean,
@@ -134,6 +131,6 @@ class TransactionHolder(
         mDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     }
 
-    override val id: Int
-        get() = transaction?.id ?: 0
+    override val id: UUID
+        get() = transaction?.id ?: emptyGuid()
 }

@@ -33,6 +33,15 @@ class ScheduledTransactionDetails {
     )
     var project: Project? = null
 
+//    @Relation(
+//        parentColumn = "AccountAccountID",
+//        entityColumn = "CurrencyID",
+//        associateBy = Junction(
+//            Account::class,
+//            parentColumn = "AccountID",
+//            entityColumn = "CurrencyCurrencyID"
+//        )
+//    )
     @Ignore
     var currency: Currency? = null
 

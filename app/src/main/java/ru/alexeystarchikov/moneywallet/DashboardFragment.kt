@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -407,12 +408,12 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             }
             when (actionItem.id) {
                 R.id.add_transaction -> {
-                    val transactionIntent = TransactionActivity.newIntent(context)
+                    val transactionIntent = TransactionActivity.newIntent(requireContext())
                     startActivity(transactionIntent)
                 }
                 R.id.add_scheduled_transaction -> {
                     val scheduledTransactionIntent =
-                        TransactionActivity.newScheduledIntent(context, 0)
+                        TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
                 R.id.scan_qrcode -> observer!!.scan()

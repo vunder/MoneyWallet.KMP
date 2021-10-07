@@ -4,7 +4,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Tag
+import java.util.*
 import javax.inject.Inject
 
 class TagEditViewModel @Inject internal constructor(private val database: MoneyWalletDatabase) : ViewModel() {
@@ -17,7 +20,7 @@ class TagEditViewModel @Inject internal constructor(private val database: MoneyW
     val canSave: LiveData<Boolean>
         get() = _canSave
 
-    fun edit(id: Int? = null) {
+    fun edit(id: UUID? = null) {
         id?.let {
             tag = database.tagDao[id] ?: Tag()
         } ?: run {
@@ -36,7 +39,7 @@ class TagEditViewModel @Inject internal constructor(private val database: MoneyW
         if (tag.name.isBlank())
             return false
 
-        if (tag.id == 0) {
+        if (tag.id.isEmpty()) {
             tag.id = database.tagDao.insert(tag)
         } else {
             database.tagDao.update(tag)
@@ -45,6 +48,6 @@ class TagEditViewModel @Inject internal constructor(private val database: MoneyW
     }
 
     private fun raiseCanSave() {
-        _canSave.postValue(tag.id == 0 && tag.name.isNotBlank() || tag.id > 0 && !database.tagDao.hasTag(tag.name))
+        _canSave.postValue(tag.id.isEmpty() && tag.name.isNotBlank() || tag.id.isNotEmpty() && !database.tagDao.hasTag(tag.name))
     }
 }

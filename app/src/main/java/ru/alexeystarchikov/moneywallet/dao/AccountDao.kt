@@ -9,41 +9,33 @@ import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import java.math.BigDecimal
+import java.util.*
 
 @Dao
 abstract class AccountDao {
-    fun add(account: Account): Int {
-        account.id = lastAccountId() + 1
+    fun add(account: Account): UUID {
+        account.id = UUID.randomUUID()
         addAccount(account)
         return account.id
     }
 
-    fun add(group: AccountsGroup): Int {
-        group.id = lastAccountsGroupId() + 1
+    fun add(group: AccountsGroup): UUID {
+        group.id = UUID.randomUUID()
         addGroup(group)
         return group.id
     }
 
-    fun add(pair: AccountGroupPair): Int {
-        pair.id = lastAccountGroupPairId() + 1
+    fun add(pair: AccountGroupPair): UUID {
+        pair.id = UUID.randomUUID()
         addPair(pair)
         return pair.id
     }
 
-    @Query("SELECT AccountID from Account ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastAccountId(): Int
-
     @Insert
     protected abstract fun addAccount(account: Account)
 
-    @Query("SELECT AccountsGroupID from AccountsGroup ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastAccountsGroupId(): Int
-
     @Insert
     protected abstract fun addGroup(group: AccountsGroup)
-
-    @Query("SELECT AccountGroupPairID from AccountGroupPair ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastAccountGroupPairId(): Int
 
     @Insert
     protected abstract fun addPair(pair: AccountGroupPair)
@@ -77,30 +69,30 @@ abstract class AccountDao {
     abstract fun query(query: String): Flow<List<Account>>
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract operator fun get(id: Int): Account?
+    abstract operator fun get(id: UUID): Account?
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getLive(id: Int): Flow<Account?>
+    abstract fun getLive(id: UUID): Flow<Account?>
 
     @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
     abstract fun hasItems(): Boolean
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun getBalance(accountId: Int): BigDecimal
+    abstract fun getBalance(accountId: UUID): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun getConfirmedBalance(accountId: Int): Flow<BigDecimal>
+    abstract fun getConfirmedBalance(accountId: UUID): Flow<BigDecimal>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String?): Account?
 
     @Query("SELECT DISTINCT `Transaction`.AccountAccountID FROM `Transaction` JOIN `Transaction` AS OtherTransaction ON OtherTransaction.TransactionID=`Transaction`.OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
-    abstract fun getRelatedAccounts(accountId: Int): List<Int>
+    abstract fun getRelatedAccounts(accountId: UUID): List<UUID>
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
-    abstract fun isConsidered(accountId: Int): Boolean
+    abstract fun isConsidered(accountId: UUID): Boolean
 
     @Query("SELECT * FROM Account LIMIT 1")
     abstract fun first(): Account?
@@ -113,14 +105,14 @@ abstract class AccountDao {
     abstract val groupsWithDetails: Flow<List<AccountGroupDetails>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
-    abstract fun getGroup(id: Int): AccountsGroup?
+    abstract fun getGroup(id: UUID): AccountsGroup?
 
     @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
-    abstract fun getGroupAccounts(groupId: Int): List<Account>
+    abstract fun getGroupAccounts(groupId: UUID): List<Account>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
-    abstract fun clearGroup(groupId: Int)
+    abstract fun clearGroup(groupId: UUID)
 
     @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
-    abstract fun getAccountsWithCurrency(currencyId: Int): List<Account>
+    abstract fun getAccountsWithCurrency(currencyId: UUID): List<Account>
 }

@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Entity(
     tableName = "Option",
@@ -9,8 +11,9 @@ import androidx.room.*
     ]
 )
 data class Option(
+    @PrimaryKey
     @ColumnInfo(name = "OptionID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
@@ -19,5 +22,5 @@ data class Option(
     var value: String? = null
 ) : SyncModel() {
     @Ignore
-    constructor(name: String, value: String?) : this(0, name, value)
+    constructor(name: String, value: String?) : this(emptyGuid(), name, value)
 }

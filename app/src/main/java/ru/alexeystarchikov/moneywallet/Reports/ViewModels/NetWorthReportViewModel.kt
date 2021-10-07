@@ -7,6 +7,8 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -22,7 +24,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder()
         applyAccountsFilter(transactionsConditions)
@@ -39,7 +41,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
                 if (currency.isMain)
                     currencyRateStatement
                 else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         //Getting initial value
         var sum = database.query(
                 "SELECT TOTAL(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
@@ -99,7 +101,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 val item = ChartItem()
-                item.Id = items.size
+                item.Id = UUID.randomUUID()
                 item.Date = dates[0]!!
                 item.Value = sum
                 item.Title = sdf.format(item.Date)

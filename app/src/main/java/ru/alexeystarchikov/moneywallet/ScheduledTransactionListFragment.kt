@@ -48,7 +48,7 @@ class ScheduledTransactionListFragment : Fragment() {
     private var mAdapter: ScheduledTransactionAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
     private val contract =
-        registerForActivityResult<Int, String>(ScheduleEditActivityContract()) { }
+        registerForActivityResult<UUID, String>(ScheduleEditActivityContract()) { }
     private lateinit var sdf: SimpleDateFormat
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,11 +99,11 @@ class ScheduledTransactionListFragment : Fragment() {
             when (actionItem.id) {
                 R.id.add_scheduled_transaction -> {
                     val scheduledTransactionIntent =
-                        TransactionActivity.newScheduledIntent(context, 0)
+                        TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
                 R.id.add_transaction -> {
-                    val transactionIntent = TransactionActivity.newIntent(context)
+                    val transactionIntent = TransactionActivity.newIntent(requireContext())
                     startActivity(transactionIntent)
                 }
                 R.id.scan_qrcode -> observer!!.scan()
@@ -186,7 +186,7 @@ class ScheduledTransactionListFragment : Fragment() {
                     null
                 ).use { cursor ->
                     while (cursor.moveToNext()) {
-                        val id = cursor.getInt(0)
+                        val id = cursor.getUUID(0)
                         it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
                             cursor.getInt(1) > 0
                     }
@@ -219,7 +219,7 @@ class ScheduledTransactionListFragment : Fragment() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_schedule_add) {
-            val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(context, 0)
+            val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
             startActivity(scheduledTransactionIntent)
             return true
         }
@@ -228,7 +228,7 @@ class ScheduledTransactionListFragment : Fragment() {
 
     private fun edit(transaction: ScheduledTransactionDetails) {
         val scheduledTransactionIntent =
-            TransactionActivity.newScheduledIntent(context, transaction.transaction.id)
+            TransactionActivity.newScheduledIntent(requireContext(), transaction.transaction.id)
         startActivity(scheduledTransactionIntent)
     }
 
@@ -265,7 +265,7 @@ class ScheduledTransactionListFragment : Fragment() {
 
     private fun editAndExecute(transaction: ScheduledTransactionDetails) {
         val transactionIntent =
-            TransactionActivity.newScheduleExecuteIntent(context, transaction.transaction.id)
+            TransactionActivity.newScheduleExecuteIntent(requireContext(), transaction.transaction.id)
         startActivity(transactionIntent)
     }
 
@@ -362,7 +362,7 @@ class ScheduledTransactionListFragment : Fragment() {
 
     private fun duplicate(transaction: ScheduledTransactionDetails) {
         val scheduledTransactionIntent =
-            TransactionActivity.newScheduledIntent(context, transaction.transaction.id, true)
+            TransactionActivity.newScheduledIntent(requireContext(), transaction.transaction.id, true)
         startActivity(scheduledTransactionIntent)
     }
 
@@ -432,9 +432,9 @@ class ScheduledTransactionListFragment : Fragment() {
         }
     }
 
-    inner class ScheduleEditActivityContract : ActivityResultContract<Int?, String?>() {
-        override fun createIntent(context: Context, input: Int?): Intent {
-            return TransactionActivity.newScheduledIntent(getContext(), input!!)
+    inner class ScheduleEditActivityContract : ActivityResultContract<UUID, String?>() {
+        override fun createIntent(context: Context, input: UUID): Intent {
+            return TransactionActivity.newScheduledIntent(context, input)
         }
 
         override fun parseResult(resultCode: Int, intent: Intent?): String? {

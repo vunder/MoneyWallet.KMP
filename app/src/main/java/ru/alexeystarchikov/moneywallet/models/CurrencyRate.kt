@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
 @Entity(
@@ -12,11 +13,12 @@ import java.util.*
 )
 @TypeConverters(DateTypeConverter::class)
 data class CurrencyRate(
+    @PrimaryKey
     @ColumnInfo(name = "RateID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentCurrencyCurrencyID")
-    var parentCurrencyId: Int? = null,
+    var parentCurrencyId: UUID? = null,
 
     @ColumnInfo(name = "Date")
     var date: Date? = Date(),

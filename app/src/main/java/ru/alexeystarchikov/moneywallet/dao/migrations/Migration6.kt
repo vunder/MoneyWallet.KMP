@@ -19,7 +19,7 @@ object Migration6 {
                 }
                 val masterInfo = database.getSqlInfo()
                 for (info in masterInfo) {
-                    database.execSQL("DROP " + info.type + " IF EXISTS `" + info.name + "`")
+                    database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`")
                 }
                 database.recreateTable("ScheduledTransaction", "CREATE TABLE `ScheduledTransaction`(`ScheduleID` INTEGER PRIMARY KEY ASC autoincrement NOT NULL ,`ReceiverReceiverID` INTEGER NULL ,`Date` TEXT NOT NULL ,`AccountAccountID` INTEGER NOT NULL ,`Amount` REAL NOT NULL ,`CategoryCategoryID` INTEGER NULL ,`ProjectProjectID` INTEGER NULL ,`IsConfirmed` INTEGER NOT NULL ,`Number` TEXT ,`Memo` TEXT ,`Contact` TEXT ,`OtherTransactionScheduleID` INTEGER NULL ,`Type` INTEGER NOT NULL ,`RepeatPeriod` INTEGER NULL ,`RepeatCount` INTEGER ull ,`NextPayDate` TEXT NOT NULL ,`PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL , `ExecuteAutomatically` INTEGER NOT NULL DEFAULT(0), `GenerateNumber` INTEGER NOT NULL DEFAULT(0), `SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000')")
                 database.execSQL("update sqlite_sequence set seq=${seq} where name='ScheduledTransaction'")

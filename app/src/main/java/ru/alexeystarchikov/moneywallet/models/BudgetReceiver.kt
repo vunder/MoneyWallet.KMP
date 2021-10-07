@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.util.*
 
 @Entity(
     tableName = "BudgetReceiver",
@@ -9,15 +11,16 @@ import androidx.room.*
     ]
 )
 data class BudgetReceiver(
+    @PrimaryKey
     @ColumnInfo(name = "BudgetReceiverID")
-    var id: Int = 0,
+    var id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ParentBudgetBudgetID")
-    var budgetId: Int = 0,
+    var budgetId: UUID = emptyGuid(),
 
     @ColumnInfo(name = "ReceiverReceiverID")
-    var receiverId: Int? = null
+    var receiverId: UUID? = null
 ) : SyncModel() {
     @Ignore
-    constructor(receiverId: Int, budgetId: Int) : this(0, budgetId, receiverId)
+    constructor(receiverId: UUID?, budgetId: UUID) : this(emptyGuid(), budgetId, receiverId)
 }

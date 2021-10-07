@@ -3,14 +3,10 @@ package ru.alexeystarchikov.moneywallet.models
 import androidx.room.TypeConverter
 import java.util.*
 
-class UUIDTypeConverter {
+object UUIDTypeConverter {
     @TypeConverter
-    fun fromUUID(value: UUID): String {
-        return value.toString().uppercase()
-    }
+    fun fromUUID(value: UUID?): String? = value?.toString()?.uppercase()
 
     @TypeConverter
-    fun toUUID(value: String): UUID {
-        return UUID.fromString(value)
-    }
+    fun toUUID(value: String?): UUID? = if (value == null) null else UUID.fromString(value)
 }

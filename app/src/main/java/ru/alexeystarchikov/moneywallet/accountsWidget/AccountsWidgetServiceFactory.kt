@@ -14,16 +14,22 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.*
 
-class AccountsWidgetServiceFactory internal constructor(private val context: Context, intent: Intent) : RemoteViewsFactory {
+class AccountsWidgetServiceFactory internal constructor(
+    private val context: Context,
+    intent: Intent
+) : RemoteViewsFactory {
     private val accounts: MutableList<Account?> = ArrayList()
-    private val currencies: MutableMap<Int, Currency> = HashMap()
-    private val appWidgetId: Int = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,
-            AppWidgetManager.INVALID_APPWIDGET_ID)
+    private val currencies: MutableMap<UUID, Currency> = HashMap()
+    private val appWidgetId: Int = intent.getIntExtra(
+        AppWidgetManager.EXTRA_APPWIDGET_ID,
+        AppWidgetManager.INVALID_APPWIDGET_ID
+    )
 
     override fun onCreate() {
         // In onCreate() you set up any connections / cursors to your data source. Heavy lifting,
@@ -78,13 +84,9 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
         return 1
     }
 
-    override fun getItemId(position: Int): Long {
-        return accounts[position]!!.id.toLong()
-    }
+    override fun getItemId(position: Int): Long = position.toLong()
 
-    override fun hasStableIds(): Boolean {
-        return true
-    }
+    override fun hasStableIds(): Boolean = true
 
     private fun updateItem(remoteViews: RemoteViews, position: Int) {
         if (position < 0 || position >= accounts.size)
@@ -103,23 +105,29 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
 //                    properties["Image size"] = account.image?.size?.toString() ?: ""
 //                    properties["position"] = position.toString()
 //                    CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
-                    remoteViews.setImageViewResource(R.id.account_image, account.type.getImageResource())
+                    remoteViews.setImageViewResource(
+                        R.id.account_image,
+                        account.type.getImageResource()
+                    )
                 }
             } else {
-                remoteViews.setImageViewResource(R.id.account_image, account.type.getImageResource())
+                remoteViews.setImageViewResource(
+                    R.id.account_image,
+                    account.type.getImageResource()
+                )
             }
             remoteViews.setTextViewText(R.id.account_name, account.name)
             val currency = currencies[account.currencyId]
             currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(context))
             val balance = account.balance ?: BigDecimal.ZERO
             remoteViews.setTextViewText(
-                    R.id.account_balance,
-                    currency?.amountToText(balance) ?: balance.toString()
+                R.id.account_balance,
+                currency?.amountToText(balance) ?: balance.toString()
             )
             //Open account details on click
             val intent = Intent(context, AccountDetailsActivity::class.java)
             val bundle = Bundle().apply {
-                putInt(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
+                putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
             }
             intent.putExtras(bundle)
             intent.data = Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
@@ -134,12 +142,11 @@ class AccountsWidgetServiceFactory internal constructor(private val context: Con
         currencies.clear()
         val db = MoneyWalletDatabase.createInstance(context)
         AccountsBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId)
-                .map { db.accountDao[it] }
-                .filterNotNull()
-                .forEach {
-                    accounts.add(it)
-                    currencies[it.currencyId] = db.currencyDao[it.currencyId]!!
-                }
+            .mapNotNull { db.accountDao[it] }
+            .forEach {
+                accounts.add(it)
+                currencies[it.currencyId] = db.currencyDao[it.currencyId]!!
+            }
         db.close()
     }
 }

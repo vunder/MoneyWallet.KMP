@@ -123,11 +123,11 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
     private inner class SplitsAdapter(currency: Currency?) : RecyclerView.Adapter<SplitViewHolder>() {
         var mSplits: List<Split>? = ArrayList()
         private var mCurrency: Currency?
-        private val mCategories: Dictionary<Int, String?> = Hashtable()
-        private val mProjects: Dictionary<Int, String> = Hashtable()
+        private val mCategories: Dictionary<UUID, String?> = Hashtable()
+        private val mProjects: Dictionary<UUID, String> = Hashtable()
         var position = 0
 
-        private fun processCategory(categoryId: Int) {
+        private fun processCategory(categoryId: UUID) {
             if (context == null) return
             var category = mCategories[categoryId]
             if (category == null) {
@@ -136,7 +136,7 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
             }
         }
 
-        private fun processProject(projectId: Int) {
+        private fun processProject(projectId: UUID) {
             if (context == null) return
             var project = mProjects[projectId]
             if (project == null) {
@@ -195,8 +195,8 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
 
         fun bind(split: Split?,
                  currency: Currency?,
-                 categories: Dictionary<Int, String?>,
-                 projects: Dictionary<Int, String>) {
+                 categories: Dictionary<UUID, String?>,
+                 projects: Dictionary<UUID, String>) {
             mSplit = split
             if (mSplit!!.categoryId != null) {
                 mCategoryView.text = categories[mSplit!!.categoryId]

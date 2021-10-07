@@ -84,7 +84,7 @@ object PreferencesHelper {
     const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
 
     @SuppressLint("HardwareIds")
-    fun fillDefaultValues(context: Context) {
+    fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_security, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false)
@@ -262,7 +262,17 @@ object PreferencesHelper {
                     .putBoolean("Registered", oneDrivePrefs.getBoolean("Registered", false)).apply()
             oneDrivePrefs.edit().clear().apply()
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 8).apply()
+        if (version < 9) {
+            // Making any call to force database migration
+            database.idReferenceDao.get("", 0)
+
+            try {
+                PreferenceMigration9.migrate(database, sharedPreferences, context)
+            }catch (ex:Exception) {
+                CrashesHelper.logError(ex, "Prefs migration 9")
+            }
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 9).apply()
     }
 
     fun readyToRestore(context: Context?) {
@@ -282,6 +292,7 @@ object PreferencesHelper {
 
     private const val APPLICATION_PREFIX = "application."
     private val TAG = PreferencesHelper::class.java.simpleName
+
     fun restoreValues(activity: Activity, options: List<Option>) {
         //Removing custom reports
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
@@ -323,27 +334,24 @@ object PreferencesHelper {
                 } else {
                     editor.remove("app_language")
                 }
-                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
                     LAST_USED_ACCOUNT_ID,
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
-                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
                     "last_used_category_id",
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
-                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putUUID(
                     "last_used_transfer_account_id",
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
-                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putInt(
+                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
                     "last_used_project_id",
-                    value!!.toInt()
+                    value!!.toUUID()
                 )
                 APPLICATION_PREFIX + "accountsorder" -> {
-                    val ids = (value
-                        ?: "").split("&".toRegex())
-                        .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-                    editor.putString(ACCOUNTS_ORDER, ids.joinToString(","))
+                    editor.putString(ACCOUNTS_ORDER, value)
                 }
                 APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
                     SHOW_CLOSED_ACCOUNTS,
@@ -642,23 +650,22 @@ object PreferencesHelper {
                             valueRoot.textContent.replace("Z$".toRegex(), "+0000")
                         )
                         ReportConfiguration.AccountsName, ReportConfiguration.CategoriesName, ReportConfiguration.ProjectsName, ReportConfiguration.ReceiversName, ReportConfiguration.TagsName -> {
-                            val set = ArrayList<String?>()
+                            val set = ArrayList<String>()
                             val nodeList = valueRoot.childNodes
                             var k = 0
                             while (k < nodeList.length) {
                                 val content = nodeList.item(k).textContent
                                 try {
-                                    val v = content.toInt()
-                                    set.add(v.toString())
+                                    set.add(content)
                                 } catch (ignored: NumberFormatException) {
                                 }
                                 ++k
                             }
                             editor.putString(name, set.joinToString(","))
                         }
-                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putInt(
+                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putUUID(
                             name,
-                            valueRoot.textContent.toInt()
+                            valueRoot.textContent.toUUID()
                         )
                         ReportConfiguration.ReportFrequencyName -> editor.putInt(
                             name,
@@ -833,10 +840,10 @@ object PreferencesHelper {
     fun getPreserveDecimals(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
 
-    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): Int {
-        var accountId = preferences.getInt(LAST_USED_ACCOUNT_ID, 0)
-        if (accountId > 0 && db.accountDao[accountId] == null) {
-            accountId = 0
+    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): UUID {
+        var accountId = preferences.getUUID(LAST_USED_ACCOUNT_ID)
+        if (accountId.isNotEmpty() && db.accountDao[accountId] == null) {
+            accountId = emptyGuid()
             preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply()
         }
         return accountId
@@ -1192,10 +1199,8 @@ object PreferencesHelper {
             removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao)
         }
         //Accounts order
-        var order = preferences.getString(ACCOUNTS_ORDER, "")
+        val order = preferences.getString(ACCOUNTS_ORDER, "")
         if (!order.isNullOrBlank()) {
-            order =
-                order.split(",".toRegex()).mapIndexed { index, s -> "$index=$s" }.joinToString("&")
             updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
@@ -1290,7 +1295,7 @@ object PreferencesHelper {
                 var i = 0
                 var changed = false
                 while (i < itemsList.size) {
-                    val account = list.firstOrNull { it.account.id.toString() == itemsList[i] }
+                    val account = list.firstOrNull { it.account.id.asString() == itemsList[i] }
                     if (account != null) {
                         list.remove(account)
                         list.add(i, account)
@@ -1364,7 +1369,7 @@ object PreferencesHelper {
                         reportOptions.name = containerName
                     }
                     reportOptions.value = configBuilder.toString()
-                    if (reportOptions.id == 0) {
+                    if (reportOptions.id.isEmpty()) {
                         dao.add(reportOptions)
                     } else {
                         dao.update(reportOptions)
@@ -1445,7 +1450,7 @@ object PreferencesHelper {
                     reportOptions.name = containerName
                 }
                 reportOptions.value = configBuilder.toString()
-                if (reportOptions.id == 0) {
+                if (reportOptions.id.isEmpty()) {
                     dao.add(reportOptions)
                 } else {
                     dao.update(reportOptions)
@@ -1455,12 +1460,12 @@ object PreferencesHelper {
             //
             if (count > 0) {
                 reports.value = builder.toString()
-                if (reports.id == 0) {
+                if (reports.id.isEmpty()) {
                     dao.add(reports)
                 } else {
                     dao.update(reports)
                 }
-            } else if (reports.id > 0) {
+            } else if (reports.id.isNotEmpty()) {
                 dao.remove(reports)
             }
         } else if (reports != null) {
@@ -1507,7 +1512,7 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.AccountsName,
-                intArray(cfg.accounts),
+                uuidList(cfg.accounts),
                 "System.Int32[]"
             )
         }
@@ -1516,8 +1521,8 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.CurrencyIdName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                        "&lt;int&gt;" + cfg.currencyId + "&lt;/int&gt;",
-                "System.Int32"
+                        "&lt;guid&gt;" + cfg.currencyId + "&lt;/guid&gt;",
+                "System.Guid"
             )
         }
         if (preferences.contains(ReportConfiguration.ReportFrequencyName)) {
@@ -1535,32 +1540,32 @@ object PreferencesHelper {
             fillContainer(
                 builder,
                 ReportConfiguration.CategoriesName,
-                intArray(cfg.categories),
-                "System.Int32[]"
+                uuidList(cfg.categories),
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.ReceiversName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.ReceiversName,
-                intArray(cfg.receivers),
-                "System.Int32[]"
+                uuidList(cfg.receivers),
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.ProjectsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.ProjectsName,
-                intArray(cfg.projects),
-                "System.Int32[]"
+                uuidList(cfg.projects),
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.TagsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.TagsName,
-                intArray(cfg.tags),
-                "System.Int32[]"
+                uuidList(cfg.tags),
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.AccountIdName)) {
@@ -1568,8 +1573,8 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.AccountIdName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                        "&lt;int&gt;" + cfg.accountId + "&lt;/int&gt;",
-                "System.Int32"
+                        "&lt;guid&gt;" + cfg.accountId.asString() + "&lt;/guid&gt;",
+                "System.Guid"
             )
         }
         if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
@@ -1676,7 +1681,7 @@ object PreferencesHelper {
             builder.append("</ArrayOfContainerValue>")
             //
             fieldsOrder.value = builder.toString()
-            if (fieldsOrder.id == 0) {
+            if (fieldsOrder.id.isEmpty()) {
                 dao.add(fieldsOrder)
             } else {
                 dao.update(fieldsOrder)
@@ -1687,29 +1692,27 @@ object PreferencesHelper {
     }
 
     private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
-        builder.append("<ContainerValue>")
-            .append(tagValue("Name", name))
-            .append(tagValue("Value", value))
-            .append(tagValue("ValueType", type))
-            .append("</ContainerValue>")
+        builder.appendLine("<ContainerValue>")
+            .appendLine(tagValue("Name", name))
+            .appendLine(tagValue("Value", value))
+            .appendLine(tagValue("ValueType", type))
+            .appendLine("</ContainerValue>")
     }
 
-    private fun tagValue(tagName: String, value: String): String {
-        return String.format("<%s>%s</%s>", tagName, value, tagName)
-    }
+    private fun tagValue(tagName: String, value: String): String =
+        "<$tagName>$value</$tagName>"
 
-    private fun intArray(values: IntArray?): String {
-        val sb = StringBuilder()
-        sb.append("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
-            .append("&lt;ArrayOfInt xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")
-        for (id in values!!) {
-            sb.append("&lt;int&gt;")
-                .append(id)
-                .append("&lt;/int&gt;")
-        }
-        sb.append("&lt;/ArrayOfInt&gt;")
-        return sb.toString()
-    }
+    private fun uuidList(values: List<UUID>?): String =
+        StringBuilder().apply {
+            appendLine("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
+            appendLine("&lt;ArrayOfGuid xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")
+            for (id in values!!) {
+                appendLine("&lt;guid&gt;")
+                appendLine(id.asString())
+                appendLine("&lt;/guid&gt;")
+            }
+            appendLine("&lt;/ArrayOfGuid&gt;")
+        }.toString()
 
     private fun backupContainers(context: Context, dao: OptionDao) {
         val containers: MutableList<String?> = ArrayList()

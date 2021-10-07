@@ -16,7 +16,7 @@ import java.util.*
 class ScheduledTransactionAdapter(
     private val mainCurrency: Currency,
     private val dateFormat: String,
-    private val clickListener: (Int) -> Unit,
+    private val clickListener: (UUID) -> Unit,
     private val contextMenuListener: ((ScheduledTransactionDetails) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private val mItems = ArrayList<ScheduleItem>()

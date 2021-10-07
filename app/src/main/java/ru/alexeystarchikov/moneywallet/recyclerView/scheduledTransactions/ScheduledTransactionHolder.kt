@@ -20,7 +20,7 @@ class ScheduledTransactionHolder(
     parent: ViewGroup,
     addMargins: Boolean,
     dateFormat: String,
-    clickListener: (Int) -> Unit,
+    clickListener: (UUID) -> Unit,
     contextMenuListener: ((ScheduledTransactionDetails) -> Unit)?
 ) : RecyclerView.ViewHolder(
     inflater.inflate(

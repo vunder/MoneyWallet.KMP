@@ -15,11 +15,11 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNot
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.*
 
-fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): Int {
+fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
     return this.execute(context, database, false, null)
 }
 
-fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase, sync: Boolean = false, eventBus: EventBus? = null): Int {
+fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase, sync: Boolean = false, eventBus: EventBus? = null): UUID {
     val scheduledSplits: List<ScheduledSplit?> = database.scheduledTransactionDao.getSplits(this.id)
     val otherTransaction = if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
     val id = doExecuteScheduledTransaction(context, database, this, otherTransaction, sync, eventBus)
@@ -96,7 +96,7 @@ private fun doExecuteScheduledTransaction(context: Context, database: MoneyWalle
                                           model: ScheduledTransaction,
                                           otherModel: ScheduledTransaction?,
                                           sync: Boolean,
-                                          eventBus: EventBus?): Int {
+                                          eventBus: EventBus?): UUID {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
     if (account!!.balance == null) {

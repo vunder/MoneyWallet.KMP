@@ -15,6 +15,7 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
+import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
@@ -32,6 +33,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportReceiverSelectionBinding
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ReceiverDiffCallback
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
@@ -52,7 +55,7 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
     private var viewModel: CustomReportViewModel? = null
     private var canHasEmptyReceiver = false
     private var includeEmptyReceiver = false
-    private var tracker: SelectionTracker<Long>? = null
+    private var tracker: SelectionTracker<String>? = null
     private var items: List<Receiver>? = null
     private var _binding: DialogReportReceiverSelectionBinding? = null
     private val binding get() = _binding!!
@@ -106,7 +109,7 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
             visibility = if (canHasEmptyReceiver) View.VISIBLE else View.GONE
         }
         binding.checkAll.setOnClickListener {
-            tracker?.setItemsSelected(items!!.map { it.id.toLong() }, true)
+            tracker?.setItemsSelected(items!!.map { it.id.asString() }, true)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
@@ -129,44 +132,46 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
                                 tracker = SelectionTracker.Builder(
                                     "mySelection",
                                     binding.recyclerView,
-                                    MyStableIdKeyProvider(binding.recyclerView),
-                                    object : ItemDetailsLookup<Long>() {
-                                        override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
+                                    object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                                        override fun getKey(position: Int): String =
+                                            (binding.recyclerView.adapter as ReceiverAdapter).receivers[position].id.asString()
+
+                                        override fun getPosition(key: String): Int {
+                                            val id = key.toUUID()
+                                            return (binding.recyclerView.adapter as ReceiverAdapter).receivers.indexOfFirst { it.id == id }
+                                        }
+                                    },
+                                    object : ItemDetailsLookup<String>() {
+                                        override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
                                             val view =
                                                 binding.recyclerView.findChildViewUnder(e.x, e.y)
                                             if (view != null) {
                                                 val vh =
                                                     binding.recyclerView.getChildViewHolder(view)
-                                                if (vh != null) {
-                                                    return object : ItemDetails<Long>() {
-                                                        override fun getPosition(): Int {
-                                                            return vh.bindingAdapterPosition
-                                                        }
+                                                if (vh is ReceiverHolder) {
+                                                    return object : ItemDetails<String>() {
+                                                        override fun getPosition(): Int =
+                                                            vh.bindingAdapterPosition
 
-                                                        override fun getSelectionKey(): Long {
-                                                            return vh.itemId
-                                                        }
+                                                        override fun getSelectionKey(): String =
+                                                            vh.receiver!!.id.asString()
                                                     }
                                                 }
                                             }
                                             return null
                                         }
                                     },
-                                    StorageStrategy.createLongStorage()
+                                    StorageStrategy.createStringStorage()
                                 )
                                     .build()
                                 val ids = viewModel!!.configuration.receivers
                                 if (ids != null) {
-                                    for (id in ids) {
-                                        tracker!!.select(id.toLong())
-                                    }
+                                    ids.forEach { tracker!!.select(it.asString()) }
                                 } else {
-                                    for (i in list.indices) {
-                                        tracker!!.select(items!![i].id.toLong())
-                                    }
+                                    list.forEach { tracker!!.select(it.id.asString()) }
                                 }
                                 tracker!!.addObserver(object :
-                                    SelectionTracker.SelectionObserver<Long?>() {
+                                    SelectionTracker.SelectionObserver<String?>() {
                                     override fun onSelectionChanged() {
                                         raiseNoneSelected()
                                     }
@@ -194,12 +199,7 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
         if (tracker != null) {
             if (tracker!!.selection.size() != items!!.size) {
                 //Selected some tags
-                val idsArray = IntArray(tracker!!.selection.size())
-                var i = 0
-                for (id in tracker!!.selection) {
-                    idsArray[i++] = id.toInt()
-                }
-                viewModel!!.configuration.receivers = idsArray
+                viewModel!!.configuration.receivers = tracker!!.selection.map { it.toUUID() }
             } else {
                 //Selected all receivers
                 viewModel!!.configuration.receivers = null
@@ -219,7 +219,7 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
             )
         ), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        private var receiver: Receiver? = null
+        var receiver: Receiver? = null
 
         fun bind(receiver: Receiver, isActivated: Boolean) {
             this.receiver = receiver
@@ -228,7 +228,7 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = receiver!!.id.toLong()
+            val key = receiver!!.id.asString()
             if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
             raiseNoneSelected()
         }
@@ -239,10 +239,10 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
     }
 
     private inner class ReceiverAdapter : RecyclerView.Adapter<ReceiverHolder>() {
-        private var receivers: List<Receiver> = ArrayList()
-        private var mTracker: SelectionTracker<Long>? = null
+        var receivers: List<Receiver> = ArrayList()
+        private var mTracker: SelectionTracker<String>? = null
 
-        fun setTracker(tracker: SelectionTracker<Long>?) {
+        fun setTracker(tracker: SelectionTracker<String>?) {
             mTracker = tracker
         }
 
@@ -253,7 +253,7 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: ReceiverHolder, position: Int) {
             val receiver = receivers[position]
             if (mTracker != null) {
-                holder.bind(receiver, mTracker!!.isSelected(receiver.id.toLong()))
+                holder.bind(receiver, mTracker!!.isSelected(receiver.id.asString()))
             }
         }
 
@@ -268,10 +268,10 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            return receivers[position].id.toLong()
-        }
+//        override fun getItemId(position: Int): Long {
+//            if (position < 0 || position >= this.itemCount) return -1
+//            return receivers[position].id.toLong()
+//        }
 
         init {
             setHasStableIds(true)

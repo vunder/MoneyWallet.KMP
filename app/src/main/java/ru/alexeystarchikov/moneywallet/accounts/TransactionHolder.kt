@@ -16,8 +16,8 @@ class TransactionHolder(
         private val binding: ListItemTransactionBinding,
         dateFormat: String,
         showTime: Boolean,
-        private val clickListener: ((Int) -> Unit)?,
-        private val longClickListener: ((Int, Int) -> Unit)?
+        private val clickListener: ((UUID) -> Unit)?,
+        private val longClickListener: ((UUID, Int) -> Unit)?
 ) : RecyclerView.ViewHolder(binding.root), IdHolder {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
@@ -26,10 +26,10 @@ class TransactionHolder(
 
     fun bind(transaction: Transaction,
              balance: BigDecimal?,
-             currencies: Dictionary<Int?, Currency>,
-             receivers: Dictionary<Int?, String?>,
-             categories: Dictionary<Int?, String?>,
-             projects: Dictionary<Int?, String?>,
+             currencies: Dictionary<UUID?, Currency>,
+             receivers: Dictionary<UUID?, String?>,
+             categories: Dictionary<UUID?, String?>,
+             projects: Dictionary<UUID?, String?>,
              hasSplits: Boolean,
              hasLocation: Boolean,
              hasImages: Boolean,
@@ -120,6 +120,6 @@ class TransactionHolder(
         mDateFormat = SimpleDateFormat(dateFormat, Locale.getDefault())
     }
 
-    override val id: Int
-        get() = transaction?.id ?: -1
+    override val id: UUID
+        get() = transaction?.id ?: emptyGuid()
 }

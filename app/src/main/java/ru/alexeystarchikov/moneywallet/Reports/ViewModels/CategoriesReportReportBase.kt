@@ -7,18 +7,22 @@ import ru.alexeystarchikov.moneywallet.Reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
+open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase) :
+    CustomReportViewModel(database), ReportItemTransaction {
     override fun updateInternal() {
         if (database.transactionDao.noTransactions()) return
 
         //Categories
-        val categories = (configuration.categories?.map { database.categoryDao[it] }?.filterNotNull()
+        val categories =
+            (configuration.categories?.mapNotNull { database.categoryDao[it] }
                 ?: defaultCategories)
                 .toMutableList()
         val splitCategories = configuration.splitCategories()
@@ -27,7 +31,8 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency =
+            if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID=?)")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -46,49 +51,73 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         applyProjectsFilter(splitsConditions, "Split")
         applyConfirmationFilter(splitsConditions)
         val currencyStatement =
-                if (currency.isMain)
-                    currencyRateStatement
-                else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
-        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val splitsCountQuery = "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
+        val transactionsQuery =
+            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery =
+            "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery =
+            "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items = ArrayList<CategoryChartItem>()
         for (i in categories.indices) {
             val category = categories[i]
             //Transactions
             val transactionsSum = database.query(
-                    transactionsQuery,
-                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
-                    .use { cursor ->
-                        if (cursor.moveToNext())
-                            BigDecimal.valueOf(cursor.getDouble(0))
-                        else
-                            BigDecimal.ZERO
-                    }
+                transactionsQuery,
+                arrayOf(
+                    category.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            )
+                .use { cursor ->
+                    if (cursor.moveToNext())
+                        BigDecimal.valueOf(cursor.getDouble(0))
+                    else
+                        BigDecimal.ZERO
+                }
             val transactionsCount = database.query(
-                    transactionsCountQuery,
-                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
-                    .use { cursor ->
-                        if (cursor.moveToNext()) cursor.getInt(0) else 0
-                    }
+                transactionsCountQuery,
+                arrayOf(
+                    category.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            )
+                .use { cursor ->
+                    if (cursor.moveToNext()) cursor.getInt(0) else 0
+                }
             //Splits
             val splitsSum = database.query(
-                    splitsQuery,
-                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
-                    .use { cursor ->
-                        if (cursor.moveToNext())
-                            BigDecimal.valueOf(cursor.getDouble(0))
-                        else
-                            BigDecimal.ZERO
-                    }
+                splitsQuery,
+                arrayOf(
+                    category.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            )
+                .use { cursor ->
+                    if (cursor.moveToNext())
+                        BigDecimal.valueOf(cursor.getDouble(0))
+                    else
+                        BigDecimal.ZERO
+                }
             val splitsCount = database.query(
-                    splitsCountQuery,
-                    arrayOf(category.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1])))
-                    .use { cursor ->
-                        if (cursor.moveToNext()) cursor.getInt(0) else 0
-                    }
+                splitsCountQuery,
+                arrayOf(
+                    category.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            )
+                .use { cursor ->
+                    if (cursor.moveToNext()) cursor.getInt(0) else 0
+                }
 
             val item = CategoryChartItem(category.id)
             item.Title = category.name
@@ -121,7 +150,7 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                 ++i
             }
         }
-        val rootIds = HashSet<Int>()
+        val rootIds = HashSet<UUID>()
         for (category in categories) {
             var isChild = false
             for (item in categories) {
@@ -174,23 +203,51 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     protected open val defaultCategories: List<Category>
         get() = emptyList()
 
-    private fun sumSubcategories(item: CategoryChartItem, items: List<CategoryChartItem>, categories: List<Category>, level: Int): BigDecimal {
+    private fun sumSubcategories(
+        item: CategoryChartItem,
+        items: List<CategoryChartItem>,
+        categories: List<Category>,
+        level: Int
+    ): BigDecimal {
         var result = BigDecimal.ZERO
         if (level < MAX_PARENT_LEVEL) {
-            result = item.Value + categories.filter { it.parentId == item.Id }.sumOf { sumSubcategories(items.first { x -> x.Id == it.id }, items, categories, level + 1) }
+            result = item.Value + categories.filter { it.parentId == item.Id }.sumOf {
+                sumSubcategories(
+                    items.first { x -> x.Id == it.id },
+                    items,
+                    categories,
+                    level + 1
+                )
+            }
         }
         return result
     }
 
-    private fun countSubcategories(item: CategoryChartItem, items: List<CategoryChartItem>, categories: List<Category>, level: Int): Int {
+    private fun countSubcategories(
+        item: CategoryChartItem,
+        items: List<CategoryChartItem>,
+        categories: List<Category>,
+        level: Int
+    ): Int {
         var result = 0
         if (level < MAX_PARENT_LEVEL) {
-            result = item.count + categories.filter { it.parentId == item.Id }.sumOf { countSubcategories(items.first { x -> x.Id == it.id }, items, categories, level + 1) }
+            result = item.count + categories.filter { it.parentId == item.Id }.sumOf {
+                countSubcategories(
+                    items.first { x -> x.Id == it.id },
+                    items,
+                    categories,
+                    level + 1
+                )
+            }
         }
         return result
     }
 
-    private fun reorderCategory(category: Category, index: IntArray, list: MutableList<CategoryChartItem>) {
+    private fun reorderCategory(
+        category: Category,
+        index: IntArray,
+        list: MutableList<CategoryChartItem>
+    ) {
         list.firstOrNull { it.Id == category.id }?.let { item ->
             list.remove(item)
             list.add(index[0]++, item)
@@ -206,15 +263,16 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
     }
 
     override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
-        val categories: IntArray = if (configuration.splitCategories()) {
-            intArrayOf(chartItem.Id)
+        val categories = if (configuration.splitCategories()) {
+            listOf(chartItem.Id)
         } else {
-            val ids: MutableList<Int> = ArrayList()
+            val ids = ArrayList<UUID>()
             fillCategories(chartItem.Id, ids)
-            ids.toIntArray()
+            ids
         }
-        val formatted = categories.joinToString(",")
-        val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID IN ($formatted))")
+        val formatted = categories.joinToString(",") { "'${it.asString()}'" }
+        val transactionsConditions =
+            StringBuilder("(`Transaction`.CategoryCategoryID IN ($formatted))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(transactionsConditions)
@@ -230,24 +288,26 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         applyReceiversFilter(splitsConditions)
         applyProjectsFilter(splitsConditions, "Split")
         applyConfirmationFilter(splitsConditions)
-        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
-        val splitsQuery = "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val transactionsQuery =
+            "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT `Transaction`.* FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
         return SimpleSQLiteQuery(
-                "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
-                arrayOf<Any>(
-                        DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(dates[1]),
-                        DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(dates[1])
-                )
+            "SELECT * FROM ($transactionsQuery UNION $splitsQuery) GROUP BY TransactionID ORDER BY Date DESC",
+            arrayOf<Any>(
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1]),
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1])
+            )
         )
     }
 
-    private fun fillCategories(parentId: Int, ids: MutableList<Int>) {
+    private fun fillCategories(parentId: UUID, ids: MutableList<UUID>) {
         ids.add(parentId)
         val categories = database.categoryDao.getSubcategories(parentId)
         val acceptable = configuration.categories

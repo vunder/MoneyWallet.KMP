@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dao
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -16,9 +17,7 @@ internal class DatabasePopulator {
         populateAccounts(context, db)
     }
 
-    private val uuidConverter = UUIDTypeConverter()
-
-    private fun newUUID() = uuidConverter.fromUUID(UUID.randomUUID())
+    private fun newUUID() = UUIDTypeConverter.fromUUID(UUID.randomUUID())
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
         val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -656,19 +655,11 @@ internal class DatabasePopulator {
         cursor.close()
     }
 
-    private fun lastCategoryId(db: SupportSQLiteDatabase): Int =
-        db.query("SELECT CategoryID from Category ORDER BY 1 DESC LIMIT 1").use { cursor ->
-            if (cursor.moveToNext())
-                cursor.getInt(0)
-            else
-                0
-        }
-
-    private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): Int {
-        val id = lastCategoryId(db) + 1
+    private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): UUID {
+        val id = UUID.randomUUID()
         db.execSQL(
-            "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, SyncId) VALUES (?,?,?,?,?)",
-            arrayOf(id, name, name, income, newUUID())
+            "INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)",
+            arrayOf(id.asString(), name, name, income)
         )
         return id
     }
@@ -678,29 +669,19 @@ internal class DatabasePopulator {
         name: String,
         parentFullName: String,
         income: Boolean,
-        parentId: Int
+        parentId: UUID
     ) {
-        val id = lastCategoryId(db) + 1
         db.execSQL(
-            "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID, SyncId) VALUES (?,?,?,?,?,?)",
+            "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)",
             arrayOf(
-                id,
+                newUUID(),
                 name,
                 "$parentFullName:$name",
                 income,
                 parentId,
-                newUUID()
             )
         )
     }
-
-    private fun lastCurrencyId(db: SupportSQLiteDatabase): Int =
-        db.query("SELECT CurrencyID from Currency ORDER BY 1 DESC LIMIT 1").use { cursor ->
-            if (cursor.moveToNext())
-                cursor.getInt(0)
-            else
-                0
-        }
 
     private fun insertCurrency(
         db: SupportSQLiteDatabase,
@@ -709,53 +690,42 @@ internal class DatabasePopulator {
         isoCode: String,
         prefix: Boolean,
         main: Boolean
-    ): Int {
-        val id = lastCurrencyId(db) + 1
+    ): UUID {
         db.execSQL(
-            "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES (?,?,?,?,?,?,?,?)",
-            arrayOf(id, name, isoCode, suffix, prefix, 2, main, newUUID())
+            "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,?,?)",
+            arrayOf(newUUID(), name, isoCode, suffix, prefix, 2, main)
         )
         db.query("SELECT CurrencyID FROM Currency ORDER BY CurrencyID DESC LIMIT 1")
-            .use { cursor -> return if (cursor.moveToNext()) cursor.getInt(0) else -1 }
+            .use { cursor -> return if (cursor.moveToNext()) cursor.getUUID(0)!! else emptyGuid() }
     }
-
-    private fun lastCurrencyRateId(db: SupportSQLiteDatabase): Int =
-        db.query("SELECT RateID from CurrencyRate ORDER BY 1 DESC LIMIT 1").use { cursor ->
-            if (cursor.moveToNext())
-                cursor.getInt(0)
-            else
-                0
-        }
 
     private fun insertCurrencyRate(
         db: SupportSQLiteDatabase,
         date: Date,
         rate: Double,
-        currencyId: Int
+        currencyId: UUID
     ) {
-        val id = lastCurrencyRateId(db) + 1
         db.execSQL(
-            "INSERT INTO CurrencyRate (RateID, ParentCurrencyCurrencyID, Date, Rate, SyncId) VALUES (?,?,?,?,?)",
+            "INSERT INTO CurrencyRate (RateID, ParentCurrencyCurrencyID, Date, Rate) VALUES (?,?,?,?)",
             arrayOf(
-                id,
-                currencyId,
+                newUUID(),
+                currencyId.asString(),
                 DateTypeConverter.toString(date),
                 rate,
-                newUUID()
             )
         )
     }
 
-    private fun getMainCurrency(db: SupportSQLiteDatabase): Int {
-        var id = -1
+    private fun getMainCurrency(db: SupportSQLiteDatabase): UUID {
+        var id = emptyGuid()
         db.query("SELECT CurrencyID FROM Currency WHERE IsMain=1").use { cursor ->
             if (cursor.moveToNext())
-                id = cursor.getInt(0)
+                id = cursor.getUUID(0)!!
 
         }
-        if (id <= 0) {
+        if (id.isEmpty()) {
             id = insertCurrency(db, "US dollar", "USD", "$", prefix = true, main = true)
-            if (id > 0) {
+            if (id.isNotEmpty()) {
                 db.query(
                     "SELECT COUNT(*) FROM CurrencyRate ParentCurrencyCurrencyID=?",
                     arrayOf<Any>(id)
@@ -768,29 +738,19 @@ internal class DatabasePopulator {
         return id
     }
 
-    private fun lastAccountId(db: SupportSQLiteDatabase): Int =
-        db.query("SELECT AccountID from Account ORDER BY 1 DESC LIMIT 1").use { cursor ->
-            if (cursor.moveToNext())
-                cursor.getInt(0)
-            else
-                0
-        }
-
     private fun insertAccount(
         db: SupportSQLiteDatabase,
         name: String,
         type: AccountType,
-        currencyId: Int
+        currencyId: UUID
     ) {
-        val id = lastAccountId(db) + 1
         db.execSQL(
-            "INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID, SyncId) VALUES (?,?,?,1,1,?,?)",
+            "INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID) VALUES (?,?,?,1,1,?)",
             arrayOf(
-                id,
+                newUUID(),
                 name,
                 AccountTypeTypeConverter.toInt(type),
-                currencyId,
-                newUUID()
+                currencyId.asString()
             )
         )
     }

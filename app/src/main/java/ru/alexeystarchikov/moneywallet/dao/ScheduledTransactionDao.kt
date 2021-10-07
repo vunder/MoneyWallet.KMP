@@ -5,29 +5,24 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import java.util.*
 
 @Dao
 abstract class ScheduledTransactionDao {
-    fun add(scheduledTransaction: ScheduledTransaction): Int {
-        scheduledTransaction.id = lastTransactionId() + 1
+    fun add(scheduledTransaction: ScheduledTransaction): UUID {
+        scheduledTransaction.id = UUID.randomUUID()
         addTransaction(scheduledTransaction)
         return scheduledTransaction.id
     }
 
-    fun add(scheduledSplit: ScheduledSplit): Int {
-        scheduledSplit.id = lastSplitId() + 1
+    fun add(scheduledSplit: ScheduledSplit): UUID {
+        scheduledSplit.id = UUID.randomUUID()
         addSplit(scheduledSplit)
         return scheduledSplit.id
     }
 
-    @Query("SELECT ScheduleID from ScheduledTransaction ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastTransactionId(): Int
-
     @Insert
     protected abstract fun addTransaction(transaction: ScheduledTransaction)
-
-    @Query("SELECT SplitID from ScheduledSplit ORDER BY 1 DESC LIMIT 1")
-    protected abstract fun lastSplitId(): Int
 
     @Insert
     protected abstract fun addSplit(split: ScheduledSplit)
@@ -42,13 +37,13 @@ abstract class ScheduledTransactionDao {
     abstract fun remove(scheduledTransaction: ScheduledTransaction)
 
     @Query("DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=:scheduledTransactionId")
-    abstract fun removeSplits(scheduledTransactionId: Int)
+    abstract fun removeSplits(scheduledTransactionId: UUID)
 
     @Delete
     abstract fun remove(scheduledSplit: ScheduledSplit)
 
     @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
-    abstract fun removeSplit(scheduledSplitId: Int)
+    abstract fun removeSplit(scheduledSplitId: UUID)
 
     @get:Query("SELECT * FROM ScheduledTransaction")
     abstract val all: List<ScheduledTransaction>
@@ -78,17 +73,17 @@ abstract class ScheduledTransactionDao {
     abstract val liveScheduleTransferDetails: Flow<List<ScheduledTransactionDetails>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    abstract operator fun get(id: Int): ScheduledTransaction?
+    abstract operator fun get(id: UUID): ScheduledTransaction?
 
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
-    abstract fun getOther(id: Int): ScheduledTransaction?
+    abstract fun getOther(id: UUID): ScheduledTransaction?
 
     @Query("SELECT EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId)")
-    abstract fun hasSplits(transactionId: Int): Boolean
+    abstract fun hasSplits(transactionId: UUID): Boolean
 
     @Query("SELECT * FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
-    abstract fun getSplits(transactionId: Int): List<ScheduledSplit>
+    abstract fun getSplits(transactionId: UUID): List<ScheduledSplit>
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
-    abstract fun getSplit(splitId: Int): ScheduledSplit?
+    abstract fun getSplit(splitId: UUID): ScheduledSplit?
 }

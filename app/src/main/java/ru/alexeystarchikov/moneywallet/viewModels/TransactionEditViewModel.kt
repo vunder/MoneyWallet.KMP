@@ -77,7 +77,7 @@ class TransactionEditViewModel @Inject constructor(
     private val mSplitsHasExtraData = MutableLiveData<Boolean>()
     var isEditMode = false
         private set
-    private var mTransactionId = 0
+    private var mTransactionId: UUID = emptyGuid()
     private var mDate: Date = Date()
     private var mAmount = BigDecimal.ZERO
     private var mOtherAmount: BigDecimal? = null
@@ -107,7 +107,7 @@ class TransactionEditViewModel @Inject constructor(
     private var tagsList: MutableList<String> = ArrayList()
 
     fun init(
-        transactionId: Int,
+        transactionId: UUID,
         isDuplicate: Boolean,
         isScheduledTransaction: Boolean,
         editAndExecute: Boolean,
@@ -119,7 +119,7 @@ class TransactionEditViewModel @Inject constructor(
         mIsScheduledTransaction = isScheduledTransaction
         mIsDuplicate = isDuplicate
         mEditAndExecute = editAndExecute
-        isEditMode = transactionId > 0 && !isDuplicate && !editAndExecute
+        isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute
         mEditModeData.postValue(isEditMode)
         mSplitsToAdd.clear()
         mSplitsToEdit.clear()
@@ -132,7 +132,7 @@ class TransactionEditViewModel @Inject constructor(
 
         val transaction: Transaction?
         val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
-        if (mTransactionId > 0) {
+        if (mTransactionId.isNotEmpty()) {
             if (!isScheduledTransaction) {
                 if (!isDuplicate) {
                     mTransactionLocation = mDatabase.transactionDao.getLocation(mTransactionId)
@@ -214,16 +214,20 @@ class TransactionEditViewModel @Inject constructor(
             if (isDuplicate) {
                 transaction.date = Calendar.getInstance(Locale.getDefault()).time
                 transaction.number = null
-                transaction.id = 0
+                transaction.id = emptyGuid()
                 transaction.isConfirmed = false
-                mTransactionId = 0
+                mTransactionId = emptyGuid()
                 for (split in mSplits) {
-                    mSplitsToAdd.add(split.copy(id = 0, transactionId = 0).apply { syncId = UUID.randomUUID() })
+                    mSplitsToAdd.add(
+                        split.copy(id = emptyGuid(), transactionId = emptyGuid())
+                    )
                 }
                 mSplits.clear()
                 mSplits.addAll(mSplitsToAdd)
                 for (image in images) {
-                    images2Add.add(image.copy(id = 0, transactionId = 0).apply { syncId = UUID.randomUUID() })
+                    images2Add.add(
+                        image.copy(id = emptyGuid(), transactionId = emptyGuid())
+                    )
                 }
                 images.clear()
                 images.addAll(images2Add)
@@ -234,12 +238,12 @@ class TransactionEditViewModel @Inject constructor(
         } else {
             transaction = Transaction()
             mOtherAccount = null
-            val accountId: Int = if (arguments.containsKey(ARG_ACCOUNT_ID)) {
-                arguments.getInt(ARG_ACCOUNT_ID)
+            val accountId: UUID = if (arguments.containsKey(ARG_ACCOUNT_ID)) {
+                arguments.getUUID(ARG_ACCOUNT_ID)
             } else {
                 PreferencesHelper.getLastUsedAccountId(preferences, mDatabase)
             }
-            if (accountId > 0) {
+            if (accountId.isNotEmpty()) {
                 transaction.accountId = mDatabase.accountDao[accountId]!!.id
             } else {
                 val accounts = mDatabase.accountDao.all()
@@ -276,7 +280,7 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
         if (isScheduledTransaction) {
-            transaction.id = 0
+            transaction.id = emptyGuid()
         }
         mDate = transaction.date
         mAccount = mDatabase.accountDao[transaction.accountId] ?: mDatabase.accountDao.first()
@@ -323,7 +327,7 @@ class TransactionEditViewModel @Inject constructor(
             preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
         canTrackLocationData.postValue(useLocationByDefault && !isEditMode && !isScheduledMode)
         transactionLocationData.postValue(useLocationByDefault)
-        val hasLocation = mTransactionLocation != null && mTransactionLocation!!.id > 0
+        val hasLocation = mTransactionLocation != null && mTransactionLocation!!.id.isNotEmpty()
         hasLocationData.postValue(isEditMode && hasLocation)
         canChangeLocationData.postValue(!isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation))
         changeLocationExistingTransactionData.postValue(!isScheduledMode && isEditMode && !hasLocation)
@@ -350,18 +354,17 @@ class TransactionEditViewModel @Inject constructor(
         mSplits.clear()
     }
 
-    fun asTransaction(): Transaction {
-        val transaction = Transaction()
-        transaction.id = mTransactionId
-        transaction.accountId = mAccount!!.id
-        transaction.amount = mAmount!!
-        transaction.categoryId = if (mCategory != null) mCategory!!.id else null
-        transaction.projectId = if (mProject != null) mProject!!.id else null
-        transaction.receiverId = if (mReceiver != null) mReceiver!!.id else null
-        transaction.memo = mMemo
-        transaction.isConfirmed = mConfirmed
-        return transaction
-    }
+    fun asTransaction(): Transaction =
+        Transaction().apply {
+            id = mTransactionId
+            accountId = mAccount!!.id
+            amount = mAmount!!
+            categoryId = mCategory?.id
+            projectId = mProject?.id
+            receiverId = mReceiver?.id
+            memo = mMemo
+            isConfirmed = mConfirmed
+        }
 
     var account: Account?
         get() = mAccount
@@ -569,7 +572,7 @@ class TransactionEditViewModel @Inject constructor(
         mSplitsToAdd.clear()
         mSplitsToEdit.clear()
         for (split in mSplits) {
-            if (split.id > 0) {
+            if (split.id.isNotEmpty()) {
                 mSplitsToDelete.add(split)
             }
         }
@@ -699,7 +702,7 @@ class TransactionEditViewModel @Inject constructor(
             sourceSplit.projectId = updatedSplit.projectId
             sourceSplit.amount = updatedSplit.amount
             sourceSplit.memo = updatedSplit.memo
-            if (sourceSplit.id > 0) {
+            if (sourceSplit.id.isNotEmpty()) {
                 var found = false
                 for (i in mSplitsToEdit.indices) {
                     if (sourceSplit.id == mSplitsToEdit[i].id) {
@@ -717,7 +720,7 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     fun deleteSplit(split: Split) {
-        if (split.id == 0) {
+        if (split.id.isEmpty()) {
             //Deleting added split
             for (i in mSplitsToAdd.indices) {
                 val (_, _, projectId, categoryId, memo) = mSplitsToAdd[i]
@@ -760,7 +763,7 @@ class TransactionEditViewModel @Inject constructor(
         for (image in images) {
             this.images.remove(image)
             images2Add.remove(image)
-            if (image.id > 0) {
+            if (image.id.isNotEmpty()) {
                 images2Delete.add(image)
             }
         }
@@ -841,7 +844,7 @@ class TransactionEditViewModel @Inject constructor(
         return !hasSplits() || splitsSum.compareTo(mAmount) == 0
     }
 
-    private fun saveTransaction(): Int {
+    private fun saveTransaction(): UUID {
         if (mMemo != null) {
             mMemo = mMemo!!.trim { it <= ' ' }
         }
@@ -849,12 +852,12 @@ class TransactionEditViewModel @Inject constructor(
         if (mAccount != null) {
             mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
         } else {
-            return 0
+            return emptyGuid()
         }
         if (mOtherAccount != null) {
             mOtherAccount!!.balance = mDatabase.accountDao.getBalance(mOtherAccount!!.id)
         }
-        if (mTransactionId > 0 && !mEditAndExecute) {
+        if (mTransactionId.isNotEmpty() && !mEditAndExecute) {
             val oldTransaction = mDatabase.transactionDao[mTransactionId]
             if (oldTransaction!!.accountId != mAccount!!.id) {
                 //Changed transaction account
@@ -899,7 +902,7 @@ class TransactionEditViewModel @Inject constructor(
         var otherTransaction: Transaction? = null
         if (mOtherAccount != null) {
             otherTransaction = (
-                    if (mTransactionId > 0 && !mEditAndExecute)
+                    if (mTransactionId.isNotEmpty() && !mEditAndExecute)
                         mDatabase.transactionDao.getOther(mTransactionId)
                     else
                         Transaction()
@@ -925,7 +928,7 @@ class TransactionEditViewModel @Inject constructor(
         }
         //Saving transaction
         val transaction =
-            if (mTransactionId > 0 && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else Transaction()
+            if (mTransactionId.isNotEmpty() && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else Transaction()
         transaction!!.date = mDate
         transaction.receiverId = if (mReceiver != null) mReceiver!!.id else null
         transaction.amount = mAmount!!
@@ -936,8 +939,8 @@ class TransactionEditViewModel @Inject constructor(
         transaction.number = mNumber
         transaction.memo = mMemo
         transaction.contact = mContact
-        val transactionId: Int
-        if (transaction.id > 0) {
+        val transactionId: UUID
+        if (transaction.id.isEmpty()) {
             transactionId = mTransactionId
             mDatabase.transactionDao.update(transaction)
         } else {
@@ -947,7 +950,7 @@ class TransactionEditViewModel @Inject constructor(
         processTransactionTags(transaction.id)
         //Saving other transaction
         if (otherTransaction != null) {
-            if (otherTransaction.id > 0) {
+            if (otherTransaction.id.isNotEmpty()) {
                 mDatabase.transactionDao.update(otherTransaction)
             } else {
                 //Created new other transaction, making link
@@ -958,7 +961,7 @@ class TransactionEditViewModel @Inject constructor(
                 mDatabase.transactionDao.update(transaction)
             }
             processTransactionTags(otherTransaction.id)
-        } else if (mTransactionId > 0 && !mEditAndExecute) {
+        } else if (mTransactionId.isNotEmpty() && !mEditAndExecute) {
             transaction.otherTransactionId = null
             mDatabase.transactionDao.update(transaction)
         }
@@ -966,7 +969,7 @@ class TransactionEditViewModel @Inject constructor(
         return transaction.id
     }
 
-    private fun processTransactionTags(transactionId: Int) {
+    private fun processTransactionTags(transactionId: UUID) {
         val tagsToSave: Set<String> = HashSet(tagsList)
         val currentTags = mDatabase.tagDao.getTags(transactionId)
         //Removing tags
@@ -989,9 +992,9 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveScheduledTransaction(): Int {
+    private fun saveScheduledTransaction(): UUID {
         val scheduledTransaction =
-            if (mTransactionId > 0 && !mEditAndExecute) mDatabase.scheduledTransactionDao[mTransactionId] else ScheduledTransaction()
+            if (mTransactionId.isNotEmpty() && !mEditAndExecute) mDatabase.scheduledTransactionDao[mTransactionId] else ScheduledTransaction()
         scheduledTransaction!!.receiverId = if (mReceiver != null) mReceiver!!.id else null
         scheduledTransaction.date = mDate
         scheduledTransaction.accountId = mAccount!!.id
@@ -1005,7 +1008,7 @@ class TransactionEditViewModel @Inject constructor(
         if (mOtherAccount == null) {
             scheduledTransaction.otherTransactionId = null
         }
-        if (scheduledTransaction.id > 0) {
+        if (scheduledTransaction.id.isNotEmpty()) {
             val oldTransaction = mDatabase.scheduledTransactionDao[mTransactionId]
             if (oldTransaction!!.otherTransactionId != null) {
                 //Edited transfer - need to update other account balance
@@ -1026,7 +1029,7 @@ class TransactionEditViewModel @Inject constructor(
         var otherScheduledTransaction: ScheduledTransaction? = null
         if (mOtherAccount != null) {
             otherScheduledTransaction =
-                if (mTransactionId > 0 && !mEditAndExecute) mDatabase.scheduledTransactionDao.getOther(
+                if (mTransactionId.isNotEmpty() && !mEditAndExecute) mDatabase.scheduledTransactionDao.getOther(
                     mTransactionId
                 ) else ScheduledTransaction()
             if (otherScheduledTransaction != null) {
@@ -1054,7 +1057,7 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
         //Saving transaction
-        if (scheduledTransaction.id > 0) {
+        if (scheduledTransaction.id.isNotEmpty()) {
             mDatabase.scheduledTransactionDao.update(scheduledTransaction)
         } else {
             val transactionId = mDatabase.scheduledTransactionDao.add(scheduledTransaction)
@@ -1062,7 +1065,7 @@ class TransactionEditViewModel @Inject constructor(
         }
         //Saving other transaction
         if (otherScheduledTransaction != null) {
-            if (otherScheduledTransaction.id > 0) {
+            if (otherScheduledTransaction.id.isNotEmpty()) {
                 mDatabase.scheduledTransactionDao.update(otherScheduledTransaction)
             } else {
                 //Created new other transaction, making link
@@ -1098,11 +1101,11 @@ class TransactionEditViewModel @Inject constructor(
         return scheduledTransaction.id
     }
 
-    private fun saveSplits(transactionId: Int) {
+    private fun saveSplits(transactionId: UUID) {
         val dao = mDatabase.transactionDao
         //adding splits
         for (i in mSplitsToAdd.indices) {
-            mSplitsToAdd[i].id = 0
+            mSplitsToAdd[i].id = emptyGuid()
             mSplitsToAdd[i].transactionId = transactionId
             dao.add(mSplitsToAdd[i])
         }
@@ -1116,7 +1119,7 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveScheduledSplits(transactionId: Int) {
+    private fun saveScheduledSplits(transactionId: UUID) {
         val dao = mDatabase.scheduledTransactionDao
         //adding splits
         for (i in mSplitsToAdd.indices) {
@@ -1145,7 +1148,7 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveImages(transactionId: Int) {
+    private fun saveImages(transactionId: UUID) {
         for (image in images2Add) {
             image.transactionId = transactionId
             mDatabase.transactionDao.add(image)
@@ -1157,9 +1160,9 @@ class TransactionEditViewModel @Inject constructor(
 
     private fun processSave() {
         val oldTransaction =
-            if (mTransactionId > 0 && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
+            if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
         val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
-        val transactionId: Int
+        val transactionId: UUID
         val flag = transactionLocationData.value != null && transactionLocationData.value!!
         val useLocation =
             mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
@@ -1184,7 +1187,7 @@ class TransactionEditViewModel @Inject constructor(
             val transaction = mDatabase.transactionDao[transactionId]
             //updating location
             if (mTransactionLocation != null) {
-                if (mTransactionLocation!!.id > 0) {
+                if (mTransactionLocation!!.id.isNotEmpty()) {
                     //updating existing location
                     mDatabase.transactionDao.update(mTransactionLocation!!)
                     if (transaction!!.otherTransactionId != null) {
@@ -1194,12 +1197,10 @@ class TransactionEditViewModel @Inject constructor(
                         if (otherLocation != null) {
                             location!!.id = otherLocation.id
                             location.transactionId = otherLocation.transactionId
-                            location.syncId = otherLocation.syncId
                             mDatabase.transactionDao.update(location)
                         } else {
-                            location!!.id = 0
+                            location!!.id = emptyGuid()
                             location.transactionId = transaction.otherTransactionId!!
-                            location.syncId = UUID.randomUUID()
                             mDatabase.transactionDao.add(location)
                         }
                     }
@@ -1209,9 +1210,8 @@ class TransactionEditViewModel @Inject constructor(
                     mDatabase.transactionDao.add(mTransactionLocation!!)
                     if (transaction!!.otherTransactionId != null) {
                         val otherLocation = mDatabase.transactionDao.getLocation(transactionId)
-                        otherLocation!!.id = 0
+                        otherLocation!!.id = emptyGuid()
                         otherLocation.transactionId = transaction.otherTransactionId!!
-                        otherLocation.syncId = UUID.randomUUID()
                         mDatabase.transactionDao.add(otherLocation)
                     }
                 }
@@ -1238,10 +1238,12 @@ class TransactionEditViewModel @Inject constructor(
                 mDatabase.transactionDao.add(mTransactionLocation!!)
                 if (transaction!!.otherTransactionId != null) {
                     mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
-                    mTransactionLocation!!.syncId = UUID.randomUUID()
                     mDatabase.transactionDao.add(mTransactionLocation!!)
                 }
-            } else if (mTransactionId > 0 && mDatabase.transactionDao.getLocation(mTransactionId) != null) {
+            } else if (mTransactionId.isNotEmpty() && mDatabase.transactionDao.getLocation(
+                    mTransactionId
+                ) != null
+            ) {
                 mDatabase.transactionDao.removeLocation(mTransactionId)
             }
 
@@ -1280,7 +1282,7 @@ class TransactionEditViewModel @Inject constructor(
 
             //Updating history
             val editMode =
-                if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId > 0) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
+                if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
             scheduledTransaction.updateHistory(
                 mDatabase,
                 otherScheduledTransaction,
@@ -1400,10 +1402,10 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     fun generateNextNumber() {
-        setNumber(getNextNumber(if (mAccount != null) mAccount!!.id else 0))
+        setNumber(getNextNumber(if (mAccount != null) mAccount!!.id else emptyGuid()))
     }
 
-    private fun getNextNumber(accountId: Int): String? {
+    private fun getNextNumber(accountId: UUID): String? {
         val numberText = mDatabase.transactionDao.getLatestNumber(accountId)
         if (numberText != null && !numberText.isNullOrBlank()) {
             try {
@@ -1418,7 +1420,7 @@ class TransactionEditViewModel @Inject constructor(
     private fun fillDataFromReceiver(receiver: Receiver?) {
         if (PreferenceManager.getDefaultSharedPreferences(getApplication())
                 .getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
-            && mReceiver == null && mTransactionId == 0 && !mIsScheduledTransaction
+            && mReceiver == null && mTransactionId.isEmpty() && !mIsScheduledTransaction
         ) {
             val transaction =
                 mDatabase.transactionDao.getLatestTransactionForReceiver(receiver!!.id)
@@ -1476,7 +1478,7 @@ class TransactionEditViewModel @Inject constructor(
                                 mDatabase.transactionDao.getSplits(transaction.id)
                             if (splits.isNotEmpty()) {
                                 resetSplits()
-                                addSplits(splits.map { it.copy(id = 0) })
+                                addSplits(splits.map { it.copy(id = emptyGuid()) })
                             }
                         }
                     }
@@ -1654,26 +1656,25 @@ class TransactionEditViewModel @Inject constructor(
         return activity?.getString(resourceId) ?: ""
     }
 
-    private fun readImages(transactionId: Int): MutableList<TransactionImage> {
+    private fun readImages(transactionId: UUID): MutableList<TransactionImage> {
         val images: MutableList<TransactionImage> = ArrayList()
         val cursor = mDatabase.query(
-            "SELECT TransactionImageID, Note, length(Image), SyncId FROM TransactionImage WHERE ParentTransactionTransactionID=?",
-            arrayOf(transactionId)
+            "SELECT TransactionImageID, Note, length(Image) FROM TransactionImage WHERE ParentTransactionTransactionID=?",
+            arrayOf(transactionId.asString())
         )
         while (cursor.moveToNext()) {
             val image = TransactionImage().apply {
-                id = cursor.getInt(0)
+                id = cursor.getUUID(0)!!
                 this.transactionId = transactionId
                 note = cursor.getString(1)
                 image = readImage(id, cursor.getInt(2))
-                syncId = UUID.fromString(cursor.getString(3))
             }
             images.add(image)
         }
         return images
     }
 
-    private fun readImage(imageId: Int, size: Int): ByteArray {
+    private fun readImage(imageId: UUID, size: Int): ByteArray {
         //Reading with 1Mb buffer
         val image = ByteArray(size)
         var start = 0

@@ -7,6 +7,8 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
@@ -36,7 +38,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         getDateRange(dates)
         //Currency
         val currencyId = configuration.currencyId
-        val currency = if (currencyId > -1) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
+        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
         currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder("`Transaction`.ReceiverReceiverID=?")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -49,7 +51,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                 if (currency.isMain)
                     currencyRateStatement
                 else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.toString())})"
+                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val transactionsCountQuery = "SELECT COUNT(*) FROM `Transaction` WHERE $transactionsConditions"
         val items = ArrayList<ChartItem>()
@@ -58,7 +60,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
             val item = ChartItem()
             item.Id = receiver.id
             item.Title = receiver.name
-            item.Value = database.query(transactionsQuery, arrayOf(receiver.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            item.Value = database.query(transactionsQuery, arrayOf(receiver.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
                 var sum = BigDecimal.ZERO
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
@@ -66,7 +68,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
                 sum
             }
             item.ValueText = currency.amountToText(item.Value)
-            item.count = database.query(transactionsCountQuery, arrayOf(receiver.id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            item.count = database.query(transactionsCountQuery, arrayOf(receiver.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getInt(0)
                 else
@@ -120,7 +122,7 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         getDateRange(dates)
         return SimpleSQLiteQuery(
                 transactionsQuery,
-                arrayOf<Any>(chartItem.Id, DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
+                arrayOf<Any>(chartItem.Id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
         )
     }
 }
