@@ -438,6 +438,14 @@ object Migration12 {
             Log.d("Migration12", "setOption groupsviewastiles in ${Date().time - time}ms")
         }
 
+        getOption(database, "backupcloudservices")?.let { value ->
+            val time = Date().time
+            val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).last() }
+            setOption(database, "backupcloudservices",
+                ids.joinToString(","))
+            Log.d("Migration12", "setOption backupcloudservices in ${Date().time - time}ms")
+        }
+
         database.query("SELECT OptionID, Name, Value FROM Option WHERE Name LIKE 'container_report_moneywallet.reports%'")
             .use {
                 val items = ArrayList<Option>()
