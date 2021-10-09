@@ -397,15 +397,7 @@ object Migration12 {
             val time = Date().time
             val ids = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-                .joinToString(",")
-            val uuids =
-                database.query("SELECT SyncId FROM IdReference WHERE TableName='Account' AND Id IN ($ids)")
-                    .use {
-                        val items = ArrayList<String>()
-                        while (it.moveToNext() && !it.isNull(0))
-                            items.add(it.getString(0))
-                        items.filter { o -> o.isNotBlank() }
-                    }
+            val uuids = ids.map { getSyncId(database, "Account", it) }
             setOption(database, "accountsorder", uuids.joinToString(","))
             Log.d("Migration12", "setOption accountsorder in ${Date().time - time}ms")
         }
@@ -414,15 +406,7 @@ object Migration12 {
             val time = Date().time
             val ids = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-                .joinToString(",")
-            val uuids =
-                database.query("SELECT SyncId FROM IdReference WHERE TableName='Account' AND Id IN ($ids)")
-                    .use {
-                        val items = ArrayList<String>()
-                        while (it.moveToNext() && !it.isNull(0))
-                            items.add(it.getString(0))
-                        items.filter { o -> o.isNotBlank() }
-                    }
+            val uuids = ids.map { getSyncId(database, "Account", it) }
             setOption(database, "accountsontile", uuids.joinToString(","))
             Log.d("Migration12", "setOption accountsontile in ${Date().time - time}ms")
         }
@@ -441,8 +425,10 @@ object Migration12 {
         getOption(database, "backupcloudservices")?.let { value ->
             val time = Date().time
             val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).last() }
-            setOption(database, "backupcloudservices",
-                ids.joinToString(","))
+            setOption(
+                database, "backupcloudservices",
+                ids.joinToString(",")
+            )
             Log.d("Migration12", "setOption backupcloudservices in ${Date().time - time}ms")
         }
 
@@ -546,15 +532,7 @@ object Migration12 {
             val items = itemsString.split("&lt;/int&gt;")
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
-            val with = items.joinToString(",") { "($it)" }
-            val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
-            val uuids = database.query(sql).use { cursor ->
-                val list = ArrayList<String>()
-                while (cursor.moveToNext())
-                    list.add(cursor.getString(0))
-                list
-            }
+            val uuids = items.map { getSyncId(database, tableName, it) }
             val newValue = uuids.joinToString("\n") { "  &lt;guid&gt;$it&lt;/guid&gt;" } + "\n"
             option.value = option.value!!.substring(0, t1) +
                     newValue +
@@ -609,7 +587,10 @@ object Migration12 {
         if (value.isNullOrBlank())
             database.execSQL("DELETE FROM Option WHERE Name LIKE '%' || ?", arrayOf(option))
         else
-            database.execSQL("UPDATE Option SET Value=? WHERE Name LIKE '%'|| ?", arrayOf(value, option))
+            database.execSQL(
+                "UPDATE Option SET Value=? WHERE Name LIKE '%'|| ?",
+                arrayOf(value, option)
+            )
 
     data class ForeignKeyData(
         val secondaryColumn: String,
@@ -627,7 +608,10 @@ object Migration12 {
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=UPPER(SyncId) WHERE SyncId!=UPPER(SyncId)")
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
         database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
-        Log.d("Migration12", "foreignKeyMigration $secondaryTableName SYNCID in ${Date().time - time}ms")
+        Log.d(
+            "Migration12",
+            "foreignKeyMigration $secondaryTableName SYNCID in ${Date().time - time}ms"
+        )
 
         val indices = database.getSqlInfo().filter { it.type == "index" }
         keys.forEach {
@@ -637,12 +621,18 @@ object Migration12 {
                 database.execSQL("DROP INDEX IF EXISTS `${it.primaryTableName}_${it.primaryColumn}`")
             database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})")
         }
-        Log.d("Migration12", "foreignKeyMigration $secondaryTableName BEFORE UPDATE in ${Date().time - time}ms")
+        Log.d(
+            "Migration12",
+            "foreignKeyMigration $secondaryTableName BEFORE UPDATE in ${Date().time - time}ms"
+        )
         keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
         val setClause =
             keys.joinToString(", ") { "${it.secondaryColumn}_ForeignId=(SELECT SyncID FROM `${it.primaryTableName}` AS SOURCE WHERE SOURCE.${it.primaryColumn}=`${secondaryTableName}`.${it.secondaryColumn})" }
         database.execSQL("UPDATE `$secondaryTableName` SET $setClause")
-        Log.d("Migration12", "foreignKeyMigration $secondaryTableName UPDATE in ${Date().time - time}ms")
+        Log.d(
+            "Migration12",
+            "foreignKeyMigration $secondaryTableName UPDATE in ${Date().time - time}ms"
+        )
 //        database.query("explain query plan UPDATE `$secondaryTableName` SET $q").use {
 //            while (it.moveToNext())
 //                Log.d("Migration12", "foreignKeyMigration $secondaryTableName: ${it.getString(3)}")

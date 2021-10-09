@@ -351,7 +351,7 @@ object PreferencesHelper {
                     value!!.toUUID()
                 )
                 APPLICATION_PREFIX + "accountsorder" -> {
-                    editor.putString(ACCOUNTS_ORDER, value)
+                    editor.putString(ACCOUNTS_ORDER, value?.uppercase())
                 }
                 APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
                     SHOW_CLOSED_ACCOUNTS,

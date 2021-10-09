@@ -21,19 +21,11 @@ object PreferenceMigration9 {
 
         preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
             val time = Date().time
-            val items = value.split(",".toRegex())
-            val with = items.joinToString(",") { "($it)" }
-            val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
-            val uuids = database.query(sql, null).use { cursor ->
-                val list = ArrayList<String>()
-                while (cursor.moveToNext())
-                    list.add(cursor.getString(0))
-                list
-            }
+            val items = value.split(",".toRegex()).map { it.toInt() }
+            val uuids = items.mapNotNull { database.idReferenceDao.get("Account", it) }
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
-                uuids.joinToString(",") { it }
+                uuids.joinToString(",") { it.asString() }
             ).apply()
             Log.d("PreferenceMigration9", "ACCOUNTS_ORDER in ${Date().time - time}ms")
         }
@@ -77,21 +69,13 @@ object PreferenceMigration9 {
             prefs.edit().remove(option).apply()
             return
         }
-        val items = value.split(",".toRegex())
-        val with = items.joinToString(",") { "($it)" }
-        val sql =
-            "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
-        val uuids = database.query(sql, null).use { cursor ->
-            val list = ArrayList<String>()
-            while (cursor.moveToNext())
-                list.add(cursor.getString(0))
-            list.filter { it.isNotBlank() }
-        }
+        val items = value.split(",".toRegex()).map { it.toInt() }
+        val uuids = items.mapNotNull { database.idReferenceDao.get(tableName, it) }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()
             return
         }
-        prefs.edit().putString(option, uuids.joinToString(",") { it }).apply()
+        prefs.edit().putString(option, uuids.joinToString(",") { it.asString() }).apply()
         Log.d("PreferenceMigration9", "patchXmlList $option in ${Date().time - time}ms")
     }
 
