@@ -131,7 +131,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                         }
                         val currency = account.currency
                         currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
-                        val index = Arrays.binarySearch(ids, account.account.id)
+                        val index = ids.indexOf(account.account.id)
                         items.add(
                             Item(
                                 account.account,
