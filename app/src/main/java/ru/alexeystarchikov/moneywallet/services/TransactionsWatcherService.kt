@@ -9,11 +9,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
-import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
-import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
-import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*
@@ -66,7 +62,7 @@ class TransactionsWatcherService(private val mApp: App) {
         var amount = transaction.Amount
         val currency = mDatabase.currencyDao.getForAccount(transaction.Account!!.id)
         if (!currency.isMain) {
-            val cursor = mDatabase.query(getCurrencyRateStatementForCurrency("?", "?"), arrayOf(DateTypeConverter.toString(transaction.Date), currency.id.asString()))
+            val cursor = mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"), arrayOf(DateTypeConverter.toString(transaction.Date), currency.id.asString()))
             if (cursor.moveToNext()) {
                 val rate = cursor.getDouble(0)
                 if (rate != 0.0) {
@@ -179,7 +175,7 @@ class TransactionsWatcherService(private val mApp: App) {
         }
         val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]!!
         var rate = BigDecimal.ONE
-        mDatabase.query(getCurrencyRateStatementForCurrency("?", "'now'"), arrayOf(currency.id.asString())).use { cursor ->
+        mDatabase.query(SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"), arrayOf(currency.id.asString())).use { cursor ->
             if (cursor.moveToNext()) {
                 rate = BigDecimal.valueOf(cursor.getDouble(0))
             }
