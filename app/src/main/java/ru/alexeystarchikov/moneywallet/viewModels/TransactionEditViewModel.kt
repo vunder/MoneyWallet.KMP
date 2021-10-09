@@ -928,19 +928,25 @@ class TransactionEditViewModel @Inject constructor(
         }
         //Saving transaction
         val transaction =
-            if (mTransactionId.isNotEmpty() && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else Transaction()
-        transaction!!.date = mDate
-        transaction.receiverId = if (mReceiver != null) mReceiver!!.id else null
-        transaction.amount = mAmount!!
-        transaction.accountId = mAccount!!.id
-        transaction.categoryId = if (mCategory != null) mCategory!!.id else null
-        transaction.projectId = if (mProject != null) mProject!!.id else null
-        transaction.isConfirmed = mConfirmed
-        transaction.number = mNumber
-        transaction.memo = mMemo
-        transaction.contact = mContact
+            if (mTransactionId.isNotEmpty() && !mEditAndExecute)
+                mDatabase.transactionDao[mTransactionId]
+            else
+                Transaction()
+
+        transaction!!.apply {
+            date = mDate
+            receiverId = if (mReceiver != null) mReceiver!!.id else null
+            amount = mAmount!!
+            accountId = mAccount!!.id
+            categoryId = if (mCategory != null) mCategory!!.id else null
+            projectId = if (mProject != null) mProject!!.id else null
+            isConfirmed = mConfirmed
+            number = mNumber
+            memo = mMemo
+            contact = mContact
+        }
         val transactionId: UUID
-        if (transaction.id.isEmpty()) {
+        if (transaction.id.isNotEmpty()) {
             transactionId = mTransactionId
             mDatabase.transactionDao.update(transaction)
         } else {
