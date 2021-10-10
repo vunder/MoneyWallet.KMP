@@ -69,7 +69,9 @@ object PreferenceMigration9 {
             prefs.edit().remove(option).apply()
             return
         }
-        val items = value.split(",".toRegex()).map { it.toInt() }
+        val items = value.split(",".toRegex())
+            .filter { it.isNotBlank() }
+            .map { it.toInt() }
         val uuids = items.mapNotNull { database.idReferenceDao.get(tableName, it) }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()

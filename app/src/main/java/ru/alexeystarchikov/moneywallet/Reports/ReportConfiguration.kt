@@ -15,9 +15,11 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     private var changeListener: (() -> Unit)? = null
 
     fun getDateRange(defaultRange: ReportDateRange): ReportDateRange {
-        val range = ReportDateRange.values()[preferences.getInt(DateRangeName, defaultRange.ordinal)]
+        val range =
+            ReportDateRange.values()[preferences.getInt(DateRangeName, defaultRange.ordinal)]
         return if (range == ReportDateRange.Custom &&
-                (!preferences.contains(DateRangeStartName) || !preferences.contains(DateRangeEndName))) {
+            (!preferences.contains(DateRangeStartName) || !preferences.contains(DateRangeEndName))
+        ) {
             defaultRange
         } else range
     }
@@ -75,17 +77,20 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
 
     fun getDateRange(dates: Array<Date?>, defaultRange: ReportDateRange) {
         val range = getDateRange(defaultRange)
-        if (range == ReportDateRange.Custom && preferences.contains(DateRangeStartName) && preferences.contains(DateRangeEndName)) {
+        if (range == ReportDateRange.Custom && preferences.contains(DateRangeStartName) && preferences.contains(
+                DateRangeEndName
+            )
+        ) {
             try {
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""))
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""))
             } catch (e: ParseException) {
                 val properties = mutableMapOf(
-                        "Source" to "ReportConfiguration.getDateRange",
-                        "defaultRange" to defaultRange.toString(),
-                        "range" to range.toString(),
-                        "DateRangeStart" to (preferences.getString(DateRangeStartName, "") ?: ""),
-                        "DateRangeEnd" to (preferences.getString(DateRangeEndName, "") ?: "")
+                    "Source" to "ReportConfiguration.getDateRange",
+                    "defaultRange" to defaultRange.toString(),
+                    "range" to range.toString(),
+                    "DateRangeStart" to (preferences.getString(DateRangeStartName, "") ?: ""),
+                    "DateRangeEnd" to (preferences.getString(DateRangeEndName, "") ?: "")
                 )
                 CrashesHelper.logError(e, properties)
             }
@@ -123,15 +128,15 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     fun setDates(value: Array<Date?>) {
         if (value.size == 2 && value[0] != null && value[1] != null) {
             preferences.edit()
-                    .putString(
-                            DateRangeStartName,
-                            SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0]!!)
-                    )
-                    .putString(
-                            DateRangeEndName,
-                            SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1]!!)
-                    )
-                    .apply()
+                .putString(
+                    DateRangeStartName,
+                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0]!!)
+                )
+                .putString(
+                    DateRangeEndName,
+                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1]!!)
+                )
+                .apply()
         }
     }
 
@@ -147,7 +152,15 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             if (value.isNullOrBlank()) {
                 return emptyList()
             }
-            return value.split(",".toRegex()).map { it.toUUID() }
+            return value.split(",".toRegex())
+                .map {
+                    try {
+                        it.toUUID()
+                    } catch (ignored: IllegalArgumentException) {
+                        emptyGuid()
+                    }
+                }
+                .filter { it.isNotEmpty() }
         }
         return null
     }
@@ -237,7 +250,10 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     fun reportFrequency(defaultFrequency: ReportFrequency): ReportFrequency {
-        return ReportFrequency.values()[preferences.getInt(ReportFrequencyName, defaultFrequency.ordinal)]
+        return ReportFrequency.values()[preferences.getInt(
+            ReportFrequencyName,
+            defaultFrequency.ordinal
+        )]
     }
 
     fun setReportFrequency(reportFrequency: ReportFrequency) {

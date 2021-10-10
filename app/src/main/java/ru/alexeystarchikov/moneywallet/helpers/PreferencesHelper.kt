@@ -656,8 +656,9 @@ object PreferencesHelper {
                             while (k < nodeList.length) {
                                 val content = nodeList.item(k).textContent
                                 try {
+                                    UUID.fromString(content)
                                     set.add(content)
-                                } catch (ignored: NumberFormatException) {
+                                } catch (ignored: IllegalArgumentException) {
                                 }
                                 ++k
                             }
