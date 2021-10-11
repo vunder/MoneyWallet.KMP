@@ -47,9 +47,7 @@ class AccountsWidgetServiceFactory internal constructor(
         currencies.clear()
     }
 
-    override fun getCount(): Int {
-        return accounts.size
-    }
+    override fun getCount(): Int = accounts.size
 
     // Given the position (index) of a WidgetItem in the array, use the item's text value in
     // combination with the app widget item XML file to construct a RemoteViews object.
@@ -65,7 +63,7 @@ class AccountsWidgetServiceFactory internal constructor(
         // Next, set a fill-intent, which will be used to fill in the pending intent template
         // that is set on the collection view in ListViewWidgetProvider.
         val fillInIntent = Intent()
-        fillInIntent.putExtra(AccountDetailsActivity.EXTRA_ACCOUNT_ID, accounts[position]!!.id)
+        fillInIntent.putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, accounts[position]!!.id)
         // Make it possible to distinguish the individual on-click
         // action of a given item
         rv.setOnClickFillInIntent(R.id.widget_item_layout, fillInIntent)
