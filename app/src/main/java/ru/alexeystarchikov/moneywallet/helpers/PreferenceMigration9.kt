@@ -21,11 +21,19 @@ object PreferenceMigration9 {
 
         preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
             val time = Date().time
-            val items = value.split(",".toRegex()).map { it.toInt() }
-            val uuids = items.mapNotNull { database.idReferenceDao.get("Account", it) }
+            val items = value.split(",".toRegex())
+            val with = items.joinToString(",") { "($it)" }
+            val sql =
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val uuids = database.query(sql).use { cursor ->
+                val list = ArrayList<String>()
+                while (cursor.moveToNext())
+                    list.add(cursor.getString(0))
+                list
+            }
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
-                uuids.joinToString(",") { it.asString() }
+                uuids.joinToString(",")
             ).apply()
             Log.d("PreferenceMigration9", "ACCOUNTS_ORDER in ${Date().time - time}ms")
         }
@@ -71,8 +79,15 @@ object PreferenceMigration9 {
         }
         val items = value.split(",".toRegex())
             .filter { it.isNotBlank() }
-            .map { it.toInt() }
-        val uuids = items.mapNotNull { database.idReferenceDao.get(tableName, it) }
+        val with = items.joinToString(",") { "($it)" }
+        val sql =
+            "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+        val uuids = database.query(sql).use { cursor ->
+            val list = ArrayList<String>()
+            while (cursor.moveToNext())
+                list.add(cursor.getString(0))
+            list
+        }
         if (uuids.isEmpty()) {
             prefs.edit().remove(option).apply()
             return
