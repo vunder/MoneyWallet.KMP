@@ -25,7 +25,7 @@ object PreferenceMigration9 {
             val with = items.joinToString(",") { "($it)" }
             val sql =
                 "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
-            val uuids = database.query(sql).use { cursor ->
+            val uuids = database.query(sql, null).use { cursor ->
                 val list = ArrayList<String>()
                 while (cursor.moveToNext())
                     list.add(cursor.getString(0))
@@ -82,7 +82,7 @@ object PreferenceMigration9 {
         val with = items.joinToString(",") { "($it)" }
         val sql =
             "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
-        val uuids = database.query(sql).use { cursor ->
+        val uuids = database.query(sql, null).use { cursor ->
             val list = ArrayList<String>()
             while (cursor.moveToNext())
                 list.add(cursor.getString(0))
@@ -92,7 +92,7 @@ object PreferenceMigration9 {
             prefs.edit().remove(option).apply()
             return
         }
-        prefs.edit().putString(option, uuids.joinToString(",") { it.asString() }).apply()
+        prefs.edit().putString(option, uuids.joinToString(",")).apply()
         Log.d("PreferenceMigration9", "patchXmlList $option in ${Date().time - time}ms")
     }
 
