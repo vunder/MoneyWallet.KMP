@@ -395,18 +395,34 @@ object Migration12 {
 
         getOption(database, "accountsorder")?.let { value ->
             val time = Date().time
-            val ids = value.split("&".toRegex())
+            val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-            val uuids = ids.map { getSyncId(database, "Account", it) }
+            val with = items.joinToString(",") { "($it)" }
+            val sql =
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val uuids = database.query(sql).use { cursor ->
+                val list = ArrayList<String>()
+                while (cursor.moveToNext())
+                    list.add(cursor.getString(0))
+                list
+            }
             setOption(database, "accountsorder", uuids.joinToString(","))
             Log.d("Migration12", "setOption accountsorder in ${Date().time - time}ms")
         }
 
         getOption(database, "accountsontile")?.let { value ->
             val time = Date().time
-            val ids = value.split("&".toRegex())
+            val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-            val uuids = ids.map { getSyncId(database, "Account", it) }
+            val with = items.joinToString(",") { "($it)" }
+            val sql =
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val uuids = database.query(sql).use { cursor ->
+                val list = ArrayList<String>()
+                while (cursor.moveToNext())
+                    list.add(cursor.getString(0))
+                list
+            }
             setOption(database, "accountsontile", uuids.joinToString(","))
             Log.d("Migration12", "setOption accountsontile in ${Date().time - time}ms")
         }
@@ -532,7 +548,15 @@ object Migration12 {
             val items = itemsString.split("&lt;/int&gt;")
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
-            val uuids = items.map { getSyncId(database, tableName, it) }
+            val with = items.joinToString(",") { "($it)" }
+            val sql =
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+            val uuids = database.query(sql).use { cursor ->
+                val list = ArrayList<String>()
+                while (cursor.moveToNext())
+                    list.add(cursor.getString(0))
+                list
+            }
             val newValue = uuids.joinToString("\n") { "  &lt;guid&gt;$it&lt;/guid&gt;" } + "\n"
             option.value = option.value!!.substring(0, t1) +
                     newValue +
