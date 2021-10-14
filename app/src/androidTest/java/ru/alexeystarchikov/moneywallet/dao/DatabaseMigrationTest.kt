@@ -66,6 +66,47 @@ class DatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
+    fun migrate1ToLatest() {
+        helper.createDatabase(TEST_DB, 1).apply {
+            // db has schema version 1. insert some data using SQL queries.
+            // You cannot use DAO classes because they expect the latest schema.
+            execSQL("select * from Account")
+            query("insert into Option (Name, Value) VALUES('foo', 'boo')")
+            // Prepare for the next version.
+            close()
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB, DB_VERSION, true,
+            Migration2.MIGRATION,
+            Migration3.MIGRATION,
+            Migration4.MIGRATION,
+            Migration5.MIGRATION,
+            Migration6.MIGRATION,
+            Migration7.MIGRATION,
+            Migration8.MIGRATION,
+            Migration9.MIGRATION,
+            Migration10.MIGRATION,
+            Migration11.MIGRATION,
+            Migration12.MIGRATION
+        ).apply {
+            val result = ArrayList<SqlInfo>()
+            query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'").use { cursor ->
+                while (cursor.moveToNext()) {
+                    val s = SqlInfo(
+                        type = cursor.getString(0),
+                        name = cursor.getString(1),
+                        tableName = cursor.getString(2),
+                        sql = cursor.getString(3)
+                    )
+                    result.add(s)
+                }
+            }
+        }
+    }
+
+    @Test
+    @Throws(IOException::class)
     fun migrate2To5() {
 //        helper.createDatabase(TEST_DB, 1).apply {
 //            close()
