@@ -12,10 +12,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 import javax.inject.Inject
@@ -41,7 +38,15 @@ open class CustomReportViewModel @Inject constructor(
         setPresenter(presenter, context, false)
     }
 
-    fun setPresenter(presenter: ReportPresenter, context: Context, reCreate: Boolean) {
+    fun setPresenter(
+        presenter: ReportPresenter,
+        context: Context,
+        reCreate: Boolean,
+        resetSelected: Boolean = false
+    ) {
+        if (resetSelected)
+            selectedChartItemData.postValue(ChartItem(emptyGuid()))
+
         if (!::reportItemsData.isInitialized || reCreate)
             reportItemsData = MutableLiveData<List<ChartItem>>()
         this.presenter = presenter
@@ -65,28 +70,17 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun chartItems(): LiveData<List<ChartItem>> {
-        return reportItemsData
-    }
+    fun chartItems(): LiveData<List<ChartItem>> = reportItemsData
 
-    fun getItems(): List<ChartItem>? =
-        reportItems
+    fun getItems(): List<ChartItem>? = reportItems
 
-    fun totalValueText(): LiveData<String> {
-        return totalValueTextData
-    }
+    fun totalValueText(): LiveData<String> = totalValueTextData
 
-    fun reportTitle(): LiveData<String> {
-        return reportTitleData
-    }
+    fun reportTitle(): LiveData<String> = reportTitleData
 
-    fun progress(): LiveData<Int?> {
-        return progressData
-    }
+    fun progress(): LiveData<Int?> = progressData
 
-    fun selectedChartItem(): LiveData<ChartItem> {
-        return selectedChartItemData
-    }
+    fun selectedChartItem(): LiveData<ChartItem> = selectedChartItemData
 
     protected fun setResults(results: List<ChartItem>) {
         reportItems = results

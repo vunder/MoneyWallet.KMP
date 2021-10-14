@@ -47,9 +47,10 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
         for (i in tags.indices) {
             val tag = tags[i]
             //Transactions
-            val item = ChartItem()
-            item.Id = tag.id
-            item.Title = tag.name
+            val item = ChartItem(
+                Id = tag.id,
+                Title = tag.name
+            )
             item.Value = database.query(transactionsQuery, arrayOf(tag.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
                 var sum = BigDecimal.ZERO
                 if (cursor.moveToNext()) {
