@@ -32,6 +32,7 @@ object Migration13 {
             }
 
             Indices.createIndices(database)
+            Triggers.createTriggers(database)
             database.updateDb(3, 1, 13)
         }
     }
