@@ -99,9 +99,12 @@ class ReportsActivity : FragmentActivityBase() {
         return super.onOptionsItemSelected(item)
     }
 
+    private var backPressed: Boolean = false
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (!canGoBack()) {
+                backPressed = true
                 return true
             }
         }
@@ -111,8 +114,8 @@ class ReportsActivity : FragmentActivityBase() {
     override fun onBackPressed() {
         val fm = supportFragmentManager
         val fragment = fm.findFragmentById(R.id.fragment_container)
-        if (fragment is OnBackPressed) {
-            if ((fragment as OnBackPressed).onBackPressed()) {
+        if (!backPressed && fragment is OnBackPressed) {
+            if (fragment.onBackPressed()) {
                 super.onBackPressed()
             }
         } else {
