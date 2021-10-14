@@ -6,9 +6,9 @@ import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.migrations.*
 
 object DatabaseHelper {
     enum class Error {
@@ -28,15 +28,21 @@ object DatabaseHelper {
         val helper = DbHelper(context, databaseName, null, DB_VERSION)
         val database = helper.writableDatabase
         // Is there Android migration info
-        val isAndroidDb = database.rawQuery("select * from sqlite_master where name='room_master_table '", null).use { it.moveToNext() }
+        val isAndroidDb =
+            database.rawQuery("select * from sqlite_master where name='room_master_table '", null)
+                .use { it.moveToNext() }
         // Is there such column
         var hasAndroidVersionColumn = false
         database.rawQuery("pragma table_info('Version')", null).use { cursor ->
             while (cursor.moveToNext())
-                hasAndroidVersionColumn = hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
+                hasAndroidVersionColumn =
+                    hasAndroidVersionColumn || cursor.getString(1) == "AndroidVersion"
         }
         var version = if (hasAndroidVersionColumn)
-            database.rawQuery("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1", null).use { cursor ->
+            database.rawQuery(
+                "SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1",
+                null
+            ).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
         else
@@ -56,19 +62,8 @@ object DatabaseHelper {
         if (error.hasNoError() && !isAndroidDb) {
             database.execSQL("pragma user_version=0")
             val wrapper = SupportSQLiteDatabaseWrapper(database)
-            val migrations = arrayOf(
-                    Migration2.MIGRATION,
-                    Migration3.MIGRATION,
-                    Migration4.MIGRATION,
-                    Migration5.MIGRATION,
-                    Migration6.MIGRATION,
-                    Migration7.MIGRATION,
-                    Migration8.MIGRATION,
-                    Migration9.MIGRATION,
-                    Migration10.MIGRATION,
-                    Migration11.MIGRATION,
-                    Migration12.MIGRATION
-            ).filter { migration -> version == 0 || migration.startVersion >= version }
+            val migrations =
+                ALL_MIGRATIONS.filter { migration -> version == 0 || migration.startVersion >= version }
             for (migration in migrations) {
                 if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {
                     val stepResult = runMigration(migration, wrapper)
@@ -105,17 +100,23 @@ object DatabaseHelper {
             database.setTransactionSuccessful()
             true
         } catch (error: Exception) {
-            CrashesHelper.logError(error, "runMigration", hashMapOf("migration" to "${migration.startVersion}-${migration.endVersion}"))
+            CrashesHelper.logError(
+                error,
+                "runMigration",
+                hashMapOf("migration" to "${migration.startVersion}-${migration.endVersion}")
+            )
             false
         } finally {
             database.endTransaction()
         }
     }
 
-    class DbHelper(context: Context?, name: String?, factory: CursorFactory?, version: Int) : SQLiteOpenHelper(context, name, factory, version) {
+    class DbHelper(context: Context?, name: String?, factory: CursorFactory?, version: Int) :
+        SQLiteOpenHelper(context, name, factory, version) {
         override fun onCreate(db: SQLiteDatabase) {}
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
     }
 
-    const val newGuidSql: String = "select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89AB',abs(random()) % 4 + 1, 1) as v)"
+    const val newGuidSql: String =
+        "select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89AB',abs(random()) % 4 + 1, 1) as v)"
 }

@@ -24,7 +24,21 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-const val DB_VERSION = 12
+const val DB_VERSION = 13
+val ALL_MIGRATIONS = arrayOf(
+    Migration2.MIGRATION,
+    Migration3.MIGRATION,
+    Migration4.MIGRATION,
+    Migration5.MIGRATION,
+    Migration6.MIGRATION,
+    Migration7.MIGRATION,
+    Migration8.MIGRATION,
+    Migration9.MIGRATION,
+    Migration10.MIGRATION,
+    Migration11.MIGRATION,
+    Migration12.MIGRATION,
+    Migration13.MIGRATION
+)
 
 @Database(
     entities = [
@@ -71,19 +85,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     MoneyWalletDatabaseInternal::class.java,
                     databaseName
                 )
-                    .addMigrations(
-                        Migration2.MIGRATION,
-                        Migration3.MIGRATION,
-                        Migration4.MIGRATION,
-                        Migration5.MIGRATION,
-                        Migration6.MIGRATION,
-                        Migration7.MIGRATION,
-                        Migration8.MIGRATION,
-                        Migration9.MIGRATION,
-                        Migration10.MIGRATION,
-                        Migration11.MIGRATION,
-                        Migration12.MIGRATION
-                    ) //                .fallbackToDestructiveMigrationOnDowngrade()
+                    .addMigrations(*ALL_MIGRATIONS)
+                    //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
@@ -175,7 +178,12 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         putExtra("navigateTo", "database_preferences")
                         putExtra("scrollTo", "saved_backups")
                     }
-                    val contentIntent = PendingIntent.getActivity(context, Random.nextInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT)
+                    val contentIntent = PendingIntent.getActivity(
+                        context,
+                        Random.nextInt(),
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                    )
                     notificationBuilder
                         .setContentText(context.getString(R.string.notifications_db_error_load_message))
                         .setContentIntent(contentIntent)
