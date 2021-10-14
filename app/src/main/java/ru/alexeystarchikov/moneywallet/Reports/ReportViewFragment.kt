@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.views.*
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import javax.inject.Inject
 
 class ReportViewFragment : Fragment(), OnBackPressed {
@@ -44,6 +45,9 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             requireActivity().onBackPressed()
         }
         viewModel?.selectedChartItem()?.observe(this, {
+            if (it.Id.isEmpty())
+                return@observe
+
             requireActivity().supportFragmentManager.commit {
                 setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                 replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")

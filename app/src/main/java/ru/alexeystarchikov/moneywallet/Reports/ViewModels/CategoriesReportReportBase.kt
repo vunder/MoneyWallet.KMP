@@ -119,10 +119,11 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
                     if (cursor.moveToNext()) cursor.getInt(0) else 0
                 }
 
-            val item = CategoryChartItem(category.id)
-            item.Title = category.name
-            item.Value = transactionsSum + splitsSum
-            item.count = transactionsCount + splitsCount
+            val item = CategoryChartItem(category.id).apply {
+                Title = category.name
+                Value = transactionsSum + splitsSum
+                count = transactionsCount + splitsCount
+            }
             items.add(item)
             setProgress((i.toDouble() / categories.size * 100).toInt())
         }

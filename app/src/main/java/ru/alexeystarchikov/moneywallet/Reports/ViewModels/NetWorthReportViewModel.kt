@@ -100,7 +100,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                val item = ChartItem()
+                val item = ChartItem(Id = UUID.randomUUID())
                 item.Id = UUID.randomUUID()
                 item.Date = dates[0]!!
                 item.Value = sum
