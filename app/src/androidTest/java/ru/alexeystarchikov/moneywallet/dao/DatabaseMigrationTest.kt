@@ -102,6 +102,7 @@ class DatabaseMigrationTest {
                     result.add(s)
                 }
             }
+            result.size
         }
     }
 
