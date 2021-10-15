@@ -88,11 +88,14 @@ object PreferenceMigration9 {
                 list.add(cursor.getString(0))
             list
         }
-        if (uuids.isEmpty()) {
-            prefs.edit().remove(option).apply()
-            return
+        prefs.edit().apply {
+            if (uuids.isEmpty()) {
+                remove(option)
+            } else {
+                putString(option, uuids.joinToString(","))
+            }
+            apply()
         }
-        prefs.edit().putString(option, uuids.joinToString(",")).apply()
         Log.d("PreferenceMigration9", "patchXmlList $option in ${Date().time - time}ms")
     }
 
