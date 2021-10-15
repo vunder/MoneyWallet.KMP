@@ -111,6 +111,11 @@ class DatabaseMigrationTest {
     fun migrate_3_0_12_to_latest() =
         testDatabaseToLatestVersion("databases/3_0_12_2021-10-14-14-49-03_decrypted.sqlite")
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate_3_1_13_to_latest() =
+        testDatabaseToLatestVersion("databases/3_1_13_2021-10-15-20-19-45-auto_decrypted.sqlite")
+
     private fun testDatabaseToLatestVersion(assetName: String) {
         // Making database copy
         val inputStream = InstrumentationRegistry.getInstrumentation().context.assets.open(
