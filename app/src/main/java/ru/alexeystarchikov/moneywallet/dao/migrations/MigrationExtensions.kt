@@ -177,7 +177,9 @@ class SqlInfo(
     var name: String,
     var tableName: String,
     var sql: String
-)
+) {
+    override fun toString(): String = sql
+}
 
 class TableColumn(
     val name: String,
