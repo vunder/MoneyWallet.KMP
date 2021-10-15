@@ -13,9 +13,9 @@ object Migration13 {
     @JvmStatic
     val MIGRATION: Migration = object : Migration(12, 13) {
         override fun migrate(database: SupportSQLiteDatabase) {
-            var hasError = false
             database.execSQL("DROP INDEX IF EXISTS `index_ScheduledTransaction_Date`")
             database.execSQL("DROP INDEX IF EXISTS `index_Transaction_Date`")
+            var hasError = false
             database.query("pragma table_info('ScheduledTransaction')").use { cursor ->
                 val index = cursor.getColumnIndex("type")
                 while (cursor.moveToNext())
