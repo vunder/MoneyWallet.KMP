@@ -686,7 +686,8 @@ object Migration12 {
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
         database.execSQL("ALTER TABLE `$secondaryTableName` RENAME TO `${secondaryTableName}_tmp`")
         database.execSQL(createSQLQuery)
-        database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp`")
+        val condition = keys.joinToString(" AND ") { "(${it.secondaryColumn}_ForeignId IS NOT NULL)" }
+        database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` WHERE $condition")
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
         Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")
     }
