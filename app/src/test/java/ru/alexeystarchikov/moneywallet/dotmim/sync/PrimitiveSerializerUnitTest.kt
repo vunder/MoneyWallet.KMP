@@ -1,22 +1,18 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import android.util.Base64
-import androidx.preference.PreferenceManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonDecoder
-import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.encodeToJsonElement
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentMatchers
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.ArgumentMatchers.anyString
 import org.mockito.Mockito
 import org.powermock.api.mockito.PowerMockito
 import org.powermock.core.classloader.annotations.PrepareForTest
 import org.powermock.modules.junit4.PowerMockRunner
-import ru.alexeystarchikov.moneywallet.BuildConfig
 import java.util.*
 
 @RunWith(PowerMockRunner::class)

@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.*
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import java.text.SimpleDateFormat
 import java.util.*
@@ -10,7 +8,7 @@ import java.util.*
 class BudgetTypeHelperUnitTest {
     private lateinit var mLocale: Locale
 
-    @Before
+    @BeforeEach
     fun setup() {
         mLocale = Locale("ru", "ru")
     }
@@ -21,9 +19,13 @@ class BudgetTypeHelperUnitTest {
         calendar[2018, 2] = 11
         val helper = BudgetTypeHelper(BudgetType.Weekly, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "05/03/2018", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "12/03/2018", sdf.format(helper.dateEnd))
-        Assert.assertEquals("Wrong budget end date", "11/03/2018", sdf.format(helper.budgetDateEnd))
+        Assertions.assertEquals("05/03/2018", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("12/03/2018", sdf.format(helper.dateEnd), "Wrong end date")
+        Assertions.assertEquals(
+            "11/03/2018",
+            sdf.format(helper.budgetDateEnd),
+            "Wrong budget end date"
+        )
     }
 
     @Test
@@ -33,8 +35,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 13
         val helper = BudgetTypeHelper(BudgetType.Weekly, 1, 6, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "09/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "15/10/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("09/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("15/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -44,8 +46,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 13
         val helper = BudgetTypeHelper(BudgetType.Weekly, 1, 4, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "09/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "13/10/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("09/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("13/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -55,8 +57,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 13
         val helper = BudgetTypeHelper(BudgetType.Weekly, 4, 1, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "12/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "17/10/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("12/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("17/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -66,8 +68,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 13
         val helper = BudgetTypeHelper(BudgetType.Weekly, 3, 1, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "11/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "17/10/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("11/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("17/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -77,8 +79,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 9
         val helper = BudgetTypeHelper(BudgetType.Weekly, 3, 1, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "04/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "10/10/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("04/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("10/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -88,8 +90,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 9
         val helper = BudgetTypeHelper(BudgetType.Weekly, 5, 3, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "06/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "12/10/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("06/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("12/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -99,8 +101,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 13
         val helper = BudgetTypeHelper(BudgetType.Monthly, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/11/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/11/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -110,8 +112,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 1] = 13
         val helper = BudgetTypeHelper(BudgetType.Monthly, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/02/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/03/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/02/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/03/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -121,8 +123,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2016, 3] = 20
         val helper = BudgetTypeHelper(BudgetType.Monthly, 3, 30, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "03/04/2016", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/05/2016", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("03/04/2016", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/05/2016", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -132,8 +134,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2016, 3] = 20
         val helper = BudgetTypeHelper(BudgetType.Monthly, 29, 3, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "29/04/2016", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "03/05/2016", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("29/04/2016", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("03/05/2016", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -143,8 +145,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2016, 3] = 20
         val helper = BudgetTypeHelper(BudgetType.Monthly, 15, 10, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "15/04/2016", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "10/05/2016", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("15/04/2016", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("10/05/2016", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -154,8 +156,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 14
         val helper = BudgetTypeHelper(BudgetType.Yearly, 2, 11, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/02/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/12/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/02/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/12/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -165,8 +167,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 14
         val helper = BudgetTypeHelper(BudgetType.Yearly, 1, 12, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/01/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/01/2018", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/01/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/01/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -176,8 +178,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 14
         val helper = BudgetTypeHelper(BudgetType.Yearly, 9, 5, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/09/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/06/2018", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/09/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -187,8 +189,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 14
         val helper = BudgetTypeHelper(BudgetType.Yearly, 10, 5, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/10/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/06/2018", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/10/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -198,8 +200,8 @@ class BudgetTypeHelperUnitTest {
         calendar[2017, 9] = 14
         val helper = BudgetTypeHelper(BudgetType.Yearly, 11, 5, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date", "01/11/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date", "01/06/2018", sdf.format(helper.dateEnd))
+        Assertions.assertEquals("01/11/2017", sdf.format(helper.dateStart), "Wrong start date")
+        Assertions.assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
 
     @Test
@@ -208,21 +210,61 @@ class BudgetTypeHelperUnitTest {
         calendar[2015, 6] = 31
         var helper = BudgetTypeHelper(BudgetType.Weekly, 1, 7, calendar.time, mLocale)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
-        Assert.assertEquals("Wrong start date 31.07.2015, 1-7", "27/07/2015", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date 31.07.2015, 1-7", "03/08/2015", sdf.format(helper.dateEnd))
+        Assertions.assertEquals(
+            "27/07/2015",
+            sdf.format(helper.dateStart),
+            "Wrong start date 31.07.2015, 1-7"
+        )
+        Assertions.assertEquals(
+            "03/08/2015",
+            sdf.format(helper.dateEnd),
+            "Wrong end date 31.07.2015, 1-7"
+        )
         helper = BudgetTypeHelper(BudgetType.Weekly, 2, 6, calendar.time, mLocale)
-        Assert.assertEquals("Wrong start date 31.07.2015, 2-6", "28/07/2015", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date 31.07.2015, 2-6", "02/08/2015", sdf.format(helper.dateEnd))
+        Assertions.assertEquals(
+            "28/07/2015",
+            sdf.format(helper.dateStart),
+            "Wrong start date 31.07.2015, 2-6"
+        )
+        Assertions.assertEquals(
+            "02/08/2015",
+            sdf.format(helper.dateEnd),
+            "Wrong end date 31.07.2015, 2-6"
+        )
         helper = BudgetTypeHelper(BudgetType.Weekly, -10, 17, calendar.time, mLocale)
-        Assert.assertEquals("Wrong start date 31.07.2015, (-10)-17", "27/07/2015", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date 31.07.2015, (-10)-17", "03/08/2015", sdf.format(helper.dateEnd))
+        Assertions.assertEquals(
+            "27/07/2015",
+            sdf.format(helper.dateStart),
+            "Wrong start date 31.07.2015, (-10)-17"
+        )
+        Assertions.assertEquals(
+            "03/08/2015",
+            sdf.format(helper.dateEnd),
+            "Wrong end date 31.07.2015, (-10)-17"
+        )
         helper = BudgetTypeHelper(BudgetType.Weekly, 1, 17, calendar.time, mLocale)
-        Assert.assertEquals("Wrong start date 31.07.2015, 1-17", "27/07/2015", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date 31.07.2015, 1-17", "03/08/2015", sdf.format(helper.dateEnd))
+        Assertions.assertEquals(
+            "27/07/2015",
+            sdf.format(helper.dateStart),
+            "Wrong start date 31.07.2015, 1-17"
+        )
+        Assertions.assertEquals(
+            "03/08/2015",
+            sdf.format(helper.dateEnd),
+            "Wrong end date 31.07.2015, 1-17"
+        )
         calendar = Calendar.getInstance(mLocale)
         calendar[2017, 3] = 9
         helper = BudgetTypeHelper(BudgetType.Weekly, 1, 6, calendar.time, mLocale)
-        Assert.assertEquals("Wrong start date 09.04.2017, 0-6", "03/04/2017", sdf.format(helper.dateStart))
-        Assert.assertEquals("Wrong end date 09.04.2017, 0-6", "09/04/2017", sdf.format(helper.dateEnd))
+        Assertions.assertEquals(
+            "03/04/2017",
+            sdf.format(helper.dateStart),
+            "Wrong start date 09.04.2017, 0-6"
+        )
+        Assertions.assertEquals(
+            "09/04/2017",
+            sdf.format(helper.dateEnd),
+            "Wrong end date 09.04.2017, 0-6"
+        )
     }
 }

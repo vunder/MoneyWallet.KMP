@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import org.junit.Assert
-import org.junit.Test
+import org.junit.jupiter.api.*
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -10,7 +9,7 @@ class DateTimeHelperUnitTest {
     fun get_year_date2017() {
         Calendar.getInstance().apply {
             this[2017, 1] = 1
-            Assert.assertEquals(2017, time.getDateYear())
+            Assertions.assertEquals(2017, time.getDateYear())
         }
     }
 
@@ -18,7 +17,7 @@ class DateTimeHelperUnitTest {
     fun get_year_date2016() {
         Calendar.getInstance().apply {
             this[2016, 3] = 20
-            Assert.assertEquals(2016, time.getDateYear())
+            Assertions.assertEquals(2016, time.getDateYear())
         }
     }
 
@@ -27,7 +26,7 @@ class DateTimeHelperUnitTest {
         Calendar.getInstance().apply {
             this[2018, 9, 10, 10, 11] = 54
             resetTime()
-            Assert.assertEquals("2018-10-10T00:00:00.000", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(time))
+            Assertions.assertEquals("2018-10-10T00:00:00.000", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(time))
         }
     }
 
@@ -36,7 +35,7 @@ class DateTimeHelperUnitTest {
         Calendar.getInstance().apply {
             this[2018, 9, 10, 17, 11] = 54
             resetTime()
-            Assert.assertEquals("2018-10-10T00:00:00.000", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(time))
+            Assertions.assertEquals("2018-10-10T00:00:00.000", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(time))
         }
     }
 }

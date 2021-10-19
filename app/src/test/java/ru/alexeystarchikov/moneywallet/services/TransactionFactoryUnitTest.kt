@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import org.junit.Assert
-import org.junit.Test
+import org.junit.jupiter.api.*
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
 import java.math.BigDecimal
@@ -22,14 +21,14 @@ class TransactionFactoryUnitTest {
             contact = "John Smith"
         }
         val (_, receiverId, date, accountId, amount, _, projectId, _, _, memo, contact) = fromScheduledTransaction(scheduledTransaction, null, null)
-        Assert.assertEquals(aid, accountId)
-        Assert.assertEquals(BigDecimal.valueOf(345.765), amount)
-        Assert.assertNotNull(receiverId)
-        Assert.assertEquals(rid, receiverId)
-        Assert.assertNull(projectId)
-        Assert.assertNull(projectId)
-        Assert.assertEquals("some notes", memo)
-        Assert.assertEquals(Calendar.getInstance().time.toString(), date.toString())
-        Assert.assertEquals("John Smith", contact)
+        Assertions.assertEquals(aid, accountId)
+        Assertions.assertEquals(BigDecimal.valueOf(345.765), amount)
+        Assertions.assertNotNull(receiverId)
+        Assertions.assertEquals(rid, receiverId)
+        Assertions.assertNull(projectId)
+        Assertions.assertNull(projectId)
+        Assertions.assertEquals("some notes", memo)
+        Assertions.assertEquals(Calendar.getInstance().time.toString(), date.toString())
+        Assertions.assertEquals("John Smith", contact)
     }
 }

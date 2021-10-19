@@ -1,15 +1,13 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.*
 import java.util.*
 
 class ProjectUnitTest {
     @Test
     fun equals_with_null_false() {
         val project = Project()
-        Assert.assertFalse(project.equals(null))
+        Assertions.assertFalse(project.equals(null))
     }
 
     @Test
@@ -18,8 +16,8 @@ class ProjectUnitTest {
         project1.id = UUID.randomUUID()
         val project2 = Project()
         project2.id = UUID.randomUUID()
-        Assert.assertFalse(project1 == project2)
-        Assert.assertFalse(project2 == project1)
+        Assertions.assertFalse(project1 == project2)
+        Assertions.assertFalse(project2 == project1)
     }
 
     @Test
@@ -29,21 +27,21 @@ class ProjectUnitTest {
         project1.id = UUID.fromString(id.toString())
         val project2 = Project()
         project2.id = UUID.fromString(id.toString())
-        Assert.assertTrue(project1 == project2)
-        Assert.assertTrue(project2 == project1)
+        Assertions.assertTrue(project1 == project2)
+        Assertions.assertTrue(project2 == project1)
     }
 
     @Test
     fun equals_with_self_true() {
         val project = Project()
         project.id = UUID.randomUUID()
-        Assert.assertTrue(project == project)
+        Assertions.assertTrue(project == project)
     }
 
     private var mProjects: MutableList<Project?> = ArrayList()
     private var mProjectsWithNull: MutableList<Project?> = ArrayList()
 
-    @Before
+    @BeforeEach
     fun setup() {
         mProjects.clear()
         var project = Project("Project 1", null)
@@ -62,35 +60,35 @@ class ProjectUnitTest {
 
     @Test
     fun list_contains_false() {
-        Assert.assertFalse(mProjects.contains(Project()))
+        Assertions.assertFalse(mProjects.contains(Project()))
     }
 
     @Test
     fun list_contains_null_false() {
-        Assert.assertFalse(mProjects.contains(null))
+        Assertions.assertFalse(mProjects.contains(null))
     }
 
     @Test
     fun list_contains_true() {
         val project = Project()
         project.id = UUID.fromString(mProjects[1]!!.id.toString())
-        Assert.assertTrue(mProjects.contains(project))
+        Assertions.assertTrue(mProjects.contains(project))
     }
 
     @Test
     fun list_with_null_contains_false() {
-        Assert.assertFalse(mProjectsWithNull.contains(Project()))
+        Assertions.assertFalse(mProjectsWithNull.contains(Project()))
     }
 
     @Test
     fun list_with_null_contains_true() {
         val project = Project()
         project.id = UUID.fromString(mProjects[0]!!.id.toString())
-        Assert.assertTrue(mProjectsWithNull.contains(project))
+        Assertions.assertTrue(mProjectsWithNull.contains(project))
     }
 
     @Test
     fun list_with_null_contains_null_true() {
-        Assert.assertTrue(mProjectsWithNull.contains(null))
+        Assertions.assertTrue(mProjectsWithNull.contains(null))
     }
 }

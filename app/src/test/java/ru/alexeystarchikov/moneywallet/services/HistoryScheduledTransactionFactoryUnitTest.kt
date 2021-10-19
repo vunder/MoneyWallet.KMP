@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import org.junit.Assert
-import org.junit.Test
+import org.junit.jupiter.api.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -37,21 +36,21 @@ class HistoryScheduledTransactionFactoryUnitTest {
             isConfirmed = true
         }
         val historyScheduledTransaction = fromScheduledTransaction(scheduledTransaction, ScheduleEditHistory.Edit)
-        Assert.assertEquals(ScheduleType.EveryFirstBankingDayOfMonth, historyScheduledTransaction!!.type)
-        Assert.assertEquals(15, historyScheduledTransaction.payedCount.toLong())
-        Assert.assertEquals(true, historyScheduledTransaction.isGenerateNumber)
-        Assert.assertEquals(false, historyScheduledTransaction.isExecuteAutomatically)
-        Assert.assertEquals(date, historyScheduledTransaction.nextPayDate)
-        Assert.assertEquals(true, historyScheduledTransaction.isWorkingDaysOnly)
-        Assert.assertEquals(44, historyScheduledTransaction.repeatCount!!.toInt().toLong())
-        Assert.assertEquals(742, historyScheduledTransaction.repeatPeriod!!.toInt().toLong())
-        Assert.assertEquals(aid, historyScheduledTransaction.accountId)
-        Assert.assertEquals(BigDecimal.valueOf(123.456), historyScheduledTransaction.amount)
-        Assert.assertEquals(null, historyScheduledTransaction.categoryId)
-        Assert.assertEquals(pid, historyScheduledTransaction.projectId)
-        Assert.assertEquals("John Nash", historyScheduledTransaction.contact)
-        Assert.assertEquals("For something {year}", historyScheduledTransaction.memo)
-        Assert.assertEquals(true, historyScheduledTransaction.isConfirmed)
+        Assertions.assertEquals(ScheduleType.EveryFirstBankingDayOfMonth, historyScheduledTransaction!!.type)
+        Assertions.assertEquals(15, historyScheduledTransaction.payedCount.toLong())
+        Assertions.assertEquals(true, historyScheduledTransaction.isGenerateNumber)
+        Assertions.assertEquals(false, historyScheduledTransaction.isExecuteAutomatically)
+        Assertions.assertEquals(date, historyScheduledTransaction.nextPayDate)
+        Assertions.assertEquals(true, historyScheduledTransaction.isWorkingDaysOnly)
+        Assertions.assertEquals(44, historyScheduledTransaction.repeatCount!!.toInt().toLong())
+        Assertions.assertEquals(742, historyScheduledTransaction.repeatPeriod!!.toInt().toLong())
+        Assertions.assertEquals(aid, historyScheduledTransaction.accountId)
+        Assertions.assertEquals(BigDecimal.valueOf(123.456), historyScheduledTransaction.amount)
+        Assertions.assertEquals(null, historyScheduledTransaction.categoryId)
+        Assertions.assertEquals(pid, historyScheduledTransaction.projectId)
+        Assertions.assertEquals("John Nash", historyScheduledTransaction.contact)
+        Assertions.assertEquals("For something {year}", historyScheduledTransaction.memo)
+        Assertions.assertEquals(true, historyScheduledTransaction.isConfirmed)
     }
 
     @Test
@@ -66,9 +65,9 @@ class HistoryScheduledTransactionFactoryUnitTest {
             memo = "rrree"
         }
         val (_, _, categoryId, projectId, amount, memo) = fromScheduledSplit(scheduledSplit)
-        Assert.assertEquals(BigDecimal.valueOf(654.233), amount)
-        Assert.assertEquals(cid, categoryId)
-        Assert.assertEquals(pid, projectId)
-        Assert.assertEquals("rrree", memo)
+        Assertions.assertEquals(BigDecimal.valueOf(654.233), amount)
+        Assertions.assertEquals(cid, categoryId)
+        Assertions.assertEquals(pid, projectId)
+        Assertions.assertEquals("rrree", memo)
     }
 }
