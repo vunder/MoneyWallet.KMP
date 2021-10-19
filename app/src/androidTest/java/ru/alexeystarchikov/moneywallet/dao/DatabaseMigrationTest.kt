@@ -68,53 +68,14 @@ class DatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
-    fun migrate_2_20_3_to_latest() =
-        testDatabaseToLatestVersion("databases/2_20_3_2020-08-01-21-04-52-auto_decrypted.sqlite")
+    fun migrateToLatest() {
+        val files = InstrumentationRegistry.getInstrumentation().context.assets.list("databases")
+        files?.forEach {
+            testDatabaseToLatestVersion("databases/$it")
 
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_27_10_to_latest() =
-        testDatabaseToLatestVersion("databases/2_27_10_2020-10-01-10-33-35_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_27_10_to_latest_2() =
-        testDatabaseToLatestVersion("databases/2_27_10_2020-12-27-08-42-15-auto_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_27_10_to_latest_3() =
-        testDatabaseToLatestVersion("databases/2_27_10_2021-01-31-18-38-46-auto_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_27_10_to_latest_4() =
-        testDatabaseToLatestVersion("databases/2_27_10_2021-04-01-14-33-09-auto_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_28_11_to_latest() =
-        testDatabaseToLatestVersion("databases/2_28_11_2021-08-23-06-05-57_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_28_11_to_latest_2() =
-        testDatabaseToLatestVersion("databases/2_28_11_2021-09-01-19-15-38_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_2_28_11_to_latest_3() =
-        testDatabaseToLatestVersion("databases/2_28_11_2021-10-08-17-35-27_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_3_0_12_to_latest() =
-        testDatabaseToLatestVersion("databases/3_0_12_2021-10-14-14-49-03_decrypted.sqlite")
-
-    @Test
-    @Throws(IOException::class)
-    fun migrate_3_1_13_to_latest() =
-        testDatabaseToLatestVersion("databases/3_1_13_2021-10-15-20-19-45-auto_decrypted.sqlite")
+            InstrumentationRegistry.getInstrumentation().targetContext.deleteDatabase(TEST_DB)
+        }
+    }
 
     private fun testDatabaseToLatestVersion(assetName: String) {
         // Making database copy
@@ -138,7 +99,7 @@ class DatabaseMigrationTest {
             TEST_DB
         )
 
-        Assert.assertTrue(error.hasNoError())
+        Assert.assertTrue(assetName, error.hasNoError())
 
         // Opening database to check integrity
         Room.databaseBuilder(
