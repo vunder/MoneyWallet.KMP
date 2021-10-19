@@ -1,26 +1,19 @@
-package ru.alexeystarchikov.moneywallet;
+package ru.alexeystarchikov.moneywallet
 
-import android.app.Instrumentation;
-import androidx.test.platform.app.InstrumentationRegistry;
-import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import org.junit.Test;
-import org.junit.runner.RunWith;
-
-import static org.junit.Assert.*;
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
 
 /**
  * Instrumentation test, which will execute on an Android device.
  *
- * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
+ * @see [Testing documentation](http://d.android.com/tools/testing)
  */
-@RunWith(AndroidJUnit4.class)
-public class ExampleInstrumentedTest {
+class ExampleInstrumentedTest {
     @Test
-    public void useAppContext() throws Exception {
+    fun useAppContext() {
         // Context of the app under test.
-        Instrumentation appContext = InstrumentationRegistry.getInstrumentation();
-
-        assertEquals(BuildConfig.APPLICATION_ID + ".test", appContext.getContext().getPackageName());
+        val appContext = InstrumentationRegistry.getInstrumentation()
+        Assertions.assertEquals(BuildConfig.APPLICATION_ID + ".test", appContext.context.packageName)
     }
 }

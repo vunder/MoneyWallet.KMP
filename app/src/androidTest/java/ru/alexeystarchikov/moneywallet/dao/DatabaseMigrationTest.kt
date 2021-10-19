@@ -3,31 +3,64 @@ package ru.alexeystarchikov.moneywallet.dao
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import org.junit.After
-import org.junit.Assert
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.*
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.MethodSource
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.stream.Stream
 
-@RunWith(AndroidJUnit4::class)
 class DatabaseMigrationTest {
-    private val TEST_DB = "migration-test"
-
-    @get:Rule
-    val helper: MigrationTestHelper = MigrationTestHelper(
+    private val helper: MigrationTestHelper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),
         MoneyWalletDatabaseInternal::class.java.canonicalName,
         FrameworkSQLiteOpenHelperFactory()
     )
 
-    @After
+    @AfterEach
     fun cleanup() {
         InstrumentationRegistry.getInstrumentation().targetContext.deleteDatabase(TEST_DB)
+    }
+
+    @ParameterizedTest
+    @MethodSource("assets")
+    fun migrateToLatest(assetName: String) {
+        // Making database copy
+        val inputStream = InstrumentationRegistry.getInstrumentation().context.assets.open(
+            "databases/$assetName"
+        )
+        val dbFile =
+            InstrumentationRegistry.getInstrumentation().targetContext.getDatabasePath(TEST_DB)
+        FileOutputStream(dbFile).use { outputStream ->
+            val buffer = ByteArray(10_000)
+            var read: Int
+            while (inputStream.read(buffer).also { read = it } > 0) {
+                outputStream.write(buffer, 0, read)
+            }
+            outputStream.close()
+        }
+
+        // Performing test
+        val error = DatabaseHelper.checkDatabase(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+            TEST_DB
+        )
+
+        Assertions.assertTrue(error.hasNoError(), assetName)
+
+        // Opening database to check integrity
+        Room.databaseBuilder(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+            MoneyWalletDatabaseInternal::class.java,
+            TEST_DB
+        )
+            .addMigrations(*ALL_MIGRATIONS)
+            .build().apply {
+                openHelper.writableDatabase
+                close()
+            }
     }
 
     @Test
@@ -66,51 +99,15 @@ class DatabaseMigrationTest {
             }
     }
 
-    @Test
-    @Throws(IOException::class)
-    fun migrateToLatest() {
-        val files = InstrumentationRegistry.getInstrumentation().context.assets.list("databases")
-        files?.forEach {
-            testDatabaseToLatestVersion("databases/$it")
+    companion object {
+        private const val TEST_DB = "migration-test"
 
-            InstrumentationRegistry.getInstrumentation().targetContext.deleteDatabase(TEST_DB)
+        @JvmStatic
+        @Suppress("unused")
+        fun assets(): Stream<String> {
+            val assets = InstrumentationRegistry.getInstrumentation().context.assets
+            val list = assets.list("databases")
+            return Stream.of(*list)
         }
-    }
-
-    private fun testDatabaseToLatestVersion(assetName: String) {
-        // Making database copy
-        val inputStream = InstrumentationRegistry.getInstrumentation().context.assets.open(
-            assetName
-        )
-        val dbFile =
-            InstrumentationRegistry.getInstrumentation().targetContext.getDatabasePath(TEST_DB)
-        FileOutputStream(dbFile).use { outputStream ->
-            val buffer = ByteArray(10_000)
-            var read: Int
-            while (inputStream.read(buffer).also { read = it } > 0) {
-                outputStream.write(buffer, 0, read)
-            }
-            outputStream.close()
-        }
-
-        // Performing test
-        val error = DatabaseHelper.checkDatabase(
-            InstrumentationRegistry.getInstrumentation().targetContext,
-            TEST_DB
-        )
-
-        Assert.assertTrue(assetName, error.hasNoError())
-
-        // Opening database to check integrity
-        Room.databaseBuilder(
-            InstrumentationRegistry.getInstrumentation().targetContext,
-            MoneyWalletDatabaseInternal::class.java,
-            TEST_DB
-        )
-            .addMigrations(*ALL_MIGRATIONS)
-            .build().apply {
-                openHelper.writableDatabase
-                close()
-            }
     }
 }
