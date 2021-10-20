@@ -24,12 +24,14 @@ object PreferenceMigration9 {
             val items = value.split(",".toRegex())
             val with = items.joinToString(",") { "($it)" }
             val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+                "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
             val uuids = database.query(sql, null).use { cursor ->
-                val list = ArrayList<String>()
+                val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
-                    list.add(cursor.getString(0))
-                list
+                    table[cursor.getInt(1)] = cursor.getString(0)
+                items
+                    .mapNotNull { it.toIntOrNull() }
+                    .map { table[it] }
             }
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
@@ -81,12 +83,14 @@ object PreferenceMigration9 {
             .filter { it.isNotBlank() }
         val with = items.joinToString(",") { "($it)" }
         val sql =
-            "WITH cte(col) AS (VALUES $with) SELECT SyncId FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+            "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
         val uuids = database.query(sql, null).use { cursor ->
-            val list = ArrayList<String>()
+            val table = hashMapOf<Int, String>()
             while (cursor.moveToNext())
-                list.add(cursor.getString(0))
-            list
+                table[cursor.getInt(1)] = cursor.getString(0)
+            items
+                .mapNotNull { it.toIntOrNull() }
+                .map { table[it] }
         }
         prefs.edit().apply {
             if (uuids.isEmpty()) {
