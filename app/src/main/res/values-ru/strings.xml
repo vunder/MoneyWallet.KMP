@@ -500,7 +500,7 @@
     <string name="transactions_change_project_message">Изменить проект на \"%1$s\" у %2$d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
     <string name="transactions_remove_location_title">Удаление координат</string>
     <string name="transactions_remove_location_message">Удалить координаты у %1$d выбранных платежей</string>
-    <string name="transactions_filter_total_sum">По фильтру: %1$s</string>
+    <string name="transactions_filter_total_sum">По фильтру: %1$s (%2$d)</string>
     <string name="transactions_filter_hide_total_sum">Скрыть</string>
 
     <string name="account_list_show_all">Отображать все счета</string>

@@ -114,8 +114,20 @@ abstract class TransactionDao {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val sqlQuery =
-            "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction`$sqlBody)"
+            "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction` $sqlBody)"
         return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+    }
+
+    fun getCountForAccount(
+        accountId: UUID,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): Flow<Int> {
+        val parameters: MutableList<Any> = ArrayList()
+        val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
+        val sqlQuery =
+            "SELECT COUNT(TransactionID) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
+        return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
     private fun getAccountBasicQuery(
@@ -277,6 +289,18 @@ abstract class TransactionDao {
         return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
+    fun getReviewCount(
+        reviewType: ReviewType,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): Flow<Int> {
+        val parameters: MutableList<Any> = ArrayList()
+        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
+        val sqlQuery =
+            "SELECT COUNT(TransactionID) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
+        return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+    }
+
     private fun getReviewBasicQuery(
         reviewType: ReviewType,
         filter: String,
@@ -423,6 +447,9 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [Transaction::class])
     @TypeConverters(BigDecimalTypeConverter::class)
     abstract fun sumTransactionsLive(query: SupportSQLiteQuery): Flow<BigDecimal>
+
+    @RawQuery(observedEntities = [Transaction::class])
+    abstract fun countTransactionsLive(query: SupportSQLiteQuery): Flow<Int>
 
     @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
     abstract fun getTransactions(date: String?): List<Transaction>

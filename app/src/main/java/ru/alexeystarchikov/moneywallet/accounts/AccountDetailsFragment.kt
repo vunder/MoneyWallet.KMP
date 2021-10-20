@@ -345,11 +345,15 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         adapter?.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
             lifecycleScope.launch {
-                mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter)
-                    .collect { amount ->
+                combine(
+                    mDatabase.transactionDao.getSumForAccount(mAccount!!.id, searchText, filter),
+                    mDatabase.transactionDao.getCountForAccount(mAccount!!.id, searchText, filter)
+                ) { amount, count -> Pair(amount, count) }
+                    .collectLatest {
                         val text = getString(
                             R.string.transactions_filter_total_sum,
-                            mCurrency!!.amountToText(amount)
+                            mCurrency!!.amountToText(it.first),
+                            it.second
                         )
                         if (snackbar == null) {
                             snackbar =
