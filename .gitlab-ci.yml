@@ -20,7 +20,7 @@ variables:
   #        commandlinetools-os_type-ANDROID_SDK_TOOLS_latest.zip
   # when the script was last modified for latest compileSdkVersion, it was which is written down below
   ANDROID_SDK_TOOLS: "7583922"
-  EMULATOR_VERSION: "24"
+  EMULATOR_VERSION: "28"
 
 # Packages installation before running script
 before_script:
@@ -93,8 +93,8 @@ unitTests:
 instrumentedTests:
   stage: test
   script:
-    #- apt-get --quiet update --yes
-    #- apt-get --quiet install --yes libx11-dev libpulse0 libgl1 libnss3 libxcomposite-dev libxcursor1 libasound2
+    - apt-get --quiet update --yes
+    - apt-get --quiet install --yes libx11-dev libpulse0 libgl1 libnss3 libxcomposite-dev libxcursor1 libasound2
     - wget --quiet --output-document=android-wait-for-emulator https://raw.githubusercontent.com/travis-ci/travis-cookbooks/0f497eb71291b52a703143c5cd63a217c8766dc9/community-cookbooks/android-sdk/files/default/android-wait-for-emulator
     - chmod +x android-wait-for-emulator
     - sdkmanager --update
