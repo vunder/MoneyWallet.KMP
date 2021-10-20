@@ -20,7 +20,7 @@ variables:
   #        commandlinetools-os_type-ANDROID_SDK_TOOLS_latest.zip
   # when the script was last modified for latest compileSdkVersion, it was which is written down below
   ANDROID_SDK_TOOLS: "7583922"
-  EMULATOR_VERSION: "28"
+  EMULATOR_VERSION: "24"
 
 # Packages installation before running script
 before_script:
