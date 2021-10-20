@@ -676,7 +676,8 @@ object Migration12 {
             createSQLQuery = createSQLQuery.replace("  ", " ")
 
         val secondaryColumns = keys.map { it.secondaryColumn }
-        val tableColumns = database.tableColumns(secondaryTableName)
+        val columnsInfo = database.tableColumns(secondaryTableName)
+        val tableColumns = columnsInfo
             .filter { !secondaryColumns.contains(it.name) }
             .map { it.name }
         val insertColumns = tableColumns
@@ -686,8 +687,14 @@ object Migration12 {
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
         database.execSQL("ALTER TABLE `$secondaryTableName` RENAME TO `${secondaryTableName}_tmp`")
         database.execSQL(createSQLQuery)
-        val condition = keys.joinToString(" AND ") { "(${it.secondaryColumn}_ForeignId IS NOT NULL)" }
-        database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` WHERE $condition")
+        val notNullColumns = keys
+            .filter { columnsInfo.any { col -> col.name == it.secondaryColumn && col.notNull } }
+            .map { "${it.secondaryColumn}_ForeignId" }
+        val condition = if (notNullColumns.isNotEmpty())
+            "WHERE " + notNullColumns.joinToString(" AND ") { "($it IS NOT NULL)" }
+        else
+            ""
+        database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` $condition")
         database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
         Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")
     }
