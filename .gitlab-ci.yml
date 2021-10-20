@@ -85,10 +85,10 @@ before_script:
 stages:
   - test
   
-unitTests:
-  stage: test
-  script:
-    - ./gradlew test
+#unitTests:
+#  stage: test
+#  script:
+#    - ./gradlew test
 
 instrumentedTests:
   stage: test
