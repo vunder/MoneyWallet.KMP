@@ -100,7 +100,7 @@ instrumentedTests:
     - sdkmanager --update
     - sdkmanager "platform-tools" "emulator" "system-images;android-${EMULATOR_VERSION};default;armeabi-v7a"
     - echo no | avdmanager create avd -n test -k "system-images;android-${EMULATOR_VERSION};default;armeabi-v7a"
-    - emulator/emulator -avd test -no-window -no-audio &
+    - $ANDROID_HOME/emulator/emulator -avd test -no-window -no-audio &
     - ./android-wait-for-emulator
     - adb shell input keyevent 82
     - ./gradlew connectedCheck
