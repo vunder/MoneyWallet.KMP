@@ -446,11 +446,15 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         if (searchText.isNotBlank() || filter.isNotNone) {
             val currency = mDatabase.currencyDao.mainCurrency
             lifecycleScope.launch {
-                mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter)
-                    .collect { amount ->
+                combine(
+                    mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter),
+                    mDatabase.transactionDao.getReviewCount(mReviewType!!, searchText, filter)
+                ){ amount, count -> Pair(amount, count) }
+                    .collectLatest {
                         val text = getString(
                             R.string.transactions_filter_total_sum,
-                            currency!!.amountToText(amount)
+                            currency!!.amountToText(it.first),
+                            it.second
                         )
                         if (snackbar == null) {
                             snackbar =

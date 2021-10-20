@@ -289,6 +289,18 @@ abstract class TransactionDao {
         return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
+    fun getReviewCount(
+        reviewType: ReviewType,
+        filter: String,
+        filterMode: TransactionFilterModeEnum
+    ): Flow<Int> {
+        val parameters: MutableList<Any> = ArrayList()
+        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
+        val sqlQuery =
+            "SELECT COUNT(TransactionID) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
+        return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+    }
+
     private fun getReviewBasicQuery(
         reviewType: ReviewType,
         filter: String,
