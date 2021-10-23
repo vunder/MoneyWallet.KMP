@@ -397,16 +397,15 @@ object Migration12 {
             val time = Date().time
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-            val with = items.joinToString(",") { "($it)" }
-            val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val with = items.joinToString(", ")
+            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
             val uuids = database.query(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
                     table[cursor.getInt(1)] = cursor.getString(0)
                 items
                     .mapNotNull { it.toIntOrNull() }
-                    .map { table[it] }
+                    .mapNotNull { table[it] }
             }
             setOption(database, "accountsorder", uuids.joinToString(","))
             Log.d("Migration12", "setOption accountsorder in ${Date().time - time}ms")
@@ -416,16 +415,15 @@ object Migration12 {
             val time = Date().time
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
-            val with = items.joinToString(",") { "($it)" }
-            val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val with = items.joinToString(", ")
+            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
             val uuids = database.query(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
                     table[cursor.getInt(1)] = cursor.getString(0)
                 items
                     .mapNotNull { it.toIntOrNull() }
-                    .map { table[it] }
+                    .mapNotNull { table[it] }
             }
             setOption(database, "accountsontile", uuids.joinToString(","))
             Log.d("Migration12", "setOption accountsontile in ${Date().time - time}ms")
@@ -552,16 +550,15 @@ object Migration12 {
             val items = itemsString.split("&lt;/int&gt;")
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
-            val with = items.joinToString(",") { "($it)" }
-            val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+            val with = items.joinToString(", ")
+            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
             val uuids = database.query(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
                     table[cursor.getInt(1)] = cursor.getString(0)
                 items
                     .mapNotNull { it.toIntOrNull() }
-                    .map { table[it] }
+                    .mapNotNull { table[it] }
             }
             val newValue = uuids.joinToString("\n") { "  &lt;guid&gt;$it&lt;/guid&gt;" } + "\n"
             option.value = option.value!!.substring(0, t1) +
@@ -718,6 +715,7 @@ object Migration12 {
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("\"$idColumn\" INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("PRIMARY KEY(\"SyncId\")", "PRIMARY KEY(`$idColumn`)")
+            .replace("PRIMARY KEY(`SyncId`)", "PRIMARY KEY(`$idColumn`)")
             .replace(", `SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'", "")
 
         val tableColumns =
