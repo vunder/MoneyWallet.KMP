@@ -22,16 +22,15 @@ object PreferenceMigration9 {
         preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
             val time = Date().time
             val items = value.split(",".toRegex())
-            val with = items.joinToString(",") { "($it)" }
-            val sql =
-                "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='Account' AND Id=col"
+            val with = items.joinToString(", ")
+            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
             val uuids = database.query(sql, null).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
                     table[cursor.getInt(1)] = cursor.getString(0)
                 items
                     .mapNotNull { it.toIntOrNull() }
-                    .map { table[it] }
+                    .mapNotNull { table[it] }
             }
             preferences.edit().putString(
                 PreferencesHelper.ACCOUNTS_ORDER,
@@ -81,16 +80,15 @@ object PreferenceMigration9 {
         }
         val items = value.split(",".toRegex())
             .filter { it.isNotBlank() }
-        val with = items.joinToString(",") { "($it)" }
-        val sql =
-            "WITH cte(col) AS (VALUES $with) SELECT SyncId, col FROM cte JOIN IdReference ON TableName='$tableName' AND Id=col"
+        val with = items.joinToString(", ")
+        val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
         val uuids = database.query(sql, null).use { cursor ->
             val table = hashMapOf<Int, String>()
             while (cursor.moveToNext())
                 table[cursor.getInt(1)] = cursor.getString(0)
             items
                 .mapNotNull { it.toIntOrNull() }
-                .map { table[it] }
+                .mapNotNull { table[it] }
         }
         prefs.edit().apply {
             if (uuids.isEmpty()) {
