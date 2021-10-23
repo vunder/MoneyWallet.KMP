@@ -6,6 +6,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.jupiter.api.*
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -102,13 +103,20 @@ class DatabaseMigrationTest {
     fun uuidOrderInMigration12(optionName: String) {
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
-            execSQL("INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${UUID.randomUUID().asString()}')")
+            execSQL(
+                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, UUID.randomUUID().asString())
+            )
             (1..6).forEach {
                 val guid = "$it" + emptyGuid().asString().substring(1)
                 execSQL("INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES ($it, 'Main$it', 0, 1, 1, 1, '$guid')")
             }
             // Creating options
-            execSQL("INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${UUID.randomUUID().asString()}')")
+            execSQL(
+                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
+                    UUID.randomUUID().asString()
+                }')"
+            )
             close()
         }
 
@@ -142,13 +150,20 @@ class DatabaseMigrationTest {
     fun shouldSkipNullIdsInMigration12(optionName: String) {
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
-            execSQL("INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${UUID.randomUUID().asString()}')")
+            execSQL(
+                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, UUID.randomUUID().asString())
+            )
             (1..3).forEach {
                 val guid = "$it" + emptyGuid().asString().substring(1)
                 execSQL("INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES ($it, 'Main$it', 0, 1, 1, 1, '$guid')")
             }
             // Creating options
-            execSQL("INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${UUID.randomUUID().asString()}')")
+            execSQL(
+                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
+                    UUID.randomUUID().asString()
+                }')"
+            )
             close()
         }
 
@@ -180,7 +195,11 @@ class DatabaseMigrationTest {
                 execSQL("INSERT INTO AccountsGroup (AccountsGroupID, Name, SyncId) VALUES ($it, 'Group$it', '$guid')")
             }
             // Creating options
-            execSQL("INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.groupsviewastiles', '3=0&1=0&4=1&2=1&5=0&6=0', '${UUID.randomUUID().asString()}')")
+            execSQL(
+                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.groupsviewastiles', '3=0&1=0&4=1&2=1&5=0&6=0', '${
+                    UUID.randomUUID().asString()
+                }')"
+            )
             close()
         }
 
@@ -191,18 +210,89 @@ class DatabaseMigrationTest {
                 while (it.moveToNext())
                     accounts[it.getString(1)] = it.getString(0)
             }
-            val order = query("SELECT Value FROM Option WHERE Name='application.groupsviewastiles'").use {
-                it.moveToNext()
-                it.getString(0)
-            }
+            val order =
+                query("SELECT Value FROM Option WHERE Name='application.groupsviewastiles'").use {
+                    it.moveToNext()
+                    it.getString(0)
+                }
             ids = order.split("&".toRegex()).map { it.split("=".toRegex()) }
             close()
         }
 
         Assertions.assertEquals(6, ids.size, "Should migrate all groups")
         ids.forEach {
-            Assertions.assertTrue(accounts.containsValue(it[0]), "Should migrate for group ${it[0]} (item ${ids.indexOf(it)})")
+            Assertions.assertTrue(
+                accounts.containsValue(it[0]),
+                "Should migrate for group ${it[0]} (item ${ids.indexOf(it)})"
+            )
         }
+    }
+
+    @ParameterizedTest
+    @DisplayName("Should migrate id in options")
+    @CsvSource(
+        value = [
+            "lastusedaccountid,Account",
+            "lastusedcategoryid,Category",
+            "lastusedtransferaccountid,Account",
+            "lastusedprojectid,Project",
+            "quickinputaccountid,Account"
+        ]
+    )
+    fun shouldMigrateIdInMigration12(optionName: String, tableName: String) {
+        val guid = UUID.randomUUID().asString()
+        helper.createDatabase(TEST_DB, 11).apply {
+            // Creating currency and accounts
+            execSQL(
+                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, guid)
+            )
+            execSQL(
+                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
+                arrayOf(1, "Main", 0, 1, 1, 0, guid)
+            )
+            execSQL(
+                "INSERT INTO Category (CategoryID, Name, IsIncome, SyncId) VALUES (?,?,?,?)",
+                arrayOf(1, "Category", 1, guid)
+            )
+            execSQL(
+                "INSERT INTO Project (ProjectID, Name, SyncId) VALUES (?,?,?)",
+                arrayOf(1, "Project", guid)
+            )
+            // Creating options
+            execSQL(
+                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '1', '${
+                    UUID.randomUUID().asString()
+                }')"
+            )
+            close()
+        }
+
+        var optionValue: String
+        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
+            optionValue =
+                query("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
+                    it.moveToNext()
+                    it.getString(0)
+                }
+            close()
+        }
+
+        Assertions.assertEquals(guid, optionValue)
+    }
+
+    @ParameterizedTest
+    @DisplayName("Should remove option when id not mapped")
+    @ValueSource(
+        strings = [
+            "lastusedaccountid", "Account",
+            "lastusedcategoryid", "Category",
+            "lastusedtransferaccountid", "Account",
+            "lastusedprojectid", "Project",
+            "quickinputaccountid", "Account"]
+    )
+    fun shouldRemoveNotMappedIdInMigration12(optionName: String, tableName: String) {
+
     }
 
     companion object {
