@@ -436,7 +436,7 @@ object Migration12 {
                 pair[0] = getSyncId(database, "AccountsGroup", pair[0]) ?: ""
             }
             setOption(database, "groupsviewastiles",
-                ids.filter { it[1].isNotBlank() }.joinToString("&") { "${it[0]}=${it[1]}" })
+                ids.filter { it[0].isNotBlank() }.joinToString("&") { "${it[0]}=${it[1]}" })
             Log.d("Migration12", "setOption groupsviewastiles in ${Date().time - time}ms")
         }
 
