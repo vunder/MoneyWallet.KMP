@@ -174,8 +174,8 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
     private fun getBudgetTransactionsQuery(budgetId: UUID): String {
         val builder = StringBuilder()
         var categoryIds = ""
-        for ((id) in database.budgetDao.getCategories(budgetId)) {
-            categoryIds += "'${id}',"
+        for (category in database.budgetDao.getCategories(budgetId)) {
+            categoryIds += "'${category.id.asString()}',"
         }
         if (categoryIds.isNotEmpty()) {
             categoryIds = categoryIds.substring(0, categoryIds.length - 1)
