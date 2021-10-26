@@ -398,7 +398,8 @@ object Migration12 {
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
             val with = items.joinToString(", ")
-            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
+            val sql =
+                "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
             val uuids = database.query(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
@@ -416,7 +417,8 @@ object Migration12 {
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
             val with = items.joinToString(", ")
-            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
+            val sql =
+                "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
             val uuids = database.query(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
@@ -551,7 +553,8 @@ object Migration12 {
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
             val with = items.joinToString(", ")
-            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
+            val sql =
+                "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
             val uuids = database.query(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
