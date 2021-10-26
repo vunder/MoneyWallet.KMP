@@ -283,20 +283,147 @@ class DatabaseMigrationTest {
 
     @ParameterizedTest
     @DisplayName("Should remove option when id not mapped")
-    @ValueSource(
-        strings = [
-            "lastusedaccountid", "Account",
-            "lastusedcategoryid", "Category",
-            "lastusedtransferaccountid", "Account",
-            "lastusedprojectid", "Project",
-            "quickinputaccountid", "Account"]
+    @CsvSource(
+        value = [
+            "lastusedaccountid,Account",
+            "lastusedcategoryid,Category",
+            "lastusedtransferaccountid,Account",
+            "lastusedprojectid,Project",
+            "quickinputaccountid,Account"
+        ]
     )
     fun shouldRemoveNotMappedIdInMigration12(optionName: String, tableName: String) {
+        val guid = UUID.randomUUID().asString()
+        helper.createDatabase(TEST_DB, 11).apply {
+            // Creating currency and accounts
+            execSQL(
+                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, guid)
+            )
+            execSQL(
+                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
+                arrayOf(1, "Main", 0, 1, 1, 0, guid)
+            )
+            execSQL(
+                "INSERT INTO Category (CategoryID, Name, IsIncome, SyncId) VALUES (?,?,?,?)",
+                arrayOf(1, "Category", 1, guid)
+            )
+            execSQL(
+                "INSERT INTO Project (ProjectID, Name, SyncId) VALUES (?,?,?)",
+                arrayOf(1, "Project", guid)
+            )
+            // Creating options
+            execSQL(
+                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '100', '${
+                    UUID.randomUUID().asString()
+                }')"
+            )
+            close()
+        }
 
+        var optionExists: Boolean
+        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
+            optionExists =
+                query("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
+                    it.moveToNext()
+                }
+            close()
+        }
+
+        Assertions.assertFalse(optionExists)
+    }
+
+    @Test
+    @DisplayName("Should keep transaction links in schedule history (ParentScheduledTransactionID) for removed parents")
+    fun shouldFillParentScheduledTransactionIDForMissingScheduleHistoryParentInMigration12() {
+        helper.createDatabase(TEST_DB, 11).apply {
+            // Creating currency and accounts
+            execSQL(
+                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, UUID.randomUUID().asString())
+            )
+            execSQL(
+                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
+                arrayOf(1, "Main", 0, 1, 1, 0, UUID.randomUUID().asString())
+            )
+            // Creating History
+            execSQL(
+                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                arrayOf(
+                    1,
+                    1,
+                    666,
+                    "2014-01-30 17:25:05",
+                    1,
+                    1000.0,
+                    1,
+                    1,
+                    "2014-01-30 17:25:05",
+                    1,
+                    false,
+                    false,
+                    UUID.randomUUID().asString()
+                )
+            )
+            close()
+        }
+
+        var parentId: String? = null
+        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
+            query("SELECT ParentScheduledTransactionID FROM HistoryScheduledTransaction").use {
+                if (it.moveToNext())
+                    parentId = it.getString(0)
+            }
+            close()
+        }
+
+        Assertions.assertNotNull(parentId, "not null")
+        Assertions.assertNotEquals("", parentId, "not empty string")
+        Assertions.assertNotEquals(emptyGuid().asString(), parentId, "not empty guid")
+    }
+
+    @Test
+    @DisplayName("Should keep records for missing accounts (AccountAccountID)")
+    fun shouldKeepRecordsWithNotMappedAccountInMigration12() {
+        helper.createDatabase(TEST_DB, 11).apply {
+            // Creating History
+            execSQL(
+                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                arrayOf(
+                    1,
+                    1,
+                    666,
+                    "2014-01-30 17:25:05",
+                    1,
+                    1000.0,
+                    1,
+                    1,
+                    "2014-01-30 17:25:05",
+                    1,
+                    false,
+                    false,
+                    UUID.randomUUID().asString()
+                )
+            )
+            close()
+        }
+
+        var accountId: String? = null
+        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
+            query("SELECT AccountAccountID FROM HistoryScheduledTransaction").use {
+                if (it.moveToNext())
+                    accountId = it.getString(0)
+            }
+            close()
+        }
+
+        Assertions.assertNotNull(accountId, "not null")
+        Assertions.assertNotEquals("", accountId, "not empty string")
+        Assertions.assertNotEquals(emptyGuid().asString(), accountId, "not empty guid")
     }
 
     companion object {
-        private const val TEST_DB = "migration-test"
+        private const val TEST_DB = "migration-test.sqlite"
 
         @JvmStatic
         @Suppress("unused")
