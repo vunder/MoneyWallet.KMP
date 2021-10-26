@@ -668,7 +668,16 @@ object Migration12 {
 //                Log.d("Migration12", "foreignKeyMigration $secondaryTableName: ${it.getString(3)}")
 //        }
         keys.filter { it.setNullValues }
-            .forEach { database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL") }
+            .forEach {
+//                database.query("SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`").use { cursor ->
+//                    while (cursor.moveToNext()) {
+//                        val id = cursor.getInt(0)
+//                        database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='${UUID.randomUUID().asString()}' WHERE `${it.secondaryColumn}`=$id")
+//                    }
+//                }
+                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE `${it.secondaryColumn}` IN (SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`)")
+                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL")
+            }
 
         var createSQLQuery = database.getCreateSql(secondaryTableName)
         // updated type with string uuid
