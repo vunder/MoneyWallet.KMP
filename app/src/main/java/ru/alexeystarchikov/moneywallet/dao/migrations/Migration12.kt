@@ -184,7 +184,8 @@ object Migration12 {
             ForeignKeyData(
                 "AccountAccountID",
                 "Account",
-                "AccountID"
+                "AccountID",
+                true
             ),
             ForeignKeyData(
                 "CategoryCategoryID",
