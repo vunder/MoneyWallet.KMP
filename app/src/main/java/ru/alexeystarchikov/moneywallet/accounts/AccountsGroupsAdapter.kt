@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
@@ -33,7 +34,7 @@ class AccountsGroupsAdapter internal constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
-    private val mItems: MutableList<ListItem> = ArrayList()
+    private var mItems: MutableList<ListItem> = ArrayList()
     private lateinit var mainCurrency: Currency
 
     var position = 0
@@ -95,15 +96,15 @@ class AccountsGroupsAdapter internal constructor(
         mItems
 
     fun setItems(items: List<AccountGroupDetails>, currencies: List<CurrencyWithRate>) {
-        mItems.clear()
+        val newItems = ArrayList<ListItem>()
         mainCurrency = currencies.first { it.currency.isMain }.currency
         val dao = mDatabase.accountDao
         for (group in items) {
             val item = HeaderItem(group.accountsGroup)
-            mItems.add(item)
+            newItems.add(item)
             var balance = BigDecimal.ZERO
             if (group.accounts.isEmpty())
-                mItems.add(EmptyItem())
+                newItems.add(EmptyItem())
             for (account in group.accounts) {
                 val currency = currencies.firstOrNull { it.currency.id == account.currencyId }
                 val rate = currency?.rateValue ?: 1.0
@@ -114,11 +115,51 @@ class AccountsGroupsAdapter internal constructor(
                         )
                     ) else dao.getBalance(account.id).multiply(BigDecimal.valueOf(rate))
                 )
-                mItems.add(AccountItem(account, currency?.currency ?: mainCurrency))
+                newItems.add(AccountItem(account, currency?.currency ?: mainCurrency))
             }
             item.amount = balance
         }
-        notifyItemChanged(0, mItems.size)
+
+        val diffResult = DiffUtil.calculateDiff(ItemDiffCallback(mItems, newItems))
+        mItems = newItems.toMutableList()
+        diffResult.dispatchUpdatesTo(this)
+    }
+
+    private class ItemDiffCallback(
+        val oldItems: List<ListItem>,
+        var newItems: List<ListItem>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int =
+            oldItems.size
+
+        override fun getNewListSize(): Int =
+            newItems.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+            oldItems[oldItemPosition] == newItems[newItemPosition]
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldItem = oldItems[oldItemPosition]
+            val newItem = newItems[newItemPosition]
+            if (oldItem.javaClass != newItem.javaClass)
+                return false
+
+            if (oldItem is HeaderItem && newItem is HeaderItem) {
+                return oldItem.amount.compareTo(newItem.amount) == 0 &&
+                        oldItem.Group.id == newItem.Group.id
+            }
+
+            if (oldItem is AccountItem && newItem is AccountItem) {
+                return oldItem.account.id == newItem.account.id &&
+                        oldItem.currency.id == newItem.currency.id
+            }
+
+            if (oldItem is EmptyItem && newItem is EmptyItem) {
+                return true
+            }
+
+            return false
+        }
     }
 
     private open class ListItem {
