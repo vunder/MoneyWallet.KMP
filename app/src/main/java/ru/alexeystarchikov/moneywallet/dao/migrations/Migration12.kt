@@ -676,7 +676,11 @@ object Migration12 {
 //                        database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='${UUID.randomUUID().asString()}' WHERE `${it.secondaryColumn}`=$id")
 //                    }
 //                }
-                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE `${it.secondaryColumn}` IN (SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`)")
+//                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE `${it.secondaryColumn}` IN (SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`)")
+                database.execSQL("""
+                    WITH ITEMS(id, uuid) AS (SELECT `${it.secondaryColumn}` as id, (select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) as uuid FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY id)
+                    UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(SELECT uuid FROM ITEMS WHERE ITEMS.id=`${it.secondaryColumn}` LIMIT 1)
+                    WHERE `${it.secondaryColumn}` IN (SELECT id FROM ITEMS)""")
                 database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL")
             }
 
