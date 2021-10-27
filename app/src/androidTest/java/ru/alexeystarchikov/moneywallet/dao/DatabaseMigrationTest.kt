@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.*
@@ -380,6 +381,91 @@ class DatabaseMigrationTest {
         Assertions.assertNotNull(parentId, "not null")
         Assertions.assertNotEquals("", parentId, "not empty string")
         Assertions.assertNotEquals(emptyGuid().asString(), parentId, "not empty guid")
+    }
+
+    @Test
+    @DisplayName("Should keep transaction links in schedule history (ParentScheduledTransactionID) for removed parents")
+    fun shouldKeepTheSameIdForSameMissingParentScheduledTransactionIDInMigration12() {
+        helper.createDatabase(TEST_DB, 11).apply {
+            // Creating currency and accounts
+            execSQL(
+                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, UUID.randomUUID().asString())
+            )
+            execSQL(
+                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
+                arrayOf(1, "Main", 0, 1, 1, 0, UUID.randomUUID().asString())
+            )
+            // Creating History
+            execSQL(
+                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                arrayOf(
+                    1,
+                    1,
+                    666,
+                    DateTypeConverter.toString(Date()),
+                    1,
+                    1000.0,
+                    1,
+                    1,
+                    DateTypeConverter.toString(Date()),
+                    1,
+                    false,
+                    false,
+                    UUID.randomUUID().asString()
+                )
+            )
+            execSQL(
+                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                arrayOf(
+                    2,
+                    1,
+                    666,
+                    DateTypeConverter.toString(Date()),
+                    1,
+                    1000.0,
+                    1,
+                    1,
+                    DateTypeConverter.toString(Date()),
+                    1,
+                    false,
+                    false,
+                    UUID.randomUUID().asString()
+                )
+            )
+            execSQL(
+                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                arrayOf(
+                    3,
+                    1,
+                    667,
+                    DateTypeConverter.toString(Date()),
+                    1,
+                    1000.0,
+                    1,
+                    1,
+                    DateTypeConverter.toString(Date()),
+                    1,
+                    false,
+                    false,
+                    UUID.randomUUID().asString()
+                )
+            )
+            close()
+        }
+
+        val ids = ArrayList<String>()
+        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
+            query("SELECT ParentScheduledTransactionID FROM HistoryScheduledTransaction").use {
+                while (it.moveToNext())
+                    ids.add(it.getString(0))
+            }
+            close()
+        }
+
+        Assertions.assertEquals(3, ids.size)
+        Assertions.assertEquals(ids[0], ids[1], "Items with same parents must have the same UUIDs")
+        Assertions.assertNotEquals(ids[1], ids[2], "Items with different parents must have the different UUIDs")
     }
 
     @Test
