@@ -61,7 +61,7 @@ class TransactionImagesFragment : Fragment(), OnBackPressed {
     private var selectionMode = false
     private var menu: Menu? = null
     private var permissionsObserver =
-        registerForActivityResult(RequestMultiplePermissions()) { map: Map<String?, Boolean?> ->
+        registerForActivityResult(RequestMultiplePermissions()) { map: Map<String, Boolean> ->
             if (map.containsValue(true)) pictureObserver.launch(null)
         }
     private var pictureObserver = registerForActivityResult(PictureContract()) { data: Intent? ->

@@ -54,7 +54,7 @@ class DatabaseMigrationTest {
             TEST_DB
         )
 
-        Assertions.assertTrue(error.hasNoError(), assetName)
+        Assertions.assertTrue(error.hasNoError(), "$error: $assetName")
 
         // Opening database to check integrity
         Room.databaseBuilder(

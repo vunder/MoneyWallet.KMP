@@ -65,7 +65,7 @@ class AccountEditFragment private constructor() : Fragment() {
     private var permissionsObserver: ActivityResultLauncher<Array<String>> =
         registerForActivityResult(
             RequestMultiplePermissions()
-        ) { map: Map<String?, Boolean?> -> if (map.containsValue(true)) pictureObserver.launch(null) }
+        ) { map: Map<String, Boolean> -> if (map.containsValue(true)) pictureObserver.launch(null) }
 
     private var pictureObserver: ActivityResultLauncher<Void?> = registerForActivityResult(
         PictureContract()

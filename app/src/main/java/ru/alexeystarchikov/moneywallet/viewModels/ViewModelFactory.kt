@@ -15,7 +15,7 @@ class ViewModelFactory @Inject constructor(
     private var transactionEditViewModel: TransactionEditViewModel? = null
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel?> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
         var creator: Provider<out ViewModel>? = creators[modelClass]
         if (creator == null) {
             for ((key, value) in creators) {
