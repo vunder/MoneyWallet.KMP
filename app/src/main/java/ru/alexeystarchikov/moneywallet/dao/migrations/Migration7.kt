@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object Migration7 {

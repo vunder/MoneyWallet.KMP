@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import android.util.Log
-import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
