@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 object Migration2 {
     @JvmStatic
-    val MIGRATION: Migration = object : Migration(1, 2) {
-        override fun migrate(database: SupportSQLiteDatabase) {
+    val MIGRATION: AppMigrationBase = object : AppMigrationBase(1, 2) {
+        override fun doMigrate(database: SupportSQLiteDatabase) {
             //Getting sequences
             val seqs = database.getSequences()
             val masterInfo = database.getSqlInfo()

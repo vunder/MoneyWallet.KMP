@@ -11,8 +11,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 object Migration13 {
     @JvmStatic
-    val MIGRATION: Migration = object : Migration(12, 13) {
-        override fun migrate(database: SupportSQLiteDatabase) {
+    val MIGRATION: AppMigrationBase = object : AppMigrationBase(12, 13) {
+        override fun doMigrate(database: SupportSQLiteDatabase) {
             database.execSQL("DROP INDEX IF EXISTS `index_ScheduledTransaction_Date`")
             database.execSQL("DROP INDEX IF EXISTS `index_Transaction_Date`")
             var hasError = false
@@ -33,6 +33,9 @@ object Migration13 {
 
             Indices.createIndices(database)
             Triggers.createTriggers(database)
+        }
+
+        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
             database.updateDb(3, 1, 13)
         }
     }

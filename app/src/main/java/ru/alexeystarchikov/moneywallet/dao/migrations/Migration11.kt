@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 object Migration11 {
     @JvmStatic
-    val MIGRATION: Migration = object : Migration(10, 11) {
-        override fun migrate(database: SupportSQLiteDatabase) {
+    val MIGRATION: AppMigrationBase = object : AppMigrationBase(10, 11) {
+        override fun doMigrate(database: SupportSQLiteDatabase) {
             val masterInfo = database.getSqlInfo()
             //Removing triggers and indexes
             for (info in masterInfo) {
@@ -47,7 +47,9 @@ object Migration11 {
                 database.execSQL(info.sql)
             }
             Indices.createIndices(database)
+        }
 
+        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
             database.updateDb(2, 28, 11)
         }
     }

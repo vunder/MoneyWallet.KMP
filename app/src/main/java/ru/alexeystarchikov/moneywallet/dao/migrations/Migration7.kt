@@ -5,19 +5,21 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 object Migration7 {
     @JvmStatic
-    val MIGRATION: Migration = object : Migration(6, 7) {
-        override fun migrate(database: SupportSQLiteDatabase) {
+    val MIGRATION: AppMigrationBase = object : AppMigrationBase(6, 7) {
+        override fun doMigrate(database: SupportSQLiteDatabase) {
             listOf(
-                    "Account", "AccountGroupPair", "AccountsGroup", "Budget", "BudgetAccount",
-                    "BudgetCategory", "BudgetProject", "BudgetReceiver", "Category", "Currency",
-                    "CurrencyRate", "HistoryScheduledSplit", "HistoryScheduledTransaction",
-                    "Option", "Project", "Receiver", "ScheduledSplit", "ScheduledTransaction",
-                    "Split", "Tags", "TagTransaction", "Transaction", "TransactionImage",
-                    "TransactionLocation"
+                "Account", "AccountGroupPair", "AccountsGroup", "Budget", "BudgetAccount",
+                "BudgetCategory", "BudgetProject", "BudgetReceiver", "Category", "Currency",
+                "CurrencyRate", "HistoryScheduledSplit", "HistoryScheduledTransaction",
+                "Option", "Project", "Receiver", "ScheduledSplit", "ScheduledTransaction",
+                "Split", "Tags", "TagTransaction", "Transaction", "TransactionImage",
+                "TransactionLocation"
             )
-                    .filter { tableName -> database.hasNotColumn(tableName, "UserId") }
-                    .forEach { tableName -> database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT") }
+                .filter { tableName -> database.hasNotColumn(tableName, "UserId") }
+                .forEach { tableName -> database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT") }
+        }
 
+        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
             database.updateDb(2, 24, 7)
         }
     }

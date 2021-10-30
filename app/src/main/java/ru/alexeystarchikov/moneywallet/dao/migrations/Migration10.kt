@@ -10,12 +10,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 object Migration10 {
     @JvmStatic
-    val MIGRATION: Migration = object : Migration(9, 10) {
-        override fun migrate(database: SupportSQLiteDatabase) {
+    val MIGRATION: AppMigrationBase = object : AppMigrationBase(9, 10) {
+        override fun doMigrate(database: SupportSQLiteDatabase) {
             if (database.hasNotColumn("ScheduledTransaction", "UserId")) {
                 database.execSQL("ALTER TABLE `ScheduledTransaction` ADD COLUMN `UserId` TEXT")
             }
+        }
 
+        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
             database.updateDb(2, 27, 10)
         }
     }

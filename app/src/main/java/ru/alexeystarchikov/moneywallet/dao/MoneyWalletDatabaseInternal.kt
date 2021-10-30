@@ -90,6 +90,17 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
+
+                            val dbVersion =
+                                db.query("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1")
+                                    .use { cursor ->
+                                        if (cursor.moveToNext())
+                                            cursor.getInt(0)
+                                        else
+                                            0
+                                    }
+                            if (dbVersion == 0 || dbVersion < ALL_MIGRATIONS.last().endVersion)
+                                ALL_MIGRATIONS.last().doUpdateVersion(db)
                             DatabasePopulator().populate(context, db)
                             //                        try {
 //                            new PopulateDbTask(context, db).execute().get();
