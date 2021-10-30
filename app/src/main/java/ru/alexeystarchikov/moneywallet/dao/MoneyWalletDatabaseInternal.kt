@@ -159,7 +159,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 
                 val stackTrace = Thread.currentThread().stackTrace
                 val callsCount =
-                    stackTrace.count { it.className == this.javaClass.name && it.methodName == "createInstance" }
+                    stackTrace.count { it.className == MoneyWalletDatabaseInternal::javaClass.name && it.methodName == "createInstance" }
                 if (callsCount > 1) {
                     // Called createInstance from catch block
                     notificationBuilder
