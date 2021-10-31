@@ -6,7 +6,6 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.jupiter.api.*
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -231,16 +230,16 @@ class DatabaseMigrationTest {
 
     @ParameterizedTest
     @DisplayName("Should migrate id in options")
-    @CsvSource(
-        value = [
-            "lastusedaccountid,Account",
-            "lastusedcategoryid,Category",
-            "lastusedtransferaccountid,Account",
-            "lastusedprojectid,Project",
-            "quickinputaccountid,Account"
+    @ValueSource(
+        strings = [
+            "lastusedaccountid",
+            "lastusedcategoryid",
+            "lastusedtransferaccountid",
+            "lastusedprojectid",
+            "quickinputaccountid"
         ]
     )
-    fun shouldMigrateIdInMigration12(optionName: String, tableName: String) {
+    fun shouldMigrateIdInMigration12(optionName: String) {
         val guid = UUID.randomUUID().asString()
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
@@ -284,16 +283,16 @@ class DatabaseMigrationTest {
 
     @ParameterizedTest
     @DisplayName("Should remove option when id not mapped")
-    @CsvSource(
-        value = [
-            "lastusedaccountid,Account",
-            "lastusedcategoryid,Category",
-            "lastusedtransferaccountid,Account",
-            "lastusedprojectid,Project",
-            "quickinputaccountid,Account"
+    @ValueSource(
+        strings = [
+            "lastusedaccountid",
+            "lastusedcategoryid",
+            "lastusedtransferaccountid",
+            "lastusedprojectid",
+            "quickinputaccountid"
         ]
     )
-    fun shouldRemoveNotMappedIdInMigration12(optionName: String, tableName: String) {
+    fun shouldRemoveNotMappedIdInMigration12(optionName: String) {
         val guid = UUID.randomUUID().asString()
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
@@ -335,7 +334,7 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    @DisplayName("Should keep transaction links in schedule history (ParentScheduledTransactionID) for removed parents")
+    @DisplayName("Should fill random transaction links in schedule history (ParentScheduledTransactionID) for removed parents")
     fun shouldFillParentScheduledTransactionIDForMissingScheduleHistoryParentInMigration12() {
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
@@ -465,7 +464,11 @@ class DatabaseMigrationTest {
 
         Assertions.assertEquals(3, ids.size)
         Assertions.assertEquals(ids[0], ids[1], "Items with same parents must have the same UUIDs")
-        Assertions.assertNotEquals(ids[1], ids[2], "Items with different parents must have the different UUIDs")
+        Assertions.assertNotEquals(
+            ids[1],
+            ids[2],
+            "Items with different parents must have the different UUIDs"
+        )
     }
 
     @Test
