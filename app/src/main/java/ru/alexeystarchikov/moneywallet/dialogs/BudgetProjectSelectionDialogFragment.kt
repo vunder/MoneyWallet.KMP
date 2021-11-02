@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
-import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
 import kotlin.collections.ArrayList
@@ -43,7 +42,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     private var canHasEmptyProject = false
     private var includeEmptyProject = false
     private var tracker: SelectionTracker<String>? = null
-    private var items: List<Project>? = null
+    private var items = emptyList<Project>()
     private var ignoreRecursiveSelection = false
     private var okListener: ((List<Project?>) -> Unit)? = null
     private var cancelListener: (() -> Unit)? = null
@@ -67,12 +66,12 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             .setCancelable(true)
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                val projects: MutableList<Project?> = ArrayList()
+                val projects = mutableListOf<Project?>()
 
-                if (tracker != null && tracker!!.selection.size() != items!!.size || !includeEmptyProject) {
-                    projects.addAll(items!!.filter { tracker!!.selection.contains(UUIDTypeConverter.fromUUID(it.id)) })
+                if (tracker != null && tracker!!.selection.size() != items.size || !includeEmptyProject) {
+                    projects.addAll(items.filter { tracker!!.selection.contains(UUIDTypeConverter.fromUUID(it.id)) })
                 }
-                if (includeEmptyProject && tracker!!.selection.size() != items!!.size) {
+                if (includeEmptyProject && tracker!!.selection.size() != items.size) {
                     projects.add(null)
                 }
 
@@ -126,7 +125,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             visibility = if (canHasEmptyProject) View.VISIBLE else View.GONE
         }
         binding.checkAll.setOnClickListener {
-            tracker?.setItemsSelected(items!!.map { UUIDTypeConverter.fromUUID(it.id) }, true)
+            tracker?.setItemsSelected(items.map { UUIDTypeConverter.fromUUID(it.id) }, true)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
@@ -195,7 +194,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                 val localIds: MutableList<String> = ArrayList()
                                 val queue: MutableList<Project> = ArrayList()
                                 val id = UUIDTypeConverter.toUUID(key)
-                                for (item in items!!) {
+                                for (item in items) {
                                     if (item.id == id) {
                                         queue.add(item)
                                         break
@@ -204,10 +203,10 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                                 while (queue.isNotEmpty()) {
                                     val (id1) = queue[0]
                                     queue.removeAt(0)
-                                    for (i in items!!.indices) {
-                                        if (items!![i].parentId == id1) {
-                                            queue.add(items!![i])
-                                            localIds.add(items!![i].id.asString())
+                                    for (i in items.indices) {
+                                        if (items[i].parentId == id1) {
+                                            queue.add(items[i])
+                                            localIds.add(items[i].id.asString())
                                         }
                                     }
                                 }
