@@ -298,7 +298,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             },
             object : ItemDetailsLookup<String>() {
                 override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                    val view = binding.transactionRecyclerView.findChildViewUnder(e.x, e.y)
+                    val view = _binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
                     if (view != null) {
                         val vh = binding.transactionRecyclerView.getChildViewHolder(view)
                         if (vh != null) {
