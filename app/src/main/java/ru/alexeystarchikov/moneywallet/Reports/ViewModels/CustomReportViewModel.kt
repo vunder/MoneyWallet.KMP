@@ -34,9 +34,8 @@ open class CustomReportViewModel @Inject constructor(
     private var configurationChanged = false
     private var reportJob: Job? = null
 
-    fun setPresenter(presenter: ReportPresenter, context: Context) {
+    fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
-    }
 
     fun setPresenter(
         presenter: ReportPresenter,
@@ -93,9 +92,8 @@ open class CustomReportViewModel @Inject constructor(
 
     open fun updateInternal() {}
 
-    fun updateTotalValueText(value: String) {
+    fun updateTotalValueText(value: String) =
         totalValueTextData.postValue(value)
-    }
 
     fun refreshIfChanged() {
         if (configurationChanged) {
@@ -112,6 +110,11 @@ open class CustomReportViewModel @Inject constructor(
             }
         }
         configurationChanged = false
+    }
+
+    fun forceRefresh() {
+        configurationChanged = true
+        refreshIfChanged()
     }
 
     fun cancelReport() = reportJob?.cancel()
@@ -307,9 +310,7 @@ open class CustomReportViewModel @Inject constructor(
 
     var dateRange: ReportDateRange
         get() = configuration.getDateRange(defaultDateRange)
-        set(value) {
-            configuration.setDateRange(value, defaultDateRange)
-        }
+        set(value) = configuration.setDateRange(value, defaultDateRange)
 
     fun getDates(dates: Array<Date?>) {
         configuration.getDateRange(dates, defaultDateRange)
@@ -321,21 +322,13 @@ open class CustomReportViewModel @Inject constructor(
         get() = configuration.reportFrequency(defaultFrequency)
 
     //View settings
-    open fun hasLineView(): Boolean {
-        return false
-    }
+    open fun hasLineView(): Boolean = false
 
-    open fun hasBarView(): Boolean {
-        return false
-    }
+    open fun hasBarView(): Boolean = false
 
-    open fun hasPieView(): Boolean {
-        return false
-    }
+    open fun hasPieView(): Boolean = false
 
-    open fun hasListView(): Boolean {
-        return false
-    }
+    open fun hasListView(): Boolean = false
 
     fun setChartItem(chartItem: ChartItem) {
         if (this is ReportItemTransaction) {
