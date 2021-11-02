@@ -13,14 +13,19 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
-import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewTransactionsBinding
 
 class ReportViewTransactionsFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewTransactionsBinding? = null
     private val binding get() = _binding!!
     private var adapter: TransactionAdapter? = null
-    private lateinit var job:Job
+    private lateinit var job: Job
+    private val editTransactionObserver =
+        registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
+            if (changed)
+                viewModel.forceRefresh()
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -47,10 +52,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                     requireContext(),
                     database,
                     database.transactionDao.getTransactions(query),
-                    { id ->
-                        val transactionIntent = TransactionActivity.newIntent(requireContext(), id)
-                        startActivity(transactionIntent)
-                    },
+                    { id -> editTransactionObserver.launch(id) },
                     null
                 ).apply {
                     addLoadStateListener { loadState ->
@@ -64,7 +66,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
             }
             viewLifecycleOwner.lifecycleScope.launch(job) {
                 adapter?.transactionsPager?.flow?.collectLatest { pagingData ->
-                    adapter!!.submitData(pagingData)
+                    adapter?.submitData(pagingData)
                 }
             }
         })
