@@ -54,7 +54,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                     null
                 ).apply {
                     addLoadStateListener { loadState ->
-                        binding.noTransactions.visibility =
+                        _binding?.noTransactions?.visibility =
                             if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
                     }
                 }
