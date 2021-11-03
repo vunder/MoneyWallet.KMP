@@ -67,6 +67,7 @@ class ShortcutEditFragment : Fragment() {
             emptyGuid(),
             isDuplicate = false,
             isScheduledTransaction = false,
+            schedule = false,
             editAndExecute = false,
             arguments = Bundle.EMPTY
         )

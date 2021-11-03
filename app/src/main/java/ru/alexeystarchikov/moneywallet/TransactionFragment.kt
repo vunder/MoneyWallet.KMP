@@ -82,11 +82,13 @@ class TransactionFragment : Fragment(), OnBackPressed {
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getUUID(ARG_TRANSACTION_ID)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
+            val schedule = requireArguments().getBoolean(ARG_SCHEDULE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
             viewModel!!.init(
                 transactionId,
                 duplicate,
+                schedule,
                 scheduleMode,
                 editAndExecute,
                 requireArguments()
@@ -502,6 +504,7 @@ ${item.name}"""
         private val ARG_TRANSACTION_ID = TransactionFragment::class.java.name + ".TRANSACTION_ID"
         private val ARG_SCHEDULE_FLAG = TransactionFragment::class.java.name + ".SCHEDULE_FLAG"
         private val ARG_DUPLICATE = TransactionFragment::class.java.name + ".DUPLICATE"
+        private val ARG_SCHEDULE = TransactionFragment::class.java.name + ".SCHEDULE"
         val ARG_DATE = TransactionFragment::class.java.name + ".DATE"
         val ARG_AMOUNT = TransactionFragment::class.java.name + ".AMOUNT"
         val ARG_ACCOUNT_ID = TransactionFragment::class.java.name + ".ACCOUNT_ID"
@@ -513,6 +516,7 @@ ${item.name}"""
             transactionId: UUID,
             isScheduled: Boolean,
             duplicate: Boolean,
+            scheduleTransaction: Boolean,
             accountId: Int?,
             execute: Boolean,
             date: Date?
@@ -522,6 +526,7 @@ ${item.name}"""
             args.putUUID(ARG_TRANSACTION_ID, transactionId)
             args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled)
             args.putBoolean(ARG_DUPLICATE, duplicate)
+            args.putBoolean(ARG_SCHEDULE, scheduleTransaction)
             if (accountId != null) {
                 args.putInt(ARG_ACCOUNT_ID, accountId)
             }

@@ -207,7 +207,22 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.duplicate_transaction -> {
                 val transactionIntent =
-                    TransactionActivity.newIntent(requireContext(), tracker!!.selection.iterator().next().getId(), true)
+                    TransactionActivity.newIntent(
+                        requireContext(),
+                        tracker!!.selection.iterator().next().getId(),
+                        duplicate = true
+                    )
+                startActivity(transactionIntent)
+                tracker!!.clearSelection()
+                return true
+            }
+            R.id.schedule_transaction -> {
+                val transactionIntent =
+                    TransactionActivity.newIntent(
+                        requireContext(),
+                        tracker!!.selection.iterator().next().getId(),
+                        schedule = true
+                    )
                 startActivity(transactionIntent)
                 tracker!!.clearSelection()
                 return true
@@ -449,7 +464,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 combine(
                     mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter),
                     mDatabase.transactionDao.getReviewCount(mReviewType!!, searchText, filter)
-                ){ amount, count -> Pair(amount, count) }
+                ) { amount, count -> Pair(amount, count) }
                     .collectLatest {
                         val text = getString(
                             R.string.transactions_filter_total_sum,
@@ -715,39 +730,37 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     }
 
     private fun updateSelectionMode() {
-        if (activity != null) {
-            val actionBar = (activity as SingleFragmentActivity?)!!.supportActionBar
-            if (actionBar != null) {
-                actionBar.title =
-                    if (selectionMode) tracker!!.selection.size().toString() else title
-                if (selectionMode) {
-                    val currency = mDatabase.currencyDao.mainCurrency
-                    currency?.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(
-                            requireContext()
-                        )
+        (activity as? SingleFragmentActivity)?.supportActionBar?.let { actionBar ->
+            actionBar.title =
+                if (selectionMode) tracker!!.selection.size().toString() else title
+            if (selectionMode) {
+                val currency = mDatabase.currencyDao.mainCurrency
+                currency?.setPreserveDecimals(
+                    PreferencesHelper.getPreserveDecimals(
+                        requireContext()
                     )
-                    val selectedAmount =
-                        mDatabase.transactionDao.sumTransactions(tracker!!.selection.map { it.getId() })
-                    actionBar.subtitle = currency?.amountToText(selectedAmount)
-                } else {
-                    actionBar.subtitle = null
-                }
-                actionBar.setHomeAsUpIndicator(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
+                )
+                val selectedAmount =
+                    mDatabase.transactionDao.sumTransactions(tracker!!.selection.map { it.getId() })
+                actionBar.subtitle = currency?.amountToText(selectedAmount)
+            } else {
+                actionBar.subtitle = null
             }
+            actionBar.setHomeAsUpIndicator(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
         }
-        if (optionsMenu != null) {
-            optionsMenu!!.findItem(R.id.list_transaction_menu_filter).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.list_transaction_menu_search).isVisible = !selectionMode
-            optionsMenu!!.findItem(R.id.delete_transaction).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.confirm_transaction).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.duplicate_transaction).isVisible =
-                tracker != null && tracker!!.selection.size() == 1
-            optionsMenu!!.findItem(R.id.change_receiver).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.change_category).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.change_project).isVisible = selectionMode
-            optionsMenu!!.findItem(R.id.remove_location).isVisible = selectionMode
-        }
+
+        optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.list_transaction_menu_search)?.isVisible = !selectionMode
+        optionsMenu?.findItem(R.id.delete_transaction)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
+            tracker?.selection?.size() == 1
+        optionsMenu?.findItem(R.id.schedule_transaction)?.isVisible =
+            tracker?.selection?.size() == 1
+        optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.change_category)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode
+        optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
     }
 
     companion object {
