@@ -611,9 +611,8 @@ class SharedDataService(
         if (!newModel.Receiver.isNullOrBlank()) {
             var receiver = mDatabase.receiverDao.findExact(newModel.Receiver)
             if (receiver == null) {
-                receiver = Receiver()
-                receiver.name = newModel.Receiver!!
-                receiver.id = mDatabase.receiverDao.add(receiver)
+                receiver = Receiver(newModel.Receiver!!)
+                mDatabase.receiverDao.add(receiver)
             }
             oldTransaction.receiverId = receiver.id
         } else {

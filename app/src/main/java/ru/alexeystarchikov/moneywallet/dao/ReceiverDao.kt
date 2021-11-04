@@ -13,10 +13,9 @@ import kotlin.math.pow
 
 @Dao
 abstract class ReceiverDao {
-    fun add(receiver: Receiver): UUID {
+    fun add(receiver: Receiver) {
         receiver.id = UUID.randomUUID()
         addReceiver(receiver)
-        return receiver.id
     }
 
     @Insert

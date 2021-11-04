@@ -91,7 +91,7 @@ data class TransactionModel(
                 if (receiver == null) {
                     receiver = Receiver()
                     receiver.name = model.Receiver!!
-                    receiver.id = db.receiverDao.add(receiver)
+                    db.receiverDao.add(receiver)
                 }
                 transaction.receiverId = receiver.id
             }
