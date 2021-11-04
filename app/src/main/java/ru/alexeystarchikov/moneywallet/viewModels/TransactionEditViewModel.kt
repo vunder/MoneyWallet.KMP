@@ -120,7 +120,7 @@ class TransactionEditViewModel @Inject constructor(
         mIsScheduledTransaction = isScheduledTransaction
         mIsDuplicate = isDuplicate
         mEditAndExecute = editAndExecute
-        isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute
+        isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute && !schedule
         mEditModeData.postValue(isEditMode)
         mSplitsToAdd.clear()
         mSplitsToEdit.clear()
@@ -232,7 +232,7 @@ class TransactionEditViewModel @Inject constructor(
                 }
                 images.clear()
                 images.addAll(images2Add)
-                if (mIsScheduledTransaction) {
+                if (mIsScheduledTransaction || schedule) {
                     mPayedCount = 0
                 }
             }
@@ -315,6 +315,11 @@ class TransactionEditViewModel @Inject constructor(
         raiseSplits()
         raiseImages()
         raiseTags()
+        if (schedule) {
+            mIsScheduledTransaction = true
+            mScheduleType = ScheduleType.Once
+            mNextPayDate = mDate
+        }
         if (mIsScheduledTransaction) {
             raiseScheduleType()
             raiseRepeatCount()
