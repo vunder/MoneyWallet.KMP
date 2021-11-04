@@ -675,10 +675,9 @@ class SharedDataService(
                         name.append(":").append(parts[i])
                     }
                     category.fullName = name.toString()
-                    parentId = mDatabase.categoryDao.add(category)
-                } else {
-                    parentId = category.id
+                    mDatabase.categoryDao.add(category)
                 }
+                parentId = category.id
             }
             oldTransaction.categoryId = parentId
         } else {

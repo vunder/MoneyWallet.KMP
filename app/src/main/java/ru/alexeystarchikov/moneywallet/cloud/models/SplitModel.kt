@@ -51,10 +51,9 @@ class SplitModel(
                         category = Category(parts[i], split.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        parentId = db.categoryDao.add(category)
-                    } else {
-                        parentId = category.id
+                        db.categoryDao.add(category)
                     }
+                    parentId = category.id
                 }
                 split.categoryId = parentId
             }

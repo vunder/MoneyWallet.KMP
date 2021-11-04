@@ -106,11 +106,9 @@ data class TransactionModel(
                         category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        category.id = db.categoryDao.add(category)
-                        parentId = category.id
-                    } else {
-                        parentId = category.id
+                        db.categoryDao.add(category)
                     }
+                    parentId = category.id
                 }
                 transaction.categoryId = parentId
             }

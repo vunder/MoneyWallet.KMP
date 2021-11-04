@@ -11,10 +11,9 @@ import java.util.*
 
 @Dao
 abstract class CategoryDao {
-    fun add(category: Category): UUID {
+    fun add(category: Category) {
         category.id = UUID.randomUUID()
         addCategory(category)
-        return category.id
     }
 
     @Insert
