@@ -238,7 +238,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
                 transaction.accountId = account.id
                 transaction.isConfirmed = true
                 transaction.memo = context.getString(R.string.account_edit_initial_balance_transaction_memo)
-                transaction.id = database.transactionDao.add(transaction)
+                database.transactionDao.add(transaction)
                 val newTransactionNotification = toNotification(database, transaction)
                 eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
             }

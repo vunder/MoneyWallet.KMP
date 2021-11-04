@@ -115,11 +115,11 @@ private fun doExecuteScheduledTransaction(context: Context, database: MoneyWalle
         database.accountDao.update(otherAccount)
     }
     val transaction = fromScheduledTransaction(model, database, context)
-    transaction.id = database.transactionDao.add(transaction)
+    database.transactionDao.add(transaction)
     if (otherModel != null) {
         val otherTransaction = fromScheduledTransaction(otherModel, database, context)
         otherTransaction.otherTransactionId = transaction.id
-        otherTransaction.id = database.transactionDao.add(otherTransaction)
+        database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
     }

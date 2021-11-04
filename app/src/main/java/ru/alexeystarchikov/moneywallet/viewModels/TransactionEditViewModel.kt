@@ -944,13 +944,10 @@ class TransactionEditViewModel @Inject constructor(
             memo = mMemo
             contact = mContact
         }
-        val transactionId: UUID
         if (transaction.id.isNotEmpty()) {
-            transactionId = mTransactionId
             mDatabase.transactionDao.update(transaction)
         } else {
-            transactionId = mDatabase.transactionDao.add(transaction)
-            transaction.id = transactionId
+            mDatabase.transactionDao.add(transaction)
         }
         processTransactionTags(transaction.id)
         //Saving other transaction
@@ -959,10 +956,9 @@ class TransactionEditViewModel @Inject constructor(
                 mDatabase.transactionDao.update(otherTransaction)
             } else {
                 //Created new other transaction, making link
-                otherTransaction.otherTransactionId = transactionId
-                val otherTransactionId = mDatabase.transactionDao.add(otherTransaction)
-                otherTransaction.id = otherTransactionId
-                transaction.otherTransactionId = otherTransactionId
+                otherTransaction.otherTransactionId = transaction.id
+                mDatabase.transactionDao.add(otherTransaction)
+                transaction.otherTransactionId = otherTransaction.id
                 mDatabase.transactionDao.update(transaction)
             }
             processTransactionTags(otherTransaction.id)

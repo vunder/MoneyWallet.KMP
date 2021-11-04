@@ -18,10 +18,9 @@ import java.util.*
 
 @Dao
 abstract class TransactionDao {
-    fun add(transaction: Transaction): UUID {
+    fun add(transaction: Transaction) {
         transaction.id = UUID.randomUUID()
         addTransaction(transaction)
-        return transaction.id
     }
 
     fun add(transactionLocation: TransactionLocation) {

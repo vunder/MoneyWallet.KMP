@@ -533,7 +533,7 @@ class SharedDataService(
 
     private fun addSyncTransaction(model: TransactionModel) {
         val transaction = TransactionModel.toTransaction(model, mDatabase) ?: return
-        transaction.id = mDatabase.transactionDao.add(transaction)
+        mDatabase.transactionDao.add(transaction)
         if (model.Position != null) {
             val location = LocationModel.toTransactionLocation(model.Position!!)
             location.transactionId = transaction.id
@@ -546,7 +546,7 @@ class SharedDataService(
                 TransactionModel.toTransaction(model.OtherTransaction!!, mDatabase)
             if (otherTransaction != null) {
                 otherTransaction.otherTransactionId = transaction.id
-                otherTransaction.id = mDatabase.transactionDao.add(otherTransaction)
+                mDatabase.transactionDao.add(otherTransaction)
                 transaction.otherTransactionId = otherTransaction.id
                 mDatabase.transactionDao.update(transaction)
                 if (model.OtherTransaction!!.Position != null) {
@@ -697,9 +697,8 @@ class SharedDataService(
                     //Create transfer
                     mDatabase.transactionDao.removeSplits(oldTransaction.id)
                     otherTransaction.otherTransactionId = oldTransaction.id
-                    val id = mDatabase.transactionDao.add(otherTransaction)
-                    otherTransaction.id = id
-                    oldTransaction.otherTransactionId = id
+                    mDatabase.transactionDao.add(otherTransaction)
+                    oldTransaction.otherTransactionId = otherTransaction.id
                 } else {
                     val oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction)
                     if (oldOtherTransaction != null) {
