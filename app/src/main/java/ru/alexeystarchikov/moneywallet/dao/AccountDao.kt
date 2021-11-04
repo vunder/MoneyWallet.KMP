@@ -13,22 +13,19 @@ import java.util.*
 
 @Dao
 abstract class AccountDao {
-    fun add(account: Account): UUID {
+    fun add(account: Account) {
         account.id = UUID.randomUUID()
         addAccount(account)
-        return account.id
     }
 
-    fun add(group: AccountsGroup): UUID {
+    fun add(group: AccountsGroup) {
         group.id = UUID.randomUUID()
         addGroup(group)
-        return group.id
     }
 
-    fun add(pair: AccountGroupPair): UUID {
+    fun add(pair: AccountGroupPair) {
         pair.id = UUID.randomUUID()
         addPair(pair)
-        return pair.id
     }
 
     @Insert

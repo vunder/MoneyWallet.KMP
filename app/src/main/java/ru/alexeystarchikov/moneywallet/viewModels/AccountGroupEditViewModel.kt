@@ -66,8 +66,7 @@ class AccountGroupEditViewModel @Inject internal constructor(private val mDataba
             if (mGroup!!.id.isNotEmpty()) {
                 dao.update(mGroup!!)
             } else {
-                val id = dao.add(mGroup!!)
-                mGroup!!.id = id
+                dao.add(mGroup!!)
             }
             dao.clearGroup(mGroup!!.id)
             mAccounts?.forEach { dao.add(AccountGroupPair(mGroup!!.id, it.id)) }

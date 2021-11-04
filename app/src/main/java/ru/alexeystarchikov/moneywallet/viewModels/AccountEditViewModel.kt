@@ -231,7 +231,7 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
             database.accountDao.update(account)
             if (needResetDashboard) PreferencesHelper.resetDashboard(context)
         } else {
-            account.id = database.accountDao.add(account)
+            database.accountDao.add(account)
             if (initialBalance!!.compareTo(BigDecimal.ZERO) != 0) {
                 val transaction = Transaction()
                 transaction.amount = initialBalance!!
