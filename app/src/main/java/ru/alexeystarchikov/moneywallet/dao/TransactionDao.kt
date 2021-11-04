@@ -36,10 +36,9 @@ abstract class TransactionDao {
         return split.id
     }
 
-    fun add(image: TransactionImage): UUID {
+    fun add(image: TransactionImage) {
         image.id = UUID.randomUUID()
         addImage(image)
-        return image.id
     }
 
     @Insert
