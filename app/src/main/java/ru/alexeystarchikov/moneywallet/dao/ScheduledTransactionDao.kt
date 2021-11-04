@@ -15,10 +15,9 @@ abstract class ScheduledTransactionDao {
         return scheduledTransaction.id
     }
 
-    fun add(scheduledSplit: ScheduledSplit): UUID {
+    fun add(scheduledSplit: ScheduledSplit) {
         scheduledSplit.id = UUID.randomUUID()
         addSplit(scheduledSplit)
-        return scheduledSplit.id
     }
 
     @Insert
