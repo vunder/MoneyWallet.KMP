@@ -209,7 +209,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 val transactionIntent =
                     TransactionActivity.newIntent(
                         requireContext(),
-                        tracker!!.selection.iterator().next().getId(),
+                        transactionId = tracker!!.selection.iterator().next().getId(),
                         duplicate = true
                     )
                 startActivity(transactionIntent)
@@ -220,7 +220,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 val transactionIntent =
                     TransactionActivity.newIntent(
                         requireContext(),
-                        tracker!!.selection.iterator().next().getId(),
+                        transactionId = tracker!!.selection.iterator().next().getId(),
                         schedule = true
                     )
                 startActivity(transactionIntent)
