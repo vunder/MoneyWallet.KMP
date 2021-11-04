@@ -987,7 +987,7 @@ class TransactionEditViewModel @Inject constructor(
         val allTags = mDatabase.tagDao.allTags
         for (tag in tagsToSave) {
             if (!currentTags.contains(tag)) {
-                if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                 mDatabase.tagDao.addTag(transactionId, tag)
             }
         }

@@ -569,7 +569,7 @@ class SharedDataService(
             //Adding new tags
             val allTags = mDatabase.tagDao.allTags
             for (tag in model.Tags!!) {
-                if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                 mDatabase.tagDao.addTag(transaction.id, tag)
             }
         }
@@ -577,7 +577,7 @@ class SharedDataService(
             //Adding new tags
             val allTags = mDatabase.tagDao.allTags
             for (tag in model.Tags!!) {
-                if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                 mDatabase.tagDao.addTag(transaction.otherTransactionId!!, tag)
             }
         }
@@ -879,7 +879,7 @@ class SharedDataService(
             val allTags = mDatabase.tagDao.allTags
             for (tag in newModel.Tags!!) {
                 if (!currentTags.contains(tag)) {
-                    if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                    if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                     mDatabase.tagDao.addTag(oldTransaction.id, tag)
                 }
             }
@@ -904,7 +904,7 @@ class SharedDataService(
                 val allTags = mDatabase.tagDao.allTags
                 for (tag in newModel.OtherTransaction!!.Tags!!) {
                     if (!currentTags.contains(tag)) {
-                        if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                        if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                         mDatabase.tagDao.addTag(oldTransaction.otherTransactionId!!, tag)
                     }
                 }

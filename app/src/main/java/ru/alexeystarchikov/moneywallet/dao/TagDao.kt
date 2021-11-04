@@ -5,17 +5,15 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.TagTransaction
 import java.util.*
 
 @Dao
 abstract class TagDao {
-    fun insert(tag: Tag): UUID {
+    fun add(tag: Tag) {
         tag.id = UUID.randomUUID()
         addTag(tag)
-        return tag.id
     }
 
     @Insert
