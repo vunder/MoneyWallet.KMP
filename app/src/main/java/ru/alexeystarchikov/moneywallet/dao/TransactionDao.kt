@@ -24,10 +24,9 @@ abstract class TransactionDao {
         return transaction.id
     }
 
-    fun add(transactionLocation: TransactionLocation): UUID {
+    fun add(transactionLocation: TransactionLocation) {
         transactionLocation.id = UUID.randomUUID()
         addTransactionLocation(transactionLocation)
-        return transactionLocation.id
     }
 
     fun add(split: Split) {
