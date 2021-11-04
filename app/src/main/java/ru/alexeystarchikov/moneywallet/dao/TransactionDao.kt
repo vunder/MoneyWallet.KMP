@@ -18,28 +18,24 @@ import java.util.*
 
 @Dao
 abstract class TransactionDao {
-    fun add(transaction: Transaction): UUID {
+    fun add(transaction: Transaction) {
         transaction.id = UUID.randomUUID()
         addTransaction(transaction)
-        return transaction.id
     }
 
-    fun add(transactionLocation: TransactionLocation): UUID {
+    fun add(transactionLocation: TransactionLocation) {
         transactionLocation.id = UUID.randomUUID()
         addTransactionLocation(transactionLocation)
-        return transactionLocation.id
     }
 
-    fun add(split: Split): UUID {
+    fun add(split: Split) {
         split.id = UUID.randomUUID()
         addSplit(split)
-        return split.id
     }
 
-    fun add(image: TransactionImage): UUID {
+    fun add(image: TransactionImage) {
         image.id = UUID.randomUUID()
         addImage(image)
-        return image.id
     }
 
     @Insert

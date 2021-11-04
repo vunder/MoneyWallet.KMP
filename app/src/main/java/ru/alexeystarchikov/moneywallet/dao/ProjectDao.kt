@@ -8,10 +8,9 @@ import java.util.*
 
 @Dao
 abstract class ProjectDao {
-    fun add(project: Project): UUID {
+    fun add(project: Project) {
         project.id = UUID.randomUUID()
         addProject(project)
-        return project.id
     }
 
     @Insert

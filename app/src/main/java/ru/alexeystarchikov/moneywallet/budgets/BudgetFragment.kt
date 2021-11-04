@@ -397,7 +397,7 @@ class BudgetFragment : Fragment() {
         }
         var needsUpdate: Boolean
         if (mBudget!!.id.isEmpty()) {
-            mBudget!!.id = mDatabase.budgetDao.add(mBudget!!)
+            mDatabase.budgetDao.add(mBudget!!)
             for (category in mBudgetCategories) {
                 val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
                 mDatabase.budgetDao.add(budgetCategory)

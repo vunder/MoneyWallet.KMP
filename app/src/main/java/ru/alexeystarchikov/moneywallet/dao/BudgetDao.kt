@@ -7,34 +7,29 @@ import java.util.*
 
 @Dao
 abstract class BudgetDao {
-    fun add(budget: Budget): UUID {
+    fun add(budget: Budget) {
         budget.id = UUID.randomUUID()
         addBudget(budget)
-        return budget.id
     }
 
-    fun add(budgetCategory: BudgetCategory): UUID {
+    fun add(budgetCategory: BudgetCategory) {
         budgetCategory.id = UUID.randomUUID()
         addBudgetCategory(budgetCategory)
-        return budgetCategory.id
     }
 
-    fun add(budgetAccount: BudgetAccount): UUID {
+    fun add(budgetAccount: BudgetAccount) {
         budgetAccount.id = UUID.randomUUID()
         addBudgetAccount(budgetAccount)
-        return budgetAccount.id
     }
 
-    fun add(budgetProject: BudgetProject): UUID {
+    fun add(budgetProject: BudgetProject) {
         budgetProject.id = UUID.randomUUID()
         addBudgetProject(budgetProject)
-        return budgetProject.id
     }
 
-    fun add(budgetReceiver: BudgetReceiver): UUID {
+    fun add(budgetReceiver: BudgetReceiver) {
         budgetReceiver.id = UUID.randomUUID()
         addBudgetReceiver(budgetReceiver)
-        return budgetReceiver.id
     }
 
     @Insert

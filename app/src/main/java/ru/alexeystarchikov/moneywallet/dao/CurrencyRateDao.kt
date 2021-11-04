@@ -7,10 +7,9 @@ import java.util.*
 
 @Dao
 abstract class CurrencyRateDao {
-    fun add(rate: CurrencyRate): UUID {
+    fun add(rate: CurrencyRate) {
         rate.id = UUID.randomUUID()
         addRate(rate)
-        return rate.id
     }
 
     @Insert

@@ -907,12 +907,11 @@ class TransactionEditViewModel @Inject constructor(
         mDatabase.accountDao.update(mAccount!!)
         var otherTransaction: Transaction? = null
         if (mOtherAccount != null) {
-            otherTransaction = (
-                    if (mTransactionId.isNotEmpty() && !mEditAndExecute)
-                        mDatabase.transactionDao.getOther(mTransactionId)
-                    else
-                        Transaction()
-                    ) ?: Transaction()
+            otherTransaction =
+                if (mTransactionId.isNotEmpty() && !mEditAndExecute)
+                    mDatabase.transactionDao.getOther(mTransactionId) ?: Transaction()
+                else
+                    Transaction()
             //            otherTransaction.setReceiverId(null);
             otherTransaction.receiverId = if (mReceiver != null) mReceiver!!.id else null
             otherTransaction.date = mDate
@@ -951,13 +950,10 @@ class TransactionEditViewModel @Inject constructor(
             memo = mMemo
             contact = mContact
         }
-        val transactionId: UUID
         if (transaction.id.isNotEmpty()) {
-            transactionId = mTransactionId
             mDatabase.transactionDao.update(transaction)
         } else {
-            transactionId = mDatabase.transactionDao.add(transaction)
-            transaction.id = transactionId
+            mDatabase.transactionDao.add(transaction)
         }
         processTransactionTags(transaction.id)
         //Saving other transaction
@@ -966,10 +962,9 @@ class TransactionEditViewModel @Inject constructor(
                 mDatabase.transactionDao.update(otherTransaction)
             } else {
                 //Created new other transaction, making link
-                otherTransaction.otherTransactionId = transactionId
-                val otherTransactionId = mDatabase.transactionDao.add(otherTransaction)
-                otherTransaction.id = otherTransactionId
-                transaction.otherTransactionId = otherTransactionId
+                otherTransaction.otherTransactionId = transaction.id
+                mDatabase.transactionDao.add(otherTransaction)
+                transaction.otherTransactionId = otherTransaction.id
                 mDatabase.transactionDao.update(transaction)
             }
             processTransactionTags(otherTransaction.id)
@@ -998,7 +993,7 @@ class TransactionEditViewModel @Inject constructor(
         val allTags = mDatabase.tagDao.allTags
         for (tag in tagsToSave) {
             if (!currentTags.contains(tag)) {
-                if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                 mDatabase.tagDao.addTag(transactionId, tag)
             }
         }
@@ -1041,51 +1036,48 @@ class TransactionEditViewModel @Inject constructor(
         var otherScheduledTransaction: ScheduledTransaction? = null
         if (mOtherAccount != null) {
             otherScheduledTransaction =
-                if (mTransactionId.isNotEmpty() && !mEditAndExecute) mDatabase.scheduledTransactionDao.getOther(
-                    mTransactionId
-                ) else ScheduledTransaction()
-            if (otherScheduledTransaction != null) {
-                otherScheduledTransaction.type = ScheduleType.None
-                //            otherScheduledTransaction.setReceiverId(null);
-                otherScheduledTransaction.receiverId =
-                    if (mReceiver != null) mReceiver!!.id else null
-                otherScheduledTransaction.date = mDate
-                otherScheduledTransaction.accountId = mOtherAccount!!.id
-                val otherAccount = mDatabase.accountDao[mOtherAccount!!.id]
-                if (otherAccount != null) {
-                    if (otherAccount.currencyId != mCurrency!!.id) {
-                        mOtherAmount = mOtherAmount!!.abs()
-                            .multiply(BigDecimal.valueOf(mAmount!!.negate().signum().toLong()))
-                        otherScheduledTransaction.amount = mOtherAmount!!
-                    } else {
-                        otherScheduledTransaction.amount = mAmount!!.negate()
-                    }
+                if (mTransactionId.isNotEmpty() && !mEditAndExecute)
+                    mDatabase.scheduledTransactionDao.getOther(mTransactionId)
+                        ?: ScheduledTransaction()
+                else
+                    ScheduledTransaction()
+            otherScheduledTransaction.type = ScheduleType.None
+            //            otherScheduledTransaction.setReceiverId(null);
+            otherScheduledTransaction.receiverId =
+                if (mReceiver != null) mReceiver!!.id else null
+            otherScheduledTransaction.date = mDate
+            otherScheduledTransaction.accountId = mOtherAccount!!.id
+            val otherAccount = mDatabase.accountDao[mOtherAccount!!.id]
+            if (otherAccount != null) {
+                if (otherAccount.currencyId != mCurrency!!.id) {
+                    mOtherAmount = mOtherAmount!!.abs()
+                        .multiply(BigDecimal.valueOf(mAmount!!.negate().signum().toLong()))
+                    otherScheduledTransaction.amount = mOtherAmount!!
+                } else {
+                    otherScheduledTransaction.amount = mAmount!!.negate()
                 }
-                otherScheduledTransaction.categoryId = null
-                otherScheduledTransaction.projectId = if (mProject != null) mProject!!.id else null
-                otherScheduledTransaction.isConfirmed = mConfirmed
-                otherScheduledTransaction.memo = mMemo
-                otherScheduledTransaction.contact = mContact
             }
+            otherScheduledTransaction.categoryId = null
+            otherScheduledTransaction.projectId = if (mProject != null) mProject!!.id else null
+            otherScheduledTransaction.isConfirmed = mConfirmed
+            otherScheduledTransaction.memo = mMemo
+            otherScheduledTransaction.contact = mContact
         }
         //Saving transaction
         if (scheduledTransaction.id.isNotEmpty()) {
             mDatabase.scheduledTransactionDao.update(scheduledTransaction)
         } else {
-            val transactionId = mDatabase.scheduledTransactionDao.add(scheduledTransaction)
-            scheduledTransaction.id = transactionId
+            mDatabase.scheduledTransactionDao.add(scheduledTransaction)
         }
         //Saving other transaction
         if (otherScheduledTransaction != null) {
             if (otherScheduledTransaction.id.isNotEmpty()) {
                 mDatabase.scheduledTransactionDao.update(otherScheduledTransaction)
             } else {
-                //Created new other transaction, making link
+                // Created new other transaction, making link
                 otherScheduledTransaction.otherTransactionId = scheduledTransaction.id
-                val otherTransactionId =
-                    mDatabase.scheduledTransactionDao.add(otherScheduledTransaction)
-                otherScheduledTransaction.id = otherTransactionId
-                scheduledTransaction.otherTransactionId = otherTransactionId
+                mDatabase.scheduledTransactionDao.add(otherScheduledTransaction)
+                scheduledTransaction.otherTransactionId = otherScheduledTransaction.id
                 mDatabase.scheduledTransactionDao.update(scheduledTransaction)
             }
         }

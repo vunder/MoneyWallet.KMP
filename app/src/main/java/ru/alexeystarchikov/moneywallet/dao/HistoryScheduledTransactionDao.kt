@@ -10,16 +10,14 @@ import java.util.*
 
 @Dao
 abstract class HistoryScheduledTransactionDao {
-    fun add(transaction: HistoryScheduledTransaction): UUID {
+    fun add(transaction: HistoryScheduledTransaction) {
         transaction.id = UUID.randomUUID()
         addTransaction(transaction)
-        return transaction.id
     }
 
-    fun add(split: HistoryScheduledSplit): UUID {
+    fun add(split: HistoryScheduledSplit) {
         split.id = UUID.randomUUID()
         addSplit(split)
-        return split.id
     }
 
     @Insert

@@ -533,7 +533,7 @@ class SharedDataService(
 
     private fun addSyncTransaction(model: TransactionModel) {
         val transaction = TransactionModel.toTransaction(model, mDatabase) ?: return
-        transaction.id = mDatabase.transactionDao.add(transaction)
+        mDatabase.transactionDao.add(transaction)
         if (model.Position != null) {
             val location = LocationModel.toTransactionLocation(model.Position!!)
             location.transactionId = transaction.id
@@ -546,7 +546,7 @@ class SharedDataService(
                 TransactionModel.toTransaction(model.OtherTransaction!!, mDatabase)
             if (otherTransaction != null) {
                 otherTransaction.otherTransactionId = transaction.id
-                otherTransaction.id = mDatabase.transactionDao.add(otherTransaction)
+                mDatabase.transactionDao.add(otherTransaction)
                 transaction.otherTransactionId = otherTransaction.id
                 mDatabase.transactionDao.update(transaction)
                 if (model.OtherTransaction!!.Position != null) {
@@ -569,7 +569,7 @@ class SharedDataService(
             //Adding new tags
             val allTags = mDatabase.tagDao.allTags
             for (tag in model.Tags!!) {
-                if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                 mDatabase.tagDao.addTag(transaction.id, tag)
             }
         }
@@ -577,7 +577,7 @@ class SharedDataService(
             //Adding new tags
             val allTags = mDatabase.tagDao.allTags
             for (tag in model.Tags!!) {
-                if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                 mDatabase.tagDao.addTag(transaction.otherTransactionId!!, tag)
             }
         }
@@ -611,9 +611,8 @@ class SharedDataService(
         if (!newModel.Receiver.isNullOrBlank()) {
             var receiver = mDatabase.receiverDao.findExact(newModel.Receiver)
             if (receiver == null) {
-                receiver = Receiver()
-                receiver.name = newModel.Receiver!!
-                receiver.id = mDatabase.receiverDao.add(receiver)
+                receiver = Receiver(newModel.Receiver!!)
+                mDatabase.receiverDao.add(receiver)
             }
             oldTransaction.receiverId = receiver.id
         } else {
@@ -632,7 +631,7 @@ class SharedDataService(
             if (project == null) {
                 if (parts.size == 1) {
                     project = Project(parts[0], null)
-                    project.id = mDatabase.projectDao.add(project)
+                    mDatabase.projectDao.add(project)
                 } else {
                     var parentId: UUID? = null
                     for (i in parts.indices) {
@@ -644,10 +643,9 @@ class SharedDataService(
                             project = Project(parts[i], null)
                             project.parentId = parentId
                             project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                            parentId = mDatabase.projectDao.add(project)
-                        } else {
-                            parentId = project.id
+                            mDatabase.projectDao.add(project)
                         }
+                        parentId = project.id
                     }
                 }
             }
@@ -675,10 +673,9 @@ class SharedDataService(
                         name.append(":").append(parts[i])
                     }
                     category.fullName = name.toString()
-                    parentId = mDatabase.categoryDao.add(category)
-                } else {
-                    parentId = category.id
+                    mDatabase.categoryDao.add(category)
                 }
+                parentId = category.id
             }
             oldTransaction.categoryId = parentId
         } else {
@@ -697,9 +694,8 @@ class SharedDataService(
                     //Create transfer
                     mDatabase.transactionDao.removeSplits(oldTransaction.id)
                     otherTransaction.otherTransactionId = oldTransaction.id
-                    val id = mDatabase.transactionDao.add(otherTransaction)
-                    otherTransaction.id = id
-                    oldTransaction.otherTransactionId = id
+                    mDatabase.transactionDao.add(otherTransaction)
+                    oldTransaction.otherTransactionId = otherTransaction.id
                 } else {
                     val oldOtherTransaction = findTransaction(mDatabase, oldModel.OtherTransaction)
                     if (oldOtherTransaction != null) {
@@ -881,7 +877,7 @@ class SharedDataService(
             val allTags = mDatabase.tagDao.allTags
             for (tag in newModel.Tags!!) {
                 if (!currentTags.contains(tag)) {
-                    if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                    if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                     mDatabase.tagDao.addTag(oldTransaction.id, tag)
                 }
             }
@@ -906,7 +902,7 @@ class SharedDataService(
                 val allTags = mDatabase.tagDao.allTags
                 for (tag in newModel.OtherTransaction!!.Tags!!) {
                     if (!currentTags.contains(tag)) {
-                        if (!allTags.contains(tag)) mDatabase.tagDao.insert(Tag(tag))
+                        if (!allTags.contains(tag)) mDatabase.tagDao.add(Tag(tag))
                         mDatabase.tagDao.addTag(oldTransaction.otherTransactionId!!, tag)
                     }
                 }

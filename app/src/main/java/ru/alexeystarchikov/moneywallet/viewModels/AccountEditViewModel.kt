@@ -231,14 +231,14 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
             database.accountDao.update(account)
             if (needResetDashboard) PreferencesHelper.resetDashboard(context)
         } else {
-            account.id = database.accountDao.add(account)
+            database.accountDao.add(account)
             if (initialBalance!!.compareTo(BigDecimal.ZERO) != 0) {
                 val transaction = Transaction()
                 transaction.amount = initialBalance!!
                 transaction.accountId = account.id
                 transaction.isConfirmed = true
                 transaction.memo = context.getString(R.string.account_edit_initial_balance_transaction_memo)
-                transaction.id = database.transactionDao.add(transaction)
+                database.transactionDao.add(transaction)
                 val newTransactionNotification = toNotification(database, transaction)
                 eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
             }

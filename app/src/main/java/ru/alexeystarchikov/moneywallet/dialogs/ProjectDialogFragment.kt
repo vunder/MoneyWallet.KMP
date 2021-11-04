@@ -63,7 +63,7 @@ class ProjectDialogFragment : DialogFragment() {
         mViewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory
-        ).get(ProjectsViewModel::class.java)
+        )[ProjectsViewModel::class.java]
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -193,7 +193,7 @@ class ProjectDialogFragment : DialogFragment() {
         if (mId.isNotEmpty()) {
             mDatabase.projectDao.update(project)
         } else {
-            project.id = mDatabase.projectDao.add(project)
+            mDatabase.projectDao.add(project)
         }
         return project
     }

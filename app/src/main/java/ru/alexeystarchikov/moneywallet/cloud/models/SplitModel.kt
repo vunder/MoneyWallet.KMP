@@ -13,11 +13,11 @@ import java.util.*
 
 @Parcelize
 class SplitModel(
-        var ID: String? = null,
-        var Amount: String? = null,
-        var Category: String? = null,
-        var Project: String? = null,
-        var Memo: String? = null
+    var ID: String? = null,
+    var Amount: String? = null,
+    var Category: String? = null,
+    var Project: String? = null,
+    var Memo: String? = null
 ) : Parcelable {
 
     companion object {
@@ -46,38 +46,43 @@ class SplitModel(
                 var parentId: UUID? = null
                 var category: Category?
                 for (i in parts.indices) {
-                    category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])
+                    category = if (parentId != null) db.categoryDao.findExact(
+                        parts[i],
+                        parentId
+                    ) else db.categoryDao.findExact(parts[i])
                     if (category == null) {
                         category = Category(parts[i], split.amount > BigDecimal.ZERO)
                         category.parentId = parentId
                         category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        parentId = db.categoryDao.add(category)
-                    } else {
-                        parentId = category.id
+                        db.categoryDao.add(category)
                     }
+                    parentId = category.id
                 }
                 split.categoryId = parentId
             }
             if (!model.Project.isNullOrBlank()) {
                 val parts = model.Project!!.split(":").toTypedArray()
                 var project = db.projectDao.findFullname(model.Project!!)
-                var parentId= project?.id
+                var parentId = project?.id
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0])
-                        parentId = db.projectDao.add(project)
+                        db.projectDao.add(project)
+                        parentId = project.id
                     } else {
                         for (i in parts.indices) {
-                            project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
+                            project =
+                                if (parentId != null)
+                                    db.projectDao.findExact(parts[i], parentId)
+                                else
+                                    db.projectDao.findExact(parts[i])
                             if (project == null) {
                                 project = Project(parts[i])
                                 project.parentId = parentId
                                 project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                                project.id = db.projectDao.add(project)
-                                parentId = project.id
-                            } else {
-                                parentId = project.id
+                                db.projectDao.add(project)
                             }
+                            parentId = project.id
                         }
                     }
                 }
