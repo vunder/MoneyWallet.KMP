@@ -717,6 +717,17 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     }
                     return true
                 }
+                R.id.schedule_transaction -> {
+                    val transactionIntent =
+                        TransactionActivity.newIntent(
+                            requireContext(),
+                            transactionId = tracker!!.selection.iterator().next().getId(),
+                            schedule = true
+                        )
+                    startActivity(transactionIntent)
+                    tracker!!.clearSelection()
+                    return true
+                }
                 R.id.change_receiver -> {
                     val activity = activity as AppCompatActivity?
                     if (activity != null) {
@@ -997,6 +1008,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
         optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
             tracker!!.selection.size() == 1
+        optionsMenu?.findItem(R.id.schedule_transaction)?.isVisible =
+            tracker?.selection?.size() == 1
         optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.change_category)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode

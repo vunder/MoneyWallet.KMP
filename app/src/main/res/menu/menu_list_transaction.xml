@@ -66,6 +66,12 @@
         app:showAsAction="always"
         android:visible="false" />
     <item
+        android:id="@+id/schedule_transaction"
+        android:title="@string/transaction_schedule"
+        android:icon="@drawable/ic_schedule_black_24dp"
+        app:showAsAction="always"
+        android:visible="false" />
+    <item
         android:id="@+id/change_receiver"
         android:title="@string/transactions_change_receiver"
         app:showAsAction="never"

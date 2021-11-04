@@ -109,6 +109,7 @@ class TransactionEditViewModel @Inject constructor(
     fun init(
         transactionId: UUID,
         isDuplicate: Boolean,
+        schedule: Boolean,
         isScheduledTransaction: Boolean,
         editAndExecute: Boolean,
         arguments: Bundle
@@ -119,7 +120,7 @@ class TransactionEditViewModel @Inject constructor(
         mIsScheduledTransaction = isScheduledTransaction
         mIsDuplicate = isDuplicate
         mEditAndExecute = editAndExecute
-        isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute
+        isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute && !schedule
         mEditModeData.postValue(isEditMode)
         mSplitsToAdd.clear()
         mSplitsToEdit.clear()
@@ -211,7 +212,7 @@ class TransactionEditViewModel @Inject constructor(
                     mGenerateNumber = scheduledTransaction.isGenerateNumber
                 }
             }
-            if (isDuplicate) {
+            if (isDuplicate || schedule) {
                 transaction.date = Calendar.getInstance(Locale.getDefault()).time
                 transaction.number = null
                 transaction.id = emptyGuid()
@@ -231,7 +232,7 @@ class TransactionEditViewModel @Inject constructor(
                 }
                 images.clear()
                 images.addAll(images2Add)
-                if (mIsScheduledTransaction) {
+                if (mIsScheduledTransaction || schedule) {
                     mPayedCount = 0
                 }
             }
@@ -314,6 +315,11 @@ class TransactionEditViewModel @Inject constructor(
         raiseSplits()
         raiseImages()
         raiseTags()
+        if (schedule) {
+            mIsScheduledTransaction = true
+            mScheduleType = ScheduleType.Once
+            mNextPayDate = mDate
+        }
         if (mIsScheduledTransaction) {
             raiseScheduleType()
             raiseRepeatCount()
