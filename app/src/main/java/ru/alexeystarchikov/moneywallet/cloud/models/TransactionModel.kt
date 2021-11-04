@@ -119,7 +119,8 @@ data class TransactionModel(
                 if (project == null) {
                     if (parts.size == 1) {
                         project = Project(parts[0])
-                        parentId = db.projectDao.add(project)
+                        db.projectDao.add(project)
+                        parentId = project.id
                     } else {
                         for (i in parts.indices) {
                             project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
@@ -127,11 +128,9 @@ data class TransactionModel(
                                 project = Project(parts[i], null)
                                 project.parentId = parentId
                                 project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                                project.id = db.projectDao.add(project)
-                                parentId = project.id
-                            } else {
-                                parentId = project.id
+                                db.projectDao.add(project)
                             }
+                            parentId = project.id
                         }
                     }
                 }

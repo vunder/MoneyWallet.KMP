@@ -631,7 +631,7 @@ class SharedDataService(
             if (project == null) {
                 if (parts.size == 1) {
                     project = Project(parts[0], null)
-                    project.id = mDatabase.projectDao.add(project)
+                    mDatabase.projectDao.add(project)
                 } else {
                     var parentId: UUID? = null
                     for (i in parts.indices) {
@@ -643,10 +643,9 @@ class SharedDataService(
                             project = Project(parts[i], null)
                             project.parentId = parentId
                             project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                            parentId = mDatabase.projectDao.add(project)
-                        } else {
-                            parentId = project.id
+                            mDatabase.projectDao.add(project)
                         }
+                        parentId = project.id
                     }
                 }
             }
