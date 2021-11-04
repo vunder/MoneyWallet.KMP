@@ -9,10 +9,9 @@ abstract class OptionDao {
     @get:Query("SELECT * FROM Option")
     abstract val all: List<Option>
 
-    fun add(option: Option): UUID {
+    fun add(option: Option) {
         option.id = UUID.randomUUID()
         addOption(option)
-        return option.id
     }
 
     @Insert
