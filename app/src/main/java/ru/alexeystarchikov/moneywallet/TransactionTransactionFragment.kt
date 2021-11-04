@@ -138,14 +138,13 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
                     viewModel.tags = binding.tagsField.tagsTextView.chipValues
                 }
         }
-        if (context != null) {
-            tagsAdapter = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                database.tagDao.allTags
-            )
-            binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
-            //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+        tagsAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            database.tagDao.allTags
+        )
+        binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
+        //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
 //                    getContext(),
 //                    new ChipSpanChipCreator() {
 //                        @Override
@@ -171,66 +170,64 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 //                    super.deleteChip(chip, text);
 //                }
 //            });
+
+        lifecycleScope.launchWhenStarted {
+            binding.memoField.memo.textChangesFlow()
+                .distinctUntilChanged()
+                .map { it.removeLineBreaks() }
+                .collectLatest { viewModel.setMemo(it) }
         }
-        if (context != null && activity != null) {
-            lifecycleScope.launchWhenStarted {
-                binding.memoField.memo.textChangesFlow()
-                    .distinctUntilChanged()
-                    .map { it.removeLineBreaks() }
-                    .collectLatest { viewModel.setMemo(it) }
-            }
-            lifecycleScope.launchWhenStarted {
-                binding.numberField.number.textChangesFlow()
-                    .distinctUntilChanged()
-                    .collectLatest { viewModel.setNumber(it) }
-            }
-            lifecycleScope.launchWhenStarted {
-                binding.contactField.contact.textChangesFlow()
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-                    .filter { _binding != null }
-                    .collectLatest {
-                        if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
-                                .getBoolean(
-                                    "use_contacts",
-                                    false
-                                ) && binding.contactField.contact.adapter == null
-                        ) {
-                            val hasContactsPermission = (ActivityCompat.checkSelfPermission(
-                                requireActivity(),
-                                Manifest.permission.READ_CONTACTS
-                            )
-                                    == PackageManager.PERMISSION_GRANTED)
-                            if (!hasContactsPermission) {
-                                if (ActivityCompat.shouldShowRequestPermissionRationale(
-                                        requireActivity(),
-                                        Manifest.permission.READ_CONTACTS
-                                    )
-                                ) {
-                                    AlertDialog.Builder(requireActivity())
-                                        .setTitle(R.string.dialog_permissions_contacts_request_title)
-                                        .setMessage(R.string.dialog_permissions_contacts_request_message)
-                                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
-                                            contactsPermissionObserver.launch(
-                                                Manifest.permission.READ_CONTACTS
-                                            )
-                                        }
-                                        .setNegativeButton(R.string.dialog_permissions_deny, null)
-                                        .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ ->
-                                            PreferenceManager.getDefaultSharedPreferences(
-                                                requireActivity()
-                                            ).edit().putBoolean("use_contacts", false).apply()
-                                        }
-                                        .show()
-                                } else {
-                                    contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
-                                }
+        lifecycleScope.launchWhenStarted {
+            binding.numberField.number.textChangesFlow()
+                .distinctUntilChanged()
+                .collectLatest { viewModel.setNumber(it) }
+        }
+        lifecycleScope.launchWhenStarted {
+            binding.contactField.contact.textChangesFlow()
+                .debounce(Settings.SEARCH_DELAY)
+                .distinctUntilChanged()
+                .filter { _binding != null }
+                .collectLatest {
+                    if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
+                            .getBoolean(
+                                "use_contacts",
+                                false
+                            ) && binding.contactField.contact.adapter == null
+                    ) {
+                        val hasContactsPermission = (ActivityCompat.checkSelfPermission(
+                            requireActivity(),
+                            Manifest.permission.READ_CONTACTS
+                        )
+                                == PackageManager.PERMISSION_GRANTED)
+                        if (!hasContactsPermission) {
+                            if (ActivityCompat.shouldShowRequestPermissionRationale(
+                                    requireActivity(),
+                                    Manifest.permission.READ_CONTACTS
+                                )
+                            ) {
+                                AlertDialog.Builder(requireActivity())
+                                    .setTitle(R.string.dialog_permissions_contacts_request_title)
+                                    .setMessage(R.string.dialog_permissions_contacts_request_message)
+                                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                                        contactsPermissionObserver.launch(
+                                            Manifest.permission.READ_CONTACTS
+                                        )
+                                    }
+                                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                                    .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ ->
+                                        PreferenceManager.getDefaultSharedPreferences(
+                                            requireActivity()
+                                        ).edit().putBoolean("use_contacts", false).apply()
+                                    }
+                                    .show()
+                            } else {
+                                contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
                             }
-                            createContactsAdapter()
                         }
-                        viewModel.setContact(it)
+                        createContactsAdapter()
                     }
-            }
+                    viewModel.setContact(it)
+                }
         }
         reorderFields()
         return binding.root

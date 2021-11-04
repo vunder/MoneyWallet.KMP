@@ -195,7 +195,7 @@ class CloudServiceWrapper(
                 mApp.get()?.activity?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             if (connectivityManager != null) {
                 val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity)
-                    .getBoolean("sync_use_wifi_only", false)
+                    ?.getBoolean("sync_use_wifi_only", false) ?: false
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     val currentNetwork = connectivityManager.activeNetwork
