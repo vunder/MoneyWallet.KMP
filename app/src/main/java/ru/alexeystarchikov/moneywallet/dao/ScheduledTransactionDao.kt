@@ -9,10 +9,9 @@ import java.util.*
 
 @Dao
 abstract class ScheduledTransactionDao {
-    fun add(scheduledTransaction: ScheduledTransaction): UUID {
+    fun add(scheduledTransaction: ScheduledTransaction) {
         scheduledTransaction.id = UUID.randomUUID()
         addTransaction(scheduledTransaction)
-        return scheduledTransaction.id
     }
 
     fun add(scheduledSplit: ScheduledSplit) {

@@ -1066,20 +1066,17 @@ class TransactionEditViewModel @Inject constructor(
         if (scheduledTransaction.id.isNotEmpty()) {
             mDatabase.scheduledTransactionDao.update(scheduledTransaction)
         } else {
-            val transactionId = mDatabase.scheduledTransactionDao.add(scheduledTransaction)
-            scheduledTransaction.id = transactionId
+            mDatabase.scheduledTransactionDao.add(scheduledTransaction)
         }
         //Saving other transaction
         if (otherScheduledTransaction != null) {
             if (otherScheduledTransaction.id.isNotEmpty()) {
                 mDatabase.scheduledTransactionDao.update(otherScheduledTransaction)
             } else {
-                //Created new other transaction, making link
+                // Created new other transaction, making link
                 otherScheduledTransaction.otherTransactionId = scheduledTransaction.id
-                val otherTransactionId =
-                    mDatabase.scheduledTransactionDao.add(otherScheduledTransaction)
-                otherScheduledTransaction.id = otherTransactionId
-                scheduledTransaction.otherTransactionId = otherTransactionId
+                mDatabase.scheduledTransactionDao.add(otherScheduledTransaction)
+                scheduledTransaction.otherTransactionId = otherScheduledTransaction.id
                 mDatabase.scheduledTransactionDao.update(scheduledTransaction)
             }
         }
