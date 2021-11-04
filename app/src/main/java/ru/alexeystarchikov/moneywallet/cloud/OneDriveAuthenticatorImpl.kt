@@ -206,9 +206,16 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("OneDriveAuthenticatorImpl.getSignOutListener.onError")
-                revertState()
-                channel.trySend(false)
+                if (exception.message == "There is no signed in account") {
+                    msalApp = null
+                    authenticationResult = null
+                    commitState(AuthState.SignedOut)
+                    channel.trySend(true)
+                } else {
+                    exception.log("OneDriveAuthenticatorImpl.getSignOutListener.onError")
+                    revertState()
+                    channel.trySend(false)
+                }
             }
         }
 
