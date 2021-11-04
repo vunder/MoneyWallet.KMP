@@ -1068,31 +1068,27 @@ object PreferencesHelper {
             preferences.getBoolean("activate_project_search", false),
             dao
         )
-        updateOrRemoveOptionsValue(
+        updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedaccountid",
             LAST_USED_ACCOUNT_ID,
-            0,
             preferences,
             dao
         )
-        updateOrRemoveOptionsValue(
+        updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedcategoryid",
             "last_used_category_id",
-            0,
             preferences,
             dao
         )
-        updateOrRemoveOptionsValue(
+        updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedtransferaccountid",
             "last_used_transfer_account_id",
-            0,
             preferences,
             dao
         )
-        updateOrRemoveOptionsValue(
+        updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedprojectid",
             "last_used_project_id",
-            0,
             preferences,
             dao
         )
@@ -1224,6 +1220,23 @@ object PreferencesHelper {
     ) {
         if (preferences.contains(internalName)) {
             updateOptionsValue(externalName, preferences.getString(internalName, defaultValue), dao)
+        } else {
+            removeOptionsValue(externalName, dao)
+        }
+    }
+
+    private fun updateOrRemoveUUIDOptionsValue(
+        externalName: String,
+        internalName: String,
+        preferences: SharedPreferences,
+        dao: OptionDao
+    ) {
+        if (preferences.contains(internalName)) {
+            updateOptionsValue(
+                externalName,
+                preferences.getUUID(internalName).asString(),
+                dao
+            )
         } else {
             removeOptionsValue(externalName, dao)
         }
