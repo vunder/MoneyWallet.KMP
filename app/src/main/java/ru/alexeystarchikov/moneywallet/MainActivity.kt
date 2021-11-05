@@ -209,6 +209,22 @@ class MainActivity : AppCompatActivity() {
         backpressToast?.cancel()
         return when (item.itemId) {
             R.id.synchronize -> {
+                try {
+                    val info = SynchronizationWorker.getWorkInfos(this)
+                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
+                        Snackbar.make(
+                            findViewById<View>(android.R.id.content).rootView,
+                            "Already running sync",
+                            Snackbar.LENGTH_LONG
+                        )
+                            .show()
+                        return true
+                    }
+                } catch (ignored: ExecutionException) {
+                }
+
+                SynchronizationWorker.launchOnce(this, msalWrapper.userId, msalWrapper.authHeader)
+
                 true
             }
             R.id.main_top_menu_calendar -> {
