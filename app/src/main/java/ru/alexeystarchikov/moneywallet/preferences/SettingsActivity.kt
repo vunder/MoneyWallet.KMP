@@ -194,7 +194,7 @@ class SettingsActivity : SingleFragmentActivity(),
                     .collect {
                         val period =
                             sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
-                                ?.toInt() ?: 0
+                                ?.toIntOrNull() ?: 0
                         SynchronizationWorker.launchPeriodically(
                             this@SettingsActivity,
                             2.0.pow(period).toInt(),
