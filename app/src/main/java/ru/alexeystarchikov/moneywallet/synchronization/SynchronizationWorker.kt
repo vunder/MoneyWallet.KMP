@@ -774,7 +774,7 @@ class SynchronizationWorker(
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
                     JOB_UNIQUE_NAME,
-                    ExistingWorkPolicy.KEEP,
+                    ExistingWorkPolicy.REPLACE,
                     syncRequest
                 )
         }
@@ -809,7 +809,7 @@ class SynchronizationWorker(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
-                    JOB_UNIQUE_NAME,
+                    PERIODIC_JOB_UNIQUE_NAME,
                     ExistingPeriodicWorkPolicy.KEEP,
                     syncRequest
                 )

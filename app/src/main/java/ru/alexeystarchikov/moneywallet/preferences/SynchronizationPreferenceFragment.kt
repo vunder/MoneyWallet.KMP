@@ -162,6 +162,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
         SynchronizationWorker.getWorkInfosLiveData(requireContext())
             .observe(viewLifecycleOwner) {
+                val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+                if (!hasRunning)
+                    return@observe
+
                 val info = it.maxByOrNull { workInfo ->
                     max(
                         workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
@@ -183,13 +187,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     (preference.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                        if (info.state.isFinished)
-                            iconDrawable.stop()
-                        else if (!iconDrawable.isRunning)
+                        if (hasRunning && !iconDrawable.isRunning)
                             iconDrawable.start()
+                        else if (!hasRunning && iconDrawable.isRunning)
+                            iconDrawable.stop()
                     }
                 }
-                preference.isEnabled = info.state.isFinished
+                preference.isEnabled = !hasRunning
             }
     }
 

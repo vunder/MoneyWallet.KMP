@@ -192,22 +192,17 @@ class MainActivity : AppCompatActivity() {
 
         SynchronizationWorker.getWorkInfosLiveData(this)
             .observe(this) {
-                val info = it.maxByOrNull { workInfo ->
-                    max(
-                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
-                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
-                    )
-                } ?: return@observe
+                val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                        if (info.state.isFinished)
-                            iconDrawable.stop()
-                        else if (!iconDrawable.isRunning)
+                        if (hasRunning && !iconDrawable.isRunning)
                             iconDrawable.start()
+                        else if (!hasRunning && iconDrawable.isRunning)
+                            iconDrawable.stop()
                     }
                 }
-                syncMenuItem?.isEnabled = info.state.isFinished
+                syncMenuItem?.isEnabled = !hasRunning
             }
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
@@ -301,6 +296,7 @@ class MainActivity : AppCompatActivity() {
 
         syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
         syncMenuItem?.isEnabled = msalWrapper.currentState == AuthState.SignedIn
+        (syncMenuItem?.icon as? AnimatedVectorDrawable)?.stop()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
