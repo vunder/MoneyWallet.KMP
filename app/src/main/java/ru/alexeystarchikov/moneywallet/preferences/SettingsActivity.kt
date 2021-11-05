@@ -136,7 +136,8 @@ class SettingsActivity : SingleFragmentActivity(),
             }
             "analytics_enabled", "crash_reports_enabled" -> {
                 val analyticsEnabled = sharedPreferences.getBoolean("analytics_enabled", true)
-                val crashReportsEnabled = sharedPreferences.getBoolean("crash_reports_enabled", true)
+                val crashReportsEnabled =
+                    sharedPreferences.getBoolean("crash_reports_enabled", true)
                 Analytics.setEnabled(analyticsEnabled)
                 Crashes.setEnabled(crashReportsEnabled)
                 AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
@@ -193,16 +194,14 @@ class SettingsActivity : SingleFragmentActivity(),
                     .collect {
                         val period =
                             sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
-                                ?.toInt() ?: 0
+                                ?.toIntOrNull() ?: 0
                         SynchronizationWorker.launchPeriodically(
                             this@SettingsActivity,
                             2.0.pow(period).toInt(),
                             sharedPreferences.getBoolean(
                                 PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
                                 false
-                            ),
-                            msalWrapper.userId,
-                            msalWrapper.authHeader
+                            )
                         )
                     }
             }

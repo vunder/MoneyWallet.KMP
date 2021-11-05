@@ -187,12 +187,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             iconDrawable.stop()
                         else if (!iconDrawable.isRunning)
                             iconDrawable.start()
-                    } ?: run {
-                        preference.isEnabled = info.state.isFinished
                     }
-                } else {
-                    preference.isEnabled = info.state.isFinished
                 }
+                preference.isEnabled = info.state.isFinished
             }
     }
 

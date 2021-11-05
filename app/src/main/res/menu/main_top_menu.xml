@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <item
+        android:id="@+id/synchronize"
+        android:title="@string/prefs_sync_button"
+        android:icon="@drawable/ic_sync_animated"
+        app:showAsAction="always"
+        android:visible="false"/>
     <item
         android:id="@+id/main_top_menu_reports"
         android:title="@string/title_activity_reports"/>

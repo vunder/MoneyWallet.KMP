@@ -335,6 +335,7 @@ class BackupWorker(
     companion object {
         private const val PERIODIC_JOB_UNIQUE_NAME = "periodic_autoBackup"
         private const val JOB_UNIQUE_NAME = "autoBackup"
+        private const val ANY_JOB_UNIQUE_NAME = "any_backup_task"
         const val PROGRESS = "progress"
         private const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
@@ -368,7 +369,8 @@ class BackupWorker(
                 .build()
             val syncRequest = OneTimeWorkRequest.Builder(BackupWorker::class.java)
                 .setConstraints(constraints)
-                .addTag(JOB_UNIQUE_NAME + FILENAME)
+                .addTag(JOB_UNIQUE_NAME)
+                .addTag(ANY_JOB_UNIQUE_NAME)
                 .setInputData(
                     Data.Builder()
                         .putString(AUTH_HEADER, authHeader)
@@ -404,7 +406,8 @@ class BackupWorker(
                         PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
                         TimeUnit.MILLISECONDS
                     )
-                    .addTag(JOB_UNIQUE_NAME)
+                    .addTag(PERIODIC_JOB_UNIQUE_NAME)
+                    .addTag(ANY_JOB_UNIQUE_NAME)
                     .build()
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
@@ -415,12 +418,12 @@ class BackupWorker(
         }
 
         fun getAllWorkInfos(context: Context): List<WorkInfo> =
-            WorkManager.getInstance(context).getWorkInfosByTag(JOB_UNIQUE_NAME).get()
+            WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun cancelPeriodically(context: Context) =
-            WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_JOB_UNIQUE_NAME)
+            WorkManager.getInstance(context).cancelAllWorkByTag(PERIODIC_JOB_UNIQUE_NAME)
 
         fun cancelAllSingle(context: Context) =
-            WorkManager.getInstance(context).cancelUniqueWork(JOB_UNIQUE_NAME)
+            WorkManager.getInstance(context).cancelAllWorkByTag(JOB_UNIQUE_NAME)
     }
 }

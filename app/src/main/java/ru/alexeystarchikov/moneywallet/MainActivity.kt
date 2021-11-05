@@ -3,12 +3,15 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +22,8 @@ import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -31,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -39,11 +45,14 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.math.max
 
 class MainActivity : AppCompatActivity() {
     @Inject
@@ -66,6 +75,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
+    private var syncMenuItem: MenuItem? = null
 
     private fun changeCurrentTab(id: Int): Boolean {
         when (id) {
@@ -168,11 +178,37 @@ class MainActivity : AppCompatActivity() {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
 
-        if (PreferencesHelper.getSyncEnabled(this))
+        if (PreferencesHelper.getSyncEnabled(this)) {
             msalWrapper.initialize(this, false)
+            lifecycleScope.launch {
+                msalWrapper.state.collect {
+                    syncMenuItem?.isEnabled = it == AuthState.SignedIn
+                }
+            }
+        }
 
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
+
+        SynchronizationWorker.getWorkInfosLiveData(this)
+            .observe(this) {
+                val info = it.maxByOrNull { workInfo ->
+                    max(
+                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
+                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
+                    )
+                } ?: return@observe
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                        if (info.state.isFinished)
+                            iconDrawable.stop()
+                        else if (!iconDrawable.isRunning)
+                            iconDrawable.start()
+                    }
+                }
+                syncMenuItem?.isEnabled = info.state.isFinished
+            }
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
 //            putExtra("navigateTo", "database_preferences")
@@ -187,6 +223,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_top_menu, menu)
+        syncMenuItem = menu.findItem(R.id.synchronize)
+        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
         return true
     }
 
@@ -194,6 +232,25 @@ class MainActivity : AppCompatActivity() {
         lastPress = 0
         backpressToast?.cancel()
         return when (item.itemId) {
+            R.id.synchronize -> {
+                try {
+                    val info = SynchronizationWorker.getWorkInfos(this)
+                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
+                        Snackbar.make(
+                            findViewById<View>(android.R.id.content).rootView,
+                            "Already running sync",
+                            Snackbar.LENGTH_LONG
+                        )
+                            .show()
+                        return true
+                    }
+                } catch (ignored: ExecutionException) {
+                }
+
+                SynchronizationWorker.launchOnce(this, msalWrapper.userId, msalWrapper.authHeader)
+
+                true
+            }
             R.id.main_top_menu_calendar -> {
                 val calendarIntent = Intent(this, CalendarViewActivity::class.java)
                 startActivity(calendarIntent)
@@ -241,6 +298,9 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.prefs_shared_data_sending_and_receiving_data)
         sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
+
+        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
+        syncMenuItem?.isEnabled = msalWrapper.currentState == AuthState.SignedIn
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
