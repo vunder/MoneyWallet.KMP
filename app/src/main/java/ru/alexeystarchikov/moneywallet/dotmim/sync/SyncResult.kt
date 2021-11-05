@@ -92,10 +92,11 @@ class SyncResult(
             this.changesAppliedOnServer?.totalResolvedConflicts ?: 0
         )
 
-    fun getDurationString(): String = getVConfDuration(startTime, completeTime)
+    private val durationString: String
+        get() = getVConfDuration(startTime, completeTime)
 
-    val hasChanges: Boolean =
-        this.totalChangesUploaded > 0 ||
+    val hasChanges: Boolean
+        get() = this.totalChangesUploaded > 0 ||
                 this.totalChangesDownloaded > 0 ||
                 this.totalChangesApplied > 0 ||
                 this.totalResolvedConflicts > 0
@@ -111,12 +112,12 @@ class SyncResult(
 //            val durationTs = tsEnded.minus(tsStarted)
 //            val durationstr = "${durationTs.hours}:${durationTs.Minutes}:${durationTs.Seconds}.${durationTs.Milliseconds}"
 
-            return "Synchronization done. \n" +
-                    "\tTotal changes  uploaded: ${totalChangesUploaded}\n" +
-                    "\tTotal changes  downloaded: ${totalChangesDownloaded}\n" +
-                    "\tTotal changes  applied: ${totalChangesApplied}\n" +
-                    "\tTotal resolved conflicts: ${totalResolvedConflicts}\n" +
-                    "\tTotal duration :${getDurationString()} "
+            return "Synchronization done\n" +
+                    "\tTotal changes  uploaded: $totalChangesUploaded\n" +
+                    "\tTotal changes  downloaded: $totalChangesDownloaded\n" +
+                    "\tTotal changes  applied: $totalChangesApplied\n" +
+                    "\tTotal resolved conflicts: $totalResolvedConflicts\n" +
+                    "\tTotal duration :$durationString "
 
         }
 
