@@ -74,6 +74,9 @@ class SynchronizationWorker(
     lateinit var storage: WorkerStorageRepository
 
     override suspend fun doWork(): Result {
+        if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
+            return Result.success()
+
         (applicationContext as? App)?.appComponent?.inject(this)
 
         val timestamp = utcNow()
@@ -774,7 +777,7 @@ class SynchronizationWorker(
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
                     JOB_UNIQUE_NAME,
-                    ExistingWorkPolicy.REPLACE,
+                    ExistingWorkPolicy.APPEND_OR_REPLACE,
                     syncRequest
                 )
         }
