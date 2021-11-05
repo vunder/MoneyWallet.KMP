@@ -148,16 +148,14 @@ class SynchronizationWorker(
             if (exception is SocketTimeoutException) {
                 networkErrorNotification(exception)
             } else {
-                builder
+                builder = createNotificationBuilder(CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_tile)
+                    .setContentTitle(getString(R.string.notifications_sync_failed))
                     .setStyle(
                         Notification.BigTextStyle()
-                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+//                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
                             .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
                     )
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
                 notificationManager.notify(notificationId, builder.build())
             }
 
