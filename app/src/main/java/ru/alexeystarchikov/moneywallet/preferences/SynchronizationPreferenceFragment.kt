@@ -163,22 +163,26 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         SynchronizationWorker.getWorkInfosLiveData(requireContext())
             .observe(viewLifecycleOwner) {
                 val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
-                if (!hasRunning)
-                    return@observe
 
                 val info = it.maxByOrNull { workInfo ->
                     max(
-                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
-                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
+                        workInfo.progress.getLong(
+                            WorkerStorageRepository.LAST_EXECUTED_TIME,
+                            0
+                        ),
+                        workInfo.outputData.getLong(
+                            WorkerStorageRepository.LAST_EXECUTED_TIME,
+                            0
+                        )
                     )
                 } ?: return@observe
-                val preference = findPreference<Preference>("sync_button") ?: return@observe
 
                 val progress = info.progress.getInt(SynchronizationWorker.PROGRESS_VALUE, -1)
                 val progressMessage =
                     info.progress.getString(SynchronizationWorker.PROGRESS_MESSAGE)
-                preference.summary = when {
-                    info.state.isFinished -> getString(R.string.prefs_sync_button_description)
+                val preference = findPreference<Preference>("sync_button")
+                preference?.summary = when {
+                    info.state.isFinished || !hasRunning -> getString(R.string.prefs_sync_button_description)
                     !progressMessage.isNullOrEmpty() && progress >= 0 -> "$progressMessage…$progress%"
                     progress >= 0 -> "${getString(R.string.prefs_sync_button_progress)}$progress%"
                     !progressMessage.isNullOrEmpty() -> progressMessage
@@ -186,14 +190,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    (preference.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                    (preference?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
                         if (hasRunning && !iconDrawable.isRunning)
                             iconDrawable.start()
                         else if (!hasRunning && iconDrawable.isRunning)
                             iconDrawable.stop()
                     }
                 }
-                preference.isEnabled = !hasRunning
+                preference?.isEnabled = !hasRunning
             }
     }
 
