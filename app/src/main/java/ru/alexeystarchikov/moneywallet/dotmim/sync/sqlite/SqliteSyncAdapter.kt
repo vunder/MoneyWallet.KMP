@@ -163,7 +163,6 @@ class SqliteSyncAdapter(
             val columnName = ParserName.parse(c).quoted().toString()
             stringBuilder.append("[p].${columnName}, ")
         }
-        stringBuilder.appendLine("[side].[update_scope_id], [side].[timestamp], [side].[sync_row_is_tombstone]")
         stringBuilder.appendLine("[side].[update_scope_id] as [sync_update_scope_id], [side].[timestamp] as [sync_timestamp], [side].[sync_row_is_tombstone]")
         stringBuilder.append("\tFROM (SELECT ")
         var comma = ""
