@@ -735,6 +735,7 @@ class SynchronizationWorker(
     companion object {
         private const val PERIODIC_JOB_UNIQUE_NAME = "periodic_databaseFullSync"
         private const val JOB_UNIQUE_NAME = "databaseFullSync"
+        private const val ANY_JOB_UNIQUE_NAME = "databaseFullSync_any"
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         private const val CHANNEL_ID = "database_full_sync_channel"
@@ -758,6 +759,7 @@ class SynchronizationWorker(
             val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
                 .setConstraints(constraints)
                 .addTag(JOB_UNIQUE_NAME)
+                .addTag(ANY_JOB_UNIQUE_NAME)
                 .setInputData(
                     Data.Builder()
                         .putString(USER_ID, userId)
@@ -774,16 +776,16 @@ class SynchronizationWorker(
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
                     JOB_UNIQUE_NAME,
-                    ExistingWorkPolicy.APPEND_OR_REPLACE,
+                    ExistingWorkPolicy.KEEP,
                     syncRequest
                 )
         }
 
         fun getWorkInfos(context: Context): List<WorkInfo> =
-            WorkManager.getInstance(context).getWorkInfosByTag(JOB_UNIQUE_NAME).get()
+            WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun getWorkInfosLiveData(context: Context): LiveData<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(JOB_UNIQUE_NAME)
+            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
 
         fun launchPeriodically(
             context: Context,
@@ -802,6 +804,7 @@ class SynchronizationWorker(
             )
                 .setConstraints(constraints)
                 .addTag(PERIODIC_JOB_UNIQUE_NAME)
+                .addTag(ANY_JOB_UNIQUE_NAME)
                 .setInputData(
                     Data.Builder()
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, true)
@@ -812,13 +815,13 @@ class SynchronizationWorker(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
-                    PERIODIC_JOB_UNIQUE_NAME,
-                    ExistingPeriodicWorkPolicy.REPLACE,
+                    JOB_UNIQUE_NAME,
+                    ExistingPeriodicWorkPolicy.KEEP,
                     syncRequest
                 )
         }
 
         fun cancelPeriodically(context: Context) =
-            WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_JOB_UNIQUE_NAME)
+            WorkManager.getInstance(context).cancelAllWorkByTag(PERIODIC_JOB_UNIQUE_NAME)
     }
 }
