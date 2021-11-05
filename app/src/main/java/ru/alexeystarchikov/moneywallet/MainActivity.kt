@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
+    private var optionsMenu: Menu? = null
 
     private fun changeCurrentTab(id: Int): Boolean {
         when (id) {
@@ -187,6 +188,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_top_menu, menu)
+        optionsMenu = menu
         return true
     }
 
@@ -194,6 +196,9 @@ class MainActivity : AppCompatActivity() {
         lastPress = 0
         backpressToast?.cancel()
         return when (item.itemId) {
+            R.id.synchronize -> {
+                true
+            }
             R.id.main_top_menu_calendar -> {
                 val calendarIntent = Intent(this, CalendarViewActivity::class.java)
                 startActivity(calendarIntent)
@@ -241,6 +246,8 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.prefs_shared_data_sending_and_receiving_data)
         sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
+
+        optionsMenu?.findItem(R.id.synchronize)?.isVisible = PreferencesHelper.getSyncEnabled(this)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
