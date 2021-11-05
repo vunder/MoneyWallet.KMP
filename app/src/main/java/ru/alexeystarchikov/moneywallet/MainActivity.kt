@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
@@ -34,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -49,6 +52,7 @@ import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.math.max
 
 class MainActivity : AppCompatActivity() {
     @Inject
@@ -185,6 +189,26 @@ class MainActivity : AppCompatActivity() {
 
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
+
+        SynchronizationWorker.getWorkInfosLiveData(this)
+            .observe(this) {
+                val info = it.maxByOrNull { workInfo ->
+                    max(
+                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
+                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
+                    )
+                } ?: return@observe
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                        if (info.state.isFinished)
+                            iconDrawable.stop()
+                        else if (!iconDrawable.isRunning)
+                            iconDrawable.start()
+                    }
+                }
+                syncMenuItem?.isEnabled = info.state.isFinished
+            }
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
 //            putExtra("navigateTo", "database_preferences")
