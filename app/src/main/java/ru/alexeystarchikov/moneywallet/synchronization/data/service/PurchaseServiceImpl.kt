@@ -13,6 +13,8 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.net.SocketTimeoutException
@@ -81,11 +83,22 @@ class PurchaseServiceImpl : PurchaseService {
                     return@addInterceptor response.newBuilder()
                         .code(200)
                         .body(
-                            "{ \"succeed\": \"false\", \"statusCode\": \"${response.code}\", \"error\": \"Request error ${response.code}\"}".toResponseBody(
+                            """"{
+                                "succeed": "false",
+                                "statusCode": "${response.code}",
+                                "error": "Request error ${response.code}"
+                                }""".trimMargin().toResponseBody(
                                 "application/json".toMediaType()
                             )
                         )
                         .build()
+                }
+                if (response.body != null && !response.body!!.readString().contains("""data""")) {
+                    CrashesHelper.logError(
+                        response,
+                        "PurchaseServiceImpl.addInterceptor",
+                        mutableMapOf("Explanation" to "Possible wrong response")
+                    )
                 }
                 return@addInterceptor response
             }

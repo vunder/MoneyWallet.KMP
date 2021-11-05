@@ -8,13 +8,28 @@ import retrofit2.HttpException
 
 object CrashesHelper {
     @JvmStatic
-    fun logError(response: Response, source: String) {
-        logError(response, source, null as ErrorAttachmentLog?)
-    }
+    fun logError(response: Response, source: String) =
+        logError(response, source, null as Map<String, String>?, null as ErrorAttachmentLog?)
 
     @JvmStatic
-    fun logError(response: Response, source: String, vararg attachments: ErrorAttachmentLog?) {
-        val properties = hashMapOf("Source" to source).apply { fillDeviceProperties() }
+    fun logError(response: Response, source: String, properties: Map<String, String>) =
+        logError(response, source, properties, null as ErrorAttachmentLog?)
+
+    @JvmStatic
+    fun logError(response: Response, source: String, vararg attachments: ErrorAttachmentLog?) =
+        logError(response, source, null as Map<String, String>?, *attachments)
+
+    @JvmStatic
+    fun logError(
+        response: Response,
+        source: String,
+        additionalProperties: Map<String, String>?,
+        vararg attachments: ErrorAttachmentLog?
+    ) {
+        val properties = hashMapOf("Source" to source).apply {
+            fillDeviceProperties()
+            additionalProperties?.let { putAll(it) }
+        }
         val content = logResponse(response, properties)
 
         val throwable: Throwable = Exception("Request error")
@@ -44,9 +59,8 @@ object CrashesHelper {
     }
 
     @JvmStatic
-    fun logError(throwable: Throwable, properties: MutableMap<String, String>) {
+    fun logError(throwable: Throwable, properties: MutableMap<String, String>) =
         logError(throwable, properties, null)
-    }
 
     @JvmStatic
     fun logError(
