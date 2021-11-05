@@ -136,7 +136,8 @@ class SettingsActivity : SingleFragmentActivity(),
             }
             "analytics_enabled", "crash_reports_enabled" -> {
                 val analyticsEnabled = sharedPreferences.getBoolean("analytics_enabled", true)
-                val crashReportsEnabled = sharedPreferences.getBoolean("crash_reports_enabled", true)
+                val crashReportsEnabled =
+                    sharedPreferences.getBoolean("crash_reports_enabled", true)
                 Analytics.setEnabled(analyticsEnabled)
                 Crashes.setEnabled(crashReportsEnabled)
                 AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
@@ -200,9 +201,7 @@ class SettingsActivity : SingleFragmentActivity(),
                             sharedPreferences.getBoolean(
                                 PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
                                 false
-                            ),
-                            msalWrapper.userId,
-                            msalWrapper.authHeader
+                            )
                         )
                     }
             }

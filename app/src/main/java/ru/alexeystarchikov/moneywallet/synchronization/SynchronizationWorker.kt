@@ -790,9 +790,7 @@ class SynchronizationWorker(
         fun launchPeriodically(
             context: Context,
             hoursPeriod: Int,
-            wifiOnly: Boolean,
-            userId: String = "",
-            authHeader: String = ""
+            wifiOnly: Boolean
         ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
@@ -808,8 +806,6 @@ class SynchronizationWorker(
                 .setInputData(
                     Data.Builder()
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, true)
-                        .putString(USER_ID, userId)
-                        .putString(AUTH_HEADER, authHeader)
                         .build()
                 )
                 .build()
