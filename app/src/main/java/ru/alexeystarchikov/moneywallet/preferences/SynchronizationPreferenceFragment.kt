@@ -402,7 +402,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             preference?.summary = null
-            findPreference<Preference>("purchase_subscription")?.isVisible = true
+            findPreference<Preference>("purchase_subscription")?.isVisible =
+                msalWrapper.currentState == AuthState.SignedIn
         } else if (licenseData != null) {
             preference?.summary =
                 getString(R.string.prefs_sync_license_purchased_from, licenseData!!.purchaseStore)
