@@ -369,6 +369,8 @@ class SynchronizationWorker(
             for (table in syncSetup.tables) {
                 helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
             }
+            // Forcing to delete metadata to get all data from the server
+            deleteMetaData = true
         }
         var currencyUpdated = false
 
