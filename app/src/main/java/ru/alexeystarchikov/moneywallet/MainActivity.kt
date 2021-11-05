@@ -9,6 +9,7 @@ import android.os.Handler
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,8 @@ import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -39,6 +42,8 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -66,7 +71,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
-    private var optionsMenu: Menu? = null
+    private var syncMenuItem: MenuItem? = null
 
     private fun changeCurrentTab(id: Int): Boolean {
         when (id) {
@@ -169,8 +174,14 @@ class MainActivity : AppCompatActivity() {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
 
-        if (PreferencesHelper.getSyncEnabled(this))
+        if (PreferencesHelper.getSyncEnabled(this)) {
             msalWrapper.initialize(this, false)
+            lifecycleScope.launch {
+                msalWrapper.state.collect {
+                    syncMenuItem?.isEnabled = it == AuthState.SignedIn
+                }
+            }
+        }
 
         createDatabaseCheckWorker(this)
         checkForUpdate(this)
@@ -188,7 +199,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_top_menu, menu)
-        optionsMenu = menu
+        syncMenuItem = menu.findItem(R.id.synchronize)
+        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
         return true
     }
 
@@ -247,7 +259,8 @@ class MainActivity : AppCompatActivity() {
         sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
 
-        optionsMenu?.findItem(R.id.synchronize)?.isVisible = PreferencesHelper.getSyncEnabled(this)
+        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
+        syncMenuItem?.isEnabled = msalWrapper.currentState == AuthState.SignedIn
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
