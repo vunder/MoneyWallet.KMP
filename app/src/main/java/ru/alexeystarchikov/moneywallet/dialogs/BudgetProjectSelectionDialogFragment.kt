@@ -68,11 +68,17 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 val projects = mutableListOf<Project?>()
 
-                if (tracker != null && tracker!!.selection.size() != items.size || !includeEmptyProject) {
-                    projects.addAll(items.filter { tracker!!.selection.contains(UUIDTypeConverter.fromUUID(it.id)) })
-                }
-                if (includeEmptyProject && tracker!!.selection.size() != items.size) {
-                    projects.add(null)
+                if (tracker != null) {
+                    if (tracker!!.selection.size() != items.size || !includeEmptyProject) {
+                        projects.addAll(items.filter {
+                            tracker!!.selection.contains(
+                                UUIDTypeConverter.fromUUID(it.id)
+                            )
+                        })
+                    }
+                    if (includeEmptyProject && tracker!!.selection.size() != items.size) {
+                        projects.add(null)
+                    }
                 }
 
                 okListener?.invoke(projects)
@@ -147,12 +153,13 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                         tracker = SelectionTracker.Builder(
                             "mySelection",
                             binding.recyclerView,
-                            object: ItemKeyProvider<String>(SCOPE_MAPPED){
+                            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
                                 override fun getKey(position: Int): String =
                                     binding.recyclerView.adapter!!.getItemId(position).toString()
 
                                 override fun getPosition(key: String): Int {
-                                    val viewHolder = binding.recyclerView.findViewHolderForItemId(key.toLong())
+                                    val viewHolder =
+                                        binding.recyclerView.findViewHolderForItemId(key.toLong())
                                     return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
                                 }
                             },
