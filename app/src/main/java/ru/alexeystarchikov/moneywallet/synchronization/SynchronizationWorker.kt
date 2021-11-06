@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
@@ -95,12 +96,14 @@ class SynchronizationWorker(
         if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
             updateNotification(R.string.prefs_sync_signing_in)
             try {
+                Log.d("sign-in", "Starting initialization")
                 if (!msalWrapper.initialize(applicationContext)) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
                         var unknownCounter = 0
                         msalWrapper.state
                             .filter { state ->
+                                Log.d("sign-in", "Got new state: $state")
                                 if (state == AuthState.Unknown && unknownCounter == 0) {
                                     // Skipping first Unknown as an  initial state
                                     // Next one could be an error
@@ -110,16 +113,22 @@ class SynchronizationWorker(
                                     state == AuthState.NeedToSignIn || state == AuthState.SignedIn
                             }
                             .collect { state ->
+                                Log.d("sign-in", "Sending state $state")
                                 msalChannel.send(state)
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
+                        Log.d("sign-in", "Starting intialization delay")
                         delay(10_000)
+                        Log.d("sign-in", "Cancelling sign-in job")
                         s.cancelAndJoin()
                     }
-                    val state = msalChannel.receive()
+                    Log.d("sign-in", "Receiving new state")
+                    val state = msalChannel.receiveCatching()
+                    Log.d("sign-in", "State received: $state, cancelling cancellation job")
                     s1.cancelAndJoin()
-                    if (state == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
+                    Log.d("sign-in", "Checking auth")
+                    if (!state.isSuccess || state.getOrNull() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
                         authErrorNotification()
                         notifyStatus(storage, progress = false, success = false)
                         return Result.failure(resultData)
