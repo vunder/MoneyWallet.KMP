@@ -96,32 +96,48 @@ class SynchronizationWorker(
 
         if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
             updateNotification(R.string.prefs_sync_signing_in)
-            if (!msalWrapper.initialize(applicationContext)) {
-                val msalChannel = Channel<AuthState>()
-                CoroutineScope(Dispatchers.IO + Job()).launch {
-                    var unknownCounter = 0
-                    msalWrapper.state
-                        .filter { state ->
-                            if (state == AuthState.Unknown && unknownCounter == 0) {
-                                // Skipping first Unknown as an  initial state
-                                // Next one could be an error
-                                ++unknownCounter
-                                false
-                            } else
-                                state == AuthState.NeedToSignIn || state == AuthState.SignedIn
-                        }
-                        .collect { state ->
-                            msalChannel.send(state)
-                        }
+            try {
+                if (!msalWrapper.initialize(applicationContext)) {
+                    val msalChannel = Channel<AuthState>()
+                    CoroutineScope(Dispatchers.IO + Job()).launch {
+                        var unknownCounter = 0
+                        msalWrapper.state
+                            .filter { state ->
+                                if (state == AuthState.Unknown && unknownCounter == 0) {
+                                    // Skipping first Unknown as an  initial state
+                                    // Next one could be an error
+                                    ++unknownCounter
+                                    false
+                                } else
+                                    state == AuthState.NeedToSignIn || state == AuthState.SignedIn
+                            }
+                            .collect { state ->
+                                msalChannel.send(state)
+                            }
+                    }
+                    if (msalChannel.receive() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
+                        authErrorNotification()
+                        notifyStatus(storage, progress = false, success = false)
+                        return Result.failure(resultData)
+                    }
                 }
-                if (msalChannel.receive() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
-                    authErrorNotification()
-                    notifyStatus(storage, progress = false, success = false)
-                    return Result.failure(resultData)
-                }
+                userId = msalWrapper.userId
+                authHeader = msalWrapper.authHeader
+            } catch (exception: Exception) {
+                CrashesHelper.logError(exception, "SynchronizationWorker.signin")
+
+                builder = createNotificationBuilder(CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_tile)
+                    .setContentTitle(getString(R.string.notifications_sync_failed))
+                    .setStyle(
+                        Notification.BigTextStyle()
+//                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                            .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                    )
+                notificationManager.notify(notificationId, builder.build())
+                notifyStatus(storage, progress = false, success = false)
+                return Result.failure(resultData)
             }
-            userId = msalWrapper.userId
-            authHeader = msalWrapper.authHeader
         }
 
         updateNotification(R.string.prefs_sync_license_getting_data)

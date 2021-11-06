@@ -875,6 +875,7 @@
     <string name="notifications_sync_failed">Ошибка синхронизации</string>
     <string name="notifications_sync_failed_auth">Для выполнения синхронизации необходимо выполнить вход в учетную запись Microsoft</string>
     <string name="notifications_sync_failed_auth_click">Нажмите для входа</string>
+    <string name="notifications_sync_failed_auth_error">Ошибка вызова API входа в аккаунт</string>
     <string name="notifications_sync_failed_license_check">Текущая лицензия недействительна</string>
     <string name="notifications_sync_failed_license_check_license_invalid">Серверная лицензия недействительна</string>
     <string name="notifications_sync_failed_license_check_no_license">У текущего пользователя нет лицензии</string>
