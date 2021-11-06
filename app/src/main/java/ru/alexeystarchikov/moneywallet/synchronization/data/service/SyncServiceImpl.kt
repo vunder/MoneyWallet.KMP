@@ -9,7 +9,7 @@ import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
-import ru.alexeystarchikov.moneywallet.dotmim.sync.web.client.*
+import com.mimetis.dotmim.sync.web.client.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest

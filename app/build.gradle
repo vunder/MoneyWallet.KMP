@@ -260,6 +260,8 @@ dependencies {
     implementation 'com.github.mgbckr:nachos-v2:master-SNAPSHOT'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
 
+    implementation 'com.github.vunder:dotmimsync:e62a749485'
+
     // Retrofit
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:0.8.0'

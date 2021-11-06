@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain
 
-import ru.alexeystarchikov.moneywallet.dotmim.sync.set.SyncRow
-import ru.alexeystarchikov.moneywallet.dotmim.sync.serialization.Converter
+import com.mimetis.dotmim.sync.set.SyncRow
+import com.mimetis.dotmim.sync.serialization.Converter
 
 class AuthUserIdConverter(private val userId: String) : Converter {
     override val key: String

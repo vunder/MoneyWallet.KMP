@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dotmim.sync
 
 import android.util.Base64
+import com.mimetis.dotmim.sync.PrimitiveSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.encodeToJsonElement
