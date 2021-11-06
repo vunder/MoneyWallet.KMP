@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.dotmim.sync
+package com.mimetis.dotmim.sync
 
 import android.util.Base64
 import kotlinx.serialization.json.Json
