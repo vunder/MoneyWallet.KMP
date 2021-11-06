@@ -11,13 +11,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
 import androidx.work.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
@@ -74,6 +71,7 @@ class SynchronizationWorker(
     lateinit var storage: WorkerStorageRepository
 
     override suspend fun doWork(): Result {
+//        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
             return Result.success()
 
@@ -99,7 +97,7 @@ class SynchronizationWorker(
             try {
                 if (!msalWrapper.initialize(applicationContext)) {
                     val msalChannel = Channel<AuthState>()
-                    CoroutineScope(Dispatchers.IO + Job()).launch {
+                    val s = CoroutineScope(Dispatchers.IO + Job()).launch {
                         var unknownCounter = 0
                         msalWrapper.state
                             .filter { state ->
@@ -115,7 +113,13 @@ class SynchronizationWorker(
                                 msalChannel.send(state)
                             }
                     }
-                    if (msalChannel.receive() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
+                    val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
+                        delay(10_000)
+                        s.cancelAndJoin()
+                    }
+                    val state = msalChannel.receive()
+                    s1.cancelAndJoin()
+                    if (state == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
                         authErrorNotification()
                         notifyStatus(storage, progress = false, success = false)
                         return Result.failure(resultData)
