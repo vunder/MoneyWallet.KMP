@@ -100,21 +100,15 @@ class SynchronizationWorker(
                 if (!msalWrapper.initialize(applicationContext)) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
-                        var unknownCounter = 0
                         msalWrapper.state
-                            .filter { state ->
-                                Log.d("sign-in", "Got new state: $state")
-                                if (state == AuthState.Unknown && unknownCounter == 0) {
-                                    // Skipping first Unknown as an  initial state
-                                    // Next one could be an error
-                                    ++unknownCounter
-                                    false
-                                } else
-                                    state == AuthState.NeedToSignIn || state == AuthState.SignedIn
+                            .filter {
+                                Log.d("sign-in", "Got new state: $it")
+                                it.isDeterministic()
                             }
                             .collect { state ->
                                 Log.d("sign-in", "Sending state $state")
                                 msalChannel.send(state)
+                                this.cancel()
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
@@ -128,7 +122,7 @@ class SynchronizationWorker(
                     Log.d("sign-in", "State received: $state, cancelling cancellation job")
                     s1.cancelAndJoin()
                     Log.d("sign-in", "Checking auth")
-                    if (!state.isSuccess || state.getOrNull() == AuthState.Unknown || msalWrapper.authHeader.isBlank()) {
+                    if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || msalWrapper.authHeader.isBlank()) {
                         authErrorNotification()
                         notifyStatus(storage, progress = false, success = false)
                         return Result.failure(resultData)

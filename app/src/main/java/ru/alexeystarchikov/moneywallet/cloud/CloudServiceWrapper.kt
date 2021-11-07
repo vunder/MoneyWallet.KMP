@@ -45,7 +45,7 @@ class CloudServiceWrapper(
         authenticator.initialize(mApp.get()!!.activity!!, true)
         scope.launch {
             authenticator.state
-                .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
+                .filter { it.isDeterministic() }
                 .map { it == AuthState.SignedIn }
                 .take(1)
                 .onEach { mInitialising = false }

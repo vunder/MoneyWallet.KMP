@@ -77,11 +77,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             msalWrapper.state.collect {
                 Log.d("Synchronization", "CurrentState=${it.name}")
                 when {
-                    it == AuthState.Unknown || it == AuthState.NeedToSignIn -> {
+                    it == AuthState.WaitingToStart || it == AuthState.NeedToSignIn -> {
                         hideProgress()
                         findPreference<Preference>("sign_in")?.isEnabled = true
                     }
-                    (it > AuthState.Unknown && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
+                    (it > AuthState.WaitingToStart && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
                         findPreference<Preference>("sign_in")?.isEnabled = false
                         showProgress(getString(R.string.prefs_sync_signing_in))
                     }

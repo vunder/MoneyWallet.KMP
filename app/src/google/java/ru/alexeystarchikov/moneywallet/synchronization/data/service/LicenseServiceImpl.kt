@@ -126,7 +126,7 @@ class LicenseServiceImpl(
                 val stateChannel = Channel<AuthState>()
                 scope.launch {
                     msalWrapper.state
-                        .filter { it == AuthState.NeedToSignIn || it == AuthState.SignedIn || it == AuthState.Unknown }
+                        .filter { it.isDeterministic() }
                         .collect {
                             stateChannel.send(it)
                             this.cancel()

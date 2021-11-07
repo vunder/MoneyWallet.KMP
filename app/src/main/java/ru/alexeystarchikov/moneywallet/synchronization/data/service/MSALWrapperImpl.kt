@@ -15,7 +15,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import java.util.*
 
 class MSALWrapperImpl : MSALWrapper {
-    private var _currentState = AuthState.Unknown
+    private var _currentState = AuthState.None
     private val _state = MutableStateFlow(_currentState)
     private val scopes = arrayOf(
         "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
@@ -26,7 +26,7 @@ class MSALWrapperImpl : MSALWrapper {
     private var msalApp: ISingleAccountPublicClientApplication? = null
     private var authenticationResult: IAuthenticationResult? = null
     private val states = Stack<AuthState>().apply {
-        push(AuthState.Unknown)
+        push(AuthState.None)
     }
 
     override val state: StateFlow<AuthState>
@@ -43,7 +43,7 @@ class MSALWrapperImpl : MSALWrapper {
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
         checkTokenExpiration()
-        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+        if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
                 activity,
@@ -56,7 +56,7 @@ class MSALWrapperImpl : MSALWrapper {
 
     override fun initialize(context: Context): Boolean {
         checkTokenExpiration()
-        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+        if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
                 context,
@@ -83,7 +83,7 @@ class MSALWrapperImpl : MSALWrapper {
             )
         ) {
             authenticationResult = null
-            resetState()
+            restartState()
         }
     }
 
@@ -180,6 +180,8 @@ class MSALWrapperImpl : MSALWrapper {
                     commitState(AuthState.NeedToSignIn)
                     if (canUseInteractiveFlow && activity != null) {
                         signIn(activity)
+                    } else {
+                        resetState()
                     }
                 } else {
                     if (exception.errorCode != "device_network_not_available" && exception.errorCode != "io_error")
@@ -226,7 +228,7 @@ class MSALWrapperImpl : MSALWrapper {
     private fun updateState(value: AuthState) {
         states.push(value)
         _currentState = value
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun commitState(value: AuthState) {
@@ -237,20 +239,27 @@ class MSALWrapperImpl : MSALWrapper {
         while (states.size > 2)
             states.removeAt(0)
         _currentState = value
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun revertState() {
         states.pop()
         _currentState = states.peek()
-        _state.value = _currentState
+        _state.update { _currentState }
     }
 
     private fun resetState() {
         states.clear()
-        states.push(AuthState.Unknown)
-        _currentState = AuthState.Unknown
-        _state.value = _currentState
+        _currentState = AuthState.WaitingToStart
+        states.push(_currentState)
+        _state.update { _currentState }
+    }
+
+    private fun restartState() {
+        states.clear()
+        _currentState = AuthState.None
+        states.push(_currentState)
+        _state.update { _currentState }
     }
 
     private fun MsalException.log(source: String) {

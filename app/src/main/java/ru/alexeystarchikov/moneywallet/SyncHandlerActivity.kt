@@ -56,17 +56,8 @@ class SyncHandlerActivity : AppCompatActivity() {
                 val msalChannel = Channel<AuthState>()
                 val scope = CoroutineScope(Dispatchers.IO + Job())
                 scope.launch {
-                    var unknownCounter = 0
                     msalWrapper.state
-                        .filter { state ->
-                            if (state == AuthState.Unknown && unknownCounter == 0) {
-                                // Skipping first Unknown as an  initial state
-                                // Next one could be an error
-                                ++unknownCounter
-                                false
-                            } else
-                                state == AuthState.NeedToSignIn || state == AuthState.SignedIn
-                        }
+                        .filter { it.isDeterministic() }
                         .collect { state ->
                             msalChannel.send(state)
                             this.cancel()

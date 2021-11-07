@@ -206,7 +206,7 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
         authenticator.initialize(activity, true)
         CoroutineScope(Dispatchers.IO + Job()).launch {
             authenticator.state
-                .filter { it == AuthState.SignedIn || it == AuthState.Unknown }
+                .filter { it.isDeterministic() }
                 .map { it == AuthState.SignedIn }
                 .take(1)
                 .catch {

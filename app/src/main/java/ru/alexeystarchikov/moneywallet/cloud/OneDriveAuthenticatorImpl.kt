@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.util.*
 
 class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
-    private var _currentState = AuthState.Unknown
+    private var _currentState = AuthState.None
     private val _state = MutableStateFlow(_currentState)
     private val scopes = arrayOf("files.readwrite")
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
@@ -21,7 +21,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
     private var msalApp: ISingleAccountPublicClientApplication? = null
     private var authenticationResult: IAuthenticationResult? = null
     private val states = Stack<AuthState>().apply {
-        push(AuthState.Unknown)
+        push(AuthState.None)
     }
 
     override val state = _state.asStateFlow()
@@ -34,7 +34,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
         checkTokenExpiration()
-        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+        if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
                 activity,
@@ -47,7 +47,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
     override fun initialize(context: Context): Boolean {
         checkTokenExpiration()
-        if (states.peek() == AuthState.Unknown || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
+        if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             updateState(AuthState.GettingApp)
             PublicClientApplication.createSingleAccountPublicClientApplication(
                 context,
@@ -74,7 +74,7 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
             )
         ) {
             authenticationResult = null
-            resetState()
+            restartState()
         }
     }
 
@@ -244,8 +244,15 @@ class OneDriveAuthenticatorImpl : OneDriveAuthenticator {
 
     private fun resetState() {
         states.clear()
-        states.push(AuthState.Unknown)
-        _currentState = AuthState.Unknown
+        _currentState = AuthState.WaitingToStart
+        states.push(_currentState)
+        _state.update { _currentState }
+    }
+
+    private fun restartState() {
+        states.clear()
+        _currentState = AuthState.None
+        states.push(_currentState)
         _state.update { _currentState }
     }
 
