@@ -175,7 +175,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
-                Log.d("sign-in", "getSilentTokenListener.onError: ${exception.message}")
+                exception.log("MSALWrapperImpl.getSilentTokenListener.onError")
                 if (exception is MsalUiRequiredException) {
                     commitState(AuthState.NeedToSignIn)
                     if (canUseInteractiveFlow && activity != null) {
@@ -197,13 +197,12 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
-                Log.d("sign-in", "authenticationListener.onError: ${exception.message}")
                 exception.log("MSALWrapperImpl.authenticationListener.onError")
                 resetState()
             }
 
             override fun onCancel() {
-                Log.d("sign-in", "getSilentTokenListener.onCancel")
+                CrashesHelper.d("getSilentTokenListener.onCancel", "onCancel")
                 resetState()
             }
         }
@@ -218,7 +217,6 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
-                Log.d("sign-in", "getSignOutListener.onError: ${exception.message}")
                 exception.log("MSALWrapperImpl.getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)

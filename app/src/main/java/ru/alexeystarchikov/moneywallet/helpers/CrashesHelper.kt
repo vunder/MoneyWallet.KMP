@@ -7,6 +7,15 @@ import okhttp3.Response
 import retrofit2.HttpException
 
 object CrashesHelper {
+    fun d(source: String, message: String) {
+        val throwable: Throwable = Exception("Request error")
+        throwable.stackTrace = Thread.currentThread().stackTrace
+            .drop(2)
+            .dropWhile { it.className == CrashesHelper::class.java.name }
+            .toTypedArray()
+        logError(throwable, source, mutableMapOf("message" to message))
+    }
+
     @JvmStatic
     fun logError(response: Response, source: String) =
         logError(response, source, null as Map<String, String>?, null as ErrorAttachmentLog?)

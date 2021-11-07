@@ -130,7 +130,8 @@ class SynchronizationWorker(
                 userId = msalWrapper.userId
                 authHeader = msalWrapper.authHeader
             } catch (exception: Exception) {
-                CrashesHelper.logError(exception, "SynchronizationWorker.signin")
+                if (exception !is CancellationException)
+                    CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
                 builder = createNotificationBuilder(CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
