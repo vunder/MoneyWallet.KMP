@@ -24,6 +24,9 @@ enum class AuthState {
     SigningOut,
     SignedOut;
 
+    /**
+     * Returns true in case state has value that could be used by UI
+     */
     fun isDeterministic(): Boolean =
         this == WaitingToStart || this == NeedToSignIn || this == SignedIn
 }
