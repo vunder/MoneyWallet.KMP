@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
@@ -155,9 +156,10 @@ class MSALWrapperImpl : MSALWrapper {
                 }
             }
 
-            override fun onError(excepion: MsalException) {
-                if (excepion.message != "timeout" && excepion.errorCode != "io_error")
-                    excepion.log("MSALWrapperImpl.getCurrentAccountListener.onError")
+            override fun onError(exception: MsalException) {
+                Log.d("sign-in", "getCurrentAccountListener.onError: ${exception.message}")
+                if (exception.message != "timeout" && exception.errorCode != "io_error")
+                    exception.log("MSALWrapperImpl.getCurrentAccountListener.onError")
                 resetState()
             }
         }
@@ -173,6 +175,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
+                Log.d("sign-in", "getSilentTokenListener.onError: ${exception.message}")
                 if (exception is MsalUiRequiredException) {
                     commitState(AuthState.NeedToSignIn)
                     if (canUseInteractiveFlow && activity != null) {
@@ -194,11 +197,13 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
+                Log.d("sign-in", "authenticationListener.onError: ${exception.message}")
                 exception.log("MSALWrapperImpl.authenticationListener.onError")
                 resetState()
             }
 
             override fun onCancel() {
+                Log.d("sign-in", "getSilentTokenListener.onCancel")
                 resetState()
             }
         }
@@ -213,6 +218,7 @@ class MSALWrapperImpl : MSALWrapper {
             }
 
             override fun onError(exception: MsalException) {
+                Log.d("sign-in", "getSignOutListener.onError: ${exception.message}")
                 exception.log("MSALWrapperImpl.getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)
