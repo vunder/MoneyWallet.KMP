@@ -100,17 +100,10 @@ class SynchronizationWorker(
                 if (!msalWrapper.initialize(applicationContext)) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
-                        var unknownCounter = 0
                         msalWrapper.state
                             .filter { state ->
                                 Log.d("sign-in", "Got new state: $state")
-                                if (state == AuthState.Unknown && unknownCounter == 0) {
-                                    // Skipping first Unknown as an  initial state
-                                    // Next one could be an error
-                                    ++unknownCounter
-                                    false
-                                } else
-                                    state == AuthState.NeedToSignIn || state == AuthState.SignedIn
+                                state == AuthState.NeedToSignIn || state == AuthState.SignedIn
                             }
                             .collect { state ->
                                 Log.d("sign-in", "Sending state $state")
