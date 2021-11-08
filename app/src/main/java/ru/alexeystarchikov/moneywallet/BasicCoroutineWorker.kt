@@ -32,6 +32,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
             )
             .putStringArray(WorkerStorageRepository.DEBUG_LOG, debugLog.toTypedArray())
+            .putString(WorkerStorageRepository.DEBUG_LOG + ".string", debugLog.joinToString("\n"))
 
     protected suspend fun notifyStatus(
         storage: WorkerStorageRepository,
