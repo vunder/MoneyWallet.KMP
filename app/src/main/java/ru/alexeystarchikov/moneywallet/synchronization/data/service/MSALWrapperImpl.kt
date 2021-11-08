@@ -6,8 +6,12 @@ import android.util.Log
 import com.microsoft.identity.client.*
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -182,6 +186,15 @@ class MSALWrapperImpl : MSALWrapper {
                         signIn(activity)
                     } else {
                         resetState()
+                    }
+                } else if (exception.errorCode == "no_tokens_found") {
+                    CoroutineScope(Dispatchers.IO + Job()).launch {
+                        signOut().collect {
+                            if (it && canUseInteractiveFlow && activity != null)
+                                signIn(activity)
+                            else
+                                resetState()
+                        }
                     }
                 } else {
                     if (exception.errorCode != "device_network_not_available" && exception.errorCode != "io_error")
