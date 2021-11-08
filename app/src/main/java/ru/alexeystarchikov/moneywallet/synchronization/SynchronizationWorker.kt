@@ -49,6 +49,7 @@ import java.net.SocketTimeoutException
 import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.random.Random
 
 class SynchronizationWorker(
@@ -62,6 +63,7 @@ class SynchronizationWorker(
     lateinit var syncService: SyncService
 
     @Inject
+    @Named("Sync")
     lateinit var msalWrapper: MSALWrapper
 
     @Inject

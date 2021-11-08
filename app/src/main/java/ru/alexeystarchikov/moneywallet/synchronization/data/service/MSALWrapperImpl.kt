@@ -18,13 +18,12 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 
-class MSALWrapperImpl : MSALWrapper {
+class MSALWrapperImpl(
+    private val name: String,
+    private val scopes: Array<String>
+) : MSALWrapper {
     private var _currentState = AuthState.None
     private val _state = MutableStateFlow(_currentState)
-    private val scopes = arrayOf(
-        "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
-        "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
-    )
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
@@ -277,6 +276,7 @@ class MSALWrapperImpl : MSALWrapper {
 
     private fun MsalException.log(source: String) {
         val properties = hashMapOf<String, String>(
+            "ComponentName" to name,
             "source" to source,
             "exceptionClassName" to this::class.java.name,
             "errorCode" to this.errorCode,

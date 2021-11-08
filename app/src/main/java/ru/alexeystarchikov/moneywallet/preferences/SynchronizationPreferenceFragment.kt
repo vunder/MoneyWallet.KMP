@@ -32,6 +32,7 @@ import java.text.DateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.math.max
 
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
@@ -40,6 +41,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var subscriptionHelper: SubscriptionHelper? = null
 
     @Inject
+    @Named("Sync")
     lateinit var msalWrapper: MSALWrapper
 
     @Inject

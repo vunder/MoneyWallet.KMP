@@ -51,6 +51,7 @@ import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Named
 
 class MainActivity : AppCompatActivity() {
     @Inject
@@ -60,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var eventBus: EventBus
 
     @Inject
+    @Named("Sync")
     lateinit var msalWrapper: MSALWrapper
 
     @Inject

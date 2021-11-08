@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.math.pow
 
 class SettingsActivity : SingleFragmentActivity(),
@@ -45,6 +46,7 @@ class SettingsActivity : SingleFragmentActivity(),
     lateinit var cloudWrapper: CloudService
 
     @Inject
+    @Named("Sync")
     lateinit var msalWrapper: MSALWrapper
 
     override fun onCreate(savedInstanceState: Bundle?) {

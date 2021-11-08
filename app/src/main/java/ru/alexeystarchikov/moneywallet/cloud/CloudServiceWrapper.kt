@@ -15,15 +15,18 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.lang.ref.WeakReference
 import java.util.*
 import javax.inject.Inject
+import javax.inject.Named
 
 class CloudServiceWrapper(
     app: App
 ) : CloudService {
     @Inject
-    lateinit var authenticator: OneDriveAuthenticator
+    @Named("OneDrive")
+    lateinit var authenticator: MSALWrapper
 
     private val mApp: WeakReference<App?>?
     private var mDeviceName: String?

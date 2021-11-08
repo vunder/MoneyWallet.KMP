@@ -17,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -25,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
@@ -35,6 +35,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -47,7 +48,8 @@ class BackupWorker(
     private val notificationId = Random.nextInt()
 
     @Inject
-    lateinit var authenticator: OneDriveAuthenticator
+    @Named("OneDrive")
+    lateinit var authenticator: MSALWrapper
 
     @Inject
     lateinit var storage: WorkerStorageRepository

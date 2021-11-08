@@ -29,7 +29,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
@@ -43,11 +42,13 @@ import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.math.max
 
 class DatabasePreferenceFragment : PreferenceFragmentBase() {
@@ -55,7 +56,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    lateinit var authenticator: OneDriveAuthenticator
+    @Named("OneDrive")
+    lateinit var authenticator: MSALWrapper
 
     @Inject
     lateinit var storage: WorkerStorageRepository

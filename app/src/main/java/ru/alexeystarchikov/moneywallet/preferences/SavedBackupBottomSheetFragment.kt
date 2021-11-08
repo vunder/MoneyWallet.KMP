@@ -22,14 +22,15 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveAuthenticator
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.SavedBackupMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Named
 
 
 class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFragment() {
@@ -39,7 +40,8 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
     private var filesUpdatedHandler: (() -> Unit)? = null
 
     @Inject
-    lateinit var authenticator: OneDriveAuthenticator
+    @Named("OneDrive")
+    lateinit var authenticator: MSALWrapper
 
     fun setFilesUpdatedHandler(handler: (() -> Unit)?) {
         filesUpdatedHandler = handler

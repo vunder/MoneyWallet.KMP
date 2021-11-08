@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import javax.inject.Inject
+import javax.inject.Named
 
 class SyncHandlerActivity : AppCompatActivity() {
     @Inject
@@ -29,6 +30,7 @@ class SyncHandlerActivity : AppCompatActivity() {
     lateinit var eventBus: EventBus
 
     @Inject
+    @Named("Sync")
     lateinit var msalWrapper: MSALWrapper
 
     @Inject
