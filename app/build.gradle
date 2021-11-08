@@ -248,7 +248,7 @@ dependencies {
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing:4.0.0'
 
-    implementation 'com.microsoft.identity.client:msal:2.0.10'
+    implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
     //Third-party
