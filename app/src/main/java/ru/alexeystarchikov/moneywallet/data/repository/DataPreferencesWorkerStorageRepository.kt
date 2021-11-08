@@ -2,10 +2,7 @@ package ru.alexeystarchikov.moneywallet.data.repository
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
@@ -20,13 +17,15 @@ class DataPreferencesWorkerStorageRepository : WorkerStorageRepository {
         context: Context,
         storageName: String,
         progress: Boolean,
-        success: Boolean
+        success: Boolean,
+        log: List<String>
     ) {
         context.dataStore.edit {
             it[lastExecutedTimeKey(storageName)] =
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
             it[isProgressKey(storageName)] = progress
             it[isSuccessKey(storageName)] = success
+            it[debugLogKey(storageName)] = log.toSet()
         }
     }
 
@@ -50,6 +49,9 @@ class DataPreferencesWorkerStorageRepository : WorkerStorageRepository {
 
     private fun isSuccessKey(storageName: String) =
         booleanPreferencesKey(getFullKey(storageName, WorkerStorageRepository.IS_SUCCESS))
+
+    private fun debugLogKey(storageName: String) =
+        stringSetPreferencesKey(getFullKey(storageName, WorkerStorageRepository.DEBUG_LOG))
 
     private fun getFullKey(storageName: String, propertyName: String) =
         "${storageName}_${propertyName}"

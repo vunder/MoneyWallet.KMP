@@ -5,10 +5,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import java.text.SimpleDateFormat
 import java.util.*
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
@@ -16,13 +18,11 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
 
     private val prefsName: String
         get() = this::class.java.simpleName
+    private val debugLog = mutableListOf<String>()
+    private val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm:ss:SSS", Locale.getDefault())
 
     protected val resultData: Data
-        get() = Data.Builder()
-            .putLong(
-                WorkerStorageRepository.LAST_EXECUTED_TIME,
-                Calendar.getInstance(Locale.getDefault()).timeInMillis
-            )
+        get() = resultDataBuilder
             .build()
 
     protected val resultDataBuilder: Data.Builder
@@ -31,6 +31,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
                 WorkerStorageRepository.LAST_EXECUTED_TIME,
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
             )
+            .putStringArray(WorkerStorageRepository.DEBUG_LOG, debugLog.toTypedArray())
 
     protected suspend fun notifyStatus(
         storage: WorkerStorageRepository,
@@ -41,7 +42,8 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             applicationContext,
             prefsName,
             progress,
-            success
+            success,
+            debugLog
         )
     }
 
@@ -72,5 +74,10 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
                 intent
             )
         }
+    }
+
+    protected fun log(message: String) {
+        debugLog.add("[${sdf.format(Date())}] $message")
+        Log.d("Worker log", message)
     }
 }
