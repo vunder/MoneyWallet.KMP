@@ -72,6 +72,10 @@ class SynchronizationWorker(
     @Inject
     lateinit var storage: WorkerStorageRepository
 
+    override val resultDataBuilder: Data.Builder
+        get() = super.resultDataBuilder
+            .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
+
     override suspend fun doWork(): Result {
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
@@ -765,6 +769,7 @@ class SynchronizationWorker(
         private const val ANY_JOB_UNIQUE_NAME = "databaseFullSync_any"
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
+        const val JOB_TYPE = "job_type"
         private const val CHANNEL_ID = "database_full_sync_channel"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"
@@ -793,6 +798,7 @@ class SynchronizationWorker(
                         .putString(AUTH_HEADER, authHeader)
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
                         .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
+                        .putString(JOB_TYPE, "manual")
                         .apply {
                             if (scheduleSyncState.isNotEmpty())
                                 putString(SyncHandlerActivity.SCHEDULE_SYNC, scheduleSyncState)
@@ -833,6 +839,7 @@ class SynchronizationWorker(
                 .setInputData(
                     Data.Builder()
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, true)
+                        .putString(JOB_TYPE, "periodic")
                         .build()
                 )
                 .build()

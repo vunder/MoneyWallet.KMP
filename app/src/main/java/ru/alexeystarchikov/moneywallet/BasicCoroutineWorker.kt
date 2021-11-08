@@ -25,7 +25,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         get() = resultDataBuilder
             .build()
 
-    protected val resultDataBuilder: Data.Builder
+    protected open val resultDataBuilder: Data.Builder
         get() = Data.Builder()
             .putLong(
                 WorkerStorageRepository.LAST_EXECUTED_TIME,
