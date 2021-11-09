@@ -902,6 +902,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_sync_getting_user_data">Getting user data…</string>
     <string name="notifications_sync_progress">Processing data…</string>
     <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>
+    <string name="notifications_sync_failed_scope_info">Error while getting local sync status</string>
     <string name="notifications_sync_failed_get_user_data">Error while getting user data</string>
     <string name="notifications_sync_changes">Total changes uploaded: %1$d\n
 Total changes downloaded: %2$d\n

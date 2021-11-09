@@ -885,6 +885,7 @@
     <string name="notifications_sync_getting_user_data">Получение данных пользователя…</string>
     <string name="notifications_sync_progress">Обработка данных…</string>
     <string name="notifications_sync_progress_preparing_changes">Формирование списка изменений…</string>
+    <string name="notifications_sync_failed_scope_info">Ошибка при получении информации о синхронизации</string>
     <string name="notifications_sync_failed_get_user_data">Ошибка при получении данных пользователя</string>
     <string name="notifications_sync_changes">Всего записей выгружено: %1$d\n
 Всего записей загружено: %2$d\n

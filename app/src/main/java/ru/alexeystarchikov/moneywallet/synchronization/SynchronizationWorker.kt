@@ -206,30 +206,47 @@ class SynchronizationWorker(
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
         var deleteMetaData = false
-        val hasScopeTable =
-            helper.readableDatabase.rawQuery(
-                "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
-                null
-            )
-                .use { cursor ->
-                    cursor.moveToNext()
-                }
-        if (hasScopeTable) {
-            scopeId = helper.readableDatabase.rawQuery("SELECT sync_scope_id FROM scope_info", null)
-                .use { cursor ->
-                    if (cursor.moveToNext())
-                        UUID.fromString(cursor.getString(0))
-                    else
-                        null
-                }
+        try {
+            val hasScopeTable =
+                helper.readableDatabase.rawQuery(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
+                    null
+                )
+                    .use { cursor ->
+                        cursor.moveToNext()
+                    }
+            if (hasScopeTable) {
+                scopeId =
+                    helper.readableDatabase.rawQuery("SELECT sync_scope_id FROM scope_info", null)
+                        .use { cursor ->
+                            if (cursor.moveToNext())
+                                UUID.fromString(cursor.getString(0))
+                            else
+                                null
+                        }
+            }
+        } catch (exception: Exception) {
+            CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
+            log(exception.message ?: "")
+            log(exception.cause?.message ?: "")
+
+            builder = createNotificationBuilder(CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setStyle(
+                    Notification.BigTextStyle()
+//                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                        .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.cause?.message ?: exception.message}")
+                )
+            notificationManager.notify(notificationId, builder.build())
+
+            notifyStatus(storage, progress = false, success = false)
+            return Result.failure(resultData)
         }
         val userData = try {
             syncService.getUserData(authHeader, scopeId)
         } catch (exception: Throwable) {
-            CrashesHelper.logError(
-                exception,
-                "SynchronizationWorker.SyncService.getUserData"
-            )
+            CrashesHelper.logError(exception, "SynchronizationWorker.SyncService.getUserData")
 
             if (exception is SocketTimeoutException) {
                 networkErrorNotification(exception)

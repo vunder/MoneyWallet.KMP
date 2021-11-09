@@ -78,6 +78,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     }
 
     protected fun log(message: String) {
+        if (message.isBlank())
+            return
+
         debugLog.add("[${sdf.format(Date())}] $message")
         Log.d("Worker log", message)
     }
