@@ -178,7 +178,6 @@ class MSALWrapperImpl(
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("MSALWrapperImpl.getSilentTokenListener.onError")
                 if (exception is MsalUiRequiredException) {
                     commitState(AuthState.NeedToSignIn)
                     if (canUseInteractiveFlow && activity != null) {
@@ -186,7 +185,7 @@ class MSALWrapperImpl(
                     } else {
                         resetState()
                     }
-                } else if (exception.errorCode == "no_tokens_found") {
+                } else if (exception.errorCode == "no_tokens_found" || exception.errorCode == "no_account_found") {
                     CoroutineScope(Dispatchers.IO + Job()).launch {
                         signOut().collect {
                             if (it && canUseInteractiveFlow && activity != null)
