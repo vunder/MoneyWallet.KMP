@@ -951,8 +951,8 @@ object PreferencesHelper {
                 putBoolean(SYNC_ENABLED, value)
             }
 
-//    fun getAutoSync(context: Context?): Boolean =
-//            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
+    fun getAutoSyncEnabled(context: Context?): Boolean =
+            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
 
     fun backupValues(context: Context, dao: OptionDao) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)

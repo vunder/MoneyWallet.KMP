@@ -77,6 +77,13 @@ class SynchronizationWorker(
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
     override suspend fun doWork(): Result {
+        if (!PreferencesHelper.getSyncEnabled(applicationContext))
+            // Do not process in case sync disabled
+            return Result.success()
+        if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(applicationContext))
+            // Do not process in case auto-sync disabled and this is periodic task
+            return Result.success()
+
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
             return Result.success()

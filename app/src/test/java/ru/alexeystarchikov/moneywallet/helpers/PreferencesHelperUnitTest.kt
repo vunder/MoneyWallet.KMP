@@ -249,6 +249,20 @@ class PreferencesHelperUnitTest {
         Assert.assertTrue(PreferencesHelper.isProVersion(mockContext))
     }
 
+    @Test
+    fun getAutoSyncEnabled_shouldReturnFalse_inCaseFalsePreference() {
+        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.AUTO_SYNC, false))
+            .thenReturn(false)
+        Assert.assertEquals("Should return auto-sync flag", false, PreferencesHelper.getAutoSyncEnabled(mockContext))
+    }
+
+    @Test
+    fun getAutoSyncEnabled_shouldReturnTrue_inCaseTruePreference() {
+        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.AUTO_SYNC, false))
+            .thenReturn(true)
+        Assert.assertEquals("Should return auto-sync flag", true, PreferencesHelper.getAutoSyncEnabled(mockContext))
+    }
+
     private fun createAccount(id: UUID, name: String, isOpen: Boolean = true): AccountWithCurrency =
         AccountWithCurrency().apply {
             account = Account(
