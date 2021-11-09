@@ -476,7 +476,7 @@ class SynchronizationWorker(
         var s1: SyncResult
         try {
             s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
-            if (scope.isNewScope) {
+            if (scope.isNewScope && !clearCurrentData) {
                 // Get local schema
                 val schema = agent.localOrchestrator.getSchema(progress)
                 // Update all rows on the client side that does not have any tracking rows
