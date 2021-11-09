@@ -558,7 +558,7 @@ class SynchronizationWorker(
         setProgress(resultDataBuilder.putString(PROGRESS_MESSAGE, message).build())
         builder
             .setContentText(message)
-            .setOngoing(true)
+//            .setOngoing(true)
             .setOnlyAlertOnce(true)
         if (subId != 0)
             builder.setSubText(getString(subId))
@@ -580,7 +580,7 @@ class SynchronizationWorker(
         }
         builder
             .setProgress(100, progress, false)
-            .setOngoing(true)
+//            .setOngoing(true)
             .setOnlyAlertOnce(true)
         if (subMessage.isNotBlank())
             builder.setContentText(subMessage)
