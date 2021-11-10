@@ -85,16 +85,32 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
             mPreferencesChannel.receiveAsFlow()
                 .debounce(800)
                 .flowOn(Dispatchers.Main)
+                .filter { context != null }
                 .collect {
-                    if (context != null) {
-                        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                        if (preferences.contains("review_total_balance")) {
-                            readValues(preferences)
-                        } else {
-                            updateValues()
+                    val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                    if (preferences.contains("review_total_balance")) {
+                        readValues(preferences)
+                    } else {
+                        val dayIncomeOld = mDayIncome
+                        val dayExpenseOld = mDayExpense
+                        val weekIncomeOld = mWeekIncome
+                        val weekExpenseOld = mWeekExpense
+                        val monthIncomeOld = mMonthIncome
+                        val monthExpenseOld = mMonthExpense
+                        val balanceOld = mTotalBalance
+                        updateValues()
+                        if (preferences.getBoolean("animation", false)) {
+                            preferences.edit().remove("animation").apply()
+                            mDayIncomeOld = dayIncomeOld
+                            mDayExpenseOld = dayExpenseOld
+                            mWeekIncomeOld = weekIncomeOld
+                            mWeekExpenseOld = weekExpenseOld
+                            mMonthIncomeOld = monthIncomeOld
+                            mMonthExpenseOld = monthExpenseOld
+                            mTotalBalanceOld = balanceOld
                         }
-                        updateView()
                     }
+                    updateView()
                 }
         }
     }
@@ -127,7 +143,6 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
         if (preferences.contains("review_last_update_date")) {
             calendar.timeInMillis = preferences.getLong("review_last_update_date", 0)
         } else {
-            calendar.timeInMillis = preferences.getLong("review_last_update_date", 0)
             calendar[1900, 0] = 0
         }
         val reviewHelper = DashboardHelper()

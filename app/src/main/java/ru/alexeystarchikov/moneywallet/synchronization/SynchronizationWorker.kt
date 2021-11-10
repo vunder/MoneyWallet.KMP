@@ -520,7 +520,7 @@ class SynchronizationWorker(
 
         // Resetting dashboard data
         if (s1.hasChanges || clearCurrentData || currencyUpdated)
-            PreferencesHelper.resetDashboard(applicationContext)
+            PreferencesHelper.resetDashboard(applicationContext, forceAnimation = true)
 
         return Result.success(resultData)
     }

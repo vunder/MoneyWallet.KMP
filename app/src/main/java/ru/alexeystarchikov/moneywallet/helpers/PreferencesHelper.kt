@@ -480,10 +480,11 @@ object PreferencesHelper {
         }
     }
 
-    fun resetDashboard(context: Context?) {
+    fun resetDashboard(context: Context?, forceAnimation: Boolean = false) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val editor = preferences.edit()
         resetDashboard(editor)
+        editor.putBoolean("animation", forceAnimation)
         editor.apply()
     }
 
