@@ -470,8 +470,12 @@ class SynchronizationWorker(
         val scope = agent.localOrchestrator.getClientScope()
         val notificationsScope = CoroutineScope(Dispatchers.Default)
 
+        var hasError = false
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
+                if (hasError)
+                    return@report
+
                 progressNotification(
                     notificationsScope,
                     (value.progressPercentage * 100).toInt(),
@@ -492,6 +496,7 @@ class SynchronizationWorker(
             }
         } catch (exception: Throwable) {
             CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+            hasError = true
 
             if (exception is SocketTimeoutException) {
                 networkErrorNotification(exception)
