@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
@@ -78,10 +79,13 @@ class SynchronizationWorker(
 
     override suspend fun doWork(): Result {
         if (!PreferencesHelper.getSyncEnabled(applicationContext))
-            // Do not process in case sync disabled
+        // Do not process in case sync disabled
             return Result.success()
-        if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(applicationContext))
-            // Do not process in case auto-sync disabled and this is periodic task
+        if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(
+                applicationContext
+            )
+        )
+        // Do not process in case auto-sync disabled and this is periodic task
             return Result.success()
 
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
@@ -205,7 +209,7 @@ class SynchronizationWorker(
 
         val helper =
             DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION)
-        helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
+//            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
         val syncSetup = SyncSetup()
         fillSyncSetup(helper, syncSetup)
@@ -224,7 +228,10 @@ class SynchronizationWorker(
                     }
             if (hasScopeTable) {
                 scopeId =
-                    helper.readableDatabase.rawQuery("SELECT sync_scope_id FROM scope_info", null)
+                    helper.readableDatabase.rawQuery(
+                        "SELECT sync_scope_id FROM scope_info",
+                        null
+                    )
                         .use { cursor ->
                             if (cursor.moveToNext())
                                 UUID.fromString(cursor.getString(0))
@@ -298,7 +305,10 @@ class SynchronizationWorker(
                 }
                 if (updated == 0 && hasServerData) {
                     val transactionsCount =
-                        helper.writableDatabase.rawQuery("SELECT COUNT(*) FROM `Transaction`", null)
+                        helper.writableDatabase.rawQuery(
+                            "SELECT COUNT(*) FROM `Transaction`",
+                            null
+                        )
                             .use { cursor ->
                                 if (cursor.moveToNext())
                                     cursor.getInt(0)
@@ -359,14 +369,15 @@ class SynchronizationWorker(
             // -replace server with local data
             // -process sync (may take several minutes)
 
-            val replaceIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                putExtra(
-                    SyncHandlerActivity.SCHEDULE_SYNC,
-                    SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-                )
-                putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-            }
+            val replaceIntent =
+                Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    putExtra(
+                        SyncHandlerActivity.SCHEDULE_SYNC,
+                        SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                    )
+                    putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                }
             val replaceDataFromServerIntent = PendingIntent.getActivity(
                 applicationContext,
                 0,
@@ -374,11 +385,12 @@ class SynchronizationWorker(
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
 
-            val processIntent = Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                putExtra(SyncHandlerActivity.SCHEDULE_SYNC, SyncHandlerActivity.SYNC_NORMAL)
-                putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-            }
+            val processIntent =
+                Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    putExtra(SyncHandlerActivity.SCHEDULE_SYNC, SyncHandlerActivity.SYNC_NORMAL)
+                    putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                }
             val processSyncPendingIntent = PendingIntent.getActivity(
                 applicationContext,
                 0,
@@ -446,17 +458,43 @@ class SynchronizationWorker(
         )
         val clientProvider = SqliteSyncProvider(applicationContext, helper)
         val syncOptions = SyncOptions(useVerboseErrors = true)
-        val agent = SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
-            localOrchestrator.onTableChangesApplied { args ->
-                if (args.tableChangesApplied.tableName == "CurrencyRate"
-                    || args.tableChangesApplied.tableName == "Currency"
+        val agent =
+            SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
+                localOrchestrator.onTableChangesApplied { args ->
+                    if (args.tableChangesApplied.tableName == "CurrencyRate"
+                        || args.tableChangesApplied.tableName == "Currency"
+                    )
+                        currencyUpdated = true
+                }
+            }
+
+        val notificationsScope = CoroutineScope(Dispatchers.Default)
+        var hasError = false
+        val progress = object : Progress<ProgressArgs> {
+            override fun report(value: ProgressArgs) {
+                Log.d(
+                    "sync-progress",
+                    "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
+                        String.format(
+                            "%.2f",
+                            value.progressPercentage * 100
+                        )
+                    }% (${value.hint})(${value.context.sessionId})"
                 )
-                    currencyUpdated = true
+
+                if (hasError || value.context.syncStage != SyncStage.ChangesApplying)
+                    return
+
+                progressNotification(
+                    notificationsScope,
+                    (value.progressPercentage * 100).toInt(),
+                    value.context.syncStage.toMessage()
+                )
             }
         }
 
         if (deleteMetaData) {
-            agent.localOrchestrator.deleteMetadatas()
+            agent.localOrchestrator.deleteMetadatas(progress = progress)
             agent.localOrchestrator.deprovision(
                 EnumSet.of(
                     SyncProvision.TrackingTable,
@@ -467,31 +505,16 @@ class SynchronizationWorker(
             )
         }
 
-        val scope = agent.localOrchestrator.getClientScope()
-        val notificationsScope = CoroutineScope(Dispatchers.Default)
-
-        var hasError = false
-        val progress = object : Progress<ProgressArgs> {
-            override fun report(value: ProgressArgs) {
-                if (hasError)
-                    return@report
-
-                progressNotification(
-                    notificationsScope,
-                    (value.progressPercentage * 100).toInt(),
-                    value.context.syncStage.toMessage()
-                )
-            }
-        }
+        val scope = agent.localOrchestrator.getClientScope(progress = progress)
 
         var s1: SyncResult
         try {
-            s1 = agent.synchronize(progress = if (!scope.isNewScope) progress else null)
+            s1 = agent.synchronize(progress = progress)
             if (scope.isNewScope && !clearCurrentData) {
                 // Get local schema
-                val schema = agent.localOrchestrator.getSchema(progress)
+                val schema = agent.localOrchestrator.getSchema(progress = progress)
                 // Update all rows on the client side that does not have any tracking rows
-                agent.localOrchestrator.updateUntrackedRows(schema, progress)
+                agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
                 s1 = agent.synchronize(progress = progress)
             }
         } catch (exception: Throwable) {
@@ -838,7 +861,7 @@ class SynchronizationWorker(
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
                     JOB_UNIQUE_NAME,
-                    ExistingWorkPolicy.APPEND_OR_REPLACE,
+                    ExistingWorkPolicy.KEEP,
                     syncRequest
                 )
         }
