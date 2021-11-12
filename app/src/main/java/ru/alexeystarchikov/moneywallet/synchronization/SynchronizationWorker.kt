@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.migrations.getTablesInfo
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import com.mimetis.dotmim.sync.*
@@ -31,14 +30,13 @@ import com.mimetis.dotmim.sync.enumerations.SyncProvision
 import com.mimetis.dotmim.sync.enumerations.SyncStage
 import com.mimetis.dotmim.sync.serialization.Converter
 import com.mimetis.dotmim.sync.set.SyncRow
-import com.mimetis.dotmim.sync.setup.SetupColumns
-import com.mimetis.dotmim.sync.setup.SetupTable
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -211,8 +209,7 @@ class SynchronizationWorker(
             DatabaseHelper.DbHelper(applicationContext, "moneywallet.sqlite", null, DB_VERSION)
 //            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
-        val syncSetup = SyncSetup()
-        fillSyncSetup(helper, syncSetup)
+        val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
 
         updateNotification(R.string.notifications_sync_getting_user_data)
         var scopeId: UUID? = null
@@ -551,26 +548,6 @@ class SynchronizationWorker(
             PreferencesHelper.resetDashboard(applicationContext, forceAnimation = true)
 
         return Result.success(resultData)
-    }
-
-    private fun fillSyncSetup(helper: DatabaseHelper.DbHelper, syncSetup: SyncSetup) {
-        helper.readableDatabase.use { db ->
-            db.getTablesInfo()
-                .filter { tableInfo ->
-                    val columns = db.tableColumns(tableInfo.tableName)
-                    columns.any { it.isPk && it.type == "TEXT" }
-                }
-                .map { tableInfo -> tableInfo.tableName }
-                .forEach { tableName ->
-                    syncSetup.tables.add(SetupTable(
-                        tableName,
-                        "",
-                        SetupColumns().apply {
-                            addAll(db.tableColumns(tableName).map { it.name })
-                        }
-                    ))
-                }
-        }
     }
 
     private fun createNotificationChannel() {
