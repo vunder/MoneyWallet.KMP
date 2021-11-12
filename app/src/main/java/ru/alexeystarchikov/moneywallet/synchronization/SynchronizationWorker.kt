@@ -544,8 +544,8 @@ class SynchronizationWorker(
         notifyStatus(storage, progress = false, success = true)
 
         // Resetting dashboard data
-        if (s1.hasChanges || clearCurrentData || currencyUpdated)
-            PreferencesHelper.resetDashboard(applicationContext, forceAnimation = true)
+        if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated)
+            PreferencesHelper.resetDashboard(applicationContext)
 
         return Result.success(resultData)
     }
