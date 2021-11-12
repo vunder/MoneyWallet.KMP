@@ -22,6 +22,12 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.work.WorkManager
+import com.mimetis.dotmim.sync.SyncAgent
+import com.mimetis.dotmim.sync.SyncOptions
+import com.mimetis.dotmim.sync.enumerations.SyncProvision
+import com.mimetis.dotmim.sync.setup.SyncSetup
+import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
+import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,14 +36,13 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -231,14 +236,48 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     private fun prepareDatabaseBackup(): ByteArray? {
         PreferencesHelper.backupValues(requireContext(), mDatabase.optionDao)
         mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
+
+        val outfile = File.createTempFile("dbBackup", ".sqlite", requireContext().cacheDir)
+        requireContext().getDatabasePath("moneywallet.sqlite").copyTo(outfile, overwrite = true)
+
+        try {
+            DatabaseHelper.DbHelper(requireContext(), outfile.path, null, DB_VERSION)
+                .use { helper ->
+                    val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
+                    val serverOrchestrator = WebClientOrchestrator("")
+                    SqliteSyncProvider(requireContext(), helper).use { clientProvider ->
+                        val syncOptions = SyncOptions(useVerboseErrors = true)
+                        val agent =
+                            SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
+                        agent.localOrchestrator.deprovision(
+                            EnumSet.of(
+                                SyncProvision.TrackingTable,
+                                SyncProvision.StoredProcedures,
+                                SyncProvision.Triggers,
+                                SyncProvision.ClientScope
+                            )
+                        )
+                    }
+                }
+        } catch (e: Exception) {
+            CrashesHelper.logError(
+                e,
+                "DatabasePreferenceFragment.prepareDatabaseBackup.deprovision"
+            )
+            outfile.delete()
+            File(outfile.path + "-journal").delete()
+            return null
+        }
+
         val `is`: InputStream
         var data: ByteArray? = null
         try {
-            `is` = FileInputStream(requireActivity().getDatabasePath("moneywallet.sqlite"))
+            `is` =
+                FileInputStream(outfile)//requireActivity().getDatabasePath("moneywallet.sqlite"))
             data = Encryption.encrypt(`is`)
             `is`.close()
         } catch (e: Exception) {
-            logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
+            CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
         }
         return data
     }
@@ -301,7 +340,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             os.write(data, 0, data.size)
             os.close()
         } catch (e: Exception) {
-            logError(e, "DatabasePreferenceFragment.backupToOtherApp")
+            CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
             return
         }
         val file = File(backupFolder, filename)
@@ -380,18 +419,24 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     Toast.LENGTH_LONG
                 ).show()
             else
-                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
+                CrashesHelper.logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
         } finally {
             try {
                 `is`?.close()
             } catch (e: IOException) {
-                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.is-close")
+                CrashesHelper.logError(
+                    e,
+                    "DatabasePreferenceFragment.restoreDatabaseFromIntent.is-close"
+                )
             }
             try {
                 os?.close()
                 restored = true
             } catch (e: IOException) {
-                logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent.os-close")
+                CrashesHelper.logError(
+                    e,
+                    "DatabasePreferenceFragment.restoreDatabaseFromIntent.os-close"
+                )
             }
         }
         if (restored) {

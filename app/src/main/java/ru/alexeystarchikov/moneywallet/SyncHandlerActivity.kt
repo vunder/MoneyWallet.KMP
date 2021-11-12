@@ -34,6 +34,10 @@ class SyncHandlerActivity : AppCompatActivity() {
     lateinit var msalWrapper: MSALWrapper
 
     @Inject
+    @Named("OneDrive")
+    lateinit var oneDriveAuth: MSALWrapper
+
+    @Inject
     lateinit var cloudService: CloudService
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,35 +58,22 @@ class SyncHandlerActivity : AppCompatActivity() {
         }
 
         if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
-            if (!msalWrapper.initialize(this, true)) {
-                val msalChannel = Channel<AuthState>()
-                val scope = CoroutineScope(Dispatchers.IO + Job())
-                scope.launch {
-                    msalWrapper.state
-                        .filter { it.isDeterministic() }
-                        .collect { state ->
-                            msalChannel.send(state)
-                            this.cancel()
-                        }
-                }
-                scope.launch {
-                    if (msalChannel.receive() == AuthState.SignedIn) {
-                        when (intent?.extras?.getString(ACTION_AFTER)) {
-                            SYNC_NORMAL ->
-                                SynchronizationWorker.launchOnce(
-                                    this@SyncHandlerActivity,
-                                    msalWrapper.userId,
-                                    msalWrapper.authHeader
-                                )
-                            BACKUP ->
-                                BackupWorker.launchOnce(
-                                    this@SyncHandlerActivity,
-                                    msalWrapper.authHeader
-                                )
-                        }
-                        finish()
+            when (intent?.extras?.getString(ACTION_AFTER)) {
+                SYNC_NORMAL ->
+                    msalWrapper.wrapInitialize {
+                        SynchronizationWorker.launchOnce(
+                            this@SyncHandlerActivity,
+                            msalWrapper.userId,
+                            msalWrapper.authHeader
+                        )
                     }
-                }
+                BACKUP ->
+                    oneDriveAuth.wrapInitialize {
+                        BackupWorker.launchOnce(
+                            this@SyncHandlerActivity,
+                            oneDriveAuth.authHeader
+                        )
+                    }
             }
             intent?.removeExtra(SIGN_IN_ID)
         }
@@ -146,6 +137,27 @@ class SyncHandlerActivity : AppCompatActivity() {
             intent?.removeExtra(SCHEDULE_SYNC)
             finish()
         }
+    }
+
+    private fun MSALWrapper.wrapInitialize(callback: () -> Unit) {
+        if (!this.initialize(this@SyncHandlerActivity, true)) {
+            val channel = Channel<AuthState>()
+            val scope = CoroutineScope(Dispatchers.IO + Job())
+            scope.launch {
+                this@wrapInitialize.state
+                    .filter { it.isDeterministic() }
+                    .collect { state ->
+                        channel.send(state)
+                        this.cancel()
+                    }
+            }
+            scope.launch {
+                if (channel.receive() == AuthState.SignedIn) {
+                    callback()
+                }
+            }
+        }
+        this@SyncHandlerActivity.finish()
     }
 
     companion object {

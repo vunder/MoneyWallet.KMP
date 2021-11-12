@@ -9,6 +9,12 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.*
+import com.mimetis.dotmim.sync.SyncAgent
+import com.mimetis.dotmim.sync.SyncOptions
+import com.mimetis.dotmim.sync.enumerations.SyncProvision
+import com.mimetis.dotmim.sync.setup.SyncSetup
+import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
+import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -19,10 +25,13 @@ import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.File
@@ -229,12 +238,45 @@ class BackupWorker(
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
         database.openHelper.writableDatabase.execSQL("VACUUM;")
         database.close()
+
+        val outfile = File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
+        applicationContext.getDatabasePath("moneywallet.sqlite").copyTo(outfile, overwrite = true)
+
+        try {
+            DatabaseHelper.DbHelper(applicationContext, outfile.path, null, DB_VERSION)
+                .use { helper ->
+                    val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
+                    val serverOrchestrator = WebClientOrchestrator("")
+                    SqliteSyncProvider(applicationContext, helper).use { clientProvider ->
+                        val syncOptions = SyncOptions(useVerboseErrors = true)
+                        val agent =
+                            SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
+                        agent.localOrchestrator.deprovision(
+                            EnumSet.of(
+                                SyncProvision.TrackingTable,
+                                SyncProvision.StoredProcedures,
+                                SyncProvision.Triggers,
+                                SyncProvision.ClientScope
+                            )
+                        )
+                    }
+                }
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.deprovision")
+            outfile.delete()
+            File(outfile.path + "-journal").delete()
+            return null
+        }
+
         val `is`: InputStream
         var data: ByteArray? = null
         try {
-            `is` = FileInputStream(applicationContext.getDatabasePath("moneywallet.sqlite"))
+            `is` =
+                FileInputStream(outfile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
             data = encrypt(`is`)
             `is`.close()
+            outfile.delete()
+            File(outfile.path + "-journal").delete()
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup")
         }
