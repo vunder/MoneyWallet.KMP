@@ -14,7 +14,6 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
-import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 
 @ExperimentalSerializationApi
