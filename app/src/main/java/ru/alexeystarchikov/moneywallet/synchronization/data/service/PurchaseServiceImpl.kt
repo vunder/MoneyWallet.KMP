@@ -55,11 +55,7 @@ class PurchaseServiceImpl : PurchaseService {
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
-        try {
-            service.licenseStatus(authHeader)
-        } catch (exception: SocketTimeoutException) {
-            DataResponse(false, "408", "Request timeout error ${exception.message}", null)
-        }
+        service.licenseStatus(authHeader)
 
     init {
         val json = Json {
