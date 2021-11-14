@@ -803,7 +803,8 @@ class SynchronizationWorker(
             authHeader: String = "",
             hideEmptyNotification: Boolean = false,
             forceHideNotification: Boolean = false,
-            scheduleSyncState: String = ""
+            scheduleSyncState: String = "",
+            autoLaunch: Boolean = false
         ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -818,7 +819,7 @@ class SynchronizationWorker(
                         .putString(AUTH_HEADER, authHeader)
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
                         .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
-                        .putString(JOB_TYPE, "manual")
+                        .putString(JOB_TYPE, if (autoLaunch) "auto" else "manual")
                         .apply {
                             if (scheduleSyncState.isNotEmpty())
                                 putString(SyncHandlerActivity.SCHEDULE_SYNC, scheduleSyncState)

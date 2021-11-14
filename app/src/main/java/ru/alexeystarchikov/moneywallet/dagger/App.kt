@@ -312,14 +312,9 @@ class App : Application(), ActivityLifecycleCallbacks,
     }
 
     private fun onTransactionNotification() {
-        PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
-            if (preferences.getBoolean(
-                    PreferencesHelper.SYNC_ENABLED,
-                    false
-                ) && preferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
-            )
+        if (PreferencesHelper.getSyncEnabled(this) && PreferencesHelper.getAutoSyncEnabled(this)) {
             // Do not keep sync notification
-                SynchronizationWorker.launchOnce(this, forceHideNotification = true)
+            SynchronizationWorker.launchOnce(this, forceHideNotification = true, autoLaunch = true)
         }
     }
 
