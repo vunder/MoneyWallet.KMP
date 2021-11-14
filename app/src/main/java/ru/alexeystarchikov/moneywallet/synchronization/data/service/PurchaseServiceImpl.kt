@@ -7,7 +7,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -56,11 +55,7 @@ class PurchaseServiceImpl : PurchaseService {
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
-        try {
-            service.licenseStatus(authHeader)
-        } catch (exception: SocketTimeoutException) {
-            DataResponse(false, "408", "Request timeout error ${exception.message}", null)
-        }
+        service.licenseStatus(authHeader)
 
     init {
         val json = Json {
@@ -76,18 +71,7 @@ class PurchaseServiceImpl : PurchaseService {
                     .removeHeader("AuthHeader")
                     .addHeader("Authorization", authHeader)
                     .build()
-                val response = chain.proceed(request)
-                if (!response.isSuccessful) {
-                    return@addInterceptor response.newBuilder()
-                        .code(200)
-                        .body(
-                            "{ \"succeed\": \"false\", \"statusCode\": \"${response.code}\", \"error\": \"Request error ${response.code}\"}".toResponseBody(
-                                "application/json".toMediaType()
-                            )
-                        )
-                        .build()
-                }
-                return@addInterceptor response
+                return@addInterceptor chain.proceed(request)
             }
             .build()
         val retrofit = Retrofit.Builder()
