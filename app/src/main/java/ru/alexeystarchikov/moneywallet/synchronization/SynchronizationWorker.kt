@@ -193,11 +193,8 @@ class SynchronizationWorker(
                 builder = createNotificationBuilder(CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setStyle(
-                        Notification.BigTextStyle()
-//                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
-                    )
+                    .setContentText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                    .setSubText(exception.localizedMessage)
                 notificationManager.notify(notificationId, builder.build())
             }
 
@@ -682,12 +679,10 @@ class SynchronizationWorker(
                 resultIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
-        builder
-            .setStyle(
-                Notification.BigTextStyle()
-                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                    .bigText(getString(R.string.notifications_sync_failed_license_check))
-            )
+        builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_sync_failed))
+            .setContentText(getString(R.string.notifications_sync_failed_license_check))
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
             .addAction(
                 createNotificationAction(
@@ -696,10 +691,6 @@ class SynchronizationWorker(
                     resultPendingIntent
                 )
             )
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(false)
         notificationManager.notify(notificationId, builder.build())
     }
 
@@ -732,11 +723,16 @@ class SynchronizationWorker(
         val purchasePendingIntent =
             purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
-        builder
-            .setStyle(
-                Notification.BigTextStyle()
-                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                    .bigText(getString(if (hasLicense) R.string.notifications_sync_failed_license_check else R.string.notifications_sync_failed_license_check_no_license))
+        builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_sync_failed))
+            .setContentText(
+                getString(
+                    if (hasLicense)
+                        R.string.notifications_sync_failed_license_check
+                    else
+                        R.string.notifications_sync_failed_license_check_no_license
+                )
             )
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
             /// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
@@ -758,25 +754,15 @@ class SynchronizationWorker(
                     supportPendingIntent
                 )
             )
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(false)
         notificationManager.notify(notificationId, builder.build())
     }
 
     private fun networkErrorNotification(exception: Throwable) {
-        builder
-            .setStyle(
-                Notification.BigTextStyle()
-                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                    .bigText(getString(R.string.notifications_sync_failed_network_issue))
-            )
+        builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_sync_failed))
+            .setContentText(getString(R.string.notifications_sync_failed_network_issue))
             .setSubText(exception.localizedMessage)
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(false)
         notificationManager.notify(notificationId, builder.build())
     }
 
