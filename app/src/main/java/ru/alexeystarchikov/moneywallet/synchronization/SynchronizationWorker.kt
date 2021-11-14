@@ -166,17 +166,17 @@ class SynchronizationWorker(
         updateNotification(R.string.prefs_sync_license_getting_data)
         try {
             val licenseData = purchaseService.licenseStatus(authHeader)
-            if (!licenseData.succeed || !licenseData.data!!.isValid) {
+            if (!licenseData.succeed || licenseData.data?.isValid == false) {
                 if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data!!.validity < Validity.Valid) {
                     licenseErrorNotification(
-                        userId, licenseData.error
-                            ?: "", licenseData.data.validity
+                        userId,
+                        licenseData.error ?: "",
+                        licenseData.data.validity
                     )
                 } else {
                     noLicenseErrorNotification(
                         userId,
-                        licenseData.error
-                            ?: "",
+                        licenseData.error ?: "",
                         licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
                     )
                 }
@@ -193,8 +193,10 @@ class SynchronizationWorker(
                 builder = createNotificationBuilder(CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setContentText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
-                    .setSubText(exception.localizedMessage)
+                    .setStyle(
+                        Notification.BigTextStyle()
+                            .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                    )
                 notificationManager.notify(notificationId, builder.build())
             }
 
@@ -761,8 +763,11 @@ class SynchronizationWorker(
         builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
-            .setContentText(getString(R.string.notifications_sync_failed_network_issue))
-            .setSubText(exception.localizedMessage)
+            .setStyle(
+                Notification.BigTextStyle()
+                    .bigText(getString(R.string.notifications_sync_failed_network_issue) + "\n\n${exception.cause?.message ?: exception.message}")
+                    .setSummaryText(exception.localizedMessage)
+            )
         notificationManager.notify(notificationId, builder.build())
     }
 
