@@ -19,6 +19,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     private val prefsName: String
         get() = this::class.java.simpleName
     private val debugLog = mutableListOf<String>()
+    private val serializedData = mutableMapOf<String, String>()
     private val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm:ss:SSS", Locale.getDefault())
 
     protected val resultData: Data
@@ -33,6 +34,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             )
             .putStringArray(WorkerStorageRepository.DEBUG_LOG, debugLog.toTypedArray())
             .putString(WorkerStorageRepository.DEBUG_LOG + ".string", debugLog.joinToString("\n"))
+            .apply {
+                //serializedData.forEach{ putString(it.key, it.value) }
+            }
 
     protected suspend fun notifyStatus(
         storage: WorkerStorageRepository,
@@ -83,5 +87,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
 
         debugLog.add("[${sdf.format(Date())}] $message")
         Log.d("Worker log", message)
+    }
+
+    protected fun saveData(key: String, data: Any) {
+        // serializedData[key] = Json().serialize(data);
     }
 }
