@@ -799,7 +799,7 @@ class SynchronizationWorker(
         private const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
         private const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
         private const val INITIAL_SYNC_RESULT = "initial_sync_result"
-        private const val SYNC_RESULT = "sync_result"
+        const val SYNC_RESULT = "sync_result"
 //        private val TAG = SynchronizationWorker::class.java.simpleName
 
         fun launchOnce(

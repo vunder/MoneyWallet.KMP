@@ -28,10 +28,6 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     private var endTime: Long? = null
     private var success: Boolean? = null
     protected val serializedData = mutableMapOf<String, String>()
-    protected val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-    }
 
     protected val resultData: Data
         get() = resultDataBuilder
@@ -110,7 +106,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
 
     @Suppress("EXPERIMENTAL_API_USAGE_ERROR", "UNCHECKED_CAST")
     protected inline fun <reified T : Any> saveData(key: String, data: T) {
-        serializedData[key] = json.encodeToString(serializer(typeOf<T>()) as KSerializer<T>, data)
+        serializedData[key] = Json.encodeToString(serializer(typeOf<T>()) as KSerializer<T>, data)
     }
 
     companion object {

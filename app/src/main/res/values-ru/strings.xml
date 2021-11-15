@@ -203,6 +203,9 @@
     <string name="prefs_database_check_title">Запустить проверку БД</string>
     <string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к еженедельному автоматическому выполнению</string>
     <string name="prefs_sync">Синхронизация</string>
+    <string name="prefs_sync_summary_time">Последняя синхронизация: %1$s</string>
+    <string name="prefs_sync_summary_changes">Всего изменений: %1$d</string>
+    <string name="prefs_sync_summary_error">Завершено с ошибкой</string>
     <string name="prefs_sync_sign_in">Войти</string>
     <string name="prefs_sync_sign_out">Выйти</string>
     <string name="prefs_sync_support_request">Обратиться в поддержку</string>

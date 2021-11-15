@@ -297,6 +297,9 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_database_check_title">Run database check</string>
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the weekly automatic run</string>
     <string name="prefs_sync">Synchronization</string>
+    <string name="prefs_sync_summary_time">Last sync: %1$s</string>
+    <string name="prefs_sync_summary_changes">Total changes: %1$d</string>
+    <string name="prefs_sync_summary_error">Finished with error</string>
     <string name="prefs_sync_sign_in">Sign In</string>
     <string name="prefs_sync_sign_out">Sign Out</string>
     <string name="prefs_sync_support_request">Support request</string>
