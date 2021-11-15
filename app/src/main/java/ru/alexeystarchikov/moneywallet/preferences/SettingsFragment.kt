@@ -74,18 +74,19 @@ class SettingsFragment : PreferenceFragmentCompat() {
                         WorkerStorageRepository.LAST_EXECUTED_TIME,
                         0
                     )
-                } ?: run {
-                    findPreference<Preference>("sync_preferences")?.summary = ""
+                } ?: return@observe
+
+                var timeStamp = info.outputData.getLong(BasicCoroutineWorker.END_TIME, 0)
+                if (timeStamp == 0L)
+                    timeStamp =
+                        info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
+
+                if (timeStamp == 0L) {
                     return@observe
                 }
 
                 val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    timeInMillis = info.outputData.getLong(BasicCoroutineWorker.END_TIME, 0).let {
-                        if (it == 0L)
-                            info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
-                        else
-                            it
-                    }
+                    timeInMillis = timeStamp
                 }
                 val syncResultString = info.outputData.getString(SynchronizationWorker.SYNC_RESULT)
                 val totalChanges = if (!syncResultString.isNullOrBlank()) {
