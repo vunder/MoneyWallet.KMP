@@ -24,6 +24,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         get() = this::class.java.simpleName
     private val debugLog = mutableListOf<String>()
     private val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm:ss:SSS", Locale.getDefault())
+    private var startTime: Long? = null
+    private var endTime: Long? = null
+    private var success: Boolean? = null
     protected val serializedData = mutableMapOf<String, String>()
     protected val json = Json {
         ignoreUnknownKeys = true
@@ -44,6 +47,9 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             .putString(WorkerStorageRepository.DEBUG_LOG + ".string", debugLog.joinToString("\n"))
             .apply {
                 serializedData.forEach { putString(it.key, it.value) }
+                startTime?.let { putLong(START_TIME, it) }
+                endTime?.let { putLong(END_TIME, it) }
+                success?.let { putBoolean(WorkerStorageRepository.IS_SUCCESS, it) }
             }
 
     protected suspend fun notifyStatus(
@@ -51,6 +57,11 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         progress: Boolean,
         success: Boolean
     ) {
+        if (progress && startTime == null)
+            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        if (!progress && endTime == null)
+            endTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
+        this.success = success
         storage.setStatus(
             applicationContext,
             prefsName,
@@ -100,5 +111,10 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     @Suppress("EXPERIMENTAL_API_USAGE_ERROR", "UNCHECKED_CAST")
     protected inline fun <reified T : Any> saveData(key: String, data: T) {
         serializedData[key] = json.encodeToString(serializer(typeOf<T>()) as KSerializer<T>, data)
+    }
+
+    companion object {
+        const val START_TIME = "start_time"
+        const val END_TIME = "end_time"
     }
 }
