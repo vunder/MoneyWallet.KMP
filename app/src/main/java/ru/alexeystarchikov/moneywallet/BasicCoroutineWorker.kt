@@ -9,9 +9,13 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.reflect.typeOf
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
@@ -19,8 +23,12 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     private val prefsName: String
         get() = this::class.java.simpleName
     private val debugLog = mutableListOf<String>()
-    private val serializedData = mutableMapOf<String, String>()
     private val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm:ss:SSS", Locale.getDefault())
+    protected val serializedData = mutableMapOf<String, String>()
+    protected val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
     protected val resultData: Data
         get() = resultDataBuilder
@@ -35,7 +43,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             .putStringArray(WorkerStorageRepository.DEBUG_LOG, debugLog.toTypedArray())
             .putString(WorkerStorageRepository.DEBUG_LOG + ".string", debugLog.joinToString("\n"))
             .apply {
-                //serializedData.forEach{ putString(it.key, it.value) }
+                serializedData.forEach { putString(it.key, it.value) }
             }
 
     protected suspend fun notifyStatus(
@@ -89,7 +97,8 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         Log.d("Worker log", message)
     }
 
-    protected fun saveData(key: String, data: Any) {
-        // serializedData[key] = Json().serialize(data);
+    @Suppress("EXPERIMENTAL_API_USAGE_ERROR", "UNCHECKED_CAST")
+    protected inline fun <reified T : Any> saveData(key: String, data: T) {
+        serializedData[key] = json.encodeToString(serializer(typeOf<T>()) as KSerializer<T>, data)
     }
 }

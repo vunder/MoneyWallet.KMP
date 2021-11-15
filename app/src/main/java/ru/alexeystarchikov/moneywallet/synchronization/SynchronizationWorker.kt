@@ -556,9 +556,10 @@ class SynchronizationWorker(
             val name = getString(R.string.notifications_sync_channel_name)
             val descriptionText = getString(R.string.notifications_sync_channel_description)
             val importance = NotificationManager.IMPORTANCE_DEFAULT
-            val channel = NotificationChannel(CHANNEL_ID, name, importance)
-            channel.setShowBadge(false)
-            channel.description = descriptionText
+            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
+                setShowBadge(false)
+                description = descriptionText
+            }
             // Register the channel with the system
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
