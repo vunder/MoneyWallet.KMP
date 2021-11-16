@@ -5,6 +5,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateUtils
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
@@ -102,7 +103,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
                         .appendLine(
                             getString(
                                 R.string.prefs_sync_summary_time,
-                                simpleDateFormat.format(calendar.time)
+                                DateUtils.getRelativeTimeSpanString(
+                                    calendar.time.time,
+                                    Calendar.getInstance(Locale.getDefault()).time.time,
+                                    DateUtils.MINUTE_IN_MILLIS,
+                                    DateUtils.FORMAT_ABBREV_ALL
+                                )
+//                                simpleDateFormat.format(calendar.time)
                             )
                         )
                     if (totalChanges > 0) {
