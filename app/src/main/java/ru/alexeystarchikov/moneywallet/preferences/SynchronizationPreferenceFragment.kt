@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -15,10 +16,14 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import androidx.work.*
 import com.google.android.material.snackbar.Snackbar
+import com.mimetis.dotmim.sync.SyncResult
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -28,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
+import java.lang.StringBuilder
 import java.text.DateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -164,42 +170,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
         SynchronizationWorker.getWorkInfosLiveData(requireContext())
             .observe(viewLifecycleOwner) {
-                val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
-
-                val info = it.maxByOrNull { workInfo ->
-                    max(
-                        workInfo.progress.getLong(
-                            WorkerStorageRepository.LAST_EXECUTED_TIME,
-                            0
-                        ),
-                        workInfo.outputData.getLong(
-                            WorkerStorageRepository.LAST_EXECUTED_TIME,
-                            0
-                        )
-                    )
-                } ?: return@observe
-
-                val progress = info.progress.getInt(SynchronizationWorker.PROGRESS_VALUE, -1)
-                val progressMessage =
-                    info.progress.getString(SynchronizationWorker.PROGRESS_MESSAGE)
-                val preference = findPreference<Preference>("sync_button")
-                preference?.summary = when {
-                    info.state.isFinished || !hasRunning -> getString(R.string.prefs_sync_button_description)
-                    !progressMessage.isNullOrEmpty() && progress >= 0 -> "$progressMessage…$progress%"
-                    progress >= 0 -> "${getString(R.string.prefs_sync_button_progress)}$progress%"
-                    !progressMessage.isNullOrEmpty() -> progressMessage
-                    else -> getString(R.string.prefs_sync_button_progress)
-                }
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    (preference?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                        if (hasRunning && !iconDrawable.isRunning)
-                            iconDrawable.start()
-                        else if (!hasRunning && iconDrawable.isRunning)
-                            iconDrawable.stop()
-                    }
-                }
-                preference?.isEnabled = !hasRunning
+                updateSyncButtonStatus(it)
+                updateLastSyncStatus(it)
             }
     }
 
@@ -300,6 +272,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 findPreference<Preference>("auto_sync_section")?.isVisible = checked
                 findPreference<Preference>("sync_button")?.isVisible = checked
+                findPreference<Preference>("sync_status")?.isVisible = checked
             }
             "sync_button" -> {
                 try {
@@ -354,6 +327,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         val syncEnabled = PreferencesHelper.getSyncEnabled(context)
         findPreference<Preference>("auto_sync_section")?.isVisible = syncEnabled
         findPreference<Preference>("sync_button")?.isVisible = syncEnabled
+        findPreference<Preference>("sync_status")?.isVisible = syncEnabled
     }
 
     private fun signedOutState() {
@@ -377,6 +351,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("auto_sync")?.isEnabled = false
         findPreference<Preference>("auto_sync_section")?.isVisible = false
         findPreference<Preference>("sync_button")?.isVisible = false
+        findPreference<Preference>("sync_status")?.isVisible = false
     }
 
     private var progress: Snackbar? = null
@@ -490,5 +465,106 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
             .setCancelable(false)
             .show()
+    }
+
+    private fun updateSyncButtonStatus(infoList: List<WorkInfo>) {
+        val hasRunning = infoList.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+
+        val info = infoList.maxByOrNull { workInfo ->
+            max(
+                workInfo.progress.getLong(
+                    WorkerStorageRepository.LAST_EXECUTED_TIME,
+                    0
+                ),
+                workInfo.outputData.getLong(
+                    WorkerStorageRepository.LAST_EXECUTED_TIME,
+                    0
+                )
+            )
+        } ?: return
+
+        val progress = info.progress.getInt(SynchronizationWorker.PROGRESS_VALUE, -1)
+        val progressMessage =
+            info.progress.getString(SynchronizationWorker.PROGRESS_MESSAGE)
+        val preference = findPreference<Preference>("sync_button")
+        preference?.summary = when {
+            info.state.isFinished || !hasRunning -> getString(R.string.prefs_sync_button_description)
+            !progressMessage.isNullOrEmpty() && progress >= 0 -> "$progressMessage…$progress%"
+            progress >= 0 -> "${getString(R.string.prefs_sync_button_progress)}$progress%"
+            !progressMessage.isNullOrEmpty() -> progressMessage
+            else -> getString(R.string.prefs_sync_button_progress)
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            (preference?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                if (hasRunning && !iconDrawable.isRunning)
+                    iconDrawable.start()
+                else if (!hasRunning && iconDrawable.isRunning)
+                    iconDrawable.stop()
+            }
+        }
+        preference?.isEnabled = !hasRunning
+    }
+
+    private fun updateLastSyncStatus(infoList: List<WorkInfo>) {
+        val info = infoList.maxByOrNull { workInfo ->
+            workInfo.outputData.getLong(
+                WorkerStorageRepository.LAST_EXECUTED_TIME,
+                0
+            )
+        } ?: run {
+            findPreference<Preference>("last_sync_status")?.isVisible = false
+            return
+        }
+
+        var timeStamp = info.outputData.getLong(BasicCoroutineWorker.END_TIME, 0)
+        if (timeStamp == 0L)
+            timeStamp =
+                info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
+
+        if (timeStamp == 0L) {
+            findPreference<Preference>("last_sync_status")?.isVisible = false
+            return
+        }
+
+        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+            timeInMillis = timeStamp
+        }
+        val syncResultString = info.outputData.getString(SynchronizationWorker.SYNC_RESULT)
+        val totalChanges = if (!syncResultString.isNullOrBlank()) {
+            val syncResult = Json.decodeFromString<SyncResult>(syncResultString)
+            (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
+                    (syncResult.changesAppliedOnServer?.totalAppliedChanges ?: 0)
+        } else {
+            0
+        }
+
+        findPreference<Preference>("last_sync_status")?.let { preference ->
+            val summaryBuilder = StringBuilder(500)
+                .appendLine(
+                    DateUtils.getRelativeTimeSpanString(
+                        calendar.time.time,
+                        Calendar.getInstance(Locale.getDefault()).time.time,
+                        DateUtils.MINUTE_IN_MILLIS,
+                        DateUtils.FORMAT_ABBREV_ALL
+                    )
+//                                simpleDateFormat.format(calendar.time)
+                )
+            if (totalChanges > 0) {
+                summaryBuilder.appendLine(
+                    getString(
+                        R.string.prefs_sync_summary_changes,
+                        totalChanges
+                    )
+                )
+            } else if (!info.outputData.getBoolean(
+                    WorkerStorageRepository.IS_SUCCESS,
+                    false
+                )
+            ) {
+                summaryBuilder.appendLine(getString(R.string.prefs_sync_summary_error))
+            }
+            preference.summary = summaryBuilder.toString()
+        }
     }
 }

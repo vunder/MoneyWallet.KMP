@@ -507,12 +507,14 @@ class SynchronizationWorker(
         try {
             s1 = agent.synchronize(progress = progress)
             if (scope.isNewScope && !clearCurrentData) {
+                saveData(INITIAL_SYNC_RESULT, s1)
                 // Get local schema
                 val schema = agent.localOrchestrator.getSchema(progress = progress)
                 // Update all rows on the client side that does not have any tracking rows
                 agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
                 s1 = agent.synchronize(progress = progress)
             }
+            saveData(SYNC_RESULT, s1)
         } catch (exception: Throwable) {
             CrashesHelper.logError(exception, "SynchronizationWorker.sync")
             hasError = true
@@ -554,9 +556,10 @@ class SynchronizationWorker(
             val name = getString(R.string.notifications_sync_channel_name)
             val descriptionText = getString(R.string.notifications_sync_channel_description)
             val importance = NotificationManager.IMPORTANCE_DEFAULT
-            val channel = NotificationChannel(CHANNEL_ID, name, importance)
-            channel.setShowBadge(false)
-            channel.description = descriptionText
+            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
+                setShowBadge(false)
+                description = descriptionText
+            }
             // Register the channel with the system
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -795,6 +798,8 @@ class SynchronizationWorker(
         private const val AUTH_HEADER = "AuthHeader"
         private const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
         private const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
+        private const val INITIAL_SYNC_RESULT = "initial_sync_result"
+        const val SYNC_RESULT = "sync_result"
 //        private val TAG = SynchronizationWorker::class.java.simpleName
 
         fun launchOnce(
