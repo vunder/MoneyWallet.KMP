@@ -51,27 +51,33 @@
             app:key="auto_sync"
             app:title="@string/prefs_sync_auto" />
         <ListPreference
-            app:dependency="auto_sync"
-            app:iconSpaceReserved="false"
-            app:key="auto_sync_period"
             app:defaultValue="0"
-            app:title="@string/prefs_sync_auto_period"
+            app:dependency="auto_sync"
             app:entries="@array/prefs_sync_auto_period_titles"
             app:entryValues="@array/prefs_sync_auto_period_values"
-            app:summary="%s"/>
+            app:iconSpaceReserved="false"
+            app:key="auto_sync_period"
+            app:summary="%s"
+            app:title="@string/prefs_sync_auto_period" />
         <SwitchPreference
+            app:dependency="auto_sync"
             app:iconSpaceReserved="false"
             app:key="auto_sync_wifi_only"
-            app:title="@string/prefs_sync_auto_wifi_only"
-            app:dependency="auto_sync"/>
+            app:title="@string/prefs_sync_auto_wifi_only" />
     </PreferenceCategory>
 
-    <Preference
-        app:key="sync_button"
-        app:icon="@drawable/ic_sync_animated"
-        app:isPreferenceVisible="false"
-        app:title="@string/prefs_sync_button"
-        app:summary="@string/prefs_sync_button_description"
-        app:allowDividerAbove="true"/>
+    <PreferenceCategory app:key="sync_status">
+        <Preference
+            app:icon="@drawable/ic_sync_animated"
+            app:isPreferenceVisible="false"
+            app:key="sync_button"
+            app:summary="@string/prefs_sync_button_description"
+            app:title="@string/prefs_sync_button" />
+
+        <Preference
+            app:icon="@drawable/ic_info_outline_black_24dp"
+            app:key="last_sync_status"
+            app:title="@string/prefs_sync_last_sync_status" />
+    </PreferenceCategory>
 
 </PreferenceScreen>
