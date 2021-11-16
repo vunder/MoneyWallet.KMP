@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.*
 import androidx.datastore.preferences.core.*
-import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import java.util.*
 
@@ -14,7 +13,6 @@ class StoreCache(
 ) : Cache<String, String> {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = storeName)
 
-    @InternalCoroutinesApi
     override suspend fun get(key: String): String? {
         val preferences = context.dataStore.data.first()
         val dateKey = "$key date"
