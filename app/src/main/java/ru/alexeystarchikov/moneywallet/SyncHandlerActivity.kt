@@ -131,9 +131,12 @@ class SyncHandlerActivity : AppCompatActivity() {
         if (!intent?.extras?.getString(SCHEDULE_SYNC, "").isNullOrBlank()) {
             SynchronizationWorker.launchOnce(
                 this,
-                scheduleSyncState = intent?.extras?.getString(
-                    SCHEDULE_SYNC
-                ) ?: ""
+                scheduleSyncState = intent?.extras?.getString(SCHEDULE_SYNC) ?: "",
+                hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
+                    ?: false,
+                forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
+                    ?: false,
+                forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
             )
             intent?.removeExtra(SCHEDULE_SYNC)
             finish()

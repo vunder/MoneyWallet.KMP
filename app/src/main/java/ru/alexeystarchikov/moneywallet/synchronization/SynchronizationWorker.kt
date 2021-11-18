@@ -373,6 +373,15 @@ class SynchronizationWorker(
                         SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
                     )
                     putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                    putExtra(
+                        HIDE_EMPTY_NOTIFICATION,
+                        inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                    )
+                    putExtra(
+                        FORCE_HIDE_NOTIFICATION,
+                        inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                    )
+                    putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
                 }
             val replaceDataFromServerIntent = PendingIntent.getActivity(
                 applicationContext,
@@ -386,6 +395,15 @@ class SynchronizationWorker(
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     putExtra(SyncHandlerActivity.SCHEDULE_SYNC, SyncHandlerActivity.SYNC_NORMAL)
                     putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                    putExtra(
+                        HIDE_EMPTY_NOTIFICATION,
+                        inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                    )
+                    putExtra(
+                        FORCE_HIDE_NOTIFICATION,
+                        inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                    )
+                    putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
                 }
             val processSyncPendingIntent = PendingIntent.getActivity(
                 applicationContext,
@@ -796,8 +814,8 @@ class SynchronizationWorker(
         private const val CHANNEL_ID = "database_full_sync_channel"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"
-        private const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
-        private const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
+        const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
+        const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
         private const val INITIAL_SYNC_RESULT = "initial_sync_result"
         const val SYNC_RESULT = "sync_result"
 //        private val TAG = SynchronizationWorker::class.java.simpleName
@@ -809,7 +827,8 @@ class SynchronizationWorker(
             hideEmptyNotification: Boolean = false,
             forceHideNotification: Boolean = false,
             scheduleSyncState: String = "",
-            autoLaunch: Boolean = false
+            autoLaunch: Boolean = false,
+            forceJobType: String = ""
         ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -828,6 +847,12 @@ class SynchronizationWorker(
                         .apply {
                             if (scheduleSyncState.isNotEmpty())
                                 putString(SyncHandlerActivity.SCHEDULE_SYNC, scheduleSyncState)
+                            val jobType = when {
+                                forceJobType.isNotBlank() -> forceJobType
+                                autoLaunch -> "auto"
+                                else -> "manual"
+                            }
+                            putString(JOB_TYPE, jobType)
                         }
                         .build()
                 )
