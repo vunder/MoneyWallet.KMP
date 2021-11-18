@@ -130,7 +130,8 @@ class SyncHandlerActivity : AppCompatActivity() {
 
         if (!intent?.extras?.getString(SCHEDULE_SYNC, "").isNullOrBlank()) {
             SynchronizationWorker.launchOnce(
-                this, scheduleSyncState = intent?.extras?.getString(
+                this,
+                scheduleSyncState = intent?.extras?.getString(
                     SCHEDULE_SYNC
                 ) ?: ""
             )

@@ -376,7 +376,7 @@ class SynchronizationWorker(
                 }
             val replaceDataFromServerIntent = PendingIntent.getActivity(
                 applicationContext,
-                0,
+                1,
                 replaceIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
@@ -389,7 +389,7 @@ class SynchronizationWorker(
                 }
             val processSyncPendingIntent = PendingIntent.getActivity(
                 applicationContext,
-                0,
+                2,
                 processIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
@@ -415,6 +415,7 @@ class SynchronizationWorker(
                 .setAutoCancel(false)
             notificationManager.notify(notificationId, builder.build())
             notifyStatus(storage, progress = false, success = false)
+            helper.close()
             return Result.success()
         } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
             //No data on server!!!
@@ -501,10 +502,9 @@ class SynchronizationWorker(
             )
         }
 
-        val scope = agent.localOrchestrator.getClientScope(progress = progress)
-
         var s1: SyncResult
         try {
+            val scope = agent.localOrchestrator.getClientScope(progress = progress)
             s1 = agent.synchronize(progress = progress)
             if (scope.isNewScope && !clearCurrentData) {
                 saveData(INITIAL_SYNC_RESULT, s1)
@@ -711,7 +711,7 @@ class SynchronizationWorker(
         // Get the PendingIntent containing the entire back stack
         val supportPendingIntent = PendingIntent.getActivity(
             applicationContext,
-            0,
+            1,
             resultIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
@@ -726,7 +726,7 @@ class SynchronizationWorker(
         purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
         // Get the PendingIntent containing the entire back stack
         val purchasePendingIntent =
-            purchaseStackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)!!
+            purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
         builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
