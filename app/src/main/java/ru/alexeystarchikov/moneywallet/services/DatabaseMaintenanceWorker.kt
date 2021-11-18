@@ -139,8 +139,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                                 .bigText(
                                     applicationContext.getString(
                                         R.string.notifications_database_check_splits_message_details,
-                                        cursor.getFloat(0),
-                                        cursor.getFloat(1)
+                                        cursor.getDouble(0),
+                                        cursor.getDouble(1)
                                     )
                                 )
                         )
