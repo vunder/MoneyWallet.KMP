@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
@@ -448,6 +447,7 @@ class SynchronizationWorker(
         )
 
         if (clearCurrentData) {
+            log("Clearing existing data")
             for (table in syncSetup.tables) {
                 helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
             }
@@ -487,8 +487,7 @@ class SynchronizationWorker(
         var hasError = false
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
-                Log.d(
-                    "sync-progress",
+                log(
                     "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
                         String.format(
                             "%.2f",
@@ -509,6 +508,7 @@ class SynchronizationWorker(
         }
 
         if (deleteMetaData) {
+            log("Deleting metadata")
             agent.localOrchestrator.deleteMetadatas(progress = progress)
             agent.localOrchestrator.deprovision(
                 EnumSet.of(

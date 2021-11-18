@@ -101,7 +101,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             return
 
         debugLog.add("[${sdf.format(Date())}] $message")
-        Log.d("Worker log", message)
+        Log.d(this.javaClass.simpleName, message)
     }
 
     @Suppress("EXPERIMENTAL_API_USAGE_ERROR", "UNCHECKED_CAST")
