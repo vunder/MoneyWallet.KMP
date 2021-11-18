@@ -144,6 +144,7 @@ class SynchronizationWorker(
                 }
                 userId = msalWrapper.userId
                 authHeader = msalWrapper.authHeader
+                log("sign-in: done ${if (userId.isNotBlank()) "with user" else "no user"}, ${if (authHeader.isNotBlank()) "with header" else "no header"}")
             } catch (exception: Exception) {
                 if (exception !is CancellationException)
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
