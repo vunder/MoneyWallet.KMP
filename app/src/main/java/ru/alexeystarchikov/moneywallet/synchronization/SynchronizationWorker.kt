@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.lifecycle.LiveData
@@ -109,33 +110,25 @@ class SynchronizationWorker(
         if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
             updateNotification(R.string.prefs_sync_signing_in)
             try {
-                log("sign-in: Starting initialization")
                 if (!msalWrapper.initialize(applicationContext)) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
                         msalWrapper.state
                             .filter {
-                                log("sign-in: Got new state: $it")
                                 it.isDeterministic()
                             }
                             .collect { state ->
-                                log("sign-in: Sending state $state")
                                 msalChannel.send(state)
                                 this.cancel()
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
-                        log("sign-in: Starting intialization delay")
                         delay(10_000)
-                        log("sign-in: Cancelling sign-in job")
                         s.cancelAndJoin()
                     }
-                    log("sign-in: Receiving new state")
                     val state = msalChannel.receiveCatching()
-                    log("sign-in: State received: $state, cancelling cancellation job")
                     s1.cancelAndJoin()
                     s.cancelAndJoin()
-                    log("sign-in: Checking auth")
                     if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || msalWrapper.authHeader.isBlank()) {
                         authErrorNotification()
                         notifyStatus(storage, progress = false, success = false)
@@ -144,7 +137,6 @@ class SynchronizationWorker(
                 }
                 userId = msalWrapper.userId
                 authHeader = msalWrapper.authHeader
-                log("sign-in: done ${if (userId.isNotBlank()) "with user" else "no user"}, ${if (authHeader.isNotBlank()) "with header" else "no header"}")
             } catch (exception: Exception) {
                 if (exception !is CancellationException)
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
@@ -448,7 +440,6 @@ class SynchronizationWorker(
         )
 
         if (clearCurrentData) {
-            log("Clearing existing data")
             for (table in syncSetup.tables) {
                 helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
             }
@@ -488,7 +479,8 @@ class SynchronizationWorker(
         var hasError = false
         val progress = object : Progress<ProgressArgs> {
             override fun report(value: ProgressArgs) {
-                log(
+                Log.d(
+                    "sync-progress",
                     "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
                         String.format(
                             "%.2f",
@@ -509,7 +501,6 @@ class SynchronizationWorker(
         }
 
         if (deleteMetaData) {
-            log("Deleting metadata")
             agent.localOrchestrator.deleteMetadatas(progress = progress)
             agent.localOrchestrator.deprovision(
                 EnumSet.of(
