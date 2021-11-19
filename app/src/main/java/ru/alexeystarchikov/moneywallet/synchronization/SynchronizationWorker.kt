@@ -33,10 +33,7 @@ import com.mimetis.dotmim.sync.set.SyncRow
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -555,8 +552,10 @@ class SynchronizationWorker(
         notifyStatus(storage, progress = false, success = true)
 
         // Resetting dashboard data
-        if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated)
+        if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
             PreferencesHelper.resetDashboard(applicationContext)
+            WidgetHelper.updateAllWidgets(applicationContext)
+        }
 
         return Result.success(resultData)
     }
