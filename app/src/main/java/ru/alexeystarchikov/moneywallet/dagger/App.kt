@@ -54,6 +54,7 @@ class App : Application(), ActivityLifecycleCallbacks,
     private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
     private var transactionsTrackingSubscription: Disposable? = null
+    private var changesTrackingSubscription: Disposable? = null
 
     @Inject
     lateinit var licenseService: LicenseService
@@ -94,10 +95,9 @@ class App : Application(), ActivityLifecycleCallbacks,
         // Initializing notifications
         initNotifications()
 
-        PreferenceManager.getDefaultSharedPreferences(this)?.let { preferences ->
-            preferences.registerOnSharedPreferenceChangeListener(this)
-            if (preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false))
-                subscribeToTransactions()
+        if (PreferencesHelper.getAutoSyncEnabled(this)) {
+            subscribeToTransactions()
+            subscribeToChanges()
         }
 
         triggerWidgetsOnAppUpdate(this)
@@ -112,6 +112,9 @@ class App : Application(), ActivityLifecycleCallbacks,
         mTransactionsWatcherService = null
         unregisterActivityLifecycleCallbacks(this)
         transactionsTrackingSubscription?.dispose()
+        transactionsTrackingSubscription = null
+        changesTrackingSubscription?.dispose()
+        changesTrackingSubscription = null
     }
 
     val activity: Activity?
@@ -231,9 +234,12 @@ class App : Application(), ActivityLifecycleCallbacks,
                 ) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
             ) {
                 subscribeToTransactions()
+                subscribeToChanges()
             } else {
                 transactionsTrackingSubscription?.dispose()
                 transactionsTrackingSubscription = null
+                changesTrackingSubscription?.dispose()
+                changesTrackingSubscription = null
             }
         }
     }
@@ -306,6 +312,14 @@ class App : Application(), ActivityLifecycleCallbacks,
     private fun subscribeToTransactions() {
         transactionsTrackingSubscription =
             eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
+                .debounce(10, TimeUnit.SECONDS)
+                .doOnNext { onTransactionNotification() }
+                .subscribe()
+    }
+
+    private fun subscribeToChanges() {
+        changesTrackingSubscription =
+            eventBus.queue(EventQueue.DATA_CHANGE_NOTIFICATION_EVENT)
                 .debounce(10, TimeUnit.SECONDS)
                 .doOnNext { onTransactionNotification() }
                 .subscribe()
