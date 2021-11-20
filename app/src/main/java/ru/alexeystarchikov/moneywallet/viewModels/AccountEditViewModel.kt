@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid

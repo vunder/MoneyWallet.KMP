@@ -23,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
