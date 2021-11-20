@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment.Companion.edit
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -94,7 +93,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
         binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
-            edit(parentFragmentManager, emptyGuid())
+            ProjectDialogFragment.edit(parentFragmentManager, emptyGuid())
                 .doOnSuccess { setSelectedProject(it) }
                 .subscribe()
             true

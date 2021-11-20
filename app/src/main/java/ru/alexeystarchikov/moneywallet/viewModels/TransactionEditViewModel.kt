@@ -23,13 +23,15 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.eventbus.EventQueue.TRANSACTION_NOTIFICATION_EVENT
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.util.*
@@ -973,6 +975,16 @@ class TransactionEditViewModel @Inject constructor(
             mDatabase.transactionDao.update(transaction)
         }
         updateAllWidgets(getApplication())
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Transaction", transaction)
+        )
+        if (otherTransaction != null) {
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", otherTransaction)
+            )
+        }
         return transaction.id
     }
 
@@ -1102,6 +1114,16 @@ class TransactionEditViewModel @Inject constructor(
             otherScheduledTransaction.isGenerateNumber = scheduledTransaction.isGenerateNumber
             mDatabase.scheduledTransactionDao.update(otherScheduledTransaction)
         }
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("ScheduledTransaction", scheduledTransaction)
+        )
+        if (otherScheduledTransaction != null) {
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledTransaction", otherScheduledTransaction)
+            )
+        }
         return scheduledTransaction.id
     }
 
@@ -1112,14 +1134,26 @@ class TransactionEditViewModel @Inject constructor(
             mSplitsToAdd[i].id = emptyGuid()
             mSplitsToAdd[i].transactionId = transactionId
             dao.add(mSplitsToAdd[i])
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Split", mSplitsToAdd[i])
+            )
         }
         //editing splits
         for (i in mSplitsToEdit.indices) {
             dao.update(mSplitsToEdit[i])
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Split", mSplitsToEdit[i])
+            )
         }
         //removing splits
         for (i in mSplitsToDelete.indices) {
             dao.remove(mSplitsToDelete[i])
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Split", mSplitsToDelete[i])
+            )
         }
     }
 
@@ -1135,6 +1169,10 @@ class TransactionEditViewModel @Inject constructor(
             scheduledSplit.memo = memo
             scheduledSplit.transactionId = transactionId
             dao.add(scheduledSplit)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledSplit", scheduledSplit)
+            )
         }
         //editing splits
         for (i in mSplitsToEdit.indices) {
@@ -1145,10 +1183,18 @@ class TransactionEditViewModel @Inject constructor(
             scheduledSplit.projectId = projectId
             scheduledSplit.memo = memo
             dao.update(scheduledSplit)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledSplit", scheduledSplit)
+            )
         }
         //removing splits
         for (i in mSplitsToDelete.indices) {
             dao.removeSplit(mSplitsToDelete[i].id)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledSplit", mSplitsToDelete[i])
+            )
         }
     }
 

@@ -16,9 +16,12 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.*
@@ -30,6 +33,9 @@ import kotlin.math.min
 class BudgetFragment : Fragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var eventBus: EventBus
 
     private var mBudget: Budget? = null
     private var mCurrency: Currency? = null
@@ -528,6 +534,10 @@ class BudgetFragment : Fragment() {
             mBudget!!.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
             mDatabase.budgetDao.update(mBudget!!)
         }
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Budget", mBudget)
+        )
 
         activity?.onBackPressed()
     }
