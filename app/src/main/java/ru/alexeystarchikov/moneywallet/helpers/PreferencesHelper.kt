@@ -268,7 +268,7 @@ object PreferencesHelper {
 
             try {
                 PreferenceMigration9.migrate(database, sharedPreferences, context)
-            }catch (ex:Exception) {
+            } catch (ex: Exception) {
                 CrashesHelper.logError(ex, "Prefs migration 9")
             }
         }
@@ -947,12 +947,14 @@ object PreferencesHelper {
 
     fun setSyncEnabled(context: Context?, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
-            .edit {
-                putBoolean(SYNC_ENABLED, value)
-            }
+            .edit { putBoolean(SYNC_ENABLED, value) }
 
     fun getAutoSyncEnabled(context: Context?): Boolean =
-            PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
+        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
+
+    fun setAutoSyncEnabled(context: Context?, value: Boolean) =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .edit { putBoolean(AUTO_SYNC, value) }
 
     fun backupValues(context: Context, dao: OptionDao) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
