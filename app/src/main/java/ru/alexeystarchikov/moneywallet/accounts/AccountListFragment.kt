@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
@@ -39,11 +40,16 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
 
 class AccountListFragment : Fragment(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var eventBus: EventBus
 
     private var mAdapter: AccountAdapter? = null
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
@@ -387,6 +393,10 @@ class AccountListFragment : Fragment(), OnBackPressed {
             .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                 val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
                 mDatabase.accountDao.remove(account)
+                eventBus.publish(
+                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                    DataChangeNotification("Account", account)
+                )
                 val invalidAccounts = ids
                     .map {
                         mDatabase.accountDao[it]?.let { otherAccount ->
