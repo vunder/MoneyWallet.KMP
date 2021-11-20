@@ -91,7 +91,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, eventBus, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
