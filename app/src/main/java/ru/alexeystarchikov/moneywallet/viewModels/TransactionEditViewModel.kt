@@ -29,7 +29,9 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTempla
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.util.*
@@ -1102,6 +1104,16 @@ class TransactionEditViewModel @Inject constructor(
             otherScheduledTransaction.isGenerateNumber = scheduledTransaction.isGenerateNumber
             mDatabase.scheduledTransactionDao.update(otherScheduledTransaction)
         }
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("ScheduledTransaction", scheduledTransaction)
+        )
+        if (otherScheduledTransaction != null) {
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledTransaction", otherScheduledTransaction)
+            )
+        }
         return scheduledTransaction.id
     }
 
@@ -1135,6 +1147,10 @@ class TransactionEditViewModel @Inject constructor(
             scheduledSplit.memo = memo
             scheduledSplit.transactionId = transactionId
             dao.add(scheduledSplit)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledSplit", scheduledSplit)
+            )
         }
         //editing splits
         for (i in mSplitsToEdit.indices) {
@@ -1145,10 +1161,18 @@ class TransactionEditViewModel @Inject constructor(
             scheduledSplit.projectId = projectId
             scheduledSplit.memo = memo
             dao.update(scheduledSplit)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledSplit", scheduledSplit)
+            )
         }
         //removing splits
         for (i in mSplitsToDelete.indices) {
             dao.removeSplit(mSplitsToDelete[i].id)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("ScheduledSplit", mSplitsToDelete[i])
+            )
         }
     }
 
