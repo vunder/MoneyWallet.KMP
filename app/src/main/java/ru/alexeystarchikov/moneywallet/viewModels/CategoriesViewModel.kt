@@ -5,15 +5,27 @@ import androidx.lifecycle.Transformations
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
-class CategoriesViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
+class CategoriesViewModel @Inject internal constructor(
+    private val mDatabase: MoneyWalletDatabase,
+    private val eventBus: EventBus
+) : ViewModel() {
     private val mCategoriesTree: LiveData<List<Category>>
-    private val mCategories: LiveData<MutableList<Category>> = mDatabase.categoryDao.all.map { it.toMutableList() }
+    private val mCategories: LiveData<MutableList<Category>> =
+        mDatabase.categoryDao.all.map { it.toMutableList() }
 
-    private fun fillCategories(source: MutableList<Category>, dest: MutableList<Category>, parent: Category, level: Int) {
+    private fun fillCategories(
+        source: MutableList<Category>,
+        dest: MutableList<Category>,
+        parent: Category,
+        level: Int
+    ) {
         val prefix = CharArray(5 * level)
         Arrays.fill(prefix, ' ')
         val newCategory = Category(String(prefix) + parent.name, parent.isIncome)
@@ -48,22 +60,33 @@ class CategoriesViewModel @Inject internal constructor(private val mDatabase: Mo
         val sourceCategory = mDatabase.categoryDao[category.id]
         mDatabase.categoryDao.update(category)
         if (sourceCategory!!.name != category.name) {
-            val parentCategory = if (category.parentId != null) mDatabase.categoryDao[category.parentId] else null
+            val parentCategory =
+                if (category.parentId != null) mDatabase.categoryDao[category.parentId] else null
             updateFullNameOnDelete(category, parentCategory)
         }
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Category", category)
+        )
     }
 
     fun delete(category: Category) {
         val dbCategory = mDatabase.categoryDao[category.id] ?: return
-        val parent = if (dbCategory.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
+        val parent =
+            if (dbCategory.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
         updateFullNameOnDelete(dbCategory, parent)
         //Удаляем категорию из базы
         mDatabase.categoryDao.delete(dbCategory)
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Category", category)
+        )
     }
 
     private fun updateFullNameOnDelete(category: Category?, parentCategory: Category?) {
         for (subCategory in mDatabase.categoryDao.getSubcategories(category!!.id)) {
-            val prefix = if (parentCategory != null) parentCategory.fullName + ":" else category.fullName + ":"
+            val prefix =
+                if (parentCategory != null) parentCategory.fullName + ":" else category.fullName + ":"
             subCategory.fullName = prefix + subCategory.name
             mDatabase.categoryDao.update(subCategory)
             updateFullNameOnDelete(subCategory, subCategory)

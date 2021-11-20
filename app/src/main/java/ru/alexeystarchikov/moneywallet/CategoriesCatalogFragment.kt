@@ -97,9 +97,7 @@ class CategoriesCatalogFragment private constructor() : Fragment() {
             .setMessage(getString(R.string.category_delete_message, category.name))
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.category_delete) { _: DialogInterface?, _: Int ->
-                viewModel.delete(
-                    category
-                )
+                viewModel.delete(category)
             }
             .setCancelable(true)
             .show()
