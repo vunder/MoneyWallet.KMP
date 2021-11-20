@@ -18,11 +18,16 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class AccountEditViewModel @Inject internal constructor(private val database: MoneyWalletDatabase, private val eventBus: EventBus) : ViewModel() {
+class AccountEditViewModel @Inject internal constructor(
+    private val database: MoneyWalletDatabase,
+    private val eventBus: EventBus
+) : ViewModel() {
     private var accountId = emptyGuid()
     var currency: Currency? = null
         private set
@@ -72,7 +77,16 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
             }
             if (currency == null) {
                 //No currencies, creating new one
-                database.currencyDao.add(Currency("US Dollar", "$", 2, "USD", prefix = true, main = true))
+                database.currencyDao.add(
+                    Currency(
+                        "US Dollar",
+                        "$",
+                        2,
+                        "USD",
+                        prefix = true,
+                        main = true
+                    )
+                )
                 currency = database.currencyDao.mainCurrency
             }
             name = ""
@@ -227,7 +241,8 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
         account.currencyId = currency!!.id
         account.image = image
         if (accountId.isNotEmpty()) {
-            val needResetDashboard = database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
+            val needResetDashboard =
+                database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
             database.accountDao.update(account)
             if (needResetDashboard) PreferencesHelper.resetDashboard(context)
         } else {
@@ -237,11 +252,19 @@ class AccountEditViewModel @Inject internal constructor(private val database: Mo
                 transaction.amount = initialBalance!!
                 transaction.accountId = account.id
                 transaction.isConfirmed = true
-                transaction.memo = context.getString(R.string.account_edit_initial_balance_transaction_memo)
+                transaction.memo =
+                    context.getString(R.string.account_edit_initial_balance_transaction_memo)
                 database.transactionDao.add(transaction)
                 val newTransactionNotification = toNotification(database, transaction)
-                eventBus.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, newTransactionNotification))
+                eventBus.publish(
+                    TRANSACTION_NOTIFICATION_EVENT,
+                    TransactionNotificationPair(null, newTransactionNotification)
+                )
             }
         }
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Account", account)
+        )
     }
 }
