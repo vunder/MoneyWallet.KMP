@@ -12,6 +12,7 @@ import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import androidx.work.*
@@ -271,9 +272,27 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             .show()
                     }
                 }
+                if (!checked) {
+                    PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
+                    findPreference<SwitchPreference>(PreferencesHelper.AUTO_SYNC)?.isChecked = false
+                    if (licenseData?.isValid != true || msalWrapper.currentState != AuthState.SignedIn) {
+                        findPreference<Preference>("auto_sync_period")?.isEnabled = true
+                        findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
+                    }
+                    if (msalWrapper.currentState != AuthState.SignedIn) {
+                        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isVisible = false
+                    }
+                }
                 findPreference<Preference>("auto_sync_section")?.isVisible = checked
                 findPreference<Preference>("sync_button")?.isVisible = checked
                 findPreference<Preference>("sync_status")?.isVisible = checked
+            }
+            PreferencesHelper.AUTO_SYNC -> {
+                if (licenseData?.isValid != true || msalWrapper.currentState != AuthState.SignedIn) {
+                    findPreference<Preference>("auto_sync_period")?.isEnabled = true
+                    findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
+                }
+
             }
             "sync_button" -> {
                 try {

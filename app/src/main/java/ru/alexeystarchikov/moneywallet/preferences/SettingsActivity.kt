@@ -19,8 +19,6 @@ import androidx.preference.PreferenceManager
 import androidx.work.*
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -189,24 +187,16 @@ class SettingsActivity : SingleFragmentActivity(),
         val enabled = sharedPreferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false)
         val autoSync = sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
         if (enabled && autoSync) {
-            lifecycleScope.launchWhenStarted {
-                msalWrapper.state
-                    .filter { it == AuthState.SignedIn }
-                    .filter { sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false) }
-                    .collect {
-                        val period =
-                            sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
-                                ?.toIntOrNull() ?: 0
-                        SynchronizationWorker.launchPeriodically(
-                            this@SettingsActivity,
-                            2.0.pow(period).toInt(),
-                            sharedPreferences.getBoolean(
-                                PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
-                                false
-                            )
-                        )
-                    }
-            }
+            val period = sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
+                ?.toIntOrNull() ?: 0
+            SynchronizationWorker.launchPeriodically(
+                this,
+                2.0.pow(period).toInt(),
+                sharedPreferences.getBoolean(
+                    PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
+                    false
+                )
+            )
         } else {
             SynchronizationWorker.cancelPeriodically(this)
         }
