@@ -41,6 +41,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSAC
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
@@ -637,6 +639,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
         }
         mDatabase.transactionDao.removeTransaction(transaction)
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Transaction", transaction)
+        )
     }
 
     private fun confirmTransaction(transaction: Transaction) {
@@ -656,6 +662,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             TRANSACTION_NOTIFICATION_EVENT,
             TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
         )
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Transaction", transaction)
+        )
     }
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
@@ -667,6 +677,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             eventBus.publish(
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", transaction)
             )
         }
     }
@@ -690,6 +704,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
             )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", transaction)
+            )
         }
     }
 
@@ -712,6 +730,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
             )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", transaction)
+            )
         }
     }
 
@@ -725,6 +747,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             eventBus.publish(
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("TransactionLocation", null)
             )
         }
     }
