@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -24,12 +25,17 @@ import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycle
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
 class BudgetListFragment : Fragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var eventBus: EventBus
 
     private var mAdapter: BudgetAdapter? = null
     private var observer: ScanQRCodeLifecycleObserver? = null
@@ -170,6 +176,10 @@ class BudgetListFragment : Fragment() {
             .setNegativeButton(R.string.dialog_cancel, null)
             .setPositiveButton(R.string.budget_delete_button_yes) { _, _ ->
                 mDatabase.budgetDao.remove(budget)
+                eventBus.publish(
+                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                    DataChangeNotification("Budget", budget)
+                )
             }
             .show()
     }
