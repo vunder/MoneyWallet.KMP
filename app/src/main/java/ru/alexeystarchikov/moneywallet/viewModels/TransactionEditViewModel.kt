@@ -975,6 +975,16 @@ class TransactionEditViewModel @Inject constructor(
             mDatabase.transactionDao.update(transaction)
         }
         updateAllWidgets(getApplication())
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Transaction", transaction)
+        )
+        if (otherTransaction != null) {
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", otherTransaction)
+            )
+        }
         return transaction.id
     }
 
@@ -1124,14 +1134,26 @@ class TransactionEditViewModel @Inject constructor(
             mSplitsToAdd[i].id = emptyGuid()
             mSplitsToAdd[i].transactionId = transactionId
             dao.add(mSplitsToAdd[i])
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Split", mSplitsToAdd[i])
+            )
         }
         //editing splits
         for (i in mSplitsToEdit.indices) {
             dao.update(mSplitsToEdit[i])
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Split", mSplitsToEdit[i])
+            )
         }
         //removing splits
         for (i in mSplitsToDelete.indices) {
             dao.remove(mSplitsToDelete[i])
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Split", mSplitsToDelete[i])
+            )
         }
     }
 
