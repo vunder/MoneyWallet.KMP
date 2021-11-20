@@ -163,6 +163,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 licenseService.refreshLicenceStatus(requireContext())
             }
         }
+        setInitialState()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -566,5 +567,20 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
             preference.summary = summaryBuilder.toString()
         }
+    }
+
+    private fun setInitialState() {
+        if (!PreferencesHelper.getSyncEnabled(requireContext()))
+            return
+
+        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isVisible = true
+
+        if (!PreferencesHelper.getAutoSyncEnabled(requireContext()))
+            return
+
+        findPreference<PreferenceCategory>("auto_sync_section")?.isVisible = true
+        findPreference<Preference>(PreferencesHelper.AUTO_SYNC)?.isEnabled = true
+        findPreference<Preference>("auto_sync_period")?.isEnabled = false
+        findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = false
     }
 }
