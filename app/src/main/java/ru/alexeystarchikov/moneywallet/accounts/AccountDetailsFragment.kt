@@ -44,7 +44,9 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
 import java.math.BigDecimal
@@ -553,6 +555,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                             transaction.memo =
                                                 getString(R.string.account_details_matching_balance)
                                             mDatabase.transactionDao.add(transaction)
+                                            eventBus.publish(
+                                                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                                                DataChangeNotification("Transaction", transaction)
+                                            )
                                             updateAllWidgets(activity)
                                             val newTransactionNotification =
                                                 toNotification(mDatabase, transaction)
@@ -613,6 +619,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                 }
                                 ++i
                             }
+                            eventBus.publish(
+                                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                                DataChangeNotification("Account", null)
+                            )
                             //Clearing "Review" data
                             PreferencesHelper.resetDashboard(activity)
                             activity?.onBackPressed()
@@ -672,6 +682,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                                             max(maxPosition, deleteTransaction(transaction))
                                     }
                                 }
+                                eventBus.publish(
+                                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                                    DataChangeNotification("Transaction", null)
+                                )
                                 adapter?.waitForList(maxPosition - tracker!!.selection.size() + 1)
                                 tracker?.clearSelection()
 //                                adapter?.refresh()
@@ -904,6 +918,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             TRANSACTION_NOTIFICATION_EVENT,
             TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
         )
+        eventBus.publish(
+            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+            DataChangeNotification("Transaction", transaction)
+        )
     }
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
@@ -915,6 +933,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             eventBus.publish(
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", transaction)
             )
         }
     }
@@ -938,6 +960,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
             )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", transaction)
+            )
         }
     }
 
@@ -960,6 +986,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
             )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Transaction", transaction)
+            )
         }
     }
 
@@ -976,6 +1006,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             eventBus.publish(
                 TRANSACTION_NOTIFICATION_EVENT,
                 TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            )
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("TransactionLocation", null)
             )
         }
     }
