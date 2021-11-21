@@ -135,18 +135,22 @@ class SynchronizationWorker(
                 userId = msalWrapper.userId
                 authHeader = msalWrapper.authHeader
             } catch (exception: Exception) {
-                if (exception !is CancellationException)
+                if (exception is CancellationException) {
+                    notificationManager.cancel(notificationId)
+                } else {
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
-                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setStyle(
-                        Notification.BigTextStyle()
+                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_failed))
+                        .setStyle(
+                            Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.cause?.message ?: exception.message}")
-                    )
-                notificationManager.notify(notificationId, builder.build())
+                                .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                    notificationManager.notify(notificationId, builder.build())
+                }
+
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
@@ -174,19 +178,20 @@ class SynchronizationWorker(
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
-            CrashesHelper.logError(exception, "SynchronizationWorker.license")
-
-            if (exception is SocketTimeoutException) {
-                networkErrorNotification(exception)
-            } else {
-                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setStyle(
-                        Notification.BigTextStyle()
-                            .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
-                    )
-                notificationManager.notify(notificationId, builder.build())
+            when (exception) {
+                is SocketTimeoutException -> networkErrorNotification(exception)
+                is CancellationException -> notificationManager.cancel(notificationId)
+                else -> {
+                    CrashesHelper.logError(exception, "SynchronizationWorker.license")
+                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_failed))
+                        .setStyle(
+                            Notification.BigTextStyle()
+                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                    notificationManager.notify(notificationId, builder.build())
+                }
             }
 
             notifyStatus(storage, progress = false, success = false)
@@ -245,22 +250,26 @@ class SynchronizationWorker(
         val userData = try {
             syncService.getUserData(authHeader, scopeId)
         } catch (exception: Throwable) {
-            CrashesHelper.logError(exception, "SynchronizationWorker.SyncService.getUserData")
-
-            if (exception is SocketTimeoutException) {
-                networkErrorNotification(exception)
-            } else {
-                builder
-                    .setStyle(
-                        Notification.BigTextStyle()
-                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+            when (exception) {
+                is SocketTimeoutException -> networkErrorNotification(exception)
+                is CancellationException -> notificationManager.cancel(notificationId)
+                else -> {
+                    CrashesHelper.logError(
+                        exception,
+                        "SynchronizationWorker.SyncService.getUserData"
                     )
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
-                notificationManager.notify(notificationId, builder.build())
+                    builder
+                        .setStyle(
+                            Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(false)
+                    notificationManager.notify(notificationId, builder.build())
+                }
             }
 
             notifyStatus(storage, progress = false, success = false)
@@ -523,23 +532,25 @@ class SynchronizationWorker(
             }
             saveData(SYNC_RESULT, s1)
         } catch (exception: Throwable) {
-            CrashesHelper.logError(exception, "SynchronizationWorker.sync")
             hasError = true
 
-            if (exception is SocketTimeoutException) {
-                networkErrorNotification(exception)
-            } else {
-                builder
-                    .setStyle(
-                        Notification.BigTextStyle()
-                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
-                    )
-                    .setProgress(0, 0, false)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(false)
-                    .setAutoCancel(false)
-                notificationManager.notify(notificationId, builder.build())
+            when (exception) {
+                is SocketTimeoutException -> networkErrorNotification(exception)
+                is CancellationException -> notificationManager.cancel(notificationId)
+                else -> {
+                    CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+                    builder
+                        .setStyle(
+                            Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                        .setProgress(0, 0, false)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(false)
+                        .setAutoCancel(false)
+                    notificationManager.notify(notificationId, builder.build())
+                }
             }
 
             notifyStatus(storage, progress = false, success = false)
@@ -613,7 +624,10 @@ class SynchronizationWorker(
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
         if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-            (this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) && !syncResult.hasChanges)
+            (this.inputData.getBoolean(
+                HIDE_EMPTY_NOTIFICATION,
+                false
+            ) && !syncResult.hasChanges)
         ) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
