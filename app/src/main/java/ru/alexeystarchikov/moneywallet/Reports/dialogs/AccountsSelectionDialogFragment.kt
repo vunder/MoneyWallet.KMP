@@ -246,9 +246,9 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         override fun getItemId(position: Int): Long =
             accounts[position].run { id.mostSignificantBits xor id.leastSignificantBits }
 
-//        init {
-//            setHasStableIds(true)
-//        }
+        init {
+            setHasStableIds(true)
+        }
     }
 
     private class AccountDiffCallback(

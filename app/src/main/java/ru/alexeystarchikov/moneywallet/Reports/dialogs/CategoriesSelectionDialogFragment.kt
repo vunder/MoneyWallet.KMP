@@ -63,7 +63,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
         val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -378,10 +378,8 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             }
         }
 
-//        override fun getItemId(position: Int): Long {
-//            if (position < 0 || position >= this.itemCount) return -1
-//            return mCategories[position].category.id.toLong()
-//        }
+        override fun getItemId(position: Int): Long =
+            mCategories[position].category.run { id.mostSignificantBits xor id.leastSignificantBits }
 
         inner class CategoryItem(var category: Category, var level: Int)
 

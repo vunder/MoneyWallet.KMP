@@ -328,10 +328,8 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
             }
         }
 
-//        override fun getItemId(position: Int): Long {
-//            if (position < 0 || position >= this.itemCount) return -1
-//            return mProjects[position].project.id.toLong()
-//        }
+        override fun getItemId(position: Int): Long =
+            mProjects[position].project.run { id.mostSignificantBits xor id.leastSignificantBits }
 
         inner class ProjectItem(val project: Project, val level: Int)
 

@@ -268,10 +268,8 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-//        override fun getItemId(position: Int): Long {
-//            if (position < 0 || position >= this.itemCount) return -1
-//            return receivers[position].id.toLong()
-//        }
+        override fun getItemId(position: Int): Long =
+            receivers[position].run { id.mostSignificantBits xor id.leastSignificantBits }
 
         init {
             setHasStableIds(true)

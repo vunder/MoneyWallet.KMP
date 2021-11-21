@@ -18,17 +18,19 @@
         <!--android:layout_height="wrap_content"-->
         <!--/>-->
 
-        <ImageButton
+        <Button
             android:id="@+id/checkAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_check_box_black_24dp" />
+            android:text="@string/report_settings_check_all"
+            android:drawableStart="@drawable/ic_check_box_black_24dp"/>
 
-        <ImageButton
+        <Button
             android:id="@+id/uncheckAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_check_box_outline_blank_black_24dp"/>
+            android:text="@string/report_settings_uncheck_all"
+            android:drawableStart="@drawable/ic_check_box_outline_blank_black_24dp"/>
 
         <androidx.appcompat.widget.SearchView
             android:id="@+id/search_view"
